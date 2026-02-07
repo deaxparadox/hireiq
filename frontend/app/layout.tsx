@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Inter, DM_Serif_Display } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SettingsProvider } from "@/contexts/SettingsContext";
@@ -12,12 +12,12 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-// Serif font for headlines
-const sourceSerif = Source_Serif_4({
+// Premium serif font for headlines
+const dmSerif = DM_Serif_Display({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-serif",
-  weight: ["400", "600", "700"],
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${dmSerif.variable}`}>
       <body className={`${inter.className} antialiased`}>
         <SettingsProvider>
           <ToastProvider>

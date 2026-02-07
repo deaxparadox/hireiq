@@ -123,7 +123,7 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
           {/* Animated spinner */}
           <div className="relative w-4 h-4">
             <div className="absolute inset-0 rounded-full border-2 border-gray-200" />
-            <div className="absolute inset-0 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
+            <div className="absolute inset-0 rounded-full border-2 border-[var(--color-accent)] border-t-transparent animate-spin" />
           </div>
 
           {/* Thinking text with fade transition */}
@@ -148,7 +148,7 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
               key={idx}
               className={`h-1 rounded-full transition-all duration-300 ${
                 idx <= currentStepIndex
-                  ? 'w-4 bg-indigo-400'
+                  ? 'w-4 bg-[var(--color-accent)]'
                   : 'w-1 bg-gray-200'
               }`}
             />

@@ -240,7 +240,7 @@ export default function AuditLogsPage() {
                   setSearchTerm(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
               />
             </div>
             <div className="relative">
@@ -251,7 +251,7 @@ export default function AuditLogsPage() {
                   setActionFilter(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none bg-white"
+                className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] appearance-none bg-white"
               >
                 <option value="">All Actions</option>
                 <option value="SET_USER_ROLE">Role Changes</option>

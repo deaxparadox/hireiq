@@ -72,7 +72,7 @@ export default function OpportunityDetailsSection({
           e.stopPropagation();
           onToggle();
         }}
-        className="w-full flex items-center justify-between py-2.5 text-sm font-semibold text-gray-900 hover:text-indigo-700 transition-colors group"
+        className="w-full flex items-center justify-between py-2.5 text-sm font-semibold text-gray-900 hover:text-[var(--color-accent)] transition-colors group"
       >
         <span className="flex items-center gap-2">
           {isExpanded
@@ -81,9 +81,9 @@ export default function OpportunityDetailsSection({
           }
         </span>
         {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-gray-600 group-hover:text-indigo-700 transition-colors" />
+          <ChevronUp className="w-4 h-4 text-gray-600 group-hover:text-[var(--color-accent)] transition-colors" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-gray-600 group-hover:text-indigo-700 transition-colors" />
+          <ChevronDown className="w-4 h-4 text-gray-600 group-hover:text-[var(--color-accent)] transition-colors" />
         )}
       </button>
 

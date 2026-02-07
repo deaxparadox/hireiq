@@ -91,7 +91,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -160,7 +160,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                       onClick={() => handleSettingChange('theme', theme)}
                       className={`p-4 rounded-lg border-2 text-sm font-medium transition-colors ${
                         settings.theme === theme
-                          ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
+                          ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
                           : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
                       }`}
                     >
@@ -185,7 +185,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                   <select
                     value={settings.profileVisibility}
                     onChange={(e) => handleSettingChange('profileVisibility', e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-indigo-500 focus:outline-none bg-white"
+                    className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-[var(--color-accent)] focus:outline-none bg-white"
                   >
                     <option value="public">Public - Anyone can see</option>
                     <option value="recruiters_only">Recruiters Only</option>
@@ -230,7 +230,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       <button
         onClick={handleSave}
         disabled={isSaving}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+        className="fixed bottom-8 right-8 w-14 h-14 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
         title="Save Settings"
       >
         {isSaving ? (
@@ -260,7 +260,7 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
     <button
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full transition-colors ${
-        checked ? 'bg-indigo-600' : 'bg-gray-200'
+        checked ? 'bg-[var(--color-accent)]' : 'bg-gray-200'
       }`}
     >
       <span

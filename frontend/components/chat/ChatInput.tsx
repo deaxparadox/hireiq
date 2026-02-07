@@ -46,7 +46,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             ? 'p-4 shadow-2xl border-2 chat-input-container-large'
             : 'p-3 shadow-lg border chat-input-container-small'
           }
-          ${isFocused ? 'ring-2 ring-indigo-500/20 border-indigo-300' : ''}
+          ${isFocused ? 'ring-2 ring-[var(--color-accent)]/20 border-[var(--color-accent-light)]' : ''}
         `}
       >
 

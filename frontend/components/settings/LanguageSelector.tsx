@@ -90,7 +90,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose }) 
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -120,14 +120,14 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose }) 
               placeholder="Search languages..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)]"
             />
           </div>
 
           {/* Current Language */}
           {currentLanguage && (
-            <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50">
-              <p className="text-xs text-indigo-600 font-medium mb-1">Current Language</p>
+            <div className="p-4 rounded-xl border border-[var(--color-accent-light)] bg-[var(--color-accent-subtle)]">
+              <p className="text-xs text-[var(--color-accent)] font-medium mb-1">Current Language</p>
               <div className="flex items-center gap-3">
                 <span className="text-2xl">{currentLanguage.flag}</span>
                 <div>
@@ -156,19 +156,19 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose }) 
                     onClick={() => handleSelectLanguage(lang.code)}
                     className={`flex items-center gap-4 p-4 rounded-xl border transition-all text-left ${
                       settings.language === lang.code
-                        ? 'border-indigo-500 bg-indigo-50'
+                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
                         : 'border-gray-200 bg-white hover:border-gray-300'
                     }`}
                   >
                     <span className="text-2xl">{lang.flag}</span>
                     <div className="flex-1">
-                      <p className={`font-semibold ${settings.language === lang.code ? 'text-indigo-700' : 'text-gray-900'}`}>
+                      <p className={`font-semibold ${settings.language === lang.code ? 'text-[var(--color-accent)]' : 'text-gray-900'}`}>
                         {lang.name}
                       </p>
                       <p className="text-sm text-gray-500">{lang.nativeName}</p>
                     </div>
                     {settings.language === lang.code && (
-                      <Check className="w-5 h-5 text-indigo-600" />
+                      <Check className="w-5 h-5 text-[var(--color-accent)]" />
                     )}
                   </button>
                 ))}

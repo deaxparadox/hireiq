@@ -65,8 +65,8 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
     },
     [NUDGE_REASONS.PERSONALIZE]: {
       icon: Sparkles,
-      iconBg: 'bg-indigo-100',
-      iconColor: 'text-indigo-600',
+      iconBg: 'bg-[var(--color-accent-light)]',
+      iconColor: 'text-[var(--color-accent)]',
       title: 'Get personalized matches',
       description: 'Sign up to see why YOU specifically fit each company based on your skills and goals.',
       benefits: [
@@ -154,7 +154,7 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
           <div className="space-y-3">
             <button
               onClick={onSignUp}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-[var(--color-accent)] text-white font-medium rounded-xl hover:bg-[var(--color-accent-hover)] transition-colors"
             >
               <User className="w-4 h-4" />
               Sign Up Free

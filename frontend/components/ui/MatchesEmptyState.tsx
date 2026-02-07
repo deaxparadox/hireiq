@@ -55,8 +55,8 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
       {/* CTA Card */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 text-center">
         {/* Icon */}
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-100 to-violet-100 flex items-center justify-center mx-auto mb-5">
-          <Sparkles className="w-8 h-8 text-indigo-600" />
+        <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mx-auto mb-5">
+          <Sparkles className="w-8 h-8 text-[var(--color-accent)]" />
         </div>
 
         {/* Headline */}
@@ -74,7 +74,7 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onSignUp}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-colors"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-[var(--color-accent)] text-white font-medium rounded-xl hover:bg-[var(--color-accent-hover)] transition-colors"
           >
             <User className="w-4 h-4" />
             Sign Up - It's Free

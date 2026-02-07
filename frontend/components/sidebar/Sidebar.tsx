@@ -265,7 +265,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       <div className="fixed left-0 top-0 h-full w-20 border-r border-gray-200 bg-white z-30 flex flex-col">
         {/* Logo */}
         <div className="py-6 flex justify-center">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)] flex items-center justify-center">
             <span className="text-white font-bold text-xl">I</span>
           </div>
         </div>
@@ -280,7 +280,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'discover'
-                ? 'bg-indigo-50 text-indigo-600'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
           >
@@ -296,7 +296,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'home'
-                ? 'bg-indigo-50 text-indigo-600'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
           >
@@ -312,7 +312,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'saved'
-                ? 'bg-indigo-50 text-indigo-600'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
           >
@@ -328,7 +328,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'tracking'
-                ? 'bg-indigo-50 text-indigo-600'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
           >
@@ -347,7 +347,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             onMouseLeave={() => setShowTooltip(false)}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors relative ${
               activeNav === 'profile'
-                ? 'bg-indigo-50 text-indigo-600'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
                 : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
             }`}
           >

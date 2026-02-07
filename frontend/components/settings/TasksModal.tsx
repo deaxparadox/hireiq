@@ -123,7 +123,7 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose }) => {
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -150,11 +150,11 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose }) => {
           <div className="p-5 rounded-xl border border-gray-200 bg-gray-50">
             <div className="flex items-center justify-between text-sm mb-3">
               <span className="text-gray-600">Overall Progress</span>
-              <span className="font-medium text-indigo-600">{completedCount}/{tasks.length}</span>
+              <span className="font-medium text-[var(--color-accent)]">{completedCount}/{tasks.length}</span>
             </div>
             <div className="h-2 bg-gray-200 rounded-full overflow-hidden">
               <div
-                className="h-full bg-indigo-600 rounded-full transition-all duration-500"
+                className="h-full bg-[var(--color-accent)] rounded-full transition-all duration-500"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -193,7 +193,7 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose }) => {
                       {task.completed ? (
                         <CheckCircle2 className="w-6 h-6 text-green-500" />
                       ) : (
-                        <Circle className="w-6 h-6 text-gray-300 hover:text-indigo-500 transition-colors" />
+                        <Circle className="w-6 h-6 text-gray-300 hover:text-[var(--color-accent)] transition-colors" />
                       )}
                     </button>
 

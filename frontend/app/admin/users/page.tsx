@@ -176,7 +176,7 @@ export default function AdminUsersPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 animate-spin text-indigo-600" />
+          <RefreshCw className="w-5 h-5 animate-spin text-[var(--color-accent)]" />
           <span className="text-gray-500">Verifying admin access...</span>
         </div>
       </div>
@@ -207,7 +207,7 @@ export default function AdminUsersPage() {
               </Link>
               <div className="h-6 w-px bg-gray-300" />
               <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-indigo-600" />
+                <Users className="w-5 h-5 text-[var(--color-accent)]" />
                 <h1 className="text-xl font-semibold text-gray-900">User Management</h1>
               </div>
             </div>
@@ -249,7 +249,7 @@ export default function AdminUsersPage() {
                 placeholder="Search by email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
               />
             </div>
             <div className="flex gap-2">
@@ -257,7 +257,7 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('all')}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   roleFilter === 'all'
-                    ? 'bg-indigo-100 text-indigo-700'
+                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -267,7 +267,7 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('admin')}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   roleFilter === 'admin'
-                    ? 'bg-indigo-100 text-indigo-700'
+                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -277,7 +277,7 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('user')}
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   roleFilter === 'user'
-                    ? 'bg-indigo-100 text-indigo-700'
+                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -317,12 +317,12 @@ export default function AdminUsersPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {filteredUsers.map((user) => (
-                    <tr key={user.id} className={user.is_current_user ? 'bg-indigo-50' : 'hover:bg-gray-50'}>
+                    <tr key={user.id} className={user.is_current_user ? 'bg-[var(--color-accent-subtle)]' : 'hover:bg-gray-50'}>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-full ${user.role === 'admin' ? 'bg-indigo-100' : 'bg-gray-100'}`}>
+                          <div className={`p-2 rounded-full ${user.role === 'admin' ? 'bg-[var(--color-accent-light)]' : 'bg-gray-100'}`}>
                             {user.role === 'admin' ? (
-                              <ShieldCheck className="w-5 h-5 text-indigo-600" />
+                              <ShieldCheck className="w-5 h-5 text-[var(--color-accent)]" />
                             ) : (
                               <User className="w-5 h-5 text-gray-600" />
                             )}
@@ -331,7 +331,7 @@ export default function AdminUsersPage() {
                             <div className="flex items-center gap-2">
                               <span className="font-medium text-gray-900">{user.email}</span>
                               {user.is_current_user && (
-                                <span className="px-2 py-0.5 text-xs bg-indigo-100 text-indigo-700 rounded-full">You</span>
+                                <span className="px-2 py-0.5 text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] rounded-full">You</span>
                               )}
                             </div>
                             <div className="text-xs text-gray-500 font-mono">{user.id.slice(0, 8)}...</div>
@@ -341,7 +341,7 @@ export default function AdminUsersPage() {
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
                           user.role === 'admin'
-                            ? 'bg-indigo-100 text-indigo-700'
+                            ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
                             : 'bg-gray-100 text-gray-700'
                         }`}>
                           {user.role === 'admin' ? (
@@ -376,7 +376,7 @@ export default function AdminUsersPage() {
                               <button
                                 onClick={() => changeUserRole(user.id, 'admin')}
                                 disabled={user.is_current_user}
-                                className="px-3 py-1.5 text-xs font-medium text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-3 py-1.5 text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent-subtle)] hover:bg-[var(--color-accent-light)] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                               >
                                 Make Admin
                               </button>

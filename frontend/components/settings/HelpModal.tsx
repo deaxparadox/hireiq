@@ -98,7 +98,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -129,7 +129,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
               placeholder="Search help..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)]"
             />
           </div>
 
@@ -146,9 +146,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             ].map((item) => (
               <button
                 key={item.label}
-                className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-indigo-200 hover:bg-indigo-50/50 transition-all text-left"
+                className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-[var(--color-accent-light)] hover:bg-[var(--color-accent-subtle)] transition-all text-left"
               >
-                <item.icon className="w-4 h-4 text-indigo-600" />
+                <item.icon className="w-4 h-4 text-[var(--color-accent)]" />
                 <span className="text-sm font-medium text-gray-700">{item.label}</span>
               </button>
             ))}
@@ -175,7 +175,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
                     className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 transition-colors"
                   >
                     <div>
-                      <span className="text-xs text-indigo-600 font-medium">{faq.category}</span>
+                      <span className="text-xs text-[var(--color-accent)] font-medium">{faq.category}</span>
                       <h3 className="font-semibold text-gray-900 text-sm mt-0.5">{faq.question}</h3>
                     </div>
                     {expandedFAQ === index ? (
@@ -197,7 +197,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             <div className="pt-8 text-center">
               <p className="text-sm text-gray-400">
                 Can't find what you're looking for?{' '}
-                <a href="mailto:support@interestink.com" className="text-indigo-600 hover:underline">
+                <a href="mailto:support@interestink.com" className="text-[var(--color-accent)] hover:underline">
                   Contact Support
                 </a>
               </p>

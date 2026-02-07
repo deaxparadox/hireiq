@@ -56,8 +56,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         <button
           key={`suggestion-${match.index}`}
           onClick={() => onSendMessage?.(suggestion)}
-          className="inline text-indigo-600 hover:text-indigo-700
-            underline decoration-indigo-300 hover:decoration-indigo-500
+          className="inline text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]
+            underline decoration-[var(--color-accent-light)] hover:decoration-[var(--color-accent)]
             decoration-1 underline-offset-2
             transition-colors duration-150 cursor-pointer"
         >
@@ -92,7 +92,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               /* Edit mode */
               <div className="bg-gradient-to-r from-stone-100 to-stone-50 rounded-2xl px-4 py-3 border border-stone-200/50">
                 <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-semibold mt-0.5 shadow-sm">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-[var(--color-accent)] text-white flex items-center justify-center text-xs font-semibold mt-0.5 shadow-sm">
                     {userInitial}
                   </div>
                   <div className="flex-1">
@@ -100,7 +100,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       value={editContent}
                       onChange={(e) => setEditContent(e.target.value)}
                       className="w-full p-2 border border-gray-300 rounded-lg resize-none bg-white
-                        focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400
+                        focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/30 focus:border-[var(--color-accent)]
                         text-sm leading-relaxed"
                       rows={Math.max(2, editContent.split('\n').length)}
                       autoFocus
@@ -138,7 +138,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
               /* Display mode - with subtle gradient background */
               <div className="bg-gradient-to-r from-stone-100 to-stone-50 rounded-2xl px-4 py-3 border border-stone-200/50">
                 <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xs font-semibold shadow-sm">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-[var(--color-accent)] text-white flex items-center justify-center text-xs font-semibold shadow-sm">
                     {userInitial}
                   </div>
                   <div className="flex-1 text-sm leading-relaxed text-stone-800">

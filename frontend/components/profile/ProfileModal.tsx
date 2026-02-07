@@ -249,7 +249,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 key={tab.key}
                 className={`py-4 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.key
-                    ? 'border-indigo-500 text-indigo-600'
+                    ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                     : 'border-transparent text-gray-500 hover:text-gray-700'
                 }`}
                 onClick={() => setActiveTab(tab.key)}
@@ -261,7 +261,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <button
             className={`py-4 text-sm font-medium border-b-2 transition-colors ${
               activeTab === PERSONA_TAB.key
-                ? 'border-indigo-500 text-indigo-600'
+                ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                 : 'border-transparent text-gray-500 hover:text-gray-700'
             }`}
             onClick={() => setActiveTab(PERSONA_TAB.key)}
@@ -288,7 +288,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {activeTab === 'softSkills' && !showAssessment && (
                 <button
                   onClick={() => setShowAssessment(true)}
-                  className="w-full mt-6 px-4 py-3 bg-indigo-500 text-white rounded-lg text-sm font-medium hover:bg-indigo-600 transition-colors"
+                  className="w-full mt-6 px-4 py-3 bg-[var(--color-accent)] text-white rounded-lg text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors"
                 >
                   Take Assessment
                 </button>
@@ -354,12 +354,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                             min="1"
                             max="5"
                             step="1"
-                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[var(--color-accent)]"
                             value={profileData[field.key] || 3}
                             onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           />
                           <span className="text-xs text-gray-500 w-20 text-right flex-shrink-0">Very important</span>
-                          <div className="w-10 h-10 flex items-center justify-center bg-indigo-500 text-white font-semibold rounded-lg text-lg flex-shrink-0">
+                          <div className="w-10 h-10 flex items-center justify-center bg-[var(--color-accent)] text-white font-semibold rounded-lg text-lg flex-shrink-0">
                             {profileData[field.key] || 3}
                           </div>
                         </div>
@@ -378,7 +378,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         </div>
                       </div>
                     ) : field.type === 'currency' ? (
-                      <div className="flex items-center border-2 border-gray-300 rounded-lg focus-within:border-indigo-500 transition-colors duration-200">
+                      <div className="flex items-center border-2 border-gray-300 rounded-lg focus-within:border-[var(--color-accent)] transition-colors duration-200">
                         <span className="px-4 py-3 text-gray-500 bg-gray-50 border-r border-gray-300 rounded-l-lg">$</span>
                         <input
                           type="number"
@@ -392,7 +392,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       </div>
                     ) : field.type === 'select' ? (
                       <select
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none bg-white appearance-none cursor-pointer"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none bg-white appearance-none cursor-pointer"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
@@ -406,14 +406,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       <input
                         type="number"
                         min="0"
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || ''}
                       />
                     ) : field.type === 'timezone' ? (
                       <select
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none bg-white appearance-none cursor-pointer"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none bg-white appearance-none cursor-pointer"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
@@ -438,7 +438,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       </select>
                     ) : field.type === 'textarea' ? (
                       <textarea
-                        className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -446,7 +446,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     ) : (
                       <input
                         type="text"
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-indigo-500 focus:outline-none"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -492,7 +492,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-br from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+          className="fixed bottom-8 right-8 w-14 h-14 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
           title="Save Profile"
         >
           {isSaving ? (

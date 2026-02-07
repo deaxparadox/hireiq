@@ -157,8 +157,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
-              <Activity className="w-5 h-5 text-indigo-600" />
+            <div className="w-10 h-10 rounded-lg bg-[var(--color-accent-light)] flex items-center justify-center">
+              <Activity className="w-5 h-5 text-[var(--color-accent)]" />
             </div>
             <div>
               <h2 className="text-xl font-bold text-gray-900">Tracking</h2>
@@ -182,7 +182,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'border-indigo-600 text-indigo-600'
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -200,8 +200,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         {!session?.access_token ? (
           <div className="flex items-center justify-center h-full p-8">
             <div className="flex flex-col items-center gap-6 text-center max-w-md">
-              <div className="w-16 h-16 rounded-full bg-indigo-100 flex items-center justify-center">
-                <Activity className="w-8 h-8 text-indigo-600" />
+              <div className="w-16 h-16 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center">
+                <Activity className="w-8 h-8 text-[var(--color-accent)]" />
               </div>
               <div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">Track Your Job Search</h3>
@@ -215,7 +215,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     onClose();
                     onNavigateToAuth?.();
                   }}
-                  className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors font-medium"
+                  className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors font-medium"
                 >
                   Sign Up - It's Free
                 </button>
@@ -234,7 +234,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         ) : loading ? (
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3">
-              <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-8 h-8 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin"></div>
               <p className="text-sm text-gray-500">Loading tracking data...</p>
             </div>
           </div>
@@ -245,7 +245,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               <p className="text-gray-600">{error}</p>
               <button
                 onClick={fetchSummary}
-                className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors"
               >
                 Try Again
               </button>
@@ -346,7 +346,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       <h3 className="text-lg font-semibold text-gray-900">Recent Activity</h3>
                       <button
                         onClick={() => setActiveTab('activities')}
-                        className="text-sm text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] flex items-center gap-1"
                       >
                         View all <ChevronRight className="w-4 h-4" />
                       </button>
@@ -389,7 +389,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       <h3 className="text-lg font-semibold text-gray-900">Upcoming Reminders</h3>
                       <button
                         onClick={() => setActiveTab('reminders')}
-                        className="text-sm text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] flex items-center gap-1"
                       >
                         View all <ChevronRight className="w-4 h-4" />
                       </button>

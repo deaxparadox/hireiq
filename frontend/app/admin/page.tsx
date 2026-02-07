@@ -124,7 +124,7 @@ export default function AdminDashboard() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 animate-spin text-indigo-600" />
+          <RefreshCw className="w-5 h-5 animate-spin text-[var(--color-accent)]" />
           <span className="text-gray-500">Verifying admin access...</span>
         </div>
       </div>
@@ -155,7 +155,7 @@ export default function AdminDashboard() {
               </Link>
               <div className="h-6 w-px bg-gray-300" />
               <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-indigo-600" />
+                <Shield className="w-5 h-5 text-[var(--color-accent)]" />
                 <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
               </div>
             </div>
@@ -184,8 +184,8 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <div className="bg-white rounded-xl border border-gray-200 p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-indigo-100 rounded-lg">
-                <Users className="w-5 h-5 text-indigo-600" />
+              <div className="p-2 bg-[var(--color-accent-light)] rounded-lg">
+                <Users className="w-5 h-5 text-[var(--color-accent)]" />
               </div>
               <span className="text-sm font-medium text-gray-600">Total Users</span>
             </div>
@@ -248,11 +248,11 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <Link
             href="/admin/users"
-            className="bg-white rounded-xl border border-gray-200 p-6 hover:border-indigo-300 hover:shadow-md transition-all group"
+            className="bg-white rounded-xl border border-gray-200 p-6 hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all group"
           >
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-indigo-100 rounded-lg group-hover:bg-indigo-200 transition-colors">
-                <Users className="w-6 h-6 text-indigo-600" />
+              <div className="p-3 bg-[var(--color-accent-light)] rounded-lg group-hover:bg-[var(--color-accent-light)] transition-colors">
+                <Users className="w-6 h-6 text-[var(--color-accent)]" />
               </div>
               <div>
                 <h3 className="font-semibold text-gray-900">User Management</h3>
@@ -263,7 +263,7 @@ export default function AdminDashboard() {
 
           <Link
             href="/admin/audit-logs"
-            className="bg-white rounded-xl border border-gray-200 p-6 hover:border-indigo-300 hover:shadow-md transition-all group"
+            className="bg-white rounded-xl border border-gray-200 p-6 hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all group"
           >
             <div className="flex items-center gap-4">
               <div className="p-3 bg-amber-100 rounded-lg group-hover:bg-amber-200 transition-colors">

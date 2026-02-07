@@ -337,7 +337,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
         {/* Progress bar */}
         <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
           <div
-            className="h-full bg-indigo-500 transition-all duration-300"
+            className="h-full bg-[var(--color-accent)] transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -354,8 +354,8 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
               onClick={() => handleAnswer(option.value)}
               className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all duration-200 ${
                 answers[question.id] === option.value
-                  ? 'border-indigo-500 bg-indigo-50 text-indigo-700'
-                  : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
+                  : 'border-gray-200 hover:border-[var(--color-accent-light)] hover:bg-gray-50'
               }`}
             >
               <span className="text-sm">{option.label}</span>
@@ -387,7 +387,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
             <button
               onClick={handleComplete}
               disabled={!allAnswered}
-              className="px-6 py-2 bg-indigo-500 text-white rounded-lg text-sm font-medium hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-[var(--color-accent)] text-white rounded-lg text-sm font-medium hover:bg-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Complete
             </button>
@@ -395,7 +395,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
             <button
               onClick={handleNext}
               disabled={!currentAnswered}
-              className="flex items-center gap-1 px-4 py-2 text-sm text-indigo-600 hover:text-indigo-800 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
               <ArrowRightIcon className="w-4 h-4" />

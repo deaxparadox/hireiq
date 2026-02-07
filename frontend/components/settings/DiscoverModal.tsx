@@ -393,7 +393,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <div className="mt-6 text-center text-sm text-gray-400">
                     Showing {companies.length} curated matches
-                    <span className="ml-1 text-indigo-500">• Personalized for you</span>
+                    <span className="ml-1 text-[var(--color-accent)]">• Personalized for you</span>
                   </div>
                 )}
               </div>

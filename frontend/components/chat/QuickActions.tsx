@@ -55,17 +55,17 @@ const QuickActions: React.FC<QuickActionsProps> = ({
 
     switch (type) {
       case 'primary':
-        return `${baseStyles} bg-indigo-600 text-white border-indigo-600
-          hover:bg-indigo-700 hover:border-indigo-700 hover:shadow-indigo-200
-          focus:ring-indigo-500`;
+        return `${baseStyles} bg-[var(--color-accent)] text-white border-[var(--color-accent)]
+          hover:bg-[var(--color-accent-hover)] hover:border-[var(--color-accent-hover)] hover:shadow-[var(--color-accent-light)]
+          focus:ring-[var(--color-accent)]`;
       case 'secondary':
         return `${baseStyles} bg-white text-gray-700 border-gray-200
           hover:bg-gray-50 hover:border-gray-300 hover:shadow-gray-100
           focus:ring-gray-400`;
       case 'info':
-        return `${baseStyles} bg-indigo-50 text-indigo-700 border-indigo-100
-          hover:bg-indigo-100 hover:border-indigo-200 hover:shadow-indigo-100
-          focus:ring-indigo-400`;
+        return `${baseStyles} bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-[var(--color-accent-light)]
+          hover:bg-[var(--color-accent-light)] hover:border-[var(--color-accent)] hover:shadow-[var(--color-accent-light)]
+          focus:ring-[var(--color-accent)]`;
       case 'profile':
         return `${baseStyles} bg-emerald-50 text-emerald-700 border-emerald-100
           hover:bg-emerald-100 hover:border-emerald-200 hover:shadow-emerald-100

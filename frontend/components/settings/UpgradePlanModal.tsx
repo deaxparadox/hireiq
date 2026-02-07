@@ -147,7 +147,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
               key={tab.key}
               className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
-                  ? 'border-indigo-500 text-indigo-600'
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
               }`}
               onClick={() => setActiveTab(tab.key)}
@@ -175,7 +175,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
           {/* Free Tier Info */}
           <div className="p-5 rounded-xl border border-gray-200 bg-gray-50 mb-6">
             <div className="flex items-center gap-2 mb-2">
-              <Gift className="w-4 h-4 text-indigo-600" />
+              <Gift className="w-4 h-4 text-[var(--color-accent)]" />
               <h4 className="text-sm font-semibold text-gray-900">Free Tier</h4>
             </div>
             <p className="text-sm text-gray-500">
@@ -186,7 +186,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
           {/* Help Link */}
           <p className="text-sm text-gray-400">
             Questions?{' '}
-            <a href="#" className="text-indigo-600 hover:underline">
+            <a href="#" className="text-[var(--color-accent)] hover:underline">
               Contact support
             </a>
           </p>
@@ -246,7 +246,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
                       }}
                       className={`w-full py-3 px-4 rounded-lg text-sm font-medium transition-colors mb-6 ${
                         plan.buttonStyle === 'primary'
-                          ? 'bg-indigo-600 text-white hover:bg-indigo-700'
+                          ? 'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]'
                           : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                       }`}
                     >

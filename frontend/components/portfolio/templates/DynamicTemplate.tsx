@@ -78,7 +78,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
         return (
           <div className="flex flex-wrap gap-2">
             {items.map((item: string, idx: number) => (
-              <span key={idx} className="px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm">
+              <span key={idx} className="px-3 py-1 bg-[var(--color-accent-light)] text-[var(--color-accent)] rounded-full text-sm">
                 {item}
               </span>
             ))}
@@ -115,7 +115,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
     <div className="dynamic-portfolio max-w-4xl mx-auto">
       {/* Professional Summary */}
       {portfolioData.professional_summary && (
-        <div className="bg-white border-l-4 border-indigo-500 p-8 mb-8">
+        <div className="bg-white border-l-4 border-[var(--color-accent)] p-8 mb-8">
           <div className="flex items-start justify-between">
             <div className="flex-1">
               <h1 className="text-3xl font-bold text-gray-900 mb-2">Professional Profile</h1>
@@ -132,10 +132,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Skill Fluidity Map" && section.data?.skill_matrix) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-indigo-500 p-6">
+                <div className="border-l-4 border-[var(--color-accent)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-600 text-lg">🔄</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-light)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent)] text-lg">🔄</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Skill Fluidity Map</h2>
@@ -182,10 +182,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Industry Fit Matrix" && section.data?.industry_matrix) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-indigo-500 p-6">
+                <div className="border-l-4 border-[var(--color-accent)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-600 text-lg">🎯</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-light)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent)] text-lg">🎯</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Industry Fit Matrix</h2>
@@ -195,7 +195,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                   
                   <div className="mt-6 grid gap-4">
                     {section.data.industry_matrix.map((industry: any, idx: number) => (
-                      <div key={idx} className="bg-gradient-to-r from-gray-50 to-indigo-50 rounded-lg p-5 border border-gray-100">
+                      <div key={idx} className="bg-gradient-to-r from-gray-50 to-[var(--color-accent-subtle)] rounded-lg p-5 border border-gray-100">
                         <div className="flex items-start justify-between mb-3">
                           <h3 className="text-lg font-bold text-gray-900">{industry.industry}</h3>
                           <div className="flex items-center space-x-3">
@@ -222,10 +222,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Leadership DNA" && section.data) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-indigo-500 p-6">
+                <div className="border-l-4 border-[var(--color-accent)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-600 text-lg">🧠</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-light)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent)] text-lg">🧠</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Leadership DNA</h2>
@@ -235,19 +235,19 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                   
                   <div className="mt-6 grid gap-6">
                     {section.data.personality && (
-                      <div className="bg-indigo-50 rounded-lg p-5 border border-indigo-100">
-                        <h3 className="text-sm font-bold text-indigo-900 uppercase tracking-wide mb-2">Personality Profile</h3>
+                      <div className="bg-[var(--color-accent-subtle)] rounded-lg p-5 border border-[var(--color-accent-light)]">
+                        <h3 className="text-sm font-bold text-[var(--color-accent)] uppercase tracking-wide mb-2">Personality Profile</h3>
                         <p className="text-gray-800 font-medium text-lg">{section.data.personality}</p>
                       </div>
                     )}
 
                     {section.data.superpowers && section.data.superpowers.length > 0 && (
-                      <div className="bg-gradient-to-r from-indigo-50 to-violet-50 rounded-lg p-5 border border-indigo-100">
-                        <h3 className="text-sm font-bold text-indigo-900 uppercase tracking-wide mb-4">Leadership Superpowers</h3>
+                      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-5 border border-[var(--color-accent-light)]">
+                        <h3 className="text-sm font-bold text-[var(--color-accent)] uppercase tracking-wide mb-4">Leadership Superpowers</h3>
                         <div className="space-y-3">
                           {section.data.superpowers.map((power: string, idx: number) => (
                             <div key={idx} className="flex items-start">
-                              <div className="w-2 h-2 bg-indigo-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                              <div className="w-2 h-2 bg-[var(--color-accent)] rounded-full mt-2 mr-3 flex-shrink-0"></div>
                               <p className="text-gray-700 leading-relaxed">{power}</p>
                             </div>
                           ))}
@@ -256,7 +256,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                     )}
 
                     {section.data.growth_edge && section.data.growth_edge.length > 0 && (
-                      <div className="bg-gradient-to-r from-violet-50 to-indigo-50 rounded-lg p-5 border border-violet-100">
+                      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-5 border border-violet-100">
                         <h3 className="text-sm font-bold text-violet-900 uppercase tracking-wide mb-4">Growth Edge</h3>
                         <div className="space-y-3">
                           {section.data.growth_edge.map((edge: string, idx: number) => (
@@ -277,10 +277,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Hidden Assets" && section.data?.hidden_assets) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-indigo-500 p-6">
+                <div className="border-l-4 border-[var(--color-accent)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-600 text-lg">💎</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-light)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent)] text-lg">💎</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Hidden Assets</h2>
@@ -290,9 +290,9 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                   
                   <div className="mt-6 grid gap-4">
                     {section.data.hidden_assets.map((asset: any, idx: number) => (
-                      <div key={idx} className="bg-gradient-to-r from-indigo-50 to-indigo-50 rounded-lg p-5 border border-indigo-100">
+                      <div key={idx} className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-5 border border-[var(--color-accent-light)]">
                         <div className="flex items-start">
-                          <div className="w-3 h-3 bg-indigo-500 rounded-full mt-1.5 mr-4 flex-shrink-0"></div>
+                          <div className="w-3 h-3 bg-[var(--color-accent)] rounded-full mt-1.5 mr-4 flex-shrink-0"></div>
                           <div className="flex-1">
                             <h4 className="font-bold text-gray-900 mb-2">{asset.asset}</h4>
                             <p className="text-gray-700 leading-relaxed">{asset.value}</p>
@@ -309,10 +309,10 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           if (section.title === "Aspirational Path" && section.data) {
             return (
               <div key={index} className="bg-white border border-gray-200 mb-8">
-                <div className="border-l-4 border-indigo-500 p-6">
+                <div className="border-l-4 border-[var(--color-accent)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-600 text-lg">🚀</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-light)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent)] text-lg">🚀</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-900">Aspirational Path</h2>
@@ -323,23 +323,23 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                   {/* Career Path Visualization */}
                   {section.data.career_path && (
                     <div className="mt-6 mb-8">
-                      <div className="bg-gradient-to-br from-indigo-50 to-violet-50 rounded-lg p-6 border border-indigo-100">
-                        <h3 className="text-sm font-bold text-indigo-900 uppercase tracking-wide mb-4">Career Progression</h3>
+                      <div className="bg-gradient-to-br from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-6 border border-[var(--color-accent-light)]">
+                        <h3 className="text-sm font-bold text-[var(--color-accent)] uppercase tracking-wide mb-4">Career Progression</h3>
                         <div className="flex flex-col items-center space-y-4">
                           {section.data.career_path.split(' → ').map((role: string, idx: number, array: string[]) => (
                             <div key={idx} className="text-center">
-                              <div className="bg-white rounded-lg px-6 py-4 border border-indigo-200 shadow-sm">
+                              <div className="bg-white rounded-lg px-6 py-4 border border-[var(--color-accent-light)] shadow-sm">
                                 <div className="font-bold text-gray-900 text-lg">{role.split(' (')[0]}</div>
                                 {role.includes('(') && (
-                                  <div className="text-indigo-600 text-sm font-medium mt-1">
+                                  <div className="text-[var(--color-accent)] text-sm font-medium mt-1">
                                     {role.match(/\(([^)]+)\)/)?.[1]}
                                   </div>
                                 )}
                               </div>
                               {idx < array.length - 1 && (
                                 <div className="mt-3 mb-3">
-                                  <div className="w-0.5 h-6 bg-indigo-300 mx-auto"></div>
-                                  <div className="text-indigo-600 text-lg font-bold">↓</div>
+                                  <div className="w-0.5 h-6 bg-[var(--color-accent-light)] mx-auto"></div>
+                                  <div className="text-[var(--color-accent)] text-lg font-bold">↓</div>
                                 </div>
                               )}
                             </div>
@@ -381,7 +381,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
           return (
             <div key={index} className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
               <div className="flex items-center mb-4">
-                {IconComponent && <IconComponent className="w-6 h-6 text-indigo-600 mr-3" />}
+                {IconComponent && <IconComponent className="w-6 h-6 text-[var(--color-accent)] mr-3" />}
                 <h3 className="text-lg font-semibold text-gray-900">{section.title}</h3>
               </div>
               
@@ -423,18 +423,18 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
             {/* Skill Fluidity Map Placeholder */}
             {!hasSkillMap && (
               <div className="bg-white border border-gray-200 mb-8 opacity-60">
-                <div className="border-l-4 border-indigo-300 p-6">
+                <div className="border-l-4 border-[var(--color-accent-light)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-400 text-lg">🔄</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-subtle)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent-light)] text-lg">🔄</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-400">Skill Fluidity Map</h2>
                       <p className="text-gray-400 text-sm">How your skills translate across different contexts</p>
                     </div>
                   </div>
-                  <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mt-4">
-                    <p className="text-indigo-700 text-sm">
+                  <div className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-lg p-4 mt-4">
+                    <p className="text-[var(--color-accent)] text-sm">
                       <span className="font-semibold">Complete your profile to unlock:</span> Add your <span className="font-medium">skills</span>, <span className="font-medium">current role</span>, and <span className="font-medium">project experience</span> in the Essential Info and Extended Info tabs.
                     </p>
                   </div>
@@ -445,18 +445,18 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
             {/* Industry Fit Matrix Placeholder */}
             {!hasIndustryMatrix && (
               <div className="bg-white border border-gray-200 mb-8 opacity-60">
-                <div className="border-l-4 border-indigo-300 p-6">
+                <div className="border-l-4 border-[var(--color-accent-light)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-400 text-lg">🎯</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-subtle)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent-light)] text-lg">🎯</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-400">Industry Fit Matrix</h2>
                       <p className="text-gray-400 text-sm">Where your profile creates unique value</p>
                     </div>
                   </div>
-                  <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mt-4">
-                    <p className="text-indigo-700 text-sm">
+                  <div className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-lg p-4 mt-4">
+                    <p className="text-[var(--color-accent)] text-sm">
                       <span className="font-semibold">Complete your profile to unlock:</span> Add your <span className="font-medium">target industry</span>, <span className="font-medium">target role</span>, and <span className="font-medium">years of experience</span> in the Essential Info tab.
                     </p>
                   </div>
@@ -467,18 +467,18 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
             {/* Aspirational Path Placeholder */}
             {!hasAspirations && (
               <div className="bg-white border border-gray-200 mb-8 opacity-60">
-                <div className="border-l-4 border-indigo-300 p-6">
+                <div className="border-l-4 border-[var(--color-accent-light)] p-6">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-indigo-50 rounded-lg flex items-center justify-center mr-4">
-                      <span className="text-indigo-400 text-lg">🚀</span>
+                    <div className="w-10 h-10 bg-[var(--color-accent-subtle)] rounded-lg flex items-center justify-center mr-4">
+                      <span className="text-[var(--color-accent-light)] text-lg">🚀</span>
                     </div>
                     <div>
                       <h2 className="text-xl font-bold text-gray-400">Aspirational Path</h2>
                       <p className="text-gray-400 text-sm">Strategic career progression pathway</p>
                     </div>
                   </div>
-                  <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4 mt-4">
-                    <p className="text-indigo-700 text-sm">
+                  <div className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-lg p-4 mt-4">
+                    <p className="text-[var(--color-accent)] text-sm">
                       <span className="font-semibold">Complete your profile to unlock:</span> Add your <span className="font-medium">career goal</span>, <span className="font-medium">target role</span>, and <span className="font-medium">current role</span> in the Essential Info tab.
                     </p>
                   </div>

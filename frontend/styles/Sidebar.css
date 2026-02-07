@@ -22,7 +22,7 @@
 
 /* Sidebar Icon Colors */
 .sidebar-accent-icon {
-  color: #6366F1;
+  color: var(--color-accent);
 }
 
 /* Sidebar Text Colors */
@@ -42,24 +42,25 @@
 
 /* New Chat Button */
 .sidebar-new-chat-button {
-  background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+  background: var(--color-accent);
   color: white;
-  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+  box-shadow: 0 2px 4px rgba(108, 92, 231, 0.2);
 }
 
 .sidebar-new-chat-button:hover {
-  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+  background: var(--color-accent-hover);
+  box-shadow: 0 4px 8px rgba(108, 92, 231, 0.3);
   transform: scale(1.05);
 }
 
 /* Profile Button States */
 .profile-button-active {
-  background-color: rgba(99, 102, 241, 0.05);
-  color: #6366F1;
+  background-color: var(--color-accent-subtle);
+  color: var(--color-accent);
 }
 
 .profile-button-active:hover {
-  background-color: rgba(99, 102, 241, 0.1);
+  background-color: var(--color-accent-light);
 }
 
 /* Account Button */
@@ -193,7 +194,7 @@
 }
 
 .account-dropdown-plan-badge {
-  background: #6366F1;
+  background: var(--color-accent);
   color: white;
   padding: 2px 8px;
   border-radius: 12px;

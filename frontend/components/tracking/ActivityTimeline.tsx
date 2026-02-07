@@ -306,7 +306,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                       setShowFilter(false);
                     }}
                     className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 first:rounded-t-lg last:rounded-b-lg ${
-                      filterType === option.value ? 'bg-indigo-50 text-indigo-600' : 'text-gray-700'
+                      filterType === option.value ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'text-gray-700'
                     }`}
                   >
                     {option.label}
@@ -321,14 +321,14 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       {/* Timeline */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : error ? (
         <div className="text-center py-12 text-gray-500">
           <p>{error}</p>
           <button
             onClick={() => fetchActivities(true)}
-            className="mt-2 text-indigo-600 hover:text-indigo-700"
+            className="mt-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
           >
             Try again
           </button>
@@ -402,7 +402,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
             <div className="p-4 text-center">
               <button
                 onClick={loadMore}
-                className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
+                className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium"
               >
                 Load more activities
               </button>
