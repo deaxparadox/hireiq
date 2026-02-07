@@ -61,4 +61,7 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+
+  /* Card typography */
+  --font-family-card: var(--font-card), 'Plus Jakarta Sans', -apple-system, sans-serif;
 }

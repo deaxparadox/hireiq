@@ -329,7 +329,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                       Personalizing matches based on your profile...
                     </div>
                     {/* Skeleton grid - 8 skeletons for curated feel */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
                       {Array.from({ length: 8 }).map((_, i) => (
                         <OpportunityCardSkeleton key={i} />
                       ))}
@@ -355,7 +355,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
                     {companies.map((company, index) => {
                       const companyId = company.company_id || company.id || company.name;
                       return (

@@ -77,6 +77,7 @@ export default function OpportunityCardHeader({
         <span
           key="hiring"
           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100"
+          style={{ fontFamily: 'var(--font-family-card)' }}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Hiring · {company.active_job_count}
@@ -104,6 +105,7 @@ export default function OpportunityCardHeader({
           <span
             key="type"
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-50 text-gray-700 text-xs font-medium border border-gray-200"
+            style={{ fontFamily: 'var(--font-family-card)' }}
           >
             {company.company_type}
           </span>
@@ -132,6 +134,7 @@ export default function OpportunityCardHeader({
             <span
               key="workstyle"
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
+              style={{ fontFamily: 'var(--font-family-card)' }}
             >
               {workStyle}
             </span>
@@ -149,7 +152,10 @@ export default function OpportunityCardHeader({
       {/* Avatar/Icon */}
       <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center">
         {isCompany ? (
-          <span className="text-lg font-semibold text-gray-500">
+          <span
+            style={{ fontFamily: 'var(--font-family-card)' }}
+            className="text-lg font-bold text-gray-500"
+          >
             {getCompanyInitial()}
           </span>
         ) : (
@@ -160,7 +166,10 @@ export default function OpportunityCardHeader({
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Name and meta - compact */}
-        <h3 className="text-base font-semibold text-gray-900 truncate leading-tight mb-0.5">
+        <h3
+          style={{ fontFamily: 'var(--font-family-card)' }}
+          className="text-lg font-bold text-gray-900 truncate leading-tight mb-0.5"
+        >
           {opportunity.name}
         </h3>
 

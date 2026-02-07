@@ -65,25 +65,28 @@ export default function OpportunityDetailsSection({
   };
 
   return (
-    <div className="pt-2.5 border-t-2 border-gray-100">
-      {/* Toggle button - improved contrast */}
+    <div className="pt-2.5 border-t border-gray-100">
+      {/* Toggle button - accent purple, card font */}
       <button
         onClick={(e) => {
           e.stopPropagation();
           onToggle();
         }}
-        className="w-full flex items-center justify-between py-2.5 text-sm font-semibold text-gray-900 hover:text-[var(--color-accent)] transition-colors group"
+        className="w-full flex items-center justify-between py-2.5 text-sm font-medium text-[#6C5CE7] hover:text-[#5A4BD1] transition-colors group"
       >
-        <span className="flex items-center gap-2">
+        <span
+          style={{ fontFamily: 'var(--font-family-card)' }}
+          className="flex items-center gap-2"
+        >
           {isExpanded
             ? 'Show less'
             : 'Show company details'
           }
         </span>
         {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-gray-600 group-hover:text-[var(--color-accent)] transition-colors" />
+          <ChevronUp className="w-4 h-4 text-[#6C5CE7] group-hover:text-[#5A4BD1] transition-colors" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-gray-600 group-hover:text-[var(--color-accent)] transition-colors" />
+          <ChevronDown className="w-4 h-4 text-[#6C5CE7] group-hover:text-[#5A4BD1] transition-colors" />
         )}
       </button>
 
@@ -109,7 +112,7 @@ export default function OpportunityDetailsSection({
               {company.featured_job && (
                 <div className="p-4 bg-gray-50/70 rounded-xl border border-gray-200">
                   <div className="flex items-start justify-between mb-2">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
+                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide" style={{ fontFamily: 'var(--font-family-card)' }}>
                       Role for you
                     </p>
                   </div>
@@ -142,7 +145,7 @@ export default function OpportunityDetailsSection({
               {/* Company info */}
               {company.funding_stage && (
                 <div className="p-4 rounded-xl bg-purple-50/40 border border-purple-100/60">
-                  <h4 className="text-sm font-semibold text-purple-900 mb-3 flex items-center gap-2">
+                  <h4 className="text-sm font-semibold text-purple-900 mb-3 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-card)' }}>
                     <span className="text-purple-600">✨</span>
                     Company info
                   </h4>

@@ -244,6 +244,7 @@ export default function TierBadge({
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-md font-medium border ${config.bgClass} ${config.textClass} ${config.borderClass} ${sizeClass}`}
+      style={{ fontFamily: 'var(--font-family-card)' }}
       title={config.tooltip}
     >
       {config.showPulse && (

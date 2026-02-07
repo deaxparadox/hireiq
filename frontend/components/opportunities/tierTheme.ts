@@ -4,69 +4,83 @@
 // Single source of truth for all tier color mappings.
 // Tier A = Verified + matching jobs (green)
 // Tier B = Verified, no matching jobs (amber)
-// Tier C = Unverified/LLM-generated (slate)
+// Tier C = Unverified/LLM-generated (blue-purple)
 
 export type Tier = 'A' | 'B' | 'C';
 
 /**
  * Complete color scheme for a tier.
- * Only includes properties that are actually used by components.
+ * Redesigned for glow effect + flat sections (no inner boxes).
  */
 export interface TierColorScheme {
   // Card-level styling (OpportunityCard.tsx)
-  accentBar: string;       // Left accent bar background
-  cardBorder: string;      // Card border color on hover/focus
+  cardBorder: string;        // Card border color on hover/focus (fallback)
 
-  // Section styling (OpportunityValueSection.tsx - "Why you'd fit" section)
-  sectionBg: string;       // Section background
-  sectionText: string;     // Section heading text
-  iconColor: string;       // Section icon color
-  leftBorder: string;      // Left border accent
-  adviceText: string;      // Body text color
+  // Glow effect properties
+  glowGradient: string;      // Tailwind gradient classes for the glow blob
+  glowShadow: string;        // rgba() for outer box-shadow on hover
+  glowStaticOpacity: number; // Static border gradient opacity (no hover)
+  glowHoverOpacity: number;  // Border gradient opacity on hover
+
+  // Section styling - FLAT (no more boxes)
+  sectionText: string;       // Section heading text color
+  iconColor: string;         // Section icon color
+  adviceText: string;        // Body text color
+
+  // Badge accent (for tier-specific UI hints)
+  badgeAccent: string;       // Used in "Why you match" section header
 }
 
 const TIER_A: TierColorScheme = {
   // Green theme - best matches (verified + matching jobs)
-  accentBar: 'bg-green-500',
   cardBorder: 'border-green-200',
-  sectionBg: 'bg-green-50/40',
-  sectionText: 'text-green-900',
+  glowGradient: 'from-emerald-400 via-green-500 to-teal-500',
+  glowShadow: 'rgba(16, 185, 129, 0.15)',
+  glowStaticOpacity: 0.08,
+  glowHoverOpacity: 0.18,
+  sectionText: 'text-green-800',
   iconColor: 'text-green-600',
-  leftBorder: 'border-l-green-400',
-  adviceText: 'text-green-800/90',
+  adviceText: 'text-gray-700',
+  badgeAccent: 'text-green-700',
 };
 
 const TIER_B: TierColorScheme = {
   // Amber theme - verified but no matching jobs
-  accentBar: 'bg-amber-500',
   cardBorder: 'border-amber-200',
-  sectionBg: 'bg-amber-50/40',
-  sectionText: 'text-amber-900',
+  glowGradient: 'from-amber-400 via-yellow-500 to-orange-400',
+  glowShadow: 'rgba(245, 158, 11, 0.15)',
+  glowStaticOpacity: 0.08,
+  glowHoverOpacity: 0.18,
+  sectionText: 'text-amber-800',
   iconColor: 'text-amber-600',
-  leftBorder: 'border-l-amber-400',
-  adviceText: 'text-amber-800/90',
+  adviceText: 'text-gray-700',
+  badgeAccent: 'text-amber-700',
 };
 
 const TIER_C: TierColorScheme = {
-  // Slate theme - unverified/LLM-generated
-  accentBar: 'bg-slate-400',
+  // Blue-purple theme - unverified/LLM-generated
   cardBorder: 'border-slate-200',
-  sectionBg: 'bg-slate-50/40',
-  sectionText: 'text-slate-900',
-  iconColor: 'text-slate-600',
-  leftBorder: 'border-l-slate-400',
-  adviceText: 'text-slate-800/90',
+  glowGradient: 'from-blue-400 via-indigo-500 to-purple-500',
+  glowShadow: 'rgba(99, 102, 241, 0.15)',
+  glowStaticOpacity: 0.06,
+  glowHoverOpacity: 0.14,
+  sectionText: 'text-gray-700',
+  iconColor: 'text-gray-500',
+  adviceText: 'text-gray-600',
+  badgeAccent: 'text-blue-600',
 };
 
 const DEFAULT_THEME: TierColorScheme = {
-  // Blue/indigo theme - fallback when tier is unknown
-  accentBar: 'bg-indigo-500',
+  // Indigo/purple theme - fallback when tier is unknown
   cardBorder: 'border-indigo-200',
-  sectionBg: 'bg-blue-50/40',
-  sectionText: 'text-blue-900',
-  iconColor: 'text-blue-600',
-  leftBorder: 'border-l-blue-400',
-  adviceText: 'text-blue-800/90',
+  glowGradient: 'from-indigo-400 via-purple-500 to-violet-500',
+  glowShadow: 'rgba(99, 102, 241, 0.12)',
+  glowStaticOpacity: 0.06,
+  glowHoverOpacity: 0.14,
+  sectionText: 'text-gray-700',
+  iconColor: 'text-gray-500',
+  adviceText: 'text-gray-600',
+  badgeAccent: 'text-indigo-600',
 };
 
 /**

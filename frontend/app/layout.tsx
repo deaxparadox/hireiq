@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, DM_Serif_Display } from "next/font/google";
+import { Inter, DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SettingsProvider } from "@/contexts/SettingsContext";
@@ -20,6 +20,14 @@ const dmSerif = DM_Serif_Display({
   weight: ["400"],
 });
 
+// Premium card typography font
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-card",
+  weight: ["500", "600", "700"],
+});
+
 export const metadata: Metadata = {
   title: "Career Advisor",
   description: "AI-powered career discovery platform",
@@ -31,7 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${dmSerif.variable}`}>
+    <html lang="en" className={`${inter.variable} ${dmSerif.variable} ${plusJakarta.variable}`}>
       <body className={`${inter.className} antialiased`}>
         <SettingsProvider>
           <ToastProvider>

@@ -24,8 +24,7 @@ export default function OpportunityCardSkeleton() {
         bg-white p-5 space-y-3 shadow-sm
       "
     >
-      {/* Left accent bar - default indigo for companies */}
-      <div className="absolute left-0 top-0 bottom-0 w-0.5 bg-gray-200 animate-pulse" />
+      {/* No left accent bar - matches new glow-based card design */}
 
       {/* Header Section - Company name, industry, save button */}
       <div className="flex items-start justify-between gap-3">
