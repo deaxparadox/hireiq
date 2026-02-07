@@ -17,11 +17,11 @@ export default function HeroSection() {
             </div>
 
             <h1 className="text-5xl md:text-7xl font-bold text-text-primary leading-tight">
-              Stop applying. Start targeting.
+              Your personal sales agent for landing jobs
             </h1>
 
             <p className="text-xl md:text-2xl text-text-secondary leading-relaxed">
-              Find who's hiring, who recruits for them, and where to meet them.
+              Stop applying, Start closing.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
