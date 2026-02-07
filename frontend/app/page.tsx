@@ -3,6 +3,7 @@ import HeroSection from '@/components/landing/HeroSection';
 import HowItWorksSection from '@/components/landing/HowItWorksSection';
 import WhyBetterSection from '@/components/landing/WhyBetterSection';
 import ProductPreviewSection from '@/components/landing/ProductPreviewSection';
+import CtaBanner from '@/components/landing/CtaBanner';
 import SocialProofSection from '@/components/landing/SocialProofSection';
 import PricingSection from '@/components/landing/PricingSection';
 import FinalCTASection from '@/components/landing/FinalCTASection';
@@ -16,6 +17,7 @@ export default function Home() {
       <HowItWorksSection />
       <WhyBetterSection />
       <ProductPreviewSection />
+      <CtaBanner />
       <SocialProofSection />
       <PricingSection />
       <FinalCTASection />

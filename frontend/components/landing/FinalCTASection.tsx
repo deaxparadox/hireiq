@@ -24,7 +24,7 @@ export default function FinalCTASection() {
       <div className="container mx-auto px-6">
         {/* Main CTA */}
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-6xl font-bold text-white mb-6">
+          <h2 className="text-4xl md:text-6xl font-bold text-white mb-6" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             Ready to Find Your Next Role?
           </h2>
           <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">

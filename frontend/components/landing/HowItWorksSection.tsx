@@ -37,7 +37,7 @@ export default function HowItWorksSection() {
     <section className="py-24 bg-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             How It Works
           </h2>
           <p className="text-xl text-text-secondary max-w-2xl mx-auto">
@@ -49,7 +49,7 @@ export default function HowItWorksSection() {
           {steps.map((step, index) => (
             <div
               key={step.title}
-              className="relative p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl group"
+              className="relative p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
             >
               {/* Step number */}
               <div className="absolute -top-4 left-8 bg-white px-3 py-1 rounded-full border-2 border-gray-100 group-hover:border-accent/30 transition-all">

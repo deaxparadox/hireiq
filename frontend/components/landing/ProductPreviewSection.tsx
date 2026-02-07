@@ -96,7 +96,7 @@ export default function ProductPreviewSection() {
     <section className="py-24 bg-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             Three Tools, One Workflow
           </h2>
           <p className="text-xl text-text-secondary max-w-2xl mx-auto">

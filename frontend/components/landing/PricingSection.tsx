@@ -26,7 +26,7 @@ export default function PricingSection() {
     <section className="py-24 bg-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             Simple Pricing
           </h2>
           <p className="text-xl text-text-secondary max-w-2xl mx-auto">
@@ -36,7 +36,7 @@ export default function PricingSection() {
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Free Plan */}
-          <div className="bg-white p-8 rounded-2xl border-2 border-accent/30 relative overflow-hidden group hover:shadow-2xl transition-all duration-300">
+          <div className="bg-white p-8 rounded-2xl border-2 border-accent/30 relative overflow-hidden group hover:shadow-2xl hover:-translate-y-0.5 transition-all duration-300">
             {/* Decorative gradient */}
             <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
 

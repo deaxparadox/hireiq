@@ -34,7 +34,7 @@ export default function SocialProofSection() {
     <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             Loved by Career Explorers
           </h2>
           <p className="text-xl text-text-secondary max-w-2xl mx-auto">
@@ -47,7 +47,7 @@ export default function SocialProofSection() {
           {testimonials.map((testimonial) => (
             <div
               key={testimonial.author}
-              className="bg-white p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl relative group"
+              className="bg-white p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 relative group"
             >
               {/* Quote icon */}
               <div className="absolute -top-4 left-6 w-8 h-8 bg-accent rounded-full flex items-center justify-center">
@@ -74,22 +74,6 @@ export default function SocialProofSection() {
           ))}
         </div>
 
-        {/* Company Logos Placeholder */}
-        <div className="text-center">
-          <p className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-8">
-            Used by professionals at
-          </p>
-          <div className="flex flex-wrap justify-center items-center gap-12 opacity-40">
-            {['Stripe', 'Spotify', 'Notion', 'Linear', 'Vercel', 'Figma'].map((company) => (
-              <div
-                key={company}
-                className="text-2xl font-bold text-gray-400"
-              >
-                {company}
-              </div>
-            ))}
-          </div>
-        </div>
       </div>
     </section>
   );

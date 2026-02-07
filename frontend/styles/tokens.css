@@ -14,11 +14,11 @@
   --color-text-muted: #8A8A82;
   --color-text-inverse: #FFFFFF;
 
-  /* Accent colors - slightly warmer indigo */
-  --color-accent: #5046E5;
-  --color-accent-hover: #4038C7;
-  --color-accent-light: #EEEEFF;
-  --color-accent-subtle: #F6F6FF;
+  /* Accent colors - refined purple */
+  --color-accent: #6C5CE7;
+  --color-accent-hover: #5B4BD5;
+  --color-accent-light: #EDE9FF;
+  --color-accent-subtle: #F6F4FF;
 
   /* Warm highlight for special elements */
   --color-warm-bg: #FAF9F6;
@@ -38,7 +38,7 @@
 
   /* Typography scale */
   --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-family-serif: var(--font-serif), 'Source Serif 4', 'Georgia', serif;
+  --font-family-serif: var(--font-serif), 'DM Serif Display', 'Georgia', serif;
   --font-size-xs: 0.75rem;    /* 12px */
   --font-size-sm: 0.875rem;   /* 14px */
   --font-size-base: 0.875rem; /* 14px - keeping consistent */

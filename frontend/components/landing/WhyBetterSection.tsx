@@ -30,7 +30,7 @@ export default function WhyBetterSection() {
     <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4">
+          <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             Why We're Different
           </h2>
           <p className="text-xl text-text-secondary max-w-3xl mx-auto">
@@ -42,7 +42,7 @@ export default function WhyBetterSection() {
           {benefits.map((benefit) => (
             <div
               key={benefit.title}
-              className="flex gap-6 p-8 bg-white rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl group"
+              className="flex gap-6 p-8 bg-white rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
             >
               {/* Icon */}
               <div className="flex-shrink-0">

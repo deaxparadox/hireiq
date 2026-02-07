@@ -64,7 +64,7 @@ export default function HeroSection() {
           </div>
 
           {/* Right: Visual Mockup */}
-          <div className="animate-fade-in-up delay-100">
+          <div className="animate-fade-in-up delay-100 animate-float">
             <MockUIVisual />
           </div>
         </div>
