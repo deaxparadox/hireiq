@@ -94,9 +94,23 @@ export default function OpportunityCard({
   const positioningAdvice = getPositioningAdvice();
 
   // Extract industry fit data for graph enrich display
+  // Priority: graph_why/graph_score (Week 1) > career_intelligence.industry_fit (legacy)
   const getIndustryFitData = () => {
     if (!isCompany) return { explanation: undefined, share: undefined };
     const company = opportunity as Company;
+
+    // ============================================================
+    // GRAPH RANKING FIELDS (Week 1: Ontology-Powered Ranking)
+    // Use graph_score/graph_why directly if available
+    // ============================================================
+    if (company.graph_score !== undefined && company.graph_score > 0) {
+      return {
+        explanation: company.graph_why,
+        share: company.graph_score,
+      };
+    }
+
+    // Legacy fallback: career_intelligence.industry_fit
     const industryFit = company.career_intelligence?.industry_fit;
     return {
       explanation: industryFit?.explanation,

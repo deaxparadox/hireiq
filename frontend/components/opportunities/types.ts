@@ -71,6 +71,17 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
     salary?: string;
     posted_date?: string;
   };
+  // ============================================================
+  // GRAPH RANKING FIELDS (Week 1: Ontology-Powered Ranking)
+  // Added by graph_ranking.py backend service
+  // ============================================================
+  // graph_score: P→I edge weight (0.0-1.0), e.g., 0.35 means
+  //              "35% of Software Developers work in this industry"
+  graph_score?: number;
+  // graph_why: Human-readable explanation of the score
+  //           e.g., "35% of Software Developers work in Information"
+  graph_why?: string;
+
   // Discover/browse fields
   is_trending?: boolean;
   is_new?: boolean;

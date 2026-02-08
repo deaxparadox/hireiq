@@ -393,6 +393,9 @@ class BrowseService:
                 "profession_keys": c.get("profession_keys"),
                 "language_keys": c.get("language_keys"),
                 "skill_ids": c.get("skill_ids"),
+                # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
+                "graph_score": c.get("graph_score"),
+                "graph_why": c.get("graph_why"),
             })
 
         return transformed

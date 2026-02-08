@@ -433,6 +433,13 @@ async def browse_companies(
                 "industry": industry,
                 "search": search,
                 "enrich": enrich
+            },
+            # ============================================================
+            # SERVER-DRIVEN FEATURE FLAGS (consistent with chat endpoint)
+            # Controls which UI elements the frontend should display
+            # ============================================================
+            "features": {
+                "show_graph_enrich": settings.enable_graph_enrich
             }
         }
 

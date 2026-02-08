@@ -6,6 +6,7 @@ import React from 'react';
 import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
+import IndustryFitBadge, { type IndustryFitBadgeInput } from './IndustryFitBadge';
 import StatusDropdown from './StatusDropdown';
 
 // Environment variable fallback for graph enrich UI elements
@@ -97,6 +98,21 @@ export default function OpportunityCardHeader({
       const hiringBadge = getHiringBadge();
       if (hiringBadge) {
         tags.push(hiringBadge);
+      }
+
+      // ============================================================
+      // INDUSTRY FIT BADGE (Week 1: Ontology-Powered Ranking)
+      // Shows P→I employment share when graph_score > 0
+      // Gated by shouldShowGraphEnrich feature flag
+      // ============================================================
+      if (shouldShowGraphEnrich && company.graph_score && company.graph_score > 0) {
+        const industryFitInput: IndustryFitBadgeInput = {
+          graph_score: company.graph_score,
+          graph_why: company.graph_why,
+        };
+        tags.push(
+          <IndustryFitBadge key="industry-fit" input={industryFitInput} size="xs" />
+        );
       }
 
       // Company type

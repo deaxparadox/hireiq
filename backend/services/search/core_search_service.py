@@ -179,6 +179,13 @@ async def execute_core_search(
         profile = user_profile or {}
         profile_fallback_fields = []  # Track fields that came from profile
 
+        # DEBUG: Log profile data for graph ranking diagnosis
+        print(f"[PROFILE_DEBUG] user_profile is {'set' if user_profile else 'None'}")
+        if profile:
+            print(f"[PROFILE_DEBUG] profile keys: {list(profile.keys())[:10]}")
+            print(f"[PROFILE_DEBUG] profile.target_role = {profile.get('target_role')}")
+            print(f"[PROFILE_DEBUG] profile.current_role = {profile.get('current_role')}")
+
         # target_role: extracted > profile.target_role > profile.current_role
         if not query_context.get("target_role"):
             profile_role = profile.get("target_role") or profile.get("current_role")
@@ -235,6 +242,76 @@ async def execute_core_search(
         soft_preferences = retrieval.soft_preferences
 
         logger.info(f"[{thread_id}] Retrieved {len(companies)} companies")
+
+        # ============================================================
+        # STEP 3.5: Graph-Aware Ranking (Ontology P→I edge weights)
+        #
+        # When enabled, applies graph scores to companies based on how well
+        # the company's industry aligns with the user's profession.
+        # Example: "35% of Software Developers work in Information Technology"
+        #
+        # CRITICAL: This affects SORT ORDER only, never tier assignment.
+        # Graph scores are merged into company data for downstream use.
+        #
+        # Feature flag: GRAPH_RANKING_ENABLED (default: False)
+        # ============================================================
+        graph_ranking_applied = False
+        if settings.graph_ranking_enabled:
+            from services.intelligence.graph_ranking import apply_graph_ranking
+
+            # Get profession key from normalized keys (canonical) or query context
+            # Priority: canonical key > normalized display value
+            profession_key = (
+                normalized_keys.get("target_role") or
+                normalized_keys.get("current_role")
+            )
+
+            # If no canonical key, try to normalize the display value from query_context
+            if not profession_key:
+                raw_role = query_context.get("target_role") or query_context.get("current_role")
+                if raw_role:
+                    # Normalize to canonical key using ontology cache
+                    from core.ontology_cache import get_ontology_cache
+                    ontology_cache = get_ontology_cache()
+                    # Get the nested professions dict from taxonomy
+                    professions = ontology_cache.profession_taxonomy.get("professions", {})
+
+                    from graph.components.normalization import fast_profession_lookup
+                    norm_result = fast_profession_lookup(raw_role.lower(), raw_role, professions)
+                    # fast_profession_lookup returns normalized_key, not key
+                    if norm_result and norm_result.get("normalized_key"):
+                        profession_key = norm_result["normalized_key"]
+                        logger.info(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
+
+            if profession_key:
+                # DEBUG: Log profession_key and first company's industry_key
+                print(f"[GRAPH_DEBUG] profession_key='{profession_key}'")
+                if companies:
+                    print(f"[GRAPH_DEBUG] First company: {companies[0].get('name')}, industry_key='{companies[0].get('industry_key')}'")
+
+                ranking_result = apply_graph_ranking(
+                    companies=companies,
+                    profession_key=profession_key,
+                    thread_id=thread_id
+                )
+                companies = ranking_result.companies
+                graph_ranking_applied = ranking_result.applied
+
+                # DEBUG: Log ranking result
+                print(f"[GRAPH_DEBUG] Applied: {ranking_result.applied}, Matched: {ranking_result.matched_count}")
+                if companies:
+                    print(f"[GRAPH_DEBUG] First company after ranking: graph_score={companies[0].get('graph_score')}, graph_why={companies[0].get('graph_why')}")
+
+                if ranking_result.applied:
+                    logger.info(
+                        f"[{thread_id}] STEP 3.5: Graph ranking applied - "
+                        f"{ranking_result.matched_count}/{len(companies)} matched"
+                    )
+            else:
+                print(f"[GRAPH_DEBUG] No profession_key found. normalized_keys={normalized_keys}, query_context target_role={query_context.get('target_role')}")
+                logger.info(f"[{thread_id}] STEP 3.5: Graph ranking skipped - no profession_key")
+        else:
+            logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking disabled (feature flag)")
 
         # ============================================================
         # STEP 4: Company Tiering
@@ -299,6 +376,17 @@ async def execute_core_search(
             if not c.get("company_id") and c.get("id"):
                 c["company_id"] = c["id"]
 
+        # ============================================================
+        # STEP 5.5: Sort by graph_score within tier (if graph ranking applied)
+        #
+        # Preserves tier order (A > B > C) but sorts by graph_score within each tier.
+        # This ensures companies with higher industry fit appear first in their tier.
+        # ============================================================
+        if graph_ranking_applied:
+            from services.intelligence.graph_ranking import sort_companies_by_graph_score
+            tiered_companies = sort_companies_by_graph_score(tiered_companies, within_tier=True)
+            logger.info(f"[{thread_id}] STEP 5.5: Sorted companies by graph_score within tier")
+
         # Apply limit
         final_companies = tiered_companies[:limit]
 
@@ -320,7 +408,9 @@ async def execute_core_search(
                 "hard_filter_fields": hard_filter_fields,
                 "soft_preferences": soft_preferences,
                 "total_before_limit": len(tiered_companies),
-                "processing_time": elapsed_time
+                "processing_time": elapsed_time,
+                # Graph ranking metadata (Week 1: Ontology-Powered Ranking)
+                "graph_ranking_applied": graph_ranking_applied,
             },
             # Transparency metadata (GPT 5.2)
             profile_fallback_used=len(profile_fallback_fields) > 0,

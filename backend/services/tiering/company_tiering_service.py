@@ -533,6 +533,10 @@ class TieredCompany(TypedDict, total=False):
     career_intelligence: Optional[Dict[str, Any]]
     relevance_score: Optional[float]
 
+    # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
+    graph_score: Optional[float]  # Employment share weight (e.g., 0.25 = 25%)
+    graph_why: Optional[str]  # Human-readable explanation
+
     # Normalized key columns (ontology-backed canonical keys for two-stage search)
     industry_key: Optional[str]
     location_key: Optional[str]
@@ -1251,6 +1255,10 @@ class CompanyTieringService:
             "profession_keys": company.get("profession_keys"),
             "language_keys": company.get("language_keys"),
             "skill_ids": company.get("skill_ids"),
+
+            # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
+            "graph_score": company.get("graph_score"),
+            "graph_why": company.get("graph_why"),
         }
 
         # CONTRACT ASSERTION: Verify tier fields in dev/test only

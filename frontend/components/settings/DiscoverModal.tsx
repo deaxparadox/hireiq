@@ -38,6 +38,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+  // Server-driven feature flags from browse API response
+  const [showGraphEnrich, setShowGraphEnrich] = useState<boolean | undefined>(undefined);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
   const [showNudgeModal, setShowNudgeModal] = useState(false);
@@ -230,7 +232,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         // - match_reasons: Why user fits this company
         // - positioning_advice: How to position yourself
         // - career_intelligence: Skill gaps, career paths
+        // - features.show_graph_enrich: Enable graph ranking UI (Week 1)
         setCompanies(data.companies || []);
+        // Store server-driven feature flags for UI rendering
+        setShowGraphEnrich(data.features?.show_graph_enrich);
       } else {
         setError('Companies browse feature coming soon');
         setCompanies([]);
@@ -374,6 +379,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                           onSave={handleSaveCompany}
                           isSaved={savedCompanyIds.includes(companyId)}
                           showMatchReasonsProminent={true}
+                          showGraphEnrich={showGraphEnrich}
                           onCardClick={() => {
                             if (company.website) {
                               window.open(
