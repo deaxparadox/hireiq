@@ -255,6 +255,18 @@
   animation: modalFadeIn 0.2s ease-out;
 }
 
+/* Ambient orb fade-in for landing page background */
+@keyframes orbFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0.08;
+    transform: scale(1);
+  }
+}
+
 /* Card hover lift effect */
 .hover-lift {
   transition: transform 0.3s ease, box-shadow 0.3s ease;

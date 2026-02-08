@@ -77,6 +77,34 @@
     gap: 1.25rem;
   }
 
+  .landing-heading-explore {
+    font-size: 1.75rem;
+  }
+
+  .landing-greeting {
+    font-size: 0.875rem;
+  }
+
+  .landing-chip {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+  }
+
+  .landing-orb-1 {
+    width: 260px;
+    height: 260px;
+  }
+
+  .landing-orb-2 {
+    width: 220px;
+    height: 220px;
+  }
+
+  /* Hide third orb on mobile */
+  .landing-orb-3 {
+    display: none;
+  }
+
   .message-container {
     padding: 1rem;
   }
@@ -123,5 +151,15 @@
   .animate-slide-in-from-center,
   .animate-pop-in {
     animation: none !important;
+  }
+
+  .landing-orb {
+    animation: none !important;
+    opacity: 0.06;
+  }
+
+  .landing-chip {
+    animation: none !important;
+    opacity: 1;
   }
 }

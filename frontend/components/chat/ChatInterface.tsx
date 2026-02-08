@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { Search, Sparkles, Building2 } from 'lucide-react';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
@@ -53,6 +54,24 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     return 'U';
   };
   const userInitial = getUserInitial();
+
+  // Time-of-day greeting
+  const getGreeting = (): string => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
+
+  // Extract first name from session metadata
+  const getUserFirstName = (): string | null => {
+    if (!session?.user) return null;
+    const name = session.user.user_metadata?.name || session.user.user_metadata?.full_name;
+    if (name && typeof name === 'string') {
+      return name.split(' ')[0];
+    }
+    return null;
+  };
 
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
@@ -377,12 +396,22 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       {/* Perplexity-style Landing Page - Centered heading + input */}
       {!hasMessages && (
         <div className={`landing-page-container ${isTransitioning ? 'landing-transitioning' : ''}`}>
+          {/* Decorative gradient orbs */}
+          <div className={`landing-orbs ${isTransitioning ? 'landing-header-exit' : ''}`}>
+            <div className="landing-orb landing-orb-1" />
+            <div className="landing-orb landing-orb-2" />
+            <div className="landing-orb landing-orb-3" />
+          </div>
+
           <div className="landing-content">
-            {/* Subtitle - fades out during transition */}
+            {/* Greeting + heading - fades out during transition */}
             <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              <p className="landing-subtitle font-semibold" style={{ fontFamily: 'var(--font-family-serif)' }}>
-                Explore new leads with natural language
+              <p className="landing-greeting">
+                {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
+              <h1 className="landing-heading-explore">
+                What would you like to explore?
+              </h1>
             </div>
 
             {/* Chat input - slides down during transition */}
@@ -403,8 +432,41 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
               {/* Centered hint text - fades out during transition */}
               <div className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}>
-                Try: "I'm a frontend developer interested in fintech startups" or "Show me companies in Amsterdam"
+                Try: &ldquo;I&rsquo;m a frontend developer interested in fintech startups&rdquo; or &ldquo;Show me companies in Amsterdam&rdquo;
               </div>
+            </div>
+
+            {/* Quick action chips - fade out during transition */}
+            <div className={`landing-quick-actions ${isTransitioning ? 'landing-header-exit' : ''}`}>
+              {[
+                { label: 'Companies hiring in AI', icon: Search },
+                { label: 'Fintech startups in NYC', icon: Building2 },
+                { label: 'Show me companies in Amsterdam', icon: Sparkles },
+              ].map((chip, i) => (
+                <button
+                  key={chip.label}
+                  className="landing-chip"
+                  style={{ animationDelay: `${200 + i * 80}ms` }}
+                  onClick={() => {
+                    setInputValue(chip.label);
+                    setTimeout(() => {
+                      sendMessage(chip.label);
+                      setInputValue('');
+                      if (!hasMessages && !isTransitioning) {
+                        setIsTransitioning(true);
+                        setTimeout(() => {
+                          setHasMessages(true);
+                          setIsTransitioning(false);
+                        }, 400);
+                      }
+                    }, 50);
+                  }}
+                  disabled={!sessionId || isTransitioning}
+                >
+                  <chip.icon className="landing-chip-icon" />
+                  {chip.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>

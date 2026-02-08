@@ -14,6 +14,8 @@ section + section {
   justify-content: center;
   min-height: 100vh;
   padding: 2rem;
+  position: relative;
+  overflow: hidden;
 }
 
 .landing-heading {
@@ -39,7 +41,9 @@ section + section {
   align-items: center;
   gap: 1.5rem;
   width: 100%;
-  max-width: 600px;
+  max-width: 640px;
+  position: relative;
+  z-index: 1;
 }
 
 .landing-input-container {
@@ -78,6 +82,117 @@ section + section {
 .landing-hint-exit {
   opacity: 0;
   transform: translateY(10px);
+}
+
+/* ========== LANDING GREETING & HEADING ========== */
+.landing-greeting {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--color-accent);
+  text-align: center;
+  margin: 0;
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+.landing-heading-explore {
+  font-family: var(--font-family-serif);
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+  text-align: center;
+  margin: 0;
+  line-height: 1.2;
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+/* ========== LANDING ORBS ========== */
+.landing-orbs {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.landing-orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  animation: orbFadeIn 1.2s ease-out forwards;
+}
+
+/* Purple orb — top-left */
+.landing-orb-1 {
+  width: 420px;
+  height: 420px;
+  top: 10%;
+  left: -5%;
+  background: radial-gradient(circle, rgba(108, 92, 231, 0.35) 0%, transparent 70%);
+  filter: blur(80px);
+  animation-delay: 0s;
+}
+
+/* Emerald orb — bottom-right */
+.landing-orb-2 {
+  width: 360px;
+  height: 360px;
+  bottom: 10%;
+  right: -5%;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.3) 0%, transparent 70%);
+  filter: blur(80px);
+  animation-delay: 0.3s;
+}
+
+/* Amber orb — top-right */
+.landing-orb-3 {
+  width: 300px;
+  height: 300px;
+  top: 5%;
+  right: 15%;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, transparent 70%);
+  filter: blur(80px);
+  animation-delay: 0.6s;
+}
+
+/* ========== LANDING QUICK ACTIONS ========== */
+.landing-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  transition: opacity 300ms ease-out, transform 300ms ease-out;
+}
+
+.landing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  cursor: pointer;
+  opacity: 0;
+  animation: fadeInUp 0.4s ease-out forwards;
+  transition: border-color 0.2s, color 0.2s, background-color 0.2s, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.landing-chip:hover {
+  border-color: var(--color-accent-light);
+  color: var(--color-accent);
+  background-color: var(--color-accent-subtle);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.landing-chip-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex-shrink: 0;
 }
 
 /* ========== CHAT INPUT STYLES ========== */
