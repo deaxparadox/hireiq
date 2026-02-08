@@ -146,7 +146,7 @@ export default function SignupPage() {
 
         {/* Login Link */}
         <div className="auth-links">
-          <p className="text-sm sidebar-text-secondary">
+          <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
             Already have an account?{' '}
             <Link href="/auth/login" className="auth-link">
               Sign in

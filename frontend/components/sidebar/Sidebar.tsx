@@ -280,8 +280,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'discover'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
             }`}
           >
             <Compass className="w-6 h-6" strokeWidth={1.5} />
@@ -296,8 +296,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'home'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
             }`}
           >
             <Plus className="w-6 h-6" strokeWidth={1.5} />
@@ -312,8 +312,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'saved'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
             }`}
           >
             <Building2 className="w-6 h-6" strokeWidth={1.5} />
@@ -328,8 +328,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'tracking'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
             }`}
           >
             <ListChecks className="w-6 h-6" strokeWidth={1.5} />
@@ -347,8 +347,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             onMouseLeave={() => setShowTooltip(false)}
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors relative ${
               activeNav === 'profile'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700'
+                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
+                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
             }`}
           >
             <UserCircle className="w-6 h-6" strokeWidth={1.5} />
@@ -365,7 +365,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           <div className="relative">
             <button
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              className="w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors overflow-hidden"
+              className="w-10 h-10 rounded-full bg-gray-100 hover:bg-[var(--color-accent-light)] flex items-center justify-center transition-colors overflow-hidden"
             >
               {user ? (
                 <span className="text-sm font-medium text-gray-600">
@@ -378,7 +378,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
             {/* Account Dropdown Menu */}
             {showAccountDropdown && (
-              <div className="absolute left-14 bottom-0 bg-white rounded-xl shadow-xl border border-gray-200 w-56 overflow-hidden z-50">
+              <div className="absolute left-14 bottom-0 bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-gray-200 w-56 overflow-hidden z-50 dropdown-animate-in">
                 {/* Header */}
                 <div className="px-4 py-3 border-b border-gray-100">
                   <div className="text-sm font-medium text-gray-900 truncate">

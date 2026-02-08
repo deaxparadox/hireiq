@@ -55,7 +55,7 @@ const MainLayout = () => {
       <div className="flex h-screen layout-background items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="auth-spinner w-8 h-8"></div>
-          <p className="text-sm sidebar-text-secondary">Initializing...</p>
+          <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Initializing...</p>
         </div>
       </div>
     );
