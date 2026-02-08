@@ -280,12 +280,12 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
     <div className="space-y-4">
       {/* Header with Filter */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gray-900">Activity Timeline</h3>
+        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Activity Timeline</h3>
 
         <div className="relative">
           <button
             onClick={() => setShowFilter(!showFilter)}
-            className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
+            className="flex items-center gap-2 px-3 py-2 text-sm border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-background)] transition-colors"
           >
             <Filter className="w-4 h-4" />
             {ACTIVITY_TYPE_OPTIONS.find(o => o.value === filterType)?.label || 'All Activities'}
@@ -298,7 +298,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                 className="fixed inset-0 z-10"
                 onClick={() => setShowFilter(false)}
               />
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20">
+              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-[var(--color-border)] z-20">
                 {ACTIVITY_TYPE_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -306,8 +306,8 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                       setFilterType(option.value);
                       setShowFilter(false);
                     }}
-                    className={`w-full px-4 py-2 text-left text-sm hover:bg-gray-50 first:rounded-t-lg last:rounded-b-lg ${
-                      filterType === option.value ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'text-gray-700'
+                    className={`w-full px-4 py-2 text-left text-sm hover:bg-[var(--color-background)] first:rounded-t-lg last:rounded-b-lg ${
+                      filterType === option.value ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'text-[var(--color-text-secondary)]'
                     }`}
                   >
                     {option.label}
@@ -335,19 +335,23 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           </button>
         </div>
       ) : activities.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-          <Activity className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-          <p className="text-gray-600 font-medium">No activities yet</p>
-          <p className="text-sm text-gray-500 mt-1">
-            Your activity will appear here as you use the platform
+        <div className="flex flex-col items-center text-center py-16 bg-white rounded-xl border border-[var(--color-border)]">
+          <div className="w-14 h-14 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center mb-4">
+            <Activity className="w-7 h-7 text-[var(--color-accent)]" />
+          </div>
+          <h4 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+            No activities yet
+          </h4>
+          <p className="text-sm text-[var(--color-text-muted)] max-w-xs">
+            Your timeline will fill up as you save companies, send emails, and track applications.
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+        <div className="bg-white rounded-xl border border-[var(--color-border)] divide-y divide-[var(--color-border-light)]">
           {Object.entries(groupedActivities).map(([date, dayActivities]) => (
             <div key={date}>
               {/* Date Header */}
-              <div className="px-4 py-2 bg-gray-50 text-xs font-medium text-gray-500 uppercase">
+              <div className="px-4 py-2 bg-[var(--color-background)] text-xs font-medium text-[var(--color-text-muted)] uppercase">
                 {new Date(date).toLocaleDateString('en-US', {
                   weekday: 'long',
                   month: 'long',
@@ -363,7 +367,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                 return (
                   <div
                     key={activity.id}
-                    className="flex items-start gap-4 p-4 hover:bg-gray-50 transition-colors"
+                    className="flex items-start gap-4 p-4 hover:bg-[var(--color-background)] transition-colors"
                   >
                     {/* Icon */}
                     <div className={`w-10 h-10 rounded-full ${config.bgColor} flex items-center justify-center flex-shrink-0`}>
@@ -372,13 +376,13 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
                     {/* Content */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-sm font-medium text-[var(--color-text-primary)]">
                         {getActivityDescription(activity)}
                       </p>
 
                       {/* Metadata */}
                       {activity.metadata && Object.keys(activity.metadata).length > 0 && (
-                        <div className="mt-1 text-xs text-gray-500">
+                        <div className="mt-1 text-xs text-[var(--color-text-muted)]">
                           {activity.metadata.old_status && activity.metadata.new_status && (
                             <span>{activity.metadata.old_status} → {activity.metadata.new_status}</span>
                           )}
@@ -388,7 +392,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                         </div>
                       )}
 
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-[var(--color-text-muted)] mt-1">
                         {formatRelativeTime(activity.created_at)}
                       </p>
                     </div>

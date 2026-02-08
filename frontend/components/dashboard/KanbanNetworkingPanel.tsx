@@ -147,7 +147,7 @@ Best regards`;
       </div>
 
       {/* Column Content */}
-      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 flex-1 overflow-y-auto p-3">
+      <div className="border-l border-r border-b rounded-b-lg bg-[var(--color-background)] flex-1 overflow-y-auto p-3">
         <div className="space-y-3">
           {/* ALWAYS show context header and contacts when a company is selected */}
           {currentContext?.company && (
@@ -255,6 +255,7 @@ Best regards`;
                                 </div>
                                 <button
                                   onClick={() => copyToClipboard(message, copyId)}
+                                  aria-label="Copy to clipboard"
                                   className="flex items-center gap-1.5 text-xs text-green-700 hover:text-green-800 bg-white px-2 py-1 rounded border border-green-200 hover:bg-green-50 transition-colors"
                                 >
                                   {copiedId === copyId ? (

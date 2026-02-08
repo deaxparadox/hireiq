@@ -278,17 +278,17 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
   };
 
   // Common input styles
-  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none";
-  const labelClass = "block text-sm font-medium text-gray-700 mb-1";
+  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-[var(--color-border)] focus:border-[var(--color-accent)] focus:outline-none";
+  const labelClass = "block text-sm font-medium text-[var(--color-text-secondary)] mb-1";
   const sectionClass = "mb-8";
-  const sectionTitleClass = "text-lg font-semibold text-gray-900 mb-4";
+  const sectionTitleClass = "text-lg font-semibold text-[var(--color-text-primary)] mb-4";
 
   return (
     <div className="max-w-3xl space-y-8">
       {/* Header */}
       <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-4 border border-[var(--color-accent-light)]">
-        <h3 className="text-lg font-semibold text-gray-900 mb-1">Resume</h3>
-        <p className="text-sm text-gray-600">This will be shown to companies to find you opportunities</p>
+        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">Resume</h3>
+        <p className="text-sm text-[var(--color-text-secondary)]">This will be shown to companies to find you opportunities</p>
       </div>
 
       {/* Contact Information */}
@@ -341,9 +341,9 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
       {/* Resume Upload */}
       <div className={sectionClass}>
         <h4 className={sectionTitleClass}>Resume File</h4>
-        <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-[var(--color-accent-light)] transition-colors">
-          <DocumentArrowUpIcon className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-          <p className="text-sm text-gray-600 mb-2">
+        <div className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center hover:border-[var(--color-accent-light)] transition-colors">
+          <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" />
+          <p className="text-sm text-[var(--color-text-secondary)] mb-2">
             {profileData.resume_file_name ? (
               <span className="text-[var(--color-accent)] font-medium">{profileData.resume_file_name}</span>
             ) : (
@@ -378,7 +378,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
         <div>
           <label className={labelClass}>
             Current Job Title
-            <span className="text-gray-500 text-xs ml-2">(Your current or most recent position)</span>
+            <span className="text-[var(--color-text-muted)] text-xs ml-2">(Your current or most recent position)</span>
           </label>
           <input
             type="text"
@@ -395,14 +395,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
         <h4 className={sectionTitleClass}>Education</h4>
         <div className="space-y-4">
           {getEducation().map((edu) => (
-            <div key={edu.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div key={edu.id} className="bg-[var(--color-background)] rounded-lg p-4 border border-[var(--color-border)]">
               <div className="flex justify-between items-start mb-4">
-                <div className="text-sm font-medium text-gray-700">
+                <div className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {edu.degree && edu.school ? `${edu.degree} from ${edu.school}` : 'New Education'}
                 </div>
                 <button
                   onClick={() => removeEducation(edu.id)}
-                  className="text-red-500 hover:text-red-700 p-1"
+                  className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
                   title="Remove"
                 >
                   <TrashIcon className="w-4 h-4" />
@@ -501,14 +501,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
         <h4 className={sectionTitleClass}>Work Experience</h4>
         <div className="space-y-4">
           {getWorkExperience().map((work) => (
-            <div key={work.id} className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+            <div key={work.id} className="bg-[var(--color-background)] rounded-lg p-4 border border-[var(--color-border)]">
               <div className="flex justify-between items-start mb-4">
-                <div className="text-sm font-medium text-gray-700">
+                <div className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {work.role && work.company ? `${work.role} at ${work.company}` : 'New Experience'}
                 </div>
                 <button
                   onClick={() => removeWorkExperience(work.id)}
-                  className="text-red-500 hover:text-red-700 p-1"
+                  className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
                   title="Remove"
                 >
                   <TrashIcon className="w-4 h-4" />
@@ -616,7 +616,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
               />
               <button
                 onClick={() => removeCertification(cert.id)}
-                className="text-red-500 hover:text-red-700 p-2"
+                className="text-[var(--color-error)] hover:text-[var(--color-error)] p-2"
                 title="Remove"
               >
                 <TrashIcon className="w-4 h-4" />

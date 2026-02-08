@@ -109,7 +109,7 @@ export default function KanbanCompanyList({
       </div>
 
       {/* Column Content */}
-      <div className="border-l border-r border-b rounded-b-lg bg-gray-50 flex-1 overflow-y-auto p-3">
+      <div className="border-l border-r border-b rounded-b-lg bg-[var(--color-background)] flex-1 overflow-y-auto p-3">
         <div className="space-y-4">
           {companies.map(company => {
             const companyName = company.company_data.name;
@@ -139,6 +139,7 @@ export default function KanbanCompanyList({
                     e.stopPropagation();
                     onDeleteCompany(company.id);
                   }}
+                  aria-label="Remove company"
                   className="absolute top-3 right-3 z-10 text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 bg-white/80"
                   title="Remove from list"
                 >

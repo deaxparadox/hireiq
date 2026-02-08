@@ -275,7 +275,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-gray-900">Reminders</h3>
+        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Reminders</h3>
         <button
           onClick={openCreateModal}
           className="flex items-center gap-2 px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm font-medium"
@@ -300,17 +300,21 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           </button>
         </div>
       ) : reminders.length === 0 ? (
-        <div className="text-center py-12 bg-white rounded-xl border border-gray-200">
-          <Bell className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-          <p className="text-gray-600 font-medium">No reminders</p>
-          <p className="text-sm text-gray-500 mt-1">
-            Create a reminder to stay on track with your job search
+        <div className="flex flex-col items-center text-center py-16 bg-white rounded-xl border border-[var(--color-border)]">
+          <div className="w-14 h-14 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center mb-4">
+            <Bell className="w-7 h-7 text-[var(--color-accent)]" />
+          </div>
+          <h4 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+            No reminders yet
+          </h4>
+          <p className="text-sm text-[var(--color-text-muted)] max-w-xs mb-5">
+            Set reminders to follow up with recruiters, prepare for interviews, and never miss a deadline.
           </p>
           <button
             onClick={openCreateModal}
-            className="mt-4 px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm"
+            className="px-5 py-2.5 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm font-medium"
           >
-            Create Reminder
+            Create Your First Reminder
           </button>
         </div>
       ) : (
@@ -520,41 +524,43 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
       className={`p-4 rounded-xl border ${
         reminder.is_overdue
           ? 'border-red-200 bg-red-50'
-          : 'border-gray-200 bg-white'
+          : 'border-[var(--color-border)] bg-white'
       }`}
     >
       <div className="flex items-start gap-3">
         {/* Complete Button */}
         <button
           onClick={() => onComplete(reminder.id)}
+          role="checkbox"
+          aria-checked={false}
           className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-0.5 hover:bg-green-100 transition-colors ${
             reminder.is_overdue
               ? 'border-red-400 hover:border-green-500'
-              : 'border-gray-300 hover:border-green-500'
+              : 'border-[var(--color-border)] hover:border-green-500'
           }`}
           title="Mark complete"
         />
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900">{reminder.title}</p>
+          <p className="text-sm font-medium text-[var(--color-text-primary)]">{reminder.title}</p>
 
           <div className="flex items-center gap-2 mt-1 flex-wrap">
-            <span className="text-xs px-2 py-0.5 rounded bg-gray-100 text-gray-600">
+            <span className="text-xs px-2 py-0.5 rounded bg-[var(--color-background)] text-[var(--color-text-secondary)]">
               {getReminderTypeLabel(reminder.reminder_type)}
             </span>
 
             {reminder.company_name && (
-              <span className="text-xs text-gray-500">{reminder.company_name}</span>
+              <span className="text-xs text-[var(--color-text-muted)]">{reminder.company_name}</span>
             )}
           </div>
 
           {reminder.note && (
-            <p className="text-xs text-gray-500 mt-1 line-clamp-2">{reminder.note}</p>
+            <p className="text-xs text-[var(--color-text-muted)] mt-1 line-clamp-2">{reminder.note}</p>
           )}
 
           <p className={`text-xs mt-2 flex items-center gap-1 ${
-            reminder.is_overdue ? 'text-red-600 font-medium' : 'text-gray-400'
+            reminder.is_overdue ? 'text-red-600 font-medium' : 'text-[var(--color-text-muted)]'
           }`}>
             <Calendar className="w-3 h-3" />
             {formatDueDate(reminder.due_at)}

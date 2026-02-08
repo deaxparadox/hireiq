@@ -328,14 +328,14 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-gray-900">Power Skills Assessment</h3>
-          <span className="text-sm text-gray-500">
+          <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Power Skills Assessment</h3>
+          <span className="text-sm text-[var(--color-text-muted)]">
             Question {currentQuestion + 1} of {totalQuestions}
           </span>
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-[var(--color-border)] rounded-full overflow-hidden">
           <div
             className="h-full bg-[var(--color-accent)] transition-all duration-300"
             style={{ width: `${progress}%` }}
@@ -345,7 +345,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
 
       {/* Question */}
       <div className="flex-1">
-        <p className="text-base text-gray-700 mb-6">{question.question}</p>
+        <p className="text-base text-[var(--color-text-secondary)] mb-6">{question.question}</p>
 
         <div className="space-y-3">
           {question.options.map((option) => (
@@ -355,7 +355,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
               className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all duration-200 ${
                 answers[question.id] === option.value
                   ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                  : 'border-gray-200 hover:border-[var(--color-accent-light)] hover:bg-gray-50'
+                  : 'border-[var(--color-border)] hover:border-[var(--color-accent-light)] hover:bg-[var(--color-background)]'
               }`}
             >
               <span className="text-sm">{option.label}</span>
@@ -365,11 +365,11 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between mt-8 pt-4 border-t border-gray-200">
+      <div className="flex items-center justify-between mt-8 pt-4 border-t border-[var(--color-border)]">
         <button
           onClick={onCancel}
-          className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800"
-        >
+          className="px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+>
           Cancel
         </button>
 
@@ -377,7 +377,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
           <button
             onClick={handlePrevious}
             disabled={currentQuestion === 0}
-            className="flex items-center gap-1 px-4 py-2 text-sm text-gray-600 hover:text-gray-800 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ArrowLeftIcon className="w-4 h-4" />
             Previous

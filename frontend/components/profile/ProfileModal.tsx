@@ -229,32 +229,34 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const missingFields = currentSection ? getMissingFields(currentSection) : [];
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
+    <div className="fixed inset-0 bg-[var(--color-card)] z-[100] flex flex-col animate-modalFadeIn">
       {/* Header - Simple title + close */}
-      <div className="px-6 py-4 border-b border-gray-200 bg-white">
+      <div className="px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-card)]">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Profile</h2>
+          <h2 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>Profile</h2>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors"
           >
-            <XMarkIcon className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+            <XMarkIcon className="w-6 h-6 text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]" />
           </button>
         </div>
       </div>
 
       {/* Tab Navigation - Mercor style with indigo underline */}
-      <div className="border-b border-gray-200 bg-white">
-        <nav className="flex justify-between px-6">
+      <div className="border-b border-[var(--color-border)] bg-[var(--color-card)]">
+        <nav className="flex justify-between px-6" role="tablist">
           <div className="flex gap-8">
             {TABS.map((tab) => (
               <button
                 key={tab.key}
+                role="tab"
+                aria-selected={activeTab === tab.key}
                 className={`py-4 text-sm font-medium border-b-2 transition-colors ${
                   activeTab === tab.key
                     ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                    : 'border-transparent text-gray-500 hover:text-gray-700'
+                    : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
                 }`}
                 onClick={() => setActiveTab(tab.key)}
               >
@@ -263,10 +265,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             ))}
           </div>
           <button
+            role="tab"
+            aria-selected={activeTab === PERSONA_TAB.key}
             className={`py-4 text-sm font-medium border-b-2 transition-colors ${
               activeTab === PERSONA_TAB.key
                 ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
             }`}
             onClick={() => setActiveTab(PERSONA_TAB.key)}
           >
@@ -276,15 +280,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden" role="tabpanel">
+        <div key={activeTab} className="animate-fade-in-up flex-1 flex overflow-hidden">
         {isStandardFormTab && currentSection ? (
           <>
             {/* Left Sidebar - Section info + validation */}
-            <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+            <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)] bg-[var(--color-card)]">
+              <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2">
                 {PROFILE_FIELDS[currentSection].title}
               </h3>
-              <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+              <p className="text-sm text-[var(--color-text-muted)] mb-6 leading-relaxed">
                 {PROFILE_FIELDS[currentSection].description}
               </p>
 
@@ -301,8 +306,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {/* Validation warnings */}
               {missingFields.length > 0 && (
                 <div className="mt-6">
-                  <p className="text-sm font-medium text-red-500 mb-2">Missing required fields:</p>
-                  <ul className="list-disc list-inside text-sm text-red-500 space-y-1">
+                  <p className="text-sm font-medium text-[var(--color-error)] mb-2">Missing required fields:</p>
+                  <ul className="list-disc list-inside text-sm text-[var(--color-error)] space-y-1">
                     {missingFields.map(field => (
                       <li key={field}>{field}</li>
                     ))}
@@ -312,7 +317,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             {/* Right Form Area */}
-            <div className="flex-1 overflow-y-auto p-8 bg-white">
+            <div className="flex-1 overflow-y-auto p-8 bg-[var(--color-card)]">
               {/* Show assessment when active on Power Skills tab */}
               {activeTab === 'softSkills' && showAssessment ? (
                 <div className="max-w-2xl">
@@ -320,6 +325,27 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     onComplete={handleAssessmentComplete}
                     onCancel={() => setShowAssessment(false)}
                   />
+                </div>
+              ) : activeTab === 'softSkills' && !profileData.communication_style && !profileData.teamwork_leadership && !profileData.adaptability_creativity && !profileData.personality_type ? (
+                /* Power Skills empty state — encourage user to take the assessment */
+                <div className="flex flex-col items-center text-center py-16 max-w-md mx-auto">
+                  <div className="w-14 h-14 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center mb-4">
+                    <svg className="w-7 h-7 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 0 0-2.455 2.456Z" />
+                    </svg>
+                  </div>
+                  <h4 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                    Discover Your Power Skills
+                  </h4>
+                  <p className="text-sm text-[var(--color-text-muted)] mb-6">
+                    Take a quick 2-minute assessment to uncover your communication style, leadership approach, and personality traits. This helps us match you with the right teams and cultures.
+                  </p>
+                  <button
+                    onClick={() => setShowAssessment(true)}
+                    className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm font-medium"
+                  >
+                    Start Assessment
+                  </button>
                 </div>
               ) : (
               <div className="max-w-2xl space-y-6">
@@ -329,40 +355,40 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       /* Section header - displays title with info icon and hint */
                       <>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-900">{field.label}</span>
-                          <div className="w-4 h-4 rounded-full border border-gray-400 flex items-center justify-center text-xs text-gray-400">i</div>
+                          <span className="text-sm font-semibold text-[var(--color-text-primary)]">{field.label}</span>
+                          <div className="w-4 h-4 rounded-full border border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-text-muted)]">i</div>
                         </div>
                         {field.hint && (
-                          <p className="text-xs text-gray-500">{field.hint}</p>
+                          <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>
                         )}
                       </>
                     ) : (
                       /* Regular field rendering */
                       <>
-                        <label className={`block text-sm ${(field as any).bold ? 'font-semibold' : 'font-medium'} text-gray-700`}>
+                        <label className={`block text-sm ${(field as any).bold ? 'font-semibold' : 'font-medium'} text-[var(--color-text-secondary)]`}>
                           {field.label}
-                          {(field as any).required && <span className="text-red-500 ml-1">*</span>}
+                          {(field as any).required && <span className="text-[var(--color-error)] ml-1">*</span>}
                         </label>
 
                         {field.hint && (
-                          <p className="text-xs text-gray-500">{field.hint}</p>
+                          <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>
                         )}
 
                         {field.type === 'rating' ? (
                       <div className="mt-2">
                         {/* Slider row with labels aligned to slider only */}
                         <div className="flex items-center gap-4">
-                          <span className="text-xs text-gray-500 w-20 flex-shrink-0">Not important</span>
+                          <span className="text-xs text-[var(--color-text-muted)] w-20 flex-shrink-0">Not important</span>
                           <input
                             type="range"
                             min="1"
                             max="5"
                             step="1"
-                            className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[var(--color-accent)]"
+                            className="flex-1 h-2 bg-[var(--color-border)] rounded-lg appearance-none cursor-pointer accent-[var(--color-accent)]"
                             value={profileData[field.key] || 3}
                             onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           />
-                          <span className="text-xs text-gray-500 w-20 text-right flex-shrink-0">Very important</span>
+                          <span className="text-xs text-[var(--color-text-muted)] w-20 text-right flex-shrink-0">Very important</span>
                           <div className="w-10 h-10 flex items-center justify-center bg-[var(--color-accent)] text-white font-semibold rounded-lg text-lg flex-shrink-0">
                             {profileData[field.key] || 3}
                           </div>
@@ -370,7 +396,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         {/* Number labels below - aligned with slider */}
                         <div className="flex gap-4">
                           <div className="w-20 flex-shrink-0"></div>
-                          <div className="flex-1 flex justify-between text-xs text-gray-400 mt-1 px-1">
+                          <div className="flex-1 flex justify-between text-xs text-[var(--color-text-muted)] mt-1 px-1">
                             <span>1</span>
                             <span>2</span>
                             <span>3</span>
@@ -383,7 +409,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       </div>
                     ) : field.type === 'currency' ? (
                       <div className="flex items-center border border-[var(--color-border)] rounded-lg focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent-light)] transition-colors duration-200">
-                        <span className="px-4 py-3 text-gray-500 bg-gray-50 border-r border-gray-300 rounded-l-lg">$</span>
+                        <span className="px-4 py-3 text-[var(--color-text-muted)] bg-[var(--color-background)] border-r border-[var(--color-border)] rounded-l-lg">$</span>
                         <input
                           type="number"
                           min="0"
@@ -392,7 +418,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                           onChange={(e) => handleFieldChange(field.key, e.target.value)}
                           placeholder="0"
                         />
-                        <span className="px-4 py-3 text-gray-500 bg-gray-50 border-l border-gray-300 rounded-r-lg">{(field as any).suffix}</span>
+                        <span className="px-4 py-3 text-[var(--color-text-muted)] bg-[var(--color-background)] border-l border-[var(--color-border)] rounded-r-lg">{(field as any).suffix}</span>
                       </div>
                     ) : field.type === 'select' ? (
                       <select
@@ -466,7 +492,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </>
         ) : activeTab === 'resume' ? (
           /* Resume Tab - Mercor-style structured resume */
-          <div className="flex-1 overflow-y-auto p-8 bg-white">
+          <div className="flex-1 overflow-y-auto p-8 bg-[var(--color-card)]">
             <ResumeTab
               profileData={profileData}
               onFieldChange={handleFieldChange}
@@ -474,7 +500,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         ) : (
           /* Persona Tab - Portfolio Renderer */
-          <div className="flex-1 overflow-y-auto bg-gray-50">
+          <div className="flex-1 overflow-y-auto bg-[var(--color-background)]">
             <PortfolioRenderer
               profileData={profileData}
               sessionId={sessionId}
@@ -489,6 +515,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             />
           </div>
         )}
+        </div>
       </div>
 
       {/* Purple FAB - Save button (bottom-right like Mercor) */}
