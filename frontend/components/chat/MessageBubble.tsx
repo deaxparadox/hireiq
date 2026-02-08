@@ -99,7 +99,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     <textarea
                       value={editContent}
                       onChange={(e) => setEditContent(e.target.value)}
-                      className="w-full p-2 border border-gray-300 rounded-lg resize-none bg-white
+                      className="w-full p-2 border border-[var(--color-border)] rounded-lg resize-none bg-[var(--color-card)]
                         focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/30 focus:border-[var(--color-accent)]
                         text-sm leading-relaxed"
                       rows={Math.max(2, editContent.split('\n').length)}
@@ -124,8 +124,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                           setEditContent(message.content);
                           setIsEditing(false);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white text-gray-600
-                          rounded-lg text-xs font-medium hover:bg-gray-50 border border-gray-200 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-card)] text-[var(--color-text-secondary)]
+                          rounded-lg text-xs font-medium hover:bg-[var(--color-background)] border border-[var(--color-border)] transition-colors"
                       >
                         <X className="w-3.5 h-3.5" />
                         Cancel
@@ -241,7 +241,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
                     {/* Next Steps - shown AFTER company cards */}
                     {hasNextSteps && (
-                      <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text mt-4 pt-3 border-t border-gray-100">
+                      <div className="text-sm leading-relaxed whitespace-pre-wrap break-words message-content-text mt-4 pt-3 border-t border-[var(--color-border-light)]">
                         {renderClickableContent(nextSteps)}
                       </div>
                     )}

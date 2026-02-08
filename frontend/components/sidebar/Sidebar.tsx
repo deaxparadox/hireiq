@@ -271,7 +271,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   return (
     <>
       {/* Fixed Icon Sidebar - Mercor Style */}
-      <div className="fixed left-0 top-0 h-full w-20 border-r border-gray-200 bg-white z-30 flex flex-col">
+      <div className="fixed left-0 top-0 h-full w-20 border-r border-[var(--color-border)] bg-[var(--color-card)] z-30 flex flex-col">
         {/* Logo */}
         <div className="py-6 flex justify-center">
           <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)] flex items-center justify-center">
@@ -290,11 +290,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'discover'
                 ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
+                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
             }`}
           >
             <Compass className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[11px] font-medium">Matches</span>
+            <span className="text-xs font-medium">Matches</span>
           </button>
 
           {/* Explore / New Chat - Second item */}
@@ -306,11 +306,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'home'
                 ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
+                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
             }`}
           >
             <Plus className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[11px] font-medium">Explore</span>
+            <span className="text-xs font-medium">Explore</span>
           </button>
 
           {/* Saved Companies */}
@@ -322,11 +322,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'saved'
                 ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
+                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
             }`}
           >
             <Building2 className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[11px] font-medium">Saved</span>
+            <span className="text-xs font-medium">Saved</span>
           </button>
 
           {/* Tracking */}
@@ -338,11 +338,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
               activeNav === 'tracking'
                 ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
+                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
             }`}
           >
             <ListChecks className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[11px] font-medium">Tracking</span>
+            <span className="text-xs font-medium">Tracking</span>
           </button>
 
           {/* Profile */}
@@ -357,11 +357,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={`w-full py-3 flex flex-col items-center gap-1 transition-colors relative ${
               activeNav === 'profile'
                 ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-gray-500 hover:bg-gray-50 hover:text-gray-700 border-l-2 border-transparent'
+                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
             }`}
           >
             <UserCircle className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[11px] font-medium">Profile</span>
+            <span className="text-xs font-medium">Profile</span>
             {profileCompletion > 0 && profileCompletion < 100 && (
               <div className="absolute top-2 right-4 w-2 h-2 rounded-full bg-amber-500"></div>
             )}
@@ -374,28 +374,28 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           <div className="relative">
             <button
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              className="w-10 h-10 rounded-full bg-gray-100 hover:bg-[var(--color-accent-light)] flex items-center justify-center transition-colors overflow-hidden"
+              className="w-10 h-10 rounded-full bg-[var(--color-border-light)] hover:bg-[var(--color-accent-light)] flex items-center justify-center transition-colors overflow-hidden"
             >
               {user ? (
-                <span className="text-sm font-medium text-gray-600">
+                <span className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {user.email?.charAt(0).toUpperCase() || 'U'}
                 </span>
               ) : (
-                <User className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
+                <User className="w-5 h-5 text-[var(--color-text-muted)]" strokeWidth={1.5} />
               )}
             </button>
 
             {/* Account Dropdown Menu */}
             {showAccountDropdown && (
-              <div className="absolute left-14 bottom-0 bg-white/95 backdrop-blur-md rounded-xl shadow-xl border border-gray-200 w-56 overflow-hidden z-50 dropdown-animate-in">
+              <div className="absolute left-14 bottom-0 bg-[var(--color-card)]/95 backdrop-blur-md rounded-xl shadow-xl border border-[var(--color-border)] w-56 overflow-hidden z-50 dropdown-animate-in">
                 {/* Header */}
-                <div className="px-4 py-3 border-b border-gray-100">
-                  <div className="text-sm font-medium text-gray-900 truncate">
+                <div className="px-4 py-3 border-b border-[var(--color-border-light)]">
+                  <div className="text-sm font-medium text-[var(--color-text-primary)] truncate">
                     {user?.email || 'user@example.com'}
                   </div>
-                  <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-1.5">
+                  <div className="text-xs text-[var(--color-text-muted)] mt-0.5 flex items-center gap-1.5">
                     Personal
-                    <span className="px-1.5 py-0.5 bg-gray-100 rounded text-xs">
+                    <span className="px-1.5 py-0.5 bg-[var(--color-border-light)] rounded text-xs">
                       {user ? 'Authenticated' : 'Free'}
                     </span>
                   </div>
@@ -406,22 +406,22 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                   <>
                     <div className="py-1">
                       <div className="px-4 py-1.5">
-                        <span className="text-xs font-semibold text-gray-400 uppercase">Admin</span>
+                        <span className="text-xs font-semibold text-[var(--color-text-muted)] uppercase">Admin</span>
                       </div>
-                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                        <BarChart3 className="w-4 h-4 text-gray-400" />
+                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                        <BarChart3 className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Admin Dashboard
                       </button>
-                      <button onClick={() => handleAdminAction('manage-users')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                        <User className="w-4 h-4 text-gray-400" />
+                      <button onClick={() => handleAdminAction('manage-users')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                        <User className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Manage Users
                       </button>
-                      <button onClick={() => handleAdminAction('audit-logs')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                        <ClipboardList className="w-4 h-4 text-gray-400" />
+                      <button onClick={() => handleAdminAction('audit-logs')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                        <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Audit Logs
                       </button>
                     </div>
-                    <div className="border-t border-gray-100"></div>
+                    <div className="border-t border-[var(--color-border-light)]"></div>
                   </>
                 )}
 
@@ -434,7 +434,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                         Delete My Data
                       </button>
                     </div>
-                    <div className="border-t border-gray-100"></div>
+                    <div className="border-t border-[var(--color-border-light)]"></div>
                   </>
                 )}
 
@@ -442,51 +442,51 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                 <div className="py-1">
                   {!user ? (
                     <>
-                      <Link href="/auth/login" className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                        <LogIn className="w-4 h-4 text-gray-400" />
+                      <Link href="/auth/login" className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                        <LogIn className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Log in
                       </Link>
-                      <Link href="/auth/signup" className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                        <User className="w-4 h-4 text-gray-400" />
+                      <Link href="/auth/signup" className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                        <User className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Sign up
                       </Link>
                     </>
                   ) : (
-                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                      <LogOut className="w-4 h-4 text-gray-400" />
+                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                      <LogOut className="w-4 h-4 text-[var(--color-text-muted)]" />
                       Log out
                     </button>
                   )}
                 </div>
 
-                <div className="border-t border-gray-100"></div>
+                <div className="border-t border-[var(--color-border-light)]"></div>
 
                 {/* Settings & Options */}
                 <div className="py-1">
-                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                    <Settings className="w-4 h-4 text-gray-400" />
+                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                    <Settings className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Settings
                   </button>
-                  <button onClick={(e) => handleAccountAction('language', e)} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                    <Globe className="w-4 h-4 text-gray-400" />
+                  <button onClick={(e) => handleAccountAction('language', e)} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                    <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Language
                   </button>
-                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                    <ClipboardList className="w-4 h-4 text-gray-400" />
+                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                    <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Tasks
                   </button>
                 </div>
 
-                <div className="border-t border-gray-100"></div>
+                <div className="border-t border-[var(--color-border-light)]"></div>
 
                 {/* Help & Upgrade */}
                 <div className="py-1">
-                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                    <HelpCircle className="w-4 h-4 text-gray-400" />
+                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                    <HelpCircle className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Get help
                   </button>
-                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-gray-50 flex items-center gap-3">
-                    <Sparkles className="w-4 h-4 text-gray-400" />
+                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                    <Sparkles className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Upgrade plan
                   </button>
                 </div>

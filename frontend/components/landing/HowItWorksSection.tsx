@@ -34,7 +34,7 @@ export default function HowItWorksSection() {
   ];
 
   return (
-    <section className="py-24 bg-white scroll-fade-in">
+    <section className="py-24 bg-[var(--color-background)] scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -49,10 +49,10 @@ export default function HowItWorksSection() {
           {steps.map((step, index) => (
             <div
               key={step.title}
-              className="relative p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
+              className="relative p-8 rounded-2xl border-2 border-[var(--color-border-light)] hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
             >
               {/* Step number */}
-              <div className="absolute -top-4 left-8 bg-white px-3 py-1 rounded-full border-2 border-gray-100 group-hover:border-accent/30 transition-all">
+              <div className="absolute -top-4 left-8 bg-[var(--color-card)] px-3 py-1 rounded-full border-2 border-[var(--color-border-light)] group-hover:border-accent/30 transition-all">
                 <span className="text-sm font-bold text-accent">Step {index + 1}</span>
               </div>
 
@@ -75,7 +75,7 @@ export default function HowItWorksSection() {
               </p>
 
               {/* Details */}
-              <p className="text-sm text-gray-600 leading-relaxed">
+              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
                 {step.details}
               </p>
 

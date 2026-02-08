@@ -31,7 +31,7 @@ export default function SocialProofSection() {
   ];
 
   return (
-    <section className="py-24 bg-gradient-to-br from-gray-50 to-white scroll-fade-in">
+    <section className="py-24 bg-[var(--color-background)] scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -47,7 +47,7 @@ export default function SocialProofSection() {
           {testimonials.map((testimonial) => (
             <div
               key={testimonial.author}
-              className="bg-white p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 relative group"
+              className="bg-[var(--color-card)] p-8 rounded-2xl border-2 border-[var(--color-border-light)] hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 relative group"
             >
               {/* Quote icon */}
               <div className="absolute -top-4 left-6 w-10 h-10 bg-[var(--color-accent-light)] rounded-full flex items-center justify-center">
@@ -55,7 +55,7 @@ export default function SocialProofSection() {
               </div>
 
               {/* Quote */}
-              <blockquote className="text-lg text-gray-700 leading-relaxed mb-6 mt-2">
+              <blockquote className="text-lg text-[var(--color-text-secondary)] leading-relaxed mb-6 mt-2">
                 "{testimonial.quote}"
               </blockquote>
 
@@ -66,8 +66,8 @@ export default function SocialProofSection() {
                 </div>
                 <div>
                   <p className="font-semibold text-text-primary">{testimonial.author}</p>
-                  <p className="text-sm text-gray-600">{testimonial.role}</p>
-                  <p className="text-xs text-gray-500">{testimonial.location}</p>
+                  <p className="text-sm text-[var(--color-text-secondary)]">{testimonial.role}</p>
+                  <p className="text-xs text-[var(--color-text-muted)]">{testimonial.location}</p>
                 </div>
               </div>
             </div>

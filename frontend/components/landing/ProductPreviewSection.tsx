@@ -12,12 +12,12 @@ export default function ProductPreviewSection() {
         <div className="bg-gradient-to-br from-blue-50 to-white p-6 rounded-xl border-2 border-blue-100">
           <div className="space-y-4">
             <div className="bg-white p-3 rounded-lg shadow-sm border border-blue-100">
-              <p className="text-sm text-gray-700">Show me fintech companies in Amsterdam hiring senior engineers</p>
+              <p className="text-sm text-[var(--color-text-secondary)]">Show me fintech companies in Amsterdam hiring senior engineers</p>
             </div>
             <div className="bg-blue-500 text-white p-3 rounded-lg ml-8">
               <p className="text-sm">Found 12 companies matching your criteria. I see you have 5 years in backend development—I've ranked them by tech stack match.</p>
             </div>
-            <div className="flex items-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center gap-2 text-xs text-[var(--color-text-muted)]">
               <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
               <span>Analyzing your profile...</span>
             </div>
@@ -41,7 +41,7 @@ export default function ProductPreviewSection() {
                     <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded-full">98% match</span>
                     <span className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded-full">12 roles</span>
                   </div>
-                  <p className="text-xs text-gray-600">Your Go + Kubernetes skills match 8 open positions</p>
+                  <p className="text-xs text-[var(--color-text-secondary)]">Your Go + Kubernetes skills match 8 open positions</p>
                 </div>
               </div>
             </div>
@@ -68,20 +68,20 @@ export default function ProductPreviewSection() {
         <div className="bg-gradient-to-br from-emerald-50 to-white p-6 rounded-xl border-2 border-emerald-100">
           <div className="grid grid-cols-3 gap-2">
             <div className="bg-white p-3 rounded-lg border border-emerald-100">
-              <p className="text-xs font-semibold text-gray-700 mb-2">Applied (3)</p>
+              <p className="text-xs font-semibold text-[var(--color-text-secondary)] mb-2">Applied (3)</p>
               <div className="space-y-2">
                 <div className="bg-emerald-50 p-2 rounded text-xs">Adyen</div>
                 <div className="bg-emerald-50 p-2 rounded text-xs">Mollie</div>
               </div>
             </div>
             <div className="bg-white p-3 rounded-lg border border-emerald-100">
-              <p className="text-xs font-semibold text-gray-700 mb-2">Interview (2)</p>
+              <p className="text-xs font-semibold text-[var(--color-text-secondary)] mb-2">Interview (2)</p>
               <div className="space-y-2">
                 <div className="bg-blue-50 p-2 rounded text-xs">Bunq</div>
               </div>
             </div>
             <div className="bg-white p-3 rounded-lg border border-emerald-100">
-              <p className="text-xs font-semibold text-gray-700 mb-2">Offer (1)</p>
+              <p className="text-xs font-semibold text-[var(--color-text-secondary)] mb-2">Offer (1)</p>
               <div className="space-y-2">
                 <div className="bg-violet-50 p-2 rounded text-xs">N26</div>
               </div>
@@ -93,7 +93,7 @@ export default function ProductPreviewSection() {
   ];
 
   return (
-    <section className="py-24 bg-white scroll-fade-in">
+    <section className="py-24 bg-[var(--color-card)] scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -120,7 +120,7 @@ export default function ProductPreviewSection() {
                     {feature.title}
                   </h3>
                 </div>
-                <p className="text-base text-gray-600">
+                <p className="text-base text-[var(--color-text-secondary)]">
                   {feature.description}
                 </p>
               </div>

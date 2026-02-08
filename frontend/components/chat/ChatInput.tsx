@@ -107,7 +107,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
         <div className={`
           absolute -bottom-6 right-4 text-xs font-medium
           transition-all duration-300
-          ${value.length > 500 ? 'text-amber-500' : 'text-gray-400'}
+          ${value.length > 500 ? 'text-amber-500' : 'text-[var(--color-text-muted)]'}
         `}>
           {value.length} characters
         </div>

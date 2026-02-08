@@ -66,19 +66,19 @@ const MainLayout = () => {
     <div className="flex h-screen layout-background">
       {/* Mobile Header with Menu Toggle */}
       {isMobile && (
-        <div className="fixed top-0 left-0 right-0 z-40 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between md:hidden">
+        <div className="fixed top-0 left-0 right-0 z-40 bg-[var(--color-card)] border-b border-[var(--color-border)] px-4 py-3 flex items-center justify-between md:hidden">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-2 rounded-lg hover:bg-[var(--color-border-light)] transition-colors"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
           >
             {mobileMenuOpen ? (
-              <X className="w-6 h-6 text-gray-700" />
+              <X className="w-6 h-6 text-[var(--color-text-secondary)]" />
             ) : (
-              <Menu className="w-6 h-6 text-gray-700" />
+              <Menu className="w-6 h-6 text-[var(--color-text-secondary)]" />
             )}
           </button>
-          <span className="text-lg font-semibold text-gray-900">InterestInk</span>
+          <span className="text-lg font-semibold text-[var(--color-text-primary)]">InterestInk</span>
           <div className="w-10" /> {/* Spacer for centering */}
         </div>
       )}
@@ -112,7 +112,7 @@ const MainLayout = () => {
           ? 'ml-0 pt-14' // Mobile: no margin, add padding for fixed header
           : 'ml-20' // Desktop: fixed 80px margin for icon sidebar with labels
       }`}>
-        <div className="flex-1 flex flex-col bg-white">
+        <div className="flex-1 flex flex-col bg-[var(--color-card)]">
           <ChatInterface
             fileUploadTrigger={fileUploadTrigger}
             sidebarCollapsed={true}
