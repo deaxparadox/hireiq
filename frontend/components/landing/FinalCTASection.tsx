@@ -1,29 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight, Mail } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 export default function FinalCTASection() {
-  const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    // TODO: Connect to waitlist endpoint when implemented
-    console.log('Email submitted:', email);
-    setSubmitted(true);
-    setEmail('');
-
-    // Reset after 3 seconds
-    setTimeout(() => setSubmitted(false), 3000);
-  };
-
   return (
     <section className="py-24 bg-gradient-to-br from-accent to-accent-hover">
       <div className="container mx-auto px-6">
         {/* Main CTA */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-20">
           <h2 className="text-4xl md:text-6xl font-bold text-white mb-6" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
             Ready to Find Your Next Role?
           </h2>
@@ -39,32 +24,6 @@ export default function FinalCTASection() {
           <p className="text-white/80 text-sm mt-4">
             No credit card required · Setup in 2 minutes
           </p>
-        </div>
-
-        {/* Email Signup Form */}
-        <div className="max-w-md mx-auto mb-20">
-          <p className="text-white/90 text-center mb-4 font-medium">
-            Or get notified when we launch Pro features
-          </p>
-          <form onSubmit={handleSubmit} className="flex gap-3">
-            <div className="flex-1 relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-              <input
-                type="email"
-                placeholder="your.email@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full pl-12 pr-4 py-3 rounded-lg border-2 border-white/20 bg-white/10 text-white placeholder-white/60 focus:outline-none focus:border-white/40 transition-all"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-6 py-3 bg-white text-accent rounded-lg font-semibold hover:shadow-xl transition-all duration-300 whitespace-nowrap"
-            >
-              {submitted ? 'Subscribed!' : 'Notify Me'}
-            </button>
-          </form>
         </div>
 
         {/* Footer */}

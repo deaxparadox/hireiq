@@ -93,7 +93,7 @@ export default function ProductPreviewSection() {
   ];
 
   return (
-    <section className="py-24 bg-white">
+    <section className="py-24 bg-white scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>

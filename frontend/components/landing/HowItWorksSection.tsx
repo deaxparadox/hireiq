@@ -34,7 +34,7 @@ export default function HowItWorksSection() {
   ];
 
   return (
-    <section className="py-24 bg-white">
+    <section className="py-24 bg-white scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -62,7 +62,10 @@ export default function HowItWorksSection() {
               </div>
 
               {/* Title */}
-              <h3 className="text-2xl font-bold text-text-primary mb-3">
+              <h3
+                className="text-2xl font-bold text-text-primary mb-3"
+                style={{ fontFamily: 'var(--font-family-serif)' }}
+              >
                 {step.title}
               </h3>
 
@@ -88,12 +91,12 @@ export default function HowItWorksSection() {
             <svg className="w-full h-24" viewBox="0 0 1200 100" preserveAspectRatio="none">
               <defs>
                 <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-                  <polygon points="0 0, 10 3, 0 6" fill="#5046E5" opacity="0.3" />
+                  <polygon points="0 0, 10 3, 0 6" fill="var(--color-accent)" opacity="0.3" />
                 </marker>
               </defs>
               <path
                 d="M 300 50 Q 450 20, 600 50"
-                stroke="#5046E5"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
                 fill="none"
                 opacity="0.3"
@@ -101,7 +104,7 @@ export default function HowItWorksSection() {
               />
               <path
                 d="M 700 50 Q 850 20, 1000 50"
-                stroke="#5046E5"
+                stroke="var(--color-accent)"
                 strokeWidth="2"
                 fill="none"
                 opacity="0.3"

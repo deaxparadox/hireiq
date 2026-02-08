@@ -31,7 +31,7 @@ export default function SocialProofSection() {
   ];
 
   return (
-    <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
+    <section className="py-24 bg-gradient-to-br from-gray-50 to-white scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -50,12 +50,12 @@ export default function SocialProofSection() {
               className="bg-white p-8 rounded-2xl border-2 border-gray-100 hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 relative group"
             >
               {/* Quote icon */}
-              <div className="absolute -top-4 left-6 w-8 h-8 bg-accent rounded-full flex items-center justify-center">
-                <Quote className="w-4 h-4 text-white" />
+              <div className="absolute -top-4 left-6 w-10 h-10 bg-[var(--color-accent-light)] rounded-full flex items-center justify-center">
+                <Quote className="w-5 h-5 text-accent" />
               </div>
 
               {/* Quote */}
-              <blockquote className="text-base text-gray-700 leading-relaxed mb-6 mt-2">
+              <blockquote className="text-lg text-gray-700 leading-relaxed mb-6 mt-2">
                 "{testimonial.quote}"
               </blockquote>
 

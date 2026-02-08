@@ -27,7 +27,7 @@ export default function WhyBetterSection() {
   ];
 
   return (
-    <section className="py-24 bg-gradient-to-br from-gray-50 to-white">
+    <section className="py-24 bg-gradient-to-br from-gray-50 to-white scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -53,7 +53,10 @@ export default function WhyBetterSection() {
 
               {/* Content */}
               <div>
-                <h3 className="text-xl font-bold text-text-primary mb-3">
+                <h3
+                  className="text-xl font-bold text-text-primary mb-3"
+                  style={{ fontFamily: 'var(--font-family-serif)' }}
+                >
                   {benefit.title}
                 </h3>
                 <p className="text-base text-gray-600 leading-relaxed">
@@ -64,18 +67,6 @@ export default function WhyBetterSection() {
           ))}
         </div>
 
-        {/* Bottom CTA */}
-        <div className="mt-16 text-center">
-          <p className="text-lg text-text-secondary mb-6">
-            Stop wasting time on job boards that don't understand your goals
-          </p>
-          <a
-            href="/auth/signup"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-accent text-white rounded-lg font-semibold text-lg hover:bg-accent-hover transition-all duration-300 shadow-lg hover:shadow-xl"
-          >
-            Try it free
-          </a>
-        </div>
       </div>
     </section>
   );
