@@ -7,9 +7,16 @@ Implements graph-walk features using the ontology system:
 - P→I→P: Adjacent roles via shared industries
 
 All responses conform to the CareerGraphResponse contract.
+
+Performance Optimizations (Week 1):
+- Ontology files cached at service level (_cache)
+- get_industries() and get_adjacent_roles() results memoized
+- Cache key: (profession_key, limit) tuple
+- Prevents redundant graph traversals during same request
 """
 
 import json
+import logging
 from pathlib import Path
 from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass
@@ -21,7 +28,11 @@ from models.career_graph_response import (
     AdjacentRole,
 )
 
-ONTOLOGIES_DIR = Path(__file__).parent.parent / "ontologies"
+logger = logging.getLogger(__name__)
+
+# Path: backend/services/intelligence/career_graph_service.py
+# Ontologies are at: backend/ontologies/
+ONTOLOGIES_DIR = Path(__file__).parent.parent.parent / "ontologies"
 
 
 @dataclass
@@ -40,10 +51,19 @@ class CareerGraphService:
     Usage:
         service = CareerGraphService()
         response = service.get_career_graph("software_developers", companies)
+
+    Performance:
+        - Ontology files loaded once per service instance
+        - get_industries() and get_adjacent_roles() results memoized
+        - Use get_career_graph_service() singleton for optimal caching
     """
 
     def __init__(self):
         self._cache: Optional[OntologyCache] = None
+        # Memoization caches for graph traversal results
+        # Key: (profession_key, limit) → Value: List[IndustryMatch] or List[AdjacentRole]
+        self._industries_cache: Dict[Tuple[str, int], List[IndustryMatch]] = {}
+        self._adjacent_roles_cache: Dict[Tuple[str, int], List[AdjacentRole]] = {}
 
     def _load_ontologies(self) -> OntologyCache:
         """Load and cache ontology files."""
@@ -106,11 +126,20 @@ class CareerGraphService:
 
         Returns:
             List of IndustryMatch sorted by weight
+
+        Performance:
+            Results are memoized by (profession_key, limit) for the service instance lifetime.
         """
-        cache = self._load_ontologies()
+        # Check memoization cache first
+        cache_key = (profession_key, limit)
+        if cache_key in self._industries_cache:
+            logger.debug(f"GRAPH_SERVICE: Cache hit for get_industries({profession_key}, {limit})")
+            return self._industries_cache[cache_key]
+
+        ontology_cache = self._load_ontologies()
         canonical, _ = self._resolve_profession_key(profession_key)
 
-        prof_data = cache.p2i.get("mappings", {}).get(canonical, {})
+        prof_data = ontology_cache.p2i.get("mappings", {}).get(canonical, {})
         industry_dist = prof_data.get("industry_distribution", {})
 
         edges = []
@@ -129,7 +158,7 @@ class CareerGraphService:
         edges = edges[:limit]
 
         # Add rank
-        return [
+        result = [
             IndustryMatch(
                 to_key=e["to_key"],
                 to_name=e["to_name"],
@@ -138,6 +167,12 @@ class CareerGraphService:
             )
             for i, e in enumerate(edges)
         ]
+
+        # Store in cache
+        self._industries_cache[cache_key] = result
+        logger.debug(f"GRAPH_SERVICE: Cached get_industries({profession_key}, {limit}) → {len(result)} results")
+
+        return result
 
     def rank_companies(
         self,
@@ -204,18 +239,27 @@ class CareerGraphService:
 
         Returns:
             List of AdjacentRole sorted by score
+
+        Performance:
+            Results are memoized by (profession_key, limit) for the service instance lifetime.
         """
-        cache = self._load_ontologies()
+        # Check memoization cache first
+        cache_key = (profession_key, limit)
+        if cache_key in self._adjacent_roles_cache:
+            logger.debug(f"GRAPH_SERVICE: Cache hit for get_adjacent_roles({profession_key}, {limit})")
+            return self._adjacent_roles_cache[cache_key]
+
+        ontology_cache = self._load_ontologies()
         canonical, prof_name = self._resolve_profession_key(profession_key)
 
-        # Get P→I
+        # Get P→I (uses its own memoization)
         industries = self.get_industries(canonical, limit=10)
 
         # For each industry, get professions (I→P)
         adjacent: Dict[str, dict] = {}
 
         for ind in industries:
-            ind_data = cache.i2p.get("mappings", {}).get(ind.to_key, {})
+            ind_data = ontology_cache.i2p.get("mappings", {}).get(ind.to_key, {})
 
             for cat_data in ind_data.get("profession_opportunities", {}).values():
                 for prof in cat_data.get("professions", []):
@@ -244,7 +288,7 @@ class CareerGraphService:
         # Sort and build response
         sorted_roles = sorted(adjacent.values(), key=lambda x: x["score"], reverse=True)
 
-        return [
+        result = [
             AdjacentRole(
                 to_key=r["to_key"],
                 to_name=r["to_name"],
@@ -260,6 +304,12 @@ class CareerGraphService:
             )
             for r in sorted_roles[:limit]
         ]
+
+        # Store in cache
+        self._adjacent_roles_cache[cache_key] = result
+        logger.debug(f"GRAPH_SERVICE: Cached get_adjacent_roles({profession_key}, {limit}) → {len(result)} results")
+
+        return result
 
     def _build_adjacency_explanation(
         self,

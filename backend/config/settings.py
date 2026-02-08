@@ -59,6 +59,20 @@ class Settings(BaseSettings):
     enable_graph_enrich: bool = os.getenv("ENABLE_GRAPH_ENRICH", "True").lower() == "true"
 
     # ==========================================================================
+    # GRAPH RANKING FEATURE FLAGS (Week 1: Ontology-Powered Ranking)
+    # ==========================================================================
+    # When enabled, companies are re-ranked using P→I edge weights from ontology.
+    # This provides graph-aware ranking based on how well a company's industry
+    # matches the user's profession (e.g., 35% of Software Developers work in IT).
+    #
+    # Controlled rollout: Start with False, enable after validation.
+    # Does NOT change tier assignment (A/B/C) - only affects sort order within tier.
+    @property
+    def graph_ranking_enabled(self) -> bool:
+        """Enable ontology-powered company ranking (P→I edge weights)"""
+        return os.getenv("GRAPH_RANKING_ENABLED", "False").lower() == "true"
+
+    # ==========================================================================
     # TIERING CONSOLIDATION (Completed 2026-01-14)
     # ==========================================================================
     # Step 5 Complete: CompanyTieringService is now the canonical tiering engine.
