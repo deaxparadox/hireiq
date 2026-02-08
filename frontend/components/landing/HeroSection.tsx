@@ -7,47 +7,51 @@ import MockUIVisual from './MockUIVisual';
 export default function HeroSection() {
   return (
     <section className="min-h-screen flex items-center bg-background pt-20">
-      <div className="container mx-auto px-6 py-20">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <div className="container mx-auto px-6 py-20 lg:py-32">
+        <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
           {/* Left: Copy + CTAs */}
-          <div className="space-y-8 animate-fade-in-up">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20">
+          <div className="animate-fade-in-up">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 mb-10">
               <span className="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
               <span className="text-sm font-medium text-accent">Free while in beta</span>
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-bold text-text-primary leading-tight" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
-              Your personal sales agent for landing jobs
+            <h1
+              className="text-5xl md:text-7xl lg:text-8xl font-bold text-text-primary tracking-tight"
+              style={{ fontFamily: 'var(--font-serif), Georgia, serif', lineHeight: '0.95' }}
+            >
+              Land the job you actually want
             </h1>
 
-            <p className="text-xl md:text-2xl text-text-secondary leading-relaxed">
+            <p className="text-xl md:text-2xl text-text-secondary leading-relaxed mt-6">
               Stop applying, Start closing.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 mt-12">
               <Link
                 href="/app"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4
-                         bg-accent text-white rounded-lg font-semibold text-lg
-                         hover:bg-accent-hover transition-all duration-300
-                         shadow-lg hover:shadow-xl animate-pop-in"
+                className="inline-flex items-center justify-center gap-2 px-10 py-5
+                         bg-accent text-white rounded-xl font-semibold text-lg
+                         hover:bg-accent-hover hover:scale-[1.02] hover:shadow-2xl
+                         transition-all duration-300 shadow-lg"
               >
                 Explore <ArrowRight className="w-5 h-5" />
               </Link>
 
               <Link
                 href="/app?view=profile"
-                className="inline-flex items-center justify-center gap-2 px-8 py-4
-                         bg-white text-text-primary rounded-lg font-semibold text-lg
+                className="inline-flex items-center justify-center gap-2 px-10 py-5
+                         bg-white text-text-primary rounded-xl font-semibold text-lg
                          border-2 border-gray-200 hover:border-accent/30
-                         transition-all duration-300 hover:shadow-md"
+                         hover:scale-[1.02] hover:shadow-lg
+                         transition-all duration-300"
               >
                 <UserCircle className="w-5 h-5" />
                 Personalize
               </Link>
             </div>
 
-            <div className="flex items-center gap-6 text-sm text-text-secondary pt-4">
+            <div className="flex items-center gap-6 text-sm text-text-secondary mt-8">
               <div className="flex items-center gap-2">
                 <svg className="w-5 h-5 text-accent" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
@@ -63,8 +67,8 @@ export default function HeroSection() {
             </div>
           </div>
 
-          {/* Right: Visual Mockup */}
-          <div className="animate-fade-in-up delay-100 animate-float">
+          {/* Right: Visual Mockup — hidden on mobile, perspective container on desktop */}
+          <div className="hidden lg:block" style={{ perspective: '1200px' }}>
             <MockUIVisual />
           </div>
         </div>

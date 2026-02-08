@@ -16,30 +16,15 @@ export default function Navbar() {
             InterestInk
           </Link>
 
-          {/* Middle Navigation - JobSeekers, Companies, Recruiters */}
-          <div className="hidden md:flex items-center gap-8">
-            <a
-              href="#jobseekers"
-              className="text-base font-medium text-text-secondary hover:text-accent transition-colors duration-300"
+          {/* Right Side - Log in + Sign Up */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/auth/login"
+              className="px-5 py-2.5 text-text-secondary font-medium text-base
+                       hover:text-text-primary transition-colors duration-300"
             >
-              JobSeekers
-            </a>
-            <a
-              href="#companies"
-              className="text-base font-medium text-text-secondary hover:text-accent transition-colors duration-300"
-            >
-              Companies
-            </a>
-            <a
-              href="#recruiters"
-              className="text-base font-medium text-text-secondary hover:text-accent transition-colors duration-300"
-            >
-              Recruiters
-            </a>
-          </div>
-
-          {/* Right Side - Signup Button */}
-          <div className="flex items-center gap-4">
+              Log in
+            </Link>
             <Link
               href="/auth/signup"
               className="px-6 py-2.5 bg-accent text-white rounded-lg font-semibold text-base
@@ -48,28 +33,6 @@ export default function Navbar() {
               Sign Up
             </Link>
           </div>
-        </div>
-
-        {/* Mobile Menu - Optional for responsive design */}
-        <div className="md:hidden mt-4 flex flex-col gap-3">
-          <a
-            href="#jobseekers"
-            className="text-base font-medium text-text-secondary hover:text-accent transition-colors duration-300"
-          >
-            JobSeekers
-          </a>
-          <a
-            href="#companies"
-            className="text-base font-medium text-text-secondary hover:text-accent transition-colors duration-300"
-          >
-            Companies
-          </a>
-          <a
-            href="#recruiters"
-            className="text-base font-medium text-text-secondary hover:text-accent transition-colors duration-300"
-          >
-            Recruiters
-          </a>
         </div>
       </div>
     </nav>

@@ -149,8 +149,10 @@
   .animate-fade-in,
   .animate-fade-in-up,
   .animate-slide-in-from-center,
-  .animate-pop-in {
+  .animate-pop-in,
+  .stagger-item {
     animation: none !important;
+    opacity: 1 !important;
   }
 
   .landing-orb {
