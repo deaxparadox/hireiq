@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Plus,
@@ -62,6 +63,16 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
   const { user, signOut, session } = useAuth();
   const toast = useToast();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  // Auto-open Profile modal when navigating with ?view=profile
+  useEffect(() => {
+    if (searchParams.get('view') === 'profile') {
+      setActiveNav('profile');
+      setShowProfileModal(true);
+    }
+  }, [searchParams]);
 
   // Calculate profile completion based on database profile (27 total fields)
   const calculateProfileCompletion = (profile: Record<string, any>) => {
@@ -511,7 +522,13 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       {/* Modals */}
       <ProfileModal
         isOpen={showProfileModal}
-        onClose={() => setShowProfileModal(false)}
+        onClose={() => {
+          setShowProfileModal(false);
+          setActiveNav('home');
+          if (searchParams.get('view') === 'profile') {
+            router.replace('/app', { scroll: false });
+          }
+        }}
         sessionId={sessionId || ''}
         currentProfile={databaseProfile}
         onProfileUpdate={(updatedProfile) => {

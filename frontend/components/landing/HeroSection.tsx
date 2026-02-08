@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Play } from 'lucide-react';
+import { ArrowRight, UserCircle } from 'lucide-react';
 import MockUIVisual from './MockUIVisual';
 
 export default function HeroSection() {
@@ -32,19 +32,19 @@ export default function HeroSection() {
                          hover:bg-accent-hover transition-all duration-300
                          shadow-lg hover:shadow-xl animate-pop-in"
               >
-                Start Free <ArrowRight className="w-5 h-5" />
+                Explore <ArrowRight className="w-5 h-5" />
               </Link>
 
-              <a
-                href="#demo"
+              <Link
+                href="/app?view=profile"
                 className="inline-flex items-center justify-center gap-2 px-8 py-4
                          bg-white text-text-primary rounded-lg font-semibold text-lg
                          border-2 border-gray-200 hover:border-accent/30
                          transition-all duration-300 hover:shadow-md"
               >
-                <Play className="w-5 h-5" />
-                Watch Demo
-              </a>
+                <UserCircle className="w-5 h-5" />
+                Personalize
+              </Link>
             </div>
 
             <div className="flex items-center gap-6 text-sm text-text-secondary pt-4">
