@@ -1,8 +1,8 @@
 // frontend/components/portfolio/PortfolioRenderer.tsx
 
 import React, { useEffect, useState } from 'react';
-import { 
-  BriefcaseIcon, 
+import {
+  BriefcaseIcon,
   CodeBracketIcon,
   AcademicCapIcon,
   UserGroupIcon,
@@ -13,6 +13,7 @@ import {
   DocumentTextIcon,
   StarIcon
 } from '@heroicons/react/24/outline';
+import { debugError, debugLog } from '../../lib/debugLog';
 import EngineerTemplate from './templates/EngineerTemplate';
 import DesignerTemplate from './templates/DesignerTemplate';
 import ManagerTemplate from './templates/ManagerTemplate';
@@ -156,9 +157,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         sessionId: sessionId
       };
       localStorage.setItem(getCacheKey(sessionId, userToken), JSON.stringify(cacheData));
-      console.log('💾 Portfolio saved to cache with hash:', hash);
+      debugLog('💾 Portfolio saved to cache with hash:', hash);
     } catch (error) {
-      console.warn('⚠️ Failed to save portfolio to cache:', error);
+      debugError('⚠️ Failed to save portfolio to cache:', error);
     }
   };
 
@@ -172,16 +173,16 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       // Check if hash matches (profile hasn't changed)
       if (cacheData.hash === currentHash) {
-        console.log('✅ Portfolio loaded from cache with matching hash:', currentHash);
+        debugLog('✅ Portfolio loaded from cache with matching hash:', currentHash);
         return cacheData.portfolio;
       } else {
-        console.log('❌ Cache hash mismatch, will regenerate. Cached:', cacheData.hash, 'Current:', currentHash);
+        debugLog('❌ Cache hash mismatch, will regenerate. Cached:', cacheData.hash, 'Current:', currentHash);
         // Clear outdated cache
         localStorage.removeItem(getCacheKey(sessionId, userToken));
         return null;
       }
     } catch (error) {
-      console.warn('⚠️ Failed to load portfolio from cache:', error);
+      debugError('⚠️ Failed to load portfolio from cache:', error);
       return null;
     }
   };
@@ -190,13 +191,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const clearCache = () => {
     try {
       localStorage.removeItem(getCacheKey(sessionId, userToken));
-      console.log('🗑️ Portfolio cache cleared');
+      debugLog('🗑️ Portfolio cache cleared');
     } catch (error) {
-      console.warn('⚠️ Failed to clear portfolio cache:', error);
+      debugError('⚠️ Failed to clear portfolio cache:', error);
     }
   };
 
-  console.log('🎨 PortfolioRenderer rendered with:', {
+  debugLog('🎨 PortfolioRenderer rendered with:', {
     profileDataKeys: Object.keys(profileData).length,
     sessionId,
     hasToken: !!userToken,
@@ -205,11 +206,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // Function to generate portfolio with caching
   const generatePortfolio = async (forceRegenerate: boolean = false) => {
-    console.log('🚀 generatePortfolio called', { forceRegenerate, manualTrigger, hasTriggered });
+    debugLog('🚀 generatePortfolio called', { forceRegenerate, manualTrigger, hasTriggered });
 
     // Don't generate if already loading
     if (isLoading) {
-      console.log('⏸️ Already loading, skipping');
+      debugLog('⏸️ Already loading, skipping');
       return;
     }
 
@@ -220,7 +221,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     if (!forceRegenerate) {
       const cachedPortfolio = loadFromCache(currentProfileHash);
       if (cachedPortfolio) {
-        console.log('🎯 Using cached portfolio');
+        debugLog('🎯 Using cached portfolio');
         setPortfolioData(cachedPortfolio);
         setLastProfileHash(currentProfileHash);
         setHasTriggered(true);
@@ -230,11 +231,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
     // Check if we already have current data and hash matches
     if (!forceRegenerate && portfolioData && lastProfileHash === currentProfileHash) {
-      console.log('✅ Profile unchanged and have portfolio data, skipping');
+      debugLog('✅ Profile unchanged and have portfolio data, skipping');
       return;
     }
 
-    console.log('📡 Starting portfolio generation...');
+    debugLog('📡 Starting portfolio generation...');
     setIsLoading(true);
     setError(null);
     setHasTriggered(true);
@@ -246,10 +247,10 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         include_narrative: true
       };
 
-      console.log('📡 Sending POST to /portfolio/generate');
-      console.log('📡 Request body:', JSON.stringify(requestBody).substring(0, 200) + '...');
+      debugLog('📡 Sending POST to /portfolio/generate');
+      debugLog('📡 Request body:', JSON.stringify(requestBody).substring(0, 200) + '...');
 
-      const response = await fetch('http://localhost:8000/portfolio/generate', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/portfolio/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -258,26 +259,26 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         body: JSON.stringify(requestBody)
       });
 
-      console.log('📡 Response status:', response.status);
+      debugLog('📡 Response status:', response.status);
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('❌ Error response:', errorText);
+        debugError('❌ Error response:', errorText);
         throw new Error(`Server error: ${response.status}`);
       }
 
       const data = await response.json();
-      console.log('✅ Portfolio data received:', data);
+      debugLog('✅ Portfolio data received:', data);
 
       // Set the data, update hash, and save to cache
       setPortfolioData(data);
       setLastProfileHash(currentProfileHash);
       saveToCache(data, currentProfileHash);
-      console.log('✅ Portfolio data set in state, hash updated, and saved to cache');
+      debugLog('✅ Portfolio data set in state, hash updated, and saved to cache');
 
 
     } catch (err: any) {
-      console.error('❌ Portfolio generation failed:', err);
+      debugError('❌ Portfolio generation failed:', err);
       const errorMsg = err.message || 'Failed to generate portfolio';
       setError(errorMsg);
       if (onError) {
@@ -285,34 +286,34 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       }
     } finally {
       setIsLoading(false);
-      console.log('🏁 Generation complete, isLoading set to false');
+      debugLog('🏁 Generation complete, isLoading set to false');
     }
   };
 
   // Effect to check cache on component mount and when profile data changes
   useEffect(() => {
-    console.log('📍 useEffect triggered - checking cache');
+    debugLog('📍 useEffect triggered - checking cache');
 
     // Only try to load from cache on mount or when user has already triggered generation once
     if (!hasTriggered) {
-      console.log('🔍 User has not triggered generation yet, checking cache for existing data...');
+      debugLog('🔍 User has not triggered generation yet, checking cache for existing data...');
 
       const currentProfileHash = generateProfileHash(profileData);
       const cachedPortfolio = loadFromCache(currentProfileHash);
 
       if (cachedPortfolio) {
-        console.log('✅ Found cached portfolio, loading it');
+        debugLog('✅ Found cached portfolio, loading it');
         setPortfolioData(cachedPortfolio);
         setLastProfileHash(currentProfileHash);
         setHasTriggered(true);
       } else {
-        console.log('❌ No cached portfolio found');
+        debugLog('❌ No cached portfolio found');
       }
     }
 
     // For manual trigger mode, don't auto-generate - user must click Persona tab
     if (manualTrigger) {
-      console.log('🔒 Manual trigger mode: waiting for user to click Persona tab');
+      debugLog('🔒 Manual trigger mode: waiting for user to click Persona tab');
       return;
     }
 
@@ -322,13 +323,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       return value && value !== '' && (!Array.isArray(value) || value.length > 0);
     }).length;
 
-    console.log('📊 Profile has', filledFields, 'filled fields out of 27');
+    debugLog('📊 Profile has', filledFields, 'filled fields out of 27');
 
     if (filledFields >= 5 && hasTriggered) {
-      console.log('✅ Enough data and user has triggered, checking if generation needed');
+      debugLog('✅ Enough data and user has triggered, checking if generation needed');
       generatePortfolio(false);
     } else {
-      console.log('⚠️ Not enough data or user has not triggered generation');
+      debugLog('⚠️ Not enough data or user has not triggered generation');
       // Clear portfolio if we no longer have enough data
       if (filledFields < 5 && portfolioData) {
         setPortfolioData(null);
@@ -347,7 +348,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // Manual retry button handler
   const handleRetry = () => {
-    console.log('🔄 Manual retry triggered');
+    debugLog('🔄 Manual retry triggered');
     setPortfolioData(null); // Clear existing data
     setError(null); // Clear error
     setLastProfileHash(''); // Reset hash to force regeneration
@@ -362,7 +363,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // LOADING STATE
   if (isLoading) {
-    console.log('🔄 Rendering loading state');
+    debugLog('🔄 Rendering loading state');
     return (
       <div className="portfolio-loading">
         <div className="portfolio-loading-content">
@@ -376,7 +377,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // ERROR STATE
   if (error) {
-    console.log('❌ Rendering error state:', error);
+    debugLog('❌ Rendering error state:', error);
     return (
       <div className="portfolio-error">
         <p className="portfolio-error-text">Error: {error}</p>
@@ -392,7 +393,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // NOT ENOUGH DATA STATE
   if (filledFieldCount < 5) {
-    console.log('⚠️ Rendering not enough data state');
+    debugLog('⚠️ Rendering not enough data state');
     return (
       <div className="portfolio-empty">
         <DocumentTextIcon className="portfolio-empty-icon" />
@@ -411,7 +412,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // MANUAL TRIGGER STATE (has enough data but user hasn't clicked yet)
   if (manualTrigger && !hasTriggered && !portfolioData) {
-    console.log('👆 Rendering manual trigger state');
+    debugLog('👆 Rendering manual trigger state');
     return (
       <div className="portfolio-empty">
         <DocumentTextIcon className="portfolio-empty-icon" />
@@ -433,7 +434,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   // WAITING STATE (has enough data but no portfolio yet after triggering)
   if (!portfolioData && hasTriggered) {
-    console.log('⏳ Rendering waiting state');
+    debugLog('⏳ Rendering waiting state');
     return (
       <div className="portfolio-loading">
         <div className="portfolio-loading-content">
@@ -451,7 +452,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   }
 
   // SUCCESS STATE - Portfolio ready
-  console.log('✅ Rendering portfolio');
+  debugLog('✅ Rendering portfolio');
 
   // Guard against null portfolioData (TypeScript safety)
   if (!portfolioData) {

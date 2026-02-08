@@ -54,13 +54,13 @@ export default function InlineJobCard({
     <div className={`border rounded-lg p-3 transition-all ${
       isApplied
         ? 'bg-green-50 border-green-200'
-        : 'bg-white border-gray-200 hover:border-blue-300'
+        : 'bg-white border-gray-200 hover:border-[var(--color-accent-light)]'
     }`}>
       {/* Job Header */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Briefcase className="w-3.5 h-3.5 text-blue-500 flex-shrink-0" />
+            <Briefcase className="w-3.5 h-3.5 text-[var(--color-accent)] flex-shrink-0" />
             <h5 className="font-medium text-sm text-gray-900 truncate">
               {job.title}
             </h5>
@@ -86,7 +86,7 @@ export default function InlineJobCard({
             href={job.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gray-400 hover:text-blue-600 p-1"
+            className="text-gray-400 hover:text-[var(--color-accent)] p-1 transition-colors"
             onClick={(e) => e.stopPropagation()}
             title="View job posting"
           >
@@ -115,7 +115,7 @@ export default function InlineJobCard({
         <>
           <button
             onClick={() => setIsExpanded(!isExpanded)}
-            className="mt-2 flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700"
+            className="mt-2 flex items-center gap-1 text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
           >
             {isExpanded ? (
               <>
@@ -134,7 +134,7 @@ export default function InlineJobCard({
             <div className="mt-2 space-y-2 text-xs text-gray-600 bg-gray-50 p-2 rounded">
               {job.relevance_reason && (
                 <div>
-                  <span className="font-medium text-blue-700">Why this fits: </span>
+                  <span className="font-medium text-[var(--color-accent)]">Why this fits: </span>
                   <span>{job.relevance_reason}</span>
                 </div>
               )}
@@ -168,7 +168,7 @@ export default function InlineJobCard({
             </button>
             <button
               onClick={() => onFollowUpHelp?.(job)}
-              className="flex-1 text-xs bg-blue-100 text-blue-700 px-3 py-1.5 rounded-md hover:bg-blue-200 transition-colors font-medium flex items-center justify-center gap-1"
+              className="flex-1 text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center justify-center gap-1"
             >
               <Users className="w-3 h-3" />
               Follow Up Help
@@ -179,14 +179,14 @@ export default function InlineJobCard({
           <>
             <button
               onClick={() => onConnectFirst(job)}
-              className="flex-1 text-xs bg-purple-100 text-purple-700 px-3 py-1.5 rounded-md hover:bg-purple-200 transition-colors font-medium flex items-center justify-center gap-1"
+              className="flex-1 text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center justify-center gap-1"
             >
               <Users className="w-3 h-3" />
               Connect First
             </button>
             <button
               onClick={() => onApplyTrack(job)}
-              className="flex-1 text-xs bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors font-medium"
+              className="flex-1 text-xs bg-[var(--color-accent)] text-white px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-hover)] transition-colors font-medium"
             >
               Apply & Track
             </button>

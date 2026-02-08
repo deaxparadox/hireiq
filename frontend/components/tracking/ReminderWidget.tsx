@@ -19,6 +19,8 @@ import {
   AlarmClock
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../ui/Toast';
+import { debugError } from '../../lib/debugLog';
 
 interface ReminderWidgetProps {
   companyId?: string;
@@ -73,6 +75,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
   const [formSubmitting, setFormSubmitting] = useState(false);
 
   const { session } = useAuth();
+  const toast = useToast();
 
   useEffect(() => {
     fetchReminders();
@@ -85,7 +88,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     setError(null);
 
     try {
-      let url = 'http://localhost:8000/api/tracking/reminders';
+      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders`;
       if (companyId) {
         url += `?company_id=${companyId}`;
       }
@@ -103,7 +106,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       const data = await response.json();
       setReminders(data.reminders);
     } catch (err) {
-      console.error('Error fetching reminders:', err);
+      debugError('Error fetching reminders:', err);
       setError('Failed to load reminders');
     } finally {
       setLoading(false);
@@ -118,7 +121,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       const dueAt = new Date(`${formDueDate}T${formDueTime}`).toISOString();
 
-      const response = await fetch('http://localhost:8000/api/tracking/reminders', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -143,8 +146,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       fetchReminders();
       onRefresh?.();
     } catch (err) {
-      console.error('Error creating reminder:', err);
-      alert('Failed to create reminder');
+      debugError('Error creating reminder:', err);
+      toast.error('Reminder failed', 'Failed to create reminder. Please try again.');
     } finally {
       setFormSubmitting(false);
     }
@@ -154,7 +157,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`http://localhost:8000/api/tracking/reminders/${id}/complete`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders/${id}/complete`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -168,7 +171,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       fetchReminders();
       onRefresh?.();
     } catch (err) {
-      console.error('Error completing reminder:', err);
+      debugError('Error completing reminder:', err);
     }
   };
 
@@ -178,7 +181,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       const snoozeUntil = new Date(Date.now() + hours * 3600000).toISOString();
 
-      const response = await fetch(`http://localhost:8000/api/tracking/reminders/${id}/snooze`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders/${id}/snooze`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -194,7 +197,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       setShowSnoozeMenu(null);
       fetchReminders();
     } catch (err) {
-      console.error('Error snoozing reminder:', err);
+      debugError('Error snoozing reminder:', err);
     }
   };
 
@@ -203,7 +206,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     if (!confirm('Delete this reminder?')) return;
 
     try {
-      const response = await fetch(`http://localhost:8000/api/tracking/reminders/${id}`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -218,7 +221,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       fetchReminders();
       onRefresh?.();
     } catch (err) {
-      console.error('Error deleting reminder:', err);
+      debugError('Error deleting reminder:', err);
     }
   };
 
@@ -291,7 +294,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           <p>{error}</p>
           <button
             onClick={fetchReminders}
-            className="mt-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
+            className="mt-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
           >
             Try again
           </button>
@@ -381,7 +384,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="p-1 hover:bg-gray-100 rounded"
+                className="p-1 hover:bg-gray-100 rounded transition-colors"
               >
                 <X className="w-5 h-5 text-gray-400" />
               </button>
@@ -467,14 +470,14 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                className="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCreate}
                 disabled={!formTitle || !formDueDate || formSubmitting}
-                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {formSubmitting ? 'Creating...' : 'Create Reminder'}
               </button>

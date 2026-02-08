@@ -6,6 +6,8 @@
 import React, { useState } from 'react';
 import { X, Bell, Palette, Shield, Download, Check } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
+import { useToast } from '../ui/Toast';
+import { debugError } from '../../lib/debugLog';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -23,6 +25,7 @@ const TABS: { key: SettingsTab; label: string; icon: typeof Bell }[] = [
 
 const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToken }) => {
   const { settings, updateSettings } = useSettings();
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<SettingsTab>('notifications');
   const [isSaving, setIsSaving] = useState(false);
 
@@ -39,12 +42,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
 
   const handleExportData = async () => {
     if (!userToken) {
-      alert('Please log in to export your data.');
+      toast.warning('Login required', 'Please log in to export your data.');
       return;
     }
 
     try {
-      const response = await fetch('http://localhost:8000/user/data-summary', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/data-summary`, {
         headers: { 'Authorization': `Bearer ${userToken}` }
       });
 
@@ -58,24 +61,25 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
         a.click();
         URL.revokeObjectURL(url);
       } else {
-        alert('Failed to export data. Please try again.');
+        toast.error('Export failed', 'Please try again.');
       }
     } catch (error) {
-      console.error('Export error:', error);
-      alert('Failed to export data. Please try again.');
+      debugError('Export error:', error);
+      toast.error('Export failed', 'Please try again.');
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">Settings</h2>
+          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
@@ -107,7 +111,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {activeTab === 'notifications' && 'Notification Preferences'}
             {activeTab === 'appearance' && 'Appearance Settings'}
             {activeTab === 'privacy' && 'Privacy & Data'}
@@ -258,6 +262,8 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
       <p className="text-sm text-gray-500 mt-0.5">{description}</p>
     </div>
     <button
+      role="switch"
+      aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full transition-colors ${
         checked ? 'bg-[var(--color-accent)]' : 'bg-gray-200'

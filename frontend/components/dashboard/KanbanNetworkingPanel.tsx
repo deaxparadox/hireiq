@@ -4,6 +4,7 @@
 import React from 'react';
 import { Users, MessageSquare, Linkedin, Mail, Copy, CheckCircle } from 'lucide-react';
 import type { InlineJob } from './InlineJobCard';
+import { debugError } from '../../lib/debugLog';
 import { SuggestedContacts, Contact } from '../contacts';
 
 // Extract domain from website URL (e.g., "https://synthesia.io" -> "synthesia.io")
@@ -95,7 +96,7 @@ export default function KanbanNetworkingPanel({
       setCopiedId(id);
       setTimeout(() => setCopiedId(null), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      debugError('Failed to copy:', err);
     }
   };
 
@@ -125,10 +126,10 @@ Best regards`;
   return (
     <div className="flex-1 min-w-[350px] max-w-[450px] flex flex-col">
       {/* Column Header */}
-      <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-purple-50 border-purple-200">
+      <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-[var(--color-accent-subtle)] border-[var(--color-accent-light)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-purple-600" />
+            <Users className="w-4 h-4 text-[var(--color-accent)]" />
             <h3 className="font-semibold text-gray-800">Connect</h3>
           </div>
           <div className="flex items-center gap-2">
@@ -152,11 +153,11 @@ Best regards`;
           {currentContext?.company && (
             <>
               {/* Context Header */}
-              <div className="bg-purple-100 border border-purple-200 rounded-lg p-3">
-                <div className="text-xs font-medium text-purple-800 mb-1">
+              <div className="bg-[var(--color-accent-light)] border border-[var(--color-accent-light)] rounded-lg p-3">
+                <div className="text-xs font-medium text-[var(--color-accent)] mb-1">
                   {currentContext.isSpeculative ? 'Speculative Networking' : 'For Role'}
                 </div>
-                <div className="text-sm font-semibold text-purple-900">
+                <div className="text-sm font-semibold text-[var(--color-text-primary)]">
                   {currentContext.job?.title || 'General Networking'} @ {currentContext.company.company_data.name}
                 </div>
               </div>
@@ -186,7 +187,7 @@ Best regards`;
           {connectEngageLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
-                <div className="w-6 h-6 border-2 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 <p className="text-xs text-gray-500">Loading networking tips...</p>
               </div>
             </div>
@@ -195,7 +196,7 @@ Best regards`;
               <p className="text-sm">{connectEngageError}</p>
               <button
                 onClick={onRetry}
-                className="text-xs text-blue-600 hover:text-blue-700 mt-2 underline"
+                className="text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] mt-2 underline"
               >
                 Try again
               </button>
@@ -280,14 +281,14 @@ Best regards`;
                      guidance.networking_guidance.target_roles.length > 0 && (
                       <div>
                         <div className="flex items-center gap-2 text-xs font-medium text-gray-700 mb-2">
-                          <Mail className="w-3.5 h-3.5 text-purple-600" />
+                          <Mail className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                           <span>Recruiters & HR contacts</span>
                         </div>
                         <div className="space-y-2">
                           {guidance.networking_guidance.target_roles.map((recruiter, index) => (
                             <div
                               key={index}
-                              className="bg-purple-50 border border-purple-100 rounded-lg p-3"
+                              className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-lg p-3"
                             >
                               <div className="text-sm text-gray-800">
                                 {recruiter}
@@ -303,14 +304,14 @@ Best regards`;
                      guidance.networking_guidance.industry_events.length > 0 && (
                       <div>
                         <div className="flex items-center gap-2 text-xs font-medium text-gray-700 mb-2">
-                          <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
+                          <MessageSquare className="w-3.5 h-3.5 text-[var(--color-accent)]" />
                           <span>Upcoming events</span>
                         </div>
                         <div className="space-y-1">
                           {guidance.networking_guidance.industry_events.map((event, index) => (
                             <div
                               key={index}
-                              className="text-xs text-gray-700 bg-blue-50 px-3 py-2 rounded-lg"
+                              className="text-xs text-gray-700 bg-[var(--color-accent-subtle)] px-3 py-2 rounded-lg"
                             >
                               {event}
                             </div>
@@ -325,7 +326,7 @@ Best regards`;
                       <div className="border-t border-gray-100 pt-3">
                         <button
                           onClick={() => onToggleTips(guidance.job_id)}
-                          className="flex items-center justify-between w-full text-xs font-medium text-gray-600 hover:text-purple-700"
+                          className="flex items-center justify-between w-full text-xs font-medium text-gray-600 hover:text-[var(--color-accent)]"
                         >
                           <span className="flex items-center gap-1.5">
                             <span>💡</span>
@@ -361,13 +362,13 @@ Best regards`;
           ) : (
             /* Empty State - no company selected */
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-4">
-                <Users className="w-8 h-8 text-purple-400" />
+              <div className="w-16 h-16 bg-[var(--color-accent-light)] rounded-full flex items-center justify-center mb-4">
+                <Users className="w-8 h-8 text-[var(--color-accent)]" />
               </div>
               <h4 className="font-semibold text-gray-800 mb-2">Connect & Engage</h4>
               <p className="text-sm text-gray-500 max-w-xs">
-                Click <span className="font-medium text-purple-600">[Connect First]</span> on any job
-                or <span className="font-medium text-purple-600">[Connect Anyway]</span> on any company
+                Click <span className="font-medium text-[var(--color-accent)]">[Connect First]</span> on any job
+                or <span className="font-medium text-[var(--color-accent)]">[Connect Anyway]</span> on any company
                 to get personalized networking guidance.
               </p>
 

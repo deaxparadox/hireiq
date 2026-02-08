@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { X, Check, User, Users, Gift, Building2 } from 'lucide-react';
+import { debugLog } from '../../lib/debugLog';
 
 interface UpgradePlanModalProps {
   isOpen: boolean;
@@ -125,13 +126,14 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">Select Your Plan</h2>
+          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Select Your Plan</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
@@ -163,7 +165,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {activeTab === 'personal' ? 'Personal Plans' : 'Team Plans'}
           </h3>
           <p className="text-sm text-gray-500 leading-relaxed mb-6">
@@ -205,11 +207,11 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
                   <div className="flex-1 p-6">
                     {/* Plan Header */}
                     <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-lg font-semibold text-gray-900">
+                      <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>
                         {plan.name}
                       </h3>
                       {plan.popular && (
-                        <span className="px-2.5 py-1 text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200 rounded-full">
+                        <span className="px-2.5 py-1 text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-full">
                           Popular
                         </span>
                       )}
@@ -241,7 +243,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
                     {/* CTA Button */}
                     <button
                       onClick={() => {
-                        console.log('Selected plan:', plan.id);
+                        debugLog('Selected plan:', plan.id);
                         onClose();
                       }}
                       className={`w-full py-3 px-4 rounded-lg text-sm font-medium transition-colors mb-6 ${
@@ -258,7 +260,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
                       {plan.features.map((feature, index) => (
                         <li key={index} className="flex items-start gap-3">
                           <Check
-                            className="w-4 h-4 mt-0.5 flex-shrink-0 text-teal-600"
+                            className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-accent)]"
                             strokeWidth={2}
                           />
                           <span className="text-sm text-gray-600 leading-snug">

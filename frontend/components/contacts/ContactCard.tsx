@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { Linkedin, Copy, CheckCircle, User, ExternalLink, Mail } from 'lucide-react';
+import { debugError } from '../../lib/debugLog';
 
 // Contact types from the API
 export interface Contact {
@@ -69,7 +70,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       } catch (err) {
-        console.error('Failed to copy:', err);
+        debugError('Failed to copy:', err);
       }
     }
   };
@@ -85,13 +86,13 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
     <div
       className={`
         bg-white border border-gray-200 rounded-lg p-4
-        hover:border-blue-300 hover:shadow-sm transition-all duration-200
+        hover:border-[var(--color-accent-light)] hover:shadow-sm transition-all duration-200
         ${className}
       `}
     >
       <div className="flex items-start gap-3">
         {/* Avatar with initials */}
-        <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+        <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-hover)] rounded-full flex items-center justify-center">
           <span className="text-white font-medium text-sm">
             {getInitials(contact.full_name)}
           </span>
@@ -144,7 +145,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
           {onDraftEmail && (
             <button
               onClick={() => onDraftEmail(contact)}
-              className="p-1.5 text-purple-600 hover:bg-purple-50 rounded-md transition-colors"
+              className="p-1.5 text-[var(--color-accent)] hover:bg-[var(--color-accent-subtle)] rounded-md transition-colors"
               title="Draft email"
             >
               <Mail className="w-4 h-4" />
@@ -156,7 +157,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
               {/* Open LinkedIn */}
               <button
                 onClick={handleOpenLinkedIn}
-                className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+                className="p-1.5 text-[var(--color-accent)] hover:bg-[var(--color-accent-subtle)] rounded-md transition-colors"
                 title="Open LinkedIn profile"
               >
                 <Linkedin className="w-4 h-4" />

@@ -6,7 +6,14 @@
   background-color: var(--color-background);
 }
 
-/* Z-index layers */
+/* Z-index scale
+ * z-10/20/30  — local stacking (dropdowns, tooltips within a panel)
+ * z-40        — mobile header, sidebar overlay (MainLayout)
+ * z-50        — floating FABs, persistent dropdowns, navbar
+ * z-[100]     — full-screen modals (Profile, Settings, Tracking, etc.)
+ * z-[200]     — overlay modals on top of modals (SignupNudge, ReminderWidget)
+ * z-[9999]    — toast notifications (always on top)
+ */
 .z-5 { z-index: 5; }
 .z-10 { z-index: 10; }
 .z-20 { z-index: 20; }
@@ -23,10 +30,7 @@
 }
 
 /* ========== HOVER EFFECTS ========== */
-.hover-lift:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
+/* .hover-lift is defined in animations.css (with transition + hover) */
 
 .hover-subtle:hover {
   background-color: var(--color-border-light);

@@ -289,7 +289,7 @@ section + section {
 }
 
 .loading-spinner-border {
-  border-color: #d1d5db #d1d5db #d1d5db var(--color-accent);
+  border-color: var(--color-border) var(--color-border) var(--color-border) var(--color-accent);
 }
 
 .message-divider {

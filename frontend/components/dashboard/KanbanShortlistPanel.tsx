@@ -53,7 +53,7 @@ export default function KanbanShortlistPanel({
             {shortlistedJobs.length > 0 && (
               <button
                 onClick={onClearAll}
-                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50 transition-colors"
                 title="Clear all shortlisted jobs"
               >
                 Clear All
@@ -81,7 +81,7 @@ export default function KanbanShortlistPanel({
               <p className="text-sm">{shortlistError}</p>
               <button
                 onClick={onRetry}
-                className="text-xs text-blue-600 hover:text-blue-700 mt-2"
+                className="text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] mt-2"
               >
                 Retry
               </button>
@@ -108,7 +108,7 @@ export default function KanbanShortlistPanel({
                     </div>
                     <button
                       onClick={() => onRemove(job.id)}
-                      className="text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 flex-shrink-0"
+                      className="text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 transition-colors flex-shrink-0"
                       title="Remove from shortlist"
                     >
                       ✕ Remove

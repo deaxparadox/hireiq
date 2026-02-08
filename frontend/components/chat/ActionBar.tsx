@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { Share2, Download, RefreshCw, Check, Loader2 } from 'lucide-react';
+import { useToast } from '../ui/Toast';
+import { debugError } from '../../lib/debugLog';
 
 interface ActionBarProps {
   messageId: number;
@@ -10,6 +12,7 @@ interface ActionBarProps {
 }
 
 const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser }) => {
+  const toast = useToast();
   const [shareState, setShareState] = useState<'idle' | 'success'>('idle');
   const [exportState, setExportState] = useState<'idle' | 'loading' | 'success'>('idle');
   const [rewriteState, setRewriteState] = useState<'idle' | 'loading'>('idle');
@@ -48,7 +51,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
         return;
       }
       
-      console.error('Error sharing:', error);
+      debugError('Error sharing:', error);
       // Fallback to clipboard for other errors
       try {
         await navigator.clipboard.writeText(messageContent);
@@ -60,7 +63,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
           document.body.removeChild(tempDiv);
         }, 2000);
       } catch (clipboardError) {
-        console.error('Clipboard error:', clipboardError);
+        debugError('Clipboard error:', clipboardError);
         const tempDiv = document.createElement('div');
         tempDiv.textContent = 'Unable to share or copy content. Please try again.';
         tempDiv.className = 'fixed top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-lg z-[1000]';
@@ -104,8 +107,8 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       }, 2000);
       
     } catch (error) {
-      console.error('Export failed:', error);
-      alert('Failed to export response. Please try again.');
+      debugError('Export failed:', error);
+      toast.error('Export failed', 'Please try again.');
     }
   };
 
@@ -137,8 +140,8 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       }, 1000);
       
     } catch (error) {
-      console.error('Rewrite failed:', error);
-      alert('Failed to rewrite response. Please try again.');
+      debugError('Rewrite failed:', error);
+      toast.error('Rewrite failed', 'Please try again.');
     }
   };
 

@@ -2,8 +2,10 @@
 // Parent component - GTM Pipeline with 2-panel layout: MY COMPANIES + CONNECT & ENGAGE
 
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Filter, Search } from 'lucide-react';
+import { Building, Plus, Filter, Search, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../ui/Toast';
+import { debugLog, debugError } from '../../lib/debugLog';
 import KanbanCompanyList from './KanbanCompanyList';
 import KanbanNetworkingPanel from './KanbanNetworkingPanel';
 import type { InlineJob } from './InlineJobCard';
@@ -109,6 +111,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   const [selectedContactForEmail, setSelectedContactForEmail] = useState<Contact | null>(null);
 
   const { session } = useAuth();
+  const toast = useToast();
 
   // Fetch saved companies from backend
   const fetchSavedCompanies = async () => {
@@ -121,7 +124,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setError(null);
 
     try {
-      const response = await fetch('http://localhost:8000/api/companies/saved', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -132,13 +135,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       if (response.ok) {
         const data = await response.json();
         setCompanies(data.companies || []);
-        console.log('📊 Fetched saved companies:', data.companies?.length || 0);
+        debugLog('📊 Fetched saved companies:', data.companies?.length || 0);
       } else {
         const errorData = await response.json();
         setError(errorData.detail || 'Failed to fetch saved companies');
       }
     } catch (err) {
-      console.error('Error fetching saved companies:', err);
+      debugError('Error fetching saved companies:', err);
       setError('Failed to fetch saved companies');
     } finally {
       setLoading(false);
@@ -151,12 +154,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
     const company = companies.find(c => c.id === companyId);
     if (!company) {
-      console.error('Company not found for deletion');
+      debugError('Company not found for deletion');
       return;
     }
 
     try {
-      const response = await fetch('http://localhost:8000/api/companies/saved/remove', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved/remove`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -184,20 +187,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           newSet.delete(companyName);
           return newSet;
         });
-        console.log(`✅ Deleted company "${company.company_data.name}" from saved list`);
+        debugLog(`✅ Deleted company "${company.company_data.name}" from saved list`);
       } else {
         const errorData = await response.json();
-        console.error('Failed to delete company:', errorData.detail || 'Unknown error');
+        debugError('Failed to delete company:', errorData.detail || 'Unknown error');
       }
     } catch (err) {
-      console.error('Error deleting company:', err);
+      debugError('Error deleting company:', err);
     }
   };
 
   // Fetch jobs for a company (inline display)
   const fetchCompanyJobs = async (company: SavedCompany) => {
     if (!session?.access_token) {
-      console.error('❌ No access token in session');
+      debugError('❌ No access token in session');
       setError('Authentication token missing. Please try logging out and back in.');
       return;
     }
@@ -205,11 +208,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     const companyName = company.company_data.name;
     const searchContext = company.search_context;
 
-    console.log('🔍 Fetching jobs for:', companyName);
+    debugLog('🔍 Fetching jobs for:', companyName);
     setJobsLoading(companyName);
 
     try {
-      const response = await fetch(`http://localhost:8000/api/companies/${encodeURIComponent(companyName)}/jobs`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -225,7 +228,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         let jobs: InlineJob[] = [];
 
         if (data.structured_jobs && data.structured_jobs.jobs) {
-          console.log('🤖 Using LLM-structured job data for:', companyName);
+          debugLog('🤖 Using LLM-structured job data for:', companyName);
           jobs = data.structured_jobs.jobs.map((job: any, index: number) => ({
             id: `${companyName}-llm-${index + 1}`,
             title: job.title || 'Position Available',
@@ -238,7 +241,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
             salary: job.salary || ''
           }));
         } else if (data.jobs_info) {
-          console.log('📝 Falling back to manual parsing for:', companyName);
+          debugLog('📝 Falling back to manual parsing for:', companyName);
           jobs = parseJobsText(data.jobs_info, companyName);
         }
 
@@ -247,7 +250,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           [companyName]: jobs
         }));
 
-        console.log(`✅ Loaded ${jobs.length} jobs for ${companyName}`);
+        debugLog(`✅ Loaded ${jobs.length} jobs for ${companyName}`);
       } else {
         if (response.status === 401) {
           setError('Authentication failed. Please log out and log back in.');
@@ -258,7 +261,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         }
       }
     } catch (err) {
-      console.error('Error fetching jobs:', err);
+      debugError('Error fetching jobs:', err);
       setError('Network error while fetching jobs. Please check your connection.');
     } finally {
       setJobsLoading(null);
@@ -362,7 +365,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     if (!company) return;
 
     const oldStatus = company.status;
-    console.log(`📊 Status change: ${company.company_data.name} ${oldStatus} → ${newStatus}`);
+    debugLog(`📊 Status change: ${company.company_data.name} ${oldStatus} → ${newStatus}`);
 
     // Optimistic UI update
     setCompanies(prev => prev.map(c =>
@@ -382,7 +385,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
     try {
       // Update status via API
-      const response = await fetch(`http://localhost:8000/api/companies/saved/${companyId}/status`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved/${companyId}/status`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -394,7 +397,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       if (!response.ok) {
         // Log the actual error details for debugging
         const errorData = await response.json().catch(() => ({}));
-        console.error('Failed to update status:', {
+        debugError('Failed to update status:', {
           status: response.status,
           statusText: response.statusText,
           error: errorData
@@ -407,7 +410,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       }
 
       // Log activity for status change
-      await fetch('http://localhost:8000/api/tracking/activities', {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/activities`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -424,9 +427,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         })
       });
 
-      console.log(`✅ Status updated and activity logged`);
+      debugLog(`✅ Status updated and activity logged`);
     } catch (err) {
-      console.error('Error updating status:', err);
+      debugError('Error updating status:', err);
       // Revert on error
       setCompanies(prev => prev.map(c =>
         c.id === companyId ? { ...c, status: oldStatus } : c
@@ -438,7 +441,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Handle [Connect First] click - show networking guidance for a specific job
   const handleConnectFirst = async (company: SavedCompany, job: InlineJob) => {
-    console.log('🤝 Connect First clicked:', company.company_data.name, job.title);
+    debugLog('🤝 Connect First clicked:', company.company_data.name, job.title);
 
     // Clear previous email draft when switching companies/jobs
     setSelectedContactForEmail(null);
@@ -455,14 +458,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Handle [Apply & Track] click - log intent and open external job
   const handleApplyTrack = async (company: SavedCompany, job: InlineJob) => {
-    console.log('📝 Apply & Track clicked:', company.company_data.name, job.title);
+    debugLog('📝 Apply & Track clicked:', company.company_data.name, job.title);
 
     // Mark job as applied (optimistic UI)
     setAppliedJobs(prev => new Set([...prev, job.id]));
 
     // Log intent to backend (fire and forget for now)
     try {
-      await fetch('http://localhost:8000/api/jobs/track-intent', {
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/jobs/track-intent`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session?.access_token}`,
@@ -477,9 +480,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           job_url: job.source_url
         })
       });
-      console.log('✅ Logged apply intent');
+      debugLog('✅ Logged apply intent');
     } catch (err) {
-      console.error('Failed to log apply intent:', err);
+      debugError('Failed to log apply intent:', err);
     }
 
     // Open external job URL
@@ -493,7 +496,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Handle [Connect Anyway] click - networking without a specific job (Tier B/C)
   const handleConnectAnyway = async (company: SavedCompany) => {
-    console.log('🤝 Connect Anyway clicked:', company.company_data.name);
+    debugLog('🤝 Connect Anyway clicked:', company.company_data.name);
 
     // Clear previous email draft when switching companies
     setSelectedContactForEmail(null);
@@ -510,11 +513,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Handle [Save for Job Alerts] click
   const handleSaveForAlerts = async (company: SavedCompany) => {
-    console.log('🔔 Save for Alerts clicked:', company.company_data.name);
+    debugLog('🔔 Save for Alerts clicked:', company.company_data.name);
 
     // TODO: Implement job alert subscription
     // For now, just show a confirmation
-    alert(`You'll be notified when new jobs are posted at ${company.company_data.name}`);
+    toast.info('Alerts enabled', `You'll be notified when new jobs are posted at ${company.company_data.name}`);
   };
 
   // Fetch networking guidance for a specific job
@@ -525,7 +528,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setConnectEngageError(null);
 
     try {
-      const response = await fetch('http://localhost:8000/api/jobs/connect-engage', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/jobs/connect-engage`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -545,7 +548,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         // Handle both array and single object response
         const guidance = Array.isArray(data) ? data : [data];
         setNetworkingGuidance(guidance);
-        console.log('✅ Fetched networking guidance');
+        debugLog('✅ Fetched networking guidance');
       } else {
         const errorData = await response.json();
         // Handle Pydantic validation errors (detail can be array of objects)
@@ -557,7 +560,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         setConnectEngageError(errorMsg);
       }
     } catch (err) {
-      console.error('Error fetching networking guidance:', err);
+      debugError('Error fetching networking guidance:', err);
       setConnectEngageError('Failed to fetch networking guidance');
     } finally {
       setConnectEngageLoading(false);
@@ -572,7 +575,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setConnectEngageError(null);
 
     try {
-      const response = await fetch('http://localhost:8000/api/jobs/connect-engage', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/jobs/connect-engage`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -592,7 +595,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         const data = await response.json();
         const guidance = Array.isArray(data) ? data : [data];
         setNetworkingGuidance(guidance);
-        console.log('✅ Fetched speculative networking guidance');
+        debugLog('✅ Fetched speculative networking guidance');
       } else {
         const errorData = await response.json();
         // Handle Pydantic validation errors (detail can be array of objects)
@@ -604,7 +607,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         setConnectEngageError(errorMsg);
       }
     } catch (err) {
-      console.error('Error fetching speculative networking guidance:', err);
+      debugError('Error fetching speculative networking guidance:', err);
       setConnectEngageError('Failed to fetch networking guidance');
     } finally {
       setConnectEngageLoading(false);
@@ -621,7 +624,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Handle draft email request from contact card
   const handleDraftEmail = (contact: Contact) => {
-    console.log('📧 Draft Email clicked:', contact.full_name);
+    debugLog('📧 Draft Email clicked:', contact.full_name);
     setSelectedContactForEmail(contact);
   };
 
@@ -679,28 +682,28 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Compact Header */}
       <div className="border-b bg-white">
         {/* Title Row */}
-        <div className="flex items-center justify-between px-4 pt-4 pb-2">
+        <div className="flex items-center justify-between px-6 py-4">
           <div>
-            <h2 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Building className="w-5 h-5 text-blue-500" />
+            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+              <Building className="w-5 h-5 text-[var(--color-accent)]" />
               Saved Companies
             </h2>
             <p className="text-sm text-gray-500 mt-0.5 ml-7">Your pipeline</p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 hover:bg-gray-100 rounded-md transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
-            <Plus className="w-4 h-4 rotate-45 text-gray-500" />
+            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
           </button>
         </div>
 
         {/* Controls Row */}
-        <div className="flex items-center gap-3 px-4 pb-3">
+        <div className="flex items-center gap-3 px-6 pb-3">
           <div className="flex-1 relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
             <input
@@ -708,7 +711,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
               placeholder="Search companies..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="w-full pl-10 pr-4 py-1.5 border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-light)] focus:border-[var(--color-accent)] text-sm"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -716,7 +719,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
             <select
               value={selectedIndustry}
               onChange={(e) => setSelectedIndustry(e.target.value)}
-              className="border border-gray-300 rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+              className="border border-[var(--color-border)] rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-light)] focus:border-[var(--color-accent)] text-sm"
             >
               <option value="all">All Industries</option>
               {industries.map(industry => (
@@ -735,7 +738,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+              <div className="w-8 h-8 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
               <p className="text-gray-600">Loading saved companies...</p>
             </div>
           </div>
@@ -745,7 +748,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
               <p className="text-red-600 mb-4">{error}</p>
               <button
                 onClick={fetchSavedCompanies}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)]"
               >
                 Retry
               </button>

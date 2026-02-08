@@ -89,8 +89,8 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
     },
     [NUDGE_REASONS.PROFILE_VIEW]: {
       icon: User,
-      iconBg: 'bg-violet-100',
-      iconColor: 'text-violet-600',
+      iconBg: 'bg-[var(--color-accent-light)]',
+      iconColor: 'text-[var(--color-accent)]',
       title: 'Unlock detailed insights',
       description: 'Create a profile to see exactly how your experience matches each company.',
       benefits: [
@@ -116,6 +116,7 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
         {/* Close button */}
         <button
           onClick={onClose}
+          aria-label="Close"
           className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-lg transition-colors z-10"
         >
           <X className="w-5 h-5 text-gray-400" />

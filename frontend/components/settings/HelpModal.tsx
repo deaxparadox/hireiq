@@ -76,13 +76,14 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">Help Center</h2>
+          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Help Center</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
@@ -114,7 +115,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             Find Answers
           </h3>
           <p className="text-sm text-gray-500 leading-relaxed mb-6">
@@ -161,7 +162,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
             {filteredFAQs.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-gray-500">
                 <Search className="w-16 h-16 mb-4 opacity-30" />
-                <p className="font-medium text-lg">No results found</p>
+                <p className="font-medium text-lg" style={{ fontFamily: 'var(--font-family-serif)' }}>No results found</p>
                 <p className="text-sm">Try a different search term</p>
               </div>
             ) : (

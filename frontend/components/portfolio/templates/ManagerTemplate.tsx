@@ -15,12 +15,12 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
   portfolioData,
   profileData
 }) => {
-  console.log('📊 Rendering ManagerTemplate with profile:', profileData);
+  // Template render (gated logging in PortfolioRenderer)
 
   return (
     <div className="manager-portfolio max-w-4xl mx-auto">
       {/* Clean Executive Header */}
-      <div className="bg-white border-l-4 border-blue-600 p-8 mb-8">
+      <div className="bg-white border-l-4 border-[var(--color-accent)] p-8 mb-8">
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -31,7 +31,7 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
                 <BriefcaseIcon className="w-5 h-5 mr-2" />
                 <span>{profileData.current_company}</span>
                 {profileData.years_experience && (
-                  <span className="ml-4 px-3 py-1 bg-blue-50 text-blue-700 rounded-full text-sm font-medium">
+                  <span className="ml-4 px-3 py-1 bg-[var(--color-accent-subtle)] text-[var(--color-accent)] rounded-full text-sm font-medium">
                     {profileData.years_experience} years experience
                   </span>
                 )}
@@ -102,10 +102,10 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
         if (section.title === "Industry Fit Matrix" && section.data?.industry_matrix) {
           return (
             <div key={index} className="bg-white border border-gray-200 mb-8">
-              <div className="border-l-4 border-blue-500 p-6">
+              <div className="border-l-4 border-[var(--color-accent)] p-6">
                 <div className="flex items-center mb-4">
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
-                    <span className="text-blue-600 text-lg">🎯</span>
+                  <div className="w-10 h-10 bg-[var(--color-accent-light)] rounded-lg flex items-center justify-center mr-4">
+                    <span className="text-[var(--color-accent)] text-lg">🎯</span>
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-gray-900">Industry Fit Matrix</h2>
@@ -115,7 +115,7 @@ const ManagerTemplate: React.FC<ManagerTemplateProps> = ({
                 
                 <div className="mt-6 grid gap-4">
                   {section.data.industry_matrix.map((industry: any, idx: number) => (
-                    <div key={idx} className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-5 border border-gray-100">
+                    <div key={idx} className="bg-gradient-to-r from-gray-50 to-[var(--color-accent-subtle)] rounded-lg p-5 border border-gray-100">
                       <div className="flex items-start justify-between mb-3">
                         <h3 className="text-lg font-bold text-gray-900">{industry.industry}</h3>
                         <div className="flex items-center space-x-3">

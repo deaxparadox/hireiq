@@ -7,6 +7,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { X, Building2, Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import { debugLog, debugError } from '../../lib/debugLog';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
@@ -70,10 +71,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           c.company_id || c.id || c.company_name || c.name
         );
         setSavedCompanyIds(ids);
-        console.log('📋 Loaded saved companies:', ids.length);
+        debugLog('📋 Loaded saved companies:', ids.length);
       }
     } catch (error) {
-      console.error('Error fetching saved companies:', error);
+      debugError('Error fetching saved companies:', error);
     }
   }, [session?.access_token]);
 
@@ -116,11 +117,11 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
         if (response.ok) {
           setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
-          console.log('❌ Unsaved company:', company.name);
+          debugLog('❌ Unsaved company:', company.name);
           toast.info('Company removed', `${company.name} removed from your list`);
         } else {
           const errorText = await response.text();
-          console.error('Failed to unsave company:', errorText);
+          debugError('Failed to unsave company:', errorText);
           // If company not found in DB, remove from local state to fix UI sync
           if (errorText.includes('not found')) {
             setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
@@ -196,12 +197,12 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           }
         } else {
           // Simple error handling
-          console.error('Failed to save company:', await response.text());
+          debugError('Failed to save company:', await response.text());
           toast.error('Save failed', 'Could not save company. Please try again.');
         }
       }
     } catch (error) {
-      console.error('Error saving/unsaving company:', error);
+      debugError('Error saving/unsaving company:', error);
       toast.error('Error', 'An unexpected error occurred. Please try again.');
     }
   };
@@ -235,7 +236,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         setCompanies([]);
       }
     } catch (err) {
-      console.error('Error fetching companies:', err);
+      debugError('Error fetching companies:', err);
       setError('Unable to load companies');
       setCompanies([]);
     } finally {
@@ -262,16 +263,17 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Header - simplified, no back button */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">Matches</h2>
+            <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Matches</h2>
             <p className="text-sm text-gray-500 mt-0.5">These companies match your profile and hiring goals right now.</p>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />

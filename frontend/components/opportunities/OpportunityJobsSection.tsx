@@ -57,7 +57,7 @@ export default function OpportunityJobsSection({
         className="w-full flex items-center justify-between text-left group"
       >
         <div className="flex items-center gap-2">
-          <Briefcase className="w-4 h-4 text-blue-500" />
+          <Briefcase className="w-4 h-4 text-[var(--color-accent)]" />
           <span className="text-sm font-medium text-gray-700">
             {jobCount > 0 ? (
               <>
@@ -105,7 +105,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className="text-xs bg-purple-100 text-purple-700 px-3 py-1.5 rounded-md hover:bg-purple-200 transition-colors font-medium flex items-center gap-1"
+                      className="text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
                     >
                       <Users className="w-3 h-3" />
                       Connect Anyway

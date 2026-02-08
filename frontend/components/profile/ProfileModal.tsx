@@ -9,6 +9,8 @@ import {
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
+import { useToast } from '../ui/Toast';
+import { debugError, debugLog } from '../../lib/debugLog';
 import type { ProfileData } from '../../types';
 
 interface ProfileModalProps {
@@ -112,6 +114,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   onProfileUpdate,
   userToken
 }) => {
+  const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -161,7 +164,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     try {
       if (userToken) {
-        const saveResponse = await fetch('http://localhost:8000/user/profile', {
+        const saveResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -174,8 +177,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         });
 
         if (!saveResponse.ok) {
-          console.error('Failed to save profile');
-          alert('Failed to save profile. Please try again.');
+          debugError('Failed to save profile');
+          toast.error('Save failed', 'Please try again.');
           return;
         }
 
@@ -189,15 +192,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           onProfileUpdate(profileData);
         }
 
-        alert('Profile saved successfully!');
+        toast.success('Profile saved', 'Your changes have been saved.');
       } else {
         if (onProfileUpdate) {
           onProfileUpdate(profileData);
         }
       }
     } catch (error) {
-      console.error('Error saving profile:', error);
-      alert('An error occurred while saving. Please try again.');
+      debugError('Error saving profile:', error);
+      toast.error('Save failed', 'An unexpected error occurred. Please try again.');
     } finally {
       setIsSaving(false);
     }
@@ -226,13 +229,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const missingFields = currentSection ? getMissingFields(currentSection) : [];
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Header - Simple title + close */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900">Profile</h2>
+          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Profile</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <XMarkIcon className="w-6 h-6 text-gray-400 hover:text-gray-600" />
@@ -378,7 +382,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         </div>
                       </div>
                     ) : field.type === 'currency' ? (
-                      <div className="flex items-center border-2 border-gray-300 rounded-lg focus-within:border-[var(--color-accent)] transition-colors duration-200">
+                      <div className="flex items-center border border-[var(--color-border)] rounded-lg focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent-light)] transition-colors duration-200">
                         <span className="px-4 py-3 text-gray-500 bg-gray-50 border-r border-gray-300 rounded-l-lg">$</span>
                         <input
                           type="number"
@@ -392,7 +396,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       </div>
                     ) : field.type === 'select' ? (
                       <select
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none bg-white appearance-none cursor-pointer"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none bg-white appearance-none cursor-pointer"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
@@ -406,14 +410,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       <input
                         type="number"
                         min="0"
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || ''}
                       />
                     ) : field.type === 'timezone' ? (
                       <select
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none bg-white appearance-none cursor-pointer"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none bg-white appearance-none cursor-pointer"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
@@ -438,7 +442,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       </select>
                     ) : field.type === 'textarea' ? (
                       <textarea
-                        className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none"
+                        className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -446,7 +450,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     ) : (
                       <input
                         type="text"
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border-2 border-gray-300 focus:border-[var(--color-accent)] focus:outline-none"
+                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none"
                         value={profileData[field.key] || ''}
                         onChange={(e) => handleFieldChange(field.key, e.target.value)}
                         placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
@@ -477,10 +481,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               userToken={userToken}
               manualTrigger={true}
               onError={(error) => {
-                console.error('Portfolio generation error:', error);
+                debugError('Portfolio generation error:', error);
               }}
               onCacheClear={() => {
-                console.log('Portfolio cache was cleared');
+                debugLog('Portfolio cache was cleared');
               }}
             />
           </div>

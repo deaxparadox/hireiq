@@ -52,7 +52,7 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
   profileData,
   iconMap
 }) => {
-  console.log('🔧 DynamicTemplate - Generating comprehensive view');
+  // Template render (gated logging in PortfolioRenderer)
   
   // Group fields by category
   const groupedFields: Record<string, Array<{key: string, config: any}>> = {};
@@ -256,12 +256,12 @@ const DynamicTemplate: React.FC<DynamicTemplateProps> = ({
                     )}
 
                     {section.data.growth_edge && section.data.growth_edge.length > 0 && (
-                      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-5 border border-violet-100">
-                        <h3 className="text-sm font-bold text-violet-900 uppercase tracking-wide mb-4">Growth Edge</h3>
+                      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-5 border border-[var(--color-accent-light)]">
+                        <h3 className="text-sm font-bold text-[var(--color-accent)] uppercase tracking-wide mb-4">Growth Edge</h3>
                         <div className="space-y-3">
                           {section.data.growth_edge.map((edge: string, idx: number) => (
                             <div key={idx} className="flex items-start">
-                              <div className="w-2 h-2 bg-violet-500 rounded-full mt-2 mr-3 flex-shrink-0"></div>
+                              <div className="w-2 h-2 bg-[var(--color-accent)] rounded-full mt-2 mr-3 flex-shrink-0"></div>
                               <p className="text-gray-700 leading-relaxed">{edge}</p>
                             </div>
                           ))}

@@ -5,6 +5,8 @@ import { ThumbsUp, ThumbsDown, Copy, MoreHorizontal, Check } from 'lucide-react'
 import BreadcrumbsMenu from './BreadcrumbsMenu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
 import { useChat } from '../../hooks/useChat';
+import { useToast } from '../ui/Toast';
+import { debugError } from '../../lib/debugLog';
 
 interface MessageActionsProps {
   messageId: number;
@@ -18,8 +20,8 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
   const [showMenu, setShowMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   
-  // Get session ID from useChat hook
   const { sessionId } = useChat();
+  const toast = useToast();
 
   const handleThumbsUp = async () => {
     const newFeedback = feedback === 'up' ? null : 'up';
@@ -35,7 +37,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         setFeedback(newFeedback);
       }
     } catch (error) {
-      console.error('Failed to send feedback:', error);
+      debugError('Failed to send feedback:', error);
       // Don't change state on error
     }
   };
@@ -54,7 +56,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         setFeedback(newFeedback);
       }
     } catch (error) {
-      console.error('Failed to send feedback:', error);
+      debugError('Failed to send feedback:', error);
       // Don't change state on error
     }
   };
@@ -65,7 +67,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      debugError('Failed to copy:', err);
       // Fallback for older browsers
       const textArea = document.createElement('textarea');
       textArea.value = messageContent;
@@ -82,7 +84,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     try {
       await submitReport(messageId, messageContent, sessionId);
     } catch (error) {
-      console.error('Failed to submit report:', error);
+      debugError('Failed to submit report:', error);
     }
     
     setShowMenu(false);
@@ -105,8 +107,8 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         }, 2000);
         
       } catch (error) {
-        console.error('Failed to delete message:', error);
-        alert('Failed to delete message. Please try again.');
+        debugError('Failed to delete message:', error);
+        toast.error('Delete failed', 'Please try again.');
       }
     }
     
@@ -128,41 +130,41 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
                   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
                   padding: 20px; 
                   line-height: 1.6;
-                  color: #374151;
+                  color: #52524D; /* --color-text-secondary */
                 }
-                .header { 
-                  border-bottom: 2px solid #e5e7eb; 
+                .header {
+                  border-bottom: 2px solid #E5E5E0; /* --color-border */
                   padding-bottom: 16px; 
                   margin-bottom: 24px;
                 }
                 .source { 
                   margin-bottom: 16px; 
                   padding: 16px; 
-                  border-left: 4px solid #3b82f6; 
-                  background: #f8fafc; 
+                  border-left: 4px solid #6C5CE7; /* --color-accent */
+                  background: #FAFAF8; /* --color-background */
                   border-radius: 0 8px 8px 0;
                 }
                 .source-title { 
                   font-weight: 600; 
                   margin-bottom: 8px; 
-                  color: #1f2937;
+                  color: #1A1A18; /* --color-text-primary */
                 }
-                .source-url { 
-                  color: #3b82f6; 
+                .source-url {
+                  color: #6C5CE7; /* --color-accent */
                   text-decoration: none; 
                 }
                 .placeholder { 
-                  color: #6b7280; 
-                  font-style: italic; 
-                  background: #fef3c7;
+                  color: #8A8A82; /* --color-text-muted */
+                  font-style: italic;
+                  background: #FEF3C7; /* --color-warning-light */
                   padding: 16px;
                   border-radius: 8px;
-                  border: 1px solid #fbbf24;
+                  border: 1px solid #F59E0B; /* --color-warning */
                 }
                 .coming-soon {
-                  background: #dbeafe;
-                  border: 1px solid #3b82f6;
-                  color: #1e40af;
+                  background: #EDE9FF; /* --color-accent-light */
+                  border: 1px solid #6C5CE7; /* --color-accent */
+                  color: #5B4BD5; /* --color-accent-hover */
                   padding: 12px;
                   border-radius: 8px;
                   margin-top: 16px;
@@ -196,12 +198,12 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           </html>
         `);
       } else {
-        alert('Please allow popups to view sources.');
+        toast.warning('Popup blocked', 'Please allow popups to view sources.');
       }
       
     } catch (error) {
-      console.error('Failed to fetch sources:', error);
-      alert('Failed to load sources. Please try again.');
+      debugError('Failed to fetch sources:', error);
+      toast.error('Sources failed', 'Please try again.');
     }
     
     setShowMenu(false);
@@ -213,7 +215,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         category: 'saved_responses'
       });
     } catch (error) {
-      console.error('Failed to bookmark:', error);
+      debugError('Failed to bookmark:', error);
     }
     
     setShowMenu(false);

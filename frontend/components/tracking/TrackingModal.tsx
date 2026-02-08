@@ -21,6 +21,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { debugError } from '../../lib/debugLog';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
 
@@ -107,7 +108,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     setError(null);
 
     try {
-      const response = await fetch('http://localhost:8000/api/tracking/summary', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/summary`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
         },
@@ -120,7 +121,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       const data = await response.json();
       setSummary(data);
     } catch (err) {
-      console.error('Error fetching tracking summary:', err);
+      debugError('Error fetching tracking summary:', err);
       setError('Failed to load tracking data. Please try again.');
     } finally {
       setLoading(false);
@@ -152,7 +153,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col">
+    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
       {/* Header */}
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
@@ -161,12 +162,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               <Activity className="w-5 h-5 text-[var(--color-accent)]" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-gray-900">Tracking</h2>
+              <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Tracking</h2>
               <p className="text-sm text-gray-500">Activities, reminders & progress</p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
@@ -317,7 +319,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Status Breakdown */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Pipeline Status</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4" style={{ fontFamily: 'var(--font-family-serif)' }}>Pipeline Status</h3>
                     <div className="flex flex-wrap gap-3">
                       {Object.entries(summary.companies_by_status).map(([status, count]) => (
                         <div
@@ -343,10 +345,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   {/* Recent Activities */}
                   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-gray-900">Recent Activity</h3>
+                      <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Recent Activity</h3>
                       <button
                         onClick={() => setActiveTab('activities')}
-                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] flex items-center gap-1"
+                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
                       >
                         View all <ChevronRight className="w-4 h-4" />
                       </button>
@@ -386,10 +388,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   {/* Upcoming Reminders */}
                   <div className="bg-white rounded-xl p-5 border border-gray-200 shadow-sm">
                     <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-gray-900">Upcoming Reminders</h3>
+                      <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Upcoming Reminders</h3>
                       <button
                         onClick={() => setActiveTab('reminders')}
-                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] flex items-center gap-1"
+                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
                       >
                         View all <ChevronRight className="w-4 h-4" />
                       </button>

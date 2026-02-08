@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
 import { useAuth } from '../../hooks/useAuth';
+import { debugLog } from '../../lib/debugLog';
 import { Menu, X } from 'lucide-react';
 
 const MainLayout = () => {
@@ -45,7 +46,7 @@ const MainLayout = () => {
 
   // Handle sessionId updates from ChatInterface
   const handleSessionIdUpdate = useCallback((newSessionId: string) => {
-    console.log('🔑 MainLayout: SessionId updated:', newSessionId);
+    debugLog('🔑 MainLayout: SessionId updated:', newSessionId);
     setSessionId(newSessionId);
   }, []);
 

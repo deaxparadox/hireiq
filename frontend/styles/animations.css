@@ -182,17 +182,14 @@
 }
 
 .slide-in-from-bottom-1 {
-  --tw-enter-translate-y: 0.25rem;
   animation-name: slideInFromBottom;
 }
 
 .slide-in-from-bottom-2 {
-  --tw-enter-translate-y: 0.5rem;
   animation-name: slideInFromBottom;
 }
 
 .slide-in-from-top-1 {
-  --tw-enter-translate-y: -0.25rem;
   animation-name: slideInFromTop;
 }
 
@@ -242,6 +239,20 @@
 .scroll-fade-in.visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Modal entrance animation — used by all full-screen modals */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-modalFadeIn {
+  animation: modalFadeIn 0.2s ease-out;
 }
 
 /* Card hover lift effect */

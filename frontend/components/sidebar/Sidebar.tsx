@@ -21,6 +21,8 @@ import {
   ListChecks
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useToast } from '../ui/Toast';
+import { debugError, debugLog } from '../../lib/debugLog';
 import ProfileModal from '../profile/ProfileModal';
 import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
 import SettingsModal from '../settings/SettingsModal';
@@ -59,6 +61,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const [showTrackingModal, setShowTrackingModal] = useState(false);
 
   const { user, signOut, session } = useAuth();
+  const toast = useToast();
 
   // Calculate profile completion based on database profile (27 total fields)
   const calculateProfileCompletion = (profile: Record<string, any>) => {
@@ -101,7 +104,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch('http://localhost:8000/user/profile', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
@@ -113,7 +116,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         setDatabaseProfile({});
       }
     } catch (error) {
-      console.error('Error fetching database profile:', error);
+      debugError('Error fetching database profile:', error);
       setDatabaseProfile({});
     }
   };
@@ -125,7 +128,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
 
     try {
-      const response = await fetch('http://localhost:8000/user/role', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/role`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
@@ -137,7 +140,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         setUserRole('user');
       }
     } catch (error) {
-      console.error('Error fetching user role:', error);
+      debugError('Error fetching user role:', error);
       setUserRole('user');
     }
   };
@@ -159,7 +162,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     setShowAccountDropdown(false);
 
     if (!user) {
-      alert('Please log in to access this feature.');
+      toast.warning('Login required', 'Please log in to access this feature.');
       return;
     }
 
@@ -188,7 +191,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
         if (confirmed) {
           try {
-            const response = await fetch('http://localhost:8000/user/delete-all-data', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/delete-all-data`, {
               method: 'DELETE',
               headers: {
                 'Authorization': `Bearer ${session?.access_token}`,
@@ -198,25 +201,20 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
             if (response.ok) {
               const result = await response.json();
-              alert(
-                `Data deletion completed!\n\n` +
-                `Tables processed: ${result.summary?.tables_processed || 0}\n` +
-                `Records deleted: ${result.summary?.total_records_deleted || 0}\n\n` +
-                `You will now be logged out.`
-              );
+              toast.success('Data deleted', `${result.summary?.total_records_deleted || 0} records deleted. You will be logged out.`);
               await signOut();
             } else {
               const error = await response.json();
-              alert(`Failed to delete data: ${error.detail || 'Unknown error'}`);
+              toast.error('Delete failed', error.detail || 'Unknown error');
             }
           } catch (error) {
-            console.error('Delete data error:', error);
-            alert('Failed to delete data. Please try again or contact support.');
+            debugError('Delete data error:', error);
+            toast.error('Delete failed', 'Please try again or contact support.');
           }
         }
         break;
       default:
-        console.log(`Unhandled admin action: ${action}`);
+        debugLog(`Unhandled admin action: ${action}`);
     }
   };
 
@@ -249,7 +247,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         setShowUpgradeModal(true);
         break;
       default:
-        console.log(`Unhandled action: ${action}`);
+        debugLog(`Unhandled action: ${action}`);
     }
   };
 

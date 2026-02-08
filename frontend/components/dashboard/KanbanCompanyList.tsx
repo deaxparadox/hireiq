@@ -85,17 +85,17 @@ export default function KanbanCompanyList({
   return (
     <div className="flex-1 min-w-[400px] max-w-[500px] flex flex-col">
       {/* Column Header */}
-      <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-blue-50 border-blue-200">
+      <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-[var(--color-accent-subtle)] border-[var(--color-accent-light)]">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Heart className="w-4 h-4 text-blue-600" />
+            <Heart className="w-4 h-4 text-[var(--color-accent)]" />
             <h3 className="font-semibold text-gray-800">Prospects</h3>
           </div>
           <div className="flex items-center gap-2">
             {companies.length > 0 && (
               <button
                 onClick={onClearAll}
-                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50 transition-colors"
                 title="Clear all companies"
               >
                 Clear All
@@ -176,9 +176,9 @@ export default function KanbanCompanyList({
 
                 {/* Tier C fallback - shown when jobs section is disabled (no matches / unverified) */}
                 {!showJobs && (
-                  <div className="mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                    <div className="flex items-center gap-2 text-xs text-blue-700 mb-3">
-                      <span className="text-blue-600">ℹ</span>
+                  <div className="mt-2 p-3 bg-[var(--color-accent-subtle)] rounded-lg border border-[var(--color-accent-light)]">
+                    <div className="flex items-center gap-2 text-xs text-[var(--color-accent)] mb-3">
+                      <span className="text-[var(--color-accent)]">ℹ</span>
                       <span>
                         {company.company_data.tier === 'C'
                           ? 'No matching jobs for your profile'
@@ -188,7 +188,7 @@ export default function KanbanCompanyList({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => onConnectAnyway(company)}
-                        className="flex-1 text-xs bg-purple-100 text-purple-700 px-3 py-2 rounded-md hover:bg-purple-200 transition-colors font-medium flex items-center justify-center gap-1"
+                        className="flex-1 text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-2 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center justify-center gap-1"
                       >
                         <Users className="w-3.5 h-3.5" />
                         Connect Anyway

@@ -132,6 +132,8 @@ export default function StatusDropdown({
           if (!disabled) setIsOpen(!isOpen);
         }}
         disabled={disabled}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
         className={`
           flex items-center gap-1 rounded-md border font-medium transition-colors
           ${sizeClasses}
@@ -144,7 +146,7 @@ export default function StatusDropdown({
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 mt-1 w-36 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
+        <div role="listbox" aria-label="Status options" className="absolute z-50 mt-1 w-36 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
             const isSelected = s === status;
@@ -152,6 +154,8 @@ export default function StatusDropdown({
             return (
               <button
                 key={s}
+                role="option"
+                aria-selected={isSelected}
                 onClick={(e) => {
                   e.stopPropagation();
                   handleSelect(s);
@@ -166,7 +170,7 @@ export default function StatusDropdown({
                   <span className={`w-2 h-2 rounded-full ${statusConfig.bgColor} ${statusConfig.borderColor} border`} />
                   <span className={statusConfig.color}>{statusConfig.label}</span>
                 </span>
-                {isSelected && <Check className="w-3 h-3 text-blue-600" />}
+                {isSelected && <Check className="w-3 h-3 text-[var(--color-accent)]" />}
               </button>
             );
           })}

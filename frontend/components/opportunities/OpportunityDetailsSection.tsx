@@ -72,7 +72,7 @@ export default function OpportunityDetailsSection({
           e.stopPropagation();
           onToggle();
         }}
-        className="w-full flex items-center justify-between py-2.5 text-sm font-medium text-[#6C5CE7] hover:text-[#5A4BD1] transition-colors group"
+        className="w-full flex items-center justify-between py-2.5 text-sm font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors group"
       >
         <span
           style={{ fontFamily: 'var(--font-family-card)' }}
@@ -84,9 +84,9 @@ export default function OpportunityDetailsSection({
           }
         </span>
         {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-[#6C5CE7] group-hover:text-[#5A4BD1] transition-colors" />
+          <ChevronUp className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors" />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[#6C5CE7] group-hover:text-[#5A4BD1] transition-colors" />
+          <ChevronDown className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors" />
         )}
       </button>
 
@@ -133,7 +133,7 @@ export default function OpportunityDetailsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
                     >
                       <span>View role & apply</span>
                       <ArrowRight className="w-4 h-4" />
@@ -144,13 +144,13 @@ export default function OpportunityDetailsSection({
 
               {/* Company info */}
               {company.funding_stage && (
-                <div className="p-4 rounded-xl bg-purple-50/40 border border-purple-100/60">
-                  <h4 className="text-sm font-semibold text-purple-900 mb-3 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-card)' }}>
-                    <span className="text-purple-600">✨</span>
+                <div className="p-4 rounded-xl bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)]">
+                  <h4 className="text-sm font-semibold text-[var(--color-accent)] mb-3 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                    <span className="text-[var(--color-accent)]">✨</span>
                     Company info
                   </h4>
                   <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-sm text-purple-800/90">
+                    <div className="flex items-center gap-2 text-sm text-[var(--color-accent)]">
                       <span>💰</span>
                       <span>{company.funding_stage}</span>
                     </div>

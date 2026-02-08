@@ -7,6 +7,7 @@
 import React, { useState, useEffect } from 'react';
 import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lucide-react';
 import ContactCard, { Contact } from './ContactCard';
+import { debugLog, debugError } from '../../lib/debugLog';
 
 // LinkedIn Boolean search from the API
 interface LinkedInSearch {
@@ -107,7 +108,7 @@ export default function SuggestedContacts({
         ? `${apiBase}/api/companies/${companyId}/contacts?${params}`
         : `${apiBase}/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
 
-      console.log('🌐 Fetching from endpoint:', endpoint);
+      debugLog('🌐 Fetching from endpoint:', endpoint);
 
       const response = await fetch(endpoint, {
         method: 'GET',
@@ -123,7 +124,7 @@ export default function SuggestedContacts({
 
       const data: ContactsApiResponse = await response.json();
 
-      console.log('📥 Received contacts:', data.company_name, data.contacts.length, data.contacts.map(c => c.full_name));
+      debugLog('📥 Received contacts:', data.company_name, data.contacts.length, data.contacts.map(c => c.full_name));
 
       setContacts(data.contacts);
       setSource(data.source);
@@ -133,7 +134,7 @@ export default function SuggestedContacts({
         setError(data.fallback_reason);
       }
     } catch (err) {
-      console.error('Error fetching contacts:', err);
+      debugError('Error fetching contacts:', err);
       setError(err instanceof Error ? err.message : 'Failed to fetch contacts');
     } finally {
       setLoading(false);
@@ -142,7 +143,7 @@ export default function SuggestedContacts({
 
   // Fetch contacts on mount and when key props change
   useEffect(() => {
-    console.log('🔄 SuggestedContacts useEffect triggered:', { companyId, companyName, companyDomain, tier });
+    debugLog('🔄 SuggestedContacts useEffect triggered:', { companyId, companyName, companyDomain, tier });
 
     // CRITICAL: Clear previous contacts immediately when company changes
     // This prevents showing stale contacts from a different company
@@ -152,7 +153,7 @@ export default function SuggestedContacts({
     setLinkedInSearches([]);
 
     if (companyName || companyId) {
-      console.log('📞 Fetching contacts for:', companyName, 'domain:', companyDomain);
+      debugLog('📞 Fetching contacts for:', companyName, 'domain:', companyDomain);
       fetchContacts();
     }
     // Re-fetch if tier or startup status changes (affects contact types returned)
@@ -186,7 +187,7 @@ export default function SuggestedContacts({
       case 'apollo':
         return <span className="text-xs text-green-500">(fresh)</span>;
       case 'linkedin_fallback':
-        return <span className="text-xs text-blue-400">(LinkedIn search)</span>;
+        return <span className="text-xs text-[var(--color-accent)]">(LinkedIn search)</span>;
       default:
         return null;
     }
@@ -198,7 +199,7 @@ export default function SuggestedContacts({
       <div className="px-4 py-3 border-b border-gray-100">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-purple-600" />
+            <Users className="w-4 h-4 text-[var(--color-accent)]" />
             <h3 className="text-sm font-semibold text-gray-900">
               Suggested Contacts
             </h3>
@@ -248,7 +249,7 @@ export default function SuggestedContacts({
                   <button
                     key={index}
                     onClick={() => handleLinkedInSearch(search.url)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[var(--color-accent)] text-white text-sm font-medium rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors"
                   >
                     <Search className="w-4 h-4" />
                     {search.label}
@@ -283,7 +284,7 @@ export default function SuggestedContacts({
                 <button
                   key={index}
                   onClick={() => handleLinkedInSearch(search.url)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-md border border-blue-200 transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:bg-[var(--color-accent-subtle)] rounded-md border border-[var(--color-accent-light)] transition-colors"
                   title={search.query}
                 >
                   <ExternalLink className="w-3 h-3" />

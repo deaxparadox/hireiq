@@ -25,16 +25,16 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
   if (dismissed) return null;
 
   return (
-    <div className="bg-violet-50 border border-violet-200 rounded-xl p-4 mb-6">
+    <div className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-xl p-4 mb-6">
       <div className="flex items-start justify-between">
         <div className="flex gap-3">
-          <Lightbulb className="w-5 h-5 text-violet-600 mt-0.5" />
+          <Lightbulb className="w-5 h-5 text-[var(--color-accent)] mt-0.5" />
           <div>
-            <h3 className="font-semibold text-violet-900 mb-1">Your Top Matches</h3>
-            <p className="text-sm text-violet-700 mb-3">
+            <h3 className="font-semibold text-[var(--color-text-primary)] mb-1">Your Top Matches</h3>
+            <p className="text-sm text-[var(--color-accent)] mb-3">
               We picked these 8 companies based on your profile.
             </p>
-            <ul className="text-sm text-violet-700 space-y-1">
+            <ul className="text-sm text-[var(--color-accent)] space-y-1">
               <li>Save = Add to your pipeline</li>
               <li>Click card = Visit company website</li>
               <li>
@@ -48,9 +48,9 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
         </div>
         <button
           onClick={handleDismiss}
-          className="p-1 hover:bg-violet-100 rounded transition-colors"
+          className="p-1 hover:bg-[var(--color-accent-light)] rounded transition-colors"
         >
-          <X className="w-4 h-4 text-violet-400" />
+          <X className="w-4 h-4 text-[var(--color-text-muted)]" />
         </button>
       </div>
     </div>

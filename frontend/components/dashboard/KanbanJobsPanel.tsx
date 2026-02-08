@@ -80,7 +80,7 @@ export default function KanbanJobsPanel({
             {jobsLoading === expandedJobsCompany ? (
               <div className="flex items-center justify-center py-8">
                 <div className="text-center">
-                  <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                  <div className="w-6 h-6 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                   <p className="text-sm text-gray-600">Loading jobs...</p>
                 </div>
               </div>
@@ -93,7 +93,7 @@ export default function KanbanJobsPanel({
                 return (
                   <div
                     key={job.id}
-                    className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-blue-300"
+                    className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow hover:border-[var(--color-accent-light)]"
                   >
                     {/* Job Header */}
                     <div className="flex items-start justify-between mb-3">
@@ -136,9 +136,9 @@ export default function KanbanJobsPanel({
 
                         {/* Relevance Reason (from LLM) */}
                         {job.relevance_reason && (
-                          <div className="bg-blue-50 border border-blue-200 rounded-md p-2">
-                            <div className="text-xs font-medium text-blue-700 mb-1">Why this matches your search:</div>
-                            <div className="text-xs text-blue-600">{job.relevance_reason}</div>
+                          <div className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-md p-2">
+                            <div className="text-xs font-medium text-[var(--color-accent)] mb-1">Why this matches your search:</div>
+                            <div className="text-xs text-[var(--color-accent)]">{job.relevance_reason}</div>
                           </div>
                         )}
 
@@ -175,7 +175,7 @@ export default function KanbanJobsPanel({
                               href={companyCareerPages[job.company]}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 font-medium"
+                              className="inline-flex items-center gap-1 text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium"
                               onClick={(e) => e.stopPropagation()}
                               title="Browse all jobs at company career page"
                             >
@@ -187,7 +187,7 @@ export default function KanbanJobsPanel({
                               href={job.source_url || job.application_url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-blue-500 hover:text-blue-600 font-medium"
+                              className="inline-flex items-center gap-1 text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium"
                               onClick={(e) => e.stopPropagation()}
                               title="View specific job posting (may be unstable)"
                             >
@@ -216,7 +216,7 @@ export default function KanbanJobsPanel({
                               e.stopPropagation();
                               onToggleDescription(job.id);
                             }}
-                            className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center"
+                            className="text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium flex items-center"
                           >
                             {isExpanded ? (
                               <>

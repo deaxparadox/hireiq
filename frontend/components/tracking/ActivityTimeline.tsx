@@ -20,6 +20,7 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { debugError } from '../../lib/debugLog';
 
 interface ActivityTimelineProps {
   companyId?: string;
@@ -167,7 +168,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
     try {
       const currentOffset = reset ? 0 : offset;
-      let url = `http://localhost:8000/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
+      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
 
       if (filterType) {
         url += `&activity_type=${filterType}`;
@@ -198,7 +199,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       setHasMore(data.has_more);
       setOffset(currentOffset + data.activities.length);
     } catch (err) {
-      console.error('Error fetching activities:', err);
+      debugError('Error fetching activities:', err);
       setError('Failed to load activities');
     } finally {
       setLoading(false);
@@ -284,7 +285,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         <div className="relative">
           <button
             onClick={() => setShowFilter(!showFilter)}
-            className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50"
+            className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
           >
             <Filter className="w-4 h-4" />
             {ACTIVITY_TYPE_OPTIONS.find(o => o.value === filterType)?.label || 'All Activities'}
@@ -328,7 +329,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           <p>{error}</p>
           <button
             onClick={() => fetchActivities(true)}
-            className="mt-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]"
+            className="mt-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
           >
             Try again
           </button>

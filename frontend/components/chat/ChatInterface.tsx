@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -78,7 +79,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         setSavedCompanyIds(ids);
       }
     } catch (error) {
-      console.error('Error fetching saved companies:', error);
+      debugError('Error fetching saved companies:', error);
     }
   }, [session?.access_token]);
 
@@ -94,11 +95,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     const userMessages = messages.filter(msg => msg.type === 'user');
     const hasUserInteraction = userMessages.length > 0 || messages.length > 1 || isTyping;
 
-    console.log('DEBUG - messages:', messages);
-    console.log('DEBUG - messages.length:', messages.length);
-    console.log('DEBUG - userMessages.length:', userMessages.length);
-    console.log('DEBUG - isTyping:', isTyping);
-    console.log('DEBUG - hasUserInteraction:', hasUserInteraction);
+    debugLog('DEBUG - messages:', messages);
+    debugLog('DEBUG - messages.length:', messages.length);
+    debugLog('DEBUG - userMessages.length:', userMessages.length);
+    debugLog('DEBUG - isTyping:', isTyping);
+    debugLog('DEBUG - hasUserInteraction:', hasUserInteraction);
 
     setHasMessages(hasUserInteraction);
   }, [messages.length, isTyping]);
@@ -113,7 +114,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   // Pass sessionId updates to parent
   useEffect(() => {
     if (onSessionIdUpdate && sessionId) {
-      console.log('🔄 ChatInterface: Sending sessionId to parent:', sessionId);
+      debugLog('🔄 ChatInterface: Sending sessionId to parent:', sessionId);
       onSessionIdUpdate(sessionId);
     }
   }, [sessionId, onSessionIdUpdate]);
@@ -170,7 +171,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   };
 
   const handleEditMessage = async (messageId: number, newContent: string) => {
-    console.log('🔧 Edit message requested:', { messageId, newContent });
+    debugLog('🔧 Edit message requested:', { messageId, newContent });
 
     // When user edits a message, send the new content as a fresh message
     // This is how ChatGPT/Claude work - editing regenerates the conversation
@@ -178,11 +179,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   };
 
   const handleSaveCompany = async (company: any) => {
-    console.log('💾 Save company:', company.name);
+    debugLog('💾 Save company:', company.name);
 
     // Check if user is authenticated
     if (!session?.access_token) {
-      console.warn('User not authenticated - cannot save company');
+      debugWarn('User not authenticated - cannot save company');
       toast.warning('Login required', 'Please log in to save companies');
       return;
     }
@@ -209,7 +210,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
         if (response.ok) {
           setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
-          console.log('❌ Unsaved company:', company.name);
+          debugLog('❌ Unsaved company:', company.name);
           toast.info('Company removed', `${company.name} removed from your list`);
         } else {
           const errorText = await response.text();
@@ -312,12 +313,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           }
         } else {
           // Simple error handling
-          console.error('Failed to save company:', await response.text());
+          debugError('Failed to save company:', await response.text());
           toast.error('Save failed', 'Could not save company. Please try again.');
         }
       }
     } catch (error) {
-      console.error('Error saving/unsaving company:', error);
+      debugError('Error saving/unsaving company:', error);
       toast.error('Error', 'An unexpected error occurred. Please try again.');
     }
   };
@@ -379,7 +380,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           <div className="landing-content">
             {/* Subtitle - fades out during transition */}
             <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              <p className="landing-subtitle font-semibold">
+              <p className="landing-subtitle font-semibold" style={{ fontFamily: 'var(--font-family-serif)' }}>
                 Explore new leads with natural language
               </p>
             </div>
