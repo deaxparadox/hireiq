@@ -41,6 +41,8 @@ export interface SavedCompany {
     // Career Intelligence Matching fields (GPT 5.2)
     role_match_job_count?: number;
     skills_match_job_count?: number;
+    // Week 3: Education-Based Graph Explanations (E→P→I paths)
+    why_this_works?: string;
   };
   chat_id: string;
   search_context: {
@@ -114,6 +116,9 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
     // Career Intelligence Matching fields (GPT 5.2)
     role_match_job_count: data.role_match_job_count,
     skills_match_job_count: data.skills_match_job_count,
+
+    // Week 3: Education-Based Graph Explanations (E→P→I paths)
+    why_this_works: data.why_this_works,
 
     // Source tracking
     source: savedCompany.source,

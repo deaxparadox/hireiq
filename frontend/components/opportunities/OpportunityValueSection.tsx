@@ -3,7 +3,7 @@
 'use client';
 
 import React from 'react';
-import { FileText, Lightbulb, Target } from 'lucide-react';
+import { FileText, Lightbulb, Target, GraduationCap } from 'lucide-react';
 import { getTierColorScheme } from './tierTheme';
 import type { OpportunityValueSectionProps } from './types';
 
@@ -20,6 +20,7 @@ export default function OpportunityValueSection({
   industryFitShare,
   showGraphEnrich,
   showMatchReasonsProminent = false,
+  whyThisWorks,
 }: OpportunityValueSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -92,6 +93,23 @@ export default function OpportunityValueSection({
           </h4>
           <p className="text-sm text-gray-700 leading-relaxed">
             {whyYouFit}
+          </p>
+        </div>
+      )}
+
+      {/* Why this works — graph-based education path explanation (Week 3: E→P→I) */}
+      {/* Shown when expanded and graph enrich is enabled */}
+      {shouldShowGraphEnrich && isExpanded && whyThisWorks && (
+        <div className="pt-3 border-t border-gray-100 mt-3">
+          <h4
+            style={{ fontFamily: 'var(--font-family-card)' }}
+            className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
+          >
+            <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
+            Why this works
+          </h4>
+          <p className="text-sm text-gray-700 leading-relaxed">
+            {whyThisWorks}
           </p>
         </div>
       )}

@@ -93,6 +93,14 @@ export default function OpportunityCard({
   const whyYouFit = getWhyYouFit();
   const positioningAdvice = getPositioningAdvice();
 
+  // Extract "Why this works" (Week 3: E→P→I graph-based explanation)
+  const getWhyThisWorks = (): string | undefined => {
+    if (!isCompany) return undefined;
+    const company = opportunity as Company;
+    return company.why_this_works;
+  };
+  const whyThisWorks = getWhyThisWorks();
+
   // Extract industry fit data for graph enrich display
   // Priority: graph_why/graph_score (Week 1) > career_intelligence.industry_fit (legacy)
   const getIndustryFitData = () => {
@@ -209,6 +217,7 @@ export default function OpportunityCard({
           industryFitShare={industryFitShare}
           showGraphEnrich={showGraphEnrich}
           showMatchReasonsProminent={showMatchReasonsProminent}
+          whyThisWorks={whyThisWorks}
         />
 
         {/* Collapsible Details */}

@@ -82,6 +82,15 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   //           e.g., "35% of Software Developers work in Information"
   graph_why?: string;
 
+  // ============================================================
+  // WEEK 3: Education-Based Graph Explanations (E→P→I paths)
+  // Added by enrichment.py when user has education field
+  // ============================================================
+  // why_this_works: Graph-based explanation showing E→P→I path
+  //                 e.g., "35% of Software Developers work in Information,
+  //                 and your CS degree aligns with this industry (92% relevance)"
+  why_this_works?: string;
+
   // Discover/browse fields
   is_trending?: boolean;
   is_new?: boolean;
@@ -209,6 +218,8 @@ export interface OpportunityValueSectionProps {
   industryFitShare?: number;
   showGraphEnrich?: boolean;  // Server-driven feature flag
   showMatchReasonsProminent?: boolean;  // Show "Why you match" first and always visible (Matches view)
+  // Week 3: Graph-based "Why this works" explanation (E→P→I path)
+  whyThisWorks?: string;
 }
 
 export interface OpportunityDetailsSectionProps {
