@@ -112,17 +112,35 @@ async def supabase_text_search(
                 logger.info(f"📊 [{thread_id}] visa_sponsorship={visa_sponsorship} → soft boost (sparse)")
 
         # ═══════════════════════════════════════════════════════════════
-        # INDUSTRY FILTERING (two-path strategy)
-        # Path 1: Try industry_key hard filter FIRST (like location_key)
-        # Path 2: Fall back to synonym expansion if key returns 0 results
+        # INDUSTRY FILTERING (three-path strategy with hierarchy expansion)
+        # Path 1: Try expanded industry terms FIRST (Week 2 feature)
+        # Path 2: Fall back to single industry_key hard filter
+        # Path 3: Fall back to synonym text expansion if keys return 0 results
         # ═══════════════════════════════════════════════════════════════
 
         industry_key = normalized_keys.get("target_industry")
+        # Check for expanded industry terms from hierarchy expansion (Week 2 feature)
+        industry_expanded = (
+            filters.get("target_industry_expanded") or
+            normalized_keys.get("target_industry_expanded")
+        )
         is_industry_explicit = explicit_fields.get("target_industry", False) if isinstance(explicit_fields, dict) else "target_industry" in explicit_fields
         use_industry_hard_filter = False
 
-        if industry_key and is_industry_explicit:
-            # Path 1: Try hard filter on industry_key first
+        # Path 1: Use expanded industry terms if available (hierarchy expansion)
+        if industry_expanded and isinstance(industry_expanded, list) and len(industry_expanded) > 1:
+            # Use .in_() operator for multiple industry keys
+            # Example: Healthcare → [Healthcare, Biotechnology, Medical Devices, Pharmaceuticals]
+            query = query.in_("industry_key", industry_expanded)
+            applied_filters.append(f"industry_key IN ({len(industry_expanded)} terms)")
+            use_industry_hard_filter = True
+            logger.info(
+                f"🔑 [{thread_id}] INDUSTRY HIERARCHY EXPANSION: industry_key IN {industry_expanded[:5]}"
+                f"{'...' if len(industry_expanded) > 5 else ''} ({len(industry_expanded)} total terms)"
+            )
+
+        elif industry_key and is_industry_explicit:
+            # Path 2: Try hard filter on single industry_key
             # This ensures "AI companies" returns only companies with AI industry_key
             test_query = client.table("companies").select("id").eq("industry_key", industry_key).limit(1)
             test_result = test_query.execute()
@@ -141,7 +159,7 @@ async def supabase_text_search(
                 )
 
         if industry_key and not use_industry_hard_filter:
-            # Path 2: Synonym expansion fallback
+            # Path 3: Synonym expansion fallback
             # Used when: (a) industry not explicit, or (b) industry_key has no data
             ontology_terms = get_ontology_fallback_terms(industry_key)
             if ontology_terms:

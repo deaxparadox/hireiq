@@ -224,6 +224,47 @@ async def execute_core_search(
             logger.info(f"[{thread_id}] Profile fallback fields: {profile_fallback_fields}")
 
         # ============================================================
+        # STEP 2.6: Industry Hierarchy Expansion (Week 2 Feature)
+        #
+        # When enabled, expands target_industry to include all subcategories.
+        # Example: "Healthcare" → includes Biotechnology, Medical Devices, Pharma
+        #
+        # Uses OntologyCache.get_db_label_terms() for parent→child traversal.
+        # Feature flag: INDUSTRY_HIERARCHY_EXPANSION (default: True)
+        # ============================================================
+        if settings.industry_hierarchy_expansion_enabled:
+            target_industry = normalized_fields.get("target_industry")
+            target_industry_key = normalized_keys.get("target_industry")
+
+            if target_industry_key or target_industry:
+                from services.search.industry_expansion import expand_industries_for_search
+
+                # Use the normalized key if available, otherwise use the display name
+                industry_input = target_industry_key or target_industry
+
+                # Handle both single string and list inputs
+                if isinstance(industry_input, str):
+                    industry_list = [industry_input]
+                else:
+                    industry_list = industry_input
+
+                expanded_terms = expand_industries_for_search(industry_list)
+
+                if expanded_terms and len(expanded_terms) > 1:
+                    # Store expanded terms for use in search query
+                    # CRITICAL: Add to normalized_keys so it flows to search strategies
+                    # via filters["_normalized_keys"]["target_industry_expanded"]
+                    normalized_fields["target_industry_expanded"] = expanded_terms
+                    normalized_keys["target_industry_expanded"] = expanded_terms
+                    query_context["target_industry_expanded"] = expanded_terms
+                    logger.info(
+                        f"[{thread_id}] STEP 2.6: Industry expansion: "
+                        f"'{industry_input}' → {len(expanded_terms)} terms"
+                    )
+                else:
+                    logger.debug(f"[{thread_id}] STEP 2.6: No expansion for '{industry_input}'")
+
+        # ============================================================
         # STEP 3: Retrieve companies (shared logic)
         # This uses the SAME multi-strategy cascade for both modes
         # ============================================================

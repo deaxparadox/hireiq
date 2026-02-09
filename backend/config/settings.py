@@ -73,6 +73,27 @@ class Settings(BaseSettings):
         return os.getenv("GRAPH_RANKING_ENABLED", "False").lower() == "true"
 
     # ==========================================================================
+    # WEEK 2 FEATURES: Industry Hierarchy & Skill→Profession Suggestions
+    # ==========================================================================
+    @property
+    def industry_hierarchy_expansion_enabled(self) -> bool:
+        """
+        Enable industry hierarchy expansion in search.
+        When True, searching "Healthcare" also returns Biotech, Medical Devices, Pharma, etc.
+        Uses OntologyCache.get_db_label_terms() for parent→child traversal.
+        """
+        return os.getenv("INDUSTRY_HIERARCHY_EXPANSION", "True").lower() == "true"
+
+    @property
+    def skill_profession_suggestions_enabled(self) -> bool:
+        """
+        Enable S→P reverse index for profession suggestions.
+        When True, users with skills can discover matching professions.
+        Example: "I know Python, SQL" → suggests Data Engineer, Backend Dev roles.
+        """
+        return os.getenv("SKILL_PROFESSION_SUGGESTIONS", "True").lower() == "true"
+
+    # ==========================================================================
     # TIERING CONSOLIDATION (Completed 2026-01-14)
     # ==========================================================================
     # Step 5 Complete: CompanyTieringService is now the canonical tiering engine.

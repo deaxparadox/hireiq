@@ -195,6 +195,11 @@ class OntologyCache:
         self.career_levels: Dict[str, Any] = {}  # career_levels.json - IC/Management tracks
         self.skill_profession_mappings: Dict[str, Any] = {}  # skill_profession_mappings.json
 
+        # Week 2 Feature: S→P Reverse Index
+        # Maps skill_key → list of professions that use this skill
+        # Built from skill_profession_mappings.json at load time
+        self._skill_to_profession_index: Dict[str, List[Dict[str, Any]]] = {}
+
         # Bidirectional synonym lookup map
         self._synonym_to_canonical: Dict[str, Any] = {}
 
@@ -308,6 +313,9 @@ class OntologyCache:
             self._load_languages(base_path)
             self._load_career_levels(base_path)
             self._load_skill_profession_mappings(base_path)
+
+            # Week 2 Feature: Build S→P reverse index for profession suggestions
+            self._build_skill_to_profession_index()
 
             # Build bidirectional synonym lookup map
             self._build_synonym_lookup()
@@ -540,7 +548,133 @@ class OntologyCache:
         else:
             logger.warning(f"   ⚠️ Skill profession mappings not found: {file_path}")
             self.skill_profession_mappings = {"mappings": {}}
-    
+
+    def _build_skill_to_profession_index(self):
+        """
+        Build reverse index: skill_key → list of professions that use this skill.
+
+        Week 2 Feature: S→P Reverse Index for profession suggestions.
+        Enables discovery of matching professions based on user skills.
+        Example: "I know Python, SQL" → suggests Data Engineer, Backend Dev roles.
+
+        Structure:
+        {
+            "SK001": [  # Python
+                {
+                    "profession_key": "software_engineer",
+                    "profession_name": "Software Engineer",
+                    "importance": "high",
+                    "skill_types": ["required"],
+                    "career_levels": ["IC1", "IC2", "IC3"]
+                },
+                {
+                    "profession_key": "data_engineer",
+                    "profession_name": "Data Engineer",
+                    ...
+                }
+            ]
+        }
+        """
+        mappings = self.skill_profession_mappings.get("mappings", {})
+        if not mappings:
+            logger.warning("   ⚠️ Cannot build S→P index: no mappings loaded")
+            return
+
+        index: Dict[str, List[Dict[str, Any]]] = {}
+        professions_indexed = 0
+        skills_indexed = 0
+
+        for profession_key, profession_data in mappings.items():
+            if not isinstance(profession_data, dict):
+                continue
+
+            profession_name = profession_data.get("canonical_name", profession_key.replace("_", " ").title())
+            career_levels_data = profession_data.get("career_levels", {})
+
+            # Track skills per profession (to avoid duplicate entries)
+            profession_skills: Dict[str, Dict[str, Any]] = {}
+
+            for level_key, level_data in career_levels_data.items():
+                if not isinstance(level_data, dict):
+                    continue
+
+                # Process required_skills
+                for skill_entry in level_data.get("required_skills", []):
+                    if not isinstance(skill_entry, dict):
+                        continue
+                    skill_key = skill_entry.get("to_key", "")
+                    skill_name = skill_entry.get("to_name", "")
+                    if not skill_key:
+                        continue
+
+                    if skill_key not in profession_skills:
+                        profession_skills[skill_key] = {
+                            "skill_name": skill_name,
+                            "importance": skill_entry.get("importance", "medium"),
+                            "skill_types": set(),
+                            "career_levels": set()
+                        }
+                    profession_skills[skill_key]["skill_types"].add("required")
+                    profession_skills[skill_key]["career_levels"].add(level_key)
+
+                # Process preferred_skills
+                for skill_entry in level_data.get("preferred_skills", []):
+                    if not isinstance(skill_entry, dict):
+                        continue
+                    skill_key = skill_entry.get("to_key", "")
+                    skill_name = skill_entry.get("to_name", "")
+                    if not skill_key:
+                        continue
+
+                    if skill_key not in profession_skills:
+                        profession_skills[skill_key] = {
+                            "skill_name": skill_name,
+                            "importance": "preferred",
+                            "skill_types": set(),
+                            "career_levels": set()
+                        }
+                    profession_skills[skill_key]["skill_types"].add("preferred")
+                    profession_skills[skill_key]["career_levels"].add(level_key)
+
+                # Process nice_to_have_skills
+                for skill_entry in level_data.get("nice_to_have_skills", []):
+                    if not isinstance(skill_entry, dict):
+                        continue
+                    skill_key = skill_entry.get("to_key", "")
+                    skill_name = skill_entry.get("to_name", "")
+                    if not skill_key:
+                        continue
+
+                    if skill_key not in profession_skills:
+                        profession_skills[skill_key] = {
+                            "skill_name": skill_name,
+                            "importance": "nice_to_have",
+                            "skill_types": set(),
+                            "career_levels": set()
+                        }
+                    profession_skills[skill_key]["skill_types"].add("nice_to_have")
+                    profession_skills[skill_key]["career_levels"].add(level_key)
+
+            # Add profession entries to the index
+            for skill_key, skill_info in profession_skills.items():
+                if skill_key not in index:
+                    index[skill_key] = []
+                    skills_indexed += 1
+
+                index[skill_key].append({
+                    "profession_key": profession_key,
+                    "profession_name": profession_name,
+                    "skill_name": skill_info["skill_name"],
+                    "importance": skill_info["importance"],
+                    "skill_types": list(skill_info["skill_types"]),
+                    "career_levels": list(skill_info["career_levels"])
+                })
+
+            professions_indexed += 1
+
+        self._skill_to_profession_index = index
+        logger.info(f"   ✅ S→P reverse index: {skills_indexed:,} skills → {professions_indexed:,} professions")
+
     def _load_education_to_profession(self, base_path: Path):
         """Load education to profession mappings"""
         file_path = base_path / "education_to_professions.json"
@@ -733,6 +867,137 @@ class OntologyCache:
         if not self._loaded:
             raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
         return self.skill_profession_mappings
+
+    # ============================================
+    # Week 2 Feature: S→P Reverse Index API
+    # ============================================
+
+    def get_professions_for_skill(self, skill_key: str) -> List[Dict[str, Any]]:
+        """
+        Get professions that use a given skill.
+
+        Week 2 Feature: S→P reverse index for profession suggestions.
+
+        Args:
+            skill_key: Normalized skill key (e.g., "SK001" for Python, "SK100" for SQL)
+
+        Returns:
+            List of profession entries, each containing:
+            - profession_key: Normalized profession key
+            - profession_name: Display name
+            - importance: "high", "medium", "preferred", "nice_to_have"
+            - skill_types: ["required", "preferred", "nice_to_have"]
+            - career_levels: ["IC1", "IC2", ...]
+
+        Example:
+            >>> cache.get_professions_for_skill("SK001")  # Python
+            [
+                {"profession_key": "software_engineer", "profession_name": "Software Engineer", ...},
+                {"profession_key": "data_engineer", "profession_name": "Data Engineer", ...},
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self._skill_to_profession_index.get(skill_key.upper(), [])
+
+    def get_professions_for_skills(
+        self,
+        skill_keys: List[str],
+        min_core_skills: int = 0
+    ) -> List[Dict[str, Any]]:
+        """
+        Get profession suggestions for multiple skills.
+
+        Aggregates professions across all provided skills and ranks by match strength.
+        Useful for "What roles match my skills?" queries.
+
+        Args:
+            skill_keys: List of skill keys (e.g., ["SK001", "SK100"])
+            min_core_skills: Minimum required/high-importance skills to include (default: 0)
+
+        Returns:
+            List of professions sorted by match strength, each containing:
+            - profession_key: Normalized profession key
+            - profession_name: Display name
+            - matching_skills: List of skill keys that matched
+            - core_skill_count: Number of required/high-importance skills matched
+            - total_skill_count: Total skills matched
+            - match_strength: "strong", "moderate", "emerging"
+
+        Example:
+            >>> cache.get_professions_for_skills(["SK001", "SK100", "SK050"])
+            [
+                {
+                    "profession_key": "software_engineer",
+                    "profession_name": "Software Engineer",
+                    "matching_skills": ["SK001", "SK100", "SK050"],
+                    "core_skill_count": 2,
+                    "total_skill_count": 3,
+                    "match_strength": "strong"
+                },
+                ...
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+
+        # Aggregate professions across all skills
+        profession_scores: Dict[str, Dict[str, Any]] = {}
+
+        for skill_key in skill_keys:
+            # Normalize to uppercase (skill keys are typically uppercase)
+            normalized_key = skill_key.upper() if skill_key else ""
+            professions = self._skill_to_profession_index.get(normalized_key, [])
+
+            for profession in professions:
+                pkey = profession["profession_key"]
+
+                if pkey not in profession_scores:
+                    profession_scores[pkey] = {
+                        "profession_key": pkey,
+                        "profession_name": profession["profession_name"],
+                        "matching_skills": [],
+                        "core_skill_count": 0,
+                        "total_skill_count": 0
+                    }
+
+                # Add this skill to matching skills (avoid duplicates)
+                if normalized_key not in profession_scores[pkey]["matching_skills"]:
+                    profession_scores[pkey]["matching_skills"].append(normalized_key)
+                    profession_scores[pkey]["total_skill_count"] += 1
+
+                    # Count core skills (required or high importance)
+                    if "required" in profession.get("skill_types", []) or \
+                       profession.get("importance") in ("high", "critical"):
+                        profession_scores[pkey]["core_skill_count"] += 1
+
+        # Filter by minimum core skills
+        if min_core_skills > 0:
+            profession_scores = {
+                k: v for k, v in profession_scores.items()
+                if v["core_skill_count"] >= min_core_skills
+            }
+
+        # Determine match strength and sort
+        for pkey, prof in profession_scores.items():
+            core_count = prof["core_skill_count"]
+            total_count = prof["total_skill_count"]
+
+            if core_count >= 3:
+                prof["match_strength"] = "strong"
+            elif core_count >= 1 or total_count >= 3:
+                prof["match_strength"] = "moderate"
+            else:
+                prof["match_strength"] = "emerging"
+
+        # Sort by core skills first, then total skills
+        sorted_professions = sorted(
+            profession_scores.values(),
+            key=lambda p: (p["core_skill_count"], p["total_skill_count"]),
+            reverse=True
+        )
+
+        return sorted_professions
 
     def get_locations(self) -> Dict[str, Any]:
         """Get cached locations ontology"""

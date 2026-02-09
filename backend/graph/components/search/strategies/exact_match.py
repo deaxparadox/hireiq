@@ -109,10 +109,24 @@ async def supabase_exact_match(
             applied_filters.append(f"visa_sponsorship={visa_sponsorship}")
 
         # ═══════════════════════════════════════════════════════════════
-        # INDUSTRY: Always soft (ontology text search in _supabase_text_search)
+        # INDUSTRY: Use hierarchy expansion if available, else soft text search
         # ═══════════════════════════════════════════════════════════════
         industry_key = normalized_keys.get("target_industry")
-        if industry_key:
+        # Check for expanded industry terms from hierarchy expansion (Week 2 feature)
+        industry_expanded = (
+            filters.get("target_industry_expanded") or
+            normalized_keys.get("target_industry_expanded")
+        )
+
+        if industry_expanded and isinstance(industry_expanded, list) and len(industry_expanded) > 1:
+            # Use .in_() operator for multiple industry keys from hierarchy expansion
+            key_query = key_query.in_("industry_key", industry_expanded)
+            applied_filters.append(f"industry_key IN ({len(industry_expanded)} terms)")
+            logger.info(
+                f"🔑 [{thread_id}] INDUSTRY HIERARCHY EXPANSION: industry_key IN {industry_expanded[:5]}"
+                f"{'...' if len(industry_expanded) > 5 else ''} ({len(industry_expanded)} total terms)"
+            )
+        elif industry_key:
             logger.info(f"📊 [{thread_id}] Industry '{industry_key}' → soft (ontology text search)")
 
         logger.info(f"🔑 [{thread_id}] DATA-AWARE hard filters: {applied_filters}")
