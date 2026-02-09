@@ -5,6 +5,9 @@ Implements graph-walk features using the ontology system:
 - P→I: Profession to Industries
 - P→I→Company: Company ranking by industry match
 - P→I→P: Adjacent roles via shared industries
+- E→P: Education to Professions (Week 3)
+- E→I: Education to Industries (Week 3)
+- E→P→I: Full education career path with "Why this works" explanations (Week 3)
 
 All responses conform to the CareerGraphResponse contract.
 
@@ -13,6 +16,11 @@ Performance Optimizations (Week 1):
 - get_industries() and get_adjacent_roles() results memoized
 - Cache key: (profession_key, limit) tuple
 - Prevents redundant graph traversals during same request
+
+Week 3 Additions:
+- Education-based graph traversals using OntologyCache E→P and E→I indexes
+- "Why this works" explanations showing actual graph paths
+- Example: "Your CS degree → Software Engineering → Tech Industry"
 """
 
 import json
@@ -324,6 +332,314 @@ class CareerGraphService:
             return f"{role_name} also work in {industry_name} (where {weight_pct}% of {source_profession} work)"
         else:
             return f"{role_name} also work in {industry_name} (commonly associated with {source_profession})"
+
+    # ============================================
+    # Week 3 Feature: Education-Based Graph Traversals
+    # ============================================
+
+    def get_professions_from_education(
+        self,
+        education_key: str,
+        limit: int = 5
+    ) -> List[Dict]:
+        """
+        E→P Walk: Get top professions reachable from an education field.
+
+        Uses the OntologyCache E→P index built from education_to_professions.json.
+
+        Args:
+            education_key: Canonical education field key (e.g., "computer_science")
+            limit: Maximum professions to return
+
+        Returns:
+            List of profession dicts with confidence, pathway_type, and explanations
+        """
+        from core.ontology_cache import get_ontology_cache
+
+        try:
+            cache = get_ontology_cache()
+            if not cache or not cache.is_loaded():
+                logger.warning("OntologyCache not loaded for E→P traversal")
+                return []
+
+            professions = cache.get_professions_for_education(education_key)
+            if not professions:
+                return []
+
+            # Get education display name
+            edu_name = self._get_education_name(education_key, cache)
+
+            # Build results with explanations
+            results = []
+            for prof in professions[:limit]:
+                confidence = prof.get("confidence", 0.5)
+                pathway_type = prof.get("pathway_type", "direct")
+                prof_name = prof["profession_name"]
+
+                # Build "why" explanation
+                confidence_pct = int(confidence * 100)
+                if pathway_type == "direct":
+                    why = f"Your {edu_name} degree is a direct path to {prof_name} ({confidence_pct}% match)"
+                elif pathway_type == "specialized":
+                    why = f"Your {edu_name} specialization strongly aligns with {prof_name}"
+                elif pathway_type == "crossover":
+                    why = f"Your {edu_name} provides valuable crossover skills for {prof_name}"
+                else:
+                    why = f"Your {edu_name} background supports transition to {prof_name}"
+
+                results.append({
+                    "profession_key": prof["profession_key"],
+                    "profession_name": prof_name,
+                    "confidence": confidence,
+                    "pathway_type": pathway_type,
+                    "entry_level": prof.get("entry_level", "bachelor"),
+                    "why": why,
+                    "graph_path": f"{edu_name} →[{pathway_type}]→ {prof_name}"
+                })
+
+            return results
+
+        except Exception as e:
+            logger.error(f"Error in E→P traversal: {e}")
+            return []
+
+    def get_industries_from_education(
+        self,
+        education_key: str,
+        limit: int = 5
+    ) -> List[Dict]:
+        """
+        E→I Walk: Get top industries relevant to an education field.
+
+        Uses the OntologyCache E→I index built from education_to_industries.json.
+
+        Args:
+            education_key: Canonical education field key (e.g., "computer_science")
+            limit: Maximum industries to return
+
+        Returns:
+            List of industry dicts with relevance, typical_roles, and explanations
+        """
+        from core.ontology_cache import get_ontology_cache
+
+        try:
+            cache = get_ontology_cache()
+            if not cache or not cache.is_loaded():
+                logger.warning("OntologyCache not loaded for E→I traversal")
+                return []
+
+            industries = cache.get_industries_for_education(education_key)
+            if not industries:
+                return []
+
+            # Get education display name
+            edu_name = self._get_education_name(education_key, cache)
+
+            # Build results with explanations
+            results = []
+            for ind in industries[:limit]:
+                relevance = ind.get("relevance", 0.5)
+                ind_name = ind["industry_name"]
+                typical_roles = ind.get("typical_roles", [])
+
+                # Build "why" explanation
+                relevance_pct = int(relevance * 100)
+                if typical_roles:
+                    roles_text = ", ".join(typical_roles[:2])
+                    why = f"Your {edu_name} degree is relevant to {ind_name} ({relevance_pct}% match). Common roles: {roles_text}"
+                else:
+                    why = f"Your {edu_name} degree is relevant to the {ind_name} industry ({relevance_pct}% match)"
+
+                results.append({
+                    "industry_key": ind["industry_key"],
+                    "industry_name": ind_name,
+                    "relevance": relevance,
+                    "typical_roles": typical_roles,
+                    "why": why,
+                    "graph_path": f"{edu_name} → {ind_name}"
+                })
+
+            return results
+
+        except Exception as e:
+            logger.error(f"Error in E→I traversal: {e}")
+            return []
+
+    def get_education_career_path(
+        self,
+        education_key: str,
+        profession_limit: int = 3,
+        industry_limit: int = 3
+    ) -> Dict:
+        """
+        E→P→I Walk: Get complete career path from education to industries via professions.
+
+        This is the main entry point for "Why this works" explanations in enrichment.
+        Shows the full graph path: Education → Professions → Industries
+
+        Args:
+            education_key: Canonical education field key
+            profession_limit: Max professions to include
+            industry_limit: Max industries per profession
+
+        Returns:
+            Dictionary with:
+            - education_key: Input education key
+            - education_name: Display name
+            - professions: List of E→P results with nested P→I for each
+            - direct_industries: List of E→I results (direct path)
+            - why_this_works: Summary explanation
+        """
+        from core.ontology_cache import get_ontology_cache
+
+        try:
+            cache = get_ontology_cache()
+            if not cache or not cache.is_loaded():
+                return {"error": "OntologyCache not loaded"}
+
+            edu_name = self._get_education_name(education_key, cache)
+
+            # Get E→P (education to professions)
+            e2p_results = self.get_professions_from_education(education_key, limit=profession_limit)
+
+            # For each profession, get P→I (profession to industries)
+            professions_with_industries = []
+            for prof in e2p_results:
+                prof_industries = self.get_industries(prof["profession_key"], limit=industry_limit)
+
+                professions_with_industries.append({
+                    **prof,
+                    "industries": [
+                        {
+                            "industry_key": ind.to_key,
+                            "industry_name": ind.to_name,
+                            "weight": ind.weight,
+                            "why": f"{int(ind.weight * 100) if ind.weight else 0}% of {prof['profession_name']} work in {ind.to_name}"
+                        }
+                        for ind in prof_industries
+                    ]
+                })
+
+            # Get E→I (direct education to industries)
+            e2i_results = self.get_industries_from_education(education_key, limit=industry_limit)
+
+            # Build summary explanation
+            if e2p_results:
+                top_prof = e2p_results[0]["profession_name"]
+                if professions_with_industries and professions_with_industries[0].get("industries"):
+                    top_ind = professions_with_industries[0]["industries"][0]["industry_name"]
+                    why_summary = f"Your {edu_name} degree leads to {top_prof} roles, which are common in {top_ind}"
+                else:
+                    why_summary = f"Your {edu_name} degree provides pathways to {top_prof} and related roles"
+            elif e2i_results:
+                top_ind = e2i_results[0]["industry_name"]
+                why_summary = f"Your {edu_name} degree is relevant to the {top_ind} industry"
+            else:
+                why_summary = f"Your {edu_name} degree opens various career pathways"
+
+            return {
+                "education_key": education_key,
+                "education_name": edu_name,
+                "professions": professions_with_industries,
+                "direct_industries": e2i_results,
+                "why_this_works": why_summary,
+                "graph_summary": f"{edu_name} → {len(e2p_results)} professions → {sum(len(p.get('industries', [])) for p in professions_with_industries)} industries"
+            }
+
+        except Exception as e:
+            logger.error(f"Error building education career path: {e}")
+            return {"error": str(e)}
+
+    def build_why_this_works_for_company(
+        self,
+        company: Dict,
+        education_key: Optional[str] = None,
+        profession_key: Optional[str] = None
+    ) -> Optional[str]:
+        """
+        Build a "Why this works" explanation for a specific company.
+
+        This is used in enrichment to explain why a company matches the user's profile.
+        Shows the graph path from user's education/profession to the company's industry.
+
+        Args:
+            company: Company dict with industry_key, company_name
+            education_key: User's education field key (optional)
+            profession_key: User's profession key (optional)
+
+        Returns:
+            Human-readable "Why this works" explanation or None if no path found
+        """
+        from core.ontology_cache import get_ontology_cache
+        from config.settings import settings
+
+        if not settings.graph_edge_explanations_enabled:
+            return None
+
+        if not company.get("industry_key"):
+            return None
+
+        try:
+            cache = get_ontology_cache()
+            if not cache or not cache.is_loaded():
+                return None
+
+            company_industry = company["industry_key"]
+            company_name = company.get("company_name", "this company")
+            parts = []
+
+            # Check P→I path (profession to industry)
+            if profession_key:
+                industries = self.get_industries(profession_key, limit=20)
+                matching_ind = next(
+                    (i for i in industries if i.to_key.lower() == company_industry.lower()),
+                    None
+                )
+                if matching_ind:
+                    prof_name = self._get_profession_name(profession_key) or profession_key.replace("_", " ").title()
+                    weight_pct = int(matching_ind.weight * 100) if matching_ind.weight else 0
+                    if weight_pct > 0:
+                        parts.append(f"{weight_pct}% of {prof_name} work in {matching_ind.to_name}")
+                    else:
+                        parts.append(f"{prof_name} commonly work in {matching_ind.to_name}")
+
+            # Check E→I path (education to industry)
+            if education_key:
+                e_industries = cache.get_industries_for_education(education_key)
+                matching_e_ind = next(
+                    (i for i in e_industries if i["industry_key"].lower() == company_industry.lower()),
+                    None
+                )
+                if matching_e_ind:
+                    edu_name = self._get_education_name(education_key, cache)
+                    relevance_pct = int(matching_e_ind.get("relevance", 0) * 100)
+                    if parts:
+                        parts.append(f"and your {edu_name} degree aligns with this industry ({relevance_pct}% relevance)")
+                    else:
+                        parts.append(f"Your {edu_name} degree aligns with {matching_e_ind['industry_name']} ({relevance_pct}% relevance)")
+
+            if parts:
+                return ", ".join(parts) + f" — making {company_name} a strong match."
+
+            return None
+
+        except Exception as e:
+            logger.error(f"Error building why_this_works for company: {e}")
+            return None
+
+    def _get_education_name(self, education_key: str, cache=None) -> str:
+        """Get display name for an education field key."""
+        if cache is None:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+
+        if cache and cache.is_loaded():
+            edu_taxonomy = cache.education_taxonomy.get("fields", {})
+            entry = edu_taxonomy.get(education_key.lower())
+            if entry and isinstance(entry, dict):
+                return entry.get("canonical_name", education_key.replace("_", " ").title())
+
+        return education_key.replace("_", " ").title()
 
     def get_career_graph(
         self,

@@ -200,6 +200,20 @@ class OntologyCache:
         # Built from skill_profession_mappings.json at load time
         self._skill_to_profession_index: Dict[str, List[Dict[str, Any]]] = {}
 
+        # Week 3 Feature: E→P and P→E Indexes
+        # Maps education_key → list of professions reachable from that education
+        # Maps profession_key → list of education fields that lead to it (reverse)
+        # Built from education_to_professions.json at load time
+        self._education_to_profession_index: Dict[str, List[Dict[str, Any]]] = {}
+        self._profession_to_education_index: Dict[str, List[Dict[str, Any]]] = {}
+
+        # Week 3 Feature: E→I and I→E Indexes
+        # Maps education_key → list of industries relevant to that education
+        # Maps industry_key → list of education fields for that industry (reverse)
+        # Built from education_to_industries.json at load time
+        self._education_to_industry_index: Dict[str, List[Dict[str, Any]]] = {}
+        self._industry_to_education_index: Dict[str, List[Dict[str, Any]]] = {}
+
         # Bidirectional synonym lookup map
         self._synonym_to_canonical: Dict[str, Any] = {}
 
@@ -316,6 +330,10 @@ class OntologyCache:
 
             # Week 2 Feature: Build S→P reverse index for profession suggestions
             self._build_skill_to_profession_index()
+
+            # Week 3 Feature: Build E→P, P→E, E→I, I→E indexes for education-based suggestions
+            self._build_education_to_profession_index()
+            self._build_education_to_industry_index()
 
             # Build bidirectional synonym lookup map
             self._build_synonym_lookup()
@@ -675,6 +693,234 @@ class OntologyCache:
         self._skill_to_profession_index = index
         logger.info(f"   ✅ S→P reverse index: {skills_indexed:,} skills → {professions_indexed:,} professions")
 
+    def _build_education_to_profession_index(self):
+        """
+        Build E→P and P→E indexes from education_to_professions.json.
+
+        Week 3 Feature: Education-based profession suggestions.
+        Enables discovery of matching professions based on user's education field.
+        Example: "Computer Science degree" → suggests Software Engineer, Data Scientist roles.
+
+        Structure:
+        _education_to_profession_index = {
+            "computer_science": [
+                {
+                    "profession_key": "software_developers",
+                    "profession_name": "Software Developers",
+                    "confidence": 0.95,
+                    "pathway_type": "direct",
+                    "entry_level": "bachelor",
+                    "pathway_name": "Core Technology Roles"
+                },
+                ...
+            ]
+        }
+
+        _profession_to_education_index (reverse) = {
+            "software_developers": [
+                {
+                    "education_key": "computer_science",
+                    "education_name": "Computer Science",
+                    "confidence": 0.95,
+                    "pathway_type": "direct"
+                },
+                ...
+            ]
+        }
+        """
+        mappings = self.education_to_profession.get("mappings", {})
+        if not mappings:
+            logger.warning("   ⚠️ Cannot build E→P index: no mappings loaded")
+            return
+
+        e2p_index: Dict[str, List[Dict[str, Any]]] = {}
+        p2e_index: Dict[str, List[Dict[str, Any]]] = {}
+        education_fields_indexed = 0
+        professions_indexed = 0
+
+        for edu_key, edu_data in mappings.items():
+            if not isinstance(edu_data, dict):
+                continue
+
+            edu_name = edu_data.get("canonical_name", edu_key.replace("_", " ").title())
+            pathways = edu_data.get("pathways", {})
+
+            if edu_key not in e2p_index:
+                e2p_index[edu_key] = []
+
+            for pathway_key, pathway_data in pathways.items():
+                if not isinstance(pathway_data, dict):
+                    continue
+
+                pathway_name = pathway_data.get("canonical_name", pathway_key.replace("_", " ").title())
+                professions = pathway_data.get("professions", [])
+
+                for prof in professions:
+                    if not isinstance(prof, dict):
+                        continue
+
+                    prof_key = prof.get("to_key")
+                    if not prof_key:
+                        continue
+
+                    prof_name = prof.get("to_name", prof_key.replace("_", " ").title())
+                    confidence = prof.get("confidence", 0.5)
+                    pathway_type = prof.get("pathway_type", "direct")
+                    entry_level = prof.get("entry_level", "bachelor")
+
+                    # Add to E→P index
+                    e2p_entry = {
+                        "profession_key": prof_key,
+                        "profession_name": prof_name,
+                        "confidence": confidence,
+                        "pathway_type": pathway_type,
+                        "entry_level": entry_level,
+                        "pathway_name": pathway_name
+                    }
+
+                    # Avoid duplicates in E→P
+                    existing_prof_keys = {p["profession_key"] for p in e2p_index[edu_key]}
+                    if prof_key not in existing_prof_keys:
+                        e2p_index[edu_key].append(e2p_entry)
+                        professions_indexed += 1
+
+                    # Build reverse P→E index
+                    if prof_key not in p2e_index:
+                        p2e_index[prof_key] = []
+
+                    # Add to P→E index
+                    p2e_entry = {
+                        "education_key": edu_key,
+                        "education_name": edu_name,
+                        "confidence": confidence,
+                        "pathway_type": pathway_type
+                    }
+
+                    # Avoid duplicates in P→E
+                    existing_edu_keys = {e["education_key"] for e in p2e_index[prof_key]}
+                    if edu_key not in existing_edu_keys:
+                        p2e_index[prof_key].append(p2e_entry)
+
+            education_fields_indexed += 1
+
+        self._education_to_profession_index = e2p_index
+        self._profession_to_education_index = p2e_index
+        logger.info(f"   ✅ E→P index: {education_fields_indexed:,} education fields → {professions_indexed:,} professions")
+        logger.info(f"   ✅ P→E reverse index: {len(p2e_index):,} professions → education paths")
+
+    def _build_education_to_industry_index(self):
+        """
+        Build E→I and I→E indexes from education_to_industries.json.
+
+        Week 3 Feature: Education-based industry suggestions.
+        Enables discovery of relevant industries based on user's education field.
+        Example: "Computer Science degree" → suggests Technology, Financial Services industries.
+
+        Structure:
+        _education_to_industry_index = {
+            "computer_science": [
+                {
+                    "industry_key": "information",
+                    "industry_name": "Information",
+                    "relevance": 0.95,
+                    "entry_level": "bachelor",
+                    "typical_roles": ["Software developer", "Data analyst"],
+                    "category_name": "Core Tech Industries"
+                },
+                ...
+            ]
+        }
+
+        _industry_to_education_index (reverse) = {
+            "information": [
+                {
+                    "education_key": "computer_science",
+                    "education_name": "Computer Science",
+                    "relevance": 0.95
+                },
+                ...
+            ]
+        }
+        """
+        mappings = self.education_to_industry.get("mappings", {})
+        if not mappings:
+            logger.warning("   ⚠️ Cannot build E→I index: no mappings loaded")
+            return
+
+        e2i_index: Dict[str, List[Dict[str, Any]]] = {}
+        i2e_index: Dict[str, List[Dict[str, Any]]] = {}
+        education_fields_indexed = 0
+        industries_indexed = 0
+
+        for edu_key, edu_data in mappings.items():
+            if not isinstance(edu_data, dict):
+                continue
+
+            edu_name = edu_data.get("canonical_name", edu_key.replace("_", " ").title())
+            industry_pathways = edu_data.get("industry_pathways", {})
+
+            if edu_key not in e2i_index:
+                e2i_index[edu_key] = []
+
+            for pathway_key, pathway_data in industry_pathways.items():
+                if not isinstance(pathway_data, dict):
+                    continue
+
+                category_name = pathway_data.get("category_name", pathway_key.replace("_", " ").title())
+                industries = pathway_data.get("industries", [])
+
+                for ind in industries:
+                    if not isinstance(ind, dict):
+                        continue
+
+                    ind_key = ind.get("to_key")
+                    if not ind_key:
+                        continue
+
+                    ind_name = ind.get("to_name", ind_key.replace("_", " ").title())
+                    relevance = ind.get("relevance", 0.5)
+                    entry_level = ind.get("entry_level", "bachelor")
+                    typical_roles = ind.get("typical_roles", [])
+
+                    # Add to E→I index
+                    e2i_entry = {
+                        "industry_key": ind_key,
+                        "industry_name": ind_name,
+                        "relevance": relevance,
+                        "entry_level": entry_level,
+                        "typical_roles": typical_roles[:5],  # Limit roles for display
+                        "category_name": category_name
+                    }
+
+                    # Avoid duplicates in E→I
+                    existing_ind_keys = {i["industry_key"] for i in e2i_index[edu_key]}
+                    if ind_key not in existing_ind_keys:
+                        e2i_index[edu_key].append(e2i_entry)
+                        industries_indexed += 1
+
+                    # Build reverse I→E index
+                    if ind_key not in i2e_index:
+                        i2e_index[ind_key] = []
+
+                    # Add to I→E index
+                    i2e_entry = {
+                        "education_key": edu_key,
+                        "education_name": edu_name,
+                        "relevance": relevance
+                    }
+
+                    # Avoid duplicates in I→E
+                    existing_edu_keys = {e["education_key"] for e in i2e_index[ind_key]}
+                    if edu_key not in existing_edu_keys:
+                        i2e_index[ind_key].append(i2e_entry)
+
+            education_fields_indexed += 1
+
+        self._education_to_industry_index = e2i_index
+        self._industry_to_education_index = i2e_index
+        logger.info(f"   ✅ E→I index: {education_fields_indexed:,} education fields → {industries_indexed:,} industries")
+        logger.info(f"   ✅ I→E reverse index: {len(i2e_index):,} industries → education paths")
+
     def _load_education_to_profession(self, base_path: Path):
         """Load education to profession mappings"""
         file_path = base_path / "education_to_professions.json"
@@ -998,6 +1244,337 @@ class OntologyCache:
         )
 
         return sorted_professions
+
+    # ============================================
+    # Week 3 Feature: E→P Reverse Index API
+    # ============================================
+
+    def get_professions_for_education(self, education_key: str) -> List[Dict[str, Any]]:
+        """
+        Get professions reachable from an education field.
+
+        Week 3 Feature: E→P index for education-based profession suggestions.
+
+        Args:
+            education_key: Normalized education field key (e.g., "computer_science")
+
+        Returns:
+            List of profession entries, each containing:
+            - profession_key: Normalized profession key
+            - profession_name: Display name
+            - confidence: Match confidence (0.0-1.0)
+            - pathway_type: "direct", "specialized", "crossover", etc.
+            - entry_level: Typical entry level ("bachelor", "master", etc.)
+            - pathway_name: Name of the career pathway
+
+        Example:
+            >>> cache.get_professions_for_education("computer_science")
+            [
+                {"profession_key": "software_developers", "profession_name": "Software Developers", ...},
+                {"profession_key": "data_scientists", "profession_name": "Data Scientists", ...},
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self._education_to_profession_index.get(education_key.lower(), [])
+
+    def get_educations_for_profession(self, profession_key: str) -> List[Dict[str, Any]]:
+        """
+        Get education fields that lead to a profession (reverse lookup).
+
+        Week 3 Feature: P→E reverse index for career path analysis.
+
+        Args:
+            profession_key: Normalized profession key (e.g., "software_developers")
+
+        Returns:
+            List of education entries, each containing:
+            - education_key: Normalized education field key
+            - education_name: Display name
+            - confidence: Match confidence (0.0-1.0)
+            - pathway_type: Type of career pathway
+
+        Example:
+            >>> cache.get_educations_for_profession("software_developers")
+            [
+                {"education_key": "computer_science", "education_name": "Computer Science", ...},
+                {"education_key": "information_technology", "education_name": "Information Technology", ...},
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self._profession_to_education_index.get(profession_key.lower(), [])
+
+    # ============================================
+    # Week 3 Feature: E→I Reverse Index API
+    # ============================================
+
+    def get_industries_for_education(self, education_key: str) -> List[Dict[str, Any]]:
+        """
+        Get industries relevant to an education field.
+
+        Week 3 Feature: E→I index for education-based industry suggestions.
+
+        Args:
+            education_key: Normalized education field key (e.g., "computer_science")
+
+        Returns:
+            List of industry entries, each containing:
+            - industry_key: Normalized industry key
+            - industry_name: Display name
+            - relevance: Match relevance (0.0-1.0)
+            - entry_level: Typical entry level
+            - typical_roles: List of typical job titles
+            - category_name: Industry category name
+
+        Example:
+            >>> cache.get_industries_for_education("computer_science")
+            [
+                {"industry_key": "information", "industry_name": "Information", ...},
+                {"industry_key": "finance_insurance", "industry_name": "Finance & Insurance", ...},
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self._education_to_industry_index.get(education_key.lower(), [])
+
+    def get_educations_for_industry(self, industry_key: str) -> List[Dict[str, Any]]:
+        """
+        Get education fields relevant to an industry (reverse lookup).
+
+        Week 3 Feature: I→E reverse index for industry analysis.
+
+        Args:
+            industry_key: Normalized industry key (e.g., "information")
+
+        Returns:
+            List of education entries, each containing:
+            - education_key: Normalized education field key
+            - education_name: Display name
+            - relevance: Match relevance (0.0-1.0)
+
+        Example:
+            >>> cache.get_educations_for_industry("information")
+            [
+                {"education_key": "computer_science", "education_name": "Computer Science", ...},
+                {"education_key": "data_science", "education_name": "Data Science", ...},
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+        return self._industry_to_education_index.get(industry_key.lower(), [])
+
+    def get_professions_for_education_fields(
+        self,
+        education_keys: List[str],
+        min_confidence: float = 0.0
+    ) -> List[Dict[str, Any]]:
+        """
+        Get profession suggestions for multiple education fields.
+
+        Aggregates professions across all provided education fields and ranks by confidence.
+        Useful for "What roles match my education?" queries.
+
+        Args:
+            education_keys: List of education field keys (e.g., ["computer_science", "mathematics"])
+            min_confidence: Minimum confidence to include (default: 0.0)
+
+        Returns:
+            List of professions sorted by match strength, each containing:
+            - profession_key: Normalized profession key
+            - profession_name: Display name
+            - matching_education: List of education keys that matched
+            - avg_confidence: Average confidence across matching education fields
+            - max_confidence: Highest confidence among matches
+            - match_strength: "strong", "moderate", "emerging"
+
+        Example:
+            >>> cache.get_professions_for_education_fields(["computer_science", "mathematics"])
+            [
+                {
+                    "profession_key": "data_scientists",
+                    "profession_name": "Data Scientists",
+                    "matching_education": ["computer_science", "mathematics"],
+                    "avg_confidence": 0.92,
+                    "max_confidence": 0.95,
+                    "match_strength": "strong"
+                },
+                ...
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+
+        # Aggregate professions across all education fields
+        profession_scores: Dict[str, Dict[str, Any]] = {}
+
+        for edu_key in education_keys:
+            normalized_key = edu_key.lower() if edu_key else ""
+            professions = self._education_to_profession_index.get(normalized_key, [])
+
+            for profession in professions:
+                pkey = profession["profession_key"]
+                confidence = profession.get("confidence", 0.5)
+
+                if pkey not in profession_scores:
+                    profession_scores[pkey] = {
+                        "profession_key": pkey,
+                        "profession_name": profession["profession_name"],
+                        "matching_education": [],
+                        "confidences": [],
+                        "pathway_types": set()
+                    }
+
+                # Add this education to matching fields (avoid duplicates)
+                if normalized_key not in profession_scores[pkey]["matching_education"]:
+                    profession_scores[pkey]["matching_education"].append(normalized_key)
+                    profession_scores[pkey]["confidences"].append(confidence)
+                    profession_scores[pkey]["pathway_types"].add(profession.get("pathway_type", "direct"))
+
+        # Filter by minimum confidence and calculate aggregates
+        results = []
+        for pkey, prof in profession_scores.items():
+            confidences = prof["confidences"]
+            if not confidences:
+                continue
+
+            avg_confidence = sum(confidences) / len(confidences)
+            max_confidence = max(confidences)
+
+            if max_confidence < min_confidence:
+                continue
+
+            # Determine match strength
+            edu_count = len(prof["matching_education"])
+            if max_confidence >= 0.85 and edu_count >= 2:
+                match_strength = "strong"
+            elif max_confidence >= 0.7 or edu_count >= 2:
+                match_strength = "moderate"
+            else:
+                match_strength = "emerging"
+
+            results.append({
+                "profession_key": pkey,
+                "profession_name": prof["profession_name"],
+                "matching_education": prof["matching_education"],
+                "avg_confidence": round(avg_confidence, 3),
+                "max_confidence": round(max_confidence, 3),
+                "match_strength": match_strength,
+                "pathway_types": list(prof["pathway_types"])
+            })
+
+        # Sort by max confidence, then by number of matching education fields
+        results.sort(key=lambda p: (p["max_confidence"], len(p["matching_education"])), reverse=True)
+
+        return results
+
+    def get_industries_for_education_fields(
+        self,
+        education_keys: List[str],
+        min_relevance: float = 0.0
+    ) -> List[Dict[str, Any]]:
+        """
+        Get industry suggestions for multiple education fields.
+
+        Aggregates industries across all provided education fields and ranks by relevance.
+        Useful for "What industries match my education?" queries.
+
+        Args:
+            education_keys: List of education field keys (e.g., ["computer_science", "mathematics"])
+            min_relevance: Minimum relevance to include (default: 0.0)
+
+        Returns:
+            List of industries sorted by match strength, each containing:
+            - industry_key: Normalized industry key
+            - industry_name: Display name
+            - matching_education: List of education keys that matched
+            - avg_relevance: Average relevance across matching education fields
+            - max_relevance: Highest relevance among matches
+            - match_strength: "strong", "moderate", "emerging"
+            - typical_roles: Combined typical roles from all matching education fields
+
+        Example:
+            >>> cache.get_industries_for_education_fields(["computer_science", "mathematics"])
+            [
+                {
+                    "industry_key": "information",
+                    "industry_name": "Information",
+                    "matching_education": ["computer_science", "mathematics"],
+                    "avg_relevance": 0.88,
+                    "max_relevance": 0.95,
+                    "match_strength": "strong",
+                    "typical_roles": ["Software developer", "Data analyst"]
+                },
+                ...
+            ]
+        """
+        if not self._loaded:
+            raise RuntimeError("Ontology cache not loaded. Call load_all_ontologies() first.")
+
+        # Aggregate industries across all education fields
+        industry_scores: Dict[str, Dict[str, Any]] = {}
+
+        for edu_key in education_keys:
+            normalized_key = edu_key.lower() if edu_key else ""
+            industries = self._education_to_industry_index.get(normalized_key, [])
+
+            for industry in industries:
+                ikey = industry["industry_key"]
+                relevance = industry.get("relevance", 0.5)
+
+                if ikey not in industry_scores:
+                    industry_scores[ikey] = {
+                        "industry_key": ikey,
+                        "industry_name": industry["industry_name"],
+                        "matching_education": [],
+                        "relevances": [],
+                        "typical_roles": set()
+                    }
+
+                # Add this education to matching fields (avoid duplicates)
+                if normalized_key not in industry_scores[ikey]["matching_education"]:
+                    industry_scores[ikey]["matching_education"].append(normalized_key)
+                    industry_scores[ikey]["relevances"].append(relevance)
+                    # Add typical roles
+                    for role in industry.get("typical_roles", []):
+                        industry_scores[ikey]["typical_roles"].add(role)
+
+        # Filter by minimum relevance and calculate aggregates
+        results = []
+        for ikey, ind in industry_scores.items():
+            relevances = ind["relevances"]
+            if not relevances:
+                continue
+
+            avg_relevance = sum(relevances) / len(relevances)
+            max_relevance = max(relevances)
+
+            if max_relevance < min_relevance:
+                continue
+
+            # Determine match strength
+            edu_count = len(ind["matching_education"])
+            if max_relevance >= 0.85 and edu_count >= 2:
+                match_strength = "strong"
+            elif max_relevance >= 0.7 or edu_count >= 2:
+                match_strength = "moderate"
+            else:
+                match_strength = "emerging"
+
+            results.append({
+                "industry_key": ikey,
+                "industry_name": ind["industry_name"],
+                "matching_education": ind["matching_education"],
+                "avg_relevance": round(avg_relevance, 3),
+                "max_relevance": round(max_relevance, 3),
+                "match_strength": match_strength,
+                "typical_roles": list(ind["typical_roles"])[:5]  # Limit for display
+            })
+
+        # Sort by max relevance, then by number of matching education fields
+        results.sort(key=lambda p: (p["max_relevance"], len(p["matching_education"])), reverse=True)
+
+        return results
 
     def get_locations(self) -> Dict[str, Any]:
         """Get cached locations ontology"""

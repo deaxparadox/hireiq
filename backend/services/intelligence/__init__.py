@@ -9,6 +9,14 @@ from services.intelligence.profession_suggestions import (
     get_profession_suggestions_for_enrichment,
     ProfessionSuggestion,
 )
+from services.intelligence.education_mappings import (
+    suggest_professions_for_education,
+    suggest_industries_for_education,
+    get_education_suggestions_for_enrichment,
+    get_career_path_explanation,
+    EducationProfessionSuggestion,
+    EducationIndustrySuggestion,
+)
 
 __all__ = [
     "compute_full_intelligence",
@@ -18,4 +26,11 @@ __all__ = [
     "suggest_professions_for_user",
     "get_profession_suggestions_for_enrichment",
     "ProfessionSuggestion",
+    # Week 3: E→P and E→I Education Mappings
+    "suggest_professions_for_education",
+    "suggest_industries_for_education",
+    "get_education_suggestions_for_enrichment",
+    "get_career_path_explanation",
+    "EducationProfessionSuggestion",
+    "EducationIndustrySuggestion",
 ]

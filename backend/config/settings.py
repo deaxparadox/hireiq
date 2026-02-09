@@ -94,6 +94,39 @@ class Settings(BaseSettings):
         return os.getenv("SKILL_PROFESSION_SUGGESTIONS", "True").lower() == "true"
 
     # ==========================================================================
+    # WEEK 3 FEATURES: Education→Profession & Education→Industry Mappings
+    # ==========================================================================
+    @property
+    def education_profession_mappings_enabled(self) -> bool:
+        """
+        Enable E→P mappings for education-based profession suggestions.
+        When True, users with education fields can discover matching professions.
+        Example: "Computer Science degree" → suggests Software Engineer, Data Scientist roles.
+        Uses education_to_professions.json for E→P and P→E lookups.
+        """
+        return os.getenv("EDUCATION_PROFESSION_MAPPINGS", "True").lower() == "true"
+
+    @property
+    def education_industry_mappings_enabled(self) -> bool:
+        """
+        Enable E→I mappings for education-based industry suggestions.
+        When True, users with education fields can discover relevant industries.
+        Example: "Computer Science degree" → suggests Technology, Financial Services industries.
+        Uses education_to_industries.json for E→I and I→E lookups.
+        """
+        return os.getenv("EDUCATION_INDUSTRY_MAPPINGS", "True").lower() == "true"
+
+    @property
+    def graph_edge_explanations_enabled(self) -> bool:
+        """
+        Enable "Why this works" explanations showing graph edges.
+        When True, enrichment includes explanations like:
+        "Your CS degree → Software Engineering → Tech Industry"
+        Requires education_profession_mappings_enabled or education_industry_mappings_enabled.
+        """
+        return os.getenv("GRAPH_EDGE_EXPLANATIONS", "True").lower() == "true"
+
+    # ==========================================================================
     # TIERING CONSOLIDATION (Completed 2026-01-14)
     # ==========================================================================
     # Step 5 Complete: CompanyTieringService is now the canonical tiering engine.

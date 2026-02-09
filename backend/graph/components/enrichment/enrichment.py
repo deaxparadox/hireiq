@@ -160,6 +160,28 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                 logger.debug(f"[{thread_id}] PHASE3B: Could not fetch profession skills: {e}")
                 profession_skills = []
 
+        # =====================================================================
+        # WEEK 3: Add education-based suggestions when user has education field
+        # If user has education but no target_role, suggest roles from E→P index
+        # Guardrails:
+        # - Only activates when education_profession_mappings_enabled is True
+        # - Falls back gracefully if mapping missing
+        # - Used for enrichment context only, not filtering
+        # =====================================================================
+        education_suggestions = {}
+        education_key = normalized_keys.get("education") or fresh_db_profile.get("education")
+        if education_key and not profession_key:
+            try:
+                from services.intelligence.education_mappings import get_education_suggestions_for_enrichment
+                education_suggestions = get_education_suggestions_for_enrichment(education_key, limit_professions=3, limit_industries=3)
+                if education_suggestions:
+                    suggested_roles = education_suggestions.get("suggested_roles_from_education", [])
+                    suggested_industries = education_suggestions.get("suggested_industries_from_education", [])
+                    logger.info(f"[{thread_id}] 🎓 WEEK3: Education '{education_key}' → {len(suggested_roles)} roles, {len(suggested_industries)} industries for enrichment")
+            except Exception as e:
+                logger.debug(f"[{thread_id}] WEEK3: Could not fetch education suggestions: {e}")
+                education_suggestions = {}
+
         comprehensive_context = {
             "profile": fresh_db_profile,  # SECURITY FIX: Use fresh database profile
             "current_message": current_message,
@@ -174,7 +196,10 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             "trajectory": state.get("trajectory", {}),
             # PHASE 3B: Profession-based skill context for match explanations
             "profession_skills": profession_skills,
-            "profession_key": profession_key
+            "profession_key": profession_key,
+            # WEEK 3: Education-based suggestions for E→P and E→I paths
+            "education_key": education_key,
+            "education_suggestions": education_suggestions
         }
 
         # FAST PATH: Skip LLM enrichment when configured (saves ~14s for tests)
@@ -314,6 +339,48 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     else:
                         if not profession_key:
                             _graph_enrich_metrics["miss_no_profession"] += 1
+
+                    # ================================================================
+                    # WEEK 3: Education-Based Graph Enrichment (E→P, E→I)
+                    # - E→P: Add education→profession path explanations
+                    # - E→I: Add education→industry relevance and "Why this works"
+                    # ================================================================
+                    education_key = normalized_keys.get("education") or fresh_db_profile.get("education")
+                    if education_key and career_intelligence:
+                        try:
+                            # Build "Why this works" explanation from education graph paths
+                            why_this_works = graph_service.build_why_this_works_for_company(
+                                company=company,
+                                education_key=education_key,
+                                profession_key=profession_key
+                            )
+                            if why_this_works:
+                                career_intelligence["why_this_works"] = why_this_works
+                                enriched_company["why_this_works"] = why_this_works
+                                logger.debug(f"[{thread_id}] Week3 E-Graph: Added 'Why this works' for {company_name}")
+
+                            # Get education career path for additional context
+                            edu_career_path = graph_service.get_education_career_path(
+                                education_key=education_key,
+                                profession_limit=2,
+                                industry_limit=2
+                            )
+                            if edu_career_path and not edu_career_path.get("error"):
+                                career_intelligence["education_path"] = {
+                                    "education_name": edu_career_path.get("education_name"),
+                                    "suggested_professions": [
+                                        p["profession_name"] for p in edu_career_path.get("professions", [])
+                                    ],
+                                    "relevant_industries": [
+                                        i["industry_name"] for i in edu_career_path.get("direct_industries", [])
+                                    ],
+                                    "graph_summary": edu_career_path.get("graph_summary")
+                                }
+                                logger.debug(f"[{thread_id}] Week3 E-Graph: Added education path for {company_name}")
+
+                        except Exception as edu_error:
+                            logger.debug(f"[{thread_id}] Week3 E-Graph: Could not add education enrichment for {company_name}: {edu_error}")
+                            # Graceful degradation - education enrichment is optional
 
                 except Exception as ci_error:
                     logger.warning(f"[{thread_id}] Career intelligence computation failed for {company_name}: {ci_error}")
