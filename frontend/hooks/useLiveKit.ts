@@ -41,7 +41,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
 
       try {
         // Get token from backend
-        const tokenData = await getLiveKitToken(session?.user?.id ?? 'fgh', roomName);
+        const tokenData = await getLiveKitToken(session?.user?.id ?? `${crypto.randomUUID()}`, roomName);
 
         // Get LiveKit URL from environment
         const livekitUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL;
@@ -67,6 +67,8 @@ export const useLiveKit = (): UseLiveKitReturn => {
         // Set up event listeners
         newRoom.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
           console.log('✅ Participant connected:', participant.identity);
+          newRoom.localParticipant.setMicrophoneEnabled(true);
+          setIsMuted(false);
           // if (participant.name === 'Akira' || participant.isAgent) {
           //   console.log('✅ Voice agent (Akira) connected');
           // }
@@ -143,7 +145,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
   useEffect(() => {
     return () => {
       if (room) {
-        room.disconnect();
+        // room.disconnect();
       }
     };
   }, [room]);

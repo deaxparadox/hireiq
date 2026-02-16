@@ -23,7 +23,7 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
   } = useLiveKit();
   const { session } = useAuth();
   const toast = useToast();
-  const [roomName, setRoomName] = useState<string>('xyz');
+  const [roomName, setRoomName] = useState<string>(`${crypto.randomUUID()}`);
 
   // Generate room name on mount
   useEffect(() => {
