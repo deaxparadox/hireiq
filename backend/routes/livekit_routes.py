@@ -70,26 +70,14 @@ async def create_token(
     The token allows the user to join the specified room with video/audio permissions.
     """
     try:
-        # Get current authenticated user
-        user = get_current_user(request)
-        if not user:
-            raise HTTPException(
-                status_code=401,
-                detail="Authentication required to generate LiveKit tokens"
-            )
-        
-        # Use authenticated user's email as identity (or allow override if needed)
-        # For security, we use the authenticated user's identity, not the request
-        identity = user.email or user.id
         
         # Log token generation for audit
-        logger.info(f"Generating LiveKit token for user {identity} to join room {req.room}")
         
         # Create access token with appropriate grants
         token = (
             api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
-            .with_identity(identity)
-            .with_name(user.email or identity)  # Use email as display name
+            .with_identity("nyanme.hghg")
+            .with_name("mybamne")  # Use email as display name
             .with_grants(
                 api.VideoGrants(
                     room_join=True,
@@ -102,11 +90,11 @@ async def create_token(
             .to_jwt()
         )
         
-        logger.info(f"Successfully generated LiveKit token for {identity} in room {req.room}")
+        logger.info(f"Successfully generated LiveKit token for  in room {req.room}")
         
         return TokenResponse(
             token=token,
-            identity=identity,
+            identity="nyanme.hghg",
             room=req.room
         )
         

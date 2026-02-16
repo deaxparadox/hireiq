@@ -124,6 +124,7 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         "/",
         "/health",
         "/livekit/health",  # LiveKit health check
+        "/livekit/token",
         "/docs",
         "/redoc",
         "/openapi.json"

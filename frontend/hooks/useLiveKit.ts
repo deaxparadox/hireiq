@@ -30,18 +30,18 @@ export const useLiveKit = (): UseLiveKitReturn => {
 
   const connect = useCallback(
     async (roomName: string) => {
-      if (!session?.user?.email) {
-        const err = 'User not authenticated';
-        setError(err);
-        throw new Error(err);
-      }
+      // if (!session?.user?.email) {
+      //   const err = 'User not authenticated';
+      //   setError(err);
+      //   throw new Error(err);
+      // }
 
       setIsConnecting(true);
       setError(null);
 
       try {
         // Get token from backend
-        const tokenData = await getLiveKitToken(session.user.email, roomName);
+        const tokenData = await getLiveKitToken(session?.user?.id ?? 'fgh', roomName);
 
         // Get LiveKit URL from environment
         const livekitUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL;
@@ -67,10 +67,11 @@ export const useLiveKit = (): UseLiveKitReturn => {
         // Set up event listeners
         newRoom.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
           console.log('✅ Participant connected:', participant.identity);
-          if (participant.name === 'Akira' || participant.isAgent) {
-            console.log('✅ Voice agent (Akira) connected');
-          }
+          // if (participant.name === 'Akira' || participant.isAgent) {
+          //   console.log('✅ Voice agent (Akira) connected');
+          // }
         });
+        console.log('newRoom', newRoom);
 
         newRoom.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
           console.log('❌ Participant disconnected:', participant.identity);

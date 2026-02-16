@@ -61,7 +61,7 @@ sentence-transformers>=2.2.0
 # Basic array operations
 numpy>=1.24.0
 aiohttp
-pydantic[email]
+# pydantic[email]
 
 # ========================================
 # HTTP & Networking
