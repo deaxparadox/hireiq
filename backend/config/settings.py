@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     supabase_key: str = os.getenv("SUPABASE_ANON_KEY", "")  # Anon key for user operations
     supabase_service_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")  # Service key for backend operations
     
+    # LiveKit Configuration (for video/audio rooms)
+    LIVEKIT_URL: Optional[str] = os.getenv("LIVEKIT_URL", "")
+    LIVEKIT_API_KEY: Optional[str] = os.getenv("LIVEKIT_API_KEY", "")
+    LIVEKIT_API_SECRET: Optional[str] = os.getenv("LIVEKIT_API_SECRET", "")
+    
     # App Settings
     app_name: str = "Career Advisor Platform"
     debug: bool = os.getenv("DEBUG", "True").lower() == "true"
