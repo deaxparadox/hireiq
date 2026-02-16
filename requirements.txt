@@ -60,12 +60,19 @@ sentence-transformers>=2.2.0
 
 # Basic array operations
 numpy>=1.24.0
+aiohttp
+pydantic[email]
 
 # ========================================
 # HTTP & Networking
 # ========================================
 # Async HTTP client (required for Supabase and external APIs)
 httpx>=0.25.0
+
+livekit
+livekit-api
+livekit-plugins-openai
+livekit-plugins-noise-cancellation
 
 # ========================================
 # Utilities
