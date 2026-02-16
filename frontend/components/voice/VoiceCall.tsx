@@ -5,9 +5,16 @@ import { Mic, MicOff, Phone, PhoneOff, Loader2 } from 'lucide-react';
 import { useLiveKit } from '../../hooks/useLiveKit';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import AudioVisualizer from './AudioVisualizer';
 
 interface VoiceCallProps {
   onClose?: () => void;
+}
+
+/** Generate unique room name per session so agent can join the same room (matches working voice agent flow). */
+function generateUniqueRoomName(): string {
+  const prefix = 'voice';
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 }
 
 export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
@@ -23,50 +30,31 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
   } = useLiveKit();
   const { session } = useAuth();
   const toast = useToast();
-  const [roomName, setRoomName] = useState<string>(`${crypto.randomUUID()}`);
+  const [roomName, setRoomName] = useState<string>(() => `${crypto.randomUUID()}`);
 
-  // Generate room name on mount
+  // Ensure we have a room name (fallback from session if available)
   useEffect(() => {
-    if (session?.user?.email && !roomName) {
+    if (session?.user?.email && roomName === '') {
       const timestamp = Date.now();
-      const userEmail = session.user.email.split('@')[0]; // Use email prefix
+      const userEmail = session.user.email.split('@')[0];
       setRoomName(`voice-${userEmail}-${timestamp}`);
     }
-  }, [session, roomName]);
+  }, [session]);
 
   const handleStartCall = async () => {
-    console.log('🚀 Starting voice call...');
-    console.log('Room:', roomName);
-    if (!roomName) {
-      toast.error('Error', 'Room name not generated');
-      return;
-    }
-    if (isConnecting) {
-      return; // avoid double click / race condition
-    }
-    try {
-      console.log('🚀 Starting voice call...');
-      console.log('Room:', roomName);
-  
-      await connect(roomName);
-  
-      console.log('✅ LiveKit connection successful');
-  
-      toast.success('Connected', 'Voice call started');
-    } catch (err: any) {
-      console.error('❌ Voice call failed:', err);
-  
-      toast.error(
-        'Connection Failed',
-        err?.message || 'Failed to start voice call'
-      );
-    }
+    if (isConnecting) return;
+
+    // Use a fresh unique room name on each join so agent and client join the same room
+    const uniqueRoom = generateUniqueRoomName();
+    setRoomName(uniqueRoom);
 
     try {
-      await connect(roomName);
+      await connect(uniqueRoom);
       toast.success('Connected', 'Voice call started');
-    } catch (err: any) {
-      toast.error('Connection Failed', err.message || 'Failed to start voice call');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to start voice call';
+      console.error('Voice call failed:', err);
+      toast.error('Connection Failed', message);
     }
   };
 
@@ -108,10 +96,11 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
         <p className="text-sm text-gray-600 dark:text-gray-300 mb-4 text-center">
           Connect with Akira, your career advisor
         </p>
+        <AudioVisualizer room={null} isConnected={false} />
         <button
           onClick={handleStartCall}
-          // disabled={!roomName || isConnecting}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700   flex items-center gap-2"
+          disabled={isConnecting}
+          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
         >
           <Phone className="w-4 h-4" />
           Start Call
@@ -136,6 +125,8 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
           </p>
         </div>
       </div>
+
+      <AudioVisualizer room={room} isConnected={isConnected} />
 
       <div className="flex gap-4">
         <button

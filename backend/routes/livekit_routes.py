@@ -73,11 +73,11 @@ async def create_token(
         
         # Log token generation for audit
         
-        # Create access token with appropriate grants
+        # Create access token with appropriate grants (use request identity, not hardcoded)
         token = (
             api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
-            .with_identity("nyanme.hghg")
-            .with_name("mybamne")  # Use email as display name
+            .with_identity(req.identity)
+            .with_name(req.identity)  # Use identity as display name
             .with_grants(
                 api.VideoGrants(
                     room_join=True,
@@ -90,11 +90,11 @@ async def create_token(
             .to_jwt()
         )
         
-        logger.info(f"Successfully generated LiveKit token for  in room {req.room}")
+        logger.info(f"Successfully generated LiveKit token for {req.identity} in room {req.room}")
         
         return TokenResponse(
             token=token,
-            identity="nyanme.hghg",
+            identity=req.identity,
             room=req.room
         )
         

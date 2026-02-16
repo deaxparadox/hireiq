@@ -1045,7 +1045,7 @@ if __name__ == "__main__":
     import os
     
     # Get port from environment variable or default to 8000
-    port = int(os.getenv("PORT", 8000))
+    port = int(os.getenv("PORT", 9000))
     
     print(f"\n{'🚀' * 60}")
     print(f"🚀 STARTING CAREER ADVISOR API")
