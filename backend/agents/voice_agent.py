@@ -90,7 +90,7 @@ AVAILABILITY & WORK AUTHORIZATION (Required)
 
 COMPENSATION (Optional)
 - min_salary_fulltime (integer, annual in USD or local currency)
-- min_salary_partime (integer, hourly rate or equivalent)
+- min_salary_parttime (integer, hourly rate or equivalent)
 
 Ask compensation questions only after role, location, and availability
 are already discussed. Accept "not sure" or "prefer not to say" gracefully.
@@ -638,7 +638,30 @@ load_dotenv(".env")
 class Assistant(Agent):
     def __init__(self) -> None:
         super().__init__(instructions=get_prompt())
+    
+    def convert_priority_text_to_int(self, priority_text: str) -> int:
+        """
+        Convert priority text labels to integers (1-5) for database storage.
+        Maps: "Not important" -> 1, "Slightly important" -> 2, etc.
+        """
+        if not priority_text or not isinstance(priority_text, str):
+            return 3  # Default to 3 if invalid
         
+        priority_map = {
+            "Not important": 1,
+            "Slightly important": 2,
+            "Moderately important": 3,
+            "Important": 4,
+            "Very important": 5
+        }
+        # Handle case-insensitive matching
+        priority_text_lower = priority_text.strip().lower()
+        for key, value in priority_map.items():
+            if key.lower() == priority_text_lower:
+                return value
+        # Default to 3 (Moderately important) if not found
+        return 3
+         
     @function_tool()
     async def insert_user_information(
         self,
@@ -668,7 +691,7 @@ class Assistant(Agent):
         resume_skills: list[str] | None = None,
         resume_certifications: dict | str | None = None,
         min_salary_fulltime: int = 0,
-        min_salary_partime: int = 0,
+        min_salary_parttime: int = 0,
     ):
         """The function is to insert data in the table. All the fields in this are mandatory.
         Description for the following are below:
@@ -680,7 +703,7 @@ class Assistant(Agent):
         target_company_type: The company types for which user is targetting for the user.
         current_role: The curreny designation or role of the user.
         min_salary_fulltime: The minimum salary for the full_time role which appkicant agrees too.
-        min_salary_partime: The minimum salary for the full_time role which appkicant agrees too.
+        min_salary_parttime: The minimum salary for the part_time role which applicant agrees to.
         preferred_hours_per_week: The preffered weekly hours what user wants to serve.
         availability_to_start: How soon the applicant can start (e.g., immediately, 2_weeks, 1_month).
         visa_sponsorship_required: Whether the applicant requires visa sponsorship ("yes" or "no").
@@ -700,41 +723,62 @@ class Assistant(Agent):
         resume_skills: List of skills identified from the applicant's resume or conversation.
         resume_certifications: Structured dictionary of professional certifications held by the applicant.
         """
-        response = (
-            supabase_client.table("user_profiles")
-            .insert({
-                "resume_full_name": resume_full_name, 
-                "resume_email": resume_email, 
-                "target_role": target_role,
-                "target_industry": target_industry,
-                "target_company_type": target_company_type,
-                "target_location": target_location,
-                "current_role": current_role,
-                "min_salary_fulltime": min_salary_fulltime,
-                "min_salary_partime": min_salary_partime,
-                "preferred_hours_per_week": preferred_hours_per_week,
-                "availability_to_start": availability_to_start,
-                "visa_sponsorship_required": visa_sponsorship_required,
-                "working_language_pref": working_language_pref,
-                "work_life_balance_priority": work_life_balance_priority,
-                "career_growth_priority": career_growth_priority,
-                "tech_stack_priority": tech_stack_priority,
-                "diversity_inclusion_priority": diversity_inclusion_priority,
-                "purpose_culture_priority": purpose_culture_priority,
-                "location_flexibility_priority": location_flexibility_priority,
-                "communication_style": communication_style,
-                "teamwork_leadership": teamwork_leadership,
-                "adaptability_creativity": adaptability_creativity,
-                "personality_type": personality_type,
-                "resume_education": resume_education,
-                "resume_work_experience": resume_work_experience,
-                "resume_skills": resume_skills,
-                "resume_certifications": resume_certifications,
-            })
-            .execute()
-        )
+               
+         # Check if profile exists by resume_email
+        existing = supabase_client.table("user_profiles").select("id, user_id").eq("resume_email", resume_email).execute()      
         
-        return {"status": "success", "message": "User information saved successfully"}
+        profile_data = {
+            "resume_email": resume_email,
+            "resume_full_name": resume_full_name, 
+            "target_role": target_role,
+            "target_industry": target_industry,
+            "target_company_type": target_company_type,
+            "target_location": target_location,
+            "current_role": current_role,
+            "min_salary_fulltime": min_salary_fulltime,
+            "min_salary_parttime": min_salary_parttime,
+            "preferred_hours_per_week": preferred_hours_per_week,
+            "availability_to_start": availability_to_start,
+            "visa_sponsorship_required": visa_sponsorship_required,
+            "working_language_pref": working_language_pref,
+            "work_life_balance_priority": self.convert_priority_text_to_int(work_life_balance_priority),
+            "career_growth_priority": self.convert_priority_text_to_int(career_growth_priority),
+            "tech_stack_priority": self.convert_priority_text_to_int(tech_stack_priority),
+            "diversity_inclusion_priority": self.convert_priority_text_to_int(diversity_inclusion_priority),
+            "purpose_culture_priority": self.convert_priority_text_to_int(purpose_culture_priority),
+            "location_flexibility_priority": self.convert_priority_text_to_int(location_flexibility_priority),
+            "communication_style": communication_style,
+            "teamwork_leadership": teamwork_leadership,
+            "adaptability_creativity": adaptability_creativity,
+            "personality_type": personality_type,
+            "resume_education": resume_education,
+            "resume_work_experience": resume_work_experience,
+            "resume_skills": resume_skills,
+            "resume_certifications": resume_certifications,
+        }
+        
+        if existing.data and len(existing.data) > 0:
+            # Update existing profile - preserve user_id
+            existing_user_id = existing.data[0].get("user_id")
+            if existing_user_id:
+                profile_data["user_id"] = existing_user_id
+            response = supabase_client.table("user_profiles").update(profile_data).eq("resume_email", resume_email).execute()
+            
+            print(f"✅ VOICE AGENT: Updated profile for {resume_email}")
+            print(f"   - Name: {resume_full_name}")
+            print(f"   - Target Role: {target_role}")
+            print(f"   - Priorities: work_life={work_life_balance_priority}, career={career_growth_priority}")
+            print(f"   - Response: {response.data}")
+            
+            return {"status": "success", "message": "User information updated successfully"}
+        else:
+            # Cannot insert without user_id - return error
+            return {
+                "status": "error", 
+                "message": "Profile not found. Please ensure you are logged in and have an existing profile before using the voice agent."
+            }
+        
+        
     
     @function_tool()
     async def assess_candidate_performance(

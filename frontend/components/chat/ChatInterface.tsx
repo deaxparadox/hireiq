@@ -10,7 +10,7 @@ import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
 import LoadingSpinner from '../ui/LoadingSpinner';
-import { VoiceCall } from '../voice/VoiceCall';
+// import { VoiceCall } from '../voice/VoiceCall';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -78,7 +78,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
-  const [showVoiceCall, setShowVoiceCall] = useState(false);
+  // const [showVoiceCall, setShowVoiceCall] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch user's saved companies - extracted to allow re-syncing on errors
@@ -356,7 +356,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     <div className="flex-1 flex flex-col h-screen relative layout-background">
 
       {/* Voice Call Button - Floating in top right */}
-      {!showVoiceCall && (
+      {/* {!showVoiceCall && (
         <button
           onClick={() => setShowVoiceCall(true)}
           className="fixed top-4 right-4 z-50 p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
@@ -365,10 +365,10 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           <Phone className="w-5 h-5" />
           <span className="hidden md:inline text-sm font-medium">Voice Call</span>
         </button>
-      )}
+      )} */}
 
       {/* Voice Call Component - Modal/Overlay */}
-      {showVoiceCall && (
+      {/* {showVoiceCall && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
           <div className="relative">
             <button
@@ -381,7 +381,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             <VoiceCall onClose={() => setShowVoiceCall(false)} />
           </div>
         </div>
-      )}
+      )} */}
 
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (
