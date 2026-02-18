@@ -633,7 +633,10 @@ a larger company for better growth opportunities", you now know:
     return prompt
 
 
-load_dotenv(".env")
+import pathlib
+# Load .env from project root (two levels up from agents/)
+_project_root = pathlib.Path(__file__).resolve().parent.parent.parent
+load_dotenv(_project_root / ".env")
 
 class Assistant(Agent):
     def __init__(self) -> None:

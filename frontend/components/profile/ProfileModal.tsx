@@ -2,7 +2,7 @@
 // Mercor-inspired profile design with horizontal tabs, two-column layout, and indigo-violet FAB
 
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { VoiceCall } from '../voice/VoiceCall';
 import { useRouter } from 'next/navigation';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
@@ -127,6 +127,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showAssessment, setShowAssessment] = useState(false);
   const router = useRouter();
   const [profileComplete, setProfileComplete] = useState(false);
+  // Ref to prevent duplicate toasts from race conditions in the polling interval
+  const hasShownCompleteToast = useRef(false);
+
+  // Reset the ref when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      hasShownCompleteToast.current = false;
+    }
+  }, [isOpen]);
 
   // Initialize data when modal opens or props change
   useEffect(() => {
@@ -148,6 +157,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!isOpen || !userToken || profileComplete) return;
 
     const checkProfileCompletion = async () => {
+      // Guard against race conditions between interval and immediate check
+      if (hasShownCompleteToast.current) return;
+
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
           method: 'GET',
@@ -157,7 +169,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         if (response.ok) {
           const data = await response.json();
           const profile = data.profile || {};
-          
+
           // Check if all required fields are filled
           const requiredFields = [
             'resume_full_name', 'resume_email', 'target_role', 'target_industry',
@@ -173,10 +185,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             return value !== null && value !== undefined && value !== '';
           });
 
-          if (allFieldsFilled && !profileComplete) {
+          if (allFieldsFilled && !hasShownCompleteToast.current) {
+            hasShownCompleteToast.current = true;
             setProfileComplete(true);
             toast.success('Profile Complete', 'Your profile has been saved successfully!');
-            
+
             // Wait 2 seconds then redirect
             setTimeout(() => {
               onClose();
@@ -191,7 +204,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     // Poll every 3 seconds while modal is open
     const interval = setInterval(checkProfileCompletion, 3000);
-    
+
     // Also check immediately
     checkProfileCompletion();
 
