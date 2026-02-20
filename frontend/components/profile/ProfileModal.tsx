@@ -3,15 +3,8 @@
 
 
 import React, { useState, useEffect, useRef } from 'react';
-import { VoiceCall } from '../voice/VoiceCall';
-import { useRouter } from 'next/navigation';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
-// const router = useRouter();
-// const [profileComplete, setProfileComplete] = useState(false);
-import {
-  XMarkIcon,
-  CheckIcon,
-} from '@heroicons/react/24/outline';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -26,6 +19,8 @@ interface ProfileModalProps {
   currentProfile?: ProfileData;
   onProfileUpdate?: (profile: ProfileData) => void;
   userToken?: string;
+  /** When true (e.g. Personalize flow), show voice first then form after save. When false (Profile button), show form immediately with fetched data. */
+  startWithVoice?: boolean;
 }
 
 // All profile fields for accurate completion calculation
@@ -118,29 +113,47 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   sessionId,
   currentProfile = {},
   onProfileUpdate,
-  userToken
+  userToken,
+  startWithVoice = true
 }) => {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
   const [isSaving, setIsSaving] = useState(false);
   const [showAssessment, setShowAssessment] = useState(false);
-  const router = useRouter();
   const [profileComplete, setProfileComplete] = useState(false);
-  // Ref to prevent duplicate toasts from race conditions in the polling interval
+  // When true, show the full tabbed form (data from API). When false and startWithVoice, show voice.
+  const [showFormView, setShowFormView] = useState(!startWithVoice);
+  // When true, we've done the initial "is profile already complete?" check (Personalize flow only).
+  const [profileCheckDone, setProfileCheckDone] = useState(!startWithVoice);
   const hasShownCompleteToast = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Reset the ref when modal closes
+  const REQUIRED_PROFILE_FIELDS = [
+    'resume_full_name', 'resume_email', 'target_role', 'target_industry',
+    'target_location', 'current_role', 'preferred_hours_per_week',
+    'availability_to_start', 'visa_sponsorship_required', 'working_language_pref',
+    'work_life_balance_priority', 'career_growth_priority', 'tech_stack_priority',
+    'diversity_inclusion_priority', 'purpose_culture_priority', 'location_flexibility_priority',
+    'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type'
+  ];
+
+  const isProfileComplete = (profile: Record<string, unknown>) =>
+    REQUIRED_PROFILE_FIELDS.every(f => {
+      const v = profile[f];
+      return v !== null && v !== undefined && v !== '';
+    });
+
   useEffect(() => {
     if (!isOpen) {
       hasShownCompleteToast.current = false;
+      setShowFormView(!startWithVoice);
+      setProfileCheckDone(!startWithVoice);
     }
-  }, [isOpen]);
+  }, [isOpen, startWithVoice]);
 
-  // Initialize data when modal opens or props change
+  // Initialize profileData from currentProfile (e.g. Sidebar fetches and passes it)
   useEffect(() => {
-    // Initialize with default values for career priorities (defaults to 3 if not set)
     const initialData = {
       ...currentProfile,
       purpose_culture_priority: currentProfile?.purpose_culture_priority ?? 3,
@@ -150,70 +163,100 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       tech_stack_priority: currentProfile?.tech_stack_priority ?? 3,
       location_flexibility_priority: currentProfile?.location_flexibility_priority ?? 3,
     };
-
     setProfileData(initialData);
   }, [currentProfile]);
 
-  // Poll GET /user/profile to detect when voice bot has saved the profile (then show "Profile Complete" and redirect)
+  // Personalize flow: on open, check if profile is already complete → show form; else show voice agent
   useEffect(() => {
-    if (!isOpen || !userToken || profileComplete) return;
+    if (!isOpen || !startWithVoice || !userToken) return;
 
-    const checkProfileCompletion = async () => {
-      if (hasShownCompleteToast.current) return;
-
+    let cancelled = false;
+    const check = async () => {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${userToken}` }
         });
-
-        if (response.ok) {
-          const data = await response.json();
-          const profile = data.profile || {};
-
-          const requiredFields = [
-            'resume_full_name', 'resume_email', 'target_role', 'target_industry',
-            'target_location', 'current_role', 'preferred_hours_per_week',
-            'availability_to_start', 'visa_sponsorship_required', 'working_language_pref',
-            'work_life_balance_priority', 'career_growth_priority', 'tech_stack_priority',
-            'diversity_inclusion_priority', 'purpose_culture_priority', 'location_flexibility_priority',
-            'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type'
-          ];
-
-          const allFieldsFilled = requiredFields.every(field => {
-            const value = profile[field];
-            return value !== null && value !== undefined && value !== '';
-          });
-
-          if (allFieldsFilled && !hasShownCompleteToast.current) {
-            hasShownCompleteToast.current = true;
-            setProfileComplete(true);
-            toast.success('Profile Complete', 'Your profile has been saved successfully!');
-            setTimeout(() => {
-              onClose();
-              router.push('/app');
-            }, 2000);
-          }
+        if (!response.ok || cancelled) {
+          setProfileCheckDone(true);
+          return;
         }
-      } catch (error) {
-        console.error('Error checking profile:', error);
+        const data = await response.json();
+        const profile = data.profile || {};
+        if (cancelled) return;
+
+        setProfileCheckDone(true);
+        if (isProfileComplete(profile)) {
+          const merged = {
+            ...profile,
+            purpose_culture_priority: profile.purpose_culture_priority ?? 3,
+            diversity_inclusion_priority: profile.diversity_inclusion_priority ?? 3,
+            career_growth_priority: profile.career_growth_priority ?? 3,
+            work_life_balance_priority: profile.work_life_balance_priority ?? 3,
+            tech_stack_priority: profile.tech_stack_priority ?? 3,
+            location_flexibility_priority: profile.location_flexibility_priority ?? 3,
+          };
+          setProfileData(merged);
+          setShowFormView(true);
+          if (onProfileUpdate) onProfileUpdate(merged);
+        }
+      } catch (e) {
+        if (!cancelled) setProfileCheckDone(true);
+        console.error('Error checking profile:', e);
+      }
+    };
+    check();
+    return () => { cancelled = true; };
+  }, [isOpen, startWithVoice, userToken, onProfileUpdate]);
+
+  // Poll GET /user/profile when in voice flow; when complete, fetch profile and switch to form view (no redirect)
+  useEffect(() => {
+    if (!isOpen || !userToken || !startWithVoice || showFormView || !profileCheckDone) return;
+
+    const fetchAndShowForm = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${userToken}` }
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        const profile = data.profile || {};
+        if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
+
+        hasShownCompleteToast.current = true;
+        setProfileComplete(true);
+        // Merge fetched profile with priority defaults and switch to form view (no redirect)
+        const merged = {
+          ...profile,
+          purpose_culture_priority: profile.purpose_culture_priority ?? 3,
+          diversity_inclusion_priority: profile.diversity_inclusion_priority ?? 3,
+          career_growth_priority: profile.career_growth_priority ?? 3,
+          work_life_balance_priority: profile.work_life_balance_priority ?? 3,
+          tech_stack_priority: profile.tech_stack_priority ?? 3,
+          location_flexibility_priority: profile.location_flexibility_priority ?? 3,
+        };
+        setProfileData(merged);
+        setShowFormView(true);
+        if (onProfileUpdate) onProfileUpdate(merged);
+        toast.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
+      } catch (e) {
+        console.error('Error checking profile:', e);
       }
     };
 
-    const POLL_INTERVAL_MS = 8000;  // Check every 8s (was 3s) to avoid hammering the API while modal is open
-    const INITIAL_DELAY_MS = 2000; // Start polling after 2s so we don't hit API the moment modal opens
-
+    const POLL_INTERVAL_MS = 8000;
+    const INITIAL_DELAY_MS = 2000;
     const startDelay = setTimeout(() => {
-      checkProfileCompletion();
-      const interval = setInterval(checkProfileCompletion, POLL_INTERVAL_MS);
+      fetchAndShowForm();
+      const interval = setInterval(fetchAndShowForm, POLL_INTERVAL_MS);
       intervalRef.current = interval;
     }, INITIAL_DELAY_MS);
-
     return () => {
       clearTimeout(startDelay);
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [isOpen, userToken, profileComplete, toast, onClose, router]);
+  }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone, onProfileUpdate, toast]);
   
 
   // Handle field change - accepts strings, numbers, and arrays (for resume fields)
@@ -300,65 +343,167 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowAssessment(false);
   };
 
+  // Render a single form field (header, text, number, currency, select, rating)
+  const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
+    if (field.type === 'header') {
+      return (
+        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-6 mb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)]' : ''}`}>
+          {field.label}
+        </h3>
+      );
+    }
+    const value = profileData[field.key];
+    const common = {
+      id: field.key,
+      value: value ?? '',
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => handleFieldChange(field.key, e.target.value),
+      className: 'w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent',
+    };
+    if (field.type === 'rating') {
+      const numValue = typeof value === 'number' ? value : Number(value) || 3;
+      return (
+        <div key={field.key} className="space-y-1">
+          <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}</label>
+          <div className="flex gap-2">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => handleFieldChange(field.key, i)}
+                className={`w-10 h-10 rounded-lg border text-sm font-medium transition-colors ${numValue === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'border-[var(--color-border)] hover:bg-[var(--color-border-light)]'}`}
+              >
+                {i}
+              </button>
+            ))}
+          </div>
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+        </div>
+      );
+    }
+    if (field.type === 'select') {
+      return (
+        <div key={field.key} className="space-y-1">
+          <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+          <select {...common} value={String(value ?? '')}>
+            <option value="">Select...</option>
+            {(field.options || []).map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+        </div>
+      );
+    }
+    if (field.type === 'number' || field.type === 'currency') {
+      const numVal = value !== undefined && value !== null && value !== '' ? value : '';
+      return (
+        <div key={field.key} className="space-y-1">
+          <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+          <input
+            id={field.key}
+            type="number"
+            placeholder={field.placeholder}
+            className={common.className}
+            value={numVal}
+            onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
+          />
+          {field.suffix && <span className="ml-2 text-sm text-[var(--color-text-muted)]">{field.suffix}</span>}
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+        </div>
+      );
+    }
+    return (
+      <div key={field.key} className="space-y-1">
+        <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+        <input {...common} type="text" placeholder={field.placeholder} />
+        {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+      </div>
+    );
+  };
+
+  const renderFormSection = (sectionKey: keyof typeof PROFILE_FIELDS) => {
+    const section = PROFILE_FIELDS[sectionKey];
+    if (!section) return null;
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>{section.title}</h3>
+        <p className="text-sm text-[var(--color-text-secondary)]">{section.description}</p>
+        <div className="grid gap-4">
+          {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
+        </div>
+      </div>
+    );
+  };
+
   if (!isOpen) return null;
 
-  // Check if current tab is a standard form section (not Persona or Resume)
-  // const isStandardFormTab = activeTab !== 'persona' && activeTab !== 'resume';
-  // const isFormTab = activeTab !== 'persona'; // Resume tab also shows save button
-  // const currentSection = isStandardFormTab ? activeTab as keyof typeof PROFILE_FIELDS : null;
-  // const missingFields = currentSection ? getMissingFields(currentSection) : [];
+  const isCheckingProfile = startWithVoice && !profileCheckDone;
+  const isVoiceView = startWithVoice && profileCheckDone && !showFormView;
 
   return (
     <div className="fixed inset-0 bg-[var(--color-card)] z-[100] flex flex-col animate-modalFadeIn">
-    {/* Header */}
-    <div className="px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-card)]">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
-            Complete Your Profile
-          </h2>
-          <p className="text-sm text-[var(--color-text-secondary)] mt-1">
-            Have a conversation with Akira to set up your profile
-          </p>
-        </div>
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors"
-        >
-          <XMarkIcon className="w-6 h-6 text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]" />
-        </button>
-      </div>
-    </div>
-
-    {/* Voice Call Content */}
-    <div className="flex-1 flex items-center justify-center p-8 overflow-auto bg-[var(--color-background)]">
-      {profileComplete ? (
-        <div className="text-center">
-          <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckIcon className="w-8 h-8 text-white" />
+      <div className="px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
+              {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
+            </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-1">
+              {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
+            </p>
           </div>
-          <h3 className="text-xl font-semibold text-[var(--color-text-primary)] mb-2">
-            Profile Complete!
-          </h3>
-          <p className="text-[var(--color-text-secondary)]">
-            Redirecting to explore page...
-          </p>
+          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors">
+            <XMarkIcon className="w-6 h-6 text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]" />
+          </button>
+        </div>
+      </div>
+
+      {isCheckingProfile ? (
+        <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
+          <div className="flex flex-col items-center gap-4">
+            <div className="auth-spinner w-8 h-8" />
+            <p className="text-sm text-[var(--color-text-secondary)]">Checking your profile...</p>
+          </div>
+        </div>
+      ) : isVoiceView ? (
+        <div className="flex-1 flex items-center justify-center p-8 overflow-auto bg-[var(--color-background)]">
+          <AkiraOnboarding onClose={() => {}} />
         </div>
       ) : (
-        // <VoiceCall 
-        //   onClose={() => {
-        //     // Don't close modal when voice call ends
-        //   }}
-        // />
-        <AkiraOnboarding 
-        onClose={() => {
-          // Don't close modal when voice call ends
-        }}
-      />
+        <>
+          <div className="border-b border-[var(--color-border)] bg-[var(--color-card)]">
+            <nav className="flex px-6 gap-6">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={`py-4 text-sm font-medium border-b-2 transition-colors ${
+                    activeTab === tab.key ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
+                  }`}
+                  onClick={() => setActiveTab(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className="flex-1 overflow-auto p-6 bg-[var(--color-background)]">
+            {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
+            {activeTab === 'essential' && renderFormSection('essential')}
+            {activeTab === 'careerPriorities' && renderFormSection('careerPriorities')}
+            {activeTab === 'softSkills' && renderFormSection('softSkills')}
+          </div>
+          <div className="px-6 py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] flex justify-end">
+            <button
+              onClick={handleSave}
+              disabled={isSaving || !userToken}
+              className="px-4 py-2 rounded-lg bg-[var(--color-accent)] text-white font-medium hover:opacity-90 disabled:opacity-50"
+            >
+              {isSaving ? 'Saving...' : 'Save profile'}
+            </button>
+          </div>
+        </>
       )}
     </div>
-  </div>
   );
 };
 

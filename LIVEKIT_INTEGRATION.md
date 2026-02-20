@@ -1,320 +1,88 @@
-# LiveKit Voice Agent Integration Flow
+# LiveKit Voice Agent Integration
 
 ## Overview
-This document outlines the integration flow for the LiveKit voice agent feature, connecting the frontend to the backend token service and LiveKit server.
 
-## Architecture Flow
+The LiveKit voice agent powers the **Personalize** flow: users sign in, open the profile view, and have a conversation with Akira. Profile and assessment data are saved to Supabase (`user_profiles`, `user_assessments`). The backend sets the participant identity from the authenticated user so the agent can associate data with the correct account.
+
+## Architecture
 
 ```
-┌─────────────┐         ┌──────────────┐         ┌─────────────┐         ┌──────────────┐
-│   Frontend  │────────▶│  Backend API │────────▶│ LiveKit SDK │────────▶│ LiveKit      │
-│  (React)    │  POST   │  /livekit/   │  JWT    │  (Client)   │  WS     │  Server      │
-│             │  /token │  token       │  Token  │             │         │              │
-└─────────────┘         └──────────────┘         └─────────────┘         └──────────────┘
-                                                          │
-                                                          │
-                                                          ▼
-                                                   ┌──────────────┐
-                                                   │ Voice Agent  │
-                                                   │ (Python)     │
-                                                   └──────────────┘
+┌─────────────┐    POST /livekit/token (auth required)    ┌──────────────┐
+│   Frontend  │ ─────────────────────────────────────────▶│  Backend API │
+│  (Next.js)  │    Bearer JWT; identity = current_user.id │  (FastAPI)   │
+└─────────────┘◀───────────────────────────────────────── └──────────────┘
+       │              { token, identity, room }                    │
+       │                                                             │
+       │  connect(LIVEKIT_URL, token)                               │
+       ▼                                                             │
+┌─────────────┐         WebSocket / room                 ┌──────────────┐
+│ LiveKit SDK │ ◀───────────────────────────────────────▶│ LiveKit      │
+│  (client)   │         participant identity (UUID)      │  Server      │
+└─────────────┘                                           └──────────────┘
+                                                                  │
+                                                                  │ agent dispatch
+                                                                  ▼
+                                                          ┌──────────────┐
+                                                          │ Voice Agent  │
+                                                          │ (Python)     │
+                                                          │ user_id from │
+                                                          │ participant  │
+                                                          └──────────────┘
+                                                                  │
+                                                                  ▼
+                                                          Supabase (user_profiles,
+                                                                   user_assessments)
 ```
 
-## Step-by-Step Flow
+## Auth and identity
 
-### 1. Frontend Initiates Call
-- User clicks "Start Voice Call" button (in ChatInterface or Sidebar)
-- Frontend generates a unique room name (e.g., `user-{userId}-{timestamp}`)
-- Frontend calls backend token endpoint
+- **Token endpoint:** `POST /livekit/token` **requires authentication**. The backend ignores any identity in the request body and sets `identity = current_user.id` (Supabase user UUID).
+- **Frontend:** Sends `Authorization: Bearer <session.access_token>` and gets a token; connects to the room with that token. No client-supplied identity is used.
+- **Voice agent:** Reads `participant.identity` after `ctx.connect()`, validates it is a UUID (Supabase user id format), and uses it as `user_id` for profile/assessment writes. Non-UUID identities are treated as unauthenticated (no save).
 
-### 2. Backend Token Generation
-**Endpoint:** `POST /livekit/token`
+## Frontend flow
 
-**Request:**
-```json
-{
-  "identity": "user@example.com",
-  "room": "user-123-voice-call"
-}
-```
+1. **Personalize (landing)** → `/app?view=profile`. If not signed in, redirect to `/auth/login?returnUrl=/app?view=profile`.
+2. **Sidebar** opens **ProfileModal** when `view=profile` or when the user clicks **Profile**.
+3. **ProfileModal** shows **AkiraOnboarding** (voice) for the onboarding conversation. When the voice bot saves the profile, the modal polls `GET /user/profile` and shows “Profile Complete” then redirects.
+4. **Viewing/editing profile:** The same **ProfileModal** is used. From the sidebar, **Profile** opens the modal with the full form (tabs: Essential, Career Priorities, Resume, etc.). So users can always open Profile to see or edit their data after the voice flow; the form is not removed.
 
-**Response:**
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "identity": "user@example.com",
-  "room": "user-123-voice-call"
-}
-```
+**Active components:**
 
-### 3. Frontend Connects to LiveKit
-- Frontend receives token from backend
-- Uses LiveKit JavaScript SDK to connect
-- Connects to room using `LIVEKIT_URL` (from environment)
-- Voice agent automatically joins (via Python agent server)
+- `AkiraOnboarding` – voice UI used inside ProfileModal for Personalize.
+- `ProfileModal` – contains AkiraOnboarding and the profile form (tabs); used for both “Personalize” and “Profile” in the sidebar.
+- `useLiveKit` – requires session; passes `session.access_token` to `getLiveKitToken`.
 
-### 4. Voice Agent Joins
-- Python agent server detects new room participant
-- Agent joins room with instructions (AKIRA_PROMPT)
-- Conversation begins
+**Deprecated / unused:**
 
-## Integration Points in Frontend
+- `VoiceCall.tsx` – not rendered anywhere; replaced by AkiraOnboarding. Kept for reference only.
 
-### Option 1: ChatInterface Component (Recommended)
-**Location:** `frontend/components/chat/ChatInterface.tsx`
+## Backend
 
-**Why:** Natural place for voice interaction alongside text chat
+- **Token:** `backend/routes/livekit_routes.py` – `require_auth`, identity from `current_user.id`.
+- **Agent:** `backend/agents/voice_agent.py` – `ctx.connect()` then read first remote participant identity; validate UUID; pass `user_id` to `Assistant`; save to `user_profiles` (by `user_id` / row `id`) and `user_assessments` only (no `interview_analytics`).
+- **DB:** `backend/agents/database.py` – Supabase client with **service role key** (bypasses RLS). The agent must only use `user_id` from the validated participant identity set by our token.
 
-**Implementation:**
-- Add "Voice Call" button in the chat header or action bar
-- Create `useLiveKit` hook for LiveKit connection logic
-- Add voice call UI component (mic controls, status, etc.)
+## Data stored
 
-### Option 2: Sidebar Component
-**Location:** `frontend/components/sidebar/Sidebar.tsx`
+- **user_profiles:** Insert or update by `user_id`; update uses row `id` to avoid email mismatch.
+- **user_assessments:** One row per assessment; columns include `user_id`, `resume_email`, and the 8 score fields. No writes to `interview_analytics`.
 
-**Why:** Global navigation, accessible from anywhere
+## Environment
 
-**Implementation:**
-- Add "Voice Call" menu item
-- Opens voice call modal/component
-- Can be triggered from anywhere in the app
+**Frontend (.env.local):**
 
-### Option 3: New Voice Call Component
-**Location:** `frontend/components/voice/VoiceCall.tsx` (new file)
+- `NEXT_PUBLIC_LIVEKIT_URL` – LiveKit WebSocket URL
+- `NEXT_PUBLIC_API_URL` – Backend base URL
 
-**Why:** Separation of concerns, reusable component
+**Backend (.env):**
 
-**Implementation:**
-- Standalone component for voice calls
-- Can be imported and used in ChatInterface or Sidebar
-- Handles all LiveKit connection logic
+- `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (for voice agent DB writes)
+- `OPENAI_API_KEY` (for agent LLM)
 
-## Required Frontend Dependencies
+## Security notes
 
-```json
-{
-  "dependencies": {
-    "livekit-client": "^2.x.x"
-  }
-}
-```
-
-## Frontend Code Structure
-
-### 1. API Service (New File)
-**File:** `frontend/lib/livekitApi.ts`
-
-```typescript
-export interface TokenRequest {
-  identity: string;
-  room: string;
-}
-
-export interface TokenResponse {
-  token: string;
-  identity: string;
-  room: string;
-}
-
-export async function getLiveKitToken(
-  identity: string,
-  room: string
-): Promise<TokenResponse> {
-  const response = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/livekit/token`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getAuthToken()}`
-      },
-      body: JSON.stringify({ identity, room })
-    }
-  );
-  
-  if (!response.ok) {
-    throw new Error('Failed to get LiveKit token');
-  }
-  
-  return response.json();
-}
-```
-
-### 2. LiveKit Hook (New File)
-**File:** `frontend/hooks/useLiveKit.ts`
-
-```typescript
-import { useState, useEffect } from 'react';
-import { Room, RoomEvent, RemoteParticipant } from 'livekit-client';
-import { getLiveKitToken } from '../lib/livekitApi';
-import { useAuth } from './useAuth';
-
-export const useLiveKit = () => {
-  const [room, setRoom] = useState<Room | null>(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const { session } = useAuth();
-
-  const connect = async (roomName: string) => {
-    if (!session?.user?.email) {
-      throw new Error('User not authenticated');
-    }
-
-    setIsConnecting(true);
-    try {
-      // Get token from backend
-      const tokenData = await getLiveKitToken(
-        session.user.email,
-        roomName
-      );
-
-      // Connect to LiveKit room
-      const livekitUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL;
-      if (!livekitUrl) {
-        throw new Error('LIVEKIT_URL not configured');
-      }
-
-      const newRoom = new Room();
-      
-      await newRoom.connect(livekitUrl, tokenData.token);
-      
-      setRoom(newRoom);
-      setIsConnected(true);
-      
-      // Listen for agent participant
-      newRoom.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
-        if (participant.name === 'Akira' || participant.isAgent) {
-          console.log('✅ Voice agent connected');
-        }
-      });
-
-    } catch (error) {
-      console.error('Failed to connect to LiveKit:', error);
-      throw error;
-    } finally {
-      setIsConnecting(false);
-    }
-  };
-
-  const disconnect = async () => {
-    if (room) {
-      room.disconnect();
-      setRoom(null);
-      setIsConnected(false);
-    }
-  };
-
-  useEffect(() => {
-    return () => {
-      if (room) {
-        room.disconnect();
-      }
-    };
-  }, [room]);
-
-  return {
-    room,
-    isConnected,
-    isConnecting,
-    connect,
-    disconnect
-  };
-};
-```
-
-### 3. Voice Call Component (New File)
-**File:** `frontend/components/voice/VoiceCall.tsx`
-
-```typescript
-'use client';
-
-import { useState } from 'react';
-import { useLiveKit } from '../../hooks/useLiveKit';
-import { Mic, MicOff, PhoneOff } from 'lucide-react';
-
-export const VoiceCall = () => {
-  const { room, isConnected, isConnecting, connect, disconnect } = useLiveKit();
-  const [isMuted, setIsMuted] = useState(false);
-  const [roomName, setRoomName] = useState('');
-
-  const handleStartCall = async () => {
-    const name = roomName || `voice-${Date.now()}`;
-    try {
-      await connect(name);
-    } catch (error) {
-      console.error('Failed to start call:', error);
-    }
-  };
-
-  const handleMuteToggle = () => {
-    if (room) {
-      if (isMuted) {
-        room.localParticipant.setMicrophoneEnabled(true);
-      } else {
-        room.localParticipant.setMicrophoneEnabled(false);
-      }
-      setIsMuted(!isMuted);
-    }
-  };
-
-  return (
-    <div className="voice-call-container">
-      {!isConnected ? (
-        <div>
-          <button onClick={handleStartCall} disabled={isConnecting}>
-            {isConnecting ? 'Connecting...' : 'Start Voice Call'}
-          </button>
-        </div>
-      ) : (
-        <div className="voice-call-controls">
-          <button onClick={handleMuteToggle}>
-            {isMuted ? <MicOff /> : <Mic />}
-          </button>
-          <button onClick={disconnect}>
-            <PhoneOff />
-          </button>
-        </div>
-      )}
-    </div>
-  );
-};
-```
-
-## Environment Variables Needed
-
-### Frontend (.env.local)
-```bash
-NEXT_PUBLIC_LIVEKIT_URL=wss://your-livekit-server.com
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-### Backend (.env)
-```bash
-LIVEKIT_URL=wss://your-livekit-server.com
-LIVEKIT_API_KEY=your_api_key
-LIVEKIT_API_SECRET=your_api_secret
-OPENAI_API_KEY=your_openai_key
-```
-
-## Integration Checklist
-
-- [ ] Install `livekit-client` package in frontend
-- [ ] Create `frontend/lib/livekitApi.ts` for token API calls
-- [ ] Create `frontend/hooks/useLiveKit.ts` hook
-- [ ] Create `frontend/components/voice/VoiceCall.tsx` component
-- [ ] Add voice call button to ChatInterface or Sidebar
-- [ ] Add `NEXT_PUBLIC_LIVEKIT_URL` to frontend environment
-- [ ] Test token generation endpoint
-- [ ] Test LiveKit connection
-- [ ] Test voice agent joining room
-- [ ] Add error handling and loading states
-- [ ] Add UI for call status (connecting, connected, disconnected)
-
-## Next Steps
-
-1. **Create the API service** (`livekitApi.ts`)
-2. **Create the hook** (`useLiveKit.ts`)
-3. **Create the component** (`VoiceCall.tsx`)
-4. **Integrate into ChatInterface** (add button and component)
-5. **Test the full flow** (frontend → backend → LiveKit → agent)
+- Identity is set by the backend from auth; the client cannot spoof another user’s id.
+- The agent validates that `participant.identity` is a UUID before using it as `user_id`.
+- Service role bypasses RLS; the agent must only use the validated `user_id` from the token flow (no client-controlled user id).

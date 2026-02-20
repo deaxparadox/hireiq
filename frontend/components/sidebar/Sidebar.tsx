@@ -543,6 +543,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           }
         }}
         userToken={session?.access_token}
+        startWithVoice={searchParams.get('view') === 'profile'}
       />
 
       <SavedCompaniesKanban
