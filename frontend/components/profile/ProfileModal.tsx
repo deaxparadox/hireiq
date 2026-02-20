@@ -129,6 +129,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [profileComplete, setProfileComplete] = useState(false);
   // Ref to prevent duplicate toasts from race conditions in the polling interval
   const hasShownCompleteToast = useRef(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Reset the ref when modal closes
   useEffect(() => {
@@ -153,11 +154,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setProfileData(initialData);
   }, [currentProfile]);
 
+  // Poll GET /user/profile to detect when voice bot has saved the profile (then show "Profile Complete" and redirect)
   useEffect(() => {
     if (!isOpen || !userToken || profileComplete) return;
 
     const checkProfileCompletion = async () => {
-      // Guard against race conditions between interval and immediate check
       if (hasShownCompleteToast.current) return;
 
       try {
@@ -170,7 +171,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           const data = await response.json();
           const profile = data.profile || {};
 
-          // Check if all required fields are filled
           const requiredFields = [
             'resume_full_name', 'resume_email', 'target_role', 'target_industry',
             'target_location', 'current_role', 'preferred_hours_per_week',
@@ -189,8 +189,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             hasShownCompleteToast.current = true;
             setProfileComplete(true);
             toast.success('Profile Complete', 'Your profile has been saved successfully!');
-
-            // Wait 2 seconds then redirect
             setTimeout(() => {
               onClose();
               router.push('/app');
@@ -202,13 +200,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       }
     };
 
-    // Poll every 3 seconds while modal is open
-    const interval = setInterval(checkProfileCompletion, 3000);
+    const POLL_INTERVAL_MS = 8000;  // Check every 8s (was 3s) to avoid hammering the API while modal is open
+    const INITIAL_DELAY_MS = 2000; // Start polling after 2s so we don't hit API the moment modal opens
 
-    // Also check immediately
-    checkProfileCompletion();
+    const startDelay = setTimeout(() => {
+      checkProfileCompletion();
+      const interval = setInterval(checkProfileCompletion, POLL_INTERVAL_MS);
+      intervalRef.current = interval;
+    }, INITIAL_DELAY_MS);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearTimeout(startDelay);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
   }, [isOpen, userToken, profileComplete, toast, onClose, router]);
   
 

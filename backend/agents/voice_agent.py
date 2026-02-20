@@ -639,8 +639,10 @@ _project_root = pathlib.Path(__file__).resolve().parent.parent.parent
 load_dotenv(_project_root / ".env")
 
 class Assistant(Agent):
-    def __init__(self) -> None:
+    def __init__(self, user_id: str | None = None) -> None:
         super().__init__(instructions=get_prompt())
+        # Authenticated Supabase user_id from LiveKit participant identity (set by frontend)
+        self._user_id = user_id
     
     def convert_priority_text_to_int(self, priority_text: str) -> int:
         """
@@ -726,13 +728,19 @@ class Assistant(Agent):
         resume_skills: List of skills identified from the applicant's resume or conversation.
         resume_certifications: Structured dictionary of professional certifications held by the applicant.
         """
-               
-         # Check if profile exists by resume_email
-        existing = supabase_client.table("user_profiles").select("id, user_id").eq("resume_email", resume_email).execute()      
-        
+        # Prefer authenticated user_id from room participant (Personalize flow)
+        user_id = self._user_id
+
+        # Look up existing profile by user_id first (auth), then by resume_email
+        existing = None
+        if user_id:
+            existing = supabase_client.table("user_profiles").select("id, user_id, resume_email").eq("user_id", user_id).execute()
+        if not existing or not existing.data:
+            existing = supabase_client.table("user_profiles").select("id, user_id, resume_email").eq("resume_email", resume_email).execute()
+
         profile_data = {
             "resume_email": resume_email,
-            "resume_full_name": resume_full_name, 
+            "resume_full_name": resume_full_name,
             "target_role": target_role,
             "target_industry": target_industry,
             "target_company_type": target_company_type,
@@ -759,27 +767,36 @@ class Assistant(Agent):
             "resume_skills": resume_skills,
             "resume_certifications": resume_certifications,
         }
-        
+        if user_id:
+            profile_data["user_id"] = user_id
+
         if existing.data and len(existing.data) > 0:
-            # Update existing profile - preserve user_id
-            existing_user_id = existing.data[0].get("user_id")
-            if existing_user_id:
-                profile_data["user_id"] = existing_user_id
-            response = supabase_client.table("user_profiles").update(profile_data).eq("resume_email", resume_email).execute()
-            
-            print(f"✅ VOICE AGENT: Updated profile for {resume_email}")
-            print(f"   - Name: {resume_full_name}")
-            print(f"   - Target Role: {target_role}")
-            print(f"   - Priorities: work_life={work_life_balance_priority}, career={career_growth_priority}")
-            print(f"   - Response: {response.data}")
-            
+            # Update existing profile by row id (not by resume_email: user may say different email in voice than in DB)
+            row = existing.data[0]
+            existing_id = row.get("id")
+            existing_user_id = row.get("user_id")
+            if user_id and not existing_user_id:
+                profile_data["user_id"] = user_id
+            if not existing_id:
+                print(f"❌ VOICE AGENT: Existing row has no id, cannot update")
+                return {"status": "error", "message": "Could not update profile. Please try again."}
+            supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
+            print(f"✅ VOICE AGENT: Updated profile id={existing_id} for {resume_email} (user_id={user_id})")
             return {"status": "success", "message": "User information updated successfully"}
         else:
-            # Cannot insert without user_id - return error
-            return {
-                "status": "error", 
-                "message": "Profile not found. Please ensure you are logged in and have an existing profile before using the voice agent."
-            }
+            # Insert new profile only when we have authenticated user_id (Personalize flow)
+            if not user_id:
+                return {
+                    "status": "error",
+                    "message": "Please sign in to save your profile. Use Personalize from the homepage and sign in first.",
+                }
+            try:
+                supabase_client.table("user_profiles").insert(profile_data).execute()
+                print(f"✅ VOICE AGENT: Inserted profile for {resume_email} (user_id={user_id})")
+                return {"status": "success", "message": "User information saved successfully"}
+            except Exception as e:
+                print(f"❌ VOICE AGENT: Insert failed: {e}")
+                return {"status": "error", "message": f"Failed to save profile: {str(e)}"}
         
         
     
@@ -811,43 +828,58 @@ class Assistant(Agent):
             impact_evidence: Score from 0.0 to 1.0 indicating evidence of impact provided
             overall_credibility: Score from 0.0 to 1.0 indicating overall credibility assessment
         """
-        # Store assessment scores in interview_analytics table
-        try:
-            response = (
-                supabase_client.table("interview_analytics")
-                .insert({
-                    "resume_email": resume_email,
-                    "communication_clarity": communication_clarity,
-                    "technical_depth": technical_depth,
-                    "domain_expertise": domain_expertise,
-                    "problem_solving_rigor": problem_solving_rigor,
-                    "ownership_accountability": ownership_accountability,
-                    "experience_consistency": experience_consistency,
-                    "impact_evidence": impact_evidence,
-                    "overall_credibility": overall_credibility,
-                })
-                .execute()
-            )
-            
-            # Log the assessment scores for debugging
+        # Store assessment scores in user_assessments only (interview_analytics removed)
+        payload = {
+            "resume_email": resume_email,
+            "communication_clarity": communication_clarity,
+            "technical_depth": technical_depth,
+            "domain_expertise": domain_expertise,
+            "problem_solving_rigor": problem_solving_rigor,
+            "ownership_accountability": ownership_accountability,
+            "experience_consistency": experience_consistency,
+            "impact_evidence": impact_evidence,
+            "overall_credibility": overall_credibility,
+        }
+        if not self._user_id:
+            print("⚠️ VOICE AGENT: No user_id — assessment not saved (user must be signed in for Personalize flow)")
             print("\n" + "="*60)
-            print("CANDIDATE ASSESSMENT SCORES - SAVED TO DATABASE")
+            print("CANDIDATE ASSESSMENT SCORES (not persisted)")
             print("="*60)
             print(f"Email: {resume_email}")
-            print(f"Communication Clarity: {communication_clarity:.2f}")
-            print(f"Technical Depth: {technical_depth:.2f}")
-            print(f"Domain Expertise: {domain_expertise:.2f}")
-            print(f"Problem Solving Rigor: {problem_solving_rigor:.2f}")
-            print(f"Ownership & Accountability: {ownership_accountability:.2f}")
-            print(f"Experience Consistency: {experience_consistency:.2f}")
-            print(f"Impact Evidence: {impact_evidence:.2f}")
-            print(f"Overall Credibility: {overall_credibility:.2f}")
+            for k, v in payload.items():
+                if k != "resume_email" and isinstance(v, (int, float)):
+                    print(f"{k}: {v:.2f}")
             print("="*60 + "\n")
-            
-            return {"status": "success", "message": "Assessment scores saved successfully to interview_analytics table"}
+            return {"status": "error", "message": "Please sign in to save your assessment. Use Personalize and sign in first."}
+
+        try:
+            assessment_payload = {
+                "user_id": self._user_id,
+                "resume_email": resume_email,
+                "communication_clarity": communication_clarity,
+                "technical_depth": technical_depth,
+                "domain_expertise": domain_expertise,
+                "problem_solving_rigor": problem_solving_rigor,
+                "ownership_accountability": ownership_accountability,
+                "experience_consistency": experience_consistency,
+                "impact_evidence": impact_evidence,
+                "overall_credibility": overall_credibility,
+            }
+            supabase_client.table("user_assessments").insert(assessment_payload).execute()
+            print(f"✅ VOICE AGENT: Assessment saved to user_assessments for user_id={self._user_id}")
         except Exception as e:
-            print(f"\nError saving assessment scores to database: {e}\n")
-            return {"status": "error", "message": f"Failed to save assessment scores: {str(e)}"}
+            print(f"❌ VOICE AGENT: user_assessments insert failed: {e}")
+            return {"status": "error", "message": f"Failed to save assessment: {str(e)}"}
+
+        print("\n" + "="*60)
+        print("CANDIDATE ASSESSMENT SCORES - SAVED")
+        print("="*60)
+        print(f"Email: {resume_email}")
+        for k, v in payload.items():
+            if k != "resume_email" and isinstance(v, (int, float)):
+                print(f"{k}: {v:.2f}")
+        print("="*60 + "\n")
+        return {"status": "success", "message": "Assessment scores saved successfully"}
 
 server = AgentServer()
 
@@ -855,6 +887,16 @@ server = AgentServer()
 
 @server.rtc_session()
 async def my_agent(ctx: agents.JobContext):
+    # Connect to room first so remote_participants is populated (otherwise it's often empty at job start)
+    await ctx.connect()
+    # Authenticated user_id from first remote participant (frontend sets identity = Supabase user.id)
+    user_id = None
+    for rp in ctx.room.remote_participants.values():
+        user_id = rp.identity
+        break
+    if not user_id:
+        print("⚠️ VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)")
+
     session = AgentSession(
         llm=openai.realtime.RealtimeModel(
             voice="marin"
@@ -864,7 +906,7 @@ async def my_agent(ctx: agents.JobContext):
 
     await session.start(
         room=ctx.room,
-        agent=Assistant(),
+        agent=Assistant(user_id=user_id),
         room_options=room_io.RoomOptions(
             text_output=room_io.TextOutputOptions(
             sync_transcription=False

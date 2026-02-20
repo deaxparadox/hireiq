@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, validator
 from livekit import api
 
 from config.settings import settings
-from middleware.auth import get_current_user
+from middleware.auth import require_auth
 
 logger = logging.getLogger(__name__)
 
@@ -60,43 +60,40 @@ def verify_livekit_config():
 @router.post("/token", response_model=TokenResponse)
 async def create_token(
     req: TokenRequest,
-    request: Request,
+    current_user=Depends(require_auth),
     _config_check: None = Depends(verify_livekit_config)
 ):
     """
     Generate a LiveKit access token for joining a room.
     
-    Requires authentication (user must be logged in).
-    The token allows the user to join the specified room with video/audio permissions.
+    Requires authentication. Uses the authenticated user's ID as LiveKit identity
+    so the voice agent can associate the session with the correct user for saving profile/assessment.
     """
     try:
-        
-        # Log token generation for audit
-        
-        # Create access token with appropriate grants (use request identity, not hardcoded)
+        # Use authenticated user ID as identity (ignore body for security)
+        identity = current_user.id
+        if not identity:
+            raise HTTPException(status_code=401, detail="Invalid user identity")
+        room = req.room
+
         token = (
             api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
-            .with_identity(req.identity)
-            .with_name(req.identity)  # Use identity as display name
+            .with_identity(identity)
+            .with_name(current_user.email or identity)
             .with_grants(
                 api.VideoGrants(
                     room_join=True,
-                    room=req.room,
+                    room=room,
                     can_update_own_metadata=True,
-                    can_publish=True,  # Allow publishing video/audio
-                    can_subscribe=True,  # Allow subscribing to others
+                    can_publish=True,
+                    can_subscribe=True,
                 )
             )
             .to_jwt()
         )
-        
-        logger.info(f"Successfully generated LiveKit token for {req.identity} in room {req.room}")
-        
-        return TokenResponse(
-            token=token,
-            identity=req.identity,
-            room=req.room
-        )
+
+        logger.info(f"Successfully generated LiveKit token for {identity} in room {room}")
+        return TokenResponse(token=token, identity=identity, room=room)
         
     except HTTPException:
         # Re-raise HTTP exceptions (like 401)

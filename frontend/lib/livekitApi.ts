@@ -45,19 +45,25 @@ function getAuthHeaders(): HeadersInit {
 }
 
 /**
- * Generate a LiveKit access token
- * @param identity - User identity (email or user ID)
+ * Generate a LiveKit access token (requires authenticated user).
+ * @param identity - User identity (Supabase user ID)
  * @param room - Room name to join
+ * @param accessToken - Optional Supabase session access_token; if provided, sent as Bearer for backend auth
  * @returns Token response with JWT token
  */
 export async function getLiveKitToken(
   identity: string,
-  room: string
+  room: string,
+  accessToken?: string | null
 ): Promise<TokenResponse> {
   try {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+    };
     const response = await fetch(`${API_BASE_URL}/livekit/token`, {
       method: 'POST',
-      headers: getAuthHeaders(),
+      headers,
       body: JSON.stringify({ identity, room }),
     });
 

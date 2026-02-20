@@ -642,14 +642,13 @@ async def get_user_profile_endpoint(request: Request):
                 "profile_exists": True,
                 "field_count": len(profile)
             }
-        else:
-            logger.info(f"   - No profile found")
-            return {
-                "profile": {},
-                "user_email": current_user.email, 
-                "profile_exists": False,
-                "field_count": 0
-            }
+        # No profile yet is normal for new users (e.g. before voice onboarding)
+        return {
+            "profile": {},
+            "user_email": current_user.email,
+            "profile_exists": False,
+            "field_count": 0
+        }
             
     except Exception as e:
         logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")

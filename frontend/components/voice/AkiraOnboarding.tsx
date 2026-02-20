@@ -28,12 +28,12 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
     toggleMicrophone,
     isMuted,
   } = useLiveKit();
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
   const toast = useToast();
   const [roomName, setRoomName] = useState<string>(() => `${crypto.randomUUID()}`);
   const [progress, setProgress] = useState(0);
 
-  // Ensure we have a room name
+  // Ensure we have a room name once session is available
   useEffect(() => {
     if (session?.user?.email && roomName === '') {
       const timestamp = Date.now();
@@ -42,9 +42,13 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
     }
   }, [session]);
 
-  // Handle play button click - starts voice call
+  // Handle play button click - starts voice call (only enabled when session is ready)
   const handlePlayClick = async () => {
     if (isConnecting || isConnected) return;
+    if (!session?.access_token) {
+      toast.error('Sign in required', 'Please sign in to start a voice call.');
+      return;
+    }
 
     const uniqueRoom = generateUniqueRoomName();
     setRoomName(uniqueRoom);
@@ -72,14 +76,37 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
     }
   };
 
-  // Show error toast when error occurs
+  // Show error toast when error occurs (only for real errors, not initial load)
   useEffect(() => {
-    if (error) {
+    if (error && !authLoading) {
       toast.error('Voice Call Error', error);
     }
-  }, [error, toast]);
+  }, [error, authLoading, toast]);
 
-  // Loading state
+  // Wait for auth to be resolved before showing voice UI (avoids "Please sign in" flash when user is actually signed in)
+  if (authLoading) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 py-8">
+        <div className="flex flex-col items-center justify-center space-y-6 py-12">
+          <Loader2 className="w-10 h-10 text-gray-500 dark:text-gray-400 animate-spin" />
+          <p className="text-gray-600 dark:text-gray-400">Checking sign-in...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!session?.user?.id) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 py-8">
+        <div className="text-center py-12">
+          <p className="text-gray-600 dark:text-gray-400 mb-4">Please sign in to start a voice call with Akira.</p>
+          <p className="text-sm text-gray-500">Use the account menu to sign in, or go to the login page.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Connecting state
   if (isConnecting) {
     return (
       <div className="w-full max-w-4xl mx-auto px-4">

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../hooks/useAuth';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
@@ -13,13 +13,15 @@ export default function LoginPage() {
   
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnUrl = searchParams.get('returnUrl') || '/app';
 
-  // Redirect if already authenticated
+  // Redirect if already authenticated (e.g. after Personalize sent them here)
   useEffect(() => {
     if (user) {
-      router.push('/app');
+      router.replace(returnUrl);
     }
-  }, [user, router]);
+  }, [user, router, returnUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +33,7 @@ export default function LoginPage() {
       const { error } = await signIn(email, password);
       
       if (!error) {
-        router.push('/app');
+        router.replace(returnUrl);
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -118,7 +120,7 @@ export default function LoginPage() {
         <div className="auth-links">
           <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
             Don't have an account?{' '}
-            <Link href="/auth/signup" className="auth-link">
+            <Link href={returnUrl ? `/auth/signup?returnUrl=${encodeURIComponent(returnUrl)}` : '/auth/signup'} className="auth-link">
               Create one
             </Link>
           </p>

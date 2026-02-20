@@ -123,8 +123,7 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
     PUBLIC_ROUTES = {
         "/",
         "/health",
-        "/livekit/health",  # LiveKit health check
-        "/livekit/token",
+        "/livekit/health",  # LiveKit health check (token requires auth)
         "/docs",
         "/redoc",
         "/openapi.json"

@@ -40,8 +40,18 @@ export const useLiveKit = (): UseLiveKitReturn => {
       setError(null);
 
       try {
-        // Get token from backend
-        const tokenData = await getLiveKitToken(session?.user?.id ?? `${crypto.randomUUID()}`, roomName);
+        if (!session?.user?.id || !session?.access_token) {
+          const err = 'Please sign in to start a voice call.';
+          setError(err);
+          throw new Error(err);
+        }
+        // Get token from backend (backend requires auth and uses authenticated user_id as identity)
+        const tokenData = await getLiveKitToken(
+          session.user.id,
+          roomName,
+          session.access_token
+        );
+        if (!tokenData?.token) throw new Error('Failed to get voice call token. Please sign in and try again.');
 
         // Get LiveKit URL from environment
         const livekitUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL;

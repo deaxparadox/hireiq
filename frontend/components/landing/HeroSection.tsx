@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { ArrowRight, UserCircle } from 'lucide-react';
 import MockUIVisual from './MockUIVisual';
 
+// Personalize requires login: send users to app with view=profile; app will redirect to login if not authenticated
+const PERSONALIZE_URL = '/app?view=profile';
+
 export default function HeroSection() {
   return (
     <section className="min-h-screen flex items-center bg-background pt-20">
@@ -39,7 +42,7 @@ export default function HeroSection() {
               </Link>
 
               <Link
-                href="/app?view=profile"
+                href={PERSONALIZE_URL}
                 className="inline-flex items-center justify-center gap-2 px-10 py-5
                          bg-white text-text-primary rounded-xl font-semibold text-lg
                          border-2 border-gray-200 hover:border-accent/30
