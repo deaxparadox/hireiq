@@ -92,7 +92,7 @@ const PROFILE_FIELDS = {
       { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text', hint: 'How you handle change and solve problems' },
       { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics' }
     ]
-  }
+  },
 };
 
 // Tab configuration including Resume and Persona
@@ -103,9 +103,8 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'careerPriorities', label: 'Priorities' },
   { key: 'resume', label: 'Resume' },
   { key: 'softSkills', label: 'Power Skills' },
+  { key: 'persona', label: 'Your Persona' },
 ];
-
-const PERSONA_TAB = { key: 'persona' as TabKey, label: 'Your Persona' };
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
   isOpen,
@@ -128,6 +127,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [profileCheckDone, setProfileCheckDone] = useState(!startWithVoice);
   const hasShownCompleteToast = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Ref for portfolio cache clear (used when profile is saved so Persona tab can regenerate)
+  const portfolioCacheClearRef = useRef<{ clearCache?: () => void }>({});
 
   const REQUIRED_PROFILE_FIELDS = [
     'resume_full_name', 'resume_email', 'target_role', 'target_industry',
@@ -305,10 +306,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           return;
         }
 
-        // Clear portfolio cache since profile has changed
-        if ((window as any).portfolioClearCache) {
-          (window as any).portfolioClearCache();
-        }
+        // Clear portfolio cache so Your Persona tab can regenerate with new profile data
+        (portfolioCacheClearRef as any).clearCache?.();
 
         // Notify parent
         if (onProfileUpdate) {
@@ -491,6 +490,17 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             {activeTab === 'essential' && renderFormSection('essential')}
             {activeTab === 'careerPriorities' && renderFormSection('careerPriorities')}
             {activeTab === 'softSkills' && renderFormSection('softSkills')}
+            {activeTab === 'persona' && (
+              <div className="min-h-[400px]">
+                <PortfolioRenderer
+                  profileData={profileData}
+                  sessionId={sessionId}
+                  userToken={userToken}
+                  manualTrigger={true}
+                  onCacheClear={portfolioCacheClearRef as unknown as () => void}
+                />
+              </div>
+            )}
           </div>
           <div className="px-6 py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] flex justify-end">
             <button
