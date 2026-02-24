@@ -697,7 +697,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           <button
             onClick={onClose}
             aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
           >
             <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
           </button>

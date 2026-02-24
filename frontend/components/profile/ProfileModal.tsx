@@ -93,6 +93,16 @@ const PROFILE_FIELDS = {
       { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics' }
     ]
   },
+  persona: {
+    title: "Your Persona",
+    description: "How you show up at work: communication, leadership style, and personality. This helps match you with roles and teams that fit.",
+    fields: [
+      { key: 'communication_style', label: 'Communication Style', type: 'text', hint: 'How you communicate with others' },
+      { key: 'teamwork_leadership', label: 'Teamwork & Leadership', type: 'text', hint: 'Your approach to working with teams' },
+      { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text', hint: 'How you handle change and solve problems' },
+      { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics' }
+    ]
+  }
 };
 
 // Tab configuration including Resume and Persona
@@ -342,11 +352,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowAssessment(false);
   };
 
+  const inputBaseClass = 'w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 focus:border-[var(--color-accent)] transition-colors';
+
   // Render a single form field (header, text, number, currency, select, rating)
   const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
     if (field.type === 'header') {
       return (
-        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-6 mb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)]' : ''}`}>
+        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-6 first:mt-0 mb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)] text-base' : ''}`}>
           {field.label}
         </h3>
       );
@@ -356,34 +368,34 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       id: field.key,
       value: value ?? '',
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => handleFieldChange(field.key, e.target.value),
-      className: 'w-full px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-primary)] focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent',
+      className: inputBaseClass,
     };
     if (field.type === 'rating') {
       const numValue = typeof value === 'number' ? value : Number(value) || 3;
       return (
-        <div key={field.key} className="space-y-1">
+        <div key={field.key} className="space-y-2">
           <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}</label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => handleFieldChange(field.key, i)}
-                className={`w-10 h-10 rounded-lg border text-sm font-medium transition-colors ${numValue === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'border-[var(--color-border)] hover:bg-[var(--color-border-light)]'}`}
+                className={`min-w-[2.75rem] h-11 rounded-xl border text-sm font-semibold transition-all ${numValue === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30' : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)]'}`}
               >
                 {i}
               </button>
             ))}
           </div>
-          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)] mt-1">{field.hint}</p>}
         </div>
       );
     }
     if (field.type === 'select') {
       return (
-        <div key={field.key} className="space-y-1">
+        <div key={field.key} className="space-y-1.5">
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
-          <select {...common} value={String(value ?? '')}>
+          <select {...common} value={String(value ?? '')} className={common.className + ' cursor-pointer'}>
             <option value="">Select...</option>
             {(field.options || []).map((o) => (
               <option key={o.value} value={o.value}>{o.label}</option>
@@ -396,23 +408,25 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'number' || field.type === 'currency') {
       const numVal = value !== undefined && value !== null && value !== '' ? value : '';
       return (
-        <div key={field.key} className="space-y-1">
+        <div key={field.key} className="space-y-1.5">
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
-          <input
-            id={field.key}
-            type="number"
-            placeholder={field.placeholder}
-            className={common.className}
-            value={numVal}
-            onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
-          />
-          {field.suffix && <span className="ml-2 text-sm text-[var(--color-text-muted)]">{field.suffix}</span>}
+          <div className="flex items-center gap-2 flex-wrap">
+            <input
+              id={field.key}
+              type="number"
+              placeholder={field.placeholder}
+              className={common.className}
+              value={numVal}
+              onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
+            />
+            {field.suffix && <span className="text-sm text-[var(--color-text-muted)]">{field.suffix}</span>}
+          </div>
           {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
         </div>
       );
     }
     return (
-      <div key={field.key} className="space-y-1">
+      <div key={field.key} className="space-y-1.5">
         <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
         <input {...common} type="text" placeholder={field.placeholder} />
         {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
@@ -424,10 +438,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     const section = PROFILE_FIELDS[sectionKey];
     if (!section) return null;
     return (
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>{section.title}</h3>
-        <p className="text-sm text-[var(--color-text-secondary)]">{section.description}</p>
-        <div className="grid gap-4">
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
+        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          {section.title}
+        </h3>
+        <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
+        <div className="grid gap-5">
           {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
         </div>
       </div>
@@ -440,76 +456,108 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const isVoiceView = startWithVoice && profileCheckDone && !showFormView;
 
   return (
-    <div className="fixed inset-0 bg-[var(--color-card)] z-[100] flex flex-col animate-modalFadeIn">
-      <div className="px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-card)]">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
+    <div className="fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]">
+      <div className="shrink-0 px-4 sm:px-6 py-5 sm:py-6 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] relative">
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/30 to-transparent opacity-80" aria-hidden />
+        <div className="flex items-start justify-between gap-4 relative">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
               {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
             </h2>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-1">
+            <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 max-w-xl leading-relaxed">
               {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
             </p>
           </div>
-          <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors">
-            <XMarkIcon className="w-6 h-6 text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]" />
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-all duration-200"
+          >
+            <XMarkIcon className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
       </div>
 
       {isCheckingProfile ? (
         <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-5 animate-fade-in rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-10 py-8 shadow-[var(--shadow-md)]">
             <div className="auth-spinner w-8 h-8" />
             <p className="text-sm text-[var(--color-text-secondary)]">Checking your profile...</p>
+            <p className="text-xs text-[var(--color-text-muted)]">This may take a moment</p>
           </div>
         </div>
       ) : isVoiceView ? (
-        <div className="flex-1 flex items-center justify-center p-8 overflow-auto bg-[var(--color-background)]">
-          <AkiraOnboarding onClose={() => {}} />
+        <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-bg-gradient-start)] bg-gradient-to-b from-[var(--color-bg-gradient-start)] to-[var(--color-bg-gradient-mid)]">
+          <div className="w-full max-w-2xl animate-fade-in">
+            <AkiraOnboarding onClose={() => {}} />
+          </div>
         </div>
       ) : (
         <>
-          <div className="border-b border-[var(--color-border)] bg-[var(--color-card)]">
-            <nav className="flex px-6 gap-6">
+          <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)]">
+            <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto scrollbar-thin py-1" aria-label="Profile sections">
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
-                  className={`py-4 text-sm font-medium border-b-2 transition-colors ${
-                    activeTab === tab.key ? 'border-[var(--color-accent)] text-[var(--color-accent)]' : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
-                  }`}
+                  type="button"
                   onClick={() => setActiveTab(tab.key)}
+                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 border-b-2 -mb-px ${
+                    activeTab === tab.key
+                      ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
+                      : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'
+                  }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </nav>
           </div>
-          <div className="flex-1 overflow-auto p-6 bg-[var(--color-background)]">
-            {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
-            {activeTab === 'essential' && renderFormSection('essential')}
-            {activeTab === 'careerPriorities' && renderFormSection('careerPriorities')}
-            {activeTab === 'softSkills' && renderFormSection('softSkills')}
-            {activeTab === 'persona' && (
-              <div className="min-h-[400px]">
-                <PortfolioRenderer
-                  profileData={profileData}
-                  sessionId={sessionId}
-                  userToken={userToken}
-                  manualTrigger={true}
-                  onCacheClear={portfolioCacheClearRef as unknown as () => void}
-                />
-              </div>
-            )}
+
+          <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
+            <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
+            <div className="max-w-3xl mx-auto animate-fade-in">
+              {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
+              {activeTab === 'essential' && renderFormSection('essential')}
+              {activeTab === 'careerPriorities' && renderFormSection('careerPriorities')}
+              {activeTab === 'softSkills' && renderFormSection('softSkills')}
+              {activeTab === 'persona' && (
+                <div className="min-h-[400px]">
+                  <PortfolioRenderer
+                    profileData={profileData}
+                    sessionId={sessionId}
+                    userToken={userToken}
+                    manualTrigger={true}
+                    onCacheClear={portfolioCacheClearRef as unknown as () => void}
+                  />
+                </div>
+              )}
+            </div>
           </div>
-          <div className="px-6 py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] flex justify-end">
-            <button
-              onClick={handleSave}
-              disabled={isSaving || !userToken}
-              className="px-4 py-2 rounded-lg bg-[var(--color-accent)] text-white font-medium hover:opacity-90 disabled:opacity-50"
-            >
-              {isSaving ? 'Saving...' : 'Save profile'}
-            </button>
+
+          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
+            <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-secondary)] font-medium text-sm hover:bg-[var(--color-border-light)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-colors"
+              >
+                Close
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={isSaving || !userToken}
+                className="px-6 py-2.5 rounded-xl bg-[var(--color-accent)] text-white font-semibold text-sm shadow-sm hover:bg-[var(--color-accent-hover)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-accent)] transition-all duration-200"
+              >
+                {isSaving ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="auth-spinner w-4 h-4 border-2" aria-hidden />
+                    Saving...
+                  </span>
+                ) : (
+                  'Save profile'
+                )}
+              </button>
+            </div>
           </div>
         </>
       )}

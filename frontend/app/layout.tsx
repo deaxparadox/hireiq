@@ -1,10 +1,17 @@
 import type { Metadata } from "next";
-import { Inter, DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { Manrope, Inter, DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 
-// Sans-serif font for body text
+const manrope = Manrope({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700"],
+});
+
+
 const inter = Inter({
   subsets: ["latin"],
   display: "swap",
@@ -39,8 +46,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${dmSerif.variable} ${plusJakarta.variable}`}>
-      <body className={`${inter.className} antialiased`}>
+    <html lang="en" className={`${manrope.variable} ${inter.variable} ${dmSerif.variable} ${plusJakarta.variable}`}>
+      <body className={`${manrope.className} antialiased`}>
         <SettingsProvider>
           <ToastProvider>
             {children}

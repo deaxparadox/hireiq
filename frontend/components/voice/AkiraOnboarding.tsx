@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { Play, Pause, Mic, MicOff, PhoneOff, Loader2 } from 'lucide-react';
-import { useLiveKit } from '../../hooks/useLiveKit';
-import { useAuth } from '../../hooks/useAuth';
-import { useToast } from '../ui/Toast';
-import AudioVisualizer from './AudioVisualizer';
+import React, { useState, useEffect } from "react";
+import { Play, Pause, Mic, MicOff, PhoneOff, Loader2 } from "lucide-react";
+import { useLiveKit } from "../../hooks/useLiveKit";
+import { useAuth } from "../../hooks/useAuth";
+import { useToast } from "../ui/Toast";
+import AudioVisualizer from "./AudioVisualizer";
 
 interface AkiraOnboardingProps {
   onClose?: () => void;
@@ -13,11 +13,13 @@ interface AkiraOnboardingProps {
 
 /** Generate unique room name per session */
 function generateUniqueRoomName(): string {
-  const prefix = 'voice';
+  const prefix = "voice";
   return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
 }
 
-export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => {
+export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
+  onClose,
+}) => {
   const {
     room,
     isConnected,
@@ -30,14 +32,16 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
   } = useLiveKit();
   const { session, loading: authLoading } = useAuth();
   const toast = useToast();
-  const [roomName, setRoomName] = useState<string>(() => `${crypto.randomUUID()}`);
+  const [roomName, setRoomName] = useState<string>(
+    () => `${crypto.randomUUID()}`,
+  );
   const [progress, setProgress] = useState(0);
 
   // Ensure we have a room name once session is available
   useEffect(() => {
-    if (session?.user?.email && roomName === '') {
+    if (session?.user?.email && roomName === "") {
       const timestamp = Date.now();
-      const userEmail = session.user.email.split('@')[0];
+      const userEmail = session.user.email.split("@")[0];
       setRoomName(`voice-${userEmail}-${timestamp}`);
     }
   }, [session]);
@@ -46,7 +50,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
   const handlePlayClick = async () => {
     if (isConnecting || isConnected) return;
     if (!session?.access_token) {
-      toast.error('Sign in required', 'Please sign in to start a voice call.');
+      toast.error("Sign in required", "Please sign in to start a voice call.");
       return;
     }
 
@@ -55,11 +59,12 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
 
     try {
       await connect(uniqueRoom);
-      toast.success('Connected', 'Voice call started');
+      toast.success("Connected", "Voice call started");
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Failed to start voice call';
-      console.error('Voice call failed:', err);
-      toast.error('Connection Failed', message);
+      const message =
+        err instanceof Error ? err.message : "Failed to start voice call";
+      console.error("Voice call failed:", err);
+      toast.error("Connection Failed", message);
     }
   };
 
@@ -67,19 +72,19 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
     try {
       await disconnect();
       setProgress(0);
-      toast.success('Call Ended', 'Voice call disconnected');
+      toast.success("Call Ended", "Voice call disconnected");
       if (onClose) {
         onClose();
       }
     } catch (err: any) {
-      toast.error('Error', 'Failed to end call');
+      toast.error("Error", "Failed to end call");
     }
   };
 
   // Show error toast when error occurs (only for real errors, not initial load)
   useEffect(() => {
     if (error && !authLoading) {
-      toast.error('Voice Call Error', error);
+      toast.error("Voice Call Error", error);
     }
   }, [error, authLoading, toast]);
 
@@ -89,7 +94,9 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
       <div className="w-full max-w-4xl mx-auto px-4 py-8">
         <div className="flex flex-col items-center justify-center space-y-6 py-12">
           <Loader2 className="w-10 h-10 text-gray-500 dark:text-gray-400 animate-spin" />
-          <p className="text-gray-600 dark:text-gray-400">Checking sign-in...</p>
+          <p className="text-gray-600 dark:text-gray-400">
+            Checking sign-in...
+          </p>
         </div>
       </div>
     );
@@ -99,8 +106,12 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
     return (
       <div className="w-full max-w-4xl mx-auto px-4 py-8">
         <div className="text-center py-12">
-          <p className="text-gray-600 dark:text-gray-400 mb-4">Please sign in to start a voice call with Akira.</p>
-          <p className="text-sm text-gray-500">Use the account menu to sign in, or go to the login page.</p>
+          <p className="text-gray-600 dark:text-gray-400 mb-4">
+            Please sign in to start a voice call with Akira.
+          </p>
+          <p className="text-sm text-gray-500">
+            Use the account menu to sign in, or go to the login page.
+          </p>
         </div>
       </div>
     );
@@ -132,7 +143,10 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
         <div className="flex flex-col items-center space-y-12">
           {/* "Hi, I'm Akira" Title */}
           <div className="text-center">
-            <h1 className="text-6xl md:text-7xl font-bold text-gray-900 dark:text-white mb-8" style={{ fontFamily: 'var(--font-family-serif)' }}>
+            <h1
+              className="text-6xl md:text-7xl font-bold text-gray-900 dark:text-white mb-8"
+              style={{ fontFamily: "var(--font-family-serif)" }}
+            >
               Hi, I'm Akira
             </h1>
           </div>
@@ -144,7 +158,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
               <button
                 onClick={handlePlayClick}
                 disabled={isConnecting}
-                className="group relative w-16 h-16 rounded-full bg-black hover:bg-gray-900 flex items-center justify-center shadow-lg hover:shadow-xl transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex-shrink-0"
+                className="group relative w-16 h-16 rounded-full text-white bg-black hover:bg-gray-900 flex items-center justify-center shadow-lg hover:shadow-xl duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex-shrink-0"
                 aria-label="Start onboarding"
               >
                 {isConnecting ? (
@@ -157,99 +171,567 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
               {/* Progress Bar with Waveform */}
               <div className="flex-1 relative h-12 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
                 {/* Waveform SVG Background */}
-                <svg 
-                  className="absolute inset-0 w-full h-full" 
-                  viewBox="0 0 478 47" 
-                  fill="none" 
+                <svg
+                  className="absolute inset-0 w-full h-full"
+                  viewBox="0 0 478 47"
+                  fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                   preserveAspectRatio="none"
                 >
                   <g>
                     {/* Waveform bars - grey background */}
-                    <rect x="7.81689" y="2" width="2" height="43" fill="#D1D5DB" />
-                    <rect x="93.8242" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="84.7734" y="17" width="2" height="13" fill="#D1D5DB" />
+                    <rect
+                      x="7.81689"
+                      y="2"
+                      width="2"
+                      height="43"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="93.8242"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="84.7734"
+                      y="17"
+                      width="2"
+                      height="13"
+                      fill="#D1D5DB"
+                    />
                     <rect x="2" y="14" width="2" height="20" fill="#D1D5DB" />
-                    <rect x="11.0547" y="6" width="2" height="35" fill="#D1D5DB" />
-                    <rect x="16.8716" y="18" width="2" height="11" fill="#D1D5DB" />
-                    <rect x="20.4907" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="24.8867" y="17" width="2" height="13" fill="#D1D5DB" />
-                    <rect x="30.4575" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="48.5586" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="60.8472" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="53.082" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="33.6836" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="66.668" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="38.2148" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="71.1914" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="56.3159" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="44.0356" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="88.0034" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="98.3511" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="101.581" y="3" width="2" height="42" fill="#D1D5DB" />
-                    <rect x="107.406" y="6" width="2" height="35" fill="#D1D5DB" />
-                    <rect x="110.636" y="19" width="2" height="9" fill="#D1D5DB" />
-                    <rect x="115.54" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="119.69" y="18" width="2" height="12" fill="#D1D5DB" />
-                    <rect x="124.222" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="142.323" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="188.882" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="175.304" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="179.831" y="17" width="2" height="13" fill="#D1D5DB" />
-                    <rect x="157.198" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="146.846" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="130.034" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="160.693" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="134.565" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="164.959" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="152.667" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="137.799" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="184.354" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="193.176" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="198.581" y="2" width="2" height="43" fill="#D1D5DB" />
-                    <rect x="201.818" y="6" width="2" height="35" fill="#D1D5DB" />
-                    <rect x="206.667" y="18" width="2" height="11" fill="#D1D5DB" />
-                    <rect x="212.163" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="216.689" y="17" width="2" height="13" fill="#D1D5DB" />
-                    <rect x="221.221" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="251.611" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="243.846" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="224.447" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="257.432" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="228.978" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="261.955" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="247.08" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="234.799" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="278.767" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="289.119" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="292.348" y="3" width="2" height="43" fill="#D1D5DB" />
-                    <rect x="298.173" y="6" width="2" height="35" fill="#D1D5DB" />
-                    <rect x="301.403" y="19" width="2" height="9" fill="#D1D5DB" />
-                    <rect x="305.93" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="310.461" y="18" width="2" height="12" fill="#D1D5DB" />
-                    <rect x="314.989" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="320.802" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="333.09" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="379.649" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="366.071" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="370.599" y="17" width="2" height="13" fill="#D1D5DB" />
-                    <rect x="402.281" y="9" width="2" height="29" fill="#D1D5DB" />
-                    <rect x="406.809" y="17" width="2" height="13" fill="#D1D5DB" />
-                    <rect x="411.34" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="441.73" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="433.965" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="414.566" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="447.551" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="419.715" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="452.074" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="437.199" y="21" width="2" height="5" fill="#D1D5DB" />
-                    <rect x="424.918" y="13" width="2" height="21" fill="#D1D5DB" />
-                    <rect x="468.886" y="13" width="2" height="21" fill="#D1D5DB" />
+                    <rect
+                      x="11.0547"
+                      y="6"
+                      width="2"
+                      height="35"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="16.8716"
+                      y="18"
+                      width="2"
+                      height="11"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="20.4907"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="24.8867"
+                      y="17"
+                      width="2"
+                      height="13"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="30.4575"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="48.5586"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="60.8472"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="53.082"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="33.6836"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="66.668"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="38.2148"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="71.1914"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="56.3159"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="44.0356"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="88.0034"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="98.3511"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="101.581"
+                      y="3"
+                      width="2"
+                      height="42"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="107.406"
+                      y="6"
+                      width="2"
+                      height="35"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="110.636"
+                      y="19"
+                      width="2"
+                      height="9"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="115.54"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="119.69"
+                      y="18"
+                      width="2"
+                      height="12"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="124.222"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="142.323"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="188.882"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="175.304"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="179.831"
+                      y="17"
+                      width="2"
+                      height="13"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="157.198"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="146.846"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="130.034"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="160.693"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="134.565"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="164.959"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="152.667"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="137.799"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="184.354"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="193.176"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="198.581"
+                      y="2"
+                      width="2"
+                      height="43"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="201.818"
+                      y="6"
+                      width="2"
+                      height="35"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="206.667"
+                      y="18"
+                      width="2"
+                      height="11"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="212.163"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="216.689"
+                      y="17"
+                      width="2"
+                      height="13"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="221.221"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="251.611"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="243.846"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="224.447"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="257.432"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="228.978"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="261.955"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="247.08"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="234.799"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="278.767"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="289.119"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="292.348"
+                      y="3"
+                      width="2"
+                      height="43"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="298.173"
+                      y="6"
+                      width="2"
+                      height="35"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="301.403"
+                      y="19"
+                      width="2"
+                      height="9"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="305.93"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="310.461"
+                      y="18"
+                      width="2"
+                      height="12"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="314.989"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="320.802"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="333.09"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="379.649"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="366.071"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="370.599"
+                      y="17"
+                      width="2"
+                      height="13"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="402.281"
+                      y="9"
+                      width="2"
+                      height="29"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="406.809"
+                      y="17"
+                      width="2"
+                      height="13"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="411.34"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="441.73"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="433.965"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="414.566"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="447.551"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="419.715"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="452.074"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="437.199"
+                      y="21"
+                      width="2"
+                      height="5"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="424.918"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
+                    <rect
+                      x="468.886"
+                      y="13"
+                      width="2"
+                      height="21"
+                      fill="#D1D5DB"
+                    />
                   </g>
                 </svg>
-                
+
                 {/* Orange Progress Line */}
-                <div 
+                <div
                   className="absolute top-0 left-0 h-full bg-orange-500 transition-all duration-300 opacity-80"
                   style={{ width: `${progress}%` }}
                 />
@@ -264,12 +746,18 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
 
           {/* Main Headline */}
           <div className="text-center space-y-6 max-w-3xl">
-            <h2 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
+            <h2
+              className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white leading-tight"
+              style={{ fontFamily: "var(--font-family-serif)" }}
+            >
               Don't miss the unmissable jobs at the hottest companies
             </h2>
-            
+
             <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 leading-relaxed">
-              I'll listen to what you want and then search 10,000 new jobs every hour to find job opportunities worth seeing. I'll help with your applications and introduce you to hiring managers working with Akira 🔥
+              I'll listen to what you want and then search 10,000 new jobs every
+              hour to find job opportunities worth seeing. I'll help with your
+              applications and introduce you to hiring managers working with
+              Akira 🔥
             </p>
           </div>
 
@@ -278,15 +766,15 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
             <button
               onClick={handlePlayClick}
               disabled={isConnecting}
-              className="px-8 py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              className="px-8 py-4 bg-orange-500 cursor-pointer hover:bg-orange-600 text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
               Find jobs
             </button>
-            
+
             <button
               onClick={handlePlayClick}
               disabled={isConnecting}
-              className="px-8 py-4 bg-black hover:bg-gray-900 text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transform transition-all duration-200 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+              className="px-8 py-4 cursor-pointer hover:shadow-lg hover:bg-gray-200 rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl  hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
               Start Onboarding
             </button>
@@ -294,7 +782,9 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
 
           {error && (
             <div className="mt-4 px-4 py-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
-              <p className="text-sm text-red-600 dark:text-red-400 text-center">{error}</p>
+              <p className="text-sm text-red-600 dark:text-red-400 text-center">
+                {error}
+              </p>
             </div>
           )}
         </div>
@@ -321,7 +811,10 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
           </div>
           {/* Pulsing rings */}
           <div className="absolute inset-0 w-40 h-40 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-30 animate-ping" />
-          <div className="absolute inset-0 w-40 h-40 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-20 animate-ping" style={{ animationDelay: '0.5s' }} />
+          <div
+            className="absolute inset-0 w-40 h-40 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-20 animate-ping"
+            style={{ animationDelay: "0.5s" }}
+          />
         </div>
 
         {/* Audio Visualizer */}
@@ -336,22 +829,22 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
             onClick={toggleMicrophone}
             className={`group relative p-4 rounded-2xl font-semibold shadow-lg transform transition-all duration-300 hover:scale-110 ${
               isMuted
-                ? 'bg-red-500 hover:bg-red-600 text-white'
-                : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700'
+                ? "bg-red-500 hover:bg-red-600 text-white"
+                : "bg-white dark:bg-gray-800 text-white cursor-pointer dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
             }`}
-            title={isMuted ? 'Unmute' : 'Mute'}
+            title={isMuted ? "Unmute" : "Mute"}
           >
             {isMuted ? (
-              <MicOff className="w-6 h-6" />
+              <MicOff className="w-6 h-6 text-white" />
             ) : (
-              <Mic className="w-6 h-6" />
+              <Mic className="w-6 h-6 text-white" />
             )}
           </button>
 
           {/* End Call button */}
           <button
             onClick={handleEndCall}
-            className="group relative px-8 py-4 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-2xl font-semibold shadow-xl hover:shadow-2xl transform transition-all duration-300 hover:scale-110 flex items-center gap-2"
+            className="group relative px-8 py-4 bg-gradient-to-r from-red-500 to-red-600 cursor-pointer text-white rounded-2xl font-semibold shadow-xl hover:shadow-2xl transform transition-all duration-300 hover:scale-110 flex items-center gap-2"
             title="End Call"
           >
             <PhoneOff className="w-5 h-5" />
@@ -361,13 +854,15 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({ onClose }) => 
 
         {/* Helper text */}
         <p className="text-sm text-gray-500 dark:text-gray-400 text-center max-w-md">
-          Speak naturally and Akira will guide you through completing your profile. 
-          The conversation will be saved automatically.
+          Speak naturally and Akira will guide you through completing your
+          profile. The conversation will be saved automatically.
         </p>
 
         {error && (
           <div className="mt-4 px-4 py-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl w-full">
-            <p className="text-sm text-red-600 dark:text-red-400 text-center">{error}</p>
+            <p className="text-sm text-red-600 dark:text-red-400 text-center">
+              {error}
+            </p>
           </div>
         )}
       </div>

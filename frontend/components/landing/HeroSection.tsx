@@ -9,14 +9,18 @@ const PERSONALIZE_URL = '/app?view=profile';
 
 export default function HeroSection() {
   return (
-    <section className="min-h-screen flex items-center bg-background pt-20">
-      <div className="container mx-auto px-6 py-20 lg:py-32">
+    <section className="relative min-h-screen flex items-center overflow-hidden bg-blue-200/20">
+      <div className="absolute top-0 left-0 w-[100vw] h-[60vh] max-w-[800px] max-h-[600px] bg-blue-800/60 rounded-full blur-[120px] pointer-events-none -translate-x-1/4 -translate-y-1/4" aria-hidden />
+      <div className="absolute bottom-0 right-0 w-[100vw] h-[50vh] max-w-[700px] max-h-[500px] bg-blue-800/60 rounded-full blur-[100px] pointer-events-none translate-x-1/4 translate-y-1/4" aria-hidden />
+      <div className="absolute top-0 right-0 w-[18vw] h-[50vh] max-w-[700px] max-h-[400px] bg-blue-800/60 rounded-full blur-[100px] pointer-events-none -translate-x-1/4 -translate-y-1/4" aria-hidden />
+
+      <div className="container relative z-10 mx-auto px-6 py-20 lg:py-34">
         <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center">
           {/* Left: Copy + CTAs */}
           <div className="animate-fade-in-up">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-accent/10 border border-accent/20 mb-10">
-              <span className="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
-              <span className="text-sm font-medium text-accent">Free while in beta</span>
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-800/60 border border-accent/20 mb-10 bg-gradient-to-r from-blue-550 to-blue-800">
+              <span className="w-2 h-2 rounded-full bg-green-300 animate-pulse"></span>
+              <span className="text-sm font-bold text-white">Free while in beta</span>
             </div>
 
             <h1
@@ -33,7 +37,7 @@ export default function HeroSection() {
             <div className="flex flex-col sm:flex-row gap-4 mt-12">
               <Link
                 href="/app"
-                className="inline-flex items-center justify-center gap-2 px-10 py-5
+                className="inline-flex items-center justify-center gap-2 px-10 py-2.5
                          bg-accent text-white rounded-xl font-semibold text-lg
                          hover:bg-accent-hover hover:scale-[1.02] hover:shadow-2xl
                          transition-all duration-300 shadow-lg"
@@ -43,7 +47,7 @@ export default function HeroSection() {
 
               <Link
                 href={PERSONALIZE_URL}
-                className="inline-flex items-center justify-center gap-2 px-10 py-5
+                className="inline-flex items-center justify-center gap-2 px-10 py-2.5
                          bg-white text-text-primary rounded-xl font-semibold text-lg
                          border-2 border-gray-200 hover:border-accent/30
                          hover:scale-[1.02] hover:shadow-lg

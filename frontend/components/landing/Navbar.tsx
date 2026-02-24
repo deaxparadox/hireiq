@@ -7,8 +7,10 @@ export default function Navbar() {
   const { user, session, loading: authLoading } = useAuth();
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
-      <div className="container mx-auto px-6 py-4">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-blue-200/20 backdrop-blur-md overflow-hidden">
+      <div className="absolute top-0 left-0 w-200 h-32 bg-blue-800/60 rounded-full blur-[80px] pointer-events-none -translate-x-1/2 -translate-y-1/2" aria-hidden />
+      <div className="absolute top-0 right-0 w-200 h-32 bg-blue-800/60 rounded-full blur-[80px] pointer-events-none translate-x-1/2 -translate-y-1/2" aria-hidden />
+      <div className="container relative z-10 mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
           <Link
