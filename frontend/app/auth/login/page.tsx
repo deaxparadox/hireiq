@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../hooks/useAuth';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
@@ -13,13 +13,15 @@ export default function LoginPage() {
   
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const returnUrl = searchParams.get('returnUrl') || '/app';
 
-  // Redirect if already authenticated
+  // Redirect if already authenticated (e.g. after Personalize sent them here)
   useEffect(() => {
     if (user) {
-      router.push('/app');
+      router.replace(returnUrl);
     }
-  }, [user, router]);
+  }, [user, router, returnUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +33,7 @@ export default function LoginPage() {
       const { error } = await signIn(email, password);
       
       if (!error) {
-        router.push('/app');
+        router.replace(returnUrl);
       }
     } catch (err) {
       console.error('Login error:', err);
@@ -44,84 +46,86 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page-container">
-      <div className="auth-card">
-        {/* Back to app link */}
-        <Link href="/app" className="auth-back-link">
-          <ArrowLeftIcon className="auth-back-icon" />
-          Back to InterestInk
-        </Link>
+      <div className="absolute top-0 right-0 w-[80vw] h-[60vh] max-w-[800px] max-h-[600px] bg-blue-800/60 rounded-full blur-[120px] pointer-events-none -translate-x-1/4 -translate-y-1/4" aria-hidden />
+      <div className="absolute bottom-0 left-0 w-[70vw] h-[50vh] max-w-[700px] max-h-[500px] bg-blue-800/30 rounded-full blur-[100px] pointer-events-none translate-x-1/4 translate-y-1/4" aria-hidden />
 
-        {/* Header */}
-        <div className="auth-header">
-          <h1 className="auth-title">Welcome back</h1>
-          <p className="auth-subtitle">
-            Sign in to continue your career discovery journey
-          </p>
-        </div>
+      <Link href="/app" className="auth-back-link font-bold" aria-label="Back to InterestInk">
+        <ArrowLeftIcon className="auth-back-icon" />
+        Back to InterestInk
+      </Link>
 
-        {/* Error Message */}
-        {error && (
-          <div className="auth-error">
-            {error}
-          </div>
-        )}
-
-        {/* Login Form */}
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="auth-form-group">
-            <label htmlFor="email" className="auth-label">
-              Email address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              className="auth-input"
-              required
-            />
+      <div className="auth-card-wrap auth-card-wrap--login">
+        <div className="auth-card">
+          <div className="auth-header">
+            <h1 className="auth-title">Welcome back</h1>
+            <p className="auth-subtitle">
+              Sign in to continue your career discovery journey
+            </p>
           </div>
 
-          <div className="auth-form-group">
-            <label htmlFor="password" className="auth-label">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="auth-input"
-              required
-            />
+          {error && (
+            <div className="auth-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="auth-form">
+            <div className="auth-form-group">
+              <label htmlFor="email" className="auth-label">
+                Email address
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="auth-input"
+                required
+              />
+            </div>
+
+            <div className="auth-form-group">
+              <label htmlFor="password" className="auth-label">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="auth-input"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={!canSubmit}
+              className="auth-button"
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="auth-spinner" aria-hidden />
+                  Signing in...
+                </>
+              ) : (
+                'Sign in'
+              )}
+            </button>
+          </form>
+
+          <div className="auth-links">
+            <p className="auth-links-text">
+              Don&apos;t have an account?{' '}
+              <Link href={returnUrl ? `/auth/signup?returnUrl=${encodeURIComponent(returnUrl)}` : '/auth/signup'} className="auth-link">
+                Create one
+              </Link>
+            </p>
           </div>
-
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="auth-button"
-          >
-            {isSubmitting ? (
-              <>
-                <span className="auth-spinner"></span>
-                Signing in...
-              </>
-            ) : (
-              'Sign in'
-            )}
-          </button>
-        </form>
-
-        {/* Signup Link */}
-        <div className="auth-links">
-          <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-            Don't have an account?{' '}
-            <Link href="/auth/signup" className="auth-link">
-              Create one
-            </Link>
-          </p>
         </div>
       </div>
     </div>

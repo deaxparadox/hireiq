@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Search, Sparkles, Building2 } from 'lucide-react';
+import { Search, Sparkles, Building2, Phone } from 'lucide-react';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
@@ -10,6 +10,7 @@ import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
 import LoadingSpinner from '../ui/LoadingSpinner';
+// import { VoiceCall } from '../voice/VoiceCall';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -77,6 +78,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+  // const [showVoiceCall, setShowVoiceCall] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch user's saved companies - extracted to allow re-syncing on errors
@@ -352,6 +354,34 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   return (
     <div className="flex-1 flex flex-col h-screen relative layout-background">
+
+      {/* Voice Call Button - Floating in top right */}
+      {/* {!showVoiceCall && (
+        <button
+          onClick={() => setShowVoiceCall(true)}
+          className="fixed top-4 right-4 z-50 p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors flex items-center gap-2"
+          title="Start Voice Call with Akira"
+        >
+          <Phone className="w-5 h-5" />
+          <span className="hidden md:inline text-sm font-medium">Voice Call</span>
+        </button>
+      )} */}
+
+      {/* Voice Call Component - Modal/Overlay */}
+      {/* {showVoiceCall && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="relative">
+            <button
+              onClick={() => setShowVoiceCall(false)}
+              className="absolute -top-2 -right-2 w-8 h-8 bg-gray-600 text-white rounded-full flex items-center justify-center hover:bg-gray-700 z-10"
+              title="Close"
+            >
+              ×
+            </button>
+            <VoiceCall onClose={() => setShowVoiceCall(false)} />
+          </div>
+        </div>
+      )} */}
 
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (

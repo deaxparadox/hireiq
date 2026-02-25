@@ -152,14 +152,13 @@ class DatabaseAuthManager:
         try:
             result = self.supabase.table('user_profiles').select('*').eq('user_id', user_id).execute()
 
-            print(f"🔍 DB: Profile query result: {result.data}")
-
             if result.data and len(result.data) > 0:
                 print(f"✅ DB: Found profile for user {user_id}")
                 return result.data[0]
-            else:
-                print(f"⚠️ DB: No profile found for user {user_id}")
-                return None
+            # No row yet is normal for new users (e.g. before voice onboarding) — not an error
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(f"DB: No profile yet for user {user_id} (normal for first-time users)")
+            return None
 
         except Exception as e:
             print(f"❌ DB: Failed to get user profile {user_id}: {e}")

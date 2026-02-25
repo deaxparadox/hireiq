@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function FinalCTASection() {
   return (
-    <section className="py-24 bg-gradient-to-br from-accent to-accent-hover">
+    <section className="py-9 bg-gradient-to-br from-accent to-accent-hover">
       <div className="container mx-auto px-6">
         {/* Main CTA */}
         <div className="text-center mb-20">
@@ -17,7 +17,7 @@ export default function FinalCTASection() {
           </p>
           <Link
             href="/app"
-            className="inline-flex items-center gap-2 px-10 py-5 bg-white text-accent rounded-lg font-bold text-lg hover:shadow-2xl transition-all duration-300 hover:scale-105"
+            className="inline-flex items-center gap-2 px-10 py-2.5 bg-white text-accent rounded-lg font-bold text-lg hover:shadow-2xl transition-all duration-300 hover:scale-105"
           >
             Start Free Now <ArrowRight className="w-5 h-5" />
           </Link>
@@ -41,10 +41,10 @@ export default function FinalCTASection() {
             <div>
               <h4 className="text-white font-semibold mb-4">Product</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Features</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Pricing</a></li>
-                <li><a href="#demo" className="text-white/70 hover:text-white transition-colors">Demo</a></li>
-                <li><a href="/auth/login" className="text-white/70 hover:text-white transition-colors">Login</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Features</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Pricing</a></li>
+                <li><a href="#demo" className="text-black hover:text-blue-800 transition-colors">Demo</a></li>
+                <li><a href="/auth/login" className="text-black hover:text-blue-800 transition-colors">Login</a></li>
               </ul>
             </div>
 
@@ -52,10 +52,10 @@ export default function FinalCTASection() {
             <div>
               <h4 className="text-white font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">About</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Blog</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Careers</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Contact</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">About</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Blog</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Careers</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Contact</a></li>
               </ul>
             </div>
 
@@ -63,10 +63,10 @@ export default function FinalCTASection() {
             <div>
               <h4 className="text-white font-semibold mb-4">Legal</h4>
               <ul className="space-y-2 text-sm">
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Privacy Policy</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Terms of Service</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">Cookie Policy</a></li>
-                <li><a href="#" className="text-white/70 hover:text-white transition-colors">GDPR</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Privacy Policy</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Terms of Service</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">Cookie Policy</a></li>
+                <li><a href="#" className="text-black hover:text-blue-800 transition-colors">GDPR</a></li>
               </ul>
             </div>
           </div>

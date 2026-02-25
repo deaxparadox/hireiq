@@ -38,7 +38,7 @@ import uuid
 import logging
 import json
 
-from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes, email_routes, email_webhooks
+from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes, email_routes, email_webhooks, livekit_routes
 
 # Core imports
 from config.settings import settings
@@ -148,6 +148,7 @@ app.include_router(engage_routes.router)
 app.include_router(tracking_routes.router)
 app.include_router(email_routes.router)
 app.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
+app.include_router(livekit_routes.router)  # LiveKit token service
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
@@ -641,14 +642,13 @@ async def get_user_profile_endpoint(request: Request):
                 "profile_exists": True,
                 "field_count": len(profile)
             }
-        else:
-            logger.info(f"   - No profile found")
-            return {
-                "profile": {},
-                "user_email": current_user.email, 
-                "profile_exists": False,
-                "field_count": 0
-            }
+        # No profile yet is normal for new users (e.g. before voice onboarding)
+        return {
+            "profile": {},
+            "user_email": current_user.email,
+            "profile_exists": False,
+            "field_count": 0
+        }
             
     except Exception as e:
         logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")

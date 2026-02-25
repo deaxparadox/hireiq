@@ -4,7 +4,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { X, Check, User, Users, Gift, Building2 } from 'lucide-react';
+import { X, Check, User, Users, Gift } from 'lucide-react';
 import { debugLog } from '../../lib/debugLog';
 
 interface UpgradePlanModalProps {
@@ -126,33 +126,40 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header */}
-      <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Select Your Plan</h2>
+    <div className="fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]">
+      <div className="shrink-0 px-4 sm:px-6 py-5 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-sm">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
+              Select Your Plan
+            </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 max-w-xl">
+              Choose the plan that fits your goals. Upgrade anytime.
+            </p>
+          </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2"
           >
-            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="border-b border-gray-200 bg-white">
-        <nav className="flex px-6 gap-8">
+      <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+        <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto" aria-label="Plan categories">
           {TABS.map((tab) => (
             <button
               key={tab.key}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-                activeTab === tab.key
-                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
+              type="button"
               onClick={() => setActiveTab(tab.key)}
+              className={`shrink-0 py-3.5 px-3 text-sm cursor-pointer font-medium rounded-t-lg transition-colors border-b-2 -mb-px flex items-center gap-2 ${
+                activeTab === tab.key
+                  ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-background)]'
+                  : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/50'
+              }`}
             >
               <tab.icon className="w-4 h-4" />
               {tab.label}
@@ -162,108 +169,104 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Sidebar */}
-        <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+        <div className="shrink-0 w-full lg:w-72 p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] bg-[var(--color-card)]">
+          <h3 className="text-base font-semibold text-[var(--color-text-primary)] mb-1.5" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {activeTab === 'personal' ? 'Personal Plans' : 'Team Plans'}
           </h3>
-          <p className="text-sm text-gray-500 leading-relaxed mb-6">
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">
             {activeTab === 'personal'
               ? 'Unlock your career potential with personalized coaching and unlimited searches.'
               : 'Empower your team with collaborative career development tools.'}
           </p>
 
-          {/* Free Tier Info */}
-          <div className="p-5 rounded-xl border border-gray-200 bg-gray-50 mb-6">
+          <div className="p-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] shadow-sm mb-5">
             <div className="flex items-center gap-2 mb-2">
               <Gift className="w-4 h-4 text-[var(--color-accent)]" />
-              <h4 className="text-sm font-semibold text-gray-900">Free Tier</h4>
+              <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">Free Tier</h4>
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-[var(--color-text-secondary)]">
               50 searches per month included. Upgrade for unlimited searches and personal career help.
             </p>
           </div>
 
-          {/* Help Link */}
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-[var(--color-text-muted)]">
             Questions?{' '}
-            <a href="#" className="text-[var(--color-accent)] hover:underline">
+            <a href="#" className="text-[var(--color-accent)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-1 rounded">
               Contact support
             </a>
           </p>
         </div>
 
-        {/* Right Content Area */}
-        <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
-          <div className="max-w-3xl">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[var(--color-background)]">
+          <div className="max-w-3xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {plans.map((plan) => (
                 <div
                   key={plan.id}
-                  className="flex flex-col rounded-xl border border-gray-200 bg-white overflow-hidden"
+                  className={`flex flex-col rounded-2xl border overflow-hidden transition-shadow hover:shadow-md ${
+                    plan.popular
+                      ? 'border-[var(--color-accent)]/40 bg-[var(--color-card)] shadow-sm ring-1 ring-[var(--color-accent)]/20'
+                      : 'border-[var(--color-border)] bg-[var(--color-card)] shadow-sm'
+                  }`}
                 >
-                  {/* Plan Content */}
-                  <div className="flex-1 p-6">
-                    {/* Plan Header */}
-                    <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-lg font-semibold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                  <div className="flex-1 p-5 sm:p-6">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                      <h3 className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
                         {plan.name}
                       </h3>
                       {plan.popular && (
-                        <span className="px-2.5 py-1 text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-full">
+                        <span className="shrink-0 px-2.5 py-1 text-xs font-semibold text-[var(--color-accent)] bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-full">
                           Popular
                         </span>
                       )}
                     </div>
 
-                    {/* Price */}
                     <div className="mb-4">
                       {plan.price > 0 ? (
-                        <div className="flex items-baseline">
-                          <span className="text-2xl font-bold text-gray-900">
-                            ${plan.price}.00
+                        <div className="flex items-baseline flex-wrap gap-1">
+                          <span className="text-2xl font-bold text-[var(--color-text-primary)]">
+                            ${plan.price}
                           </span>
-                          <span className="ml-1.5 text-sm text-gray-500">
+                          <span className="text-sm text-[var(--color-text-secondary)]">
                             {plan.period}
                           </span>
                         </div>
                       ) : (
-                        <span className="text-lg font-medium text-gray-500">
+                        <span className="text-lg font-semibold text-[var(--color-text-secondary)]">
                           {plan.period}
                         </span>
                       )}
                     </div>
 
-                    {/* Description */}
-                    <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+                    <p className="text-sm text-[var(--color-text-secondary)] mb-5 leading-relaxed">
                       {plan.description}
                     </p>
 
-                    {/* CTA Button */}
                     <button
+                      type="button"
                       onClick={() => {
                         debugLog('Selected plan:', plan.id);
                         onClose();
                       }}
-                      className={`w-full py-3 px-4 rounded-lg text-sm font-medium transition-colors mb-6 ${
+                      className={`w-full py-3 px-4 rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 mb-5 ${
                         plan.buttonStyle === 'primary'
-                          ? 'bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)]'
-                          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                          ? 'bg-[var(--color-accent)] text-white hover:opacity-90 shadow-sm cursor-pointer'
+                          : 'bg-[var(--color-background)] text-[var(--color-text-primary)] border cursor-pointer border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)]/30'
                       }`}
                     >
                       {plan.buttonText}
                     </button>
 
-                    {/* Features List */}
-                    <ul className="space-y-3">
+                    <ul className="space-y-3" role="list">
                       {plan.features.map((feature, index) => (
                         <li key={index} className="flex items-start gap-3">
                           <Check
                             className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-accent)]"
-                            strokeWidth={2}
+                            strokeWidth={2.5}
+                            aria-hidden
                           />
-                          <span className="text-sm text-gray-600 leading-snug">
+                          <span className="text-sm text-[var(--color-text-secondary)] leading-snug">
                             {feature}
                           </span>
                         </li>
@@ -271,21 +274,20 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
                     </ul>
                   </div>
 
-                  {/* Plan Footer */}
                   {plan.footerNote && (
-                    <div className="px-6 py-4 border-t border-gray-100">
-                      <p className="text-xs text-gray-400">
+                    <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--color-border)] bg-[var(--color-background)]">
+                      <p className="text-xs text-[var(--color-text-muted)]">
                         {plan.footerNote.includes('billing') ? (
                           <>
                             Existing subscriber?{' '}
-                            <a href="#" className="text-gray-500 underline hover:text-gray-700">
+                            <a href="#" className="text-[var(--color-accent)] underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-1 rounded">
                               See billing help
                             </a>
                           </>
                         ) : plan.footerNote.includes('policies') ? (
                           <>
                             For personal use only and subject to our{' '}
-                            <a href="#" className="text-gray-500 underline hover:text-gray-700">
+                            <a href="#" className="text-[var(--color-accent)] underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-1 rounded">
                               policies
                             </a>
                           </>

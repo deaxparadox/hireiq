@@ -1,0 +1,173 @@
+"use client";
+
+import { useState, useEffect, useCallback } from 'react';
+import { getLiveKitToken } from '../lib/livekitApi';
+import { useAuth } from './useAuth';
+
+// LiveKit types (will be available after installing livekit-client)
+type Room = any;
+type RoomEvent = any;
+type RemoteParticipant = any;
+
+export interface UseLiveKitReturn {
+  room: Room | null;
+  isConnected: boolean;
+  isConnecting: boolean;
+  error: string | null;
+  connect: (roomName: string) => Promise<void>;
+  disconnect: () => Promise<void>;
+  toggleMicrophone: () => void;
+  isMuted: boolean;
+}
+
+export const useLiveKit = (): UseLiveKitReturn => {
+  const [room, setRoom] = useState<Room | null>(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const { session } = useAuth();
+
+  const connect = useCallback(
+    async (roomName: string) => {
+      // if (!session?.user?.email) {
+      //   const err = 'User not authenticated';
+      //   setError(err);
+      //   throw new Error(err);
+      // }
+
+      setIsConnecting(true);
+      setError(null);
+
+      try {
+        if (!session?.user?.id || !session?.access_token) {
+          const err = 'Please sign in to start a voice call.';
+          setError(err);
+          throw new Error(err);
+        }
+        // Get token from backend (backend requires auth and uses authenticated user_id as identity)
+        const tokenData = await getLiveKitToken(
+          session.user.id,
+          roomName,
+          session.access_token
+        );
+        if (!tokenData?.token) throw new Error('Failed to get voice call token. Please sign in and try again.');
+
+        // Get LiveKit URL from environment
+        const livekitUrl = process.env.NEXT_PUBLIC_LIVEKIT_URL;
+        if (!livekitUrl) {
+          const err = 'LIVEKIT_URL not configured in environment';
+          setError(err);
+          throw new Error(err);
+        }
+
+        // Dynamically import LiveKit client (only when needed)
+        const { Room, RoomEvent } = await import('livekit-client');
+
+        // Create and connect to room
+        const newRoom = new Room({
+          // Configure room options
+          adaptiveStream: true,
+          dynacast: true,
+        });
+
+        // Connect to LiveKit server
+        await newRoom.connect(livekitUrl, tokenData.token);
+
+        // Set up event listeners
+        newRoom.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
+          console.log('✅ Participant connected:', participant.identity);
+          newRoom.localParticipant.setMicrophoneEnabled(true);
+          setIsMuted(false);
+          // if (participant.name === 'Akira' || participant.isAgent) {
+          //   console.log('✅ Voice agent (Akira) connected');
+          // }
+        });
+        console.log('newRoom', newRoom);
+
+        newRoom.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
+          console.log('❌ Participant disconnected:', participant.identity);
+        });
+
+        newRoom.on(RoomEvent.Disconnected, () => {
+          console.log('❌ Room disconnected');
+          setIsConnected(false);
+          setRoom(null);
+        });
+
+        newRoom.on(RoomEvent.Reconnecting, () => {
+          console.log('🔄 Reconnecting to room...');
+        });
+
+        newRoom.on(RoomEvent.Reconnected, () => {
+          console.log('✅ Reconnected to room');
+        });
+
+        // Enable microphone by default
+        await newRoom.localParticipant.setMicrophoneEnabled(true);
+        setIsMuted(false);
+
+        setRoom(newRoom);
+        setIsConnected(true);
+        setError(null);
+      } catch (err: any) {
+        console.error('Failed to connect to LiveKit:', err);
+        setError(err.message || 'Failed to connect to voice call');
+        setIsConnected(false);
+        setRoom(null);
+        throw err;
+      } finally {
+        setIsConnecting(false);
+      }
+    },
+    [session]
+  );
+
+  const disconnect = useCallback(async () => {
+    if (room) {
+      try {
+        room.disconnect();
+        setRoom(null);
+        setIsConnected(false);
+        setIsMuted(false);
+        setError(null);
+      } catch (err) {
+        console.error('Error disconnecting from room:', err);
+        setError('Failed to disconnect');
+      }
+    }
+  }, [room]);
+
+  const toggleMicrophone = useCallback(async () => {
+    if (room) {
+      try {
+        const enabled = !isMuted;
+        await room.localParticipant.setMicrophoneEnabled(enabled);
+        setIsMuted(!enabled);
+      } catch (err) {
+        console.error('Error toggling microphone:', err);
+        setError('Failed to toggle microphone');
+      }
+    }
+  }, [room, isMuted]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (room) {
+        // room.disconnect();
+      }
+    };
+  }, [room]);
+
+  return {
+    room,
+    isConnected,
+    isConnecting,
+    error,
+    connect,
+    disconnect,
+    toggleMicrophone,
+    isMuted,
+  };
+};

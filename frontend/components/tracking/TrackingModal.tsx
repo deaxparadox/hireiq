@@ -171,7 +171,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
             aria-label="Close"
             className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors"
           >
-            <X className="w-6 h-6 text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]" />
+            <X className="w-6 h-6 text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-secondary)]" />
           </button>
         </div>
       </div>

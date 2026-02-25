@@ -1,40 +1,54 @@
 'use client';
 
+import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { MessageSquare, Search, BarChart3 } from 'lucide-react';
 
+const steps = [
+  {
+    icon: MessageSquare,
+    title: 'Chat',
+    description: 'Tell our AI where you want to go next',
+    details: 'Share your skills, experience, and career goals in natural conversation. Akira extracts your profile automatically.',
+    color: 'from-blue-500 to-blue-600',
+    bgColor: 'bg-blue-50',
+    textColor: 'text-blue-700',
+  },
+  {
+    icon: Search,
+    title: 'Explore',
+    description: 'Browse ranked companies and recruiters outside the chat',
+    details: 'Get personalized matches with detailed reasoning, active job counts, and recruiter contacts—all organized by relevance.',
+    color: 'from-violet-500 to-violet-600',
+    bgColor: 'bg-violet-50',
+    textColor: 'text-violet-700',
+  },
+  {
+    icon: BarChart3,
+    title: 'Track',
+    description: 'Track applications and never miss a follow-up',
+    details: 'Save companies, manage your pipeline, and keep all your career search organized in one place.',
+    color: 'from-emerald-500 to-emerald-600',
+    bgColor: 'bg-emerald-50',
+    textColor: 'text-emerald-700',
+  },
+];
+
+const cardVariants = {
+  hidden: { opacity: 0, scale: 0.88 },
+  visible: (i: number) => ({
+    opacity: 1,
+    scale: 1,
+    transition: { delay: i * 1, duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] },
+  }),
+};
+
 export default function HowItWorksSection() {
-  const steps = [
-    {
-      icon: MessageSquare,
-      title: 'Chat',
-      description: 'Tell our AI where you want to go next',
-      details: 'Share your skills, experience, and career goals in natural conversation. Akira extracts your profile automatically.',
-      color: 'from-blue-500 to-blue-600',
-      bgColor: 'bg-blue-50',
-      textColor: 'text-blue-700',
-    },
-    {
-      icon: Search,
-      title: 'Explore',
-      description: 'Browse ranked companies and recruiters outside the chat',
-      details: 'Get personalized matches with detailed reasoning, active job counts, and recruiter contacts—all organized by relevance.',
-      color: 'from-violet-500 to-violet-600',
-      bgColor: 'bg-violet-50',
-      textColor: 'text-violet-700',
-    },
-    {
-      icon: BarChart3,
-      title: 'Track',
-      description: 'Track applications and never miss a follow-up',
-      details: 'Save companies, manage your pipeline, and keep all your career search organized in one place.',
-      color: 'from-emerald-500 to-emerald-600',
-      bgColor: 'bg-emerald-50',
-      textColor: 'text-emerald-700',
-    },
-  ];
+  const sectionRef = useRef<HTMLElement>(null);
+  const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
 
   return (
-    <section className="py-24 bg-[var(--color-background)] scroll-fade-in">
+    <section ref={sectionRef} className="py-24 bg-[var(--color-background)] scroll-fade-in">
       <div className="container mx-auto px-6">
         <div className="text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold text-text-primary mb-4" style={{ fontFamily: 'var(--font-serif), Georgia, serif' }}>
@@ -45,10 +59,14 @@ export default function HowItWorksSection() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-8 relative">
           {steps.map((step, index) => (
-            <div
+            <motion.div
               key={step.title}
+              custom={index}
+              variants={cardVariants}
+              initial="hidden"
+              animate={isInView ? 'visible' : 'hidden'}
               className="relative p-8 rounded-2xl border-2 border-[var(--color-border-light)] hover:border-accent/30 transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5 group"
             >
               {/* Step number */}
@@ -80,38 +98,9 @@ export default function HowItWorksSection() {
               </p>
 
               {/* Decorative element */}
-              <div className={`absolute -bottom-2 -right-2 w-24 h-24 ${step.bgColor} rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
-            </div>
+              <div className={`absolute -bottom-2 -right-2 w-24 h-24 ${step.bgColor} rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
+            </motion.div>
           ))}
-        </div>
-
-        {/* Connection arrows (desktop only) */}
-        <div className="hidden md:block">
-          <div className="relative -mt-40 mb-24">
-            <svg className="w-full h-24" viewBox="0 0 1200 100" preserveAspectRatio="none">
-              <defs>
-                <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-                  <polygon points="0 0, 10 3, 0 6" fill="var(--color-accent)" opacity="0.3" />
-                </marker>
-              </defs>
-              <path
-                d="M 300 50 Q 450 20, 600 50"
-                stroke="var(--color-accent)"
-                strokeWidth="2"
-                fill="none"
-                opacity="0.3"
-                markerEnd="url(#arrowhead)"
-              />
-              <path
-                d="M 700 50 Q 850 20, 1000 50"
-                stroke="var(--color-accent)"
-                strokeWidth="2"
-                fill="none"
-                opacity="0.3"
-                markerEnd="url(#arrowhead)"
-              />
-            </svg>
-          </div>
         </div>
       </div>
     </section>

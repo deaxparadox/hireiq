@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Personalize flow: login-first, voice bot, profile + assessment save (2025-02-20)
+- **Require login for Personalize**: Clicking "Personalize" on the landing page now sends unauthenticated users to login/signup; after sign-in they are redirected back to `/app?view=profile` to start the voice bot.
+- **Auth-gate**: `/app?view=profile` redirects to `/auth/login?returnUrl=/app?view=profile` when the user is not logged in.
+- **Login/signup returnUrl**: Auth pages read `returnUrl` from query and redirect to it after successful login; signup "Create one" link preserves returnUrl.
+- **LiveKit token requires auth**: `POST /livekit/token` now requires authentication; identity is set from the authenticated user's ID (not from request body).
+- **Voice agent user_id**: The agent receives the participant's LiveKit identity (Supabase user ID) and uses it to save profile and assessment:
+  - **user_profiles**: Insert new row when user has no profile (by `user_id` or `resume_email`); update existing by `resume_email` or `user_id`; always set `user_id` when available.
+  - **user_assessments**: After each voice onboarding, assessment scores are written only to `user_assessments` when `user_id` is present (`interview_analytics` removed). Expected columns: `user_id`, `resume_email`, `communication_clarity`, `technical_depth`, `domain_expertise`, `problem_solving_rigor`, `ownership_accountability`, `experience_consistency`, `impact_evidence`, `overall_credibility`.
+- **Frontend**: `getLiveKitToken` accepts optional `accessToken` and sends it as Bearer; `useLiveKit` requires session and passes `session.access_token`; profile view only opens when authenticated.
+
 #### DB-First Search Policy (2025-12-26) 🎯 TIERING
 - **Feature**: Chat now prioritizes database-backed companies (Tier A/B) over LLM-generated (Tier C)
 - **Policy Clarification**:

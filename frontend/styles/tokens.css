@@ -37,7 +37,7 @@
   --color-warning-light: #FEF3C7;
 
   /* Typography scale */
-  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-family: var(--font-manrope), 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-family-serif: var(--font-serif), 'DM Serif Display', 'Georgia', serif;
   --font-size-xs: 0.75rem;    /* 12px */
   --font-size-sm: 0.875rem;   /* 14px */

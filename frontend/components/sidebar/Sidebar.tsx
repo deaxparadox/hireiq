@@ -61,18 +61,23 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const [showDiscoverModal, setShowDiscoverModal] = useState(false);
   const [showTrackingModal, setShowTrackingModal] = useState(false);
 
-  const { user, signOut, session } = useAuth();
+  const { user, signOut, session, loading: authLoading } = useAuth();
   const toast = useToast();
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  // Auto-open Profile modal when navigating with ?view=profile
+  // Personalize flow: require login first; redirect to login with returnUrl if not authenticated
   useEffect(() => {
-    if (searchParams.get('view') === 'profile') {
-      setActiveNav('profile');
-      setShowProfileModal(true);
+    if (authLoading) return;
+    if (searchParams.get('view') !== 'profile') return;
+    if (!user) {
+      const returnUrl = encodeURIComponent('/app?view=profile');
+      router.replace(`/auth/login?returnUrl=${returnUrl}`);
+      return;
     }
-  }, [searchParams]);
+    setActiveNav('profile');
+    setShowProfileModal(true);
+  }, [searchParams, user, authLoading, router]);
 
   // Calculate profile completion based on database profile (27 total fields)
   const calculateProfileCompletion = (profile: Record<string, any>) => {
@@ -538,6 +543,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           }
         }}
         userToken={session?.access_token}
+        startWithVoice={searchParams.get('view') === 'profile'}
       />
 
       <SavedCompaniesKanban

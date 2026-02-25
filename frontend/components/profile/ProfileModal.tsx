@@ -1,11 +1,10 @@
 // frontend/components/profile/ProfileModal.tsx
 // Mercor-inspired profile design with horizontal tabs, two-column layout, and indigo-violet FAB
 
-import React, { useState, useEffect } from 'react';
-import {
-  XMarkIcon,
-  CheckIcon,
-} from '@heroicons/react/24/outline';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { AkiraOnboarding } from '../voice/AkiraOnboarding';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -20,6 +19,8 @@ interface ProfileModalProps {
   currentProfile?: ProfileData;
   onProfileUpdate?: (profile: ProfileData) => void;
   userToken?: string;
+  /** When true (e.g. Personalize flow), show voice first then form after save. When false (Profile button), show form immediately with fetched data. */
+  startWithVoice?: boolean;
 }
 
 // All profile fields for accurate completion calculation
@@ -91,6 +92,16 @@ const PROFILE_FIELDS = {
       { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text', hint: 'How you handle change and solve problems' },
       { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics' }
     ]
+  },
+  persona: {
+    title: "Your Persona",
+    description: "How you show up at work: communication, leadership style, and personality. This helps match you with roles and teams that fit.",
+    fields: [
+      { key: 'communication_style', label: 'Communication Style', type: 'text', hint: 'How you communicate with others' },
+      { key: 'teamwork_leadership', label: 'Teamwork & Leadership', type: 'text', hint: 'Your approach to working with teams' },
+      { key: 'adaptability_creativity', label: 'Adaptability & Creativity', type: 'text', hint: 'How you handle change and solve problems' },
+      { key: 'personality_type', label: 'Personality Type', type: 'text', hint: 'Your personality characteristics' }
+    ]
   }
 };
 
@@ -102,9 +113,8 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: 'careerPriorities', label: 'Priorities' },
   { key: 'resume', label: 'Resume' },
   { key: 'softSkills', label: 'Power Skills' },
+  { key: 'persona', label: 'Your Persona' },
 ];
-
-const PERSONA_TAB = { key: 'persona' as TabKey, label: 'Your Persona' };
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
   isOpen,
@@ -112,17 +122,49 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   sessionId,
   currentProfile = {},
   onProfileUpdate,
-  userToken
+  userToken,
+  startWithVoice = true
 }) => {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
   const [isSaving, setIsSaving] = useState(false);
   const [showAssessment, setShowAssessment] = useState(false);
+  const [profileComplete, setProfileComplete] = useState(false);
+  // When true, show the full tabbed form (data from API). When false and startWithVoice, show voice.
+  const [showFormView, setShowFormView] = useState(!startWithVoice);
+  // When true, we've done the initial "is profile already complete?" check (Personalize flow only).
+  const [profileCheckDone, setProfileCheckDone] = useState(!startWithVoice);
+  const hasShownCompleteToast = useRef(false);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Ref for portfolio cache clear (used when profile is saved so Persona tab can regenerate)
+  const portfolioCacheClearRef = useRef<{ clearCache?: () => void }>({});
 
-  // Initialize data when modal opens or props change
+  const REQUIRED_PROFILE_FIELDS = [
+    'resume_full_name', 'resume_email', 'target_role', 'target_industry',
+    'target_location', 'current_role', 'preferred_hours_per_week',
+    'availability_to_start', 'visa_sponsorship_required', 'working_language_pref',
+    'work_life_balance_priority', 'career_growth_priority', 'tech_stack_priority',
+    'diversity_inclusion_priority', 'purpose_culture_priority', 'location_flexibility_priority',
+    'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type'
+  ];
+
+  const isProfileComplete = (profile: Record<string, unknown>) =>
+    REQUIRED_PROFILE_FIELDS.every(f => {
+      const v = profile[f];
+      return v !== null && v !== undefined && v !== '';
+    });
+
   useEffect(() => {
-    // Initialize with default values for career priorities (defaults to 3 if not set)
+    if (!isOpen) {
+      hasShownCompleteToast.current = false;
+      setShowFormView(!startWithVoice);
+      setProfileCheckDone(!startWithVoice);
+    }
+  }, [isOpen, startWithVoice]);
+
+  // Initialize profileData from currentProfile (e.g. Sidebar fetches and passes it)
+  useEffect(() => {
     const initialData = {
       ...currentProfile,
       purpose_culture_priority: currentProfile?.purpose_culture_priority ?? 3,
@@ -132,9 +174,101 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       tech_stack_priority: currentProfile?.tech_stack_priority ?? 3,
       location_flexibility_priority: currentProfile?.location_flexibility_priority ?? 3,
     };
-
     setProfileData(initialData);
   }, [currentProfile]);
+
+  // Personalize flow: on open, check if profile is already complete → show form; else show voice agent
+  useEffect(() => {
+    if (!isOpen || !startWithVoice || !userToken) return;
+
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${userToken}` }
+        });
+        if (!response.ok || cancelled) {
+          setProfileCheckDone(true);
+          return;
+        }
+        const data = await response.json();
+        const profile = data.profile || {};
+        if (cancelled) return;
+
+        setProfileCheckDone(true);
+        if (isProfileComplete(profile)) {
+          const merged = {
+            ...profile,
+            purpose_culture_priority: profile.purpose_culture_priority ?? 3,
+            diversity_inclusion_priority: profile.diversity_inclusion_priority ?? 3,
+            career_growth_priority: profile.career_growth_priority ?? 3,
+            work_life_balance_priority: profile.work_life_balance_priority ?? 3,
+            tech_stack_priority: profile.tech_stack_priority ?? 3,
+            location_flexibility_priority: profile.location_flexibility_priority ?? 3,
+          };
+          setProfileData(merged);
+          setShowFormView(true);
+          if (onProfileUpdate) onProfileUpdate(merged);
+        }
+      } catch (e) {
+        if (!cancelled) setProfileCheckDone(true);
+        console.error('Error checking profile:', e);
+      }
+    };
+    check();
+    return () => { cancelled = true; };
+  }, [isOpen, startWithVoice, userToken, onProfileUpdate]);
+
+  // Poll GET /user/profile when in voice flow; when complete, fetch profile and switch to form view (no redirect)
+  useEffect(() => {
+    if (!isOpen || !userToken || !startWithVoice || showFormView || !profileCheckDone) return;
+
+    const fetchAndShowForm = async () => {
+      try {
+        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+          method: 'GET',
+          headers: { 'Authorization': `Bearer ${userToken}` }
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        const profile = data.profile || {};
+        if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
+
+        hasShownCompleteToast.current = true;
+        setProfileComplete(true);
+        // Merge fetched profile with priority defaults and switch to form view (no redirect)
+        const merged = {
+          ...profile,
+          purpose_culture_priority: profile.purpose_culture_priority ?? 3,
+          diversity_inclusion_priority: profile.diversity_inclusion_priority ?? 3,
+          career_growth_priority: profile.career_growth_priority ?? 3,
+          work_life_balance_priority: profile.work_life_balance_priority ?? 3,
+          tech_stack_priority: profile.tech_stack_priority ?? 3,
+          location_flexibility_priority: profile.location_flexibility_priority ?? 3,
+        };
+        setProfileData(merged);
+        setShowFormView(true);
+        if (onProfileUpdate) onProfileUpdate(merged);
+        toast.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
+      } catch (e) {
+        console.error('Error checking profile:', e);
+      }
+    };
+
+    const POLL_INTERVAL_MS = 8000;
+    const INITIAL_DELAY_MS = 2000;
+    const startDelay = setTimeout(() => {
+      fetchAndShowForm();
+      const interval = setInterval(fetchAndShowForm, POLL_INTERVAL_MS);
+      intervalRef.current = interval;
+    }, INITIAL_DELAY_MS);
+    return () => {
+      clearTimeout(startDelay);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone, onProfileUpdate, toast]);
+  
 
   // Handle field change - accepts strings, numbers, and arrays (for resume fields)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -182,10 +316,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           return;
         }
 
-        // Clear portfolio cache since profile has changed
-        if ((window as any).portfolioClearCache) {
-          (window as any).portfolioClearCache();
-        }
+        // Clear portfolio cache so Your Persona tab can regenerate with new profile data
+        (portfolioCacheClearRef as any).clearCache?.();
 
         // Notify parent
         if (onProfileUpdate) {
@@ -220,318 +352,214 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setShowAssessment(false);
   };
 
-  if (!isOpen) return null;
+  const inputBaseClass = 'w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/40 focus:border-[var(--color-accent)] transition-colors';
 
-  // Check if current tab is a standard form section (not Persona or Resume)
-  const isStandardFormTab = activeTab !== 'persona' && activeTab !== 'resume';
-  const isFormTab = activeTab !== 'persona'; // Resume tab also shows save button
-  const currentSection = isStandardFormTab ? activeTab as keyof typeof PROFILE_FIELDS : null;
-  const missingFields = currentSection ? getMissingFields(currentSection) : [];
-
-  return (
-    <div className="fixed inset-0 bg-[var(--color-card)] z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header - Simple title + close */}
-      <div className="px-6 py-4 border-b border-[var(--color-border)] bg-[var(--color-card)]">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>Profile</h2>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors"
-          >
-            <XMarkIcon className="w-6 h-6 text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]" />
-          </button>
-        </div>
-      </div>
-
-      {/* Tab Navigation - Mercor style with indigo underline */}
-      <div className="border-b border-[var(--color-border)] bg-[var(--color-card)]">
-        <nav className="flex justify-between px-6" role="tablist">
-          <div className="flex gap-8">
-            {TABS.map((tab) => (
+  // Render a single form field (header, text, number, currency, select, rating)
+  const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
+    if (field.type === 'header') {
+      return (
+        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-6 first:mt-0 mb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)] text-base' : ''}`}>
+          {field.label}
+        </h3>
+      );
+    }
+    const value = profileData[field.key];
+    const common = {
+      id: field.key,
+      value: value ?? '',
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => handleFieldChange(field.key, e.target.value),
+      className: inputBaseClass,
+    };
+    if (field.type === 'rating') {
+      const numValue = typeof value === 'number' ? value : Number(value) || 3;
+      return (
+        <div key={field.key} className="space-y-2">
+          <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}</label>
+          <div className="flex flex-wrap gap-2">
+            {[1, 2, 3, 4, 5].map((i) => (
               <button
-                key={tab.key}
-                role="tab"
-                aria-selected={activeTab === tab.key}
-                className={`py-4 text-sm font-medium border-b-2 transition-colors ${
-                  activeTab === tab.key
-                    ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                    : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
-                }`}
-                onClick={() => setActiveTab(tab.key)}
+                key={i}
+                type="button"
+                onClick={() => handleFieldChange(field.key, i)}
+                className={`min-w-[2.75rem] h-11 rounded-xl border text-sm font-semibold transition-all ${numValue === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30' : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)]'}`}
               >
-                {tab.label}
+                {i}
               </button>
             ))}
           </div>
-          <button
-            role="tab"
-            aria-selected={activeTab === PERSONA_TAB.key}
-            className={`py-4 text-sm font-medium border-b-2 transition-colors ${
-              activeTab === PERSONA_TAB.key
-                ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
-            }`}
-            onClick={() => setActiveTab(PERSONA_TAB.key)}
-          >
-            {PERSONA_TAB.label}
-          </button>
-        </nav>
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)] mt-1">{field.hint}</p>}
+        </div>
+      );
+    }
+    if (field.type === 'select') {
+      return (
+        <div key={field.key} className="space-y-1.5">
+          <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+          <select {...common} value={String(value ?? '')} className={common.className + ' cursor-pointer'}>
+            <option value="">Select...</option>
+            {(field.options || []).map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+        </div>
+      );
+    }
+    if (field.type === 'number' || field.type === 'currency') {
+      const numVal = value !== undefined && value !== null && value !== '' ? value : '';
+      return (
+        <div key={field.key} className="space-y-1.5">
+          <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+          <div className="flex items-center gap-2 flex-wrap">
+            <input
+              id={field.key}
+              type="number"
+              placeholder={field.placeholder}
+              className={common.className}
+              value={numVal}
+              onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
+            />
+            {field.suffix && <span className="text-sm text-[var(--color-text-muted)]">{field.suffix}</span>}
+          </div>
+          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+        </div>
+      );
+    }
+    return (
+      <div key={field.key} className="space-y-1.5">
+        <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+        <input {...common} type="text" placeholder={field.placeholder} />
+        {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
       </div>
+    );
+  };
 
-      {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden" role="tabpanel">
-        <div key={activeTab} className="animate-fade-in-up flex-1 flex overflow-hidden">
-        {isStandardFormTab && currentSection ? (
-          <>
-            {/* Left Sidebar - Section info + validation */}
-            <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)] bg-[var(--color-card)]">
-              <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2">
-                {PROFILE_FIELDS[currentSection].title}
-              </h3>
-              <p className="text-sm text-[var(--color-text-muted)] mb-6 leading-relaxed">
-                {PROFILE_FIELDS[currentSection].description}
-              </p>
+  const renderFormSection = (sectionKey: keyof typeof PROFILE_FIELDS) => {
+    const section = PROFILE_FIELDS[sectionKey];
+    if (!section) return null;
+    return (
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
+        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          {section.title}
+        </h3>
+        <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
+        <div className="grid gap-5">
+          {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
+        </div>
+      </div>
+    );
+  };
 
-              {/* Take Assessment button for Power Skills tab */}
-              {activeTab === 'softSkills' && !showAssessment && (
-                <button
-                  onClick={() => setShowAssessment(true)}
-                  className="w-full mt-6 px-4 py-3 bg-[var(--color-accent)] text-white rounded-lg text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors"
-                >
-                  Take Assessment
-                </button>
-              )}
+  if (!isOpen) return null;
 
-              {/* Validation warnings */}
-              {missingFields.length > 0 && (
-                <div className="mt-6">
-                  <p className="text-sm font-medium text-[var(--color-error)] mb-2">Missing required fields:</p>
-                  <ul className="list-disc list-inside text-sm text-[var(--color-error)] space-y-1">
-                    {missingFields.map(field => (
-                      <li key={field}>{field}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+  const isCheckingProfile = startWithVoice && !profileCheckDone;
+  const isVoiceView = startWithVoice && profileCheckDone && !showFormView;
 
-            {/* Right Form Area */}
-            <div className="flex-1 overflow-y-auto p-8 bg-[var(--color-card)]">
-              {/* Show assessment when active on Power Skills tab */}
-              {activeTab === 'softSkills' && showAssessment ? (
-                <div className="max-w-2xl">
-                  <PowerSkillsAssessment
-                    onComplete={handleAssessmentComplete}
-                    onCancel={() => setShowAssessment(false)}
-                  />
-                </div>
-              ) : activeTab === 'softSkills' && !profileData.communication_style && !profileData.teamwork_leadership && !profileData.adaptability_creativity && !profileData.personality_type ? (
-                /* Power Skills empty state — encourage user to take the assessment */
-                <div className="flex flex-col items-center text-center py-16 max-w-md mx-auto">
-                  <div className="w-14 h-14 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center mb-4">
-                    <svg className="w-7 h-7 text-[var(--color-accent)]" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 0 0-2.455 2.456Z" />
-                    </svg>
-                  </div>
-                  <h4 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
-                    Discover Your Power Skills
-                  </h4>
-                  <p className="text-sm text-[var(--color-text-muted)] mb-6">
-                    Take a quick 2-minute assessment to uncover your communication style, leadership approach, and personality traits. This helps us match you with the right teams and cultures.
-                  </p>
-                  <button
-                    onClick={() => setShowAssessment(true)}
-                    className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm font-medium"
-                  >
-                    Start Assessment
-                  </button>
-                </div>
-              ) : (
-              <div className="max-w-2xl space-y-6">
-                {PROFILE_FIELDS[currentSection].fields.map((field) => (
-                  <div key={field.key} className={field.type === 'header' ? 'space-y-1 mt-8 first:mt-0' : 'space-y-2'}>
-                    {field.type === 'header' ? (
-                      /* Section header - displays title with info icon and hint */
-                      <>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-[var(--color-text-primary)]">{field.label}</span>
-                          <div className="w-4 h-4 rounded-full border border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-text-muted)]">i</div>
-                        </div>
-                        {field.hint && (
-                          <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>
-                        )}
-                      </>
-                    ) : (
-                      /* Regular field rendering */
-                      <>
-                        <label className={`block text-sm ${(field as any).bold ? 'font-semibold' : 'font-medium'} text-[var(--color-text-secondary)]`}>
-                          {field.label}
-                          {(field as any).required && <span className="text-[var(--color-error)] ml-1">*</span>}
-                        </label>
-
-                        {field.hint && (
-                          <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>
-                        )}
-
-                        {field.type === 'rating' ? (
-                      <div className="mt-2">
-                        {/* Slider row with labels aligned to slider only */}
-                        <div className="flex items-center gap-4">
-                          <span className="text-xs text-[var(--color-text-muted)] w-20 flex-shrink-0">Not important</span>
-                          <input
-                            type="range"
-                            min="1"
-                            max="5"
-                            step="1"
-                            className="flex-1 h-2 bg-[var(--color-border)] rounded-lg appearance-none cursor-pointer accent-[var(--color-accent)]"
-                            value={profileData[field.key] || 3}
-                            onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          />
-                          <span className="text-xs text-[var(--color-text-muted)] w-20 text-right flex-shrink-0">Very important</span>
-                          <div className="w-10 h-10 flex items-center justify-center bg-[var(--color-accent)] text-white font-semibold rounded-lg text-lg flex-shrink-0">
-                            {profileData[field.key] || 3}
-                          </div>
-                        </div>
-                        {/* Number labels below - aligned with slider */}
-                        <div className="flex gap-4">
-                          <div className="w-20 flex-shrink-0"></div>
-                          <div className="flex-1 flex justify-between text-xs text-[var(--color-text-muted)] mt-1 px-1">
-                            <span>1</span>
-                            <span>2</span>
-                            <span>3</span>
-                            <span>4</span>
-                            <span>5</span>
-                          </div>
-                          <div className="w-20 flex-shrink-0"></div>
-                          <div className="w-10 flex-shrink-0"></div>
-                        </div>
-                      </div>
-                    ) : field.type === 'currency' ? (
-                      <div className="flex items-center border border-[var(--color-border)] rounded-lg focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent-light)] transition-colors duration-200">
-                        <span className="px-4 py-3 text-[var(--color-text-muted)] bg-[var(--color-background)] border-r border-[var(--color-border)] rounded-l-lg">$</span>
-                        <input
-                          type="number"
-                          min="0"
-                          className="flex-1 px-4 py-3 text-sm focus:outline-none rounded-r-lg [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                          value={profileData[field.key] || ''}
-                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder="0"
-                        />
-                        <span className="px-4 py-3 text-[var(--color-text-muted)] bg-[var(--color-background)] border-l border-[var(--color-border)] rounded-r-lg">{(field as any).suffix}</span>
-                      </div>
-                    ) : field.type === 'select' ? (
-                      <select
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none bg-white appearance-none cursor-pointer"
-                        value={profileData[field.key] || ''}
-                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
-                      >
-                        <option value="">Select an option</option>
-                        {(field as any).options?.map((opt: { value: string; label: string }) => (
-                          <option key={opt.value} value={opt.value}>{opt.label}</option>
-                        ))}
-                      </select>
-                    ) : field.type === 'number' ? (
-                      <input
-                        type="number"
-                        min="0"
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                        value={profileData[field.key] || ''}
-                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        placeholder={(field as any).placeholder || ''}
-                      />
-                    ) : field.type === 'timezone' ? (
-                      <select
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none bg-white appearance-none cursor-pointer"
-                        value={profileData[field.key] || ''}
-                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E")`, backgroundPosition: 'right 0.75rem center', backgroundRepeat: 'no-repeat', backgroundSize: '1.5em 1.5em', paddingRight: '2.5rem' }}
-                      >
-                        <option value="">Select timezone</option>
-                        <option value="America/New_York">Eastern Time (ET)</option>
-                        <option value="America/Chicago">Central Time (CT)</option>
-                        <option value="America/Denver">Mountain Time (MT)</option>
-                        <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                        <option value="America/Anchorage">Alaska Time (AKT)</option>
-                        <option value="Pacific/Honolulu">Hawaii Time (HT)</option>
-                        <option value="Europe/London">London (GMT/BST)</option>
-                        <option value="Europe/Paris">Central European (CET)</option>
-                        <option value="Europe/Berlin">Berlin (CET)</option>
-                        <option value="Asia/Dubai">Dubai (GST)</option>
-                        <option value="Asia/Kolkata">India (IST)</option>
-                        <option value="Asia/Singapore">Singapore (SGT)</option>
-                        <option value="Asia/Tokyo">Tokyo (JST)</option>
-                        <option value="Asia/Shanghai">China (CST)</option>
-                        <option value="Australia/Sydney">Sydney (AEST)</option>
-                        <option value="Pacific/Auckland">New Zealand (NZST)</option>
-                      </select>
-                    ) : field.type === 'textarea' ? (
-                      <textarea
-                        className="w-full px-4 py-3 rounded-lg min-h-[120px] resize-y text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none"
-                        value={profileData[field.key] || ''}
-                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
-                      />
-                    ) : (
-                      <input
-                        type="text"
-                        className="w-full px-4 py-3 rounded-lg text-sm transition-colors duration-200 border border-[var(--color-border)] focus:border-[var(--color-accent)] focus:ring-2 focus:ring-[var(--color-accent-light)] focus:outline-none"
-                        value={profileData[field.key] || ''}
-                        onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                        placeholder={(field as any).placeholder || field.hint || `Enter your ${field.label.toLowerCase()}`}
-                      />
-                    )}
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
-              )}
-            </div>
-          </>
-        ) : activeTab === 'resume' ? (
-          /* Resume Tab - Mercor-style structured resume */
-          <div className="flex-1 overflow-y-auto p-8 bg-[var(--color-card)]">
-            <ResumeTab
-              profileData={profileData}
-              onFieldChange={handleFieldChange}
-            />
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]">
+      <div className="shrink-0 px-4 sm:px-6 py-5 sm:py-6 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] relative">
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/30 to-transparent opacity-80" aria-hidden />
+        <div className="flex items-start justify-between gap-4 relative">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
+              {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
+            </h2>
+            <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 max-w-xl leading-relaxed">
+              {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
+            </p>
           </div>
-        ) : (
-          /* Persona Tab - Portfolio Renderer */
-          <div className="flex-1 overflow-y-auto bg-[var(--color-background)]">
-            <PortfolioRenderer
-              profileData={profileData}
-              sessionId={sessionId}
-              userToken={userToken}
-              manualTrigger={true}
-              onError={(error) => {
-                debugError('Portfolio generation error:', error);
-              }}
-              onCacheClear={() => {
-                debugLog('Portfolio cache was cleared');
-              }}
-            />
-          </div>
-        )}
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-all duration-200"
+          >
+            <XMarkIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+          </button>
         </div>
       </div>
 
-      {/* Purple FAB - Save button (bottom-right like Mercor) */}
-      {isFormTab && (
-        <button
-          onClick={handleSave}
-          disabled={isSaving}
-          className="fixed bottom-8 right-8 w-14 h-14 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
-          title="Save Profile"
-        >
-          {isSaving ? (
-            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-          ) : (
-            <CheckIcon className="w-6 h-6" />
-          )}
-        </button>
+      {isCheckingProfile ? (
+        <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
+          <div className="flex flex-col items-center gap-5 animate-fade-in rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-10 py-8 shadow-[var(--shadow-md)]">
+            <div className="auth-spinner w-8 h-8" />
+            <p className="text-sm text-[var(--color-text-secondary)]">Checking your profile...</p>
+            <p className="text-xs text-[var(--color-text-muted)]">This may take a moment</p>
+          </div>
+        </div>
+      ) : isVoiceView ? (
+        <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-bg-gradient-start)] bg-gradient-to-b from-[var(--color-bg-gradient-start)] to-[var(--color-bg-gradient-mid)]">
+          <div className="w-full max-w-2xl animate-fade-in">
+            <AkiraOnboarding onClose={() => {}} />
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)]">
+            <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto scrollbar-thin py-1" aria-label="Profile sections">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 border-b-2 -mb-px ${
+                    activeTab === tab.key
+                      ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
+                      : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
+            <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
+            <div className="max-w-3xl mx-auto animate-fade-in">
+              {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
+              {activeTab === 'essential' && renderFormSection('essential')}
+              {activeTab === 'careerPriorities' && renderFormSection('careerPriorities')}
+              {activeTab === 'softSkills' && renderFormSection('softSkills')}
+              {activeTab === 'persona' && (
+                <div className="min-h-[400px]">
+                  <PortfolioRenderer
+                    profileData={profileData}
+                    sessionId={sessionId}
+                    userToken={userToken}
+                    manualTrigger={true}
+                    onCacheClear={portfolioCacheClearRef as unknown as () => void}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
+            <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-secondary)] font-medium text-sm hover:bg-[var(--color-border-light)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-colors"
+              >
+                Close
+              </button>
+              <button
+                onClick={handleSave}
+                disabled={isSaving || !userToken}
+                className="px-6 py-2.5 rounded-xl bg-[var(--color-accent)] text-white font-semibold text-sm shadow-sm hover:bg-[var(--color-accent-hover)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-accent)] transition-all duration-200"
+              >
+                {isSaving ? (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="auth-spinner w-4 h-4 border-2" aria-hidden />
+                    Saving...
+                  </span>
+                ) : (
+                  'Save profile'
+                )}
+              </button>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );
