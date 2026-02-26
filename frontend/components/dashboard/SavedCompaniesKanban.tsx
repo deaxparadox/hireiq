@@ -6,6 +6,7 @@ import { Building, Plus, Filter, Search, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import KanbanCompanyList from './KanbanCompanyList';
 import KanbanNetworkingPanel from './KanbanNetworkingPanel';
 import type { InlineJob } from './InlineJobCard';
@@ -110,6 +111,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Email draft state
   const [selectedContactForEmail, setSelectedContactForEmail] = useState<Contact | null>(null);
+  const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
 
   const { session } = useAuth();
   const toast = useToast();
@@ -344,16 +346,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     });
   };
 
-  // Clear all interested companies
-  const clearAllInterestedCompanies = async () => {
-    if (!window.confirm('Are you sure you want to remove all saved companies?')) {
-      return;
-    }
+  const openClearAllConfirm = () => setShowClearAllConfirm(true);
 
-    // Delete each company
+  const handleConfirmClearAll = async () => {
+    setShowClearAllConfirm(false);
     for (const company of companies) {
       await deleteCompany(company.id);
     }
+    toast.success('Saved list cleared', 'All saved companies have been removed.');
   };
 
   // ===== Phase 1 Tracking: Status Change Handler =====
@@ -768,7 +768,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
               onDeleteCompany={deleteCompany}
               onFetchJobs={fetchCompanyJobs}
               onToggleJobs={toggleJobsExpansion}
-              onClearAll={clearAllInterestedCompanies}
+              onClearAll={openClearAllConfirm}
               onConnectFirst={handleConnectFirst}
               onApplyTrack={handleApplyTrack}
               onConnectAnyway={handleConnectAnyway}
@@ -849,6 +849,17 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showClearAllConfirm}
+        onClose={() => setShowClearAllConfirm(false)}
+        title="Remove all saved companies?"
+        message="Are you sure you want to remove all saved companies? This cannot be undone."
+        confirmLabel="Remove all"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleConfirmClearAll}
+      />
     </div>
   );
 }

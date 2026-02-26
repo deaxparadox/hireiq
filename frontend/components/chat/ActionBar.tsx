@@ -24,25 +24,11 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
           text: messageContent,
           title: 'Career Discovery Conversation'
         });
-        // Show success notification only if share actually completed
-        const tempDiv = document.createElement('div');
-        tempDiv.textContent = 'Content shared successfully!';
-        tempDiv.className = 'fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg z-[1000]';
-        document.body.appendChild(tempDiv);
-        setTimeout(() => {
-          document.body.removeChild(tempDiv);
-        }, 2000);
+        toast.success('Shared', 'Content shared successfully.');
       } else {
         // Fallback: copy to clipboard
         await navigator.clipboard.writeText(messageContent);
-        // Show user feedback for fallback
-        const tempDiv = document.createElement('div');
-        tempDiv.textContent = 'Copied to clipboard!';
-        tempDiv.className = 'fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded-lg z-[1000]';
-        document.body.appendChild(tempDiv);
-        setTimeout(() => {
-          document.body.removeChild(tempDiv);
-        }, 2000);
+        toast.success('Copied', 'Copied to clipboard.');
       }
     } catch (error) {
       // Check if user canceled the share dialog (this is normal behavior)
@@ -55,22 +41,10 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       // Fallback to clipboard for other errors
       try {
         await navigator.clipboard.writeText(messageContent);
-        const tempDiv = document.createElement('div');
-        tempDiv.textContent = 'Content copied to clipboard!';
-        tempDiv.className = 'fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-[1000]';
-        document.body.appendChild(tempDiv);
-        setTimeout(() => {
-          document.body.removeChild(tempDiv);
-        }, 2000);
+        toast.info('Copied', 'Content copied to clipboard.');
       } catch (clipboardError) {
         debugError('Clipboard error:', clipboardError);
-        const tempDiv = document.createElement('div');
-        tempDiv.textContent = 'Unable to share or copy content. Please try again.';
-        tempDiv.className = 'fixed top-4 right-4 bg-red-600 text-white px-4 py-2 rounded-lg z-[1000]';
-        document.body.appendChild(tempDiv);
-        setTimeout(() => {
-          document.body.removeChild(tempDiv);
-        }, 3000);
+        toast.error('Share failed', 'Unable to share or copy content. Please try again.');
       }
     }
   };
@@ -96,16 +70,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      
-      // Show success feedback
-      const tempDiv = document.createElement('div');
-      tempDiv.textContent = 'Response exported successfully!';
-      tempDiv.className = 'fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-[1000]';
-      document.body.appendChild(tempDiv);
-      setTimeout(() => {
-        document.body.removeChild(tempDiv);
-      }, 2000);
-      
+      toast.success('Exported', 'Response exported successfully.');
     } catch (error) {
       debugError('Export failed:', error);
       toast.error('Export failed', 'Please try again.');
@@ -114,31 +79,9 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
 
   const handleRewrite = async () => {
     try {
-      // Show loading state
-      const loadingDiv = document.createElement('div');
-      loadingDiv.textContent = 'Rewriting response...';
-      loadingDiv.className = 'fixed top-4 right-4 bg-yellow-600 text-white px-4 py-2 rounded-lg z-[1000]';
-      document.body.appendChild(loadingDiv);
-      
       // TODO: Implement actual rewrite API call
-      // const response = await fetch('/api/chat/rewrite', {
-      //   method: 'POST',
-      //   headers: { 'Content-Type': 'application/json' },
-      //   body: JSON.stringify({ messageId, content: messageContent })
-      // });
-      
-      // For now, show placeholder
-      setTimeout(() => {
-        document.body.removeChild(loadingDiv);
-        const successDiv = document.createElement('div');
-        successDiv.textContent = 'Rewrite functionality coming soon!';
-        successDiv.className = 'fixed top-4 right-4 bg-blue-600 text-white px-4 py-2 rounded-lg z-[1000]';
-        document.body.appendChild(successDiv);
-        setTimeout(() => {
-          document.body.removeChild(successDiv);
-        }, 3000);
-      }, 1000);
-      
+      // const response = await fetch('/api/chat/rewrite', { ... });
+      toast.info('Coming soon', 'Rewrite functionality coming soon!');
     } catch (error) {
       debugError('Rewrite failed:', error);
       toast.error('Rewrite failed', 'Please try again.');

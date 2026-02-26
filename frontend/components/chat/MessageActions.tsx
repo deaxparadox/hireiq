@@ -6,6 +6,7 @@ import BreadcrumbsMenu from './BreadcrumbsMenu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
 import { useChat } from '../../hooks/useChat';
 import { useToast } from '../ui/Toast';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 
 interface MessageActionsProps {
@@ -19,7 +20,8 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
   const [showMenu, setShowMenu] = useState(false);
   const [copied, setCopied] = useState(false);
-  
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+
   const { sessionId } = useChat();
   const toast = useToast();
 
@@ -90,29 +92,19 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     setShowMenu(false);
   };
 
-  const handleDelete = async () => {
-    if (confirm('Are you sure you want to delete this message? This action cannot be undone.')) {
-      try {
-        // TODO: Implement delete message API endpoint
-        // For now, just trigger the parent callback
-        onDeleteMessage?.(messageId);
-        
-        // Show success feedback
-        const tempDiv = document.createElement('div');
-        tempDiv.textContent = 'Message deleted successfully!';
-        tempDiv.className = 'fixed top-4 right-4 bg-gray-600 text-white px-4 py-2 rounded-lg z-[1000]';
-        document.body.appendChild(tempDiv);
-        setTimeout(() => {
-          document.body.removeChild(tempDiv);
-        }, 2000);
-        
-      } catch (error) {
-        debugError('Failed to delete message:', error);
-        toast.error('Delete failed', 'Please try again.');
-      }
-    }
-    
+  const handleDelete = () => {
     setShowMenu(false);
+    setShowDeleteConfirm(true);
+  };
+
+  const onConfirmDelete = async () => {
+    try {
+      onDeleteMessage?.(messageId);
+      toast.success('Deleted', 'Message deleted successfully.');
+    } catch (error) {
+      debugError('Failed to delete message:', error);
+      toast.error('Delete failed', 'Please try again.');
+    }
   };
 
   const handleSources = async () => {
@@ -222,6 +214,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
   };
 
   return (
+    <>
     <div className="flex items-center gap-0.5">
       {/* Thumbs Up - Enhanced with micro-interactions */}
       <button
@@ -322,6 +315,18 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         )}
       </div>
     </div>
+
+    <ConfirmModal
+      isOpen={showDeleteConfirm}
+      onClose={() => setShowDeleteConfirm(false)}
+      title="Delete message?"
+      message="Are you sure you want to delete this message? This action cannot be undone."
+      confirmLabel="Delete"
+      cancelLabel="Cancel"
+      variant="danger"
+      onConfirm={onConfirmDelete}
+    />
+    </>
   );
 };
 

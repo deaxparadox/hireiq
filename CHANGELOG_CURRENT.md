@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Hooks**: `useChat.ts` now uses `API_URL` (with fallback) instead of `process.env.NEXT_PUBLIC_API_URL` only, fixing broken requests when env is unset.
 - **Acceptance**: Zero hardcoded localhost URLs in `frontend/components/` and `frontend/app/`; app works when `NEXT_PUBLIC_API_URL` is set to a remote server.
 
+#### Frontend: Remove alert() / ad-hoc notifications (PRD 2.7) (2025-02-26)
+- **Toast-only feedback**: Replaced all ad-hoc `document.createElement('div')` notification patterns with the existing `useToast()` hook so user-facing messages show as styled toasts (success, error, info, warning).
+- **ActionBar.tsx**: Share/copy/export/rewrite feedback now use `toast.success()`, `toast.info()`, `toast.error()` instead of temporary fixed-position divs.
+- **MessageActions.tsx**: Delete success message now uses `toast.success()` instead of a temp div.
+- **Acceptance**: Zero `alert()` calls in codebase; `grep -r "alert(" frontend/components/` returns nothing; all relevant user-facing messages use the toast system (z-[9999], success=green, error=red, warning=amber per existing `components/ui/Toast.tsx`).
+
 #### Personalize flow: login-first, voice bot, profile + assessment save (2025-02-20)
 - **Require login for Personalize**: Clicking "Personalize" on the landing page now sends unauthenticated users to login/signup; after sign-in they are redirected back to `/app?view=profile` to start the voice bot.
 - **Auth-gate**: `/app?view=profile` redirects to `/auth/login?returnUrl=/app?view=profile` when the user is not logged in.

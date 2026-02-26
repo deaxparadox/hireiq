@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
 
@@ -74,6 +75,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
   const [formDueDate, setFormDueDate] = useState('');
   const [formDueTime, setFormDueTime] = useState('09:00');
   const [formSubmitting, setFormSubmitting] = useState(false);
+  const [deleteReminderId, setDeleteReminderId] = useState<string | null>(null);
 
   const { session } = useAuth();
   const toast = useToast();
@@ -202,27 +204,30 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!session?.access_token) return;
-    if (!confirm('Delete this reminder?')) return;
+  const handleDeleteClick = (id: string) => {
+    setShowMoreMenu(null);
+    setDeleteReminderId(id);
+  };
 
+  const handleConfirmDeleteReminder = async () => {
+    if (!deleteReminderId || !session?.access_token) return;
+    const id = deleteReminderId;
     try {
       const response = await fetch(`${API_URL}/api/tracking/reminders/${id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${session.access_token}`,
+          Authorization: `Bearer ${session.access_token}`,
         },
       });
-
       if (!response.ok) {
         throw new Error('Failed to delete reminder');
       }
-
-      setShowMoreMenu(null);
+      toast.success('Reminder deleted', 'Reminder has been removed.');
       fetchReminders();
       onRefresh?.();
     } catch (err) {
       debugError('Error deleting reminder:', err);
+      toast.error('Delete failed', 'Could not delete reminder. Please try again.');
     }
   };
 
@@ -273,6 +278,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
   const upcomingReminders = reminders.filter(r => !r.is_overdue && r.status !== 'completed');
 
   return (
+    <>
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -334,7 +340,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                     reminder={reminder}
                     onComplete={handleComplete}
                     onSnooze={handleSnooze}
-                    onDelete={handleDelete}
+                    onDelete={handleDeleteClick}
                     showSnoozeMenu={showSnoozeMenu}
                     setShowSnoozeMenu={setShowSnoozeMenu}
                     showMoreMenu={showMoreMenu}
@@ -361,7 +367,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                     reminder={reminder}
                     onComplete={handleComplete}
                     onSnooze={handleSnooze}
-                    onDelete={handleDelete}
+                    onDelete={handleDeleteClick}
                     showSnoozeMenu={showSnoozeMenu}
                     setShowSnoozeMenu={setShowSnoozeMenu}
                     showMoreMenu={showMoreMenu}
@@ -491,6 +497,18 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         </div>
       )}
     </div>
+
+    <ConfirmModal
+      isOpen={!!deleteReminderId}
+      onClose={() => setDeleteReminderId(null)}
+      title="Delete reminder?"
+      message="Delete this reminder? This cannot be undone."
+      confirmLabel="Delete"
+      cancelLabel="Cancel"
+      variant="danger"
+      onConfirm={handleConfirmDeleteReminder}
+    />
+    </>
   );
 };
 
