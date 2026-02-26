@@ -10,6 +10,7 @@ import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
 import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 import type { ProfileData } from '../../types';
 
 interface ProfileModalProps {
@@ -184,7 +185,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     let cancelled = false;
     const check = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+        const response = await fetch(`${API_URL}/user/profile`, {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${userToken}` }
         });
@@ -226,7 +227,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     const fetchAndShowForm = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+        const response = await fetch(`${API_URL}/user/profile`, {
           method: 'GET',
           headers: { 'Authorization': `Bearer ${userToken}` }
         });
@@ -298,7 +299,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     try {
       if (userToken) {
-        const saveResponse = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+        const saveResponse = await fetch(`${API_URL}/user/profile`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

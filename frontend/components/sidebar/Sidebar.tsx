@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import { API_URL } from '@/lib/config';
 import { debugError, debugLog } from '../../lib/debugLog';
 import ProfileModal from '../profile/ProfileModal';
 import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
@@ -120,7 +121,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+      const response = await fetch(`${API_URL}/user/profile`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
@@ -144,7 +145,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/role`, {
+      const response = await fetch(`${API_URL}/user/role`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
@@ -207,7 +208,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
         if (confirmed) {
           try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/delete-all-data`, {
+            const response = await fetch(`${API_URL}/user/delete-all-data`, {
               method: 'DELETE',
               headers: {
                 'Authorization': `Bearer ${session?.access_token}`,

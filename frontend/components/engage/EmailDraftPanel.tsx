@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send, AlertCircle } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 
 interface EmailDraftPanelProps {
   contact: {
@@ -120,7 +121,7 @@ export default function EmailDraftPanel({ contact, company, job, onClose, onEmai
     setDraftState('loading');
     setErrorMessage(null);
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiBase = API_URL;
 
     try {
       const response = await fetch(`${apiBase}/api/engage/email-draft`, {
@@ -243,7 +244,7 @@ export default function EmailDraftPanel({ contact, company, job, onClose, onEmai
   // Check if email service is available on mount
   useEffect(() => {
     const checkEmailService = async () => {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const apiBase = API_URL;
       try {
         const response = await fetch(`${apiBase}/api/emails/status`, {
           credentials: 'include',
@@ -269,7 +270,7 @@ export default function EmailDraftPanel({ contact, company, job, onClose, onEmai
     setSendError(null);
     setSendSuccess(false);
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const apiBase = API_URL;
 
     try {
       const response = await fetch(`${apiBase}/api/emails/send`, {

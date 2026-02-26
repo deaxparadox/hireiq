@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from './useAuth';
+import { API_URL } from '@/lib/config';
 import type {
   Message,
   PanelData,
@@ -84,7 +85,7 @@ export const useChat = () => {
     try {
       console.log('🔍 Validating session:', threadId);
       
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/session/validate`, {
+      const response = await fetch(`${API_URL}/api/session/validate`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({ thread_id: threadId })
@@ -222,7 +223,7 @@ export const useChat = () => {
       }
       console.log('Existing session from localStorage:', existingSessionId);
       
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat/initialize`, {
+      const response = await fetch(`${API_URL}/chat/initialize`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -317,7 +318,7 @@ export const useChat = () => {
     setProgress(null);
 
     try {
-      const sseUrl = `${process.env.NEXT_PUBLIC_API_URL}/chat/progress/${currentSessionId}`;
+      const sseUrl = `${API_URL}/chat/progress/${currentSessionId}`;
       console.log('📡 Connecting to SSE progress stream:', sseUrl);
 
       progressEventSource = new EventSource(sseUrl);
@@ -375,7 +376,7 @@ export const useChat = () => {
 
     try {
       console.log('Sending message with session_id:', sessionId);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat`, {
+      const response = await fetch(`${API_URL}/chat`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -464,7 +465,7 @@ export const useChat = () => {
         headers['Authorization'] = `Bearer ${session.access_token}`;
       }
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat/upload`, {
+      const response = await fetch(`${API_URL}/chat/upload`, {
         method: 'POST',
         headers,
         body: formData,

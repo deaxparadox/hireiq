@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { API_URL } from '@/lib/config';
 import {
   Users,
   ScrollText,
@@ -61,7 +62,7 @@ export default function AdminDashboard() {
 
       try {
         console.log('Admin: Fetching user role...');
-        const response = await fetch('http://localhost:8000/user/role', {
+        const response = await fetch(`${API_URL}/user/role`, {
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
 
@@ -96,7 +97,7 @@ export default function AdminDashboard() {
     setError(null);
 
     try {
-      const response = await fetch('http://localhost:8000/admin/analytics', {
+      const response = await fetch(`${API_URL}/admin/analytics`, {
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
 

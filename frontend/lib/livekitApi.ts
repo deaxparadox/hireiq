@@ -5,7 +5,7 @@
  * Handles token generation for LiveKit video/audio rooms
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+import { API_URL } from '@/lib/config';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -61,7 +61,7 @@ export async function getLiveKitToken(
       'Content-Type': 'application/json',
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     };
-    const response = await fetch(`${API_BASE_URL}/livekit/token`, {
+    const response = await fetch(`${API_URL}/livekit/token`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ identity, room }),
@@ -91,7 +91,7 @@ export async function checkLiveKitHealth(): Promise<{
   configured: boolean;
 }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/livekit/health`);
+    const response = await fetch(`${API_URL}/livekit/health`);
 
     if (!response.ok) {
       throw new Error(`Health check failed: ${response.status}`);

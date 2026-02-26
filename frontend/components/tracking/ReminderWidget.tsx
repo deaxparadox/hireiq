@@ -21,6 +21,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 
 interface ReminderWidgetProps {
   companyId?: string;
@@ -88,7 +89,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     setError(null);
 
     try {
-      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders`;
+      let url = `${API_URL}/api/tracking/reminders`;
       if (companyId) {
         url += `?company_id=${companyId}`;
       }
@@ -121,7 +122,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       const dueAt = new Date(`${formDueDate}T${formDueTime}`).toISOString();
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders`, {
+      const response = await fetch(`${API_URL}/api/tracking/reminders`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -157,7 +158,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders/${id}/complete`, {
+      const response = await fetch(`${API_URL}/api/tracking/reminders/${id}/complete`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -181,7 +182,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       const snoozeUntil = new Date(Date.now() + hours * 3600000).toISOString();
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders/${id}/snooze`, {
+      const response = await fetch(`${API_URL}/api/tracking/reminders/${id}/snooze`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -206,7 +207,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     if (!confirm('Delete this reminder?')) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/reminders/${id}`, {
+      const response = await fetch(`${API_URL}/api/tracking/reminders/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,

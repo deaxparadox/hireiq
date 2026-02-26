@@ -6,6 +6,7 @@ import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -86,7 +87,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
+      const response = await fetch(`${API_URL}/api/companies/saved`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`
         }
@@ -215,7 +216,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     try {
       if (isCurrentlySaved) {
         // Unsave company
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/saved/remove`, {
+        const response = await fetch(`${API_URL}/api/companies/saved/remove`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -312,7 +313,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : company.id
         };
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/save`, {
+        const response = await fetch(`${API_URL}/api/companies/save`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

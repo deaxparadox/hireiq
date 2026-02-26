@@ -4,7 +4,7 @@
  * Replaces console.log placeholder implementations with actual API calls
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+import { API_URL } from '@/lib/config';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -100,7 +100,7 @@ class UserInteractionsApi {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     try {
-      const url = `${API_BASE_URL}${endpoint}`;
+      const url = `${API_URL}${endpoint}`;
       
       const response = await fetch(url, {
         headers: this.getAuthHeaders(),

@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Logging**: Rate limit hits logged for monitoring (`rate_limit_global`, `rate_limit_per_route` with path, ip, user_id, retry_after).
 - **Dependency**: `slowapi>=0.1.9` added to `requirements.txt`.
 
+#### Frontend: Fix hardcoded API URLs (PRD 2.6) (2025-02-26)
+- **Shared config**: Added `frontend/lib/config.ts` exporting `API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'` so production can set a remote backend.
+- **Replaced all hardcoded `localhost:8000`**: Admin pages (`app/admin/page.tsx`, `users/page.tsx`, `audit-logs/page.tsx`), Sidebar, TrackingModal, SettingsModal, DiscoverModal, ProfileModal, SavedCompaniesKanban, ActivityTimeline, ReminderWidget, SuggestedContacts, EmailDraftPanel, ChatInterface, PortfolioRenderer, and `lib/livekitApi.ts` / `lib/userInteractionsApi.ts` now use `API_URL` from config.
+- **Hooks**: `useChat.ts` now uses `API_URL` (with fallback) instead of `process.env.NEXT_PUBLIC_API_URL` only, fixing broken requests when env is unset.
+- **Acceptance**: Zero hardcoded localhost URLs in `frontend/components/` and `frontend/app/`; app works when `NEXT_PUBLIC_API_URL` is set to a remote server.
+
 #### Personalize flow: login-first, voice bot, profile + assessment save (2025-02-20)
 - **Require login for Personalize**: Clicking "Personalize" on the landing page now sends unauthenticated users to login/signup; after sign-in they are redirected back to `/app?view=profile` to start the voice bot.
 - **Auth-gate**: `/app?view=profile` redirects to `/auth/login?returnUrl=/app?view=profile` when the user is not logged in.
