@@ -12,6 +12,7 @@ from utils.db_auth import get_user_profile
 
 # FIXED: Import the authentication helper like main.py does
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +62,7 @@ def cache_portfolio(cache_key: str, portfolio: PortfolioResponse) -> None:
 router = APIRouter(prefix="/portfolio", tags=["portfolio"])
 
 @router.post("/generate", response_model=PortfolioResponse)
+@limiter.limit("5/minute")
 async def generate_portfolio(
     portfolio_request: PortfolioRequest,
     request: Request
@@ -170,6 +172,7 @@ async def generate_portfolio(
         )
 
 @router.post("/regenerate", response_model=PortfolioResponse)
+@limiter.limit("5/minute")
 async def regenerate_portfolio(
     portfolio_request: PortfolioRequest,
     request: Request

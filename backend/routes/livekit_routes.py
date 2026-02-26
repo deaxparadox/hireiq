@@ -12,6 +12,7 @@ from livekit import api
 
 from config.settings import settings
 from middleware.auth import require_auth
+from middleware.rate_limit import limiter
 
 logger = logging.getLogger(__name__)
 
@@ -58,8 +59,10 @@ def verify_livekit_config():
 
 
 @router.post("/token", response_model=TokenResponse)
+@limiter.limit("5/minute")
 async def create_token(
     req: TokenRequest,
+    request: Request,
     current_user=Depends(require_auth),
     _config_check: None = Depends(verify_livekit_config)
 ):
@@ -108,6 +111,7 @@ async def create_token(
 
 
 @router.get("/health")
+@limiter.exempt
 async def health():
     """Health check endpoint"""
     return {

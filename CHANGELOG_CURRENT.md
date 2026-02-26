@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Backend rate limiting (PRD 2.1) (2025-02-26)
+- **Rate limiting**: Production-ready rate limits to cap API abuse and Gemini cost.
+- **Global**: 100 requests/minute per IP via `GlobalRateLimitMiddleware` (`backend/middleware/rate_limit.py`). Exempt: `/`, `/health`, `/docs`, `/redoc`, `/openapi.json`, `/livekit/health`.
+- **Per-route (slowapi)**: Per-user when authenticated, else per-IP; default 60/min for GET and other routes.
+  - `POST /chat`: 20/min per user
+  - `POST /chat/initialize`: 10/min per user
+  - `POST /portfolio/generate`, `POST /portfolio/regenerate`: 5/min per user
+  - `POST /livekit/token`: 5/min per user
+- **Responses**: 429 Too Many Requests with `Retry-After` header (seconds).
+- **Logging**: Rate limit hits logged for monitoring (`rate_limit_global`, `rate_limit_per_route` with path, ip, user_id, retry_after).
+- **Dependency**: `slowapi>=0.1.9` added to `requirements.txt`.
+
 #### Personalize flow: login-first, voice bot, profile + assessment save (2025-02-20)
 - **Require login for Personalize**: Clicking "Personalize" on the landing page now sends unauthenticated users to login/signup; after sign-in they are redirected back to `/app?view=profile` to start the voice bot.
 - **Auth-gate**: `/app?view=profile` redirects to `/auth/login?returnUrl=/app?view=profile` when the user is not logged in.
