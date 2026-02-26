@@ -20,9 +20,17 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 
   return (
     <div className="flex flex-col items-center justify-center gap-3">
-      <div className={`${sizeClasses[size]} animate-spin rounded-full border-2 loading-spinner-border`}></div>
+      <div
+        className={`${sizeClasses[size]} animate-spin rounded-full border-2 border-transparent`}
+        style={{
+          borderTopColor: 'var(--color-border)',
+          borderRightColor: 'var(--color-border)',
+          borderBottomColor: 'var(--color-border)',
+          borderLeftColor: 'var(--color-accent)',
+        }}
+      />
       {text && (
-        <p className="text-gray-600 dark:text-gray-400 text-sm">
+        <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
           {text}
         </p>
       )}
