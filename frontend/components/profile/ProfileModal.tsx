@@ -214,7 +214,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         }
       } catch (e) {
         if (!cancelled) setProfileCheckDone(true);
-        console.error('Error checking profile:', e);
+        debugError('Error checking profile:', e);
       }
     };
     check();
@@ -253,7 +253,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         if (onProfileUpdate) onProfileUpdate(merged);
         toast.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
       } catch (e) {
-        console.error('Error checking profile:', e);
+        debugError('Error checking profile:', e);
       }
     };
 

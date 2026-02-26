@@ -2,6 +2,7 @@
 
 import { useRef, useEffect } from "react";
 import { Room, Track, RemoteParticipant, RemoteTrackPublication } from "livekit-client";
+import { debugError } from "../../lib/debugLog";
 
 interface AudioVisualizerProps {
   room: Room | null;
@@ -225,7 +226,7 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
           drawMeters();
         }
       } catch (error) {
-        console.error("Failed to setup mic visualizer:", error);
+        debugError("Failed to setup mic visualizer:", error);
       }
     };
 
@@ -264,7 +265,7 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
             remoteSourcesRef.current.push(source);
             remoteAnalysersRef.current.push(analyser);
           } catch (error) {
-            console.error("Failed to setup remote audio visualizer:", error);
+            debugError("Failed to setup remote audio visualizer:", error);
           }
         })();
       }

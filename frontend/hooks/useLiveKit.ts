@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getLiveKitToken } from '../lib/livekitApi';
 import { useAuth } from './useAuth';
+import { debugLog, debugError } from '../lib/debugLog';
 
 // LiveKit types (will be available after installing livekit-client)
 type Room = any;
@@ -75,32 +76,28 @@ export const useLiveKit = (): UseLiveKitReturn => {
         await newRoom.connect(livekitUrl, tokenData.token);
 
         // Set up event listeners
-        newRoom.on(RoomEvent.ParticipantConnected, (participant: RemoteParticipant) => {
-          console.log('✅ Participant connected:', participant.identity);
+        newRoom.on(RoomEvent.ParticipantConnected, () => {
+          debugLog('Participant connected');
           newRoom.localParticipant.setMicrophoneEnabled(true);
           setIsMuted(false);
-          // if (participant.name === 'Akira' || participant.isAgent) {
-          //   console.log('✅ Voice agent (Akira) connected');
-          // }
         });
-        console.log('newRoom', newRoom);
 
-        newRoom.on(RoomEvent.ParticipantDisconnected, (participant: RemoteParticipant) => {
-          console.log('❌ Participant disconnected:', participant.identity);
+        newRoom.on(RoomEvent.ParticipantDisconnected, () => {
+          debugLog('Participant disconnected');
         });
 
         newRoom.on(RoomEvent.Disconnected, () => {
-          console.log('❌ Room disconnected');
+          debugLog('Room disconnected');
           setIsConnected(false);
           setRoom(null);
         });
 
         newRoom.on(RoomEvent.Reconnecting, () => {
-          console.log('🔄 Reconnecting to room...');
+          debugLog('Reconnecting to room...');
         });
 
         newRoom.on(RoomEvent.Reconnected, () => {
-          console.log('✅ Reconnected to room');
+          debugLog('Reconnected to room');
         });
 
         // Enable microphone by default
@@ -111,7 +108,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
         setIsConnected(true);
         setError(null);
       } catch (err: any) {
-        console.error('Failed to connect to LiveKit:', err);
+        debugError('Failed to connect to LiveKit:', err);
         setError(err.message || 'Failed to connect to voice call');
         setIsConnected(false);
         setRoom(null);
@@ -132,7 +129,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
         setIsMuted(false);
         setError(null);
       } catch (err) {
-        console.error('Error disconnecting from room:', err);
+        debugError('Error disconnecting from room:', err);
         setError('Failed to disconnect');
       }
     }
@@ -145,7 +142,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
         await room.localParticipant.setMicrophoneEnabled(enabled);
         setIsMuted(!enabled);
       } catch (err) {
-        console.error('Error toggling microphone:', err);
+        debugError('Error toggling microphone:', err);
         setError('Failed to toggle microphone');
       }
     }

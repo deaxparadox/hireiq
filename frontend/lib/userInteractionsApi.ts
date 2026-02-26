@@ -1,10 +1,10 @@
 // frontend/lib/userInteractionsApi.ts
 /**
  * API client for user interactions: feedback, bookmarks, and reports
- * Replaces console.log placeholder implementations with actual API calls
  */
 
 import { API_URL } from '@/lib/config';
+import { debugError } from '@/lib/debugLog';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -122,7 +122,7 @@ class UserInteractionsApi {
         data: data.data || data,
       };
     } catch (error) {
-      console.error('API request failed:', error);
+      debugError('API request failed:', error);
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Network error',

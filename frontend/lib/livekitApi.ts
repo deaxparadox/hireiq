@@ -6,6 +6,7 @@
  */
 
 import { API_URL } from '@/lib/config';
+import { debugError } from '@/lib/debugLog';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -77,7 +78,7 @@ export async function getLiveKitToken(
     const data: TokenResponse = await response.json();
     return data;
   } catch (error) {
-    console.error('Error getting LiveKit token:', error);
+    debugError('Error getting LiveKit token:', error);
     throw error;
   }
 }
@@ -99,7 +100,7 @@ export async function checkLiveKitHealth(): Promise<{
 
     return await response.json();
   } catch (error) {
-    console.error('Error checking LiveKit health:', error);
+    debugError('Error checking LiveKit health:', error);
     throw error;
   }
 }

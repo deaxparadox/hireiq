@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '@/lib/config';
+import { debugLog, debugError } from '@/lib/debugLog';
 import {
   Users,
   ScrollText,
@@ -55,33 +56,33 @@ export default function AdminDashboard() {
 
       // If no session after auth loaded, redirect
       if (!session?.access_token) {
-        console.log('Admin: No session, redirecting to home');
+        debugLog('Admin: No session, redirecting to home');
         router.push('/');
         return;
       }
 
       try {
-        console.log('Admin: Fetching user role...');
+        debugLog('Admin: Fetching user role...');
         const response = await fetch(`${API_URL}/user/role`, {
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
 
         if (response.ok) {
           const data = await response.json();
-          console.log('Admin: Role fetched:', data.role);
+          debugLog('Admin: Role fetched');
           if (data.role !== 'admin') {
-            console.log('Admin: User is not admin, redirecting');
+            debugLog('Admin: User is not admin, redirecting');
             router.push('/');
             return;
           }
           setUserRole(data.role);
           setAuthChecked(true);
         } else {
-          console.log('Admin: Failed to fetch role, redirecting');
+          debugLog('Admin: Failed to fetch role, redirecting');
           router.push('/');
         }
       } catch (err) {
-        console.error('Failed to fetch role:', err);
+        debugError('Failed to fetch role:', err);
         router.push('/');
       }
     };

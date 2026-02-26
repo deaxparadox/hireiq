@@ -4,6 +4,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { debugError } from '@/lib/debugLog';
 
 interface Settings {
   theme: 'light' | 'dark' | 'system';
@@ -47,7 +48,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(savedSettings);
         setSettings({ ...defaultSettings, ...parsed });
       } catch (e) {
-        console.error('Failed to parse saved settings:', e);
+        debugError('Failed to parse saved settings:', e);
       }
     }
     setIsInitialized(true);

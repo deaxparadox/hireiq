@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../hooks/useAuth';
+import { debugError } from '../../../lib/debugLog';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 export default function LoginPage() {
@@ -36,7 +37,7 @@ export default function LoginPage() {
         router.replace(returnUrl);
       }
     } catch (err) {
-      console.error('Login error:', err);
+      debugError('Login error:', err);
     } finally {
       setIsSubmitting(false);
     }

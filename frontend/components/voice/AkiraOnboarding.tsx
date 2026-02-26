@@ -5,6 +5,7 @@ import { Play, Pause, Mic, MicOff, PhoneOff, Loader2 } from "lucide-react";
 import { useLiveKit } from "../../hooks/useLiveKit";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../ui/Toast";
+import { debugError } from "../../lib/debugLog";
 import AudioVisualizer from "./AudioVisualizer";
 
 interface AkiraOnboardingProps {
@@ -63,7 +64,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "Failed to start voice call";
-      console.error("Voice call failed:", err);
+      debugError("Voice call failed:", err);
       toast.error("Connection Failed", message);
     }
   };

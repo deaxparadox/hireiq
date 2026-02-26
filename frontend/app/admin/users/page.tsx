@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { API_URL } from '@/lib/config';
+import { debugLog, debugError } from '@/lib/debugLog';
 import {
   Users,
   ArrowLeft,
@@ -52,20 +53,19 @@ export default function AdminUsersPage() {
       }
 
       if (!session?.access_token) {
-        console.log('AdminUsers: No session, redirecting');
+        debugLog('AdminUsers: No session, redirecting');
         router.push('/');
         return;
       }
 
       try {
-        console.log('AdminUsers: Verifying admin access...');
+        debugLog('AdminUsers: Verifying admin access...');
         const response = await fetch(`${API_URL}/user/role`, {
           headers: { 'Authorization': `Bearer ${session.access_token}` }
         });
 
         if (response.ok) {
           const data = await response.json();
-          console.log('AdminUsers: Role:', data.role);
           if (data.role !== 'admin') {
             router.push('/');
             return;
@@ -76,7 +76,7 @@ export default function AdminUsersPage() {
           router.push('/');
         }
       } catch (err) {
-        console.error('AdminUsers: Error verifying admin:', err);
+        debugError('AdminUsers: Error verifying admin:', err);
         router.push('/');
       }
     };

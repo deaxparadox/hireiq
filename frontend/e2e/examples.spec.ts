@@ -215,7 +215,6 @@ test.describe('Example Test Patterns (Reference Only)', () => {
       expect(await cards.count()).toBeGreaterThan(0);
     } else {
       // Element not found, handle gracefully
-      console.log('No company cards found, checking for error message');
       const errorMsg = page.locator('text=/error|no results/i');
       await expect(errorMsg).toBeVisible();
     }
