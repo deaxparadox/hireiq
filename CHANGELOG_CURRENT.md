@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Backend: Request size limits (2025-02-26)
+- **Request body limit**: Middleware rejects requests with `Content-Length` > 1MB with **413 Payload Too Large** (JSON `{"detail": "Payload too large"}`) without reading the body.
+- **Scope**: All requests; no change to existing Pydantic validation (e.g. chat message `max_length=5000`).
+- **Chunked requests**: Requests without `Content-Length` (e.g. chunked) are allowed through.
+- **Production Uvicorn**: Optional env vars `UVICORN_LIMIT_MAX_REQUESTS` and `UVICORN_LIMIT_CONCURRENCY` are passed to `uvicorn.run()` when set (e.g. production).
+- **Files**: `backend/middleware/request_size.py`; registered in `main.py`; tests in `backend/tests/unit/test_request_size.py`.
+
 #### Backend: Security headers (2025-02-26)
 - **Security headers middleware**: All responses now include CSP, HSTS (HTTPS only), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, X-XSS-Protection, and Permissions-Policy.
 - **CSP**: `default-src 'self'`; `script-src 'self'`; `style-src 'self' 'unsafe-inline'`; `connect-src 'self'` plus LiveKit WebSocket URL from `LIVEKIT_URL`.
