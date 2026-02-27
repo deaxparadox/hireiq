@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Voice Agent: LiveKit token scope and expiration (2025-02-26)
+- **Token grants restricted**: `can_update_own_metadata=False` (prevents identity spoofing via metadata), `can_publish_data=False`; only `room_join`, `room`, `can_publish`, `can_subscribe` kept as needed for voice.
+- **Token expiration**: 15 minutes via `.with_ttl(timedelta(minutes=15))`.
+- **Audit logging**: Token generation logged with truncated user_id, room, and expiry timestamp (no full identity or token in logs).
+- **File**: `backend/routes/livekit_routes.py`.
+
 #### Voice Agent: Input validation on profile data (2025-02-26)
 - **Validators module**: `backend/agents/validators.py` — email format (simple RFC-style regex + max 254), string sanitization (strip HTML/script tags), profile string max lengths (name 100, email 254, target_role 200, other text 1000), profile numerics (hours 0–168, salaries 0–1e9), assessment scores (0.0–1.0).
 - **insert_user_information**: All string inputs sanitized and validated before DB access; invalid email, oversize strings, or out-of-range numerics return `{"status": "error", "message": "..."}` and no insert/update.

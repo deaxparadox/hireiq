@@ -1,10 +1,12 @@
 # backend/routes/livekit_routes.py
 """
 LiveKit Token Service
-Generates access tokens for LiveKit video/audio rooms
+Generates access tokens for LiveKit video/audio rooms.
+Tokens are restricted to minimum grants and expire in 15 minutes.
 """
 
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel, Field, validator
@@ -78,24 +80,34 @@ async def create_token(
         if not identity:
             raise HTTPException(status_code=401, detail="Invalid user identity")
         room = req.room
+        ttl = timedelta(minutes=15)
 
         token = (
             api.AccessToken(settings.LIVEKIT_API_KEY, settings.LIVEKIT_API_SECRET)
             .with_identity(identity)
             .with_name(current_user.email or identity)
+            .with_ttl(ttl)
             .with_grants(
                 api.VideoGrants(
                     room_join=True,
                     room=room,
-                    can_update_own_metadata=True,
+                    can_update_own_metadata=False,
                     can_publish=True,
                     can_subscribe=True,
+                    can_publish_data=False,
                 )
             )
             .to_jwt()
         )
 
-        logger.info(f"Successfully generated LiveKit token for {identity} in room {room}")
+        expiry_ts = datetime.now(timezone.utc) + ttl
+        user_id_truncated = (identity[:8] + "...") if len(identity) > 8 else (identity or "***")
+        logger.info(
+            "LiveKit token issued user_id=%s room=%s expiry=%s",
+            user_id_truncated,
+            room,
+            expiry_ts.isoformat(),
+        )
         return TokenResponse(token=token, identity=identity, room=room)
         
     except HTTPException:
