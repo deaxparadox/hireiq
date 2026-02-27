@@ -12,7 +12,7 @@ from livekit.plugins import (
     openai,
     noise_cancellation,
 )
-from agents.database import supabase_client
+from database import supabase_client
 
 BASE_DIR = Path(__file__).resolve().parent
 # Ensure backend root is on path so utils can be imported when agent is run from agents/
