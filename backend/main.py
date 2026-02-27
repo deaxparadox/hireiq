@@ -80,10 +80,11 @@ from utils.db_auth import (
 # Enhanced error handling
 from middleware.error_handler import ErrorHandlerMiddleware
 
-# Rate limiting (PRD 2.1): global per-IP cap + per-route limits via slowapi
+# Rate limiting: global per-IP cap + per-route limits via slowapi
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.errors import RateLimitExceeded
 from middleware.rate_limit import limiter, GlobalRateLimitMiddleware, rate_limit_exceeded_handler
+from middleware.security_headers import SecurityHeadersMiddleware
 
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
@@ -133,6 +134,8 @@ app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
 # Add middleware in correct order (last added = runs first on request)
+# Security headers: outermost so all responses get headers
+app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,

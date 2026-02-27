@@ -9,14 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-#### Backend: JWT signature verification (PRD 2.2) (2025-02-26)
+#### Backend: Security headers (2025-02-26)
+- **Security headers middleware**: All responses now include CSP, HSTS (HTTPS only), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, X-XSS-Protection, and Permissions-Policy.
+- **CSP**: `default-src 'self'`; `script-src 'self'`; `style-src 'self' 'unsafe-inline'`; `connect-src 'self'` plus LiveKit WebSocket URL from `LIVEKIT_URL`.
+- **Permissions-Policy**: `camera=()`, `microphone=(self)` (voice agent), `geolocation=()`.
+- **HSTS**: `max-age=31536000; includeSubDomains` only when request is over HTTPS (or `X-Forwarded-Proto: https`).
+- **Files**: `backend/middleware/security_headers.py`; registered in `main.py` before CORS.
+
+#### Backend: JWT signature verification (2025-02-26)
 - **Security**: JWT tokens are now verified against Supabase's public key in production (no more `verify_signature: False`).
 - **JWKS**: Public keys fetched from `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`, cached for 24 hours and refreshed on signature verification failure.
 - **Verification**: `jwt.decode(token, key, algorithms=["RS256"], audience="authenticated")` when `DEBUG=false`; invalid or forged tokens return 401.
 - **DEBUG fallback**: When `DEBUG=true`, unverified decode is still used so local development and mock tokens work without Supabase.
 - **Files**: `backend/middleware/auth.py` (SupabaseJWTValidator); tests in `backend/tests/unit/test_auth_middleware.py`.
 
-#### Backend rate limiting (PRD 2.1) (2025-02-26)
+#### Backend rate limiting (2025-02-26)
 - **Rate limiting**: Production-ready rate limits to cap API abuse and Gemini cost.
 - **Global**: 100 requests/minute per IP via `GlobalRateLimitMiddleware` (`backend/middleware/rate_limit.py`). Exempt: `/`, `/health`, `/docs`, `/redoc`, `/openapi.json`, `/livekit/health`.
 - **Per-route (slowapi)**: Per-user when authenticated, else per-IP; default 60/min for GET and other routes.
@@ -28,13 +35,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Logging**: Rate limit hits logged for monitoring (`rate_limit_global`, `rate_limit_per_route` with path, ip, user_id, retry_after).
 - **Dependency**: `slowapi>=0.1.9` added to `requirements.txt`.
 
-#### Frontend: Fix hardcoded API URLs (PRD 2.6) (2025-02-26)
+#### Frontend: Fix hardcoded API URLs (2025-02-26)
 - **Shared config**: Added `frontend/lib/config.ts` exporting `API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'` so production can set a remote backend.
 - **Replaced all hardcoded `localhost:8000`**: Admin pages (`app/admin/page.tsx`, `users/page.tsx`, `audit-logs/page.tsx`), Sidebar, TrackingModal, SettingsModal, DiscoverModal, ProfileModal, SavedCompaniesKanban, ActivityTimeline, ReminderWidget, SuggestedContacts, EmailDraftPanel, ChatInterface, PortfolioRenderer, and `lib/livekitApi.ts` / `lib/userInteractionsApi.ts` now use `API_URL` from config.
 - **Hooks**: `useChat.ts` now uses `API_URL` (with fallback) instead of `process.env.NEXT_PUBLIC_API_URL` only, fixing broken requests when env is unset.
 - **Acceptance**: Zero hardcoded localhost URLs in `frontend/components/` and `frontend/app/`; app works when `NEXT_PUBLIC_API_URL` is set to a remote server.
 
-#### Frontend: Remove alert() / ad-hoc notifications (PRD 2.7) (2025-02-26)
+#### Frontend: Remove alert() / ad-hoc notifications (2025-02-26)
 - **Toast-only feedback**: Replaced all ad-hoc `document.createElement('div')` notification patterns with the existing `useToast()` hook so user-facing messages show as styled toasts (success, error, info, warning).
 - **ActionBar.tsx**: Share/copy/export/rewrite feedback now use `toast.success()`, `toast.info()`, `toast.error()` instead of temporary fixed-position divs.
 - **MessageActions.tsx**: Delete success message now uses `toast.success()` instead of a temp div.

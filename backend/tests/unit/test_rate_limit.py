@@ -1,6 +1,6 @@
 # backend/tests/unit/test_rate_limit.py
 """
-Tests for rate limiting (PRD 2.1).
+Tests for rate limiting.
 - Global: 100 req/min per IP; 429 + Retry-After when exceeded.
 - Exempt paths (e.g. /health) never get global limit.
 - Per-route: POST /chat/initialize 10/min → 429 on 11th.

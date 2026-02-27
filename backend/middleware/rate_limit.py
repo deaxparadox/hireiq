@@ -1,7 +1,7 @@
 # backend/middleware/rate_limit.py
 """
 Rate limiting: global per-IP cap and key function for per-route (per-user) limits.
-PRD 2.1: Cap Gemini cost and abuse; 429 with Retry-After; log rate limit hits.
+429 with Retry-After; log rate limit hits.
 """
 
 import logging
@@ -15,7 +15,7 @@ from starlette.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
-# Global 100/min per IP (PRD 2.1)
+# Global 100/min per IP
 GLOBAL_REQUESTS_PER_MINUTE = 100
 # Paths excluded from global IP limit (health, docs)
 GLOBAL_EXEMPT_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json", "/livekit/health"}
