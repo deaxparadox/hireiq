@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Voice Agent: Input validation on profile data (2025-02-26)
+- **Validators module**: `backend/agents/validators.py` — email format (simple RFC-style regex + max 254), string sanitization (strip HTML/script tags), profile string max lengths (name 100, email 254, target_role 200, other text 1000), profile numerics (hours 0–168, salaries 0–1e9), assessment scores (0.0–1.0).
+- **insert_user_information**: All string inputs sanitized and validated before DB access; invalid email, oversize strings, or out-of-range numerics return `{"status": "error", "message": "..."}` and no insert/update.
+- **assess_candidate_performance**: Email and score range validated before insert; clear error returned on failure.
+- **No silent skip**: Validation failures raise `ValueError`; agent catches and returns error message to caller.
+- **Tests**: `backend/tests/unit/test_voice_agent_validators.py` — sanitize_string, sanitize_value, validate_email, validate_profile_string_lengths, validate_profile_numerics, validate_assessment_scores.
+
 #### Voice Agent: PII removed from logs (2025-02-26)
 - **No print() in voice_agent.py**: All `print()` replaced with `logging.getLogger()` (info/warning/error/debug).
 - **Email masking**: `utils/pii.py` adds `mask_email()`; all log lines that could contain email use `mask_email(resume_email)` so no raw email appears in logs.

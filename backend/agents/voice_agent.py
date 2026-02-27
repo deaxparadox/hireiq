@@ -17,6 +17,13 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR.parent) not in sys.path:
     sys.path.insert(0, str(BASE_DIR.parent))
 from utils.pii import mask_email
+from validators import (
+    sanitize_value,
+    validate_assessment_scores,
+    validate_email,
+    validate_profile_numerics,
+    validate_profile_string_lengths,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -746,6 +753,71 @@ class Assistant(Agent):
         resume_skills: List of skills identified from the applicant's resume or conversation.
         resume_certifications: Structured dictionary of professional certifications held by the applicant.
         """
+        # Validate and sanitize input before any DB access (reject invalid; no HTML/script injection)
+        try:
+            resume_full_name = sanitize_value(resume_full_name) or ""
+            resume_email_s = (sanitize_value(resume_email) or "").strip()
+            target_role = sanitize_value(target_role) or ""
+            target_industry = sanitize_value(target_industry) or ""
+            target_company_type = sanitize_value(target_company_type) or ""
+            target_location = sanitize_value(target_location) or ""
+            current_role = sanitize_value(current_role) or ""
+            availability_to_start = sanitize_value(availability_to_start) or ""
+            visa_sponsorship_required = sanitize_value(visa_sponsorship_required) or ""
+            working_language_pref = sanitize_value(working_language_pref) or ""
+            work_life_balance_priority_s = sanitize_value(work_life_balance_priority) or ""
+            career_growth_priority_s = sanitize_value(career_growth_priority) or ""
+            tech_stack_priority_s = sanitize_value(tech_stack_priority) or ""
+            diversity_inclusion_priority_s = sanitize_value(diversity_inclusion_priority) or ""
+            purpose_culture_priority_s = sanitize_value(purpose_culture_priority) or ""
+            location_flexibility_priority_s = sanitize_value(location_flexibility_priority) or ""
+            communication_style = sanitize_value(communication_style) or ""
+            teamwork_leadership = sanitize_value(teamwork_leadership) or ""
+            adaptability_creativity = sanitize_value(adaptability_creativity) or ""
+            personality_type = sanitize_value(personality_type) or ""
+            validate_email(resume_email_s)
+            validate_profile_string_lengths(
+                resume_full_name=resume_full_name,
+                resume_email=resume_email_s,
+                target_role=target_role,
+                target_industry=target_industry,
+                target_company_type=target_company_type,
+                target_location=target_location,
+                current_role=current_role,
+                availability_to_start=availability_to_start,
+                visa_sponsorship_required=visa_sponsorship_required,
+                working_language_pref=working_language_pref,
+                work_life_balance_priority=work_life_balance_priority_s,
+                career_growth_priority=career_growth_priority_s,
+                tech_stack_priority=tech_stack_priority_s,
+                diversity_inclusion_priority=diversity_inclusion_priority_s,
+                purpose_culture_priority=purpose_culture_priority_s,
+                location_flexibility_priority=location_flexibility_priority_s,
+                communication_style=communication_style,
+                teamwork_leadership=teamwork_leadership,
+                adaptability_creativity=adaptability_creativity,
+                personality_type=personality_type,
+            )
+            validate_profile_numerics(
+                preferred_hours_per_week=preferred_hours_per_week,
+                min_salary_fulltime=min_salary_fulltime,
+                min_salary_parttime=min_salary_parttime,
+            )
+            resume_email = resume_email_s
+            work_life_balance_priority = work_life_balance_priority_s
+            career_growth_priority = career_growth_priority_s
+            tech_stack_priority = tech_stack_priority_s
+            diversity_inclusion_priority = diversity_inclusion_priority_s
+            purpose_culture_priority = purpose_culture_priority_s
+            location_flexibility_priority = location_flexibility_priority_s
+            resume_education = sanitize_value(resume_education)
+            resume_work_experience = sanitize_value(resume_work_experience)
+            resume_skills = sanitize_value(resume_skills) if resume_skills is not None else None
+            resume_certifications = sanitize_value(resume_certifications)
+        except ValueError as e:
+            logger.warning("VOICE AGENT: Profile validation failed: %s", e)
+            return {"status": "error", "message": str(e)}
+
         # Prefer authenticated user_id from room participant (Personalize flow)
         user_id = self._user_id
 
@@ -855,6 +927,25 @@ class Assistant(Agent):
             impact_evidence: Score from 0.0 to 1.0 indicating evidence of impact provided
             overall_credibility: Score from 0.0 to 1.0 indicating overall credibility assessment
         """
+        # Validate input before DB write (email format, score ranges)
+        try:
+            resume_email_s = (sanitize_value(resume_email) or "").strip()
+            validate_email(resume_email_s)
+            validate_assessment_scores(
+                communication_clarity=communication_clarity,
+                technical_depth=technical_depth,
+                domain_expertise=domain_expertise,
+                problem_solving_rigor=problem_solving_rigor,
+                ownership_accountability=ownership_accountability,
+                experience_consistency=experience_consistency,
+                impact_evidence=impact_evidence,
+                overall_credibility=overall_credibility,
+            )
+            resume_email = resume_email_s
+        except ValueError as e:
+            logger.warning("VOICE AGENT: Assessment validation failed: %s", e)
+            return {"status": "error", "message": str(e)}
+
         # Store assessment scores in user_assessments only (interview_analytics removed)
         payload = {
             "resume_email": resume_email,
