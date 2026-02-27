@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Frontend: Voice module resource cleanup (2025-02-26)
+- **useLiveKit.ts**: Uncommented `room.disconnect()` in useEffect cleanup so WebRTC connections and LiveKit sessions are released on unmount; wrapped in try/catch to avoid cleanup errors.
+- **AudioVisualizer.tsx**: On mic setup error call `cleanupAudio()`; on remote audio visualizer error remove the created audio element from DOM and refs, disconnect source/analyser and remove from refs so streams are released.
+- **AkiraOnboarding.tsx**: Connection timeout 15s — `Promise.race(connect(), timeout)`; on timeout show error toast and clear the timer so long-running connections don’t leave the user waiting without feedback.
+
 #### Voice Agent: Import path and test file move (2025-02-26)
 - **Import**: `voice_agent.py` uses `from agents.database import supabase_client` (absolute) so it works in Docker/containerized environments.
 - **Test move**: `backend/test_voice_agent_save.py` moved to `backend/tests/integration/test_voice_agent_save.py`; no test files in backend root.

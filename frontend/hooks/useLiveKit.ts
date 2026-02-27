@@ -148,11 +148,15 @@ export const useLiveKit = (): UseLiveKitReturn => {
     }
   }, [room, isMuted]);
 
-  // Cleanup on unmount
+  // Cleanup on unmount: disconnect room to release WebRTC connections and avoid leaks
   useEffect(() => {
     return () => {
       if (room) {
-        // room.disconnect();
+        try {
+          room.disconnect();
+        } catch (err) {
+          debugError("Cleanup: room.disconnect failed", err);
+        }
       }
     };
   }, [room]);

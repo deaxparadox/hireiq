@@ -227,6 +227,7 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
         }
       } catch (error) {
         debugError("Failed to setup mic visualizer:", error);
+        void cleanupAudio();
       }
     };
 
@@ -235,11 +236,14 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
     const handleTrackSubscribed = (track: Track, _publication: RemoteTrackPublication, _participant: RemoteParticipant) => {
       if (track.kind === "audio") {
         void (async () => {
+          let audioEl: HTMLAudioElement | null = null;
+          let source: MediaElementAudioSourceNode | null = null;
+          let analyser: AnalyserNode | null = null;
           try {
             const ac = await ensureAudioContext();
             if (!mounted) return;
 
-            const audioEl = document.createElement("audio");
+            audioEl = document.createElement("audio");
             audioEl.autoplay = true;
             track.attach(audioEl);
             audioEl.style.display = "none";
@@ -247,17 +251,17 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
             remoteAudioElementsRef.current.push(audioEl);
 
             await new Promise<void>((resolve) => {
-              if (audioEl.readyState >= 2) {
+              if (audioEl!.readyState >= 2) {
                 resolve();
               } else {
-                audioEl.addEventListener("canplay", () => resolve(), { once: true });
+                audioEl!.addEventListener("canplay", () => resolve(), { once: true });
               }
             });
 
             if (!mounted) return;
 
-            const source = ac.createMediaElementSource(audioEl);
-            const analyser = ac.createAnalyser();
+            source = ac.createMediaElementSource(audioEl);
+            analyser = ac.createAnalyser();
             analyser.fftSize = 1024;
             source.connect(analyser);
             analyser.connect(ac.destination);
@@ -266,6 +270,26 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
             remoteAnalysersRef.current.push(analyser);
           } catch (error) {
             debugError("Failed to setup remote audio visualizer:", error);
+            try {
+              if (audioEl) {
+                if (audioEl.parentNode) audioEl.remove();
+                audioEl.pause();
+                audioEl.srcObject = null;
+                remoteAudioElementsRef.current = remoteAudioElementsRef.current.filter((el) => el !== audioEl);
+              }
+              if (source) {
+                try {
+                  source.disconnect();
+                } catch (_) {}
+                remoteSourcesRef.current = remoteSourcesRef.current.filter((s) => s !== source);
+              }
+              if (analyser) {
+                try {
+                  analyser.disconnect();
+                } catch (_) {}
+                remoteAnalysersRef.current = remoteAnalysersRef.current.filter((a) => a !== analyser);
+              }
+            } catch (_) {}
           }
         })();
       }

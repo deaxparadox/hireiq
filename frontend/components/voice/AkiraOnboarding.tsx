@@ -47,6 +47,8 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     }
   }, [session]);
 
+  const CONNECTION_TIMEOUT_MS = 15000;
+
   // Handle play button click - starts voice call (only enabled when session is ready)
   const handlePlayClick = async () => {
     if (isConnecting || isConnected) return;
@@ -58,10 +60,20 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     const uniqueRoom = generateUniqueRoomName();
     setRoomName(uniqueRoom);
 
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(
+        () => reject(new Error("Connection timed out after 15 seconds. Please try again.")),
+        CONNECTION_TIMEOUT_MS
+      );
+    });
+
     try {
-      await connect(uniqueRoom);
+      await Promise.race([connect(uniqueRoom), timeoutPromise]);
+      if (timeoutId) clearTimeout(timeoutId);
       toast.success("Connected", "Voice call started");
     } catch (err: unknown) {
+      if (timeoutId) clearTimeout(timeoutId);
       const message =
         err instanceof Error ? err.message : "Failed to start voice call";
       debugError("Voice call failed:", err);
