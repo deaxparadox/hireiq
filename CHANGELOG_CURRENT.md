@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Voice Agent: Import path and test file move (2025-02-26)
+- **Import**: `voice_agent.py` uses `from agents.database import supabase_client` (absolute) so it works in Docker/containerized environments.
+- **Test move**: `backend/test_voice_agent_save.py` moved to `backend/tests/integration/test_voice_agent_save.py`; no test files in backend root.
+- **Cleanup**: Integration test uses a unique test email and deletes the created profile in a `finally` block so test data is not orphaned in DB.
+
 #### Voice Agent: Error handling and session timeout (2025-02-26)
 - **Session timeout**: 30-minute max via `asyncio.wait_for(..., timeout=SESSION_TIMEOUT_SECONDS)`; on timeout log and exit without crashing.
 - **try/except/finally in my_agent()**: All session flow wrapped; OpenAI/Supabase/other exceptions caught and logged; `sessions_errored` incremented; cleanup and metrics in `finally`.
