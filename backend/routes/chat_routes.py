@@ -18,6 +18,7 @@ from config.settings import settings
 from models.profile import ChatMessage, ChatResponse
 from langchain_core.messages import HumanMessage
 from middleware.auth import get_current_user, is_authenticated
+from middleware.rate_limit import limiter
 from graph.workflow.graph import get_enhanced_workflow
 from utils.db_auth import (
     migrate_session_to_user,
@@ -110,20 +111,21 @@ async def stream_workflow_progress(session_id: str):
 # ============================================
 
 @router.post("/chat/initialize")
-async def initialize_chat(request: InitializeRequest, http_request: Request):
+@limiter.limit("10/minute")
+async def initialize_chat(init_req: InitializeRequest, request: Request):
     """
     Initialize or resume conversation with comprehensive debugging
     Supports both authenticated and anonymous users with session migration
     """
     try:
         # Extract user information with enhanced debugging
-        current_user = get_current_user(http_request)
+        current_user = get_current_user(request)
         user_id = current_user.id if current_user else None
-        is_auth = is_authenticated(http_request)
+        is_auth = is_authenticated(request)
 
         logger.info(f"\n{'🎬' * 80}")
         logger.info(f"🎬 CONVERSATION INITIALIZATION")
-        logger.info(f"🎬 Request Session ID: {request.session_id}")
+        logger.info(f"🎬 Request Session ID: {init_req.session_id}")
         logger.info(f"🎬 Authenticated: {is_auth}")
         if current_user:
             logger.info(f"🎬 User ID: {user_id}")
@@ -134,11 +136,11 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
         workflow = await get_enhanced_workflow()
 
         # Handle returning user conversation
-        if request.session_id:
+        if init_req.session_id:
             logger.info(f"🎬 RETURNING USER: Loading existing conversation")
-            logger.info(f"   - Session ID: {request.session_id}")
+            logger.info(f"   - Session ID: {init_req.session_id}")
 
-            config = {"configurable": {"thread_id": request.session_id}}
+            config = {"configurable": {"thread_id": init_req.session_id}}
             existing_state = await workflow.aget_state(config)
 
             if existing_state and existing_state.values:
@@ -157,7 +159,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                 context_user_id = context.get("user_id")
                 if current_user and not context_user_id:
                     logger.info(f"🔄 INIT: User became authenticated - migrating session")
-                    migration_result = await migrate_session_to_user(request.session_id, user_id)
+                    migration_result = await migrate_session_to_user(init_req.session_id, user_id)
                     logger.info(f"   - Migration result: {migration_result}")
 
                     # Update context with user info
@@ -200,7 +202,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
                     logger.info(f"🎬 SEARCH_CONTEXT LOADED: industry={search_context.get('industry')}, location={search_context.get('location')}")
 
                 input_state = {
-                    "thread_id": request.session_id,
+                    "thread_id": init_req.session_id,
                     "profile": raw_profile,
                     "messages": messages,
                     "conversation_context": context,
@@ -217,7 +219,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
 
                 return {
                     "message": result.get("response", "Welcome back! 🎯 Ready to continue your career discovery journey?\n\n💡 **Here's what I can help you with today:**\n• Find more companies that match your interests\n• Explore different industries or locations  \n• Update your profile with new skills or preferences\n• Get insights about specific companies\n• Generate a portfolio for applications\n\nWhat would you like to explore?"),
-                    "session_id": request.session_id,
+                    "session_id": init_req.session_id,
                     "profile": sanitized_profile,
                     "is_returning": True,
                     "authenticated": is_auth,
@@ -311,6 +313,7 @@ async def initialize_chat(request: InitializeRequest, http_request: Request):
 # ============================================
 
 @router.post("/chat", response_model=ChatResponse)
+@limiter.limit("20/minute")
 async def chat(message: ChatMessage, request: Request):
     """
     Process chat message with enhanced debugging and profile management

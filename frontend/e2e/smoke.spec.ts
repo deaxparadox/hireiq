@@ -55,7 +55,6 @@ test.describe('Career Advisor Smoke Tests', () => {
       timeout: 30000
     }).catch(() => {
       // Typing indicator might be too fast, continue
-      console.log('Typing indicator not detected or too fast');
     });
 
     // Wait for company cards to appear in the message bubble

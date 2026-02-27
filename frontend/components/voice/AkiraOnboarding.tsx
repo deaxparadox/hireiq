@@ -5,6 +5,7 @@ import { Play, Pause, Mic, MicOff, PhoneOff, Loader2 } from "lucide-react";
 import { useLiveKit } from "../../hooks/useLiveKit";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../ui/Toast";
+import { debugError } from "../../lib/debugLog";
 import AudioVisualizer from "./AudioVisualizer";
 
 interface AkiraOnboardingProps {
@@ -46,6 +47,8 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     }
   }, [session]);
 
+  const CONNECTION_TIMEOUT_MS = 15000;
+
   // Handle play button click - starts voice call (only enabled when session is ready)
   const handlePlayClick = async () => {
     if (isConnecting || isConnected) return;
@@ -57,13 +60,23 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     const uniqueRoom = generateUniqueRoomName();
     setRoomName(uniqueRoom);
 
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(
+        () => reject(new Error("Connection timed out after 15 seconds. Please try again.")),
+        CONNECTION_TIMEOUT_MS
+      );
+    });
+
     try {
-      await connect(uniqueRoom);
+      await Promise.race([connect(uniqueRoom), timeoutPromise]);
+      if (timeoutId) clearTimeout(timeoutId);
       toast.success("Connected", "Voice call started");
     } catch (err: unknown) {
+      if (timeoutId) clearTimeout(timeoutId);
       const message =
         err instanceof Error ? err.message : "Failed to start voice call";
-      console.error("Voice call failed:", err);
+      debugError("Voice call failed:", err);
       toast.error("Connection Failed", message);
     }
   };
@@ -96,6 +109,22 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           <Loader2 className="w-10 h-10 text-gray-500 dark:text-gray-400 animate-spin" />
           <p className="text-gray-600 dark:text-gray-400">
             Checking sign-in...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Voice unavailable when LiveKit URL is not configured (e.g. missing NEXT_PUBLIC_LIVEKIT_URL)
+  if (!process.env.NEXT_PUBLIC_LIVEKIT_URL?.trim()) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 py-8">
+        <div className="flex flex-col items-center justify-center space-y-4 py-12 text-center">
+          <p className="text-gray-600 dark:text-gray-400 font-medium">
+            Voice unavailable
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-500">
+            Voice is not configured. Set NEXT_PUBLIC_LIVEKIT_URL in the frontend environment to enable the voice agent.
           </p>
         </div>
       </div>

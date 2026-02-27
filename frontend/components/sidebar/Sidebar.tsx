@@ -23,8 +23,10 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import { API_URL } from '@/lib/config';
 import { debugError, debugLog } from '../../lib/debugLog';
 import ProfileModal from '../profile/ProfileModal';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
 import SettingsModal from '../settings/SettingsModal';
 import LanguageSelector from '../settings/LanguageSelector';
@@ -60,6 +62,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showDiscoverModal, setShowDiscoverModal] = useState(false);
   const [showTrackingModal, setShowTrackingModal] = useState(false);
+  const [showDeleteDataConfirm, setShowDeleteDataConfirm] = useState(false);
 
   const { user, signOut, session, loading: authLoading } = useAuth();
   const toast = useToast();
@@ -120,7 +123,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/profile`, {
+      const response = await fetch(`${API_URL}/user/profile`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
@@ -144,7 +147,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/role`, {
+      const response = await fetch(`${API_URL}/user/role`, {
         method: 'GET',
         headers: { 'Authorization': `Bearer ${session.access_token}` }
       });
@@ -196,38 +199,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         window.location.href = '/admin/audit-logs';
         break;
       case 'delete-my-data':
-        const confirmed = confirm(
-          'WARNING: This will permanently delete ALL your data including:\n\n' +
-          '• Your profile information\n' +
-          '• All conversation history\n' +
-          '• All interaction logs\n' +
-          '• Behavioral analytics\n\n' +
-          'This action CANNOT be undone. Are you sure you want to continue?'
-        );
-
-        if (confirmed) {
-          try {
-            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/delete-all-data`, {
-              method: 'DELETE',
-              headers: {
-                'Authorization': `Bearer ${session?.access_token}`,
-                'Content-Type': 'application/json',
-              },
-            });
-
-            if (response.ok) {
-              const result = await response.json();
-              toast.success('Data deleted', `${result.summary?.total_records_deleted || 0} records deleted. You will be logged out.`);
-              await signOut();
-            } else {
-              const error = await response.json();
-              toast.error('Delete failed', error.detail || 'Unknown error');
-            }
-          } catch (error) {
-            debugError('Delete data error:', error);
-            toast.error('Delete failed', 'Please try again or contact support.');
-          }
-        }
+        setShowDeleteDataConfirm(true);
         break;
       default:
         debugLog(`Unhandled admin action: ${action}`);
@@ -596,6 +568,48 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           window.location.href = '/auth/signup';
         }}
         onNewChat={handleNewChat}
+      />
+
+      <ConfirmModal
+        isOpen={showDeleteDataConfirm}
+        onClose={() => setShowDeleteDataConfirm(false)}
+        title="Delete all your data?"
+        message={
+          'WARNING: This will permanently delete ALL your data including:\n\n' +
+          '• Your profile information\n' +
+          '• All conversation history\n' +
+          '• All interaction logs\n' +
+          '• Behavioral analytics\n\n' +
+          'This action CANNOT be undone. Are you sure you want to continue?'
+        }
+        confirmLabel="Delete all data"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={async () => {
+          try {
+            const response = await fetch(`${API_URL}/user/delete-all-data`, {
+              method: 'DELETE',
+              headers: {
+                Authorization: `Bearer ${session?.access_token}`,
+                'Content-Type': 'application/json',
+              },
+            });
+            if (response.ok) {
+              const result = await response.json();
+              toast.success(
+                'Data deleted',
+                `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
+              );
+              await signOut();
+            } else {
+              const error = await response.json();
+              toast.error('Delete failed', error.detail ?? 'Unknown error');
+            }
+          } catch (error) {
+            debugError('Delete data error:', error);
+            toast.error('Delete failed', 'Please try again or contact support.');
+          }
+        }}
       />
     </>
   );

@@ -53,7 +53,6 @@
 //       toast.success('Connected', 'Voice call started');
 //     } catch (err: unknown) {
 //       const message = err instanceof Error ? err.message : 'Failed to start voice call';
-//       console.error('Voice call failed:', err);
 //       toast.error('Connection Failed', message);
 //     }
 //   };
@@ -168,6 +167,7 @@ import { Mic, MicOff, Phone, PhoneOff, Loader2, Waves } from 'lucide-react';
 import { useLiveKit } from '../../hooks/useLiveKit';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
+import { debugError } from '../../lib/debugLog';
 import AudioVisualizer from './AudioVisualizer';
 
 interface VoiceCallProps {
@@ -215,7 +215,7 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
       toast.success('Connected', 'Voice call started');
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Failed to start voice call';
-      console.error('Voice call failed:', err);
+      debugError('Voice call failed:', err);
       toast.error('Connection Failed', message);
     }
   };

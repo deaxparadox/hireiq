@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
 
@@ -108,7 +109,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     setError(null);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/summary`, {
+      const response = await fetch(`${API_URL}/api/tracking/summary`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
         },

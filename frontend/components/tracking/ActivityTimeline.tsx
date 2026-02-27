@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 
 interface ActivityTimelineProps {
   companyId?: string;
@@ -168,7 +169,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
     try {
       const currentOffset = reset ? 0 : offset;
-      let url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
+      let url = `${API_URL}/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
 
       if (filterType) {
         url += `&activity_type=${filterType}`;

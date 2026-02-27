@@ -1,16 +1,49 @@
+import asyncio
+import logging
+import sys
+import time
 from pathlib import Path
+from typing import Optional
+
 from dotenv import load_dotenv
-
-
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, Agent, room_io, function_tool
 from livekit.plugins import (
     openai,
     noise_cancellation,
 )
-from database import supabase_client
+from agents.database import supabase_client
 
 BASE_DIR = Path(__file__).resolve().parent
+# Ensure backend root is on path so utils can be imported when agent is run from agents/
+if str(BASE_DIR.parent) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR.parent))
+from utils.pii import mask_email
+from agents.validators import (
+    sanitize_value,
+    validate_assessment_scores,
+    validate_email,
+    validate_profile_numerics,
+    validate_profile_string_lengths,
+)
+
+logger = logging.getLogger(__name__)
+
+# Session timeout: 30 minutes max to avoid hung sessions tying up LiveKit/OpenAI
+SESSION_TIMEOUT_SECONDS = 30 * 60
+# Basic metrics for audit (sessions started, errored; duration logged per session)
+_voice_sessions_started = 0
+_voice_sessions_errored = 0
+
+
+def _truncate_user_id(user_id: Optional[str]) -> str:
+    """Return a short, safe string for logging (no full UUID)."""
+    if user_id is None:
+        return "None"
+    s = (user_id or "").strip()
+    if not s:
+        return "***"
+    return s[:8] + "..." if len(s) > 8 else "***"
 
 
 def get_prompt() -> str:
@@ -728,6 +761,71 @@ class Assistant(Agent):
         resume_skills: List of skills identified from the applicant's resume or conversation.
         resume_certifications: Structured dictionary of professional certifications held by the applicant.
         """
+        # Validate and sanitize input before any DB access (reject invalid; no HTML/script injection)
+        try:
+            resume_full_name = sanitize_value(resume_full_name) or ""
+            resume_email_s = (sanitize_value(resume_email) or "").strip()
+            target_role = sanitize_value(target_role) or ""
+            target_industry = sanitize_value(target_industry) or ""
+            target_company_type = sanitize_value(target_company_type) or ""
+            target_location = sanitize_value(target_location) or ""
+            current_role = sanitize_value(current_role) or ""
+            availability_to_start = sanitize_value(availability_to_start) or ""
+            visa_sponsorship_required = sanitize_value(visa_sponsorship_required) or ""
+            working_language_pref = sanitize_value(working_language_pref) or ""
+            work_life_balance_priority_s = sanitize_value(work_life_balance_priority) or ""
+            career_growth_priority_s = sanitize_value(career_growth_priority) or ""
+            tech_stack_priority_s = sanitize_value(tech_stack_priority) or ""
+            diversity_inclusion_priority_s = sanitize_value(diversity_inclusion_priority) or ""
+            purpose_culture_priority_s = sanitize_value(purpose_culture_priority) or ""
+            location_flexibility_priority_s = sanitize_value(location_flexibility_priority) or ""
+            communication_style = sanitize_value(communication_style) or ""
+            teamwork_leadership = sanitize_value(teamwork_leadership) or ""
+            adaptability_creativity = sanitize_value(adaptability_creativity) or ""
+            personality_type = sanitize_value(personality_type) or ""
+            validate_email(resume_email_s)
+            validate_profile_string_lengths(
+                resume_full_name=resume_full_name,
+                resume_email=resume_email_s,
+                target_role=target_role,
+                target_industry=target_industry,
+                target_company_type=target_company_type,
+                target_location=target_location,
+                current_role=current_role,
+                availability_to_start=availability_to_start,
+                visa_sponsorship_required=visa_sponsorship_required,
+                working_language_pref=working_language_pref,
+                work_life_balance_priority=work_life_balance_priority_s,
+                career_growth_priority=career_growth_priority_s,
+                tech_stack_priority=tech_stack_priority_s,
+                diversity_inclusion_priority=diversity_inclusion_priority_s,
+                purpose_culture_priority=purpose_culture_priority_s,
+                location_flexibility_priority=location_flexibility_priority_s,
+                communication_style=communication_style,
+                teamwork_leadership=teamwork_leadership,
+                adaptability_creativity=adaptability_creativity,
+                personality_type=personality_type,
+            )
+            validate_profile_numerics(
+                preferred_hours_per_week=preferred_hours_per_week,
+                min_salary_fulltime=min_salary_fulltime,
+                min_salary_parttime=min_salary_parttime,
+            )
+            resume_email = resume_email_s
+            work_life_balance_priority = work_life_balance_priority_s
+            career_growth_priority = career_growth_priority_s
+            tech_stack_priority = tech_stack_priority_s
+            diversity_inclusion_priority = diversity_inclusion_priority_s
+            purpose_culture_priority = purpose_culture_priority_s
+            location_flexibility_priority = location_flexibility_priority_s
+            resume_education = sanitize_value(resume_education)
+            resume_work_experience = sanitize_value(resume_work_experience)
+            resume_skills = sanitize_value(resume_skills) if resume_skills is not None else None
+            resume_certifications = sanitize_value(resume_certifications)
+        except ValueError as e:
+            logger.warning("VOICE AGENT: Profile validation failed: %s", e)
+            return {"status": "error", "message": str(e)}
+
         # Prefer authenticated user_id from room participant (Personalize flow)
         user_id = self._user_id
 
@@ -778,10 +876,23 @@ class Assistant(Agent):
             if user_id and not existing_user_id:
                 profile_data["user_id"] = user_id
             if not existing_id:
-                print(f"❌ VOICE AGENT: Existing row has no id, cannot update")
+                logger.error("VOICE AGENT: Existing row has no id, cannot update")
                 return {"status": "error", "message": "Could not update profile. Please try again."}
-            supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
-            print(f"✅ VOICE AGENT: Updated profile id={existing_id} for {resume_email} (user_id={user_id})")
+            try:
+                supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
+            except Exception as e:
+                logger.warning("VOICE AGENT: Profile update failed, retrying once: %s", e)
+                try:
+                    supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
+                except Exception as e2:
+                    logger.exception("VOICE AGENT: Profile update failed after retry: %s", e2)
+                    return {"status": "error", "message": "Failed to update profile. Please try again."}
+            logger.info(
+                "VOICE AGENT: Updated profile id=%s for %s (user_id=%s)",
+                existing_id,
+                mask_email(resume_email),
+                _truncate_user_id(user_id),
+            )
             return {"status": "success", "message": "User information updated successfully"}
         else:
             # Insert new profile only when we have authenticated user_id (Personalize flow)
@@ -792,11 +903,19 @@ class Assistant(Agent):
                 }
             try:
                 supabase_client.table("user_profiles").insert(profile_data).execute()
-                print(f"✅ VOICE AGENT: Inserted profile for {resume_email} (user_id={user_id})")
-                return {"status": "success", "message": "User information saved successfully"}
             except Exception as e:
-                print(f"❌ VOICE AGENT: Insert failed: {e}")
-                return {"status": "error", "message": f"Failed to save profile: {str(e)}"}
+                logger.warning("VOICE AGENT: Profile insert failed, retrying once: %s", e)
+                try:
+                    supabase_client.table("user_profiles").insert(profile_data).execute()
+                except Exception as e2:
+                    logger.exception("VOICE AGENT: Profile insert failed after retry: %s", e2)
+                    return {"status": "error", "message": "Failed to save profile. Please try again."}
+            logger.info(
+                "VOICE AGENT: Inserted profile for %s (user_id=%s)",
+                mask_email(resume_email),
+                _truncate_user_id(user_id),
+            )
+            return {"status": "success", "message": "User information saved successfully"}
         
         
     
@@ -828,6 +947,25 @@ class Assistant(Agent):
             impact_evidence: Score from 0.0 to 1.0 indicating evidence of impact provided
             overall_credibility: Score from 0.0 to 1.0 indicating overall credibility assessment
         """
+        # Validate input before DB write (email format, score ranges)
+        try:
+            resume_email_s = (sanitize_value(resume_email) or "").strip()
+            validate_email(resume_email_s)
+            validate_assessment_scores(
+                communication_clarity=communication_clarity,
+                technical_depth=technical_depth,
+                domain_expertise=domain_expertise,
+                problem_solving_rigor=problem_solving_rigor,
+                ownership_accountability=ownership_accountability,
+                experience_consistency=experience_consistency,
+                impact_evidence=impact_evidence,
+                overall_credibility=overall_credibility,
+            )
+            resume_email = resume_email_s
+        except ValueError as e:
+            logger.warning("VOICE AGENT: Assessment validation failed: %s", e)
+            return {"status": "error", "message": str(e)}
+
         # Store assessment scores in user_assessments only (interview_analytics removed)
         payload = {
             "resume_email": resume_email,
@@ -841,44 +979,47 @@ class Assistant(Agent):
             "overall_credibility": overall_credibility,
         }
         if not self._user_id:
-            print("⚠️ VOICE AGENT: No user_id — assessment not saved (user must be signed in for Personalize flow)")
-            print("\n" + "="*60)
-            print("CANDIDATE ASSESSMENT SCORES (not persisted)")
-            print("="*60)
-            print(f"Email: {resume_email}")
-            for k, v in payload.items():
-                if k != "resume_email" and isinstance(v, (int, float)):
-                    print(f"{k}: {v:.2f}")
-            print("="*60 + "\n")
+            logger.warning(
+                "VOICE AGENT: No user_id — assessment not saved (user must be signed in for Personalize flow)"
+            )
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(
+                    "Assessment not persisted for %s (scores omitted at INFO)",
+                    mask_email(resume_email),
+                )
             return {"status": "error", "message": "Please sign in to save your assessment. Use Personalize and sign in first."}
 
+        assessment_payload = {
+            "user_id": self._user_id,
+            "resume_email": resume_email,
+            "communication_clarity": communication_clarity,
+            "technical_depth": technical_depth,
+            "domain_expertise": domain_expertise,
+            "problem_solving_rigor": problem_solving_rigor,
+            "ownership_accountability": ownership_accountability,
+            "experience_consistency": experience_consistency,
+            "impact_evidence": impact_evidence,
+            "overall_credibility": overall_credibility,
+        }
         try:
-            assessment_payload = {
-                "user_id": self._user_id,
-                "resume_email": resume_email,
-                "communication_clarity": communication_clarity,
-                "technical_depth": technical_depth,
-                "domain_expertise": domain_expertise,
-                "problem_solving_rigor": problem_solving_rigor,
-                "ownership_accountability": ownership_accountability,
-                "experience_consistency": experience_consistency,
-                "impact_evidence": impact_evidence,
-                "overall_credibility": overall_credibility,
-            }
             supabase_client.table("user_assessments").insert(assessment_payload).execute()
-            print(f"✅ VOICE AGENT: Assessment saved to user_assessments for user_id={self._user_id}")
         except Exception as e:
-            print(f"❌ VOICE AGENT: user_assessments insert failed: {e}")
-            return {"status": "error", "message": f"Failed to save assessment: {str(e)}"}
+            logger.warning("VOICE AGENT: user_assessments insert failed, retrying once: %s", e)
+            try:
+                supabase_client.table("user_assessments").insert(assessment_payload).execute()
+            except Exception as e2:
+                logger.exception("VOICE AGENT: user_assessments insert failed after retry: %s", e2)
+                return {"status": "error", "message": "Failed to save assessment. Please try again."}
+        logger.info(
+            "VOICE AGENT: Assessment saved to user_assessments for user_id=%s",
+            _truncate_user_id(self._user_id),
+        )
 
-        print("\n" + "="*60)
-        print("CANDIDATE ASSESSMENT SCORES - SAVED")
-        print("="*60)
-        print(f"Email: {resume_email}")
-        for k, v in payload.items():
-            if k != "resume_email" and isinstance(v, (int, float)):
-                print(f"{k}: {v:.2f}")
-        print("="*60 + "\n")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(
+                "Assessment saved for %s (scores omitted at INFO)",
+                mask_email(resume_email),
+            )
         return {"status": "success", "message": "Assessment scores saved successfully"}
 
 server = AgentServer()
@@ -887,40 +1028,57 @@ server = AgentServer()
 
 @server.rtc_session()
 async def my_agent(ctx: agents.JobContext):
-    # Connect to room first so remote_participants is populated (otherwise it's often empty at job start)
-    await ctx.connect()
-    # Authenticated user_id from first remote participant (frontend sets identity = Supabase user.id)
-    user_id = None
-    for rp in ctx.room.remote_participants.values():
-        user_id = rp.identity
-        break
-    if not user_id:
-        print("⚠️ VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)")
+    global _voice_sessions_started, _voice_sessions_errored
+    _voice_sessions_started += 1
+    start_time = time.monotonic()
 
-    session = AgentSession(
-        llm=openai.realtime.RealtimeModel(
-            voice="marin"
-        ),
-        use_tts_aligned_transcript=True,
-    )
-
-    await session.start(
-        room=ctx.room,
-        agent=Assistant(user_id=user_id),
-        room_options=room_io.RoomOptions(
-            text_output=room_io.TextOutputOptions(
-            sync_transcription=False
-        ),
-            audio_input=room_io.AudioInputOptions(
-                noise_cancellation=lambda params: noise_cancellation.BVCTelephony() if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else noise_cancellation.BVC(),
+    async def _run_session():
+        await ctx.connect()
+        user_id = None
+        for rp in ctx.room.remote_participants.values():
+            user_id = rp.identity
+            break
+        if not user_id:
+            logger.warning(
+                "VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)"
+            )
+        session = AgentSession(
+            llm=openai.realtime.RealtimeModel(voice="marin"),
+            use_tts_aligned_transcript=True,
+        )
+        await session.start(
+            room=ctx.room,
+            agent=Assistant(user_id=user_id),
+            room_options=room_io.RoomOptions(
+                text_output=room_io.TextOutputOptions(sync_transcription=False),
+                audio_input=room_io.AudioInputOptions(
+                    noise_cancellation=lambda params: noise_cancellation.BVCTelephony() if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else noise_cancellation.BVC(),
+                ),
             ),
-        ),
-    )
+        )
+        await session.generate_reply(
+            instructions=get_prompt(),
+            allow_interruptions=True,
+        )
 
-    await session.generate_reply(
-        instructions=get_prompt()
-        ,allow_interruptions=True
-    )
+    try:
+        await asyncio.wait_for(_run_session(), timeout=SESSION_TIMEOUT_SECONDS)
+    except asyncio.TimeoutError:
+        logger.warning(
+            "VOICE AGENT: Session timeout after %s minutes; disconnecting",
+            SESSION_TIMEOUT_SECONDS // 60,
+        )
+    except Exception as e:
+        _voice_sessions_errored += 1
+        logger.exception("VOICE AGENT: Session error (OpenAI/Supabase/other): %s", e)
+    finally:
+        duration_sec = time.monotonic() - start_time
+        logger.info(
+            "VOICE AGENT: session ended duration_sec=%.1f sessions_started=%s sessions_errored=%s",
+            duration_sec,
+            _voice_sessions_started,
+            _voice_sessions_errored,
+        )
 
 
 if __name__ == "__main__":

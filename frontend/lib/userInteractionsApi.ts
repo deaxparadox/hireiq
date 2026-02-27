@@ -1,10 +1,10 @@
 // frontend/lib/userInteractionsApi.ts
 /**
  * API client for user interactions: feedback, bookmarks, and reports
- * Replaces console.log placeholder implementations with actual API calls
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+import { API_URL } from '@/lib/config';
+import { debugError } from '@/lib/debugLog';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -100,7 +100,7 @@ class UserInteractionsApi {
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     try {
-      const url = `${API_BASE_URL}${endpoint}`;
+      const url = `${API_URL}${endpoint}`;
       
       const response = await fetch(url, {
         headers: this.getAuthHeaders(),
@@ -122,7 +122,7 @@ class UserInteractionsApi {
         data: data.data || data,
       };
     } catch (error) {
-      console.error('API request failed:', error);
+      debugError('API request failed:', error);
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Network error',

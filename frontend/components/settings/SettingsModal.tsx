@@ -8,6 +8,7 @@ import { X, Bell, Palette, Shield, Download, Check } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -47,7 +48,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
     }
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/user/data-summary`, {
+      const response = await fetch(`${API_URL}/user/data-summary`, {
         headers: { 'Authorization': `Bearer ${userToken}` }
       });
 

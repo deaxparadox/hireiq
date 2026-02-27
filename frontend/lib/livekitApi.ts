@@ -5,7 +5,8 @@
  * Handles token generation for LiveKit video/audio rooms
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+import { API_URL } from '@/lib/config';
+import { debugError } from '@/lib/debugLog';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -61,7 +62,7 @@ export async function getLiveKitToken(
       'Content-Type': 'application/json',
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     };
-    const response = await fetch(`${API_BASE_URL}/livekit/token`, {
+    const response = await fetch(`${API_URL}/livekit/token`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ identity, room }),
@@ -77,7 +78,7 @@ export async function getLiveKitToken(
     const data: TokenResponse = await response.json();
     return data;
   } catch (error) {
-    console.error('Error getting LiveKit token:', error);
+    debugError('Error getting LiveKit token:', error);
     throw error;
   }
 }
@@ -91,7 +92,7 @@ export async function checkLiveKitHealth(): Promise<{
   configured: boolean;
 }> {
   try {
-    const response = await fetch(`${API_BASE_URL}/livekit/health`);
+    const response = await fetch(`${API_URL}/livekit/health`);
 
     if (!response.ok) {
       throw new Error(`Health check failed: ${response.status}`);
@@ -99,7 +100,7 @@ export async function checkLiveKitHealth(): Promise<{
 
     return await response.json();
   } catch (error) {
-    console.error('Error checking LiveKit health:', error);
+    debugError('Error checking LiveKit health:', error);
     throw error;
   }
 }

@@ -15,6 +15,7 @@ import MatchesOnboarding from '../ui/MatchesOnboarding';
 import SignupNudgeModal from '../ui/SignupNudgeModal';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
+import { API_URL } from '@/lib/config';
 import type { Company } from '../../types';
 
 /**
@@ -60,7 +61,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
+      const response = await fetch(`${API_URL}/api/companies/saved`, {
         headers: {
           'Authorization': `Bearer ${session.access_token}`
         }
@@ -103,7 +104,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
       if (isCurrentlySaved) {
         // Unsave company
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/saved/remove`, {
+        const response = await fetch(`${API_URL}/api/companies/saved/remove`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
@@ -177,7 +178,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           company_id: company.company_id || company.id
         };
 
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/companies/save`, {
+        const response = await fetch(`${API_URL}/api/companies/save`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -216,7 +217,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     setError(null);
 
     try {
-      const url = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/browse?limit=8&enrich=true&sort=best_match`;
+      const url = `${API_URL}/api/companies/browse?limit=8&enrich=true&sort=best_match`;
 
       const response = await fetch(url, {
         method: 'GET',

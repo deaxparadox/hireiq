@@ -6,11 +6,13 @@ import { Building, Plus, Filter, Search, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import KanbanCompanyList from './KanbanCompanyList';
 import KanbanNetworkingPanel from './KanbanNetworkingPanel';
 import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
+import { API_URL } from '@/lib/config';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
@@ -109,6 +111,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   // Email draft state
   const [selectedContactForEmail, setSelectedContactForEmail] = useState<Contact | null>(null);
+  const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
 
   const { session } = useAuth();
   const toast = useToast();
@@ -124,7 +127,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setError(null);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved`, {
+      const response = await fetch(`${API_URL}/api/companies/saved`, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -159,7 +162,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     }
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved/remove`, {
+      const response = await fetch(`${API_URL}/api/companies/saved/remove`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -212,7 +215,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setJobsLoading(companyName);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/${encodeURIComponent(companyName)}/jobs`, {
+      const response = await fetch(`${API_URL}/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -343,16 +346,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     });
   };
 
-  // Clear all interested companies
-  const clearAllInterestedCompanies = async () => {
-    if (!window.confirm('Are you sure you want to remove all saved companies?')) {
-      return;
-    }
+  const openClearAllConfirm = () => setShowClearAllConfirm(true);
 
-    // Delete each company
+  const handleConfirmClearAll = async () => {
+    setShowClearAllConfirm(false);
     for (const company of companies) {
       await deleteCompany(company.id);
     }
+    toast.success('Saved list cleared', 'All saved companies have been removed.');
   };
 
   // ===== Phase 1 Tracking: Status Change Handler =====
@@ -385,7 +386,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
     try {
       // Update status via API
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/companies/saved/${companyId}/status`, {
+      const response = await fetch(`${API_URL}/api/companies/saved/${companyId}/status`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -410,7 +411,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
       }
 
       // Log activity for status change
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/tracking/activities`, {
+      await fetch(`${API_URL}/api/tracking/activities`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -465,7 +466,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
     // Log intent to backend (fire and forget for now)
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/jobs/track-intent`, {
+      await fetch(`${API_URL}/api/jobs/track-intent`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session?.access_token}`,
@@ -528,7 +529,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setConnectEngageError(null);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/jobs/connect-engage`, {
+      const response = await fetch(`${API_URL}/api/jobs/connect-engage`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -575,7 +576,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
     setConnectEngageError(null);
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/api/jobs/connect-engage`, {
+      const response = await fetch(`${API_URL}/api/jobs/connect-engage`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
@@ -767,7 +768,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
               onDeleteCompany={deleteCompany}
               onFetchJobs={fetchCompanyJobs}
               onToggleJobs={toggleJobsExpansion}
-              onClearAll={clearAllInterestedCompanies}
+              onClearAll={openClearAllConfirm}
               onConnectFirst={handleConnectFirst}
               onApplyTrack={handleApplyTrack}
               onConnectAnyway={handleConnectAnyway}
@@ -848,6 +849,17 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showClearAllConfirm}
+        onClose={() => setShowClearAllConfirm(false)}
+        title="Remove all saved companies?"
+        message="Are you sure you want to remove all saved companies? This cannot be undone."
+        confirmLabel="Remove all"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={handleConfirmClearAll}
+      />
     </div>
   );
 }

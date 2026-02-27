@@ -1,9 +1,12 @@
 # backend/config/settings.py
+import logging
 import os
 from pathlib import Path
 from typing import Optional
 from pydantic_settings import BaseSettings
 from dotenv import load_dotenv
+
+logger = logging.getLogger(__name__)
 
 # Get the backend directory
 BACKEND_DIR = Path(__file__).parent.parent
@@ -198,3 +201,23 @@ if settings.supabase_service_key:
     print("✅ Service role key configured - backend will have full database access")
 else:
     print("⚠️  Service role key not set - using anon key for backend operations")
+
+# LiveKit / voice agent: warn when URL is set but other vars are missing (deployment will fail for voice)
+_livekit_url = (settings.LIVEKIT_URL or "").strip()
+_livekit_key = (settings.LIVEKIT_API_KEY or "").strip()
+_livekit_secret = (settings.LIVEKIT_API_SECRET or "").strip()
+_openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+if _livekit_url and (_livekit_key and _livekit_secret and _openai_key):
+    logger.info("LiveKit/voice agent env vars configured; voice agent available.")
+elif _livekit_url:
+    missing = []
+    if not _livekit_key:
+        missing.append("LIVEKIT_API_KEY")
+    if not _livekit_secret:
+        missing.append("LIVEKIT_API_SECRET")
+    if not _openai_key:
+        missing.append("OPENAI_API_KEY")
+    logger.warning(
+        "LiveKit URL is set but voice agent env vars are missing: %s. Voice agent may not work.",
+        ", ".join(missing),
+    )

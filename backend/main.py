@@ -80,6 +80,13 @@ from utils.db_auth import (
 # Enhanced error handling
 from middleware.error_handler import ErrorHandlerMiddleware
 
+# Rate limiting: global per-IP cap + per-route limits via slowapi
+from slowapi.middleware import SlowAPIMiddleware
+from slowapi.errors import RateLimitExceeded
+from middleware.rate_limit import limiter, GlobalRateLimitMiddleware, rate_limit_exceeded_handler
+from middleware.security_headers import SecurityHeadersMiddleware
+from middleware.request_size import RequestSizeMiddleware
+
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
 import os
@@ -123,11 +130,16 @@ app = FastAPI(
     description="AI-powered career discovery platform with user-approved profile management"
 )
 
-# Add middleware in correct order
-app.add_middleware(ErrorHandlerMiddleware)
-app.add_middleware(AuthenticationMiddleware)
+# Rate limiter: per-user when authenticated, else per-IP; default 60/min (GET), overridden on heavy routes
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
-# Enable CORS for frontend communication
+# Add middleware in correct order (last added = runs first on request)
+# Security headers: outermost so all responses get headers
+app.add_middleware(SecurityHeadersMiddleware)
+# Request size: reject body > 1MB (413) before app reads body
+app.add_middleware(RequestSizeMiddleware)
+app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.frontend_url],
@@ -135,6 +147,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(GlobalRateLimitMiddleware)  # 100 req/min per IP
+app.add_middleware(ErrorHandlerMiddleware)
+app.add_middleware(AuthenticationMiddleware)
 
 # Register routers HERE - AFTER all middleware
 app.include_router(user_interactions_routes.router)
@@ -310,6 +325,7 @@ async def startup_event():
 # ============================================
 
 @app.get("/")
+@limiter.exempt
 def read_root():
     """API root endpoint with comprehensive status"""
     return {
@@ -337,6 +353,7 @@ def read_root():
     }
 
 @app.get("/health")
+@limiter.exempt
 def health_check():
     """Comprehensive health check endpoint"""
     return {
@@ -1042,14 +1059,23 @@ async def normalize_term(term: str):
 if __name__ == "__main__":
     import uvicorn
     import os
-    
+
     # Get port from environment variable or default to 8000
     port = int(os.getenv("PORT", 8000))
-    
+
+    # Optional production limits (set UVICORN_LIMIT_MAX_REQUESTS / UVICORN_LIMIT_CONCURRENCY in production)
+    kwargs = {"app": app, "host": "0.0.0.0", "port": port}
+    limit_max = os.getenv("UVICORN_LIMIT_MAX_REQUESTS")
+    limit_concurrency = os.getenv("UVICORN_LIMIT_CONCURRENCY")
+    if limit_max is not None:
+        kwargs["limit_max_requests"] = int(limit_max)
+    if limit_concurrency is not None:
+        kwargs["limit_concurrency"] = int(limit_concurrency)
+
     print(f"\n{'🚀' * 60}")
     print(f"🚀 STARTING CAREER ADVISOR API")
     print(f"🚀 User-Approved Profile Management Enabled")
     print(f"🚀 Running on: http://localhost:{port}")
     print(f"{'🚀' * 60}\n")
-    
-    uvicorn.run(app, host="0.0.0.0", port=port)
+
+    uvicorn.run(**kwargs)

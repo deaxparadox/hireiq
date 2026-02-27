@@ -14,6 +14,7 @@ import {
   StarIcon
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 import EngineerTemplate from './templates/EngineerTemplate';
 import DesignerTemplate from './templates/DesignerTemplate';
 import ManagerTemplate from './templates/ManagerTemplate';
@@ -250,7 +251,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       debugLog('📡 Sending POST to /portfolio/generate');
       debugLog('📡 Request body:', JSON.stringify(requestBody).substring(0, 200) + '...');
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'}/portfolio/generate`, {
+      const response = await fetch(`${API_URL}/portfolio/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

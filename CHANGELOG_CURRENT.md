@@ -9,6 +9,94 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Frontend: Voice module resource cleanup (2025-02-26)
+- **useLiveKit.ts**: Uncommented `room.disconnect()` in useEffect cleanup so WebRTC connections and LiveKit sessions are released on unmount; wrapped in try/catch to avoid cleanup errors.
+- **AudioVisualizer.tsx**: On mic setup error call `cleanupAudio()`; on remote audio visualizer error remove the created audio element from DOM and refs, disconnect source/analyser and remove from refs so streams are released.
+- **AkiraOnboarding.tsx**: Connection timeout 15s — `Promise.race(connect(), timeout)`; on timeout show error toast and clear the timer so long-running connections don’t leave the user waiting without feedback.
+
+#### Voice Agent: Import path and test file move (2025-02-26)
+- **Import**: `voice_agent.py` uses `from agents.database import supabase_client` (absolute) so it works in Docker/containerized environments.
+- **Test move**: `backend/test_voice_agent_save.py` moved to `backend/tests/integration/test_voice_agent_save.py`; no test files in backend root.
+- **Cleanup**: Integration test uses a unique test email and deletes the created profile in a `finally` block so test data is not orphaned in DB.
+
+#### Voice Agent: Error handling and session timeout (2025-02-26)
+- **Session timeout**: 30-minute max via `asyncio.wait_for(..., timeout=SESSION_TIMEOUT_SECONDS)`; on timeout log and exit without crashing.
+- **try/except/finally in my_agent()**: All session flow wrapped; OpenAI/Supabase/other exceptions caught and logged; `sessions_errored` incremented; cleanup and metrics in `finally`.
+- **Supabase retry once**: Profile update, profile insert, and assessment insert retry once on failure; then log and return error (conversation continues, no agent crash).
+- **Metrics**: `_voice_sessions_started`, `_voice_sessions_errored`; per-session log with `duration_sec`, `sessions_started`, `sessions_errored`.
+- **File**: `backend/agents/voice_agent.py`. **Tests**: `backend/tests/unit/test_voice_agent_session.py` (timeout constant and metrics).
+
+#### Voice Agent: LiveKit token scope and expiration (2025-02-26)
+- **Token grants restricted**: `can_update_own_metadata=False` (prevents identity spoofing via metadata), `can_publish_data=False`; only `room_join`, `room`, `can_publish`, `can_subscribe` kept as needed for voice.
+- **Token expiration**: 15 minutes via `.with_ttl(timedelta(minutes=15))`.
+- **Audit logging**: Token generation logged with truncated user_id, room, and expiry timestamp (no full identity or token in logs).
+- **File**: `backend/routes/livekit_routes.py`.
+
+#### Voice Agent: Input validation on profile data (2025-02-26)
+- **Validators module**: `backend/agents/validators.py` — email format (simple RFC-style regex + max 254), string sanitization (strip HTML/script tags), profile string max lengths (name 100, email 254, target_role 200, other text 1000), profile numerics (hours 0–168, salaries 0–1e9), assessment scores (0.0–1.0).
+- **insert_user_information**: All string inputs sanitized and validated before DB access; invalid email, oversize strings, or out-of-range numerics return `{"status": "error", "message": "..."}` and no insert/update.
+- **assess_candidate_performance**: Email and score range validated before insert; clear error returned on failure.
+- **No silent skip**: Validation failures raise `ValueError`; agent catches and returns error message to caller.
+- **Tests**: `backend/tests/unit/test_voice_agent_validators.py` — sanitize_string, sanitize_value, validate_email, validate_profile_string_lengths, validate_profile_numerics, validate_assessment_scores.
+
+#### Voice Agent: PII removed from logs (2025-02-26)
+- **No print() in voice_agent.py**: All `print()` replaced with `logging.getLogger()` (info/warning/error/debug).
+- **Email masking**: `utils/pii.py` adds `mask_email()`; all log lines that could contain email use `mask_email(resume_email)` so no raw email appears in logs.
+- **User ID truncation**: Logged as `user_id[:8]...` via `_truncate_user_id()` so full UUIDs are not written to stdout.
+- **Assessment scores**: No longer logged at INFO; optional DEBUG-only message that assessment was saved (no score values).
+- **Files**: `backend/utils/pii.py` (new), `backend/agents/voice_agent.py`.
+
+#### Voice Agent: LiveKit environment variables and validation (2025-02-26)
+- **Root `.env.example`**: Added with LiveKit/voice vars: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` so deployment does not fail silently.
+- **Backend startup validation**: In `backend/config/settings.py`, log a warning when `LIVEKIT_URL` is set but any of `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, or `OPENAI_API_KEY` are missing (voice agent may not work).
+- **Frontend "Voice unavailable"**: In `AkiraOnboarding`, when `NEXT_PUBLIC_LIVEKIT_URL` is not set, show "Voice unavailable" and a short message instead of letting the user hit an error on connect.
+- **Frontend `.env.example`**: Placeholder for `NEXT_PUBLIC_LIVEKIT_URL` aligned to `wss://your-livekit-server.livekit.cloud`.
+
+#### Backend: Request size limits (2025-02-26)
+- **Request body limit**: Middleware rejects requests with `Content-Length` > 1MB with **413 Payload Too Large** (JSON `{"detail": "Payload too large"}`) without reading the body.
+- **Scope**: All requests; no change to existing Pydantic validation (e.g. chat message `max_length=5000`).
+- **Chunked requests**: Requests without `Content-Length` (e.g. chunked) are allowed through.
+- **Production Uvicorn**: Optional env vars `UVICORN_LIMIT_MAX_REQUESTS` and `UVICORN_LIMIT_CONCURRENCY` are passed to `uvicorn.run()` when set (e.g. production).
+- **Files**: `backend/middleware/request_size.py`; registered in `main.py`; tests in `backend/tests/unit/test_request_size.py`.
+
+#### Backend: Security headers (2025-02-26)
+- **Security headers middleware**: All responses now include CSP, HSTS (HTTPS only), X-Frame-Options, X-Content-Type-Options, Referrer-Policy, X-XSS-Protection, and Permissions-Policy.
+- **CSP**: `default-src 'self'`; `script-src 'self'`; `style-src 'self' 'unsafe-inline'`; `connect-src 'self'` plus LiveKit WebSocket URL from `LIVEKIT_URL`.
+- **Permissions-Policy**: `camera=()`, `microphone=(self)` (voice agent), `geolocation=()`.
+- **HSTS**: `max-age=31536000; includeSubDomains` only when request is over HTTPS (or `X-Forwarded-Proto: https`).
+- **Files**: `backend/middleware/security_headers.py`; registered in `main.py` before CORS.
+
+#### Backend: JWT signature verification (2025-02-26)
+- **Security**: JWT tokens are now verified against Supabase's public key in production (no more `verify_signature: False`).
+- **JWKS**: Public keys fetched from `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`, cached for 24 hours and refreshed on signature verification failure.
+- **Verification**: `jwt.decode(token, key, algorithms=["RS256"], audience="authenticated")` when `DEBUG=false`; invalid or forged tokens return 401.
+- **DEBUG fallback**: When `DEBUG=true`, unverified decode is still used so local development and mock tokens work without Supabase.
+- **Files**: `backend/middleware/auth.py` (SupabaseJWTValidator); tests in `backend/tests/unit/test_auth_middleware.py`.
+
+#### Backend rate limiting (2025-02-26)
+- **Rate limiting**: Production-ready rate limits to cap API abuse and Gemini cost.
+- **Global**: 100 requests/minute per IP via `GlobalRateLimitMiddleware` (`backend/middleware/rate_limit.py`). Exempt: `/`, `/health`, `/docs`, `/redoc`, `/openapi.json`, `/livekit/health`.
+- **Per-route (slowapi)**: Per-user when authenticated, else per-IP; default 60/min for GET and other routes.
+  - `POST /chat`: 20/min per user
+  - `POST /chat/initialize`: 10/min per user
+  - `POST /portfolio/generate`, `POST /portfolio/regenerate`: 5/min per user
+  - `POST /livekit/token`: 5/min per user
+- **Responses**: 429 Too Many Requests with `Retry-After` header (seconds).
+- **Logging**: Rate limit hits logged for monitoring (`rate_limit_global`, `rate_limit_per_route` with path, ip, user_id, retry_after).
+- **Dependency**: `slowapi>=0.1.9` added to `requirements.txt`.
+
+#### Frontend: Fix hardcoded API URLs (2025-02-26)
+- **Shared config**: Added `frontend/lib/config.ts` exporting `API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'` so production can set a remote backend.
+- **Replaced all hardcoded `localhost:8000`**: Admin pages (`app/admin/page.tsx`, `users/page.tsx`, `audit-logs/page.tsx`), Sidebar, TrackingModal, SettingsModal, DiscoverModal, ProfileModal, SavedCompaniesKanban, ActivityTimeline, ReminderWidget, SuggestedContacts, EmailDraftPanel, ChatInterface, PortfolioRenderer, and `lib/livekitApi.ts` / `lib/userInteractionsApi.ts` now use `API_URL` from config.
+- **Hooks**: `useChat.ts` now uses `API_URL` (with fallback) instead of `process.env.NEXT_PUBLIC_API_URL` only, fixing broken requests when env is unset.
+- **Acceptance**: Zero hardcoded localhost URLs in `frontend/components/` and `frontend/app/`; app works when `NEXT_PUBLIC_API_URL` is set to a remote server.
+
+#### Frontend: Remove alert() / ad-hoc notifications (2025-02-26)
+- **Toast-only feedback**: Replaced all ad-hoc `document.createElement('div')` notification patterns with the existing `useToast()` hook so user-facing messages show as styled toasts (success, error, info, warning).
+- **ActionBar.tsx**: Share/copy/export/rewrite feedback now use `toast.success()`, `toast.info()`, `toast.error()` instead of temporary fixed-position divs.
+- **MessageActions.tsx**: Delete success message now uses `toast.success()` instead of a temp div.
+- **Acceptance**: Zero `alert()` calls in codebase; `grep -r "alert(" frontend/components/` returns nothing; all relevant user-facing messages use the toast system (z-[9999], success=green, error=red, warning=amber per existing `components/ui/Toast.tsx`).
+
 #### Personalize flow: login-first, voice bot, profile + assessment save (2025-02-20)
 - **Require login for Personalize**: Clicking "Personalize" on the landing page now sends unauthenticated users to login/signup; after sign-in they are redirected back to `/app?view=profile` to start the voice bot.
 - **Auth-gate**: `/app?view=profile` redirects to `/auth/login?returnUrl=/app?view=profile` when the user is not logged in.

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { User, Session, AuthError } from '@supabase/supabase-js'
+import { debugLog, debugError } from '../lib/debugLog'
 
 interface AuthState {
   user: User | null
@@ -33,7 +34,7 @@ export const useAuth = (): UseAuthReturn => {
         setSession(session)
         setUser(session?.user ?? null)
       } catch (err) {
-        console.error('Error getting initial session:', err)
+        debugError('Error getting initial session:', err)
         setError('Failed to initialize authentication')
       } finally {
         setLoading(false)
@@ -46,8 +47,7 @@ export const useAuth = (): UseAuthReturn => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('Auth state changed:', event, session?.user?.email)
-      
+      debugLog('Auth state changed:', event)
       setSession(session)
       setUser(session?.user ?? null)
       setLoading(false)

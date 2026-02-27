@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../hooks/useAuth';
+import { debugError } from '../../../lib/debugLog';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 export default function SignupPage() {
@@ -33,7 +34,7 @@ export default function SignupPage() {
         setSuccessMessage('Check your email for a verification link before signing in.');
       }
     } catch (err) {
-      console.error('Signup error:', err);
+      debugError('Signup error:', err);
     } finally {
       setIsSubmitting(false);
     }

@@ -8,6 +8,7 @@ import React, { useState, useEffect } from 'react';
 import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lucide-react';
 import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
+import { API_URL } from '@/lib/config';
 
 // LinkedIn Boolean search from the API
 interface LinkedInSearch {
@@ -103,7 +104,7 @@ export default function SuggestedContacts({
       }
 
       // FIX #3: Use company_id as primary lookup, fallback to by-name endpoint
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      const apiBase = API_URL;
       const endpoint = companyId
         ? `${apiBase}/api/companies/${companyId}/contacts?${params}`
         : `${apiBase}/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;

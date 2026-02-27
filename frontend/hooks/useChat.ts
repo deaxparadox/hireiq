@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from './useAuth';
+import { API_URL } from '@/lib/config';
+import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import type {
   Message,
   PanelData,
@@ -45,10 +47,7 @@ export const useChat = () => {
 
       sessionStorage.setItem('chat_session_state', JSON.stringify(sessionState));
 
-      console.log('💾 Saved session state:', {
-        messages: messages.length,
-        sessionId: sessionId
-      });
+      debugLog('Saved session state:', { messages: messages.length, sessionId });
     }
   }, [messages, sessionId]);
 
@@ -82,40 +81,36 @@ export const useChat = () => {
   // NEW: Session validation function
   const validateCurrentSession = async (threadId: string): Promise<boolean> => {
     try {
-      console.log('🔍 Validating session:', threadId);
+      debugLog('Validating session:', threadId);
       
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/session/validate`, {
+      const response = await fetch(`${API_URL}/api/session/validate`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({ thread_id: threadId })
       });
 
       if (!response.ok) {
-        console.warn('Session validation request failed:', response.status);
+        debugWarn('Session validation request failed:', response.status);
         return false;
       }
 
       const result = await response.json();
-      console.log('🔍 Session validation result:', result);
+      debugLog('Session validation result:', result);
       
       return result.valid === true;
     } catch (error) {
-      console.warn('Session validation failed:', error);
+      debugWarn('Session validation failed:', error);
       return false;
     }
   };
 
   // NEW: Handle user interaction errors with session recovery
   const handleInteractionError = async (error: any): Promise<boolean> => {
-    console.log('🔧 Handling interaction error:', error);
-    
-    // Check if it's a session validation error
+    debugLog('Handling interaction error:', error);
     if (error.status === 422 && error.detail?.error === 'session_invalid') {
-      console.log('🔄 Session invalid, attempting recovery...');
-      
+      debugLog('Session invalid, attempting recovery...');
       if (error.detail?.requires_refresh) {
-        // Session expired, need to refresh
-        console.log('🔄 Session expired, refreshing conversation...');
+        debugLog('Session expired, refreshing conversation...');
         
         // Clear session storage and reinitialize
         sessionStorage.removeItem('chat_session_state');
@@ -141,12 +136,10 @@ export const useChat = () => {
 
   // Load session state from sessionStorage (simplified for inline display)
   const loadSessionFromStorage = (): Message[] => {
-    console.log('💾 Loading session from storage...');
-
-    // Check if this is an explicit new chat request
+    debugLog('Loading session from storage...');
     const forceNewChat = sessionStorage.getItem('force_new_chat');
     if (forceNewChat === 'true') {
-      console.log('🔄 Force new chat flag detected - skipping session restoration');
+      debugLog('Force new chat flag detected - skipping session restoration');
       sessionStorage.removeItem('force_new_chat'); // Clear the flag
       return [];
     }
@@ -157,10 +150,7 @@ export const useChat = () => {
       if (savedState) {
         const sessionState = JSON.parse(savedState);
 
-        console.log('💾 Session state found:', {
-          messages: sessionState.messages?.length || 0,
-          sessionId: sessionState.sessionId
-        });
+        debugLog('Session state found:', { messages: sessionState.messages?.length || 0, sessionId: sessionState.sessionId });
 
         // Check if session is recent (within last 30 minutes)
         const lastActivity = new Date(sessionState.lastActivity);
@@ -170,12 +160,12 @@ export const useChat = () => {
 
         // Only restore if session is recent
         if (isRecentSession) {
-          console.log('💾 Restoring recent session:', sessionState.messages?.length || 0, 'messages');
+          debugLog('Restoring recent session:', sessionState.messages?.length || 0, 'messages');
 
           // 🐛 FIX: Remove panel_data from restored messages to prevent showing stale companies
           const messagesWithoutPanelData = (sessionState.messages || []).map((msg: Message) => {
             if (msg.panel_data) {
-              console.log('🗑️ Removing stale panel_data from cached message:', msg.id);
+              debugLog('Removing stale panel_data from cached message:', msg.id);
               const { panel_data, ...messageWithoutPanel } = msg;
               return messageWithoutPanel;
             }
@@ -184,14 +174,13 @@ export const useChat = () => {
 
           return messagesWithoutPanelData;
         } else {
-          console.log('💾 Session too old, skipping restoration');
+          debugLog('Session too old, skipping restoration');
         }
       }
     } catch (error) {
-      console.error('💾 Error loading session state:', error);
+      debugError('Error loading session state:', error);
     }
-
-    console.log('💾 No session state found, returning empty');
+    debugLog('No session state found, returning empty');
     return [];
   };
 
@@ -214,15 +203,14 @@ export const useChat = () => {
   // PRESERVED: Your complete initializeConversation function
   const initializeConversation = async () => {
     try {
-      console.log('Initializing conversation...');
-      
+      debugLog('Initializing conversation...');
       let existingSessionId = null;
       if (typeof window !== 'undefined') {
         existingSessionId = localStorage.getItem('career_advisor_session');
       }
-      console.log('Existing session from localStorage:', existingSessionId);
+      debugLog('Existing session from localStorage');
       
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat/initialize`, {
+      const response = await fetch(`${API_URL}/chat/initialize`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -235,7 +223,7 @@ export const useChat = () => {
       }
 
       const data = await response.json();
-      console.log('Initialization response:', data);
+      debugLog('Initialization response');
       
       setIsReturningUser(data.is_returning);
 
@@ -252,13 +240,13 @@ export const useChat = () => {
       const restoredMessages = loadSessionFromStorage();
 
       if (restoredMessages.length > 1) { // More than just greeting
-        console.log('💾 Restoring session state with', restoredMessages.length, 'messages');
+        debugLog('Restoring session state with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
 
         // Sync nextMessageId to avoid ID conflicts with restored messages
         const maxId = Math.max(...restoredMessages.map(m => m.id));
         nextMessageId.current = maxId + 1;
-        console.log('🔄 Synced nextMessageId to', nextMessageId.current, 'after restoring messages');
+        debugLog('Synced nextMessageId after restoring messages');
       }
 
       setSessionId(data.session_id);
@@ -268,11 +256,11 @@ export const useChat = () => {
       }
 
       if (data.is_returning && data.last_interaction) {
-        console.log('Returning user, last seen:', data.last_interaction);
+        debugLog('Returning user, last seen');
       }
 
     } catch (error) {
-      console.error('Error initializing conversation:', error);
+      debugError('Error initializing conversation:', error);
       if (typeof window !== 'undefined') {
         localStorage.removeItem('career_advisor_session');
       }
@@ -287,13 +275,13 @@ export const useChat = () => {
       // Try to restore session state from sessionStorage (error case)
       const restoredMessages = loadSessionFromStorage();
       if (restoredMessages.length > 1) {
-        console.log('💾 Restoring session state (error case) with', restoredMessages.length, 'messages');
+        debugLog('Restoring session state (error case) with', restoredMessages.length, 'messages');
         setMessages(restoredMessages);
 
         // Sync nextMessageId to avoid ID conflicts with restored messages
         const maxId = Math.max(...restoredMessages.map(m => m.id));
         nextMessageId.current = maxId + 1;
-        console.log('🔄 Synced nextMessageId to', nextMessageId.current, 'after restoring messages (error case)');
+        debugLog('Synced nextMessageId after restoring messages (error case)');
       }
 
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
@@ -317,20 +305,20 @@ export const useChat = () => {
     setProgress(null);
 
     try {
-      const sseUrl = `${process.env.NEXT_PUBLIC_API_URL}/chat/progress/${currentSessionId}`;
-      console.log('📡 Connecting to SSE progress stream:', sseUrl);
+      const sseUrl = `${API_URL}/chat/progress/${currentSessionId}`;
+      debugLog('Connecting to SSE progress stream');
 
       progressEventSource = new EventSource(sseUrl);
 
       progressEventSource.onmessage = (event) => {
         try {
           const progressData: ProgressEvent = JSON.parse(event.data);
-          console.log('📡 Progress event:', progressData);
+          debugLog('Progress event:', progressData.type);
 
           if (progressData.type === 'progress') {
             setProgress(progressData);
           } else if (progressData.type === 'complete') {
-            console.log('📡 Progress stream complete');
+            debugLog('Progress stream complete');
             setProgress(null);
             if (progressEventSource) {
               progressEventSource.close();
@@ -339,12 +327,12 @@ export const useChat = () => {
           }
           // Ignore 'ping' events - they're just keepalives
         } catch (err) {
-          console.error('📡 Error parsing progress event:', err);
+          debugError('Error parsing progress event:', err);
         }
       };
 
       progressEventSource.onerror = (error) => {
-        console.log('📡 SSE connection closed or error:', error);
+        debugLog('SSE connection closed or error');
         if (progressEventSource) {
           progressEventSource.close();
           progressEventSource = null;
@@ -352,7 +340,7 @@ export const useChat = () => {
       };
 
     } catch (err) {
-      console.error('📡 Failed to connect to progress stream:', err);
+      debugError('Failed to connect to progress stream:', err);
     }
   };
 
@@ -374,8 +362,8 @@ export const useChat = () => {
     connectProgressStream(sessionId);
 
     try {
-      console.log('Sending message with session_id:', sessionId);
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat`, {
+      debugLog('Sending message');
+      const response = await fetch(`${API_URL}/chat`, {
         method: 'POST',
         headers: getAuthHeaders(),
         body: JSON.stringify({
@@ -391,7 +379,7 @@ export const useChat = () => {
       }
 
       const data = await response.json();
-      console.log('Response from backend:', data);
+      debugLog('Response from backend');
 
       // Create bot message with panel_data for inline display
       let botMessage: Message = {
@@ -403,24 +391,20 @@ export const useChat = () => {
 
       // Log if companies are included for inline display
       if (data.panel_data && data.panel_data.action === 'show_companies') {
-        console.log('📊 Companies will display inline:', {
-          count: data.panel_data.companies.length,
-          inlineCount: data.panel_data.inline_display_count,
-          isNewSearch: data.panel_data.isNewSearch
-        });
+        debugLog('Companies will display inline:', data.panel_data.companies?.length);
       }
 
       // Add new message to conversation (keep all previous messages including company cards)
       setMessages(prev => [...prev, botMessage]);
       
       if (data.extracted_fields && Object.keys(data.extracted_fields).length > 0) {
-        console.log('Silently extracted:', data.extracted_fields);
+        debugLog('Silently extracted fields');
         const filteredExtracted = filterProfile(data.extracted_fields);
         setProfile(prev => ({ ...prev, ...filteredExtracted }));
       }
       
     } catch (error) {
-      console.error('Error sending message:', error);
+      debugError('Error sending message:', error);
       const errorMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
@@ -448,7 +432,7 @@ export const useChat = () => {
 
     try {
       setIsTyping(true);
-      console.log('Uploading file:', file.name);
+      debugLog('Uploading file:', file.name);
       
       // Add user message indicating file upload
       const userMessage: Message = {
@@ -464,7 +448,7 @@ export const useChat = () => {
         headers['Authorization'] = `Bearer ${session.access_token}`;
       }
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/chat/upload`, {
+      const response = await fetch(`${API_URL}/chat/upload`, {
         method: 'POST',
         headers,
         body: formData,
@@ -475,7 +459,7 @@ export const useChat = () => {
       }
 
       const data = await response.json();
-      console.log('File upload response:', data);
+      debugLog('File upload response');
 
       const botMessage: Message = {
         id: nextMessageId.current++,
@@ -491,7 +475,7 @@ export const useChat = () => {
       }
 
     } catch (error) {
-      console.error('Error uploading file:', error);
+      debugError('Error uploading file:', error);
       const errorMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
