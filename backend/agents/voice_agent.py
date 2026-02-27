@@ -1,5 +1,7 @@
+import asyncio
 import logging
 import sys
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -10,14 +12,14 @@ from livekit.plugins import (
     openai,
     noise_cancellation,
 )
-from database import supabase_client
+from agents.database import supabase_client
 
 BASE_DIR = Path(__file__).resolve().parent
 # Ensure backend root is on path so utils can be imported when agent is run from agents/
 if str(BASE_DIR.parent) not in sys.path:
     sys.path.insert(0, str(BASE_DIR.parent))
 from utils.pii import mask_email
-from validators import (
+from agents.validators import (
     sanitize_value,
     validate_assessment_scores,
     validate_email,
@@ -26,6 +28,12 @@ from validators import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Session timeout: 30 minutes max to avoid hung sessions tying up LiveKit/OpenAI
+SESSION_TIMEOUT_SECONDS = 30 * 60
+# Basic metrics for audit (sessions started, errored; duration logged per session)
+_voice_sessions_started = 0
+_voice_sessions_errored = 0
 
 
 def _truncate_user_id(user_id: Optional[str]) -> str:
@@ -870,7 +878,15 @@ class Assistant(Agent):
             if not existing_id:
                 logger.error("VOICE AGENT: Existing row has no id, cannot update")
                 return {"status": "error", "message": "Could not update profile. Please try again."}
-            supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
+            try:
+                supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
+            except Exception as e:
+                logger.warning("VOICE AGENT: Profile update failed, retrying once: %s", e)
+                try:
+                    supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
+                except Exception as e2:
+                    logger.exception("VOICE AGENT: Profile update failed after retry: %s", e2)
+                    return {"status": "error", "message": "Failed to update profile. Please try again."}
             logger.info(
                 "VOICE AGENT: Updated profile id=%s for %s (user_id=%s)",
                 existing_id,
@@ -887,15 +903,19 @@ class Assistant(Agent):
                 }
             try:
                 supabase_client.table("user_profiles").insert(profile_data).execute()
-                logger.info(
-                    "VOICE AGENT: Inserted profile for %s (user_id=%s)",
-                    mask_email(resume_email),
-                    _truncate_user_id(user_id),
-                )
-                return {"status": "success", "message": "User information saved successfully"}
             except Exception as e:
-                logger.exception("VOICE AGENT: Insert failed: %s", e)
-                return {"status": "error", "message": f"Failed to save profile: {str(e)}"}
+                logger.warning("VOICE AGENT: Profile insert failed, retrying once: %s", e)
+                try:
+                    supabase_client.table("user_profiles").insert(profile_data).execute()
+                except Exception as e2:
+                    logger.exception("VOICE AGENT: Profile insert failed after retry: %s", e2)
+                    return {"status": "error", "message": "Failed to save profile. Please try again."}
+            logger.info(
+                "VOICE AGENT: Inserted profile for %s (user_id=%s)",
+                mask_email(resume_email),
+                _truncate_user_id(user_id),
+            )
+            return {"status": "success", "message": "User information saved successfully"}
         
         
     
@@ -969,27 +989,31 @@ class Assistant(Agent):
                 )
             return {"status": "error", "message": "Please sign in to save your assessment. Use Personalize and sign in first."}
 
+        assessment_payload = {
+            "user_id": self._user_id,
+            "resume_email": resume_email,
+            "communication_clarity": communication_clarity,
+            "technical_depth": technical_depth,
+            "domain_expertise": domain_expertise,
+            "problem_solving_rigor": problem_solving_rigor,
+            "ownership_accountability": ownership_accountability,
+            "experience_consistency": experience_consistency,
+            "impact_evidence": impact_evidence,
+            "overall_credibility": overall_credibility,
+        }
         try:
-            assessment_payload = {
-                "user_id": self._user_id,
-                "resume_email": resume_email,
-                "communication_clarity": communication_clarity,
-                "technical_depth": technical_depth,
-                "domain_expertise": domain_expertise,
-                "problem_solving_rigor": problem_solving_rigor,
-                "ownership_accountability": ownership_accountability,
-                "experience_consistency": experience_consistency,
-                "impact_evidence": impact_evidence,
-                "overall_credibility": overall_credibility,
-            }
             supabase_client.table("user_assessments").insert(assessment_payload).execute()
-            logger.info(
-                "VOICE AGENT: Assessment saved to user_assessments for user_id=%s",
-                _truncate_user_id(self._user_id),
-            )
         except Exception as e:
-            logger.exception("VOICE AGENT: user_assessments insert failed: %s", e)
-            return {"status": "error", "message": f"Failed to save assessment: {str(e)}"}
+            logger.warning("VOICE AGENT: user_assessments insert failed, retrying once: %s", e)
+            try:
+                supabase_client.table("user_assessments").insert(assessment_payload).execute()
+            except Exception as e2:
+                logger.exception("VOICE AGENT: user_assessments insert failed after retry: %s", e2)
+                return {"status": "error", "message": "Failed to save assessment. Please try again."}
+        logger.info(
+            "VOICE AGENT: Assessment saved to user_assessments for user_id=%s",
+            _truncate_user_id(self._user_id),
+        )
 
         if logger.isEnabledFor(logging.DEBUG):
             logger.debug(
@@ -1004,42 +1028,57 @@ server = AgentServer()
 
 @server.rtc_session()
 async def my_agent(ctx: agents.JobContext):
-    # Connect to room first so remote_participants is populated (otherwise it's often empty at job start)
-    await ctx.connect()
-    # Authenticated user_id from first remote participant (frontend sets identity = Supabase user.id)
-    user_id = None
-    for rp in ctx.room.remote_participants.values():
-        user_id = rp.identity
-        break
-    if not user_id:
-        logger.warning(
-            "VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)"
+    global _voice_sessions_started, _voice_sessions_errored
+    _voice_sessions_started += 1
+    start_time = time.monotonic()
+
+    async def _run_session():
+        await ctx.connect()
+        user_id = None
+        for rp in ctx.room.remote_participants.values():
+            user_id = rp.identity
+            break
+        if not user_id:
+            logger.warning(
+                "VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)"
+            )
+        session = AgentSession(
+            llm=openai.realtime.RealtimeModel(voice="marin"),
+            use_tts_aligned_transcript=True,
+        )
+        await session.start(
+            room=ctx.room,
+            agent=Assistant(user_id=user_id),
+            room_options=room_io.RoomOptions(
+                text_output=room_io.TextOutputOptions(sync_transcription=False),
+                audio_input=room_io.AudioInputOptions(
+                    noise_cancellation=lambda params: noise_cancellation.BVCTelephony() if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else noise_cancellation.BVC(),
+                ),
+            ),
+        )
+        await session.generate_reply(
+            instructions=get_prompt(),
+            allow_interruptions=True,
         )
 
-    session = AgentSession(
-        llm=openai.realtime.RealtimeModel(
-            voice="marin"
-        ),
-        use_tts_aligned_transcript=True,
-    )
-
-    await session.start(
-        room=ctx.room,
-        agent=Assistant(user_id=user_id),
-        room_options=room_io.RoomOptions(
-            text_output=room_io.TextOutputOptions(
-            sync_transcription=False
-        ),
-            audio_input=room_io.AudioInputOptions(
-                noise_cancellation=lambda params: noise_cancellation.BVCTelephony() if params.participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_SIP else noise_cancellation.BVC(),
-            ),
-        ),
-    )
-
-    await session.generate_reply(
-        instructions=get_prompt()
-        ,allow_interruptions=True
-    )
+    try:
+        await asyncio.wait_for(_run_session(), timeout=SESSION_TIMEOUT_SECONDS)
+    except asyncio.TimeoutError:
+        logger.warning(
+            "VOICE AGENT: Session timeout after %s minutes; disconnecting",
+            SESSION_TIMEOUT_SECONDS // 60,
+        )
+    except Exception as e:
+        _voice_sessions_errored += 1
+        logger.exception("VOICE AGENT: Session error (OpenAI/Supabase/other): %s", e)
+    finally:
+        duration_sec = time.monotonic() - start_time
+        logger.info(
+            "VOICE AGENT: session ended duration_sec=%.1f sessions_started=%s sessions_errored=%s",
+            duration_sec,
+            _voice_sessions_started,
+            _voice_sessions_errored,
+        )
 
 
 if __name__ == "__main__":

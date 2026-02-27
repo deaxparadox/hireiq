@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Voice Agent: Error handling and session timeout (2025-02-26)
+- **Session timeout**: 30-minute max via `asyncio.wait_for(..., timeout=SESSION_TIMEOUT_SECONDS)`; on timeout log and exit without crashing.
+- **try/except/finally in my_agent()**: All session flow wrapped; OpenAI/Supabase/other exceptions caught and logged; `sessions_errored` incremented; cleanup and metrics in `finally`.
+- **Supabase retry once**: Profile update, profile insert, and assessment insert retry once on failure; then log and return error (conversation continues, no agent crash).
+- **Metrics**: `_voice_sessions_started`, `_voice_sessions_errored`; per-session log with `duration_sec`, `sessions_started`, `sessions_errored`.
+- **File**: `backend/agents/voice_agent.py`. **Tests**: `backend/tests/unit/test_voice_agent_session.py` (timeout constant and metrics).
+
 #### Voice Agent: LiveKit token scope and expiration (2025-02-26)
 - **Token grants restricted**: `can_update_own_metadata=False` (prevents identity spoofing via metadata), `can_publish_data=False`; only `room_join`, `room`, `can_publish`, `can_subscribe` kept as needed for voice.
 - **Token expiration**: 15 minutes via `.with_ttl(timedelta(minutes=15))`.
