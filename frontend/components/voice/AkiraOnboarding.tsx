@@ -103,6 +103,22 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     );
   }
 
+  // Voice unavailable when LiveKit URL is not configured (e.g. missing NEXT_PUBLIC_LIVEKIT_URL)
+  if (!process.env.NEXT_PUBLIC_LIVEKIT_URL?.trim()) {
+    return (
+      <div className="w-full max-w-4xl mx-auto px-4 py-8">
+        <div className="flex flex-col items-center justify-center space-y-4 py-12 text-center">
+          <p className="text-gray-600 dark:text-gray-400 font-medium">
+            Voice unavailable
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-500">
+            Voice is not configured. Set NEXT_PUBLIC_LIVEKIT_URL in the frontend environment to enable the voice agent.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   if (!session?.user?.id) {
     return (
       <div className="w-full max-w-4xl mx-auto px-4 py-8">

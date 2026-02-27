@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Voice Agent: LiveKit environment variables and validation (2025-02-26)
+- **Root `.env.example`**: Added with LiveKit/voice vars: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` so deployment does not fail silently.
+- **Backend startup validation**: In `backend/config/settings.py`, log a warning when `LIVEKIT_URL` is set but any of `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, or `OPENAI_API_KEY` are missing (voice agent may not work).
+- **Frontend "Voice unavailable"**: In `AkiraOnboarding`, when `NEXT_PUBLIC_LIVEKIT_URL` is not set, show "Voice unavailable" and a short message instead of letting the user hit an error on connect.
+- **Frontend `.env.example`**: Placeholder for `NEXT_PUBLIC_LIVEKIT_URL` aligned to `wss://your-livekit-server.livekit.cloud`.
+
 #### Backend: Request size limits (2025-02-26)
 - **Request body limit**: Middleware rejects requests with `Content-Length` > 1MB with **413 Payload Too Large** (JSON `{"detail": "Payload too large"}`) without reading the body.
 - **Scope**: All requests; no change to existing Pydantic validation (e.g. chat message `max_length=5000`).
