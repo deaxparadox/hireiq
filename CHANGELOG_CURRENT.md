@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Backend: JWT signature verification (PRD 2.2) (2025-02-26)
+- **Security**: JWT tokens are now verified against Supabase's public key in production (no more `verify_signature: False`).
+- **JWKS**: Public keys fetched from `{SUPABASE_URL}/auth/v1/.well-known/jwks.json`, cached for 24 hours and refreshed on signature verification failure.
+- **Verification**: `jwt.decode(token, key, algorithms=["RS256"], audience="authenticated")` when `DEBUG=false`; invalid or forged tokens return 401.
+- **DEBUG fallback**: When `DEBUG=true`, unverified decode is still used so local development and mock tokens work without Supabase.
+- **Files**: `backend/middleware/auth.py` (SupabaseJWTValidator); tests in `backend/tests/unit/test_auth_middleware.py`.
+
 #### Backend rate limiting (PRD 2.1) (2025-02-26)
 - **Rate limiting**: Production-ready rate limits to cap API abuse and Gemini cost.
 - **Global**: 100 requests/minute per IP via `GlobalRateLimitMiddleware` (`backend/middleware/rate_limit.py`). Exempt: `/`, `/health`, `/docs`, `/redoc`, `/openapi.json`, `/livekit/health`.

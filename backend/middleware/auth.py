@@ -1,13 +1,16 @@
-# backend/middleware/auth.py
 """
 Supabase JWT Authentication Middleware
-Validates JWT tokens and extracts user information for API requests
+Validates JWT tokens and extracts user information for API requests.
+When DEBUG=false, verifies signature against Supabase JWKS (RS256).
+When DEBUG=true, uses unverified decode for local development.
 """
 
-import jwt
 import logging
-from typing import Optional, Dict, Any
+import time
 from datetime import datetime
+from typing import Optional, Dict, Any
+
+import jwt
 from fastapi import Request, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
@@ -16,188 +19,247 @@ from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
+# JWKS cache lifespan: 24 hours (refresh so key rotation is picked up)
+JWKS_CACHE_LIFESPAN_SEC = 86400
+
+
 class AuthenticatedUser:
     """Represents an authenticated user from JWT token"""
-    
+
     def __init__(self, user_data: Dict[str, Any]):
         self.id = user_data.get("sub")  # User ID
         self.email = user_data.get("email")
         self.email_confirmed = user_data.get("email_confirmed_at") is not None
         self.role = user_data.get("role", "authenticated")
-        self.exp = user_data.get("exp")  # Token expiration
-        self.iat = user_data.get("iat")  # Token issued at
+        self.exp = user_data.get("exp")
+        self.iat = user_data.get("iat")
         self.raw_claims = user_data
-    
+
     def is_valid(self) -> bool:
         """Check if user token is still valid"""
         if not self.id or not self.email:
             return False
-        
-        # Check expiration
         if self.exp:
             return datetime.utcnow().timestamp() < self.exp
-        
         return True
-    
+
     def to_dict(self) -> Dict[str, Any]:
         """Convert to dictionary for logging/debugging"""
         return {
             "user_id": self.id,
             "email": self.email,
             "email_confirmed": self.email_confirmed,
-            "role": self.role
+            "role": self.role,
         }
 
+
 class SupabaseJWTValidator:
-    """Validates Supabase JWT tokens"""
-    
+    """
+    Validates Supabase JWT tokens.
+    Production (DEBUG=false): verifies signature via Supabase JWKS (RS256), cached 24h.
+    Development (DEBUG=true): decodes without verification for local/mock tokens.
+    """
+
     def __init__(self):
-        self.supabase_url = settings.supabase_url
-        self.jwt_secret = None  # Will be fetched from Supabase
-        self._secret_fetched = False
-    
-    async def _fetch_jwt_secret(self) -> Optional[str]:
-        """Fetch JWT secret from Supabase (if needed)"""
-        if self._secret_fetched:
-            return self.jwt_secret
-        
+        self.supabase_url = (settings.supabase_url or "").rstrip("/")
+        self._jwks_client: Optional[Any] = None
+        self._jwks_client_created_at: float = 0.0
+
+    def _jwks_uri(self) -> str:
+        """Supabase JWKS endpoint."""
+        return f"{self.supabase_url}/auth/v1/.well-known/jwks.json"
+
+    def _get_jwks_client(self) -> Any:
+        """Lazy-create JWKS client with 24h cache. Recreate if older than lifespan."""
+        from jwt import PyJWKClient
+
+        now = time.monotonic()
+        if self._jwks_client is not None and (now - self._jwks_client_created_at) < JWKS_CACHE_LIFESPAN_SEC:
+            return self._jwks_client
+        if not self.supabase_url:
+            raise ValueError("SUPABASE_URL is required for JWT verification")
+        self._jwks_client = PyJWKClient(
+            self._jwks_uri(),
+            cache_jwk_set=True,
+            lifespan=JWKS_CACHE_LIFESPAN_SEC,
+        )
+        self._jwks_client_created_at = now
+        return self._jwks_client
+
+    def _invalidate_jwks_cache(self) -> None:
+        """Force next validation to fetch fresh JWKS (e.g. after signature failure)."""
+        self._jwks_client = None
+        self._jwks_client_created_at = 0.0
+
+    def _validate_token_production(self, token: str) -> Optional[AuthenticatedUser]:
+        """
+        Verify JWT with Supabase public key (RS256) and audience.
+        Returns None on any verification failure. Refreshes JWKS once on signature error.
+        """
         try:
-            # For Supabase, we can use the anon key as the JWT secret
-            # or fetch it from the auth endpoint
-            self.jwt_secret = settings.supabase_key
-            self._secret_fetched = True
-            return self.jwt_secret
-        except Exception as e:
-            logger.error(f"Failed to fetch JWT secret: {e}")
-            return None
-    
-    async def validate_token(self, token: str) -> Optional[AuthenticatedUser]:
-        """Validate JWT token and return user information"""
-        try:
-            # For Supabase tokens, we need to validate them properly
-            # Supabase uses RS256 algorithm, but for development we can use HS256
-            
-            # First, try to decode without verification to check format
+            client = self._get_jwks_client()
+            signing_key = client.get_signing_key_from_jwt(token)
+            payload = jwt.decode(
+                token,
+                signing_key.key,
+                algorithms=["RS256"],
+                audience="authenticated",
+            )
+        except jwt.InvalidSignatureError:
+            logger.warning("JWT signature invalid; refreshing JWKS and retrying once")
+            self._invalidate_jwks_cache()
             try:
-                # Decode without verification first to check structure
-                payload = jwt.decode(token, options={"verify_signature": False})
-                
-                # Basic validation
-                if "sub" not in payload or "email" not in payload:
-                    logger.warning("JWT token missing required claims")
-                    return None
-                
-                # Check if token is expired
-                if "exp" in payload:
-                    exp_timestamp = payload["exp"]
-                    if datetime.utcnow().timestamp() >= exp_timestamp:
-                        logger.warning("JWT token has expired")
-                        return None
-                
-                # For development, we'll trust the token structure
-                # In production, you'd want to verify the signature
-                user = AuthenticatedUser(payload)
-                
-                if user.is_valid():
-                    logger.info(f"Successfully validated token for user: {user.email}")
-                    return user
-                else:
-                    logger.warning(f"Invalid user data in token: {user.to_dict()}")
-                    return None
-                    
-            except jwt.InvalidTokenError as e:
-                logger.warning(f"Invalid JWT token structure: {e}")
+                client = self._get_jwks_client()
+                signing_key = client.get_signing_key_from_jwt(token)
+                payload = jwt.decode(
+                    token,
+                    signing_key.key,
+                    algorithms=["RS256"],
+                    audience="authenticated",
+                )
+            except Exception as e:
+                logger.warning("JWT verification failed after JWKS refresh: %s", e)
                 return None
-                
-        except Exception as e:
-            logger.error(f"JWT validation error: {e}")
+        except jwt.ExpiredSignatureError:
+            logger.warning("JWT has expired")
             return None
+        except jwt.InvalidAudienceError:
+            logger.warning("JWT audience invalid")
+            return None
+        except jwt.InvalidTokenError as e:
+            logger.warning("Invalid JWT: %s", e)
+            return None
+        except Exception as e:
+            logger.error("JWT verification error: %s", e)
+            return None
+
+        return self._payload_to_user(payload)
+
+    def _validate_token_debug(self, token: str) -> Optional[AuthenticatedUser]:
+        """
+        Decode without signature verification (DEBUG only).
+        Validates structure and exp only.
+        """
+        try:
+            payload = jwt.decode(token, options={"verify_signature": False})
+        except jwt.InvalidTokenError as e:
+            logger.warning("Invalid JWT token structure: %s", e)
+            return None
+        return self._payload_to_user(payload)
+
+    def _payload_to_user(self, payload: Dict[str, Any]) -> Optional[AuthenticatedUser]:
+        """Build AuthenticatedUser from payload; return None if invalid."""
+        if "sub" not in payload or "email" not in payload:
+            logger.warning("JWT token missing required claims (sub, email)")
+            return None
+        if "exp" in payload and datetime.utcnow().timestamp() >= payload["exp"]:
+            logger.warning("JWT token has expired")
+            return None
+        user = AuthenticatedUser(payload)
+        if not user.is_valid():
+            logger.warning("Invalid user data in token: %s", user.to_dict())
+            return None
+        return user
+
+    async def validate_token(self, token: str) -> Optional[AuthenticatedUser]:
+        """
+        Validate JWT and return user info.
+        When DEBUG=true: unverified decode (fallback for local dev).
+        When DEBUG=false: full RS256 verification against Supabase JWKS.
+        Invalid/forged tokens return None (caller returns 401).
+        """
+        if not token or not token.strip():
+            return None
+
+        if settings.debug:
+            return self._validate_token_debug(token)
+
+        if not self.supabase_url:
+            logger.warning("SUPABASE_URL not set; cannot verify JWT in production mode")
+            return None
+
+        return self._validate_token_production(token)
+
 
 # Global validator instance
 jwt_validator = SupabaseJWTValidator()
 
+
 class AuthenticationMiddleware(BaseHTTPMiddleware):
     """Middleware to handle JWT authentication"""
-    
-    # Routes that don't require authentication
+
     PUBLIC_ROUTES = {
         "/",
         "/health",
-        "/livekit/health",  # LiveKit health check (token requires auth)
+        "/livekit/health",
         "/docs",
         "/redoc",
-        "/openapi.json"
+        "/openapi.json",
     }
-    
-    # Routes that are optional auth (work with or without)
+
     OPTIONAL_AUTH_ROUTES = {
         "/chat",
         "/chat/initialize",
         "/chat/upload",
         "/api/feedback",
-        "/api/bookmarks", 
+        "/api/bookmarks",
         "/api/reports",
         "/portfolio/generate",
         "/portfolio/regenerate",
         "/portfolio/templates",
-        "/portfolio/field-mappings"
+        "/portfolio/field-mappings",
     }
-    
+
     async def dispatch(self, request: Request, call_next):
-        """Process authentication for each request"""
-        
-        # Skip authentication for public routes
         if request.url.path in self.PUBLIC_ROUTES:
             return await call_next(request)
-        
-        # Extract JWT token from Authorization header
+
         auth_header = request.headers.get("Authorization")
         user = None
-        
+
         if auth_header and auth_header.startswith("Bearer "):
-            token = auth_header[7:]  # Remove "Bearer " prefix
+            token = auth_header[7:]
             user = await jwt_validator.validate_token(token)
-            
             if user:
-                logger.info(f"Authenticated request: {user.email} -> {request.url.path}")
+                logger.info("Authenticated request: %s -> %s", user.email, request.url.path)
             else:
-                logger.warning(f"Invalid token for request: {request.url.path}")
-        
-        # For optional auth routes, continue regardless of auth status
-        if (request.url.path.startswith("/chat") or 
-            request.url.path in self.OPTIONAL_AUTH_ROUTES or
-            request.url.path.startswith("/api/")):  # Allow all user interactions API routes
-            # Add user to request state (None if not authenticated)
+                logger.warning("Invalid token for request: %s", request.url.path)
+
+        if (
+            request.url.path.startswith("/chat")
+            or request.url.path in self.OPTIONAL_AUTH_ROUTES
+            or request.url.path.startswith("/api/")
+        ):
             request.state.user = user
             request.state.authenticated = user is not None
             return await call_next(request)
-        
-        # For protected routes, require authentication
+
         if not user:
-            logger.warning(f"Unauthenticated access attempt to: {request.url.path}")
+            logger.warning("Unauthenticated access attempt to: %s", request.url.path)
             return Response(
                 content='{"error": "Authentication required"}',
                 status_code=401,
-                headers={"Content-Type": "application/json"}
+                headers={"Content-Type": "application/json"},
             )
-        
-        # Add authenticated user to request state
+
         request.state.user = user
         request.state.authenticated = True
-        
         return await call_next(request)
 
+
 def get_current_user(request: Request) -> Optional[AuthenticatedUser]:
-    """Get current authenticated user from request"""
-    return getattr(request.state, 'user', None)
+    """Get current authenticated user from request."""
+    return getattr(request.state, "user", None)
+
 
 def require_auth(request: Request) -> AuthenticatedUser:
-    """Require authentication and return user (raises exception if not authenticated)"""
+    """Require authentication; raise 401 if not authenticated."""
     user = get_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Authentication required")
     return user
 
+
 def is_authenticated(request: Request) -> bool:
-    """Check if request is authenticated"""
-    return getattr(request.state, 'authenticated', False)
+    """Return whether the request is authenticated."""
+    return getattr(request.state, "authenticated", False)
