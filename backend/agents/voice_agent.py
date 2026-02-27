@@ -1,7 +1,9 @@
+import logging
+import sys
 from pathlib import Path
+from typing import Optional
+
 from dotenv import load_dotenv
-
-
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, Agent, room_io, function_tool
 from livekit.plugins import (
@@ -11,6 +13,22 @@ from livekit.plugins import (
 from database import supabase_client
 
 BASE_DIR = Path(__file__).resolve().parent
+# Ensure backend root is on path so utils can be imported when agent is run from agents/
+if str(BASE_DIR.parent) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR.parent))
+from utils.pii import mask_email
+
+logger = logging.getLogger(__name__)
+
+
+def _truncate_user_id(user_id: Optional[str]) -> str:
+    """Return a short, safe string for logging (no full UUID)."""
+    if user_id is None:
+        return "None"
+    s = (user_id or "").strip()
+    if not s:
+        return "***"
+    return s[:8] + "..." if len(s) > 8 else "***"
 
 
 def get_prompt() -> str:
@@ -778,10 +796,15 @@ class Assistant(Agent):
             if user_id and not existing_user_id:
                 profile_data["user_id"] = user_id
             if not existing_id:
-                print(f"❌ VOICE AGENT: Existing row has no id, cannot update")
+                logger.error("VOICE AGENT: Existing row has no id, cannot update")
                 return {"status": "error", "message": "Could not update profile. Please try again."}
             supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
-            print(f"✅ VOICE AGENT: Updated profile id={existing_id} for {resume_email} (user_id={user_id})")
+            logger.info(
+                "VOICE AGENT: Updated profile id=%s for %s (user_id=%s)",
+                existing_id,
+                mask_email(resume_email),
+                _truncate_user_id(user_id),
+            )
             return {"status": "success", "message": "User information updated successfully"}
         else:
             # Insert new profile only when we have authenticated user_id (Personalize flow)
@@ -792,10 +815,14 @@ class Assistant(Agent):
                 }
             try:
                 supabase_client.table("user_profiles").insert(profile_data).execute()
-                print(f"✅ VOICE AGENT: Inserted profile for {resume_email} (user_id={user_id})")
+                logger.info(
+                    "VOICE AGENT: Inserted profile for %s (user_id=%s)",
+                    mask_email(resume_email),
+                    _truncate_user_id(user_id),
+                )
                 return {"status": "success", "message": "User information saved successfully"}
             except Exception as e:
-                print(f"❌ VOICE AGENT: Insert failed: {e}")
+                logger.exception("VOICE AGENT: Insert failed: %s", e)
                 return {"status": "error", "message": f"Failed to save profile: {str(e)}"}
         
         
@@ -841,15 +868,14 @@ class Assistant(Agent):
             "overall_credibility": overall_credibility,
         }
         if not self._user_id:
-            print("⚠️ VOICE AGENT: No user_id — assessment not saved (user must be signed in for Personalize flow)")
-            print("\n" + "="*60)
-            print("CANDIDATE ASSESSMENT SCORES (not persisted)")
-            print("="*60)
-            print(f"Email: {resume_email}")
-            for k, v in payload.items():
-                if k != "resume_email" and isinstance(v, (int, float)):
-                    print(f"{k}: {v:.2f}")
-            print("="*60 + "\n")
+            logger.warning(
+                "VOICE AGENT: No user_id — assessment not saved (user must be signed in for Personalize flow)"
+            )
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(
+                    "Assessment not persisted for %s (scores omitted at INFO)",
+                    mask_email(resume_email),
+                )
             return {"status": "error", "message": "Please sign in to save your assessment. Use Personalize and sign in first."}
 
         try:
@@ -866,19 +892,19 @@ class Assistant(Agent):
                 "overall_credibility": overall_credibility,
             }
             supabase_client.table("user_assessments").insert(assessment_payload).execute()
-            print(f"✅ VOICE AGENT: Assessment saved to user_assessments for user_id={self._user_id}")
+            logger.info(
+                "VOICE AGENT: Assessment saved to user_assessments for user_id=%s",
+                _truncate_user_id(self._user_id),
+            )
         except Exception as e:
-            print(f"❌ VOICE AGENT: user_assessments insert failed: {e}")
+            logger.exception("VOICE AGENT: user_assessments insert failed: %s", e)
             return {"status": "error", "message": f"Failed to save assessment: {str(e)}"}
 
-        print("\n" + "="*60)
-        print("CANDIDATE ASSESSMENT SCORES - SAVED")
-        print("="*60)
-        print(f"Email: {resume_email}")
-        for k, v in payload.items():
-            if k != "resume_email" and isinstance(v, (int, float)):
-                print(f"{k}: {v:.2f}")
-        print("="*60 + "\n")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(
+                "Assessment saved for %s (scores omitted at INFO)",
+                mask_email(resume_email),
+            )
         return {"status": "success", "message": "Assessment scores saved successfully"}
 
 server = AgentServer()
@@ -895,7 +921,9 @@ async def my_agent(ctx: agents.JobContext):
         user_id = rp.identity
         break
     if not user_id:
-        print("⚠️ VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)")
+        logger.warning(
+            "VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)"
+        )
 
     session = AgentSession(
         llm=openai.realtime.RealtimeModel(

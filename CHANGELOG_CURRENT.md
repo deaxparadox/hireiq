@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Voice Agent: PII removed from logs (2025-02-26)
+- **No print() in voice_agent.py**: All `print()` replaced with `logging.getLogger()` (info/warning/error/debug).
+- **Email masking**: `utils/pii.py` adds `mask_email()`; all log lines that could contain email use `mask_email(resume_email)` so no raw email appears in logs.
+- **User ID truncation**: Logged as `user_id[:8]...` via `_truncate_user_id()` so full UUIDs are not written to stdout.
+- **Assessment scores**: No longer logged at INFO; optional DEBUG-only message that assessment was saved (no score values).
+- **Files**: `backend/utils/pii.py` (new), `backend/agents/voice_agent.py`.
+
 #### Voice Agent: LiveKit environment variables and validation (2025-02-26)
 - **Root `.env.example`**: Added with LiveKit/voice vars: `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `OPENAI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY` so deployment does not fail silently.
 - **Backend startup validation**: In `backend/config/settings.py`, log a warning when `LIVEKIT_URL` is set but any of `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, or `OPENAI_API_KEY` are missing (voice agent may not work).
