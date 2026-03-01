@@ -1227,6 +1227,319 @@ def inject_job_node(
 
 
 # ============================================
+# AUDIT & INSPECTION (read-only)
+# ============================================
+
+# Valid (src_type, edge_type, dst_type) triples that should exist in the graph.
+# Any edge whose type-triple is NOT in this set is flagged as "relation_misuse".
+_VALID_EDGE_SCHEMA: set = {
+    # Cross-mapping edges
+    (NodeType.EDUCATION, EdgeType.EDU_PROFESSION, NodeType.PROFESSION),
+    (NodeType.PROFESSION, EdgeType.PROFESSION_EDU, NodeType.EDUCATION),
+    (NodeType.PROFESSION, EdgeType.PROFESSION_INDUSTRY, NodeType.INDUSTRY),
+    (NodeType.INDUSTRY, EdgeType.INDUSTRY_PROFESSION, NodeType.PROFESSION),
+    (NodeType.EDUCATION, EdgeType.EDU_INDUSTRY, NodeType.INDUSTRY),
+    (NodeType.INDUSTRY, EdgeType.INDUSTRY_EDU, NodeType.EDUCATION),
+    (NodeType.PROFESSION, EdgeType.PROFESSION_SKILL, NodeType.SKILL),
+    (NodeType.SKILL, EdgeType.SKILL_PROFESSION, NodeType.PROFESSION),
+    (NodeType.PROFESSION, EdgeType.CAREER_TRANSITION, NodeType.PROFESSION),
+    # Hierarchy (same-type)
+    (NodeType.INDUSTRY, EdgeType.INDUSTRY_HIERARCHY, NodeType.INDUSTRY),
+    (NodeType.PROFESSION, EdgeType.PROFESSION_HIERARCHY, NodeType.PROFESSION),
+    (NodeType.EDUCATION, EdgeType.EDUCATION_HIERARCHY, NodeType.EDUCATION),
+    (NodeType.LOCATION, EdgeType.LOCATION_HIERARCHY, NodeType.LOCATION),
+    # Person dynamic edges
+    (NodeType.PERSON, EdgeType.PERSON_INDUSTRY, NodeType.INDUSTRY),
+    (NodeType.PERSON, EdgeType.PERSON_PROFESSION, NodeType.PROFESSION),
+    (NodeType.PERSON, EdgeType.PERSON_EDUCATION, NodeType.EDUCATION),
+    (NodeType.PERSON, EdgeType.PERSON_LOCATION, NodeType.LOCATION),
+    (NodeType.PERSON, EdgeType.PERSON_SKILL, NodeType.SKILL),
+    (NodeType.PERSON, EdgeType.PERSON_LANGUAGE, NodeType.LANGUAGE),
+    (NodeType.PERSON, EdgeType.PERSON_CAREER_LEVEL, NodeType.CAREER_LEVEL),
+    # Job dynamic edges
+    (NodeType.JOB, EdgeType.JOB_INDUSTRY, NodeType.INDUSTRY),
+    (NodeType.JOB, EdgeType.JOB_PROFESSION, NodeType.PROFESSION),
+    (NodeType.JOB, EdgeType.JOB_LOCATION, NodeType.LOCATION),
+    (NodeType.JOB, EdgeType.JOB_SKILL, NodeType.SKILL),
+}
+
+# Hierarchy edge types for cycle detection
+_HIERARCHY_EDGE_TYPES = {
+    EdgeType.INDUSTRY_HIERARCHY,
+    EdgeType.PROFESSION_HIERARCHY,
+    EdgeType.EDUCATION_HIERARCHY,
+    EdgeType.LOCATION_HIERARCHY,
+}
+
+
+def audit_graph(graph: Optional[KnowledgeGraph] = None) -> Dict[str, List[str]]:
+    """Run a structural audit over the knowledge graph.
+
+    Read-only — does NOT change behavior, only inspects.
+
+    Checks:
+      - dangling_edge: edge.src or edge.dst not in nodes
+      - unknown_type: node_type or edge_type not in enums
+      - relation_misuse: edge connects node types that shouldn't be connected
+      - hierarchy_cycle: cycle found walking hierarchy edges
+      - weight_out_of_range: edge weight outside [0.0, 1.0]
+      - self_loop: edge where src == dst
+
+    Args:
+        graph: KnowledgeGraph to audit. If None, uses the singleton.
+
+    Returns:
+        Dict mapping issue_type -> list of human-readable message strings.
+        Empty lists mean no issues of that type.
+    """
+    if graph is None:
+        graph = get_knowledge_graph()
+
+    issues: Dict[str, List[str]] = {
+        "dangling_edge": [],
+        "unknown_type": [],
+        "relation_misuse": [],
+        "hierarchy_cycle": [],
+        "weight_out_of_range": [],
+        "self_loop": [],
+    }
+
+    valid_node_types = set(NodeType)
+    valid_edge_types = set(EdgeType)
+
+    # Check node types
+    for node_id, node in graph._nodes.items():
+        if node.node_type not in valid_node_types:
+            issues["unknown_type"].append(
+                f"Node {node_id} has unknown type: {node.node_type}"
+            )
+
+    # Check all edges
+    for src_id, edge_list in graph._adjacency.items():
+        for edge in edge_list:
+            # Dangling edges (should be impossible due to add_edge validation,
+            # but check anyway for graph integrity)
+            if edge.src not in graph._nodes:
+                issues["dangling_edge"].append(
+                    f"Edge src not in nodes: {edge.src} -> {edge.dst} ({edge.edge_type.value})"
+                )
+            if edge.dst not in graph._nodes:
+                issues["dangling_edge"].append(
+                    f"Edge dst not in nodes: {edge.src} -> {edge.dst} ({edge.edge_type.value})"
+                )
+
+            # Unknown edge type
+            if edge.edge_type not in valid_edge_types:
+                issues["unknown_type"].append(
+                    f"Edge {edge.src} -> {edge.dst} has unknown type: {edge.edge_type}"
+                )
+
+            # Relation misuse: check (src_type, edge_type, dst_type) triple
+            src_node = graph._nodes.get(edge.src)
+            dst_node = graph._nodes.get(edge.dst)
+            if src_node and dst_node:
+                triple = (src_node.node_type, edge.edge_type, dst_node.node_type)
+                if triple not in _VALID_EDGE_SCHEMA:
+                    issues["relation_misuse"].append(
+                        f"{src_node.node_type.value} --[{edge.edge_type.value}]--> "
+                        f"{dst_node.node_type.value} "
+                        f"({edge.src} -> {edge.dst})"
+                    )
+
+            # Weight out of range
+            if edge.weight < 0.0 or edge.weight > 1.0:
+                issues["weight_out_of_range"].append(
+                    f"{edge.src} -> {edge.dst} ({edge.edge_type.value}): "
+                    f"weight={edge.weight}"
+                )
+
+            # Self-loop
+            if edge.src == edge.dst:
+                issues["self_loop"].append(
+                    f"{edge.src} ({edge.edge_type.value})"
+                )
+
+    # Hierarchy cycle detection (DFS-based)
+    for edge_type in _HIERARCHY_EDGE_TYPES:
+        # Build adjacency for "down" direction only
+        down_adj: Dict[str, List[str]] = {}
+        for src_id, edge_list in graph._adjacency.items():
+            for edge in edge_list:
+                if edge.edge_type == edge_type and edge.attrs.get("direction") == "down":
+                    down_adj.setdefault(edge.src, []).append(edge.dst)
+
+        # DFS cycle detection
+        WHITE, GRAY, BLACK = 0, 1, 2
+        color: Dict[str, int] = {n: WHITE for n in down_adj}
+
+        def _dfs(node: str) -> Optional[str]:
+            color[node] = GRAY
+            for child in down_adj.get(node, []):
+                c = color.get(child, WHITE)
+                if c == GRAY:
+                    return f"{edge_type.value}: cycle at {child} (reached from {node})"
+                if c == WHITE:
+                    result = _dfs(child)
+                    if result:
+                        return result
+            color[node] = BLACK
+            return None
+
+        for node in list(down_adj.keys()):
+            if color.get(node, WHITE) == WHITE:
+                cycle_msg = _dfs(node)
+                if cycle_msg:
+                    issues["hierarchy_cycle"].append(cycle_msg)
+
+    return issues
+
+
+def export_type_connectivity(
+    graph: Optional[KnowledgeGraph] = None,
+) -> Dict:
+    """Aggregate how node types connect (a 'graph of types').
+
+    For each edge, looks at src.node_type and dst.node_type.
+
+    Args:
+        graph: KnowledgeGraph to inspect. If None, uses the singleton.
+
+    Returns:
+        {
+            "node_types": ["INDUSTRY", "PROFESSION", ...],
+            "edges": [
+                {
+                    "src_type": "EDUCATION",
+                    "dst_type": "PROFESSION",
+                    "edge_types": ["edu_profession"],
+                    "count": 141
+                },
+                ...
+            ]
+        }
+    """
+    if graph is None:
+        graph = get_knowledge_graph()
+
+    # Collect all node types present
+    node_types_present: set = set()
+    for node in graph._nodes.values():
+        node_types_present.add(node.node_type.value)
+
+    # Aggregate edges by (src_type, dst_type)
+    type_edges: Dict[tuple, Dict] = {}
+
+    for edge_list in graph._adjacency.values():
+        for edge in edge_list:
+            src_node = graph._nodes.get(edge.src)
+            dst_node = graph._nodes.get(edge.dst)
+            if not src_node or not dst_node:
+                continue
+
+            key = (src_node.node_type.value, dst_node.node_type.value)
+            if key not in type_edges:
+                type_edges[key] = {"edge_types": set(), "count": 0}
+
+            type_edges[key]["edge_types"].add(edge.edge_type.value)
+            type_edges[key]["count"] += 1
+
+    edges_list = [
+        {
+            "src_type": k[0],
+            "dst_type": k[1],
+            "edge_types": sorted(v["edge_types"]),
+            "count": v["count"],
+        }
+        for k, v in sorted(type_edges.items())
+    ]
+
+    return {
+        "node_types": sorted(node_types_present),
+        "edges": edges_list,
+    }
+
+
+def export_subgraph(
+    center_id: str,
+    depth: int = 2,
+    limit: int = 20,
+    min_weight: float = 0.3,
+    graph: Optional[KnowledgeGraph] = None,
+) -> Dict:
+    """Export a local neighborhood around center_id for visualization.
+
+    Bounded BFS up to `depth` hops. At each hop, calls
+    get_neighbors(node_id, min_weight=min_weight, limit=limit).
+
+    Args:
+        center_id: Starting node ID (e.g. "profession:data_scientist").
+        depth: Max BFS depth (default 2).
+        limit: Max neighbors per hop (default 20).
+        min_weight: Minimum edge weight to include (default 0.3).
+        graph: KnowledgeGraph to inspect. If None, uses the singleton.
+
+    Returns:
+        {
+            "nodes": [{"id": ..., "type": ..., "name": ...}, ...],
+            "edges": [{"src": ..., "dst": ..., "type": ..., "weight": ...}, ...]
+        }
+        Returns empty nodes/edges if center_id is unknown.
+    """
+    if graph is None:
+        graph = get_knowledge_graph()
+
+    if not graph.has_node(center_id):
+        return {"nodes": [], "edges": []}
+
+    visited_nodes: Dict[str, NodeMeta] = {}
+    collected_edges: List[Dict] = []
+
+    # BFS
+    frontier = {center_id}
+    for _ in range(depth):
+        next_frontier: set = set()
+        for node_id in frontier:
+            if node_id in visited_nodes:
+                continue
+            node = graph.get_node(node_id)
+            if node:
+                visited_nodes[node_id] = node
+
+            edges = graph.get_neighbors(
+                node_id, min_weight=min_weight, limit=limit
+            )
+            for edge in edges:
+                collected_edges.append({
+                    "src": edge.src,
+                    "dst": edge.dst,
+                    "type": edge.edge_type.value,
+                    "weight": round(edge.weight, 3),
+                })
+                if edge.dst not in visited_nodes:
+                    next_frontier.add(edge.dst)
+
+        frontier = next_frontier
+
+    # Add any frontier nodes not yet visited (leaf nodes at max depth)
+    for node_id in frontier:
+        if node_id not in visited_nodes:
+            node = graph.get_node(node_id)
+            if node:
+                visited_nodes[node_id] = node
+
+    nodes_list = [
+        {
+            "id": n.node_id,
+            "type": n.node_type.value,
+            "name": n.canonical_name,
+        }
+        for n in visited_nodes.values()
+    ]
+
+    return {"nodes": nodes_list, "edges": collected_edges}
+
+
+# ============================================
 # MODULE-LEVEL SINGLETON
 # ============================================
 
