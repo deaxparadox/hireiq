@@ -17,6 +17,7 @@ from services.intelligence.education_mappings import (
     EducationProfessionSuggestion,
     EducationIndustrySuggestion,
 )
+from services.intelligence.graph_insights_service import get_graph_insights_service
 
 __all__ = [
     "compute_full_intelligence",
@@ -33,4 +34,6 @@ __all__ = [
     "get_career_path_explanation",
     "EducationProfessionSuggestion",
     "EducationIndustrySuggestion",
+    # Graph Insights (KnowledgeGraph-powered cards)
+    "get_graph_insights_service",
 ]

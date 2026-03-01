@@ -38,7 +38,7 @@ import uuid
 import logging
 import json
 
-from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes, email_routes, email_webhooks, livekit_routes
+from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes, email_routes, email_webhooks, livekit_routes, graph_insights
 
 # Core imports
 from config.settings import settings
@@ -164,6 +164,7 @@ app.include_router(tracking_routes.router)
 app.include_router(email_routes.router)
 app.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
 app.include_router(livekit_routes.router)  # LiveKit token service
+app.include_router(graph_insights.router)  # KnowledgeGraph career insight cards
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
