@@ -925,7 +925,7 @@
         "commerce"
       ],
       "subcategories": {
-        "business_administration": {
+        "business_and_administration": {
           "canonical_name": "Business & Administration",
           "description": "General business studies and administration",
           "isced_narrow_code": "041",
@@ -2241,7 +2241,7 @@
         "fisheries"
       ],
       "subcategories": {
-        "agriculture": {
+        "agriculture_sciences": {
           "canonical_name": "Agriculture",
           "description": "Crop and livestock production",
           "isced_narrow_code": "081",

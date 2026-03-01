@@ -4066,7 +4066,14 @@
       "description": "Stub entry for Government - needs enrichment",
       "naics_codes": [],
       "nace_codes": [],
-      "synonyms": [],
+      "synonyms": [
+        "government",
+        "public sector",
+        "federal government",
+        "state government",
+        "public administration",
+        "gov"
+      ],
       "subcategories": {},
       "confidence": 0.5,
       "status": "stub",

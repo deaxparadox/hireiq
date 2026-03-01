@@ -591,7 +591,11 @@
               "id": "SK026",
               "name": "FastAPI",
               "type": "tool",
-              "synonyms": [],
+              "synonyms": [
+                "FastAPI",
+                "Fast API",
+                "fastapi framework"
+              ],
               "description": "Modern Python web framework for APIs",
               "proficiency_levels": [
                 "basic",
@@ -4546,7 +4550,11 @@
               "id": "SK610",
               "name": "Figma",
               "type": "tool",
-              "synonyms": [],
+              "synonyms": [
+                "Figma",
+                "figma design",
+                "figma prototyping"
+              ],
               "description": "Collaborative design platform",
               "proficiency_levels": [
                 "basic",
@@ -4591,7 +4599,11 @@
               "id": "SK612",
               "name": "Sketch",
               "type": "tool",
-              "synonyms": [],
+              "synonyms": [
+                "Sketch",
+                "Sketch app",
+                "Bohemian Sketch"
+              ],
               "description": "Mac design application",
               "proficiency_levels": [
                 "basic",
@@ -17674,7 +17686,11 @@
               "id": "SK_TOOL_081",
               "name": "Mixpanel",
               "type": "tool",
-              "synonyms": [],
+              "synonyms": [
+                "Mixpanel",
+                "mixpanel analytics",
+                "Mixpanel platform"
+              ],
               "description": "Product analytics and user tracking",
               "proficiency_levels": [
                 "basic",
@@ -17733,7 +17749,11 @@
               "id": "SK_TOOL_084",
               "name": "Hotjar",
               "type": "tool",
-              "synonyms": [],
+              "synonyms": [
+                "Hotjar",
+                "hotjar analytics",
+                "Hotjar heatmaps"
+              ],
               "description": "User behavior analytics and feedback",
               "proficiency_levels": [
                 "basic",
