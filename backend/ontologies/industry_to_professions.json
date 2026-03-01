@@ -16950,6 +16950,2486 @@
               "employment_share": 0.08
             }
           ]
+        },
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Public Affairs Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Public Affairs Managers",
+              "to_key": "public_affairs_managers"
+            }
+          ]
+        }
+      }
+    },
+    "crop_production": {
+      "canonical_name": "Crop Production",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Mixed Crop & Animal Producers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Mixed Crop & Animal Producers",
+              "to_key": "mixed_farming"
+            },
+            {
+              "profession": "Market-Oriented Skilled Agricultural Workers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Market-Oriented Skilled Agricultural Workers",
+              "to_key": "market_gardeners"
+            }
+          ]
+        }
+      }
+    },
+    "animal_production": {
+      "canonical_name": "Animal Production & Aquaculture",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Market-Oriented Skilled Animal Producers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Market-Oriented Skilled Animal Producers",
+              "to_key": "animal_producers"
+            }
+          ]
+        }
+      }
+    },
+    "forestry_logging": {
+      "canonical_name": "Forestry & Logging",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Forestry & Related Workers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Forestry & Related Workers",
+              "to_key": "forestry_workers"
+            }
+          ]
+        }
+      }
+    },
+    "fishing_hunting_trapping": {
+      "canonical_name": "Fishing, Hunting & Trapping",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Fishery Workers, Hunters & Trappers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Fishery Workers, Hunters & Trappers",
+              "to_key": "fishery_workers"
+            }
+          ]
+        }
+      }
+    },
+    "oil_gas_extraction": {
+      "canonical_name": "Oil & Gas Extraction",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Petroleum Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Petroleum Engineers",
+              "to_key": "petroleum_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "civil_engineering": {
+      "canonical_name": "Heavy & Civil Engineering Construction",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Civil Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Civil Engineers",
+              "to_key": "civil_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "specialty_trades": {
+      "canonical_name": "Specialty Trade Contractors",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Other Craft & Related Trades Workers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.79)",
+              "to_name": "Other Craft & Related Trades Workers",
+              "to_key": "other_craft"
+            },
+            {
+              "profession": "Specialized Industry Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Specialized Industry Professionals",
+              "to_key": "specialized_professionals"
+            },
+            {
+              "profession": "Technicians Trades",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Technicians Trades",
+              "to_key": "technicians_trades"
+            }
+          ]
+        }
+      }
+    },
+    "water_management": {
+      "canonical_name": "Water Management & Environmental Engineering",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Environmental Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Environmental Engineers",
+              "to_key": "environmental_engineers"
+            },
+            {
+              "profession": "Water Management And Hydraulic Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Water Management And Hydraulic Engineers",
+              "to_key": "water_management_and_hydraulic_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "apparel_manufacturing": {
+      "canonical_name": "Apparel Manufacturing",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Fashion Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Fashion Designers",
+              "to_key": "fashion_designers"
+            }
+          ]
+        }
+      }
+    },
+    "water_transportation": {
+      "canonical_name": "Water Transportation",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Marine Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Marine Engineers",
+              "to_key": "marine_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "asset_management": {
+      "canonical_name": "Asset Management & Wealth Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Wealth Management Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Wealth Management Professionals",
+              "to_key": "wealth_management"
+            },
+            {
+              "profession": "Portfolio Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Portfolio Managers",
+              "to_key": "portfolio_managers"
+            },
+            {
+              "profession": "Wealth Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Wealth Manager",
+              "to_key": "wealth_manager"
+            }
+          ]
+        }
+      }
+    },
+    "real_estate_services": {
+      "canonical_name": "Real Estate Services",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Real Estate Agents & Property Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Real Estate Agents & Property Managers",
+              "to_key": "real_estate_agents"
+            }
+          ]
+        }
+      }
+    },
+    "product_design": {
+      "canonical_name": "Product Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Industrial Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Industrial Designers",
+              "to_key": "industrial_designers"
+            },
+            {
+              "profession": "Product Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Product Designers",
+              "to_key": "product_designers"
+            }
+          ]
+        }
+      }
+    },
+    "industrial_design": {
+      "canonical_name": "Industrial Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Industrial Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.82)",
+              "to_name": "Industrial Designers",
+              "to_key": "industrial_designers"
+            }
+          ]
+        }
+      }
+    },
+    "graphic_design": {
+      "canonical_name": "Graphic Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Visual Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Visual Designers",
+              "to_key": "visual_designers"
+            }
+          ]
+        }
+      }
+    },
+    "digital_design": {
+      "canonical_name": "Digital Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "UX/UI Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "UX/UI Designers",
+              "to_key": "ux_designers"
+            },
+            {
+              "profession": "Interaction Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Interaction Designers",
+              "to_key": "interaction_designers"
+            },
+            {
+              "profession": "Product Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Product Designers",
+              "to_key": "product_designers"
+            }
+          ]
+        }
+      }
+    },
+    "interior_design": {
+      "canonical_name": "Interior Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Interior Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Interior Designers",
+              "to_key": "interior_designers"
+            },
+            {
+              "profession": "Interior Designer",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Interior Designer",
+              "to_key": "interior_designer"
+            }
+          ]
+        }
+      }
+    },
+    "game_design": {
+      "canonical_name": "Game Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Game Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Game Designers",
+              "to_key": "game_designers"
+            }
+          ]
+        }
+      }
+    },
+    "brand_design": {
+      "canonical_name": "Brand Design",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Brand Designers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.84)",
+              "to_name": "Brand Designers",
+              "to_key": "brand_designers"
+            }
+          ]
+        }
+      }
+    },
+    "architecture_planning": {
+      "canonical_name": "Architecture & Planning",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Urban Planner",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Urban Planner",
+              "to_key": "urban_planner"
+            },
+            {
+              "profession": "Architect",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Architect",
+              "to_key": "architect"
+            },
+            {
+              "profession": "Architects",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Architects",
+              "to_key": "architects"
+            }
+          ]
+        }
+      }
+    },
+    "professional_training": {
+      "canonical_name": "Professional Training & Development",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Training Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Training Specialists",
+              "to_key": "training_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "food_services": {
+      "canonical_name": "Food Services & Drinking Places",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Waiters & Food Service Staff",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Waiters & Food Service Staff",
+              "to_key": "waiters"
+            }
+          ]
+        }
+      }
+    },
+    "repair_maintenance": {
+      "canonical_name": "Repair & Maintenance",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Automotive Service Technicians",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Automotive Service Technicians",
+              "to_key": "automotive_technicians"
+            }
+          ]
+        }
+      }
+    },
+    "administration_human_resources": {
+      "canonical_name": "Administration of Human Resource Programs",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Human Resources Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Human Resources Professionals",
+              "to_key": "human_resources_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "youtube_creators": {
+      "canonical_name": "YouTube & Video Content Creation",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Youtubers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Youtubers",
+              "to_key": "youtubers"
+            }
+          ]
+        }
+      }
+    },
+    "energy_trading": {
+      "canonical_name": "Energy Trading & Risk Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Energy Trader",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Energy Trader",
+              "to_key": "energy_trader"
+            }
+          ]
+        }
+      }
+    },
+    "hse_management": {
+      "canonical_name": "HSE Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Hse Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.82)",
+              "to_name": "Hse Manager",
+              "to_key": "hse_manager"
+            }
+          ]
+        }
+      }
+    },
+    "mine_planning": {
+      "canonical_name": "Mine Planning & Optimization",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Mine Planner",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Mine Planner",
+              "to_key": "mine_planner"
+            }
+          ]
+        }
+      }
+    },
+    "mining_sustainability": {
+      "canonical_name": "Corporate Sustainability & ESG for Mining",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "ESG Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "ESG Manager",
+              "to_key": "esg_manager"
+            },
+            {
+              "profession": "Sustainability Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Sustainability Managers",
+              "to_key": "sustainability_managers"
+            }
+          ]
+        }
+      }
+    },
+    "airline_operations": {
+      "canonical_name": "Airline Operations Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Airline Operations Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.85)",
+              "to_name": "Airline Operations Manager",
+              "to_key": "airline_operations_manager"
+            }
+          ]
+        }
+      }
+    },
+    "ground_operations": {
+      "canonical_name": "Ground Operations & Airport Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Airport Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Airport Manager",
+              "to_key": "airport_manager"
+            },
+            {
+              "profession": "Airline Operations Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Airline Operations Manager",
+              "to_key": "airline_operations_manager"
+            }
+          ]
+        }
+      }
+    },
+    "revenue_management": {
+      "canonical_name": "Revenue Management & Network Planning",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Airline Revenue Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Airline Revenue Manager",
+              "to_key": "airline_revenue_manager"
+            }
+          ]
+        }
+      }
+    },
+    "aviation_safety": {
+      "canonical_name": "Aviation Safety & Compliance",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Aviation Safety Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.84)",
+              "to_name": "Aviation Safety Manager",
+              "to_key": "aviation_safety_manager"
+            },
+            {
+              "profession": "Air Traffic Controllers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Air Traffic Controllers",
+              "to_key": "air_traffic_controllers"
+            }
+          ]
+        }
+      }
+    },
+    "cargo_freight": {
+      "canonical_name": "Cargo & Freight Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Air Cargo Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.89)",
+              "to_name": "Air Cargo Manager",
+              "to_key": "air_cargo_manager"
+            }
+          ]
+        }
+      }
+    },
+    "ship_management": {
+      "canonical_name": "Ship Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Maritime & Shipping Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Maritime & Shipping Professionals",
+              "to_key": "maritime"
+            },
+            {
+              "profession": "Ship Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Ship Manager",
+              "to_key": "ship_manager"
+            },
+            {
+              "profession": "Air Cargo Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Air Cargo Manager",
+              "to_key": "air_cargo_manager"
+            },
+            {
+              "profession": "Fleet Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Fleet Manager",
+              "to_key": "fleet_manager"
+            }
+          ]
+        }
+      }
+    },
+    "chartering": {
+      "canonical_name": "Chartering & Shipbroking",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Chartering Broker",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Chartering Broker",
+              "to_key": "chartering_broker"
+            },
+            {
+              "profession": "Shipbroker",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Shipbroker",
+              "to_key": "shipbroker"
+            }
+          ]
+        }
+      }
+    },
+    "port_operations": {
+      "canonical_name": "Port & Terminal Operations",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Port Operations Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Port Operations Manager",
+              "to_key": "port_operations_manager"
+            }
+          ]
+        }
+      }
+    },
+    "club_management": {
+      "canonical_name": "Club / Franchise Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Club General Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Club General Manager",
+              "to_key": "club_general_manager"
+            }
+          ]
+        }
+      }
+    },
+    "event_management": {
+      "canonical_name": "Event & Tournament Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Sports Event Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Sports Event Manager",
+              "to_key": "sports_event_manager"
+            }
+          ]
+        }
+      }
+    },
+    "athlete_representation": {
+      "canonical_name": "Athlete Representation & Sports Agency",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Sports Agent",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Sports Agent",
+              "to_key": "sports_agent"
+            },
+            {
+              "profession": "Sports Business Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Sports Business Professionals",
+              "to_key": "sports"
+            }
+          ]
+        }
+      }
+    },
+    "talent_management": {
+      "canonical_name": "Talent & Artist Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Talent Manager Entertainment",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Talent Manager Entertainment",
+              "to_key": "talent_manager_entertainment"
+            },
+            {
+              "profession": "Entertainment & Media Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Entertainment & Media Professionals",
+              "to_key": "entertainment"
+            }
+          ]
+        }
+      }
+    },
+    "distribution_rights": {
+      "canonical_name": "Distribution & Rights Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Media Rights Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Media Rights Manager",
+              "to_key": "media_rights_manager"
+            }
+          ]
+        }
+      }
+    },
+    "streaming_acquisition": {
+      "canonical_name": "Streaming & Content Acquisition",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Content Acquisition Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Content Acquisition Manager",
+              "to_key": "content_acquisition_manager"
+            }
+          ]
+        }
+      }
+    },
+    "luxury_brand": {
+      "canonical_name": "Luxury Brand Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Luxury Brand Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Luxury Brand Manager",
+              "to_key": "luxury_brand_manager"
+            },
+            {
+              "profession": "Fashion & Luxury Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Fashion & Luxury Professionals",
+              "to_key": "fashion_luxury"
+            },
+            {
+              "profession": "Brand Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Brand Manager",
+              "to_key": "brand_manager"
+            }
+          ]
+        }
+      }
+    },
+    "buying_merchandising": {
+      "canonical_name": "Fashion Buying & Merchandising",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Fashion Buyer",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Fashion Buyer",
+              "to_key": "fashion_buyer"
+            },
+            {
+              "profession": "Fashion Merchandisers & Buyers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Fashion Merchandisers & Buyers",
+              "to_key": "fashion_merchandisers"
+            }
+          ]
+        }
+      }
+    },
+    "clienteling": {
+      "canonical_name": "CRM & Clienteling Strategy",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Clienteling Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Clienteling Manager",
+              "to_key": "clienteling_manager"
+            }
+          ]
+        }
+      }
+    },
+    "hotel_corporate": {
+      "canonical_name": "Hotel Chain Corporate Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Hospitality, Retail & Other Services Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Hospitality, Retail & Other Services Managers",
+              "to_key": "hospitality_managers"
+            },
+            {
+              "profession": "Club General Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Club General Manager",
+              "to_key": "club_general_manager"
+            }
+          ]
+        }
+      }
+    },
+    "hotel_revenue": {
+      "canonical_name": "Revenue Management (Hotels, Resorts, Cruises)",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Hotel Revenue Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Hotel Revenue Manager",
+              "to_key": "hotel_revenue_manager"
+            }
+          ]
+        }
+      }
+    },
+    "travel_product": {
+      "canonical_name": "Travel Product Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Travel Product Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Travel Product Manager",
+              "to_key": "travel_product_manager"
+            },
+            {
+              "profession": "Travel Consultants",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Travel Consultants",
+              "to_key": "travel_agents"
+            }
+          ]
+        }
+      }
+    },
+    "mice_events": {
+      "canonical_name": "MICE & Corporate Events",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Mice Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Mice Manager",
+              "to_key": "mice_manager"
+            }
+          ]
+        }
+      }
+    },
+    "destination_marketing": {
+      "canonical_name": "Destination Marketing & Tourism Boards",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Destination Marketing Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Destination Marketing Manager",
+              "to_key": "destination_marketing_manager"
+            }
+          ]
+        }
+      }
+    },
+    "wealth_advisory": {
+      "canonical_name": "Wealth Management / Investment Advisory",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Wealth Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Wealth Manager",
+              "to_key": "wealth_manager"
+            },
+            {
+              "profession": "Wealth Management Professionals",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Wealth Management Professionals",
+              "to_key": "wealth_management"
+            }
+          ]
+        }
+      }
+    },
+    "product_management_telecom": {
+      "canonical_name": "Telecom Product Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Telecom Product Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Telecom Product Manager",
+              "to_key": "telecom_product_manager"
+            }
+          ]
+        }
+      }
+    },
+    "customer_lifecycle": {
+      "canonical_name": "Customer Lifecycle & Churn Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Customer Value Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Customer Value Manager",
+              "to_key": "customer_value_manager"
+            }
+          ]
+        }
+      }
+    },
+    "commodity_trading": {
+      "canonical_name": "Commodity Trading & Raw Materials",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Agricultural Commodity Trader",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Agricultural Commodity Trader",
+              "to_key": "agri_commodity_trader"
+            },
+            {
+              "profession": "Energy Trader",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Energy Trader",
+              "to_key": "energy_trader"
+            }
+          ]
+        }
+      }
+    },
+    "input_seed": {
+      "canonical_name": "Input & Seed Business Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Seed Business Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Seed Business Manager",
+              "to_key": "seed_business_manager"
+            }
+          ]
+        }
+      }
+    },
+    "religious_admin": {
+      "canonical_name": "Religious Institution Administration",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Religious Institution Administrator",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.79)",
+              "to_name": "Religious Institution Administrator",
+              "to_key": "religious_institution_administrator"
+            }
+          ]
+        }
+      }
+    },
+    "cultural_center": {
+      "canonical_name": "Cultural Center / Heritage Site Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Heritage Site Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Heritage Site Manager",
+              "to_key": "heritage_site_manager"
+            }
+          ]
+        }
+      }
+    },
+    "sustainability": {
+      "canonical_name": "Sustainability & Environmental",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Sustainability Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Sustainability Managers",
+              "to_key": "sustainability_managers"
+            }
+          ]
+        }
+      }
+    },
+    "environmental_consulting": {
+      "canonical_name": "Environmental Consulting & Services",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Environmental Consultants",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Environmental Consultants",
+              "to_key": "environmental_consultants"
+            },
+            {
+              "profession": "Environmental Scientists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Environmental Scientists",
+              "to_key": "environmental_scientists"
+            }
+          ]
+        }
+      }
+    },
+    "solar_energy_systems": {
+      "canonical_name": "Solar Energy Systems & Technology",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Solar Panel Installers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Solar Panel Installers",
+              "to_key": "solar_installers"
+            }
+          ]
+        }
+      }
+    },
+    "wind_energy_systems": {
+      "canonical_name": "Wind Energy Systems & Technology",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Wind Turbine Technicians",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Wind Turbine Technicians",
+              "to_key": "wind_turbine_technicians"
+            }
+          ]
+        }
+      }
+    },
+    "sustainable_agriculture_tech": {
+      "canonical_name": "Sustainable Agriculture & Food Technology",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Sustainable Agriculture And Food Innovation Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Sustainable Agriculture And Food Innovation Specialists",
+              "to_key": "sustainable_agriculture_and_food_innovation_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "esg_services": {
+      "canonical_name": "ESG & Sustainability Reporting",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "ESG Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "ESG Manager",
+              "to_key": "esg_manager"
+            },
+            {
+              "profession": "Sustainability And Esg Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Sustainability And Esg Specialists",
+              "to_key": "sustainability_and_esg_specialists"
+            },
+            {
+              "profession": "Sustainability Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Sustainability Managers",
+              "to_key": "sustainability_managers"
+            }
+          ]
+        }
+      }
+    },
+    "data_analytics": {
+      "canonical_name": "Data Analytics & Business Intelligence",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Data Analyst",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Data Analyst",
+              "to_key": "data_analyst"
+            },
+            {
+              "profession": "Business Intelligence Analyst",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst"
+            },
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
+            }
+          ]
+        }
+      }
+    },
+    "business_intelligence": {
+      "canonical_name": "Business Intelligence & Reporting",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Business Intelligence Analyst",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.83)",
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst"
+            }
+          ]
+        }
+      }
+    },
+    "data_science_consulting": {
+      "canonical_name": "Data Science & Predictive Analytics",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
+            }
+          ]
+        }
+      }
+    },
+    "import_export_services": {
+      "canonical_name": "Import/Export & Trade Services",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "International Trade And Logistics Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "International Trade And Logistics Specialists",
+              "to_key": "international_trade_and_logistics_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "global_logistics": {
+      "canonical_name": "Global Logistics & Supply Chain",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "International Trade And Logistics Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "International Trade And Logistics Specialists",
+              "to_key": "international_trade_and_logistics_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "global_sourcing": {
+      "canonical_name": "Global Sourcing & Procurement",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Purchasing Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Purchasing Managers",
+              "to_key": "purchasing_managers"
+            }
+          ]
+        }
+      }
+    },
+    "cryptocurrency": {
+      "canonical_name": "Cryptocurrency & Digital Assets",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Crypto Traders",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Crypto Traders",
+              "to_key": "crypto_traders"
+            }
+          ]
+        }
+      }
+    },
+    "nft_digital_art": {
+      "canonical_name": "NFT & Digital Art Platforms",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Nft Artists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Nft Artists",
+              "to_key": "nft_artists"
+            }
+          ]
+        }
+      }
+    },
+    "creator_economy": {
+      "canonical_name": "Creator Economy & Digital Content",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Content Creators",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Content Creators",
+              "to_key": "content_creators"
+            }
+          ]
+        }
+      }
+    },
+    "social_media_content": {
+      "canonical_name": "Social Media Content Creation",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Content Creators And Social Media Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Content Creators And Social Media Specialists",
+              "to_key": "content_creators_and_social_media_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "live_streaming": {
+      "canonical_name": "Live Streaming & Gaming Content",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Twitch Streamers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Twitch Streamers",
+              "to_key": "twitch_streamers"
+            }
+          ]
+        }
+      }
+    },
+    "immersive_technology": {
+      "canonical_name": "Immersive Technology (VR/AR/XR)",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "VR/AR Developers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "VR/AR Developers",
+              "to_key": "vr_ar_developers"
+            }
+          ]
+        }
+      }
+    },
+    "virtual_reality": {
+      "canonical_name": "Virtual Reality Development",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "VR/AR Developers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "VR/AR Developers",
+              "to_key": "vr_ar_developers"
+            }
+          ]
+        }
+      }
+    },
+    "esg_consulting": {
+      "canonical_name": "ESG & Sustainability Consulting",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "ESG Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "ESG Manager",
+              "to_key": "esg_manager"
+            },
+            {
+              "profession": "Sustainability Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Sustainability Managers",
+              "to_key": "sustainability_managers"
+            },
+            {
+              "profession": "Sustainability And Esg Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Sustainability And Esg Specialists",
+              "to_key": "sustainability_and_esg_specialists"
+            }
+          ]
+        }
+      }
+    },
+    "machine_learning": {
+      "canonical_name": "Machine Learning & Data Science",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Data Scientists & Analysts",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists"
+            },
+            {
+              "profession": "Artificial Intelligence & Machine Learning Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Artificial Intelligence & Machine Learning Specialists",
+              "to_key": "ai_specialists"
+            },
+            {
+              "profession": "Machine Learning Engineer",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Machine Learning Engineer",
+              "to_key": "machine_learning_engineer"
+            }
+          ]
+        }
+      }
+    },
+    "space_aerospace": {
+      "canonical_name": "Space Technology & Aerospace",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Aerospace Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Aerospace Engineers",
+              "to_key": "aerospace_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "quantum_technology": {
+      "canonical_name": "Quantum Technology",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Quantum Computing Scientists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Quantum Computing Scientists",
+              "to_key": "quantum_computing"
+            }
+          ]
+        }
+      }
+    },
+    "quantum_computing": {
+      "canonical_name": "Quantum Computing & Hardware",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Quantum Computing Scientists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Quantum Computing Scientists",
+              "to_key": "quantum_computing"
+            }
+          ]
+        }
+      }
+    },
+    "quantum_software": {
+      "canonical_name": "Quantum Software & Algorithms",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Quantum Computing Scientists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.80)",
+              "to_name": "Quantum Computing Scientists",
+              "to_key": "quantum_computing"
+            }
+          ]
+        }
+      }
+    },
+    "synthetic_biology": {
+      "canonical_name": "Synthetic Biology & Bioengineering",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Biomedical Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Biomedical Engineers",
+              "to_key": "biomedical_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "pet_technology": {
+      "canonical_name": "Pet Technology & Animal Care",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Veterinary Technicians",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Veterinary Technicians",
+              "to_key": "veterinary_technicians"
+            }
+          ]
+        }
+      }
+    },
+    "pet_health": {
+      "canonical_name": "Pet Health & Veterinary Tech",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Veterinary Technicians",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Veterinary Technicians",
+              "to_key": "veterinary_technicians"
+            },
+            {
+              "profession": "Veterinarians",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Veterinarians",
+              "to_key": "veterinarians"
+            }
+          ]
+        }
+      }
+    },
+    "agritech": {
+      "canonical_name": "Agricultural Technology",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Agricultural Scientists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Agricultural Scientists",
+              "to_key": "agricultural_scientists"
+            }
+          ]
+        }
+      }
+    },
+    "autotech": {
+      "canonical_name": "Automotive Technology",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Automotive Engineers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Automotive Engineers",
+              "to_key": "automotive_engineers"
+            }
+          ]
+        }
+      }
+    },
+    "scm": {
+      "canonical_name": "Supply Chain Management",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Supply Chain Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.87)",
+              "to_name": "Supply Chain Managers",
+              "to_key": "supply_chain_managers"
+            },
+            {
+              "profession": "Supply Chain Manager",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.81)",
+              "to_name": "Supply Chain Manager",
+              "to_key": "supply_chain_manager"
+            }
+          ]
+        }
+      }
+    },
+    "cybersec": {
+      "canonical_name": "Cybersecurity",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Cybersecurity Specialists",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists"
+            },
+            {
+              "profession": "Security Engineer",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Security Engineer",
+              "to_key": "security_engineer"
+            }
+          ]
+        }
+      }
+    },
+    "csr": {
+      "canonical_name": "Corporate Social Responsibility",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Sustainability Managers",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Sustainability Managers",
+              "to_key": "sustainability_managers"
+            }
+          ]
+        }
+      }
+    },
+    "pe": {
+      "canonical_name": "Private Equity",
+      "description": "",
+      "profession_opportunities": {
+        "inferred_roles": {
+          "category_name": "Inferred Roles",
+          "professions": [
+            {
+              "profession": "Private Equity Associate",
+              "demand_level": "medium",
+              "growth_trend": "moderate_growth",
+              "salary_range": "medium",
+              "employment_share": 0.02,
+              "entry_paths": [],
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Private Equity Associate",
+              "to_key": "private_equity_associate"
+            }
+          ]
         }
       }
     }

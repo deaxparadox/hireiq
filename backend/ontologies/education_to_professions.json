@@ -617,7 +617,7 @@
             },
             {
               "profession": "Management Consultant",
-              "confidence": 0.90,
+              "confidence": 0.9,
               "pathway_type": "direct",
               "entry_level": "master",
               "experience_required": "0-3 years",
@@ -1917,6 +1917,2190 @@
         }
       },
       "confidence": 0.92
+    },
+    "manufacturing_processing": {
+      "canonical_name": "Manufacturing & Processing",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Manufacturing Engineers",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Manufacturing Engineers",
+              "to_key": "manufacturing_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "ai_and_machine_learning": {
+      "canonical_name": "AI & Machine Learning",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Artificial Intelligence & Machine Learning Specialists",
+              "confidence": 0.74,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Artificial Intelligence & Machine Learning Specialists",
+              "to_key": "ai_specialists",
+              "weight": null
+            },
+            {
+              "profession": "Machine Learning Engineer",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Machine Learning Engineer",
+              "to_key": "machine_learning_engineer",
+              "weight": null
+            },
+            {
+              "profession": "Machine Learning Engineer",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Machine Learning Engineer",
+              "to_key": "ml_engineer",
+              "weight": null
+            },
+            {
+              "profession": "Machine Learning Engineer",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Machine Learning Engineer",
+              "to_key": "mle",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "actuarial_science": {
+      "canonical_name": "Actuarial Science",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Actuary",
+              "confidence": 0.74,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Actuary",
+              "to_key": "actuary",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "environmental_science": {
+      "canonical_name": "Environmental Science",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Environmental Scientists",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Environmental Scientists",
+              "to_key": "environmental_scientists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "urban_studies": {
+      "canonical_name": "Urban Studies",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Urban Planner",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Urban Planner",
+              "to_key": "urban_planner",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "marine_ecology": {
+      "canonical_name": "Marine Ecology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Marine Biologists",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Marine Biologists",
+              "to_key": "marine_biologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "psychology": {
+      "canonical_name": "Psychology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Psychologists",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Psychologists",
+              "to_key": "psychologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "retail_and_fashion_management": {
+      "canonical_name": "Retail & Fashion Management",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Fashion Merchandisers & Buyers",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Fashion Merchandisers & Buyers",
+              "to_key": "fashion_merchandisers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "cybersecurity": {
+      "canonical_name": "Cybersecurity & Information Security",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Cybersecurity Specialists",
+              "confidence": 0.74,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Cybersecurity Specialists",
+              "to_key": "cybersecurity_specialists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "veterinary_science": {
+      "canonical_name": "Veterinary Science",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Veterinarians",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Veterinarians",
+              "to_key": "veterinarians",
+              "weight": null
+            },
+            {
+              "profession": "Veterinary Technicians",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Veterinary Technicians",
+              "to_key": "veterinary_technicians",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "software_applications": {
+      "canonical_name": "Software & Applications Development",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Software & Applications Developers",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Software & Applications Developers",
+              "to_key": "software_developers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "chemical_engineering": {
+      "canonical_name": "Chemical Engineering & Processes",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Chemical Engineers",
+              "confidence": 0.87,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.87)",
+              "to_name": "Chemical Engineers",
+              "to_key": "chemical_engineers",
+              "weight": null
+            },
+            {
+              "profession": "Materials Engineers",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Materials Engineers",
+              "to_key": "materials_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "mechatronics": {
+      "canonical_name": "Mechatronics",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Mechatronics Engineers",
+              "confidence": 0.75,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Mechatronics Engineers",
+              "to_key": "mechatronics_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "nursing_midwifery": {
+      "canonical_name": "Nursing & Midwifery",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Professional Nurses",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Professional Nurses",
+              "to_key": "nurses",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "agriculture_sciences": {
+      "canonical_name": "Agriculture",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Mixed Crop & Animal Producers",
+              "confidence": 0.79,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.79)",
+              "to_name": "Mixed Crop & Animal Producers",
+              "to_key": "mixed_farming",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "history_archaeology": {
+      "canonical_name": "History & Archaeology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Archaeologists",
+              "confidence": 0.72,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Archaeologists",
+              "to_key": "archaeologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "astronomy": {
+      "canonical_name": "Astronomy",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Astronomers & Astrophysicists",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Astronomers & Astrophysicists",
+              "to_key": "astronomers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "pharmacy": {
+      "canonical_name": "Pharmacy",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Pharmacists",
+              "confidence": 0.77,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Pharmacists",
+              "to_key": "pharmacists",
+              "weight": null
+            },
+            {
+              "profession": "Pharmaceutical Technicians",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Pharmaceutical Technicians",
+              "to_key": "pharmacy_technicians",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "music_performing_arts": {
+      "canonical_name": "Music & Performing Arts",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Actors & Theatre Performers",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Actors & Theatre Performers",
+              "to_key": "actors",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "security_services": {
+      "canonical_name": "Security Services",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Protective Services Workers",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Protective Services Workers",
+              "to_key": "protective_services",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "animation_and_visual_effects": {
+      "canonical_name": "Animation & Visual Effects",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Animators",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Animators",
+              "to_key": "animators",
+              "weight": null
+            },
+            {
+              "profession": "Motion Graphics Designers",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Motion Graphics Designers",
+              "to_key": "motion_graphics_designers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "marine_science": {
+      "canonical_name": "Marine Science",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Marine Biologists",
+              "confidence": 0.74,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Marine Biologists",
+              "to_key": "marine_biologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "nursing": {
+      "canonical_name": "Nursing",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Professional Nurses",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Professional Nurses",
+              "to_key": "nurses",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "other_teacher_training": {
+      "canonical_name": "Training for Other Teachers",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Training For Subject Teachers",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Training For Subject Teachers",
+              "to_key": "training_for_subject_teachers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "educational_psychology": {
+      "canonical_name": "Educational Psychology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Psychologists",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Psychologists",
+              "to_key": "psychologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "aerospace_engineering": {
+      "canonical_name": "Aerospace Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Aerospace Engineers",
+              "confidence": 0.87,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.87)",
+              "to_name": "Aerospace Engineers",
+              "to_key": "aerospace_engineers",
+              "weight": null
+            },
+            {
+              "profession": "Aerospace Engineer",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Aerospace Engineer",
+              "to_key": "aerospace_engineer",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "agricultural_science": {
+      "canonical_name": "Agricultural Science",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Agricultural Scientists",
+              "confidence": 0.75,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Agricultural Scientists",
+              "to_key": "agricultural_scientists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "agricultural_technology": {
+      "canonical_name": "Agricultural Technology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Agricultural Scientists",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Agricultural Scientists",
+              "to_key": "agricultural_scientists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "geology": {
+      "canonical_name": "Geology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Geologists",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Geologists",
+              "to_key": "geologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "agribusiness_management": {
+      "canonical_name": "Agribusiness Management",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Agribusiness Strategy Manager",
+              "confidence": 0.78,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Agribusiness Strategy Manager",
+              "to_key": "agribusiness_strategy_manager",
+              "weight": null
+            },
+            {
+              "profession": "Agribusiness & Food Professionals",
+              "confidence": 0.72,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Agribusiness & Food Professionals",
+              "to_key": "agribusiness",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "earth_sciences": {
+      "canonical_name": "Earth Sciences",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Meteorologists",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Meteorologists",
+              "to_key": "meteorologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "subject_teacher_training": {
+      "canonical_name": "Training for Subject Teachers",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Training For Subject Teachers",
+              "confidence": 0.78,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Training For Subject Teachers",
+              "to_key": "training_for_subject_teachers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "sports": {
+      "canonical_name": "Sports",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Sports & Fitness Coaches",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Sports & Fitness Coaches",
+              "to_key": "coaches",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "veterinary": {
+      "canonical_name": "Veterinary",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Veterinarians",
+              "confidence": 0.83,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.83)",
+              "to_name": "Veterinarians",
+              "to_key": "veterinarians",
+              "weight": null
+            },
+            {
+              "profession": "Veterinary Technicians",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Veterinary Technicians",
+              "to_key": "veterinary_technicians",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "marine_engineering": {
+      "canonical_name": "Marine Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Marine Engineers",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Marine Engineers",
+              "to_key": "marine_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "food_technology": {
+      "canonical_name": "Food Technology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Food Scientists",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Food Scientists",
+              "to_key": "food_scientists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "electric_vehicle_engineering": {
+      "canonical_name": "Electric Vehicle Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Automotive Engineers",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Automotive Engineers",
+              "to_key": "automotive_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "therapy_rehabilitation": {
+      "canonical_name": "Therapy & Rehabilitation",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Occupational Therapists",
+              "confidence": 0.77,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Occupational Therapists",
+              "to_key": "occupational_therapists",
+              "weight": null
+            },
+            {
+              "profession": "Physiotherapists & Physical Therapists",
+              "confidence": 0.72,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Physiotherapists & Physical Therapists",
+              "to_key": "physical_therapists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "environmental_engineering": {
+      "canonical_name": "Environmental Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Environmental Engineers",
+              "confidence": 0.78,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Environmental Engineers",
+              "to_key": "environmental_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "physiotherapy": {
+      "canonical_name": "Physiotherapy",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Physiotherapists & Physical Therapists",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Physiotherapists & Physical Therapists",
+              "to_key": "physical_therapists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "journalism_information": {
+      "canonical_name": "Journalism & Information",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Journalists & News Reporters",
+              "confidence": 0.75,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Journalists & News Reporters",
+              "to_key": "journalists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "economics": {
+      "canonical_name": "Economics",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Economist",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Economist",
+              "to_key": "economist",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "operations_and_supply_chain": {
+      "canonical_name": "Operations & Supply Chain",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Supply Chain Managers",
+              "confidence": 0.79,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.79)",
+              "to_name": "Supply Chain Managers",
+              "to_key": "supply_chain_managers",
+              "weight": null
+            },
+            {
+              "profession": "Supply Chain Manager",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Supply Chain Manager",
+              "to_key": "supply_chain_manager",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "electrical_engineering": {
+      "canonical_name": "Electricity & Energy",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Electrical Engineers",
+              "confidence": 0.8,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.80)",
+              "to_name": "Electrical Engineers",
+              "to_key": "electrical_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "ux_ui_design": {
+      "canonical_name": "User Experience & Interface Design",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "UX/UI Designers",
+              "confidence": 0.78,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "UX/UI Designers",
+              "to_key": "ux_designers",
+              "weight": null
+            },
+            {
+              "profession": "UX Designer",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "UX Designer",
+              "to_key": "ux_designer",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "design_applied_arts": {
+      "canonical_name": "Design & Applied Arts",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Interior Designers",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Interior Designers",
+              "to_key": "interior_designers",
+              "weight": null
+            },
+            {
+              "profession": "Interior Designer",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Interior Designer",
+              "to_key": "interior_designer",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "public_policy": {
+      "canonical_name": "Public Policy",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Policy Analyst",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Policy Analyst",
+              "to_key": "policy_analyst",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "personal_services": {
+      "canonical_name": "Personal Services",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Personal Service Workers",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Personal Service Workers",
+              "to_key": "personal_service",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "fisheries": {
+      "canonical_name": "Fisheries",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Fishery Workers, Hunters & Trappers",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Fishery Workers, Hunters & Trappers",
+              "to_key": "fishery_workers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "architecture_construction": {
+      "canonical_name": "Architecture & Construction",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Architect",
+              "confidence": 0.77,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.77)",
+              "to_name": "Architect",
+              "to_key": "architect",
+              "weight": null
+            },
+            {
+              "profession": "Architects",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Architects",
+              "to_key": "architects",
+              "weight": null
+            },
+            {
+              "profession": "Civil Engineers",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Civil Engineers",
+              "to_key": "civil_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "product_design": {
+      "canonical_name": "Product Design",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Product Designers",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Product Designers",
+              "to_key": "product_designers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "electronics_automation": {
+      "canonical_name": "Electronics & Automation",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Mechatronics Engineers",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Mechatronics Engineers",
+              "to_key": "mechatronics_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "automotive_engineering": {
+      "canonical_name": "Automotive Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Automotive Engineers",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Automotive Engineers",
+              "to_key": "automotive_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "engineering_professions": {
+      "canonical_name": "Engineering & Engineering Trades",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Engineers (General)",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Engineers (General)",
+              "to_key": "engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "teacher_training": {
+      "canonical_name": "Training for Pre-school Teachers",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Training For Pre-School Teachers",
+              "confidence": 0.72,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Training For Pre-School Teachers",
+              "to_key": "training_for_pre-school_teachers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "handicrafts": {
+      "canonical_name": "Handicrafts",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Handicraft & Printing Workers",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Handicraft & Printing Workers",
+              "to_key": "precision_handicraft",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "marketing_advertising": {
+      "canonical_name": "Marketing & Advertising",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Marketing & Advertising Managers",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Marketing & Advertising Managers",
+              "to_key": "marketing_managers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "civil_engineering": {
+      "canonical_name": "Civil Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Civil Engineers",
+              "confidence": 0.82,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.82)",
+              "to_name": "Civil Engineers",
+              "to_key": "civil_engineers",
+              "weight": null
+            },
+            {
+              "profession": "Civil Engineer",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Civil Engineer",
+              "to_key": "civil_engineer",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "medical_diagnostic": {
+      "canonical_name": "Medical Diagnostic & Treatment Technology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Radiologists",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Radiologists",
+              "to_key": "radiologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "artificial_intelligence": {
+      "canonical_name": "Artificial Intelligence & Machine Learning",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Artificial Intelligence & Machine Learning Specialists",
+              "confidence": 0.75,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Artificial Intelligence & Machine Learning Specialists",
+              "to_key": "ai_specialists",
+              "weight": null
+            },
+            {
+              "profession": "Data Scientists & Analysts",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Data Scientists & Analysts",
+              "to_key": "data_scientists",
+              "weight": null
+            },
+            {
+              "profession": "AI Engineer",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "AI Engineer",
+              "to_key": "ai_engineer",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "environment": {
+      "canonical_name": "Environment",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Environmental Scientists",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Environmental Scientists",
+              "to_key": "environmental_scientists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "bioinformatics": {
+      "canonical_name": "Bioinformatics",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Bioinformatics Scientists",
+              "confidence": 0.74,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Bioinformatics Scientists",
+              "to_key": "bioinformatics",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "database_design": {
+      "canonical_name": "Database & Network Design & Administration",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Database Administrator",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Database Administrator",
+              "to_key": "database_administrator",
+              "weight": null
+            },
+            {
+              "profession": "Database Designers & Administrators",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Database Designers & Administrators",
+              "to_key": "database_designers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "statistics": {
+      "canonical_name": "Statistics",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Statisticians & Mathematical Scientists",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Statisticians & Mathematical Scientists",
+              "to_key": "statisticians",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "hospitality_tourism": {
+      "canonical_name": "Hospitality, Tourism & Recreation",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Hospitality, Retail & Other Services Managers",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Hospitality, Retail & Other Services Managers",
+              "to_key": "hospitality_managers",
+              "weight": null
+            },
+            {
+              "profession": "Hospitality & Tourism Professionals",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Hospitality & Tourism Professionals",
+              "to_key": "hospitality",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "physics": {
+      "canonical_name": "Physics",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Physicists",
+              "confidence": 0.74,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.74)",
+              "to_name": "Physicists",
+              "to_key": "physicists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "mechanical_engineering": {
+      "canonical_name": "Mechanics & Metal Trades",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Metal, Machinery & Related Trades Workers",
+              "confidence": 0.76,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Metal, Machinery & Related Trades Workers",
+              "to_key": "metal_machinery",
+              "weight": null
+            },
+            {
+              "profession": "Mechanical Engineers",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Mechanical Engineers",
+              "to_key": "mechanical_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "journalism": {
+      "canonical_name": "Journalism",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Journalists & News Reporters",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Journalists & News Reporters",
+              "to_key": "journalists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "business_and_administration": {
+      "canonical_name": "Business & Administration",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Business & Administration Professionals",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "Business & Administration Professionals",
+              "to_key": "business_admin",
+              "weight": null
+            },
+            {
+              "profession": "Business & Administration Associate Professionals",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Business & Administration Associate Professionals",
+              "to_key": "business_admin_associate",
+              "weight": null
+            },
+            {
+              "profession": "Business Development & Executive Managers",
+              "confidence": 0.66,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Business Development & Executive Managers",
+              "to_key": "business_executives",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "industrial_engineering": {
+      "canonical_name": "Industrial Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Industrial Engineer",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Industrial Engineer",
+              "to_key": "industrial_engineer",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "hospitality_and_tourism_management": {
+      "canonical_name": "Hospitality & Tourism Management",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Hospitality & Tourism Professionals",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Hospitality & Tourism Professionals",
+              "to_key": "hospitality",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "biomedical_sciences": {
+      "canonical_name": "Biomedical Sciences",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Biomedical Engineers",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Biomedical Engineers",
+              "to_key": "biomedical_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "strategic_management": {
+      "canonical_name": "Strategic Management",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Corporate Strategy Manager",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Corporate Strategy Manager",
+              "to_key": "corporate_strategy_manager",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "archaeology": {
+      "canonical_name": "Archaeology",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Archaeologists",
+              "confidence": 0.71,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.71)",
+              "to_name": "Archaeologists",
+              "to_key": "archaeologists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "accounting_taxation": {
+      "canonical_name": "Accounting & Taxation",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Accountants & Auditors",
+              "confidence": 0.69,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Accountants & Auditors",
+              "to_key": "accountants",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "biomedical_engineering": {
+      "canonical_name": "Biomedical Engineering",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Biomedical Engineers",
+              "confidence": 0.9,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.90)",
+              "to_name": "Biomedical Engineers",
+              "to_key": "biomedical_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "marketing_management": {
+      "canonical_name": "Marketing Management",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Marketing & Sales Professionals",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Marketing & Sales Professionals",
+              "to_key": "marketing_specialists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "health_informatics": {
+      "canonical_name": "Health Informatics",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Health Informatics Specialists",
+              "confidence": 0.72,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Health Informatics Specialists",
+              "to_key": "health_informatics",
+              "weight": null
+            },
+            {
+              "profession": "Health Informatics Specialist",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Health Informatics Specialist",
+              "to_key": "health_informatics_specialist",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "chemistry": {
+      "canonical_name": "Chemistry",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Chemists",
+              "confidence": 0.7,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Chemists",
+              "to_key": "chemists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "occupational_therapy": {
+      "canonical_name": "Occupational Therapy",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Occupational Therapists",
+              "confidence": 0.76,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Occupational Therapists",
+              "to_key": "occupational_therapists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "primary_teacher_training": {
+      "canonical_name": "Training for Teachers at Primary Level",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Training For Subject Teachers",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Training For Subject Teachers",
+              "to_key": "training_for_subject_teachers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "dental_studies": {
+      "canonical_name": "Dental Studies",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Dentists",
+              "confidence": 0.67,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.67)",
+              "to_name": "Dentists",
+              "to_key": "dentists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "ethical_ai": {
+      "canonical_name": "Ethical AI",
+      "description": "",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "AI Ethics Officers",
+              "confidence": 0.73,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.73)",
+              "to_name": "AI Ethics Officers",
+              "to_key": "ai_ethics_officers",
+              "weight": null
+            }
+          ]
+        }
+      }
     }
   },
   "pathway_progression": {

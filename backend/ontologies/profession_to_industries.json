@@ -602,6 +602,33 @@
             "description": "Data consulting, analytics services, R&D",
             "to_name": "Professional, Scientific & Technical Services",
             "to_key": "professional_services"
+          },
+          {
+            "industry": "Data Analytics & Business Intelligence",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Data Analytics & Business Intelligence",
+            "to_key": "data_analytics"
+          },
+          {
+            "industry": "Data Science & Predictive Analytics",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Data Science & Predictive Analytics",
+            "to_key": "data_science_consulting"
+          },
+          {
+            "industry": "Machine Learning & Data Science",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Machine Learning & Data Science",
+            "to_key": "machine_learning"
           }
         ]
       },
@@ -685,6 +712,15 @@
             "description": "Educational data protection, student privacy",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Cybersecurity",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.78)",
+            "to_name": "Cybersecurity",
+            "to_key": "cybersec"
           }
         ]
       },
@@ -777,6 +813,15 @@
             "description": "AI consulting, R&D services, technical advisory",
             "to_name": "Professional, Scientific & Technical Services",
             "to_key": "professional_services"
+          },
+          {
+            "industry": "Machine Learning & Data Science",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Machine Learning & Data Science",
+            "to_key": "machine_learning"
           }
         ]
       },
@@ -860,6 +905,15 @@
             "description": "Gaming interfaces, entertainment apps",
             "to_name": "Arts, Entertainment & Recreation",
             "to_key": "arts_entertainment"
+          },
+          {
+            "industry": "Digital Design",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Digital Design",
+            "to_key": "digital_design"
           }
         ]
       },
@@ -934,6 +988,24 @@
             "description": "Medical device design, healthcare product development",
             "to_name": "Health Care & Social Assistance",
             "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Product Design",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Product Design",
+            "to_key": "product_design"
+          },
+          {
+            "industry": "Digital Design",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Digital Design",
+            "to_key": "digital_design"
           }
         ]
       },
@@ -1008,6 +1080,24 @@
             "description": "Medical equipment design, assistive devices",
             "to_name": "Health Care & Social Assistance",
             "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Product Design",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "Product Design",
+            "to_key": "product_design"
+          },
+          {
+            "industry": "Industrial Design",
+            "employment_share": 0.02,
+            "confidence": 0.82,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.82)",
+            "to_name": "Industrial Design",
+            "to_key": "industrial_design"
           }
         ]
       },
@@ -1609,6 +1699,15 @@
             "description": "Health and wellness content creation",
             "to_name": "Health Care & Social Assistance",
             "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Creator Economy & Digital Content",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Creator Economy & Digital Content",
+            "to_key": "creator_economy"
           }
         ]
       },
@@ -1775,6 +1874,15 @@
             "description": "Academic HR, faculty recruitment",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Administration of Human Resource Programs",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Administration of Human Resource Programs",
+            "to_key": "administration_human_resources"
           }
         ]
       },
@@ -2006,6 +2114,15 @@
             "description": "Transportation infrastructure, logistics facilities",
             "to_name": "Transportation & Warehousing",
             "to_key": "transportation_warehousing"
+          },
+          {
+            "industry": "Heavy & Civil Engineering Construction",
+            "employment_share": 0.02,
+            "confidence": 0.73,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.73)",
+            "to_name": "Heavy & Civil Engineering Construction",
+            "to_key": "civil_engineering"
           }
         ]
       },
@@ -2349,6 +2466,15 @@
             "description": "Prefabrication, building materials design",
             "to_name": "Manufacturing",
             "to_key": "manufacturing"
+          },
+          {
+            "industry": "Architecture & Planning",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Architecture & Planning",
+            "to_key": "architecture_planning"
           }
         ]
       },
@@ -2737,6 +2863,15 @@
             "description": "Crypto news and analysis platforms",
             "to_name": "Information",
             "to_key": "information"
+          },
+          {
+            "industry": "Cryptocurrency & Digital Assets",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Cryptocurrency & Digital Assets",
+            "to_key": "cryptocurrency"
           }
         ]
       },
@@ -3303,6 +3438,15 @@
             "description": "Digital design and creative services",
             "to_name": "Professional, Scientific & Technical Services",
             "to_key": "professional_services"
+          },
+          {
+            "industry": "NFT & Digital Art Platforms",
+            "employment_share": 0.02,
+            "confidence": 0.73,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.73)",
+            "to_name": "NFT & Digital Art Platforms",
+            "to_key": "nft_digital_art"
           }
         ]
       },
@@ -4182,6 +4326,15 @@
             "description": "Streaming platforms",
             "to_name": "Social Media & Digital Platforms",
             "to_key": "social_media_platforms"
+          },
+          {
+            "industry": "Live Streaming & Gaming Content",
+            "employment_share": 0.02,
+            "confidence": 0.71,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.71)",
+            "to_name": "Live Streaming & Gaming Content",
+            "to_key": "live_streaming"
           }
         ]
       },
@@ -4410,6 +4563,15 @@
             "description": "Entertainment and media",
             "to_name": "Arts, Entertainment & Recreation",
             "to_key": "arts_entertainment"
+          },
+          {
+            "industry": "YouTube & Video Content Creation",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "YouTube & Video Content Creation",
+            "to_key": "youtube_creators"
           }
         ]
       },
@@ -4608,6 +4770,15 @@
             "employment_share": 0.05,
             "to_name": "Advertising, Public Relations & Related Services",
             "to_key": "advertising"
+          },
+          {
+            "industry": "Apparel Manufacturing",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Apparel Manufacturing",
+            "to_key": "apparel_manufacturing"
           }
         ]
       },
@@ -4676,6 +4847,15 @@
             "employment_share": 0.05,
             "to_name": "E-commerce & Online Retail",
             "to_key": "ecommerce"
+          },
+          {
+            "industry": "Fashion Buying & Merchandising",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Fashion Buying & Merchandising",
+            "to_key": "buying_merchandising"
           }
         ]
       },
@@ -4960,6 +5140,15 @@
             "description": "Private Equity Associate in Professional Services",
             "to_name": "Professional Services",
             "to_key": "professional_services"
+          },
+          {
+            "industry": "Private Equity",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Private Equity",
+            "to_key": "pe"
           }
         ]
       },
@@ -5366,6 +5555,15 @@
             "description": "Brand Manager roles in Manufacturing sector",
             "to_name": "Manufacturing",
             "to_key": "manufacturing"
+          },
+          {
+            "industry": "Luxury Brand Management",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Luxury Brand Management",
+            "to_key": "luxury_brand"
           }
         ]
       },
@@ -5742,7 +5940,35 @@
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Corporate Sustainability & ESG for Mining",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Corporate Sustainability & ESG for Mining",
+            "to_key": "mining_sustainability"
+          },
+          {
+            "industry": "ESG & Sustainability Reporting",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "ESG & Sustainability Reporting",
+            "to_key": "esg_services"
+          },
+          {
+            "industry": "ESG & Sustainability Consulting",
+            "employment_share": 0.02,
+            "confidence": 0.73,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.73)",
+            "to_name": "ESG & Sustainability Consulting",
+            "to_key": "esg_consulting"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6164,6 +6390,15 @@
             "description": "Supply Chain Manager roles in Transportation Warehousing sector",
             "to_name": "Transportation & Warehousing",
             "to_key": "transportation_warehousing"
+          },
+          {
+            "industry": "Supply Chain Management",
+            "employment_share": 0.02,
+            "confidence": 0.81,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.81)",
+            "to_name": "Supply Chain Management",
+            "to_key": "scm"
           }
         ]
       },
@@ -6259,7 +6494,17 @@
             "to_key": "construction"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Architecture & Planning",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Architecture & Planning",
+            "to_key": "architecture_planning"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6287,7 +6532,17 @@
             "to_key": "professional_services"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Architecture & Planning",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Architecture & Planning",
+            "to_key": "architecture_planning"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6306,7 +6561,17 @@
             "to_key": "professional_services"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Interior Design",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "Interior Design",
+            "to_key": "interior_design"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6605,6 +6870,15 @@
             "description": "Data Analyst roles in Finance Insurance sector",
             "to_name": "Finance & Insurance",
             "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Data Analytics & Business Intelligence",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "Data Analytics & Business Intelligence",
+            "to_key": "data_analytics"
           }
         ]
       },
@@ -6671,6 +6945,24 @@
             "description": "Business Intelligence Analyst roles in Finance Insurance sector",
             "to_name": "Finance & Insurance",
             "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Data Analytics & Business Intelligence",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Data Analytics & Business Intelligence",
+            "to_key": "data_analytics"
+          },
+          {
+            "industry": "Business Intelligence & Reporting",
+            "employment_share": 0.02,
+            "confidence": 0.83,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.83)",
+            "to_name": "Business Intelligence & Reporting",
+            "to_key": "business_intelligence"
           }
         ]
       },
@@ -6757,7 +7049,26 @@
             "to_key": "energy_oil_gas"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Energy Trading & Risk Management",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.75)",
+            "to_name": "Energy Trading & Risk Management",
+            "to_key": "energy_trading"
+          },
+          {
+            "industry": "Commodity Trading & Raw Materials",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Commodity Trading & Raw Materials",
+            "to_key": "commodity_trading"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6813,6 +7124,15 @@
             "description": "HSE Manager roles in Manufacturing sector",
             "to_name": "Manufacturing",
             "to_key": "manufacturing"
+          },
+          {
+            "industry": "HSE Management",
+            "employment_share": 0.02,
+            "confidence": 0.82,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.82)",
+            "to_name": "HSE Management",
+            "to_key": "hse_management"
           }
         ]
       },
@@ -6890,7 +7210,17 @@
             "to_key": "mining_metals"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Mine Planning & Optimization",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Mine Planning & Optimization",
+            "to_key": "mine_planning"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6965,7 +7295,26 @@
             "to_key": "aviation_management"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Airline Operations Management",
+            "employment_share": 0.02,
+            "confidence": 0.85,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.85)",
+            "to_name": "Airline Operations Management",
+            "to_key": "airline_operations"
+          },
+          {
+            "industry": "Ground Operations & Airport Management",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Ground Operations & Airport Management",
+            "to_key": "ground_operations"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -6984,7 +7333,17 @@
             "to_key": "aviation_management"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Revenue Management & Network Planning",
+            "employment_share": 0.02,
+            "confidence": 0.76,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.76)",
+            "to_name": "Revenue Management & Network Planning",
+            "to_key": "revenue_management"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7003,7 +7362,17 @@
             "to_key": "aviation_management"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Ground Operations & Airport Management",
+            "employment_share": 0.02,
+            "confidence": 0.72,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.72)",
+            "to_name": "Ground Operations & Airport Management",
+            "to_key": "ground_operations"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7022,7 +7391,17 @@
             "to_key": "aviation_management"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Aviation Safety & Compliance",
+            "employment_share": 0.02,
+            "confidence": 0.84,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.84)",
+            "to_name": "Aviation Safety & Compliance",
+            "to_key": "aviation_safety"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7050,7 +7429,26 @@
             "to_key": "transportation_warehousing"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Cargo & Freight Management",
+            "employment_share": 0.02,
+            "confidence": 0.89,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.89)",
+            "to_name": "Cargo & Freight Management",
+            "to_key": "cargo_freight"
+          },
+          {
+            "industry": "Ship Management",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Ship Management",
+            "to_key": "ship_management"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7069,7 +7467,17 @@
             "to_key": "maritime_shipping"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Ship Management",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Ship Management",
+            "to_key": "ship_management"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7088,7 +7496,17 @@
             "to_key": "maritime_shipping"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Chartering & Shipbroking",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Chartering & Shipbroking",
+            "to_key": "chartering"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7210,7 +7628,17 @@
             "to_key": "sports_business"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Event & Tournament Management",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Event & Tournament Management",
+            "to_key": "event_management"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7229,7 +7657,17 @@
             "to_key": "sports_business"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Athlete Representation & Sports Agency",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Athlete Representation & Sports Agency",
+            "to_key": "athlete_representation"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7248,7 +7686,26 @@
             "to_key": "sports_business"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Club / Franchise Management",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Club / Franchise Management",
+            "to_key": "club_management"
+          },
+          {
+            "industry": "Hotel Chain Corporate Management",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Hotel Chain Corporate Management",
+            "to_key": "hotel_corporate"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7276,7 +7733,17 @@
             "to_key": "entertainment_media"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Distribution & Rights Management",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Distribution & Rights Management",
+            "to_key": "distribution_rights"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7333,7 +7800,17 @@
             "to_key": "entertainment_media"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Talent & Artist Management",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.78)",
+            "to_name": "Talent & Artist Management",
+            "to_key": "talent_management"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7352,7 +7829,17 @@
             "to_key": "entertainment_media"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Streaming & Content Acquisition",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Streaming & Content Acquisition",
+            "to_key": "streaming_acquisition"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7399,7 +7886,17 @@
             "to_key": "retail_trade"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Luxury Brand Management",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "Luxury Brand Management",
+            "to_key": "luxury_brand"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7427,7 +7924,17 @@
             "to_key": "retail_trade"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Fashion Buying & Merchandising",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Fashion Buying & Merchandising",
+            "to_key": "buying_merchandising"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7474,7 +7981,17 @@
             "to_key": "fashion_luxury"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "CRM & Clienteling Strategy",
+            "employment_share": 0.02,
+            "confidence": 0.76,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.76)",
+            "to_name": "CRM & Clienteling Strategy",
+            "to_key": "clienteling"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7521,7 +8038,17 @@
             "to_key": "hospitality_tourism"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Revenue Management (Hotels, Resorts, Cruises)",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Revenue Management (Hotels, Resorts, Cruises)",
+            "to_key": "hotel_revenue"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7559,7 +8086,17 @@
             "to_key": "hospitality_tourism"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "MICE & Corporate Events",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "MICE & Corporate Events",
+            "to_key": "mice_events"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7578,7 +8115,17 @@
             "to_key": "hospitality_tourism"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Travel Product Management",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Travel Product Management",
+            "to_key": "travel_product"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7606,7 +8153,17 @@
             "to_key": "public_administration"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Destination Marketing & Tourism Boards",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Destination Marketing & Tourism Boards",
+            "to_key": "destination_marketing"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7634,7 +8191,26 @@
             "to_key": "finance_insurance"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Asset Management & Wealth Management",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Asset Management & Wealth Management",
+            "to_key": "asset_management"
+          },
+          {
+            "industry": "Wealth Management / Investment Advisory",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Wealth Management / Investment Advisory",
+            "to_key": "wealth_advisory"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7765,7 +8341,17 @@
             "to_key": "telecom_connectivity"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Telecom Product Management",
+            "employment_share": 0.02,
+            "confidence": 0.72,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.72)",
+            "to_name": "Telecom Product Management",
+            "to_key": "product_management_telecom"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7822,7 +8408,17 @@
             "to_key": "telecom_connectivity"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Customer Lifecycle & Churn Management",
+            "employment_share": 0.02,
+            "confidence": 0.76,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.76)",
+            "to_name": "Customer Lifecycle & Churn Management",
+            "to_key": "customer_lifecycle"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7860,7 +8456,17 @@
             "to_key": "agribusiness_food"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Commodity Trading & Raw Materials",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Commodity Trading & Raw Materials",
+            "to_key": "commodity_trading"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7945,7 +8551,17 @@
             "to_key": "agribusiness_food"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Input & Seed Business Management",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Input & Seed Business Management",
+            "to_key": "input_seed"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7964,7 +8580,17 @@
             "to_key": "religious_cultural"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Religious Institution Administration",
+            "employment_share": 0.02,
+            "confidence": 0.79,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.79)",
+            "to_name": "Religious Institution Administration",
+            "to_key": "religious_admin"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -7992,7 +8618,17 @@
             "to_key": "public_administration"
           }
         ],
-        "secondary_industries": []
+        "secondary_industries": [
+          {
+            "industry": "Cultural Center / Heritage Site Management",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Cultural Center / Heritage Site Management",
+            "to_key": "cultural_center"
+          }
+        ]
       },
       "confidence": 0.9
     },
@@ -8761,6 +9397,15 @@
             "role_type": "support",
             "to_name": "Defense",
             "to_key": "national_security"
+          },
+          {
+            "industry": "Cybersecurity",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Cybersecurity",
+            "to_key": "cybersec"
           }
         ]
       },
@@ -8873,6 +9518,15 @@
             "role_type": "support",
             "to_name": "Retail Trade",
             "to_key": "retail_trade"
+          },
+          {
+            "industry": "Machine Learning & Data Science",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Machine Learning & Data Science",
+            "to_key": "machine_learning"
           }
         ]
       },
@@ -14253,6 +14907,15 @@
             "role_type": "support",
             "to_name": "Retail Trade",
             "to_key": "retail_trade"
+          },
+          {
+            "industry": "Repair & Maintenance",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Repair & Maintenance",
+            "to_key": "repair_maintenance"
           }
         ]
       },
@@ -14430,6 +15093,15 @@
             "role_type": "support",
             "to_name": "Manufacturing",
             "to_key": "manufacturing"
+          },
+          {
+            "industry": "Game Design",
+            "employment_share": 0.02,
+            "confidence": 0.75,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.75)",
+            "to_name": "Game Design",
+            "to_key": "game_design"
           }
         ]
       },
@@ -14902,6 +15574,51 @@
             "role_type": "support",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Corporate Sustainability & ESG for Mining",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Corporate Sustainability & ESG for Mining",
+            "to_key": "mining_sustainability"
+          },
+          {
+            "industry": "Sustainability & Environmental",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Sustainability & Environmental",
+            "to_key": "sustainability"
+          },
+          {
+            "industry": "ESG & Sustainability Reporting",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "ESG & Sustainability Reporting",
+            "to_key": "esg_services"
+          },
+          {
+            "industry": "ESG & Sustainability Consulting",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "ESG & Sustainability Consulting",
+            "to_key": "esg_consulting"
+          },
+          {
+            "industry": "Corporate Social Responsibility",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Corporate Social Responsibility",
+            "to_key": "csr"
           }
         ]
       },
@@ -15020,6 +15737,24 @@
             "role_type": "support",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Immersive Technology (VR/AR/XR)",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "Immersive Technology (VR/AR/XR)",
+            "to_key": "immersive_technology"
+          },
+          {
+            "industry": "Virtual Reality Development",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Virtual Reality Development",
+            "to_key": "virtual_reality"
           }
         ]
       },
@@ -15197,6 +15932,33 @@
             "role_type": "support",
             "to_name": "Educational Services",
             "to_key": "educational_services"
+          },
+          {
+            "industry": "Quantum Technology",
+            "employment_share": 0.02,
+            "confidence": 0.76,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.76)",
+            "to_name": "Quantum Technology",
+            "to_key": "quantum_technology"
+          },
+          {
+            "industry": "Quantum Computing & Hardware",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.78)",
+            "to_name": "Quantum Computing & Hardware",
+            "to_key": "quantum_computing"
+          },
+          {
+            "industry": "Quantum Software & Algorithms",
+            "employment_share": 0.02,
+            "confidence": 0.8,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.80)",
+            "to_name": "Quantum Software & Algorithms",
+            "to_key": "quantum_software"
           }
         ]
       },
@@ -15433,6 +16195,15 @@
             "role_type": "support",
             "to_name": "Mining, Quarrying & Oil/Gas Extraction",
             "to_key": "mining_quarrying_oil_gas"
+          },
+          {
+            "industry": "Environmental Consulting & Services",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Environmental Consulting & Services",
+            "to_key": "environmental_consulting"
           }
         ]
       },
@@ -15981,6 +16752,15 @@
             "role_type": "support",
             "to_name": "Public Administration",
             "to_key": "public_administration"
+          },
+          {
+            "industry": "Pet Health & Veterinary Tech",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Pet Health & Veterinary Tech",
+            "to_key": "pet_health"
           }
         ]
       },
@@ -16389,6 +17169,15 @@
             "role_type": "support",
             "to_name": "Public Administration",
             "to_key": "public_administration"
+          },
+          {
+            "industry": "Asset Management & Wealth Management",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Asset Management & Wealth Management",
+            "to_key": "asset_management"
           }
         ]
       },
@@ -16923,6 +17712,15 @@
             "role_type": "support",
             "to_name": "Information",
             "to_key": "information"
+          },
+          {
+            "industry": "Water Management & Environmental Engineering",
+            "employment_share": 0.02,
+            "confidence": 0.71,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.71)",
+            "to_name": "Water Management & Environmental Engineering",
+            "to_key": "water_management"
           }
         ]
       },
@@ -16982,6 +17780,15 @@
             "role_type": "support",
             "to_name": "Information",
             "to_key": "information"
+          },
+          {
+            "industry": "Oil & Gas Extraction",
+            "employment_share": 0.02,
+            "confidence": 0.71,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.71)",
+            "to_name": "Oil & Gas Extraction",
+            "to_key": "oil_gas_extraction"
           }
         ]
       },
@@ -17159,6 +17966,15 @@
             "role_type": "support",
             "to_name": "Information",
             "to_key": "information"
+          },
+          {
+            "industry": "Space Technology & Aerospace",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Space Technology & Aerospace",
+            "to_key": "space_aerospace"
           }
         ]
       },
@@ -17438,6 +18254,15 @@
             "role_type": "support",
             "to_name": "Manufacturing",
             "to_key": "manufacturing"
+          },
+          {
+            "industry": "Interior Design",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.78)",
+            "to_name": "Interior Design",
+            "to_key": "interior_design"
           }
         ]
       },
@@ -18176,6 +19001,15 @@
             "role_type": "support",
             "to_name": "Real Estate & Rental/Leasing",
             "to_key": "real_estate"
+          },
+          {
+            "industry": "Supply Chain Management",
+            "employment_share": 0.02,
+            "confidence": 0.87,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.87)",
+            "to_name": "Supply Chain Management",
+            "to_key": "scm"
           }
         ]
       },
@@ -18235,6 +19069,15 @@
             "role_type": "support",
             "to_name": "Real Estate & Rental/Leasing",
             "to_key": "real_estate"
+          },
+          {
+            "industry": "Global Sourcing & Procurement",
+            "employment_share": 0.02,
+            "confidence": 0.71,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.71)",
+            "to_name": "Global Sourcing & Procurement",
+            "to_key": "global_sourcing"
           }
         ]
       },
@@ -18412,6 +19255,15 @@
             "role_type": "support",
             "to_name": "Real Estate & Rental/Leasing",
             "to_key": "real_estate"
+          },
+          {
+            "industry": "Real Estate Services",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.78)",
+            "to_name": "Real Estate Services",
+            "to_key": "real_estate_services"
           }
         ]
       },
@@ -18541,6 +19393,15 @@
             "role_type": "support",
             "to_name": "Health Care & Social Assistance",
             "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Professional Training & Development",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Professional Training & Development",
+            "to_key": "professional_training"
           }
         ]
       },
@@ -18839,6 +19700,15 @@
             "role_type": "support",
             "to_name": "Professional, Scientific & Technical Services",
             "to_key": "professional_services"
+          },
+          {
+            "industry": "Solar Energy Systems & Technology",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Solar Energy Systems & Technology",
+            "to_key": "solar_energy_systems"
           }
         ]
       },
@@ -18890,6 +19760,15 @@
             "role_type": "support",
             "to_name": "Professional, Scientific & Technical Services",
             "to_key": "professional_services"
+          },
+          {
+            "industry": "Wind Energy Systems & Technology",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Wind Energy Systems & Technology",
+            "to_key": "wind_energy_systems"
           }
         ]
       },
@@ -19406,6 +20285,15 @@
             "weight": 0.1,
             "confidence": 0.78,
             "role_type": "support"
+          },
+          {
+            "industry": "Ship Management",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Ship Management",
+            "to_key": "ship_management"
           }
         ]
       }
@@ -19694,6 +20582,654 @@
             "weight": 0.08,
             "confidence": 0.78,
             "role_type": "support"
+          }
+        ]
+      }
+    },
+    "mixed_farming": {
+      "canonical_name": "Mixed Crop & Animal Producers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Crop Production",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Crop Production",
+            "to_key": "crop_production"
+          }
+        ]
+      }
+    },
+    "market_gardeners": {
+      "canonical_name": "Market-Oriented Skilled Agricultural Workers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Crop Production",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Crop Production",
+            "to_key": "crop_production"
+          }
+        ]
+      }
+    },
+    "animal_producers": {
+      "canonical_name": "Market-Oriented Skilled Animal Producers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Animal Production & Aquaculture",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Animal Production & Aquaculture",
+            "to_key": "animal_production"
+          }
+        ]
+      }
+    },
+    "forestry_workers": {
+      "canonical_name": "Forestry & Related Workers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Forestry & Logging",
+            "employment_share": 0.02,
+            "confidence": 0.72,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.72)",
+            "to_name": "Forestry & Logging",
+            "to_key": "forestry_logging"
+          }
+        ]
+      }
+    },
+    "fishery_workers": {
+      "canonical_name": "Fishery Workers, Hunters & Trappers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Fishing, Hunting & Trapping",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Fishing, Hunting & Trapping",
+            "to_key": "fishing_hunting_trapping"
+          }
+        ]
+      }
+    },
+    "other_craft": {
+      "canonical_name": "Other Craft & Related Trades Workers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Specialty Trade Contractors",
+            "employment_share": 0.02,
+            "confidence": 0.79,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.79)",
+            "to_name": "Specialty Trade Contractors",
+            "to_key": "specialty_trades"
+          }
+        ]
+      }
+    },
+    "specialized_professionals": {
+      "canonical_name": "Specialized Industry Professionals",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Specialty Trade Contractors",
+            "employment_share": 0.02,
+            "confidence": 0.71,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.71)",
+            "to_name": "Specialty Trade Contractors",
+            "to_key": "specialty_trades"
+          }
+        ]
+      }
+    },
+    "technicians_trades": {
+      "canonical_name": "Technicians Trades",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Specialty Trade Contractors",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Specialty Trade Contractors",
+            "to_key": "specialty_trades"
+          }
+        ]
+      }
+    },
+    "water_management_and_hydraulic_engineers": {
+      "canonical_name": "Water Management And Hydraulic Engineers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Water Management & Environmental Engineering",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Water Management & Environmental Engineering",
+            "to_key": "water_management"
+          }
+        ]
+      }
+    },
+    "marine_engineers": {
+      "canonical_name": "Marine Engineers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Water Transportation",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Water Transportation",
+            "to_key": "water_transportation"
+          }
+        ]
+      }
+    },
+    "wealth_management": {
+      "canonical_name": "Wealth Management Professionals",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Asset Management & Wealth Management",
+            "employment_share": 0.02,
+            "confidence": 0.78,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.78)",
+            "to_name": "Asset Management & Wealth Management",
+            "to_key": "asset_management"
+          },
+          {
+            "industry": "Wealth Management / Investment Advisory",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Wealth Management / Investment Advisory",
+            "to_key": "wealth_advisory"
+          }
+        ]
+      }
+    },
+    "visual_designers": {
+      "canonical_name": "Visual Designers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Graphic Design",
+            "employment_share": 0.02,
+            "confidence": 0.76,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.76)",
+            "to_name": "Graphic Design",
+            "to_key": "graphic_design"
+          }
+        ]
+      }
+    },
+    "interaction_designers": {
+      "canonical_name": "Interaction Designers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Digital Design",
+            "employment_share": 0.02,
+            "confidence": 0.71,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.71)",
+            "to_name": "Digital Design",
+            "to_key": "digital_design"
+          }
+        ]
+      }
+    },
+    "brand_designers": {
+      "canonical_name": "Brand Designers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Brand Design",
+            "employment_share": 0.02,
+            "confidence": 0.84,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.84)",
+            "to_name": "Brand Design",
+            "to_key": "brand_design"
+          }
+        ]
+      }
+    },
+    "waiters": {
+      "canonical_name": "Waiters & Food Service Staff",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Food Services & Drinking Places",
+            "employment_share": 0.02,
+            "confidence": 0.72,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.72)",
+            "to_name": "Food Services & Drinking Places",
+            "to_key": "food_services"
+          }
+        ]
+      }
+    },
+    "air_traffic_controllers": {
+      "canonical_name": "Air Traffic Controllers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Aviation Safety & Compliance",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Aviation Safety & Compliance",
+            "to_key": "aviation_safety"
+          }
+        ]
+      }
+    },
+    "maritime": {
+      "canonical_name": "Maritime & Shipping Professionals",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Ship Management",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Ship Management",
+            "to_key": "ship_management"
+          }
+        ]
+      }
+    },
+    "chartering_broker": {
+      "canonical_name": "Chartering Broker",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Chartering & Shipbroking",
+            "employment_share": 0.02,
+            "confidence": 0.74,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.74)",
+            "to_name": "Chartering & Shipbroking",
+            "to_key": "chartering"
+          }
+        ]
+      }
+    },
+    "port_operations_manager": {
+      "canonical_name": "Port Operations Manager",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Port & Terminal Operations",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Port & Terminal Operations",
+            "to_key": "port_operations"
+          }
+        ]
+      }
+    },
+    "sports": {
+      "canonical_name": "Sports Business Professionals",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Athlete Representation & Sports Agency",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Athlete Representation & Sports Agency",
+            "to_key": "athlete_representation"
+          }
+        ]
+      }
+    },
+    "entertainment": {
+      "canonical_name": "Entertainment & Media Professionals",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Talent & Artist Management",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Talent & Artist Management",
+            "to_key": "talent_management"
+          }
+        ]
+      }
+    },
+    "fashion_luxury": {
+      "canonical_name": "Fashion & Luxury Professionals",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Luxury Brand Management",
+            "employment_share": 0.02,
+            "confidence": 0.73,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.73)",
+            "to_name": "Luxury Brand Management",
+            "to_key": "luxury_brand"
+          }
+        ]
+      }
+    },
+    "hospitality_managers": {
+      "canonical_name": "Hospitality, Retail & Other Services Managers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Hotel Chain Corporate Management",
+            "employment_share": 0.02,
+            "confidence": 0.68,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.68)",
+            "to_name": "Hotel Chain Corporate Management",
+            "to_key": "hotel_corporate"
+          }
+        ]
+      }
+    },
+    "travel_agents": {
+      "canonical_name": "Travel Consultants",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Travel Product Management",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Travel Product Management",
+            "to_key": "travel_product"
+          }
+        ]
+      }
+    },
+    "public_affairs_managers": {
+      "canonical_name": "Public Affairs Managers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Government",
+            "employment_share": 0.02,
+            "confidence": 0.66,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.66)",
+            "to_name": "Government",
+            "to_key": "government"
+          }
+        ]
+      }
+    },
+    "environmental_consultants": {
+      "canonical_name": "Environmental Consultants",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Environmental Consulting & Services",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "Environmental Consulting & Services",
+            "to_key": "environmental_consulting"
+          }
+        ]
+      }
+    },
+    "sustainable_agriculture_and_food_innovation_specialists": {
+      "canonical_name": "Sustainable Agriculture And Food Innovation Specialists",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Sustainable Agriculture & Food Technology",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Sustainable Agriculture & Food Technology",
+            "to_key": "sustainable_agriculture_tech"
+          }
+        ]
+      }
+    },
+    "sustainability_and_esg_specialists": {
+      "canonical_name": "Sustainability And Esg Specialists",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "ESG & Sustainability Reporting",
+            "employment_share": 0.02,
+            "confidence": 0.73,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.73)",
+            "to_name": "ESG & Sustainability Reporting",
+            "to_key": "esg_services"
+          },
+          {
+            "industry": "ESG & Sustainability Consulting",
+            "employment_share": 0.02,
+            "confidence": 0.69,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.69)",
+            "to_name": "ESG & Sustainability Consulting",
+            "to_key": "esg_consulting"
+          }
+        ]
+      }
+    },
+    "international_trade_and_logistics_specialists": {
+      "canonical_name": "International Trade And Logistics Specialists",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Import/Export & Trade Services",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Import/Export & Trade Services",
+            "to_key": "import_export_services"
+          },
+          {
+            "industry": "Global Logistics & Supply Chain",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Global Logistics & Supply Chain",
+            "to_key": "global_logistics"
+          }
+        ]
+      }
+    },
+    "content_creators_and_social_media_specialists": {
+      "canonical_name": "Content Creators And Social Media Specialists",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Social Media Content Creation",
+            "employment_share": 0.02,
+            "confidence": 0.65,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.65)",
+            "to_name": "Social Media Content Creation",
+            "to_key": "social_media_content"
+          }
+        ]
+      }
+    },
+    "biomedical_engineers": {
+      "canonical_name": "Biomedical Engineers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Synthetic Biology & Bioengineering",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Synthetic Biology & Bioengineering",
+            "to_key": "synthetic_biology"
+          }
+        ]
+      }
+    },
+    "veterinary_technicians": {
+      "canonical_name": "Veterinary Technicians",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Pet Technology & Animal Care",
+            "employment_share": 0.02,
+            "confidence": 0.7,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.70)",
+            "to_name": "Pet Technology & Animal Care",
+            "to_key": "pet_technology"
+          },
+          {
+            "industry": "Pet Health & Veterinary Tech",
+            "employment_share": 0.02,
+            "confidence": 0.77,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.77)",
+            "to_name": "Pet Health & Veterinary Tech",
+            "to_key": "pet_health"
+          }
+        ]
+      }
+    },
+    "agricultural_scientists": {
+      "canonical_name": "Agricultural Scientists",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Agricultural Technology",
+            "employment_share": 0.02,
+            "confidence": 0.67,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.67)",
+            "to_name": "Agricultural Technology",
+            "to_key": "agritech"
+          }
+        ]
+      }
+    },
+    "automotive_engineers": {
+      "canonical_name": "Automotive Engineers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Automotive Technology",
+            "employment_share": 0.02,
+            "confidence": 0.72,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.72)",
+            "to_name": "Automotive Technology",
+            "to_key": "autotech"
           }
         ]
       }

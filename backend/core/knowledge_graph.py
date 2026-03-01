@@ -1230,6 +1230,160 @@ def inject_job_node(
 # AUDIT & INSPECTION (read-only)
 # ============================================
 
+
+def compute_coverage_stats(kg: KnowledgeGraph) -> Dict:
+    """Compute coverage metrics across taxonomies and mappings.
+
+    Single-pass over nodes + edges for efficiency. Read-only audit —
+    does NOT change behavior or data.
+
+    Returns a dict with sections: counts, profession_coverage,
+    industry_coverage, education_coverage, skill_coverage.
+    """
+    # -- Collect node IDs by type --
+    professions: set = set()
+    industries: set = set()
+    education_fields: set = set()
+    skills: set = set()
+
+    for node_id, node in kg._nodes.items():
+        nt = node.node_type
+        if nt == NodeType.PROFESSION:
+            professions.add(node_id)
+        elif nt == NodeType.INDUSTRY:
+            industries.add(node_id)
+        elif nt == NodeType.EDUCATION:
+            education_fields.add(node_id)
+        elif nt == NodeType.SKILL:
+            skills.add(node_id)
+
+    # -- Coverage tracking sets --
+    prof_with_industries: set = set()
+    prof_with_skills: set = set()
+    prof_with_education: set = set()
+    prof_with_transitions: set = set()
+    ind_with_professions: set = set()
+    ind_with_education: set = set()
+    edu_with_professions: set = set()
+    edu_with_industries: set = set()
+    skill_with_professions: set = set()
+
+    # -- Single pass over all edges --
+    for edge_list in kg._adjacency.values():
+        for edge in edge_list:
+            et = edge.edge_type
+            if et == EdgeType.PROFESSION_INDUSTRY:
+                prof_with_industries.add(edge.src)
+            elif et == EdgeType.PROFESSION_SKILL:
+                prof_with_skills.add(edge.src)
+            elif et == EdgeType.EDU_PROFESSION:
+                # src=education, dst=profession
+                prof_with_education.add(edge.dst)
+                edu_with_professions.add(edge.src)
+            elif et == EdgeType.CAREER_TRANSITION:
+                # Both endpoints are professions
+                prof_with_transitions.add(edge.src)
+                prof_with_transitions.add(edge.dst)
+            elif et == EdgeType.INDUSTRY_PROFESSION:
+                ind_with_professions.add(edge.src)
+            elif et == EdgeType.EDU_INDUSTRY:
+                # src=education, dst=industry
+                edu_with_industries.add(edge.src)
+                ind_with_education.add(edge.dst)
+            elif et == EdgeType.SKILL_PROFESSION:
+                skill_with_professions.add(edge.src)
+
+    # Intersect with actual node sets for precision
+    prof_with_industries &= professions
+    prof_with_skills &= professions
+    prof_with_education &= professions
+    prof_with_transitions &= professions
+    ind_with_professions &= industries
+    ind_with_education &= industries
+    edu_with_professions &= education_fields
+    edu_with_industries &= education_fields
+    skill_with_professions &= skills
+
+    def _pct(count: int, total: int) -> float:
+        return round(100.0 * count / total, 1) if total > 0 else 0.0
+
+    total_prof = len(professions)
+    total_ind = len(industries)
+    total_edu = len(education_fields)
+    total_skill = len(skills)
+
+    return {
+        "counts": {
+            "total_professions": total_prof,
+            "total_industries": total_ind,
+            "total_education_fields": total_edu,
+            "total_skills": total_skill,
+        },
+        "profession_coverage": {
+            "with_industries_count": len(prof_with_industries),
+            "with_industries_pct": _pct(len(prof_with_industries), total_prof),
+            "with_skills_count": len(prof_with_skills),
+            "with_skills_pct": _pct(len(prof_with_skills), total_prof),
+            "with_education_count": len(prof_with_education),
+            "with_education_pct": _pct(len(prof_with_education), total_prof),
+            "with_transitions_count": len(prof_with_transitions),
+            "with_transitions_pct": _pct(len(prof_with_transitions), total_prof),
+        },
+        "industry_coverage": {
+            "with_professions_count": len(ind_with_professions),
+            "with_professions_pct": _pct(len(ind_with_professions), total_ind),
+            "with_education_count": len(ind_with_education),
+            "with_education_pct": _pct(len(ind_with_education), total_ind),
+        },
+        "education_coverage": {
+            "with_professions_count": len(edu_with_professions),
+            "with_professions_pct": _pct(len(edu_with_professions), total_edu),
+            "with_industries_count": len(edu_with_industries),
+            "with_industries_pct": _pct(len(edu_with_industries), total_edu),
+        },
+        "skill_coverage": {
+            "with_professions_count": len(skill_with_professions),
+            "with_professions_pct": _pct(len(skill_with_professions), total_skill),
+        },
+    }
+
+
+def print_coverage_report() -> None:
+    """Print a human-readable coverage report to stdout.
+
+    Convenience wrapper: loads the singleton KG, computes stats, prints.
+    """
+    kg = get_knowledge_graph()
+    stats = compute_coverage_stats(kg)
+
+    c = stats["counts"]
+    print(f"Total professions:       {c['total_professions']}")
+    print(f"Total industries:        {c['total_industries']}")
+    print(f"Total education fields:  {c['total_education_fields']}")
+    print(f"Total skills:            {c['total_skills']}")
+    print()
+
+    p = stats["profession_coverage"]
+    print(f"Professions with industries:  {p['with_industries_count']} ({p['with_industries_pct']}%)")
+    print(f"Professions with skills:      {p['with_skills_count']} ({p['with_skills_pct']}%)")
+    print(f"Professions with education:   {p['with_education_count']} ({p['with_education_pct']}%)")
+    print(f"Professions with transitions: {p['with_transitions_count']} ({p['with_transitions_pct']}%)")
+    print()
+
+    i = stats["industry_coverage"]
+    print(f"Industries with professions:  {i['with_professions_count']} ({i['with_professions_pct']}%)")
+    print(f"Industries with education:    {i['with_education_count']} ({i['with_education_pct']}%)")
+    print()
+
+    e = stats["education_coverage"]
+    print(f"Education with professions:   {e['with_professions_count']} ({e['with_professions_pct']}%)")
+    print(f"Education with industries:    {e['with_industries_count']} ({e['with_industries_pct']}%)")
+    print()
+
+    s = stats["skill_coverage"]
+    print(f"Skills with professions:      {s['with_professions_count']} ({s['with_professions_pct']}%)")
+
+
 # Valid (src_type, edge_type, dst_type) triples that should exist in the graph.
 # Any edge whose type-triple is NOT in this set is flagged as "relation_misuse".
 _VALID_EDGE_SCHEMA: set = {
