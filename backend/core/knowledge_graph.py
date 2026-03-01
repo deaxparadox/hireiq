@@ -1,0 +1,1270 @@
+# backend/core/knowledge_graph.py
+"""
+Unified Knowledge Graph Layer — Phase 1
+
+A read-only, traversable graph built from OntologyCache data.
+Sits alongside ontology_cache.py as a pure derivative layer.
+Never mutates source data — all data is copied into new structures.
+
+Architecture:
+- build_knowledge_graph() is a pure function: same OntologyCache → identical output
+- Person/Job injection is separate from static build (request lifecycle, not startup)
+- No live code wiring in Phase 1 — used by tests and debug scripts only
+"""
+
+import logging
+import time
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import (
+    Dict,
+    List,
+    Optional,
+    Sequence,
+    Union,
+)
+
+logger = logging.getLogger(__name__)
+
+
+# ============================================
+# ENUMS
+# ============================================
+
+class NodeType(str, Enum):
+    """Types of nodes in the knowledge graph."""
+    INDUSTRY = "industry"
+    PROFESSION = "profession"
+    EDUCATION = "education"
+    SKILL = "skill"
+    LOCATION = "location"
+    LANGUAGE = "language"
+    CAREER_LEVEL = "career_level"
+    PERSON = "person"
+    JOB = "job"
+
+
+class EdgeType(str, Enum):
+    """Types of edges in the knowledge graph.
+
+    Cross-mapping edges (13):
+      Derived from the 5 cross-mapping JSON files.
+    Hierarchy edges (4):
+      Parent/child within a single taxonomy.
+    Person/Job edges (8):
+      Dynamic edges injected at request time.
+    """
+    # Cross-mapping edges
+    EDU_PROFESSION = "edu_profession"
+    PROFESSION_EDU = "profession_edu"
+    PROFESSION_INDUSTRY = "profession_industry"
+    INDUSTRY_PROFESSION = "industry_profession"
+    EDU_INDUSTRY = "edu_industry"
+    INDUSTRY_EDU = "industry_edu"
+    PROFESSION_SKILL = "profession_skill"
+    SKILL_PROFESSION = "skill_profession"
+    CAREER_TRANSITION = "career_transition"
+
+    # Hierarchy edges
+    INDUSTRY_HIERARCHY = "industry_hierarchy"
+    PROFESSION_HIERARCHY = "profession_hierarchy"
+    EDUCATION_HIERARCHY = "education_hierarchy"
+    LOCATION_HIERARCHY = "location_hierarchy"
+
+    # Person/Job dynamic edges
+    PERSON_INDUSTRY = "person_industry"
+    PERSON_PROFESSION = "person_profession"
+    PERSON_EDUCATION = "person_education"
+    PERSON_LOCATION = "person_location"
+    PERSON_SKILL = "person_skill"
+    PERSON_LANGUAGE = "person_language"
+    PERSON_CAREER_LEVEL = "person_career_level"
+    JOB_INDUSTRY = "job_industry"
+    JOB_PROFESSION = "job_profession"
+    JOB_LOCATION = "job_location"
+    JOB_SKILL = "job_skill"
+
+
+# ============================================
+# DATA STRUCTURES
+# ============================================
+
+@dataclass(frozen=True, slots=True)
+class NodeMeta:
+    """Immutable metadata for a graph node."""
+    node_id: str
+    node_type: NodeType
+    canonical_name: str
+    standard_codes: Dict[str, str] = field(default_factory=dict)
+    attrs: Dict = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class Edge:
+    """Immutable directed edge between two nodes."""
+    src: str
+    dst: str
+    edge_type: EdgeType
+    weight: float
+    attrs: Dict = field(default_factory=dict)
+
+
+# ============================================
+# WEIGHT CONSTANTS
+# ============================================
+
+HIERARCHY_WEIGHT = 0.3
+JOB_EDGE_WEIGHT = 0.9
+DEFAULT_PERSON_CONFIDENCE = 0.7
+
+# Enum-to-numeric mappings for weight formulas
+DEMAND_LEVEL_MAP: Dict[str, float] = {
+    "low": 0.25,
+    "moderate": 0.5,
+    "high": 0.75,
+    "very_high": 1.0,
+}
+
+GROWTH_TREND_MAP: Dict[str, float] = {
+    "declining": 0.1,
+    "slow_growth": 0.3,
+    "stable": 0.5,
+    "moderate_growth": 0.7,
+    "strong_growth": 0.9,
+    "explosive_growth": 1.0,
+    # Aliases found in data
+    "high_growth": 0.9,
+}
+
+SKILL_TYPE_WEIGHT: Dict[str, float] = {
+    "required": 1.0,
+    "preferred": 0.7,
+    "nice_to_have": 0.5,
+}
+
+IMPORTANCE_WEIGHT: Dict[str, float] = {
+    "critical": 1.0,
+    "high": 0.85,
+    "medium": 0.7,
+    "preferred": 0.7,
+    "nice_to_have": 0.5,
+}
+
+DIFFICULTY_FACTOR: Dict[str, float] = {
+    "easy": 1.0,
+    "moderate": 0.85,
+    "hard": 0.65,
+}
+
+
+def _clamp(value: float) -> float:
+    """Clamp a weight to [0.0, 1.0]."""
+    return max(0.0, min(1.0, value))
+
+
+# ============================================
+# KNOWLEDGE GRAPH CLASS
+# ============================================
+
+class KnowledgeGraph:
+    """
+    Unified traversable graph over ontology data.
+
+    All data is copied at construction time — no references
+    to OntologyCache internals are retained.
+    """
+
+    def __init__(self) -> None:
+        self._nodes: Dict[str, NodeMeta] = {}
+        self._adjacency: Dict[str, List[Edge]] = {}
+        self._build_time_ms: float = 0.0
+
+    # --- Mutation (used only during build) ---
+
+    def add_node(self, node: NodeMeta, allow_duplicate: bool = False) -> None:
+        """Add a node.
+
+        Args:
+            node: The node to add.
+            allow_duplicate: If True, silently skip duplicates instead of
+                raising. Needed because ontology data (e.g. skills.json)
+                can contain the same ID across multiple subcategories.
+        """
+        if node.node_id in self._nodes:
+            if allow_duplicate:
+                return
+            raise ValueError(f"Duplicate node_id: {node.node_id}")
+        self._nodes[node.node_id] = node
+        self._adjacency[node.node_id] = []
+
+    def add_edge(self, edge: Edge) -> None:
+        """Add a directed edge. Raises ValueError if src or dst missing."""
+        if edge.src not in self._nodes:
+            raise ValueError(f"Edge src not found: {edge.src}")
+        if edge.dst not in self._nodes:
+            raise ValueError(f"Edge dst not found: {edge.dst}")
+        self._adjacency[edge.src].append(edge)
+
+    # --- Query ---
+
+    def get_node(self, node_id: str) -> Optional[NodeMeta]:
+        return self._nodes.get(node_id)
+
+    def has_node(self, node_id: str) -> bool:
+        return node_id in self._nodes
+
+    def get_neighbors(
+        self,
+        node_id: str,
+        edge_type: Optional[Union[EdgeType, Sequence[EdgeType]]] = None,
+        min_weight: float = 0.0,
+        limit: Optional[int] = None,
+    ) -> List[Edge]:
+        """Return outgoing edges from node_id, sorted by weight descending.
+
+        Args:
+            node_id: Source node. Returns [] for nonexistent nodes.
+            edge_type: None=all, single EdgeType, or Sequence[EdgeType].
+            min_weight: Exclude edges with weight < min_weight.
+            limit: Cap on number of returned edges.
+        """
+        edges = self._adjacency.get(node_id, [])
+
+        # Filter by edge_type
+        if edge_type is not None:
+            if isinstance(edge_type, EdgeType):
+                edges = [e for e in edges if e.edge_type == edge_type]
+            else:
+                allowed = set(edge_type)
+                edges = [e for e in edges if e.edge_type in allowed]
+
+        # Filter by min_weight
+        if min_weight > 0.0:
+            edges = [e for e in edges if e.weight >= min_weight]
+
+        # Sort descending by weight
+        edges = sorted(edges, key=lambda e: e.weight, reverse=True)
+
+        # Apply limit
+        if limit is not None:
+            edges = edges[:limit]
+
+        return edges
+
+    def get_edges_between(
+        self,
+        src: str,
+        dst: str,
+        edge_type: Optional[Union[EdgeType, Sequence[EdgeType]]] = None,
+    ) -> List[Edge]:
+        """Return all edges from src to dst, optionally filtered by type."""
+        edges = [e for e in self._adjacency.get(src, []) if e.dst == dst]
+
+        if edge_type is not None:
+            if isinstance(edge_type, EdgeType):
+                edges = [e for e in edges if e.edge_type == edge_type]
+            else:
+                allowed = set(edge_type)
+                edges = [e for e in edges if e.edge_type in allowed]
+
+        return edges
+
+    # --- Properties ---
+
+    @property
+    def node_count(self) -> int:
+        return len(self._nodes)
+
+    @property
+    def edge_count(self) -> int:
+        return sum(len(edges) for edges in self._adjacency.values())
+
+    def stats(self) -> Dict:
+        """Graph statistics including per-EdgeType weight distributions."""
+        nodes_by_type: Dict[str, int] = {}
+        for node in self._nodes.values():
+            key = node.node_type.value
+            nodes_by_type[key] = nodes_by_type.get(key, 0) + 1
+
+        edges_by_type: Dict[str, int] = {}
+        weight_accum: Dict[str, List[float]] = {}
+
+        for edge_list in self._adjacency.values():
+            for edge in edge_list:
+                key = edge.edge_type.value
+                edges_by_type[key] = edges_by_type.get(key, 0) + 1
+                if key not in weight_accum:
+                    weight_accum[key] = []
+                weight_accum[key].append(edge.weight)
+
+        weight_stats: Dict[str, Dict] = {}
+        for key, weights in weight_accum.items():
+            weight_stats[key] = {
+                "min": min(weights),
+                "max": max(weights),
+                "avg": sum(weights) / len(weights),
+                "count": len(weights),
+            }
+
+        return {
+            "node_count": self.node_count,
+            "edge_count": self.edge_count,
+            "nodes_by_type": nodes_by_type,
+            "edges_by_type": edges_by_type,
+            "weight_stats_by_type": weight_stats,
+            "build_time_ms": self._build_time_ms,
+        }
+
+
+# ============================================
+# GRAPH BUILDER — PURE FUNCTION
+# ============================================
+
+def build_knowledge_graph(cache: "OntologyCache") -> KnowledgeGraph:
+    """Build a KnowledgeGraph from an OntologyCache.
+
+    Pure function: same cache → identical graph.
+    Never mutates cache objects — all data is shallow-copied.
+
+    Args:
+        cache: A loaded OntologyCache instance.
+
+    Returns:
+        A fully constructed KnowledgeGraph.
+    """
+    start = time.perf_counter()
+    graph = KnowledgeGraph()
+
+    # Step 2: Create nodes for all 7 taxonomy types
+    _create_industry_nodes(graph, cache)
+    _create_profession_nodes(graph, cache)
+    _create_education_nodes(graph, cache)
+    _create_skill_nodes(graph, cache)
+    _create_language_nodes(graph, cache)
+    _create_career_level_nodes(graph, cache)
+    _create_location_nodes(graph, cache)
+
+    # Step 3: Cross-mapping edges
+    skipped = 0
+    skipped += _create_edu_profession_edges(graph, cache)
+    skipped += _create_profession_industry_edges(graph, cache)
+    skipped += _create_industry_profession_edges(graph, cache)
+    skipped += _create_edu_industry_edges(graph, cache)
+    skipped += _create_skill_profession_edges(graph, cache)
+    skipped += _create_career_transition_edges(graph, cache)
+
+    # Step 4: Hierarchy edges
+    skipped += _create_hierarchy_edges(graph, cache)
+
+    if skipped > 0:
+        logger.debug(
+            "Knowledge graph build skipped edges for missing nodes",
+            extra={"skipped_count": skipped},
+        )
+
+    elapsed_ms = (time.perf_counter() - start) * 1000
+    graph._build_time_ms = elapsed_ms
+
+    logger.info(
+        "Knowledge graph built",
+        extra={
+            "node_count": graph.node_count,
+            "edge_count": graph.edge_count,
+            "build_time_ms": round(elapsed_ms, 1),
+        },
+    )
+
+    return graph
+
+
+# ============================================
+# NODE CREATION HELPERS
+# ============================================
+
+def _create_industry_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    industries = cache.industry_taxonomy.get("industries", {})
+    for key, data in industries.items():
+        if not isinstance(data, dict):
+            continue
+        codes: Dict[str, str] = {}
+        for naics in data.get("naics_codes", []):
+            codes[f"naics_{naics}"] = naics
+        for nace in data.get("nace_codes", []):
+            codes[f"nace_{nace}"] = nace
+
+        graph.add_node(NodeMeta(
+            node_id=f"industry:{key}",
+            node_type=NodeType.INDUSTRY,
+            canonical_name=data.get("canonical_name", key),
+            standard_codes=dict(codes),
+            attrs={
+                "synonyms": list(data.get("synonyms", [])),
+                "parent": data.get("parent_industry")
+                    or data.get("parent_theme")
+                    or data.get("parent_region")
+                    or data.get("parent_abbreviation"),
+                "depth": data.get("_depth", 0),
+            },
+        ))
+
+
+def _create_profession_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    professions = cache.profession_taxonomy.get("professions", {})
+    for key, data in professions.items():
+        if not isinstance(data, dict):
+            continue
+        codes: Dict[str, str] = {}
+        if data.get("isco_major_group"):
+            codes["isco_major"] = str(data["isco_major_group"])
+        if data.get("isco_minor_group"):
+            codes["isco_minor"] = str(data["isco_minor_group"])
+
+        graph.add_node(NodeMeta(
+            node_id=f"profession:{key}",
+            node_type=NodeType.PROFESSION,
+            canonical_name=data.get("canonical_name", key),
+            standard_codes=dict(codes),
+            attrs={
+                "synonyms": list(data.get("synonyms", [])),
+                "parent": data.get("parent_profession"),
+                "depth": data.get("_depth", 0),
+            },
+        ))
+
+
+def _create_education_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    fields = cache.education_taxonomy.get("fields", {})
+    for key, data in fields.items():
+        if not isinstance(data, dict):
+            continue
+        codes: Dict[str, str] = {}
+        if data.get("isced_broad_code"):
+            codes["isced_broad"] = str(data["isced_broad_code"])
+        if data.get("isced_narrow_code"):
+            codes["isced_narrow"] = str(data["isced_narrow_code"])
+
+        graph.add_node(NodeMeta(
+            node_id=f"education:{key}",
+            node_type=NodeType.EDUCATION,
+            canonical_name=data.get("canonical_name", key),
+            standard_codes=dict(codes),
+            attrs={
+                "synonyms": list(data.get("synonyms", [])),
+                "parent": data.get("parent_field"),
+                "depth": data.get("_depth", 0),
+            },
+        ))
+
+
+def _create_skill_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    categories = cache.skills.get("categories", {})
+    for cat_key, cat_data in categories.items():
+        if not isinstance(cat_data, dict):
+            continue
+        subcats = cat_data.get("subcategories", {})
+        for subcat_key, subcat_data in subcats.items():
+            if not isinstance(subcat_data, dict):
+                continue
+            for skill in subcat_data.get("skills", []):
+                if not isinstance(skill, dict):
+                    continue
+                skill_id = skill.get("id", "")
+                if not skill_id:
+                    continue
+
+                # allow_duplicate=True because skills.json can have
+                # the same skill ID in multiple subcategories
+                graph.add_node(NodeMeta(
+                    node_id=f"skill:{skill_id}",
+                    node_type=NodeType.SKILL,
+                    canonical_name=skill.get("name", skill_id),
+                    standard_codes={},
+                    attrs={
+                        "type": skill.get("type", ""),
+                        "synonyms": list(skill.get("synonyms", [])),
+                        "demand_trend": skill.get("demand_trend", ""),
+                        "category": cat_key,
+                        "subcategory": subcat_key,
+                    },
+                ), allow_duplicate=True)
+
+
+def _create_language_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    languages = cache.languages.get("languages", {})
+    for key, data in languages.items():
+        if not isinstance(data, dict):
+            continue
+        codes: Dict[str, str] = {}
+        if data.get("iso_639_1"):
+            codes["iso_639_1"] = str(data["iso_639_1"])
+        if data.get("iso_639_2"):
+            codes["iso_639_2"] = str(data["iso_639_2"])
+
+        graph.add_node(NodeMeta(
+            node_id=f"language:{key}",
+            node_type=NodeType.LANGUAGE,
+            canonical_name=data.get("canonical_name", key),
+            standard_codes=dict(codes),
+            attrs={
+                "synonyms": list(data.get("synonyms", [])),
+            },
+        ))
+
+
+def _create_career_level_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    tracks = cache.career_levels.get("career_tracks", {})
+    for track_key, track_data in tracks.items():
+        if not isinstance(track_data, dict):
+            continue
+        track_name = track_data.get("canonical_name", track_key)
+        levels = track_data.get("levels", {})
+        for level_key, level_data in levels.items():
+            if not isinstance(level_data, dict):
+                continue
+
+            chars = level_data.get("characteristics", {})
+            graph.add_node(NodeMeta(
+                node_id=f"career_level:{level_key}",
+                node_type=NodeType.CAREER_LEVEL,
+                canonical_name=level_data.get("canonical_name", level_key),
+                standard_codes={},
+                attrs={
+                    "track": track_key,
+                    "scope": level_data.get("scope", ""),
+                    "experience_range": chars.get("experience_range", "")
+                        if isinstance(chars, dict) else "",
+                },
+            ))
+
+
+def _create_location_nodes(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> None:
+    locations = cache.locations.get("locations", {})
+    for country_key, country_data in locations.items():
+        if not isinstance(country_data, dict):
+            continue
+
+        # Country-level node
+        graph.add_node(NodeMeta(
+            node_id=f"location:{country_key}",
+            node_type=NodeType.LOCATION,
+            canonical_name=country_data.get("canonical_name", country_key),
+            standard_codes={},
+            attrs={
+                "level": "country",
+                "synonyms": list(country_data.get("synonyms", [])),
+            },
+        ))
+
+        # Region-level nodes
+        regions = country_data.get("regions", {})
+        for region_key, region_data in regions.items():
+            if not isinstance(region_data, dict):
+                continue
+            # allow_duplicate=True because region keys (e.g. "lagos")
+            # can appear under multiple countries in locations.json
+            graph.add_node(NodeMeta(
+                node_id=f"location:{region_key}",
+                node_type=NodeType.LOCATION,
+                canonical_name=region_data.get(
+                    "canonical_name", region_key
+                ),
+                standard_codes={},
+                attrs={
+                    "level": "region",
+                    "synonyms": list(region_data.get("synonyms", [])),
+                    "database_locations": list(
+                        region_data.get("database_locations", [])
+                    ),
+                    "parent_country": country_key,
+                },
+            ), allow_duplicate=True)
+
+
+# ============================================
+# CROSS-MAPPING EDGE HELPERS
+# ============================================
+
+def _create_edu_profession_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create EDU_PROFESSION + reverse PROFESSION_EDU edges.
+
+    Weight = confidence directly (from education_to_professions.json).
+    Returns count of skipped edges (missing nodes).
+    """
+    skipped = 0
+    mappings = cache.education_to_profession.get("mappings", {})
+
+    for edu_key, edu_data in mappings.items():
+        if not isinstance(edu_data, dict):
+            continue
+        src = f"education:{edu_key}"
+        if not graph.has_node(src):
+            skipped += 1
+            continue
+
+        pathways = edu_data.get("pathways", {})
+        for _pw_key, pw_data in pathways.items():
+            if not isinstance(pw_data, dict):
+                continue
+            for prof in pw_data.get("professions", []):
+                if not isinstance(prof, dict):
+                    continue
+                prof_key = prof.get("to_key", "")
+                dst = f"profession:{prof_key}"
+                if not graph.has_node(dst):
+                    skipped += 1
+                    continue
+
+                weight = _clamp(float(prof.get("confidence", 0.5)))
+
+                # Forward: education -> profession
+                graph.add_edge(Edge(
+                    src=src, dst=dst,
+                    edge_type=EdgeType.EDU_PROFESSION,
+                    weight=weight,
+                    attrs={
+                        "pathway_type": prof.get("pathway_type", ""),
+                        "entry_level": prof.get("entry_level", ""),
+                    },
+                ))
+
+                # Reverse: profession -> education
+                graph.add_edge(Edge(
+                    src=dst, dst=src,
+                    edge_type=EdgeType.PROFESSION_EDU,
+                    weight=weight,
+                    attrs={
+                        "pathway_type": prof.get("pathway_type", ""),
+                    },
+                ))
+
+    return skipped
+
+
+def _create_profession_industry_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create PROFESSION_INDUSTRY edges.
+
+    Weight = 0.5 * (share / max_share) + 0.5 * confidence
+    NOT symmetric with INDUSTRY_PROFESSION — different JSON, different semantics.
+    Returns count of skipped edges.
+    """
+    skipped = 0
+    mappings = cache.profession_to_industry.get("mappings", {})
+
+    # Pre-scan for max employment_share across all entries
+    max_share = 0.0
+    for prof_data in mappings.values():
+        if not isinstance(prof_data, dict):
+            continue
+        dist = prof_data.get("industry_distribution", {})
+        for tier in ("primary_industries", "secondary_industries"):
+            for ind in dist.get(tier, []):
+                if isinstance(ind, dict):
+                    share = float(ind.get("employment_share", 0))
+                    if share > max_share:
+                        max_share = share
+    # Guard against division by zero
+    if max_share == 0.0:
+        max_share = 1.0
+
+    for prof_key, prof_data in mappings.items():
+        if not isinstance(prof_data, dict):
+            continue
+        src = f"profession:{prof_key}"
+        if not graph.has_node(src):
+            skipped += 1
+            continue
+
+        dist = prof_data.get("industry_distribution", {})
+        for tier in ("primary_industries", "secondary_industries"):
+            for ind in dist.get(tier, []):
+                if not isinstance(ind, dict):
+                    continue
+                ind_key = ind.get("to_key", "")
+                dst = f"industry:{ind_key}"
+                if not graph.has_node(dst):
+                    skipped += 1
+                    continue
+
+                share = float(ind.get("employment_share", 0))
+                confidence = float(ind.get("confidence", 0.5))
+                weight = _clamp(
+                    0.5 * (share / max_share) + 0.5 * confidence
+                )
+
+                graph.add_edge(Edge(
+                    src=src, dst=dst,
+                    edge_type=EdgeType.PROFESSION_INDUSTRY,
+                    weight=weight,
+                    attrs={
+                        "role_type": ind.get("role_type", ""),
+                    },
+                ))
+
+    return skipped
+
+
+def _create_industry_profession_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create INDUSTRY_PROFESSION edges.
+
+    Weight = 0.4*demand_num + 0.3*growth_num + 0.3*(share/max_share)
+    Returns count of skipped edges.
+    """
+    skipped = 0
+    mappings = cache.industry_to_profession.get("mappings", {})
+
+    # Pre-scan for max employment_share
+    max_share = 0.0
+    for ind_data in mappings.values():
+        if not isinstance(ind_data, dict):
+            continue
+        opps = ind_data.get("profession_opportunities", {})
+        for _cat_key, cat_data in opps.items():
+            if not isinstance(cat_data, dict):
+                continue
+            for prof in cat_data.get("professions", []):
+                if isinstance(prof, dict):
+                    share = float(prof.get("employment_share", 0))
+                    if share > max_share:
+                        max_share = share
+    if max_share == 0.0:
+        max_share = 1.0
+
+    for ind_key, ind_data in mappings.items():
+        if not isinstance(ind_data, dict):
+            continue
+        src = f"industry:{ind_key}"
+        if not graph.has_node(src):
+            skipped += 1
+            continue
+
+        opps = ind_data.get("profession_opportunities", {})
+        for _cat_key, cat_data in opps.items():
+            if not isinstance(cat_data, dict):
+                continue
+            for prof in cat_data.get("professions", []):
+                if not isinstance(prof, dict):
+                    continue
+                prof_key = prof.get("to_key", "")
+                dst = f"profession:{prof_key}"
+                if not graph.has_node(dst):
+                    skipped += 1
+                    continue
+
+                demand_num = DEMAND_LEVEL_MAP.get(
+                    prof.get("demand_level", ""), 0.5
+                )
+                growth_num = GROWTH_TREND_MAP.get(
+                    prof.get("growth_trend", ""), 0.5
+                )
+                share = float(prof.get("employment_share", 0))
+
+                weight = _clamp(
+                    0.4 * demand_num
+                    + 0.3 * growth_num
+                    + 0.3 * (share / max_share)
+                )
+
+                graph.add_edge(Edge(
+                    src=src, dst=dst,
+                    edge_type=EdgeType.INDUSTRY_PROFESSION,
+                    weight=weight,
+                    attrs={
+                        "demand_level": prof.get("demand_level", ""),
+                        "growth_trend": prof.get("growth_trend", ""),
+                    },
+                ))
+
+    return skipped
+
+
+def _create_edu_industry_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create EDU_INDUSTRY + reverse INDUSTRY_EDU edges.
+
+    Weight = relevance directly.
+    Returns count of skipped edges.
+    """
+    skipped = 0
+    mappings = cache.education_to_industry.get("mappings", {})
+
+    for edu_key, edu_data in mappings.items():
+        if not isinstance(edu_data, dict):
+            continue
+        src = f"education:{edu_key}"
+        if not graph.has_node(src):
+            skipped += 1
+            continue
+
+        pathways = edu_data.get("industry_pathways", {})
+        for _pw_key, pw_data in pathways.items():
+            if not isinstance(pw_data, dict):
+                continue
+            for ind in pw_data.get("industries", []):
+                if not isinstance(ind, dict):
+                    continue
+                ind_key = ind.get("to_key", "")
+                dst = f"industry:{ind_key}"
+                if not graph.has_node(dst):
+                    skipped += 1
+                    continue
+
+                weight = _clamp(float(ind.get("relevance", 0.5)))
+
+                # Forward: education -> industry
+                graph.add_edge(Edge(
+                    src=src, dst=dst,
+                    edge_type=EdgeType.EDU_INDUSTRY,
+                    weight=weight,
+                    attrs={},
+                ))
+
+                # Reverse: industry -> education
+                graph.add_edge(Edge(
+                    src=dst, dst=src,
+                    edge_type=EdgeType.INDUSTRY_EDU,
+                    weight=weight,
+                    attrs={},
+                ))
+
+    return skipped
+
+
+def _create_skill_profession_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create PROFESSION_SKILL + reverse SKILL_PROFESSION edges.
+
+    Weight = skill_type_w * importance_w (max across career levels per pair).
+    Returns count of skipped edges.
+    """
+    skipped = 0
+    mappings = cache.skill_profession_mappings.get("mappings", {})
+
+    for prof_key, prof_data in mappings.items():
+        if not isinstance(prof_data, dict):
+            continue
+        prof_node = f"profession:{prof_key}"
+        if not graph.has_node(prof_node):
+            skipped += 1
+            continue
+
+        # Collect max weight per (profession, skill) pair across levels
+        pair_weights: Dict[str, float] = {}
+        career_levels = prof_data.get("career_levels", {})
+
+        for _level_key, level_data in career_levels.items():
+            if not isinstance(level_data, dict):
+                continue
+
+            for skill_type_key, skill_type_w in SKILL_TYPE_WEIGHT.items():
+                list_key = f"{skill_type_key}_skills"
+                for skill_entry in level_data.get(list_key, []):
+                    if not isinstance(skill_entry, dict):
+                        continue
+                    skill_id = skill_entry.get("to_key", "")
+                    if not skill_id:
+                        continue
+
+                    importance = skill_entry.get("importance", "medium")
+                    importance_w = IMPORTANCE_WEIGHT.get(importance, 0.7)
+                    w = _clamp(skill_type_w * importance_w)
+
+                    # Keep max weight per pair
+                    current = pair_weights.get(skill_id, 0.0)
+                    if w > current:
+                        pair_weights[skill_id] = w
+
+        # Create edges for each unique (profession, skill) pair
+        for skill_id, weight in pair_weights.items():
+            skill_node = f"skill:{skill_id}"
+            if not graph.has_node(skill_node):
+                skipped += 1
+                continue
+
+            graph.add_edge(Edge(
+                src=prof_node, dst=skill_node,
+                edge_type=EdgeType.PROFESSION_SKILL,
+                weight=weight,
+                attrs={},
+            ))
+            graph.add_edge(Edge(
+                src=skill_node, dst=prof_node,
+                edge_type=EdgeType.SKILL_PROFESSION,
+                weight=weight,
+                attrs={},
+            ))
+
+    return skipped
+
+
+def _create_career_transition_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create CAREER_TRANSITION edges.
+
+    Weight = (overlap/100) * difficulty_factor
+    Returns count of skipped edges.
+    """
+    skipped = 0
+    ctp = cache.skill_profession_mappings.get("career_transition_paths", {})
+    transitions = ctp.get("transitions", [])
+
+    for t in transitions:
+        if not isinstance(t, dict):
+            continue
+        from_key = t.get("from_profession", "")
+        to_key = t.get("to_profession", "")
+        src = f"profession:{from_key}"
+        dst = f"profession:{to_key}"
+
+        if not graph.has_node(src):
+            skipped += 1
+            continue
+        if not graph.has_node(dst):
+            skipped += 1
+            continue
+
+        overlap = float(t.get("skill_overlap_percentage", 0))
+        difficulty = t.get("difficulty", "moderate")
+        diff_factor = DIFFICULTY_FACTOR.get(difficulty, 0.85)
+
+        weight = _clamp((overlap / 100.0) * diff_factor)
+
+        graph.add_edge(Edge(
+            src=src, dst=dst,
+            edge_type=EdgeType.CAREER_TRANSITION,
+            weight=weight,
+            attrs={
+                "difficulty": difficulty,
+                "typical_transition_time": t.get(
+                    "typical_transition_time", ""
+                ),
+                "direction": "forward",
+            },
+        ))
+
+    return skipped
+
+
+# ============================================
+# HIERARCHY EDGE HELPER
+# ============================================
+
+def _create_hierarchy_edges(
+    graph: KnowledgeGraph, cache: "OntologyCache"
+) -> int:
+    """Create bidirectional hierarchy edges for industries, professions,
+    education, and locations.
+
+    Fixed weight: HIERARCHY_WEIGHT (0.3).
+    Returns count of skipped edges.
+    """
+    skipped = 0
+
+    # Industry hierarchy
+    for key, data in cache.industry_taxonomy.get("industries", {}).items():
+        if not isinstance(data, dict):
+            continue
+        parent = (
+            data.get("parent_industry")
+            or data.get("parent_theme")
+            or data.get("parent_region")
+            or data.get("parent_abbreviation")
+        )
+        if parent:
+            skipped += _add_hierarchy_pair(
+                graph,
+                parent_id=f"industry:{parent}",
+                child_id=f"industry:{key}",
+                edge_type=EdgeType.INDUSTRY_HIERARCHY,
+            )
+
+    # Profession hierarchy
+    for key, data in cache.profession_taxonomy.get("professions", {}).items():
+        if not isinstance(data, dict):
+            continue
+        parent = data.get("parent_profession")
+        if parent:
+            skipped += _add_hierarchy_pair(
+                graph,
+                parent_id=f"profession:{parent}",
+                child_id=f"profession:{key}",
+                edge_type=EdgeType.PROFESSION_HIERARCHY,
+            )
+
+    # Education hierarchy
+    for key, data in cache.education_taxonomy.get("fields", {}).items():
+        if not isinstance(data, dict):
+            continue
+        parent = data.get("parent_field")
+        if parent:
+            skipped += _add_hierarchy_pair(
+                graph,
+                parent_id=f"education:{parent}",
+                child_id=f"education:{key}",
+                edge_type=EdgeType.EDUCATION_HIERARCHY,
+            )
+
+    # Location hierarchy (regions -> countries)
+    for country_key, country_data in cache.locations.get(
+        "locations", {}
+    ).items():
+        if not isinstance(country_data, dict):
+            continue
+        regions = country_data.get("regions", {})
+        for region_key in regions:
+            skipped += _add_hierarchy_pair(
+                graph,
+                parent_id=f"location:{country_key}",
+                child_id=f"location:{region_key}",
+                edge_type=EdgeType.LOCATION_HIERARCHY,
+            )
+
+    return skipped
+
+
+def _add_hierarchy_pair(
+    graph: KnowledgeGraph,
+    parent_id: str,
+    child_id: str,
+    edge_type: EdgeType,
+) -> int:
+    """Add bidirectional hierarchy edges (parent<->child).
+
+    Returns count of skipped edges (0 or 1 if nodes missing).
+    No self-loops allowed.
+    """
+    if parent_id == child_id:
+        return 0
+
+    if not graph.has_node(parent_id) or not graph.has_node(child_id):
+        return 1
+
+    # Parent -> child (down)
+    graph.add_edge(Edge(
+        src=parent_id, dst=child_id,
+        edge_type=edge_type,
+        weight=HIERARCHY_WEIGHT,
+        attrs={"direction": "down"},
+    ))
+
+    # Child -> parent (up)
+    graph.add_edge(Edge(
+        src=child_id, dst=parent_id,
+        edge_type=edge_type,
+        weight=HIERARCHY_WEIGHT,
+        attrs={"direction": "up"},
+    ))
+
+    return 0
+
+
+# ============================================
+# PERSON / JOB INJECTION (request lifecycle)
+# ============================================
+
+# Field name -> (node_type_prefix, edge_type)
+_PERSON_FIELD_MAP: Dict[str, tuple] = {
+    "target_industry": ("industry", EdgeType.PERSON_INDUSTRY),
+    "current_industry": ("industry", EdgeType.PERSON_INDUSTRY),
+    "target_role": ("profession", EdgeType.PERSON_PROFESSION),
+    "current_role": ("profession", EdgeType.PERSON_PROFESSION),
+    "education": ("education", EdgeType.PERSON_EDUCATION),
+    "location": ("location", EdgeType.PERSON_LOCATION),
+    "skills": ("skill", EdgeType.PERSON_SKILL),
+    "languages": ("language", EdgeType.PERSON_LANGUAGE),
+    "career_level": ("career_level", EdgeType.PERSON_CAREER_LEVEL),
+}
+
+
+def inject_person_node(
+    graph: KnowledgeGraph,
+    user_id: str,
+    normalized_fields: Dict,
+    normalization_metadata: Dict,
+) -> str:
+    """Inject a PERSON node + edges into the graph from user profile data.
+
+    NOT called during build_knowledge_graph(). Called during request processing.
+    Edge weight = normalization confidence (default 0.7 if missing).
+
+    Args:
+        graph: The KnowledgeGraph to mutate.
+        user_id: Unique user identifier.
+        normalized_fields: Dict of field_name -> normalized value(s).
+        normalization_metadata: Dict with "field_results" containing
+            per-field normalized_key and confidence.
+
+    Returns:
+        The node_id of the created person node.
+    """
+    node_id = f"person:{user_id}"
+
+    # Create person node (skip if already exists)
+    if not graph.has_node(node_id):
+        graph.add_node(NodeMeta(
+            node_id=node_id,
+            node_type=NodeType.PERSON,
+            canonical_name=f"User {user_id}",
+            standard_codes={},
+            attrs={},
+        ))
+
+    field_results = normalization_metadata.get("field_results", {})
+
+    for field_name, (prefix, edge_type) in _PERSON_FIELD_MAP.items():
+        field_result = field_results.get(field_name, {})
+        if not isinstance(field_result, dict):
+            continue
+
+        normalized_key = field_result.get("normalized_key", "")
+        if not normalized_key:
+            continue
+
+        # Handle both single values and lists
+        keys = (
+            normalized_key
+            if isinstance(normalized_key, list)
+            else [normalized_key]
+        )
+        confidence = float(
+            field_result.get("confidence", DEFAULT_PERSON_CONFIDENCE)
+        )
+        weight = _clamp(confidence)
+
+        for key in keys:
+            dst = f"{prefix}:{key}"
+            if not graph.has_node(dst):
+                continue
+            graph.add_edge(Edge(
+                src=node_id, dst=dst,
+                edge_type=edge_type,
+                weight=weight,
+                attrs={"field": field_name},
+            ))
+
+    return node_id
+
+
+_JOB_FIELD_MAP: Dict[str, tuple] = {
+    "industry": ("industry", EdgeType.JOB_INDUSTRY),
+    "profession": ("profession", EdgeType.JOB_PROFESSION),
+    "location": ("location", EdgeType.JOB_LOCATION),
+    "skills": ("skill", EdgeType.JOB_SKILL),
+}
+
+
+def inject_job_node(
+    graph: KnowledgeGraph,
+    job_id: str,
+    company_data: Dict,
+    normalized_keys: Dict,
+) -> str:
+    """Inject a JOB node + edges into the graph from company/job data.
+
+    NOT called during build_knowledge_graph(). Called during request processing.
+    Edge weight = JOB_EDGE_WEIGHT (0.9, high confidence for structured data).
+
+    Args:
+        graph: The KnowledgeGraph to mutate.
+        job_id: Unique job identifier.
+        company_data: Raw company/job data dict.
+        normalized_keys: Dict of field_name -> normalized key(s).
+
+    Returns:
+        The node_id of the created job node.
+    """
+    node_id = f"job:{job_id}"
+
+    if not graph.has_node(node_id):
+        graph.add_node(NodeMeta(
+            node_id=node_id,
+            node_type=NodeType.JOB,
+            canonical_name=company_data.get("name", job_id),
+            standard_codes={},
+            attrs={},
+        ))
+
+    for field_name, (prefix, edge_type) in _JOB_FIELD_MAP.items():
+        raw = normalized_keys.get(field_name, "")
+        if not raw:
+            continue
+
+        keys = raw if isinstance(raw, list) else [raw]
+        for key in keys:
+            dst = f"{prefix}:{key}"
+            if not graph.has_node(dst):
+                continue
+            graph.add_edge(Edge(
+                src=node_id, dst=dst,
+                edge_type=edge_type,
+                weight=JOB_EDGE_WEIGHT,
+                attrs={},
+            ))
+
+    return node_id
+
+
+# ============================================
+# MODULE-LEVEL SINGLETON
+# ============================================
+
+_knowledge_graph: Optional[KnowledgeGraph] = None
+_kg_build_attempted: bool = False
+
+
+def get_knowledge_graph() -> KnowledgeGraph:
+    """Get the singleton KnowledgeGraph instance.
+
+    Lazy init: first call imports get_ontology_cache(), builds graph, caches it.
+    Same pattern as get_ontology_cache().
+    """
+    global _knowledge_graph, _kg_build_attempted
+
+    if _knowledge_graph is None:
+        if not _kg_build_attempted:
+            _kg_build_attempted = True
+            logger.info("Knowledge graph not initialized — building now")
+            try:
+                from core.ontology_cache import get_ontology_cache
+                cache = get_ontology_cache()
+                _knowledge_graph = build_knowledge_graph(cache)
+            except Exception as e:
+                logger.error(f"Knowledge graph build failed: {e}")
+                raise RuntimeError(
+                    f"Knowledge graph initialization failed: {e}"
+                )
+        else:
+            raise RuntimeError(
+                "Knowledge graph initialization already attempted and failed."
+            )
+
+    return _knowledge_graph
+
+
+def reset_knowledge_graph() -> None:
+    """Reset the singleton. For testing only."""
+    global _knowledge_graph, _kg_build_attempted
+    _knowledge_graph = None
+    _kg_build_attempted = False
