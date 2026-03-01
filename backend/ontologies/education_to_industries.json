@@ -3875,6 +3875,5016 @@
           ]
         }
       }
+    },
+    "personal_development": {
+      "canonical_name": "Personal Development & Skills",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Research & Development",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Research & Development",
+              "to_key": "rnd"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "education_science": {
+      "canonical_name": "Education Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Technical & Trade Schools",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Technical & Trade Schools",
+              "to_key": "technical_schools"
+            },
+            {
+              "industry": "Elementary & Secondary Schools",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Elementary & Secondary Schools",
+              "to_key": "elementary_secondary"
+            }
+          ]
+        }
+      }
+    },
+    "teacher_training": {
+      "canonical_name": "Training for Pre-school Teachers",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Elementary & Secondary Schools",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Elementary & Secondary Schools",
+              "to_key": "elementary_secondary"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "primary_teacher_training": {
+      "canonical_name": "Training for Teachers at Primary Level",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Elementary & Secondary Schools",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Elementary & Secondary Schools",
+              "to_key": "elementary_secondary"
+            },
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "subject_teacher_training": {
+      "canonical_name": "Training for Subject Teachers",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            }
+          ]
+        }
+      }
+    },
+    "other_teacher_training": {
+      "canonical_name": "Training for Other Teachers",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Specialty Trade Contractors",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Specialty Trade Contractors",
+              "to_key": "specialty_trades"
+            }
+          ]
+        }
+      }
+    },
+    "special_needs_education": {
+      "canonical_name": "Special Needs Education",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Diversity, Equity & Inclusion",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Diversity, Equity & Inclusion",
+              "to_key": "dei"
+            },
+            {
+              "industry": "Educational Services",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
+            }
+          ]
+        }
+      }
+    },
+    "early_childhood_education": {
+      "canonical_name": "Early Childhood Education",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Elementary & Secondary Schools",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Elementary & Secondary Schools",
+              "to_key": "elementary_secondary"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Technical & Trade Schools",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Technical & Trade Schools",
+              "to_key": "technical_schools"
+            }
+          ]
+        }
+      }
+    },
+    "educational_psychology": {
+      "canonical_name": "Educational Psychology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "curriculum_and_instruction": {
+      "canonical_name": "Curriculum & Instruction",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            }
+          ]
+        }
+      }
+    },
+    "tesol": {
+      "canonical_name": "TESOL",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Educational Technology",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Educational Technology",
+              "to_key": "edtech"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "international_teacher_education": {
+      "canonical_name": "International Teacher Education",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "International Trade & Global Commerce",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "International Trade & Global Commerce",
+              "to_key": "international_trade"
+            }
+          ]
+        }
+      }
+    },
+    "fine_arts": {
+      "canonical_name": "Fine Arts",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
+            },
+            {
+              "industry": "Entertainment, Media Production & Film Business",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Entertainment, Media Production & Film Business",
+              "to_key": "entertainment_media"
+            },
+            {
+              "industry": "Graphic Design",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Graphic Design",
+              "to_key": "graphic_design"
+            }
+          ]
+        }
+      }
+    },
+    "handicrafts": {
+      "canonical_name": "Handicrafts",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Specialty Trade Contractors",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Specialty Trade Contractors",
+              "to_key": "specialty_trades"
+            },
+            {
+              "industry": "Traditional Automotive Manufacturing",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Traditional Automotive Manufacturing",
+              "to_key": "traditional_automotive"
+            }
+          ]
+        }
+      }
+    },
+    "religion_theology": {
+      "canonical_name": "Religion & Theology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+              "to_key": "religious_organizations"
+            },
+            {
+              "industry": "Religious / Cultural Institutions Administration",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Religious / Cultural Institutions Administration",
+              "to_key": "religious_cultural"
+            },
+            {
+              "industry": "Religious Institution Administration",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Religious Institution Administration",
+              "to_key": "religious_admin"
+            }
+          ]
+        }
+      }
+    },
+    "foreign_languages": {
+      "canonical_name": "Foreign Languages",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Foreign Exchange",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Foreign Exchange",
+              "to_key": "fx"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Natural Language Processing & LLMs",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Natural Language Processing & LLMs",
+              "to_key": "nlp_language"
+            }
+          ]
+        }
+      }
+    },
+    "literature_linguistics": {
+      "canonical_name": "Literature & Linguistics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "history_archaeology": {
+      "canonical_name": "History & Archaeology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Museums, Historical Sites & Similar Institutions",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Museums, Historical Sites & Similar Institutions",
+              "to_key": "museums_historical"
+            },
+            {
+              "industry": "Cultural Center / Heritage Site Management",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Cultural Center / Heritage Site Management",
+              "to_key": "cultural_center"
+            },
+            {
+              "industry": "Longevity & Elder Care Technology",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Longevity & Elder Care Technology",
+              "to_key": "longevity_eldercare"
+            }
+          ]
+        }
+      }
+    },
+    "history": {
+      "canonical_name": "History",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Museums, Historical Sites & Similar Institutions",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Museums, Historical Sites & Similar Institutions",
+              "to_key": "museums_historical"
+            }
+          ]
+        }
+      }
+    },
+    "philosophy": {
+      "canonical_name": "Philosophy",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "literature": {
+      "canonical_name": "Literature",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            }
+          ]
+        }
+      }
+    },
+    "linguistics": {
+      "canonical_name": "Linguistics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "cultural_studies": {
+      "canonical_name": "Cultural Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Museums, Historical Sites & Similar Institutions",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Museums, Historical Sites & Similar Institutions",
+              "to_key": "museums_historical"
+            }
+          ]
+        }
+      }
+    },
+    "theology": {
+      "canonical_name": "Theology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+              "to_key": "religious_organizations"
+            },
+            {
+              "industry": "Religious Institution Administration",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Religious Institution Administration",
+              "to_key": "religious_admin"
+            },
+            {
+              "industry": "Religious / Cultural Institutions Administration",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Religious / Cultural Institutions Administration",
+              "to_key": "religious_cultural"
+            }
+          ]
+        }
+      }
+    },
+    "asian_studies": {
+      "canonical_name": "Asian Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "latin_american_studies": {
+      "canonical_name": "Latin American Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "art_history": {
+      "canonical_name": "Art History",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Museums, Historical Sites & Similar Institutions",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Museums, Historical Sites & Similar Institutions",
+              "to_key": "museums_historical"
+            },
+            {
+              "industry": "Graphic Design",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Graphic Design",
+              "to_key": "graphic_design"
+            },
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
+            }
+          ]
+        }
+      }
+    },
+    "archaeology": {
+      "canonical_name": "Archaeology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Museums, Historical Sites & Similar Institutions",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Museums, Historical Sites & Similar Institutions",
+              "to_key": "museums_historical"
+            }
+          ]
+        }
+      }
+    },
+    "photography": {
+      "canonical_name": "Photography",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Graphic Design",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Graphic Design",
+              "to_key": "graphic_design"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Other Professional, Scientific & Technical Services",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Other Professional, Scientific & Technical Services",
+              "to_key": "other_professional"
+            }
+          ]
+        }
+      }
+    },
+    "film_and_media_studies": {
+      "canonical_name": "Film & Media Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Film & TV Production Management",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Film & TV Production Management",
+              "to_key": "film_production"
+            },
+            {
+              "industry": "Motion Picture & Sound Recording Industries",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Motion Picture & Sound Recording Industries",
+              "to_key": "motion_picture"
+            },
+            {
+              "industry": "Entertainment, Media Production & Film Business",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Entertainment, Media Production & Film Business",
+              "to_key": "entertainment_media"
+            }
+          ]
+        }
+      }
+    },
+    "animation_and_visual_effects": {
+      "canonical_name": "Animation & Visual Effects",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Virtual Reality Development",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Virtual Reality Development",
+              "to_key": "virtual_reality"
+            },
+            {
+              "industry": "Graphic Design",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Graphic Design",
+              "to_key": "graphic_design"
+            },
+            {
+              "industry": "Immersive Technology (VR/AR/XR)",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Immersive Technology (VR/AR/XR)",
+              "to_key": "immersive_technology"
+            }
+          ]
+        }
+      }
+    },
+    "digital_media_and_communication": {
+      "canonical_name": "Digital Media & Communication",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Streaming & Digital Media",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Streaming & Digital Media",
+              "to_key": "streaming_media"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Information",
+              "to_key": "information"
+            },
+            {
+              "industry": "Internet Publishing & Broadcasting",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Internet Publishing & Broadcasting",
+              "to_key": "internet_publishing"
+            }
+          ]
+        }
+      }
+    },
+    "interaction_and_ux_design": {
+      "canonical_name": "Interaction & UX Design",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Digital Design",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Digital Design",
+              "to_key": "digital_design"
+            },
+            {
+              "industry": "Graphic Design",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Graphic Design",
+              "to_key": "graphic_design"
+            },
+            {
+              "industry": "Design Technology",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Design Technology",
+              "to_key": "design_technology"
+            }
+          ]
+        }
+      }
+    },
+    "theatre": {
+      "canonical_name": "Theatre",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Performing Arts, Spectator Sports & Related Industries",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Performing Arts, Spectator Sports & Related Industries",
+              "to_key": "performing_arts"
+            },
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
+            },
+            {
+              "industry": "Film & TV Production Management",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Film & TV Production Management",
+              "to_key": "film_production"
+            }
+          ]
+        }
+      }
+    },
+    "music": {
+      "canonical_name": "Music",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Motion Picture & Sound Recording Industries",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Motion Picture & Sound Recording Industries",
+              "to_key": "motion_picture"
+            },
+            {
+              "industry": "Music Technology",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Music Technology",
+              "to_key": "music_technology"
+            }
+          ]
+        }
+      }
+    },
+    "journalism": {
+      "canonical_name": "Journalism",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Publishing Industries",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Publishing Industries",
+              "to_key": "publishing"
+            },
+            {
+              "industry": "Internet Publishing & Broadcasting",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Internet Publishing & Broadcasting",
+              "to_key": "internet_publishing"
+            },
+            {
+              "industry": "Broadcasting (except Internet)",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Broadcasting (except Internet)",
+              "to_key": "broadcasting"
+            }
+          ]
+        }
+      }
+    },
+    "creative_business": {
+      "canonical_name": "Creative Business",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Graphic Design",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Graphic Design",
+              "to_key": "graphic_design"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            },
+            {
+              "industry": "Brand Design",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Brand Design",
+              "to_key": "brand_design"
+            }
+          ]
+        }
+      }
+    },
+    "social_behavioral_sciences": {
+      "canonical_name": "Social & Behavioural Sciences",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Human Resource Programs",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Administration of Human Resource Programs",
+              "to_key": "administration_human_resources"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
+            }
+          ]
+        }
+      }
+    },
+    "journalism_information": {
+      "canonical_name": "Journalism & Information",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Publishing Industries",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Publishing Industries",
+              "to_key": "publishing"
+            },
+            {
+              "industry": "Entertainment, Media Production & Film Business",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Entertainment, Media Production & Film Business",
+              "to_key": "entertainment_media"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Information",
+              "to_key": "information"
+            }
+          ]
+        }
+      }
+    },
+    "library_information": {
+      "canonical_name": "Library, Information & Archival Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Other Information Services",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Other Information Services",
+              "to_key": "other_information"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Information",
+              "to_key": "information"
+            },
+            {
+              "industry": "Publishing Industries",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Publishing Industries",
+              "to_key": "publishing"
+            }
+          ]
+        }
+      }
+    },
+    "psychology": {
+      "canonical_name": "Psychology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
+            },
+            {
+              "industry": "Financial Analytics & Risk Modeling",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Financial Analytics & Risk Modeling",
+              "to_key": "financial_analytics"
+            }
+          ]
+        }
+      }
+    },
+    "sociology_cultural_studies": {
+      "canonical_name": "Sociology & Cultural Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
+            },
+            {
+              "industry": "Mining & Metals",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Mining & Metals",
+              "to_key": "mining_metals"
+            },
+            {
+              "industry": "Social Media & Digital Platforms",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Social Media & Digital Platforms",
+              "to_key": "social_media"
+            }
+          ]
+        }
+      }
+    },
+    "political_science": {
+      "canonical_name": "Political Sciences & Civics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Public Administration",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
+            },
+            {
+              "industry": "State & Local Government",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "State & Local Government",
+              "to_key": "local_government"
+            },
+            {
+              "industry": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
+              "to_key": "religious_organizations"
+            }
+          ]
+        }
+      }
+    },
+    "economics": {
+      "canonical_name": "Economics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Resource Economics & Commodity Strategy",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Resource Economics & Commodity Strategy",
+              "to_key": "resource_economics"
+            },
+            {
+              "industry": "Administration of Economic Programs",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Administration of Economic Programs",
+              "to_key": "administration_economic"
+            },
+            {
+              "industry": "Pricing & Tariff Strategy",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Pricing & Tariff Strategy",
+              "to_key": "pricing_tariff"
+            }
+          ]
+        }
+      }
+    },
+    "human_geography": {
+      "canonical_name": "Human Geography",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
+            },
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
+            }
+          ]
+        }
+      }
+    },
+    "international_relations": {
+      "canonical_name": "International Relations",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "National Security & International Affairs",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "National Security & International Affairs",
+              "to_key": "national_security"
+            }
+          ]
+        }
+      }
+    },
+    "european_studies": {
+      "canonical_name": "European Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "development_studies": {
+      "canonical_name": "Development Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Research & Development",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Research & Development",
+              "to_key": "rnd"
+            },
+            {
+              "industry": "Scientific Research & Development Services",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Scientific Research & Development Services",
+              "to_key": "scientific_rd"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "public_policy": {
+      "canonical_name": "Public Policy",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Public Administration",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
+            },
+            {
+              "industry": "Administration of Economic Programs",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Administration of Economic Programs",
+              "to_key": "administration_economic"
+            },
+            {
+              "industry": "Administration of Environmental Quality Programs",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Administration of Environmental Quality Programs",
+              "to_key": "administration_environmental"
+            }
+          ]
+        }
+      }
+    },
+    "sociology": {
+      "canonical_name": "Sociology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Junior Colleges",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Junior Colleges",
+              "to_key": "junior_colleges"
+            },
+            {
+              "industry": "Administration of Human Resource Programs",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Administration of Human Resource Programs",
+              "to_key": "administration_human_resources"
+            }
+          ]
+        }
+      }
+    },
+    "anthropology": {
+      "canonical_name": "Anthropology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Museums, Historical Sites & Similar Institutions",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Museums, Historical Sites & Similar Institutions",
+              "to_key": "museums_historical"
+            }
+          ]
+        }
+      }
+    },
+    "urban_studies": {
+      "canonical_name": "Urban Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Architecture & Planning",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Architecture & Planning",
+              "to_key": "architecture_planning"
+            },
+            {
+              "industry": "Administration of Housing Programs, Urban Planning & Community Development",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Administration of Housing Programs, Urban Planning & Community Development",
+              "to_key": "administration_housing"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "criminology": {
+      "canonical_name": "Criminology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Junior Colleges",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Junior Colleges",
+              "to_key": "junior_colleges"
+            },
+            {
+              "industry": "Justice, Public Order & Safety Activities",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Justice, Public Order & Safety Activities",
+              "to_key": "justice_public_order"
+            }
+          ]
+        }
+      }
+    },
+    "global_governance": {
+      "canonical_name": "Global Governance",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Global Sourcing & Procurement",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Global Sourcing & Procurement",
+              "to_key": "global_sourcing"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "International Trade & Global Commerce",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "International Trade & Global Commerce",
+              "to_key": "international_trade"
+            }
+          ]
+        }
+      }
+    },
+    "gender_studies": {
+      "canonical_name": "Gender Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "peace_and_conflict_studies": {
+      "canonical_name": "Peace & Conflict Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "National Security & International Affairs",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "National Security & International Affairs",
+              "to_key": "national_security"
+            }
+          ]
+        }
+      }
+    },
+    "business_and_administration": {
+      "canonical_name": "Business & Administration",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            },
+            {
+              "industry": "Management, Scientific & Technical Consulting Services",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Management, Scientific & Technical Consulting Services",
+              "to_key": "management_consulting"
+            },
+            {
+              "industry": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+              "to_key": "accounting"
+            }
+          ]
+        }
+      }
+    },
+    "management_leadership": {
+      "canonical_name": "Management & Leadership",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Asset Management & Wealth Management",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Asset Management & Wealth Management",
+              "to_key": "asset_management"
+            },
+            {
+              "industry": "Hotel Chain Corporate Management",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Hotel Chain Corporate Management",
+              "to_key": "hotel_corporate"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            }
+          ]
+        }
+      }
+    },
+    "secretarial_office": {
+      "canonical_name": "Secretarial & Office Work",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administrative & Support Services",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Administrative & Support Services",
+              "to_key": "administrative_services"
+            },
+            {
+              "industry": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+              "to_key": "accounting"
+            },
+            {
+              "industry": "Administration of Human Resource Programs",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Administration of Human Resource Programs",
+              "to_key": "administration_human_resources"
+            }
+          ]
+        }
+      }
+    },
+    "work_skills": {
+      "canonical_name": "Work Skills",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Professional Training & Development",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Professional Training & Development",
+              "to_key": "professional_training"
+            },
+            {
+              "industry": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
+              "to_key": "accounting"
+            }
+          ]
+        }
+      }
+    },
+    "international_management": {
+      "canonical_name": "International Management",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "International Trade & Global Commerce",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "International Trade & Global Commerce",
+              "to_key": "international_trade"
+            },
+            {
+              "industry": "Global Logistics & Supply Chain",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Global Logistics & Supply Chain",
+              "to_key": "global_logistics"
+            },
+            {
+              "industry": "Global Sourcing & Procurement",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Global Sourcing & Procurement",
+              "to_key": "global_sourcing"
+            }
+          ]
+        }
+      }
+    },
+    "entrepreneurship_and_innovation": {
+      "canonical_name": "Entrepreneurship & Innovation",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Venture Capital",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Venture Capital",
+              "to_key": "vc"
+            },
+            {
+              "industry": "Food Technology & Innovation",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Food Technology & Innovation",
+              "to_key": "food_tech"
+            },
+            {
+              "industry": "Asset Management & Wealth Management",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Asset Management & Wealth Management",
+              "to_key": "asset_management"
+            }
+          ]
+        }
+      }
+    },
+    "strategic_management": {
+      "canonical_name": "Strategic Management",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            },
+            {
+              "industry": "Management of Companies & Enterprises",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Management of Companies & Enterprises",
+              "to_key": "management_companies"
+            },
+            {
+              "industry": "Food & Beverage Corporate Development",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Food & Beverage Corporate Development",
+              "to_key": "food_corporate"
+            }
+          ]
+        }
+      }
+    },
+    "actuarial_science": {
+      "canonical_name": "Actuarial Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Maritime Compliance & Insurance",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Maritime Compliance & Insurance",
+              "to_key": "maritime_compliance"
+            },
+            {
+              "industry": "Insurance Carriers & Related Activities",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Insurance Carriers & Related Activities",
+              "to_key": "insurance_carriers"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "marketing_management": {
+      "canonical_name": "Marketing Management",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Advertising, Public Relations & Related Services",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Advertising, Public Relations & Related Services",
+              "to_key": "advertising"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            },
+            {
+              "industry": "Sports Business & Management",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Sports Business & Management",
+              "to_key": "sports_business"
+            }
+          ]
+        }
+      }
+    },
+    "digital_marketing": {
+      "canonical_name": "Digital Marketing",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Advertising, Public Relations & Related Services",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Advertising, Public Relations & Related Services",
+              "to_key": "advertising"
+            },
+            {
+              "industry": "Educational Services",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "hospitality_and_tourism_management": {
+      "canonical_name": "Hospitality & Tourism Management",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.63,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.63)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
+            },
+            {
+              "industry": "Hotel Chain Corporate Management",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Hotel Chain Corporate Management",
+              "to_key": "hotel_corporate"
+            },
+            {
+              "industry": "Accommodation & Food Services",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Accommodation & Food Services",
+              "to_key": "accommodation_food"
+            }
+          ]
+        }
+      }
+    },
+    "executive_mba": {
+      "canonical_name": "Executive MBA",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Asset Management & Wealth Management",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Asset Management & Wealth Management",
+              "to_key": "asset_management"
+            }
+          ]
+        }
+      }
+    },
+    "retail_and_fashion_management": {
+      "canonical_name": "Retail & Fashion Management",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Clothing & Accessories Retail",
+              "relevance": 0.63,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.63)",
+              "to_name": "Clothing & Accessories Retail",
+              "to_key": "clothing_accessories"
+            },
+            {
+              "industry": "Retail & Boutique Operations",
+              "relevance": 0.63,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.63)",
+              "to_name": "Retail & Boutique Operations",
+              "to_key": "retail_operations"
+            },
+            {
+              "industry": "Fashion Design",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Fashion Design",
+              "to_key": "fashion_design"
+            }
+          ]
+        }
+      }
+    },
+    "llb": {
+      "canonical_name": "LLB",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Legal Services",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Legal Services",
+              "to_key": "legal_services"
+            }
+          ]
+        }
+      }
+    },
+    "corporate_law": {
+      "canonical_name": "Corporate Law",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Legal Services",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Legal Services",
+              "to_key": "legal_services"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "criminal_law": {
+      "canonical_name": "Criminal Law",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Legal Services",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Legal Services",
+              "to_key": "legal_services"
+            },
+            {
+              "industry": "Justice, Public Order & Safety Activities",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Justice, Public Order & Safety Activities",
+              "to_key": "justice_public_order"
+            }
+          ]
+        }
+      }
+    },
+    "intellectual_property_law": {
+      "canonical_name": "Intellectual Property Law",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Lessors of Nonfinancial Intangible Assets",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Lessors of Nonfinancial Intangible Assets",
+              "to_key": "lessors_nonfinancial"
+            }
+          ]
+        }
+      }
+    },
+    "environmental_law": {
+      "canonical_name": "Environmental Law",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Environmental Quality Programs",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Administration of Environmental Quality Programs",
+              "to_key": "administration_environmental"
+            }
+          ]
+        }
+      }
+    },
+    "regulatory_law": {
+      "canonical_name": "Regulatory Law",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Economic Programs",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Administration of Economic Programs",
+              "to_key": "administration_economic"
+            },
+            {
+              "industry": "Regulatory & Spectrum Affairs",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Regulatory & Spectrum Affairs",
+              "to_key": "regulatory_spectrum"
+            },
+            {
+              "industry": "RegTech & Compliance Technology",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "RegTech & Compliance Technology",
+              "to_key": "regtech"
+            }
+          ]
+        }
+      }
+    },
+    "maritime_law": {
+      "canonical_name": "Maritime Law",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Maritime Compliance & Insurance",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Maritime Compliance & Insurance",
+              "to_key": "maritime_compliance"
+            },
+            {
+              "industry": "Ship Management",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Ship Management",
+              "to_key": "ship_management"
+            },
+            {
+              "industry": "Water Transportation",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Water Transportation",
+              "to_key": "water_transportation"
+            }
+          ]
+        }
+      }
+    },
+    "environment": {
+      "canonical_name": "Environment",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Sustainability & Climate Technology",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Sustainability & Climate Technology",
+              "to_key": "sustainability_climate"
+            },
+            {
+              "industry": "Sustainability & Environmental",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Sustainability & Environmental",
+              "to_key": "sustainability"
+            },
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            }
+          ]
+        }
+      }
+    },
+    "physical_sciences": {
+      "canonical_name": "Physical Sciences",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_scientific"
+            },
+            {
+              "industry": "Scientific Research & Development Services",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Scientific Research & Development Services",
+              "to_key": "scientific_rd"
+            },
+            {
+              "industry": "Sustainability & Climate Technology",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Sustainability & Climate Technology",
+              "to_key": "sustainability_climate"
+            }
+          ]
+        }
+      }
+    },
+    "chemistry": {
+      "canonical_name": "Chemistry",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Chemical Manufacturing",
+              "relevance": 0.63,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.63)",
+              "to_name": "Chemical Manufacturing",
+              "to_key": "chemical_manufacturing"
+            },
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            },
+            {
+              "industry": "Mining & Metals",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Mining & Metals",
+              "to_key": "mining_metals"
+            }
+          ]
+        }
+      }
+    },
+    "earth_sciences": {
+      "canonical_name": "Earth Sciences",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Satellite Technology & Services",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Satellite Technology & Services",
+              "to_key": "satellite_services"
+            },
+            {
+              "industry": "Mining & Metals",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Mining & Metals",
+              "to_key": "mining_metals"
+            },
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            }
+          ]
+        }
+      }
+    },
+    "physics": {
+      "canonical_name": "Physics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Scientific Research & Development Services",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Scientific Research & Development Services",
+              "to_key": "scientific_rd"
+            },
+            {
+              "industry": "Quantum Computing & Hardware",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Quantum Computing & Hardware",
+              "to_key": "quantum_computing"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_scientific"
+            }
+          ]
+        }
+      }
+    },
+    "biochemistry": {
+      "canonical_name": "Biochemistry",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            },
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            },
+            {
+              "industry": "Biomanufacturing & Biofoundries",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Biomanufacturing & Biofoundries",
+              "to_key": "biomanufacturing"
+            }
+          ]
+        }
+      }
+    },
+    "geology": {
+      "canonical_name": "Geology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Mining & Metals",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Mining & Metals",
+              "to_key": "mining_metals"
+            }
+          ]
+        }
+      }
+    },
+    "climate_science": {
+      "canonical_name": "Climate Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Climate Risk Assessment & Analytics",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Climate Risk Assessment & Analytics",
+              "to_key": "climate_risk"
+            },
+            {
+              "industry": "Sustainability & Climate Technology",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Sustainability & Climate Technology",
+              "to_key": "sustainability_climate"
+            },
+            {
+              "industry": "Climate Adaptation & Resilience",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Climate Adaptation & Resilience",
+              "to_key": "climate_adaptation"
+            }
+          ]
+        }
+      }
+    },
+    "environmental_science": {
+      "canonical_name": "Environmental Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            },
+            {
+              "industry": "Sustainability & Climate Technology",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Sustainability & Climate Technology",
+              "to_key": "sustainability_climate"
+            },
+            {
+              "industry": "Administration of Environmental Quality Programs",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Administration of Environmental Quality Programs",
+              "to_key": "administration_environmental"
+            }
+          ]
+        }
+      }
+    },
+    "marine_science": {
+      "canonical_name": "Marine Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Water Transportation",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Water Transportation",
+              "to_key": "water_transportation"
+            },
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            },
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            }
+          ]
+        }
+      }
+    },
+    "astronomy": {
+      "canonical_name": "Astronomy",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Space Research & Technology",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Space Research & Technology",
+              "to_key": "space_research"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Scientific Research & Development Services",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Scientific Research & Development Services",
+              "to_key": "scientific_rd"
+            }
+          ]
+        }
+      }
+    },
+    "biology": {
+      "canonical_name": "Biology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            },
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            }
+          ]
+        }
+      }
+    },
+    "neuroscience": {
+      "canonical_name": "Neuroscience",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "cognitive_science": {
+      "canonical_name": "Cognitive Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            }
+          ]
+        }
+      }
+    },
+    "computer_use": {
+      "canonical_name": "Computer Use",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Educational Technology",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Educational Technology",
+              "to_key": "edtech"
+            },
+            {
+              "industry": "Digital Design",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Digital Design",
+              "to_key": "digital_design"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Information",
+              "to_key": "information"
+            }
+          ]
+        }
+      }
+    },
+    "database_design": {
+      "canonical_name": "Database & Network Design & Administration",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Data Analytics & Business Intelligence",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Data Analytics & Business Intelligence",
+              "to_key": "data_analytics"
+            },
+            {
+              "industry": "Enterprise Software & Platforms",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Enterprise Software & Platforms",
+              "to_key": "enterprise_software"
+            },
+            {
+              "industry": "Data Processing, Hosting & Related Services",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Data Processing, Hosting & Related Services",
+              "to_key": "data_processing"
+            }
+          ]
+        }
+      }
+    },
+    "software_applications": {
+      "canonical_name": "Software & Applications Development",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Computer Systems Design & Related Services",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Computer Systems Design & Related Services",
+              "to_key": "computer_systems"
+            },
+            {
+              "industry": "Blockchain Development & Infrastructure",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Blockchain Development & Infrastructure",
+              "to_key": "blockchain_development"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Information",
+              "to_key": "information"
+            }
+          ]
+        }
+      }
+    },
+    "computer_science": {
+      "canonical_name": "Computer Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
+            },
+            {
+              "industry": "Computer Systems Design & Related Services",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Computer Systems Design & Related Services",
+              "to_key": "computer_systems"
+            },
+            {
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
+            }
+          ]
+        }
+      }
+    },
+    "information_systems": {
+      "canonical_name": "Information Systems",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Educational Services",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
+            },
+            {
+              "industry": "Information",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Information",
+              "to_key": "information"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "software_engineering": {
+      "canonical_name": "Software Engineering",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Defense Software & Systems",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Defense Software & Systems",
+              "to_key": "defense_software"
+            }
+          ]
+        }
+      }
+    },
+    "cloud_computing": {
+      "canonical_name": "Cloud Computing & DevOps",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Data Processing, Hosting & Related Services",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Data Processing, Hosting & Related Services",
+              "to_key": "data_processing"
+            },
+            {
+              "industry": "Cloud Migration & Transformation Services",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Cloud Migration & Transformation Services",
+              "to_key": "cloud_transformation"
+            },
+            {
+              "industry": "Enterprise Software & Platforms",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Enterprise Software & Platforms",
+              "to_key": "enterprise_software"
+            }
+          ]
+        }
+      }
+    },
+    "liberal_arts_and_sciences": {
+      "canonical_name": "Liberal Arts & Sciences",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Other Schools & Instruction",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Other Schools & Instruction",
+              "to_key": "other_schools"
+            },
+            {
+              "industry": "Technical & Trade Schools",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Technical & Trade Schools",
+              "to_key": "technical_schools"
+            }
+          ]
+        }
+      }
+    },
+    "data_science_and_society": {
+      "canonical_name": "Data Science & Society",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
+            },
+            {
+              "industry": "Data Analytics & Business Intelligence",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Data Analytics & Business Intelligence",
+              "to_key": "data_analytics"
+            },
+            {
+              "industry": "Machine Learning & Data Science",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Machine Learning & Data Science",
+              "to_key": "machine_learning"
+            }
+          ]
+        }
+      }
+    },
+    "science,_technology_and_society": {
+      "canonical_name": "Science, Technology & Society",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Space Research & Technology",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Space Research & Technology",
+              "to_key": "space_research"
+            },
+            {
+              "industry": "Space Technology & Aerospace",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Space Technology & Aerospace",
+              "to_key": "space_aerospace"
+            }
+          ]
+        }
+      }
+    },
+    "digital_society": {
+      "canonical_name": "Digital Society",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Digital Transformation",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Digital Transformation",
+              "to_key": "digital_transformation"
+            },
+            {
+              "industry": "Government Digital Services",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Government Digital Services",
+              "to_key": "government_digital"
+            },
+            {
+              "industry": "Cybersecurity & Digital Risk Management",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Cybersecurity & Digital Risk Management",
+              "to_key": "cybersecurity_transformation"
+            }
+          ]
+        }
+      }
+    },
+    "ethical_ai": {
+      "canonical_name": "Ethical AI",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Artificial Intelligence & Machine Learning",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Artificial Intelligence & Machine Learning",
+              "to_key": "artificial_intelligence"
+            }
+          ]
+        }
+      }
+    },
+    "global_health": {
+      "canonical_name": "Global Health",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Global Logistics & Supply Chain",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Global Logistics & Supply Chain",
+              "to_key": "global_logistics"
+            },
+            {
+              "industry": "International Trade & Global Commerce",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "International Trade & Global Commerce",
+              "to_key": "international_trade"
+            }
+          ]
+        }
+      }
+    },
+    "robotics_and_human-robot_interaction": {
+      "canonical_name": "Robotics & Human-Robot Interaction",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Human Resource Programs",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Administration of Human Resource Programs",
+              "to_key": "administration_human_resources"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Autonomous Defense & Robotics",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Autonomous Defense & Robotics",
+              "to_key": "autonomous_defense"
+            }
+          ]
+        }
+      }
+    },
+    "sustainability_science": {
+      "canonical_name": "Sustainability Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Sustainability & Climate Technology",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Sustainability & Climate Technology",
+              "to_key": "sustainability_climate"
+            },
+            {
+              "industry": "Sustainability & Environmental",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Sustainability & Environmental",
+              "to_key": "sustainability"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "policy_analytics": {
+      "canonical_name": "Policy Analytics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Economic Programs",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Administration of Economic Programs",
+              "to_key": "administration_economic"
+            },
+            {
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
+            },
+            {
+              "industry": "Data Analytics & Business Intelligence",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Data Analytics & Business Intelligence",
+              "to_key": "data_analytics"
+            }
+          ]
+        }
+      }
+    },
+    "forensic_studies": {
+      "canonical_name": "Forensic Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "innovation_and_technology_management": {
+      "canonical_name": "Innovation & Technology Management",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Food Technology & Innovation",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Food Technology & Innovation",
+              "to_key": "food_tech"
+            },
+            {
+              "industry": "Sustainability & Climate Technology",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Sustainability & Climate Technology",
+              "to_key": "sustainability_climate"
+            }
+          ]
+        }
+      }
+    },
+    "engineering_professions": {
+      "canonical_name": "Engineering & Engineering Trades",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Specialty Trade Contractors",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Specialty Trade Contractors",
+              "to_key": "specialty_trades"
+            },
+            {
+              "industry": "Technical & Trade Schools",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Technical & Trade Schools",
+              "to_key": "technical_schools"
+            },
+            {
+              "industry": "Architectural & Engineering Services",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Architectural & Engineering Services",
+              "to_key": "architectural_engineering"
+            }
+          ]
+        }
+      }
+    },
+    "mechanical_engineering": {
+      "canonical_name": "Mechanics & Metal Trades",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Machinery Manufacturing",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Machinery Manufacturing",
+              "to_key": "machinery_manufacturing"
+            },
+            {
+              "industry": "Specialty Trade Contractors",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Specialty Trade Contractors",
+              "to_key": "specialty_trades"
+            },
+            {
+              "industry": "Primary Metal Manufacturing",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Primary Metal Manufacturing",
+              "to_key": "primary_metals"
+            }
+          ]
+        }
+      }
+    },
+    "electronics_automation": {
+      "canonical_name": "Electronics & Automation",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Electrical Equipment, Appliance & Component Manufacturing",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Electrical Equipment, Appliance & Component Manufacturing",
+              "to_key": "electrical_equipment"
+            },
+            {
+              "industry": "Computer & Electronic Product Manufacturing",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Computer & Electronic Product Manufacturing",
+              "to_key": "computer_electronic"
+            },
+            {
+              "industry": "Automotive Technology",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Automotive Technology",
+              "to_key": "autotech"
+            }
+          ]
+        }
+      }
+    },
+    "electronics_engineering": {
+      "canonical_name": "Electronics Engineering",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Computer & Electronic Product Manufacturing",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Computer & Electronic Product Manufacturing",
+              "to_key": "computer_electronic"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            }
+          ]
+        }
+      }
+    },
+    "industrial_engineering": {
+      "canonical_name": "Industrial Engineering",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Machinery Manufacturing",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Machinery Manufacturing",
+              "to_key": "machinery_manufacturing"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Biomanufacturing & Biofoundries",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Biomanufacturing & Biofoundries",
+              "to_key": "biomanufacturing"
+            }
+          ]
+        }
+      }
+    },
+    "mechatronics": {
+      "canonical_name": "Mechatronics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Automotive Technology",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Automotive Technology",
+              "to_key": "autotech"
+            },
+            {
+              "industry": "Machinery Manufacturing",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Machinery Manufacturing",
+              "to_key": "machinery_manufacturing"
+            },
+            {
+              "industry": "Autonomous Defense & Robotics",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Autonomous Defense & Robotics",
+              "to_key": "autonomous_defense"
+            }
+          ]
+        }
+      }
+    },
+    "bioinformatics": {
+      "canonical_name": "Bioinformatics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            },
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            },
+            {
+              "industry": "Healthcare Analytics & Medical Data",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Healthcare Analytics & Medical Data",
+              "to_key": "healthcare_analytics"
+            }
+          ]
+        }
+      }
+    },
+    "materials_science": {
+      "canonical_name": "Materials Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Chemical Manufacturing",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Chemical Manufacturing",
+              "to_key": "chemical_manufacturing"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            }
+          ]
+        }
+      }
+    },
+    "automotive_engineering": {
+      "canonical_name": "Automotive Engineering",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Automotive Technology",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Automotive Technology",
+              "to_key": "autotech"
+            },
+            {
+              "industry": "Electric Vehicles",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Electric Vehicles",
+              "to_key": "evs"
+            },
+            {
+              "industry": "Electric Vehicle Manufacturing",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Electric Vehicle Manufacturing",
+              "to_key": "electric_vehicle_manufacturing"
+            }
+          ]
+        }
+      }
+    },
+    "marine_engineering": {
+      "canonical_name": "Marine Engineering",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Water Management & Environmental Engineering",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Water Management & Environmental Engineering",
+              "to_key": "water_management"
+            },
+            {
+              "industry": "Water Transportation",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Water Transportation",
+              "to_key": "water_transportation"
+            },
+            {
+              "industry": "Ship Management",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Ship Management",
+              "to_key": "ship_management"
+            }
+          ]
+        }
+      }
+    },
+    "nanotechnology": {
+      "canonical_name": "Nanotechnology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.44,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.44)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            },
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            },
+            {
+              "industry": "Quantum Technology",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Quantum Technology",
+              "to_key": "quantum_technology"
+            }
+          ]
+        }
+      }
+    },
+    "horticulture": {
+      "canonical_name": "Horticulture",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Crop Production",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Crop Production",
+              "to_key": "crop_production"
+            },
+            {
+              "industry": "Agricultural Technology & Precision Farming",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Agricultural Technology & Precision Farming",
+              "to_key": "agtech"
+            },
+            {
+              "industry": "Agriculture, Forestry, Fishing & Hunting",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Agriculture, Forestry, Fishing & Hunting",
+              "to_key": "agriculture_forestry_fishing"
+            }
+          ]
+        }
+      }
+    },
+    "ecology": {
+      "canonical_name": "Ecology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Environmental Quality Programs",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Administration of Environmental Quality Programs",
+              "to_key": "administration_environmental"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Environmental Consulting & Services",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Environmental Consulting & Services",
+              "to_key": "environmental_consulting"
+            }
+          ]
+        }
+      }
+    },
+    "marine_ecology": {
+      "canonical_name": "Marine Ecology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Water Transportation",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Water Transportation",
+              "to_key": "water_transportation"
+            }
+          ]
+        }
+      }
+    },
+    "food_technology": {
+      "canonical_name": "Food Technology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Food Technology & Innovation",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Food Technology & Innovation",
+              "to_key": "food_tech"
+            },
+            {
+              "industry": "Food Manufacturing",
+              "relevance": 0.63,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.63)",
+              "to_name": "Food Manufacturing",
+              "to_key": "food_manufacturing"
+            },
+            {
+              "industry": "Agricultural Technology",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Agricultural Technology",
+              "to_key": "agritech"
+            }
+          ]
+        }
+      }
+    },
+    "sustainable_development": {
+      "canonical_name": "Sustainable Development",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "ESG & Sustainability Reporting",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "ESG & Sustainability Reporting",
+              "to_key": "esg_services"
+            },
+            {
+              "industry": "ESG & Sustainability Consulting",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "ESG & Sustainability Consulting",
+              "to_key": "esg_consulting"
+            },
+            {
+              "industry": "Sustainability & Environmental",
+              "relevance": 0.51,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.51)",
+              "to_name": "Sustainability & Environmental",
+              "to_key": "sustainability"
+            }
+          ]
+        }
+      }
+    },
+    "environmental_governance": {
+      "canonical_name": "Environmental Governance",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Administration of Environmental Quality Programs",
+              "relevance": 0.61,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.61)",
+              "to_name": "Administration of Environmental Quality Programs",
+              "to_key": "administration_environmental"
+            },
+            {
+              "industry": "Sustainability & Environmental",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Sustainability & Environmental",
+              "to_key": "sustainability"
+            },
+            {
+              "industry": "ESG & Sustainability Consulting",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "ESG & Sustainability Consulting",
+              "to_key": "esg_consulting"
+            }
+          ]
+        }
+      }
+    },
+    "future_planet_studies": {
+      "canonical_name": "Future Planet Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Space Research & Technology",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Space Research & Technology",
+              "to_key": "space_research"
+            }
+          ]
+        }
+      }
+    },
+    "medicine": {
+      "canonical_name": "Medicine",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Hospitals",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Hospitals",
+              "to_key": "hospitals"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_scientific"
+            },
+            {
+              "industry": "Digital Health & Telemedicine",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Digital Health & Telemedicine",
+              "to_key": "digital_health"
+            }
+          ]
+        }
+      }
+    },
+    "dental_studies": {
+      "canonical_name": "Dental Studies",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
+            },
+            {
+              "industry": "Real Estate & Rental/Leasing",
+              "relevance": 0.45,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.45)",
+              "to_name": "Real Estate & Rental/Leasing",
+              "to_key": "real_estate"
+            }
+          ]
+        }
+      }
+    },
+    "medical_diagnostic": {
+      "canonical_name": "Medical Diagnostic & Treatment Technology",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Pet Health & Veterinary Tech",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Pet Health & Veterinary Tech",
+              "to_key": "pet_health"
+            },
+            {
+              "industry": "Digital Health & Telemedicine",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Digital Health & Telemedicine",
+              "to_key": "digital_health"
+            },
+            {
+              "industry": "Healthcare Analytics & Medical Data",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Healthcare Analytics & Medical Data",
+              "to_key": "healthcare_analytics"
+            }
+          ]
+        }
+      }
+    },
+    "therapy_rehabilitation": {
+      "canonical_name": "Therapy & Rehabilitation",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Ambulatory Health Care Services",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Ambulatory Health Care Services",
+              "to_key": "ambulatory_healthcare"
+            },
+            {
+              "industry": "Arts, Entertainment & Recreation",
+              "relevance": 0.52,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "Arts, Entertainment & Recreation",
+              "to_key": "arts_entertainment"
+            },
+            {
+              "industry": "Sleep Health & Treatment",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Sleep Health & Treatment",
+              "to_key": "sleep_health"
+            }
+          ]
+        }
+      }
+    },
+    "pharmacy": {
+      "canonical_name": "Pharmacy",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.62,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            },
+            {
+              "industry": "Health & Personal Care Stores",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Health & Personal Care Stores",
+              "to_key": "health_personal_care"
+            },
+            {
+              "industry": "Management, Scientific & Technical Consulting Services",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Management, Scientific & Technical Consulting Services",
+              "to_key": "management_consulting"
+            }
+          ]
+        }
+      }
+    },
+    "public_health": {
+      "canonical_name": "Public Health",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Health Care & Social Assistance",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
+            },
+            {
+              "industry": "Public Administration",
+              "relevance": 0.46,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.46)",
+              "to_name": "Public Administration",
+              "to_key": "public_administration"
+            },
+            {
+              "industry": "State & Local Government",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "State & Local Government",
+              "to_key": "local_government"
+            }
+          ]
+        }
+      }
+    },
+    "dentistry": {
+      "canonical_name": "Dentistry",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            },
+            {
+              "industry": "Hospitals",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Hospitals",
+              "to_key": "hospitals"
+            }
+          ]
+        }
+      }
+    },
+    "veterinary_science": {
+      "canonical_name": "Veterinary Science",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Pet Health & Veterinary Tech",
+              "relevance": 0.63,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.63)",
+              "to_name": "Pet Health & Veterinary Tech",
+              "to_key": "pet_health"
+            },
+            {
+              "industry": "Other Professional, Scientific & Technical Services",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Other Professional, Scientific & Technical Services",
+              "to_key": "other_professional"
+            },
+            {
+              "industry": "Pet Technology & Animal Care",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Pet Technology & Animal Care",
+              "to_key": "pet_technology"
+            }
+          ]
+        }
+      }
+    },
+    "nursing": {
+      "canonical_name": "Nursing",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Nursing & Residential Care Facilities",
+              "relevance": 0.6,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Nursing & Residential Care Facilities",
+              "to_key": "nursing_care"
+            },
+            {
+              "industry": "Ambulatory Health Care Services",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Ambulatory Health Care Services",
+              "to_key": "ambulatory_healthcare"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.42,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.42)",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_scientific"
+            }
+          ]
+        }
+      }
+    },
+    "midwifery": {
+      "canonical_name": "Midwifery",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Nursing & Residential Care Facilities",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Nursing & Residential Care Facilities",
+              "to_key": "nursing_care"
+            },
+            {
+              "industry": "Ambulatory Health Care Services",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Ambulatory Health Care Services",
+              "to_key": "ambulatory_healthcare"
+            }
+          ]
+        }
+      }
+    },
+    "nutrition_and_dietetics": {
+      "canonical_name": "Nutrition & Dietetics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Food Quality & Regulatory",
+              "relevance": 0.43,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.43)",
+              "to_name": "Food Quality & Regulatory",
+              "to_key": "food_quality"
+            }
+          ]
+        }
+      }
+    },
+    "health_informatics": {
+      "canonical_name": "Health Informatics",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Digital Health & Telemedicine",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Digital Health & Telemedicine",
+              "to_key": "digital_health"
+            },
+            {
+              "industry": "Healthcare Analytics & Medical Data",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Healthcare Analytics & Medical Data",
+              "to_key": "healthcare_analytics"
+            },
+            {
+              "industry": "Pet Technology & Animal Care",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Pet Technology & Animal Care",
+              "to_key": "pet_technology"
+            }
+          ]
+        }
+      }
+    },
+    "biomedical_sciences": {
+      "canonical_name": "Biomedical Sciences",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.65,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
+            },
+            {
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.58,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
+            },
+            {
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
+            }
+          ]
+        }
+      }
+    },
+    "hygiene_occupational_health": {
+      "canonical_name": "Hygiene & Occupational Health Services",
+      "description": "",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
+          "industries": [
+            {
+              "industry": "Personal & Laundry Services",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Personal & Laundry Services",
+              "to_key": "personal_laundry"
+            },
+            {
+              "industry": "Justice, Public Order & Safety Activities",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Justice, Public Order & Safety Activities",
+              "to_key": "justice_public_order"
+            },
+            {
+              "industry": "Health Care & Social Assistance",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Health Care & Social Assistance",
+              "to_key": "healthcare_social"
+            }
+          ]
+        }
+      }
     }
   },
   "cross_industry_education": {
