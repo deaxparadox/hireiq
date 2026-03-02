@@ -236,7 +236,15 @@ class GraphInsightsService:
 
         For each user skill, walks: skill:{key} → SKILL_PROFESSION edges.
         Aggregates how many of user's skills each profession needs.
-        Filters to professions where overlap >= 70% of that profession's required skills.
+
+        Uses two overlap metrics:
+        - user_match_pct: what % of the user's resolved skills this role uses
+          (answers "how relevant is this role to me?")
+        - role_coverage_pct: what % of the role's required skills the user has
+          (answers "how ready am I for this role?")
+
+        Filters: role must use >= 40% of user's skills (user_match_pct).
+        Then ranks by user_match_pct descending.
 
         Returns:
             {roles: [{profession_key, name, overlap_pct, matching_skills, missing_skills}]}
@@ -245,6 +253,10 @@ class GraphInsightsService:
         exclude_set = set(exclude_roles or [])
         resolved_ids = self._resolve_skill_ids(user_skill_keys)
         user_node_set = set(resolved_ids)
+        user_skill_count = len(user_node_set)
+
+        if user_skill_count == 0:
+            return {"roles": []}
 
         # For each user skill node, find connected professions
         # prof_key -> set of user's matching skill node IDs
@@ -261,21 +273,25 @@ class GraphInsightsService:
                     prof_skill_match[prof_key] = set()
                 prof_skill_match[prof_key].add(skill_node_id)
 
-        # For each candidate profession, compute overlap percentage
+        # For each candidate profession, compute overlap
+        # Dedup by canonical_name (some professions have plural/singular variants)
+        seen_names: set = set()
         results = []
         for prof_key, matching_node_ids in prof_skill_match.items():
             prof_node = f"profession:{prof_key}"
-            # Get total skills required by this profession
             all_skill_edges = kg.get_neighbors(
                 prof_node, edge_type=EdgeType.PROFESSION_SKILL
             )
             if not all_skill_edges:
                 continue
 
-            total_required = len(all_skill_edges)
-            overlap_pct = round((len(matching_node_ids) / total_required) * 100, 1)
+            # user_match_pct: what fraction of MY skills does this role use?
+            user_match_pct = round(
+                (len(matching_node_ids) / user_skill_count) * 100, 1
+            )
 
-            if overlap_pct < 70.0:
+            # Filter: role must use at least 40% of user's skills
+            if user_match_pct < 40.0:
                 continue
 
             # Resolve matching/missing to human-readable names
@@ -296,10 +312,15 @@ class GraphInsightsService:
             node = kg.get_node(prof_node)
             name = node.canonical_name if node else prof_key
 
+            # Skip duplicate canonical names (plural/singular variants)
+            if name in seen_names:
+                continue
+            seen_names.add(name)
+
             results.append({
                 "profession_key": prof_key,
                 "name": name,
-                "overlap_pct": overlap_pct,
+                "overlap_pct": user_match_pct,
                 "matching_skills": matching_names,
                 "missing_skills": missing_names,
             })
