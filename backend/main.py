@@ -30,7 +30,7 @@ from graph.workflow.graph import get_enhanced_workflow
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 import asyncio
 from typing import Dict, Any, Optional, List
 from datetime import datetime
@@ -42,6 +42,9 @@ from routes import user_interactions_routes, portfolio_routes, admin_routes, cha
 
 # Core imports
 from config.settings import settings
+
+# API version for liveness/readiness and root (single source of truth)
+API_VERSION = "6.1.0"
 from models.profile import ChatMessage, ChatResponse
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
@@ -67,14 +70,15 @@ except ImportError:
 # Import authentication and database utilities
 from middleware.auth import AuthenticationMiddleware, get_current_user, is_authenticated
 from utils.db_auth import (
-    migrate_session_to_user, 
-    create_user_session, 
-    sync_profile_to_database, 
+    migrate_session_to_user,
+    create_user_session,
+    sync_profile_to_database,
     get_user_profile,
     log_user_interaction,
     is_database_available,
     get_user_conversations,
-    update_conversation_session
+    update_conversation_session,
+    db_auth_manager,
 )
 
 # Enhanced error handling
@@ -125,8 +129,8 @@ class InitializeRequest(BaseModel):
 # ============================================
 
 app = FastAPI(
-    title="Career Advisor API", 
-    version="6.1.0",  # Updated version
+    title="Career Advisor API",
+    version=API_VERSION,
     description="AI-powered career discovery platform with user-approved profile management"
 )
 
@@ -331,7 +335,7 @@ def read_root():
     return {
         "api": "Career Advisor API",
         "message": "Enhanced Career Advisor API is running!",
-        "version": "6.1.0",
+        "version": API_VERSION,
         "status": "operational",
         "features": {
             "workflow": "enhanced-profile-management",
@@ -355,25 +359,91 @@ def read_root():
 @app.get("/health")
 @limiter.exempt
 def health_check():
-    """Comprehensive health check endpoint"""
-    return {
-        "status": "healthy",
-        "version": "6.1.0",
-        "timestamp": datetime.utcnow().isoformat(),
-        "configuration": {
-            "google_api_configured": bool(settings.google_api_key),
-            "supabase_configured": bool(settings.supabase_url and settings.supabase_key),
-            "database_available": is_database_available(),
-            "profile_sanitizer_available": PROFILE_SANITIZER_AVAILABLE
-        },
-        "components": {
-            "workflow": "enhanced-langgraph",
-            "authentication": "jwt-middleware",
-            "database": "supabase-postgresql" if is_database_available() else "local-fallback",
-            "extraction": settings.llm_model,
-            "profile_updates": "user-approved-suggestions"
-        }
-    }
+    """Liveness probe: returns 200 if process is alive. No dependency checks."""
+    return {"status": "ok", "version": API_VERSION}
+
+
+@app.get("/ready")
+@limiter.exempt
+async def ready_check():
+    """
+    Readiness probe: checks dependencies (Supabase, Gemini, LiveKit when configured).
+    Returns 503 if any critical dependency is down; 200 with checks summary otherwise.
+    """
+    checks = {}
+    all_ok = True
+
+    # Supabase connectivity
+    try:
+        if not is_database_available():
+            checks["supabase"] = "unreachable"
+            all_ok = False
+        else:
+            status = await asyncio.wait_for(
+                db_auth_manager.get_migration_status(),
+                timeout=5.0,
+            )
+            if isinstance(status, dict) and status.get("error"):
+                checks["supabase"] = status.get("error", "error")
+                all_ok = False
+            else:
+                checks["supabase"] = "ok"
+    except asyncio.TimeoutError:
+        checks["supabase"] = "timeout"
+        all_ok = False
+    except Exception as e:
+        checks["supabase"] = str(e)[:100]
+        all_ok = False
+
+    # Gemini API key valid (key set + optional quick list_models)
+    try:
+        if not (settings.google_api_key and settings.google_api_key.strip()):
+            checks["gemini"] = "not_configured"
+            all_ok = False
+        else:
+            import google.generativeai as genai
+            # Run sync SDK call in thread with timeout
+            def _list_models():
+                genai.configure(api_key=settings.google_api_key)
+                list(genai.list_models())
+            await asyncio.wait_for(asyncio.to_thread(_list_models), timeout=3.0)
+            checks["gemini"] = "ok"
+    except asyncio.TimeoutError:
+        checks["gemini"] = "timeout"
+        all_ok = False
+    except Exception as e:
+        checks["gemini"] = str(e)[:100]
+        all_ok = False
+
+    # LiveKit reachable (only when LIVEKIT_URL is set)
+    livekit_url = (settings.LIVEKIT_URL or "").strip()
+    if not livekit_url:
+        checks["livekit"] = "skipped"
+    else:
+        try:
+            import httpx
+            # Normalize to https for GET (LIVEKIT_URL may be wss://)
+            url = livekit_url if livekit_url.startswith("http") else livekit_url.replace("wss://", "https://", 1).replace("ws://", "http://", 1)
+            async with httpx.AsyncClient() as client:
+                r = await asyncio.wait_for(client.get(url, timeout=2.0), timeout=2.5)
+            if r.status_code < 400:
+                checks["livekit"] = "ok"
+            else:
+                checks["livekit"] = f"status_{r.status_code}"
+                all_ok = False
+        except asyncio.TimeoutError:
+            checks["livekit"] = "timeout"
+            all_ok = False
+        except Exception as e:
+            checks["livekit"] = str(e)[:100]
+            all_ok = False
+
+    if all_ok:
+        return {"status": "ready", "checks": checks}
+    return JSONResponse(
+        status_code=503,
+        content={"status": "not_ready", "checks": checks},
+    )
 
 @app.get("/metrics/search")
 def get_search_metrics_endpoint():

@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 
 # Global 100/min per IP
 GLOBAL_REQUESTS_PER_MINUTE = 100
-# Paths excluded from global IP limit (health, docs)
-GLOBAL_EXEMPT_PATHS = {"/", "/health", "/docs", "/redoc", "/openapi.json", "/livekit/health"}
+# Paths excluded from global IP limit (health, readiness, docs)
+GLOBAL_EXEMPT_PATHS = {"/", "/health", "/ready", "/docs", "/redoc", "/openapi.json", "/livekit/health"}
 
 
 def _client_ip(request: Request) -> str:

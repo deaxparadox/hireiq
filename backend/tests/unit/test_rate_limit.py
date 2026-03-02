@@ -89,8 +89,9 @@ async def test_per_route_chat_initialize_returns_429_after_10():
 @pytest.mark.unit
 def test_exempt_paths_include_health_and_docs():
     """Sanity: exempt set includes expected paths for monitoring/docs."""
-    assert "/health" in GLOBAL_EXEMPT_PATHS
     assert "/" in GLOBAL_EXEMPT_PATHS
+    assert "/health" in GLOBAL_EXEMPT_PATHS
+    assert "/ready" in GLOBAL_EXEMPT_PATHS
     assert "/docs" in GLOBAL_EXEMPT_PATHS
     assert "/openapi.json" in GLOBAL_EXEMPT_PATHS
     assert "/livekit/health" in GLOBAL_EXEMPT_PATHS
