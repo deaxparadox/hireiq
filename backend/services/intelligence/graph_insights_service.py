@@ -18,6 +18,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from core.knowledge_graph import EdgeType, KnowledgeGraph, get_knowledge_graph
+from core.ontology_cache import get_ontology_cache
 
 logger = logging.getLogger(__name__)
 
@@ -39,8 +40,8 @@ def _normalize_key(value: str) -> str:
     import re
     # Lowercase, strip whitespace
     result = value.lower().strip()
-    # Remove punctuation that the graph build strips: & / , ( ) ' "
-    result = re.sub(r"[&/,()'\"]", " ", result)
+    # Remove punctuation that the graph build strips: & / , ( ) ' " .
+    result = re.sub(r"[&/,()'\".]", " ", result)
     # Collapse whitespace and convert to underscores
     result = re.sub(r"\s+", "_", result).strip("_")
     # Normalize hyphens to underscores
@@ -70,35 +71,65 @@ class GraphInsightsService:
         return self._kg
 
     def _get_skill_index(self) -> Dict[str, List[str]]:
-        """Build/return reverse index: normalized skill name -> list of node_ids.
+        """Build/return reverse index: normalized name/synonym -> list of node_ids.
 
-        Skill nodes use codes (skill:SK001 = Python, skill:SK015 = SQL).
-        Users supply human-readable names, so we need this mapping.
+        Indexes BOTH canonical names from KG nodes AND synonyms from skills.json.
+        This lets users type informal names like "statistics", "node_js", "linux"
+        and still resolve to the correct graph nodes (SK101, SK024, SK420).
 
-        Maps to a list because 94 skill names collide across different
-        code prefixes (e.g. "docker" -> [SK051, SK310]) with different
-        profession edges. Returning all ensures no edges are lost.
+        Maps to a list because some names collide across different skill codes
+        (e.g. "docker" -> [SK051, SK310]). Returning all ensures no edges are lost.
         """
         if self._skill_name_to_ids is None:
             kg = self._get_kg()
             index: Dict[str, List[str]] = {}
+
+            def _add(key: str, node_id: str) -> None:
+                if not key:
+                    return
+                if key not in index:
+                    index[key] = []
+                if node_id not in index[key]:
+                    index[key].append(node_id)
+
+            # 1. Index canonical names from KG nodes
             for node_id, node in kg._nodes.items():
                 if not node_id.startswith("skill:"):
                     continue
-                normalized = _normalize_key(node.canonical_name)
-                if normalized:
-                    if normalized not in index:
-                        index[normalized] = []
-                    index[normalized].append(node_id)
+                _add(_normalize_key(node.canonical_name), node_id)
+
+            # 2. Index synonyms from skills.json via ontology cache
+            cache = get_ontology_cache()
+            categories = cache.skills.get("categories", {})
+            for _cat_key, cat_val in categories.items():
+                if not isinstance(cat_val, dict):
+                    continue
+                subcats = cat_val.get("subcategories", {})
+                for _sub_key, sub_val in subcats.items():
+                    if not isinstance(sub_val, dict):
+                        continue
+                    for skill in sub_val.get("skills", []):
+                        if not isinstance(skill, dict) or "id" not in skill:
+                            continue
+                        skill_id = skill["id"]
+                        node_id = f"skill:{skill_id}"
+                        if not kg.has_node(node_id):
+                            continue
+                        # Index the skill name
+                        _add(_normalize_key(skill.get("name", "")), node_id)
+                        # Index each synonym
+                        for syn in skill.get("synonyms", []):
+                            _add(_normalize_key(syn), node_id)
+
             self._skill_name_to_ids = index
-            logger.debug("Built skill name index: %d entries", len(index))
+            logger.debug("Built skill name+synonym index: %d entries", len(index))
         return self._skill_name_to_ids
 
     def _resolve_skill_ids(self, skill_names: List[str]) -> List[str]:
         """Resolve human-readable skill names to graph node IDs.
 
         Tries direct node lookup first (skill:{key}), then falls back
-        to the canonical name index. Returns ALL matching node_ids for
+        to the name+synonym index. Returns ALL matching node_ids for
         colliding names (e.g. "docker" resolves to both SK051 and SK310).
 
         Returns list of valid, deduplicated skill node_ids.
@@ -117,7 +148,7 @@ class GraphInsightsService:
                 resolved.append(direct)
                 seen.add(direct)
                 continue
-            # Fall back to canonical name index — add ALL matching IDs
+            # Fall back to name+synonym index — add ALL matching IDs
             node_ids = index.get(key, [])
             for nid in node_ids:
                 if nid not in seen:
