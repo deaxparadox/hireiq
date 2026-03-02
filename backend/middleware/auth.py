@@ -214,6 +214,10 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         if request.url.path in self.PUBLIC_ROUTES:
             return await call_next(request)
 
+        # CORS preflight: browser sends OPTIONS without Authorization; let it through so CORS can respond with 200 + headers
+        if request.method == "OPTIONS":
+            return await call_next(request)
+
         auth_header = request.headers.get("Authorization")
         user = None
 

@@ -46,6 +46,35 @@ def _truncate_user_id(user_id: Optional[str]) -> str:
     return s[:8] + "..." if len(s) > 8 else "***"
 
 
+# DB constraint user_profiles_availability_to_start_check allows only these values (lowercase)
+AVAILABILITY_DB_VALUES = frozenset({"immediately", "2_weeks", "1_month", "2_months", "3_months"})
+
+
+def _normalize_availability_to_start(value: str) -> str:
+    """
+    Map natural-language availability to DB enum for user_profiles.availability_to_start.
+    Constraint allows only: immediately, 2_weeks, 1_month, 2_months, 3_months.
+    """
+    if not value or not isinstance(value, str):
+        return "immediately"
+    v = value.strip().lower().replace(" ", "_")
+    if v in AVAILABILITY_DB_VALUES:
+        return v
+    # Map common LLM phrases to DB values
+    if v in ("immediately", "asap", "right_away", "now"):
+        return "immediately"
+    if v in ("2_weeks", "2weeks", "in_2_weeks", "two_weeks"):
+        return "2_weeks"
+    if v in ("1_month", "1month", "in_1_month", "one_month", "in_a_month"):
+        return "1_month"
+    if v in ("2_months", "2months", "in_2_months", "two_months"):
+        return "2_months"
+    if v in ("3_months", "3months", "in_3_months", "three_months"):
+        return "3_months"
+    # Default so insert doesn't fail; DB expects one of the five
+    return "immediately"
+
+
 def get_prompt() -> str:
     prompt = f"""
 You are an experienced professional recruiter with years of expertise in talent acquisition and career matching. 
@@ -770,7 +799,7 @@ class Assistant(Agent):
             target_company_type = sanitize_value(target_company_type) or ""
             target_location = sanitize_value(target_location) or ""
             current_role = sanitize_value(current_role) or ""
-            availability_to_start = sanitize_value(availability_to_start) or ""
+            availability_to_start = _normalize_availability_to_start(sanitize_value(availability_to_start) or "")
             visa_sponsorship_required = sanitize_value(visa_sponsorship_required) or ""
             working_language_pref = sanitize_value(working_language_pref) or ""
             work_life_balance_priority_s = sanitize_value(work_life_balance_priority) or ""

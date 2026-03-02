@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Auth: Allow CORS preflight (OPTIONS) without authentication (2025-02-26)
+- **Issue**: New users starting onboarding saw 401 on `/user/profile`, `/user/role`, `/livekit/token` and CORS errors in the browser. Browsers send a preflight OPTIONS request without the `Authorization` header; the auth layer was rejecting it with 401, so the real request with the token was never sent.
+- **Fix**: In `backend/middleware/auth.py`, `AuthenticationMiddleware.dispatch` now skips auth for `request.method == "OPTIONS"` and calls `call_next(request)` so the app/CORS can respond with 200 and CORS headers. The actual GET/POST with the Bearer token then succeeds.
+
 #### Frontend: Voice module resource cleanup (2025-02-26)
 - **useLiveKit.ts**: Uncommented `room.disconnect()` in useEffect cleanup so WebRTC connections and LiveKit sessions are released on unmount; wrapped in try/catch to avoid cleanup errors.
 - **AudioVisualizer.tsx**: On mic setup error call `cleanupAudio()`; on remote audio visualizer error remove the created audio element from DOM and refs, disconnect source/analyser and remove from refs so streams are released.
