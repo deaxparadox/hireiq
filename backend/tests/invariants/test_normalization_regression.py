@@ -328,7 +328,7 @@ class TestScoringWithConstraintModifiers:
         normalized_keys = {"location": "boston", "profession": ["software_engineer"]}
         explicit_fields = {"location": True, "target_role": True}
 
-        with patch('graph.nodes.search.scoring._get_ontology_cache', return_value=None):
+        with patch('graph.components.search.scoring._get_ontology_cache', return_value=None):
             result = calculate_simple_score(
                 company, profile, "test-thread",
                 normalization_metadata=None,

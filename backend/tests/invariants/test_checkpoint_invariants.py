@@ -23,7 +23,7 @@ class TestCP1_CheckpointRoundtrip:
     @pytest.mark.asyncio
     async def test_state_survives_checkpoint(self):
         """State should be identical after checkpoint round-trip."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         workflow = await create_test_workflow_v3()
         thread_id = "test-cp1-roundtrip"
@@ -43,7 +43,7 @@ class TestCP1_CheckpointRoundtrip:
     @pytest.mark.asyncio
     async def test_checkpoint_preserves_search_context(self):
         """search_context should survive checkpoint."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         workflow = await create_test_workflow_v3()
         thread_id = "test-cp1-search"
@@ -66,7 +66,7 @@ class TestCP1_CheckpointRoundtrip:
     @pytest.mark.asyncio
     async def test_checkpoint_preserves_anchors(self):
         """Anchors in active_context should survive checkpoint."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         workflow = await create_test_workflow_v3()
         thread_id = "test-cp1-anchors"
@@ -92,7 +92,7 @@ class TestCP2_ThreadIsolation:
     @pytest.mark.asyncio
     async def test_concurrent_threads_isolated(self):
         """Concurrent threads should have isolated state."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         workflow = await create_test_workflow_v3()
         
@@ -126,7 +126,7 @@ class TestCP2_ThreadIsolation:
     @pytest.mark.asyncio
     async def test_sequential_threads_isolated(self):
         """Sequential thread runs should not leak state."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         workflow = await create_test_workflow_v3()
         
@@ -161,7 +161,7 @@ class TestCP3_TimeTravelDeterminism:
     @pytest.mark.asyncio
     async def test_replay_same_routing(self):
         """Replaying from checkpoint should produce same routing."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         # First run
         workflow1 = await create_test_workflow_v3()
@@ -280,7 +280,7 @@ class TestCP5_EventLoopBinding:
     @pytest.mark.asyncio
     async def test_checkpointer_reusable(self):
         """Checkpointer should be reusable across async calls."""
-        from graph.workflow_v3 import create_test_workflow_v3
+        from graph.workflow.graph import create_test_workflow_v3
         
         workflow = await create_test_workflow_v3()
         

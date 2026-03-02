@@ -52,17 +52,18 @@ class TestFilteringIntegrationInvariant:
         """Jobs removed by filter must not appear in kept_jobs."""
         service = FactFilterService()
 
+        # Level filtering is disabled (career_level doesn't exist in user_profiles)
+        # Only language and location filtering are active
         jobs = [
             {"id": "keep_1", "title": "Engineer", "language": "english", "level": "mid"},
             {"id": "remove_1", "title": "Engineer", "language": "dutch", "level": "mid"},
             {"id": "keep_2", "title": "Engineer", "language": "english", "level": "senior"},
-            {"id": "remove_2", "title": "VP", "language": "english", "level": "vp"},
+            {"id": "keep_3", "title": "VP", "language": "english", "level": "vp"},
         ]
 
         user = {
             "id": "u1",
             "language": "english",
-            "level": "mid",
         }
 
         result = service.filter(jobs, user)
@@ -73,15 +74,15 @@ class TestFilteringIntegrationInvariant:
 
         # Invariant: removed jobs are NOT in kept_jobs
         assert "remove_1" in removed_ids, "Dutch job should be removed"
-        assert "remove_2" in removed_ids, "VP job should be removed"
         assert "remove_1" not in kept_ids, "Removed job appeared in kept_jobs!"
-        assert "remove_2" not in kept_ids, "Removed job appeared in kept_jobs!"
 
         # Invariant: kept jobs are NOT in removed_jobs
         assert "keep_1" in kept_ids
         assert "keep_2" in kept_ids
+        assert "keep_3" in kept_ids  # VP job kept (level filtering disabled)
         assert "keep_1" not in removed_ids
         assert "keep_2" not in removed_ids
+        assert "keep_3" not in removed_ids
 
     def test_filtering_is_deterministic_across_runs(self):
         """Same input always produces same output (pipeline determinism)."""
@@ -144,6 +145,9 @@ class TestFilteringIntegrationInvariant:
         1. Jobs are fetched
         2. Jobs are filtered
         3. Only kept_jobs go to tiering
+
+        Note: Level filtering is disabled (career_level doesn't exist in user_profiles).
+        Only language and location filtering are active.
         """
         service = FactFilterService()
 
@@ -159,7 +163,7 @@ class TestFilteringIntegrationInvariant:
             ],
         }
 
-        user = {"id": "u1", "language": "english", "level": "mid"}
+        user = {"id": "u1", "language": "english"}
 
         # Simulate filtering step (as done in company_tiering_service.py)
         filtered_jobs_by_company = {}
@@ -177,16 +181,15 @@ class TestFilteringIntegrationInvariant:
             assert not leaked_jobs, \
                 f"Removed jobs leaked into company {company_id}: {leaked_jobs}"
 
-        # Verify expected filtering
+        # Verify expected filtering (only language-based)
         assert "j2" in all_removed_ids, "Dutch job should be removed"
-        assert "j4" in all_removed_ids, "C-level job should be removed (level mismatch)"
 
-        # Verify kept jobs
+        # Verify kept jobs (level filtering disabled, so j4 is kept)
         company_1_kept = {j["id"] for j in filtered_jobs_by_company["company_1"]}
         company_2_kept = {j["id"] for j in filtered_jobs_by_company["company_2"]}
 
         assert company_1_kept == {"j1"}, f"Company 1 should only have j1, got {company_1_kept}"
-        assert company_2_kept == {"j3"}, f"Company 2 should only have j3, got {company_2_kept}"
+        assert company_2_kept == {"j3", "j4"}, f"Company 2 should have j3 and j4 (level filtering disabled), got {company_2_kept}"
 
 
 class TestFilteringDoesNotLeakIntoTiering:

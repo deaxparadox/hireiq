@@ -402,15 +402,15 @@ class TestAllWorkflowNodesStateWrites:
             )
 
     @pytest.mark.parametrize("node_path,expected_to_exist", [
-        ("nodes/extraction/extraction.py", True),
-        ("nodes/normalization/normalization.py", True),
-        ("nodes/context_memory/context_memory.py", True),
-        ("nodes/hybrid_routing/hybrid_routing.py", True),
-        ("nodes/search/search_engine.py", True),
-        ("nodes/context_filter/context_filter.py", True),
-        ("nodes/clarification/clarification.py", True),
-        ("nodes/response/response.py", True),
-        ("nodes/feedback/feedback.py", True),
+        ("components/extraction/extraction.py", True),
+        ("components/normalization/normalization.py", True),
+        ("components/context_memory/context_memory.py", True),
+        ("components/hybrid_routing/hybrid_routing.py", True),
+        ("components/search/search_engine.py", True),
+        ("components/context_filter/context_filter.py", True),
+        ("components/clarification/clarification.py", True),
+        ("components/response/response.py", True),
+        ("components/feedback/feedback.py", True),
     ])
     def test_underlying_node_implementations_write_declared_fields(self, node_path, expected_to_exist):
         """

@@ -49,26 +49,26 @@ class TestIndustryFilterContract:
         # CRITICAL: Patch the exact function called by search_companies_supabase()
         # Verified: search_companies_supabase calls _execute_multi_strategy_search_simplified at line 3129
         with patch(
-            "graph.nodes.search.search_engine._execute_multi_strategy_search_simplified",
+            "graph.components.search.search_engine._execute_multi_strategy_search_simplified",
             new_callable=AsyncMock
         ) as mock_search:
             mock_search.return_value = {"companies": stubbed_companies, "success": True}
 
             with patch(
-                "graph.nodes.search.search_engine._test_database_connection",
+                "graph.components.search.search_engine._test_database_connection",
                 new_callable=AsyncMock
             ) as mock_db:
                 mock_db.return_value = {"connected": True}
 
                 with patch(
-                    "graph.nodes.search.search_engine.search_recruiters",
+                    "graph.components.search.search_engine.search_recruiters",
                     new_callable=AsyncMock
                 ) as mock_recruiters:
                     mock_recruiters.return_value = []
 
                     # Mock website validation to pass all companies through
                     with patch(
-                        "graph.nodes.search.search_engine.validation_service.validate_companies",
+                        "graph.components.search.search_engine.validation_service.validate_companies",
                         new_callable=AsyncMock
                     ) as mock_validation:
                         mock_validation.return_value = stubbed_companies
@@ -214,11 +214,11 @@ class TestSearchCompaniesE2E:
             return {"companies": [], "success": True, "strategies_used": []}
 
         with patch(
-            "graph.nodes.search.companies._execute_multi_strategy_search_simplified",
+            "graph.components.search.companies._execute_multi_strategy_search_simplified",
             side_effect=capture_strategy_params
         ):
             with patch(
-                "graph.nodes.search.companies._test_database_connection",
+                "graph.components.search.companies._test_database_connection",
                 new_callable=AsyncMock
             ) as mock_db:
                 mock_db.return_value = {"connected": True}

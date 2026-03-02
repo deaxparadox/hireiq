@@ -268,7 +268,7 @@ class TestNoImplicitStateCapture:
 
         routing_path = os.path.join(
             os.path.dirname(__file__),
-            "..", "..", "graph", "nodes", "hybrid_routing", "hybrid_routing.py"
+            "..", "..", "graph", "components", "hybrid_routing", "hybrid_routing.py"
         )
 
         with open(routing_path, "r") as f:

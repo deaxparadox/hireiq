@@ -1083,10 +1083,103 @@ class CompanyTieringService:
         if isinstance(user_skills, str):
             user_skills = [user_skills]
 
+        # === EXTRACT ADDITIONAL CRITERIA FOR HARD FILTER ===
+        visa_required = None
+        career_level = None
+        work_env = None
+        target_industry = None
+
+        if search_context:
+            visa_required = search_context.get("visa_sponsorship") or search_context.get("visa")
+            career_level = search_context.get("career_level")
+            work_env = search_context.get("work_env_type") or search_context.get("work_arrangement")
+            target_industry = search_context.get("target_industry") or search_context.get("industry")
+
+        if user_profile:
+            visa_required = visa_required or user_profile.get("visa_required")
+            career_level = career_level or user_profile.get("career_level")
+            work_env = work_env or user_profile.get("work_env_type")
+
+        explicit_fields = explicit_fields or set()
+
         self.logger.info(
             f"Eligibility classification: target_role='{target_role}', "
-            f"skills={len(user_skills)}, location='{user_location}'"
+            f"skills={len(user_skills)}, location='{user_location}', "
+            f"explicit_fields={explicit_fields}"
         )
+
+        # ============================================================
+        # STAGE 1: HARD FILTER - Explicit fields are MUST constraints
+        # Parity with job_matching_service._score_jobs_by_context
+        # ============================================================
+        if explicit_fields:
+            filtered_jobs = []
+
+            for job in jobs:
+                exclude = False
+
+                # Visa: MUST if explicit
+                if ("visa_sponsorship" in explicit_fields or "visa" in explicit_fields) and visa_required:
+                    if not job.get("visa_sponsorship"):
+                        exclude = True
+
+                # Career level: MUST if explicit
+                if not exclude and "career_level" in explicit_fields and career_level:
+                    job_level = job.get("seniority") or job.get("seniority_level") or job.get("career_level")
+                    if not _is_level_compatible(career_level, job_level):
+                        exclude = True
+
+                # Work arrangement: MUST if explicit
+                if not exclude and ("work_env_type" in explicit_fields or "work_arrangement" in explicit_fields) and work_env:
+                    job_arrangement = str(job.get("work_arrangement", "")).lower()
+                    work_env_lower = str(work_env).lower()
+                    if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
+                        exclude = True
+
+                # Target role: MUST if explicit
+                if not exclude and "target_role" in explicit_fields and target_role:
+                    job_title = str(job.get("title", "")).lower()
+                    target_role_lower = str(target_role).lower()
+                    if target_role_lower not in job_title and not any(
+                        word in job_title for word in target_role_lower.split() if len(word) > 3
+                    ):
+                        exclude = True
+
+                # Location: MUST if explicit
+                if not exclude and "location" in explicit_fields and user_location:
+                    job_location = str(job.get("location", "")).lower()
+                    user_location_lower = str(user_location).lower()
+                    if user_location_lower not in job_location and job_location not in user_location_lower:
+                        user_city = user_location_lower.split(",")[0].strip()
+                        job_city = job_location.split(",")[0].strip() if job_location else ""
+                        if not (user_city and job_city and (user_city in job_city or job_city in user_city)):
+                            exclude = True
+
+                if not exclude:
+                    filtered_jobs.append(job)
+
+            if len(filtered_jobs) < len(jobs):
+                self.logger.info(
+                    f"HARD FILTER: {len(filtered_jobs)}/{len(jobs)} jobs pass MUST constraints"
+                )
+            jobs = filtered_jobs
+
+        if not jobs:
+            return 0, [], {"A": [], "B": []}
+
+        # === INDUSTRY-FOCUSED QUERY (no role criteria) ===
+        # Parity with job_matching_service: if user asked for companies in an
+        # industry with no role/skills criteria, all jobs are relevant
+        has_role_criteria = bool(target_role or career_level or user_skills)
+        is_industry_focused = bool(target_industry) and not has_role_criteria
+
+        if is_industry_focused:
+            self.logger.info(f"Industry-focused query - all {len(jobs)} jobs are relevant")
+            for job in jobs:
+                job["_match_class"] = "A"
+                job["_match_reason"] = f"role at {target_industry} company"
+                job["relevance_reason"] = f"role at {target_industry} company"
+            return len(jobs), jobs, {"A": jobs, "B": []}
 
         # Classify jobs by eligibility class
         classified = self._classify_jobs_by_eligibility(

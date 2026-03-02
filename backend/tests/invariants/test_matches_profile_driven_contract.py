@@ -30,7 +30,7 @@ async def test_matches_profile_driven_contract():
     # ═══════════════════════════════════════════════════════════════════
     # CASE 1: Unauthenticated → 401
     # ═══════════════════════════════════════════════════════════════════
-    with patch("main.get_current_user") as mock_auth:
+    with patch("routes.companies_routes.get_current_user") as mock_auth:
         mock_auth.return_value = None
         response = await client.get("/api/companies/matches")
         assert response.status_code == 401, f"Expected 401, got {response.status_code}"
@@ -45,8 +45,8 @@ async def test_matches_profile_driven_contract():
 
     profile_no_industry = {"target_location": "Amsterdam", "target_role": "Engineer"}
 
-    with patch("main.get_current_user") as mock_auth, \
-         patch("main.get_user_profile", new_callable=AsyncMock) as mock_profile:
+    with patch("routes.companies_routes.get_current_user") as mock_auth, \
+         patch("routes.companies_routes.get_user_profile", new_callable=AsyncMock) as mock_profile:
         mock_auth.return_value = mock_user
         mock_profile.return_value = profile_no_industry
         response = await client.get("/api/companies/matches")
@@ -92,11 +92,11 @@ async def test_matches_profile_driven_contract():
         },
     ]
 
-    with patch("main.get_current_user") as mock_auth, \
-         patch("main.get_user_profile", new_callable=AsyncMock) as mock_get_profile, \
-         patch("graph.nodes.search.companies.search_companies", new_callable=AsyncMock) as mock_search, \
-         patch("services.company_tiering_service.compute_company_tiers", new_callable=AsyncMock) as mock_tier, \
-         patch("services.company_enrichment_service.CompanyEnrichmentService.enrich_companies_for_browse", new_callable=AsyncMock) as mock_enrich:
+    with patch("routes.companies_routes.get_current_user") as mock_auth, \
+         patch("routes.companies_routes.get_user_profile", new_callable=AsyncMock) as mock_get_profile, \
+         patch("graph.components.search.companies.search_companies", new_callable=AsyncMock) as mock_search, \
+         patch("services.tiering.company_tiering_service.compute_company_tiers", new_callable=AsyncMock) as mock_tier, \
+         patch("services.enrichment.company_enrichment_service.CompanyEnrichmentService.enrich_companies_for_browse", new_callable=AsyncMock) as mock_enrich:
 
         mock_auth.return_value = mock_user
         mock_get_profile.return_value = mock_profile_data

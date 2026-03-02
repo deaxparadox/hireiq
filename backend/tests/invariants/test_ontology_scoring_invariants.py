@@ -314,7 +314,7 @@ def test_score_clamping_at_boundaries():
     company = {}
     profile = {}
 
-    with patch('graph.nodes.search.scoring._get_ontology_cache', return_value=None):
+    with patch('graph.components.search.scoring._get_ontology_cache', return_value=None):
         result = calculate_simple_score(company, profile, "test-thread")
 
     # Base score is 0.20, with no matches should stay at base
@@ -376,7 +376,7 @@ def test_score_does_not_exceed_maximum():
         }
     }
 
-    with patch('graph.nodes.search.scoring._get_ontology_cache', return_value=None):
+    with patch('graph.components.search.scoring._get_ontology_cache', return_value=None):
         result = calculate_simple_score(company, profile, "test-thread", metadata)
 
     assert result["overall_score"] <= 1.0, "Score must not exceed 1.0 even with perfect match"

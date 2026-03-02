@@ -117,34 +117,34 @@ class TestLanguageUnknownInvariant:
 
 
 class TestLevelUnknownInvariant:
-    """Jobs with unknown level must be flagged, not removed."""
+    """Level field was removed from UserProfile — level filtering is disabled.
+
+    These tests verify that level never causes filtering since the
+    UserProfile model no longer carries a level field.
+    """
 
     def test_null_level_is_flagged_not_removed(self):
         """Job with level=None must be kept and flagged."""
         job = Job(id="1", title="Engineer", language="english", level=None)
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter((job,), user)
 
-        # Must be kept
+        # Must be kept (no level filtering)
         assert result.kept_count == 1
         assert result.removed_count == 0
 
-        # Must be flagged
-        assert "1" in result.flags
-        assert FilterFlag.LEVEL_UNKNOWN in result.flags["1"]
-
-    def test_user_unknown_level_keeps_all_jobs(self):
-        """If user has no level, jobs should not be filtered by level."""
+    def test_user_without_level_keeps_all_jobs(self):
+        """Without level on UserProfile, jobs are never filtered by level."""
         jobs = (
             Job(id="1", title="Engineer", language="english", level="intern"),
             Job(id="2", title="Engineer", language="english", level="vp"),
         )
-        user = UserProfile(id="u1", language="english", level=None)
+        user = UserProfile(id="u1", language="english")
 
         result = _filter(jobs, user)
 
-        # Both kept
+        # Both kept — no level filtering
         assert result.kept_count == 2
         assert result.removed_count == 0
 
@@ -174,7 +174,7 @@ class TestLocationUnknownInvariant:
             work_arrangement=None,
         )
         user = UserProfile(
-            id="u1", language="english", level="mid", location="amsterdam"
+            id="u1", language="english", location="amsterdam"
         )
 
         result = _filter((job,), user)
@@ -198,23 +198,23 @@ class TestExplicitMismatchInvariant:
     def test_explicit_language_mismatch_removes_job(self):
         """Job with explicit incompatible language must be removed."""
         job = Job(id="1", title="Engineer", language="dutch", level="mid")
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter((job,), user)
 
         assert result.removed_count == 1
         assert result.removed_jobs[0].reason == RemovalReason.LANGUAGE_MISMATCH
 
-    def test_explicit_level_mismatch_removes_job(self):
-        """Job with level too far from user must be removed."""
+    def test_level_mismatch_does_not_filter_without_user_level(self):
+        """Level filtering is disabled since UserProfile has no level field."""
         job = Job(id="1", title="VP Engineering", language="english", level="vp")
-        user = UserProfile(id="u1", language="english", level="junior")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter((job,), user)
 
-        # VP is 5 levels above junior (> MAX_LEVEL_DISTANCE of 2)
-        assert result.removed_count == 1
-        assert result.removed_jobs[0].reason == RemovalReason.LEVEL_MISMATCH
+        # No level filtering — job is kept
+        assert result.kept_count == 1
+        assert result.removed_count == 0
 
     def test_explicit_location_mismatch_removes_job(self):
         """Onsite job in wrong location must be removed."""
@@ -227,7 +227,7 @@ class TestExplicitMismatchInvariant:
             work_arrangement="onsite",
         )
         user = UserProfile(
-            id="u1", language="english", level="mid", location="Amsterdam"
+            id="u1", language="english", location="Amsterdam"
         )
 
         result = _filter((job,), user)
@@ -252,7 +252,7 @@ class TestCompletenessInvariant:
             Job(id="3", title="Engineer", language=None, level="mid"),
             Job(id="4", title="VP", language="english", level="vp"),
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter(jobs, user)
 
@@ -289,7 +289,7 @@ class TestPureFunctionInvariant:
             Job(id="1", title="Engineer", language="english", level="mid"),
             Job(id="2", title="Engineer", language="dutch", level="mid"),
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result1 = _filter(jobs, user)
         result2 = _filter(jobs, user)
@@ -302,7 +302,7 @@ class TestPureFunctionInvariant:
         """Filter must not mutate input data."""
         job = Job(id="1", title="Engineer", language="english", level="mid")
         jobs = (job,)
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         # Store original values
         original_id = job.id
@@ -333,7 +333,7 @@ class TestOnlyFactsFilterInvariant:
             salary_min=1000,  # Very low salary
             salary_max=2000,
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter((job,), user)
 
@@ -366,7 +366,7 @@ class TestNegativeCapabilityInvariant:
             Job(id="D", title="Fourth", language="english", level="mid"),
             Job(id="E", title="Fifth", language="english", level="mid"),
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter(jobs, user)
 
@@ -390,7 +390,7 @@ class TestNegativeCapabilityInvariant:
             Job(id="A", title="Apple", language="english", level="mid"),
             Job(id="M", title="Mango", language="english", level="mid"),
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter(jobs, user)
 
@@ -411,7 +411,7 @@ class TestNegativeCapabilityInvariant:
             Job(id="1", title="Engineer", language="english", level="mid"),
             Job(id="2", title="Engineer", language="english", level="mid"),
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter(jobs, user)
 
@@ -441,14 +441,15 @@ class TestNegativeCapabilityInvariant:
 
         # UserProfile doesn't even have skills field - by design
         # This test ensures we never accidentally add skills-based filtering
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result = _filter(jobs, user)
 
-        # The filtering decision must be based ONLY on language, level, location
+        # The filtering decision must be based ONLY on language and location
+        # Level filtering is disabled (career_level doesn't exist in user_profiles)
         # Not on skills, experience, education, or any other field
-        assert result.kept_count == 1  # Only job 1 passes
-        assert result.removed_count == 2  # Jobs 2 (language) and 3 (level)
+        assert result.kept_count == 2  # Jobs 1 and 3 pass (only language filtering active)
+        assert result.removed_count == 1  # Job 2 removed (language=dutch)
 
     def test_filtering_is_idempotent(self):
         """Filtering twice produces same result as filtering once."""
@@ -456,7 +457,7 @@ class TestNegativeCapabilityInvariant:
             Job(id="1", title="Engineer", language="english", level="mid"),
             Job(id="2", title="Engineer", language="dutch", level="mid"),
         )
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english")
 
         result1 = _filter(jobs, user)
 
