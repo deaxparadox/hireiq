@@ -43,9 +43,10 @@ interface SidebarProps {
   sessionId?: string;
   onProfileUpdate?: (profile: Record<string, any>) => void;
   onFileUpload?: (file: File) => void;
+  onSearchIndustry?: (industry: string) => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpdate, onFileUpload }) => {
+const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpdate, onFileUpload, onSearchIndustry }) => {
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [databaseProfile, setDatabaseProfile] = useState<Record<string, any>>({});
@@ -516,6 +517,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         }}
         userToken={session?.access_token}
         startWithVoice={searchParams.get('view') === 'profile'}
+        onSearchIndustry={onSearchIndustry}
       />
 
       <SavedCompaniesKanban

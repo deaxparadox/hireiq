@@ -23,6 +23,7 @@ interface PersonaBlock {
   pitch: string;
   ai_verified: boolean;
   credibility_score: number | null;
+  ai_verified_description?: string | null;
 }
 
 interface StrengthItem {
@@ -40,27 +41,45 @@ interface GrowthEdge {
   score: number;
 }
 
+interface RecruiterView {
+  key_strengths: string[];
+  concerns: string[];
+}
+
 interface InterviewProfile {
   strengths: StrengthItem[];
   growth_edge: GrowthEdge | null;
+  summary?: string | null;
+  recruiter_view?: RecruiterView | null;
+}
+
+interface InterviewProfileHint {
+  tip: string;
 }
 
 interface SkillGapItem {
   skill: string;
   reason: string;
+  why_it_matters: string;
   suggested_providers: string[];
 }
 
 interface SkillPlan {
   target_role: string;
   match_pct: number;
+  match_label: string;
   hard_skill_gaps: SkillGapItem[];
+  external_demand_level?: string | null;
+  external_sources?: string[] | null;
 }
 
 interface IndustryFit {
   industry: string;
   reason: string;
   source: string;
+  demand_hint?: string | null;
+  demand_level?: string | null;
+  example_roles?: string[] | null;
 }
 
 interface TransferableIndustries {
@@ -78,10 +97,20 @@ interface PersonaMetadata {
 interface PersonaSummaryResponse {
   persona: PersonaBlock;
   interview_profile: InterviewProfile | null;
+  interview_profile_hints?: InterviewProfileHint[] | null;
   skill_plan: SkillPlan | null;
   transferable_industries: TransferableIndustries | null;
   metadata: PersonaMetadata;
 }
+
+// Provider name → search URL prefix for clickable links
+const PROVIDER_URLS: Record<string, string> = {
+  "Coursera": "https://www.coursera.org/search?query=",
+  "Udemy": "https://www.udemy.com/courses/search/?q=",
+  "edX": "https://www.edx.org/search?q=",
+  "Pluralsight": "https://www.pluralsight.com/search?q=",
+  "LinkedIn Learning": "https://www.linkedin.com/learning/search?keywords=",
+};
 
 // Profile fields list (27 total)
 const PROFILE_FIELDS = [
@@ -102,6 +131,7 @@ interface PortfolioRendererProps {
   onError?: (error: string) => void;
   manualTrigger?: boolean;
   onCacheClear?: () => void;
+  onSearchIndustry?: (industry: string) => void;
 }
 
 const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
@@ -111,12 +141,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   onError,
   manualTrigger = true,
   onCacheClear,
+  onSearchIndustry,
 }) => {
   const [personaData, setPersonaData] = useState<PersonaSummaryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastProfileHash, setLastProfileHash] = useState<string>('');
   const [hasTriggered, setHasTriggered] = useState(false);
+  const [showAllGaps, setShowAllGaps] = useState(false);
 
   const generateProfileHash = (profile: Record<string, any>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
@@ -263,6 +295,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     setPersonaData(null);
     setError(null);
     setLastProfileHash('');
+    setShowAllGaps(false);
     generatePortfolio(true);
   };
 
@@ -360,22 +393,39 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   const { persona, interview_profile, skill_plan, transferable_industries, metadata } = personaData;
 
+  const visibleGaps = skill_plan
+    ? (showAllGaps ? skill_plan.hard_skill_gaps : skill_plan.hard_skill_gaps.slice(0, 3))
+    : [];
+
   return (
     <div className="portfolio-container space-y-6">
-      {/* ─── Block 1: Pitch + Badge ──────────────────────────────── */}
+
+      {/* ─── Block 1: Headline & Pitch ───────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
         <h2 className="text-xl font-semibold text-[var(--color-text)] mb-2">{persona.headline}</h2>
         <p className="text-[var(--color-text-secondary)] text-base leading-relaxed mb-4">{persona.pitch}</p>
 
-        {persona.ai_verified && (
-          <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm font-medium">
-            <CheckBadgeIcon className="w-4 h-4" />
-            <span>AI Verified</span>
-            {persona.credibility_score !== null && (
-              <span className="bg-green-100 px-2 py-0.5 rounded-full text-xs font-semibold">
-                {Math.round(persona.credibility_score * 100)}%
-              </span>
+        {persona.ai_verified ? (
+          <div>
+            <p className="text-sm text-[var(--color-text)]">
+              <CheckBadgeIcon className="w-4 h-4 inline text-green-600 mr-1" />
+              <span className="font-medium">AI Verified: Yes</span>
+              {persona.credibility_score !== null && (
+                <span className="text-[var(--color-text-secondary)]"> · {Math.round(persona.credibility_score * 100)}%</span>
+              )}
+            </p>
+            {persona.ai_verified_description && (
+              <p className="text-xs text-[var(--color-text-muted)] mt-1">{persona.ai_verified_description}</p>
             )}
+          </div>
+        ) : (
+          <div>
+            <p className="text-sm text-[var(--color-text)]">
+              <span className="font-medium">AI Verified:</span> No
+            </p>
+            <p className="text-xs text-[var(--color-text-muted)] mt-1">
+              Complete a voice conversation with Akira to get AI-verified credibility.
+            </p>
           </div>
         )}
       </div>
@@ -389,6 +439,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {interview_profile ? (
           <div className="space-y-4">
+            {/* Interview Summary */}
+            {interview_profile.summary && (
+              <p className="text-sm text-[var(--color-text-secondary)] italic pb-3 border-b border-[var(--color-border)]">
+                {interview_profile.summary}
+              </p>
+            )}
+
             {/* Strengths */}
             {interview_profile.strengths.length > 0 && (
               <div>
@@ -432,13 +489,44 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 </div>
               </div>
             )}
+
+            {/* Recruiter View */}
+            {interview_profile.recruiter_view && (
+              <div className="pt-3 border-t border-[var(--color-border)]">
+                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
+                  Recruiter View
+                </h4>
+                {interview_profile.recruiter_view.key_strengths.map((s, i) => (
+                  <p key={i} className="text-sm text-green-700">+ {s}</p>
+                ))}
+                {interview_profile.recruiter_view.concerns.map((c, i) => (
+                  <p key={i} className="text-sm text-amber-700 mt-1">~ {c}</p>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
-          <div className="text-center py-6 text-[var(--color-text-secondary)]">
-            <AcademicCapIcon className="w-10 h-10 mx-auto mb-2 opacity-40" />
-            <p className="text-sm">
-              Complete a voice conversation with Akira to get your interview profile
+          <div className="space-y-4">
+            <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+              You haven&apos;t completed an AI interview yet. Complete a voice conversation with Akira
+              to get: strengths, one growth edge, and a recruiter-oriented view.
             </p>
+
+            {personaData.interview_profile_hints && personaData.interview_profile_hints.length > 0 && (
+              <div>
+                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
+                  General interview tips{skill_plan?.target_role ? ` for ${skill_plan.target_role}` : ''}:
+                </h4>
+                <ul className="space-y-1.5 ml-1">
+                  {personaData.interview_profile_hints.map((hint, i) => (
+                    <li key={i} className="flex items-start gap-2 text-sm text-[var(--color-text-secondary)]">
+                      <LightBulbIcon className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                      <span>{hint.tip}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -450,38 +538,73 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           Career Intelligence
         </h3>
 
-        <div className="space-y-5">
-          {/* Skill Gaps */}
+        <div className="space-y-6">
+
+          {/* ── 3a: Am I ready for {target_role}? ──────────────────── */}
           {skill_plan ? (
             <div>
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide">
-                  Skill Gaps for {skill_plan.target_role}
-                </h4>
-                <span className="text-xs bg-[var(--color-accent-light,rgba(108,92,231,0.1))] text-[var(--color-accent)] px-2 py-0.5 rounded-full font-medium">
-                  {skill_plan.match_pct}% match
-                </span>
-              </div>
+              <h4 className="text-base font-semibold text-[var(--color-text)] mb-1">
+                Am I ready for {skill_plan.target_role}?
+              </h4>
+              <p className="text-sm text-[var(--color-text-secondary)] mb-3">
+                Match: {skill_plan.match_label} ({skill_plan.match_pct}%)
+              </p>
+
               {skill_plan.hard_skill_gaps.length > 0 ? (
-                <div className="space-y-2">
-                  {skill_plan.hard_skill_gaps.map((gap, i) => (
-                    <div key={i} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-                      <div className="shrink-0 w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">
-                        {i + 1}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-[var(--color-text)] text-sm">{gap.skill}</p>
-                        <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{gap.reason}</p>
-                        <div className="flex gap-1 mt-1.5">
-                          {gap.suggested_providers.map((p, j) => (
-                            <span key={j} className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded">
-                              {p}
-                            </span>
-                          ))}
+                <div>
+                  <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
+                    Top skill gaps for {skill_plan.target_role}:
+                  </p>
+                  <div className="space-y-2">
+                    {visibleGaps.map((gap, i) => (
+                      <div key={i} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+                        <div className="shrink-0 w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">
+                          {i + 1}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium text-[var(--color-text)] text-sm">{gap.skill}</p>
+                          {gap.why_it_matters && (
+                            <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+                              <span className="font-medium">Why it matters:</span> {gap.why_it_matters}
+                            </p>
+                          )}
+                          <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                            <span className="font-medium">Reason:</span> {gap.reason}
+                          </p>
+                          <div className="flex items-center gap-1 mt-1.5">
+                            <span className="text-xs text-[var(--color-text-muted)]">Learn more:</span>
+                            {gap.suggested_providers.map((p, j) => {
+                              const baseUrl = PROVIDER_URLS[p];
+                              const url = baseUrl ? `${baseUrl}${encodeURIComponent(gap.skill)}` : null;
+                              return url ? (
+                                <a
+                                  key={j}
+                                  href={url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded hover:bg-blue-100 transition-colors"
+                                >
+                                  {p}
+                                </a>
+                              ) : (
+                                <span key={j} className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded">
+                                  {p}
+                                </span>
+                              );
+                            })}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                    {skill_plan.hard_skill_gaps.length > 3 && !showAllGaps && (
+                      <button
+                        onClick={() => setShowAllGaps(true)}
+                        className="text-xs text-[var(--color-accent)] mt-2 cursor-pointer hover:underline"
+                      >
+                        Show {skill_plan.hard_skill_gaps.length - 3} more gaps
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : (
                 <p className="text-sm text-green-600 bg-green-50 rounded-lg p-3">
@@ -491,57 +614,94 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           ) : (
             <div className="text-sm text-[var(--color-text-secondary)] bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-              Add a target role to your profile to see skill gap analysis
+              Add a target role to your profile to see skill gap analysis.
             </div>
           )}
 
-          {/* Transferable Industries */}
+          {/* ── 3b: Where do I fit? ────────────────────────────────── */}
           {transferable_industries ? (
             <div>
-              <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
-                Transferable Industries
+              <h4 className="text-base font-semibold text-[var(--color-text)] mb-3">
+                Where do I fit?
               </h4>
-              <div className="space-y-2">
-                {transferable_industries.primary.map((ind, i) => (
-                  <div key={`p-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-                    <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
-                        <span className="text-xs bg-[var(--color-accent-light,rgba(108,92,231,0.1))] text-[var(--color-accent)] px-1.5 py-0.5 rounded">
-                          {ind.source === 'profession' ? 'Role-based' : 'Education-based'}
-                        </span>
+
+              {/* Primary verticals */}
+              {transferable_industries.primary.length > 0 && (
+                <div className="mb-3">
+                  <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
+                    Primary verticals for {skill_plan?.target_role ?? 'your target role'}:
+                  </p>
+                  <div className="space-y-2">
+                    {transferable_industries.primary.map((ind, i) => (
+                      <div key={`p-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+                        <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
+                        <div>
+                          {onSearchIndustry ? (
+                            <button
+                              onClick={() => onSearchIndustry(ind.industry)}
+                              className="font-medium text-sm text-[var(--color-accent)] hover:underline cursor-pointer text-left"
+                              title={`Search for companies in ${ind.industry}`}
+                            >
+                              {ind.industry} &rarr;
+                            </button>
+                          ) : (
+                            <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
+                          )}
+                          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+                            <span className="font-medium">Why this fits:</span> {ind.reason}
+                          </p>
+                          {ind.demand_hint && (
+                            <p className="text-xs text-emerald-600 mt-0.5">
+                              <span className="font-medium">Demand:</span> {ind.demand_hint}
+                            </p>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{ind.reason}</p>
-                    </div>
+                    ))}
                   </div>
-                ))}
-                {transferable_industries.also_fits.length > 0 && (
-                  <>
-                    <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wide mt-3 mb-1">
-                      Also fits
-                    </p>
+                </div>
+              )}
+
+              {/* Also fits */}
+              {transferable_industries.also_fits.length > 0 && (
+                <div>
+                  <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
+                    Also fits (based on your education and skills):
+                  </p>
+                  <div className="space-y-2">
                     {transferable_industries.also_fits.map((ind, i) => (
                       <div key={`a-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
                         <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-text-secondary)] shrink-0 mt-0.5" />
                         <div>
-                          <div className="flex items-center gap-2">
+                          {onSearchIndustry ? (
+                            <button
+                              onClick={() => onSearchIndustry(ind.industry)}
+                              className="font-medium text-sm text-[var(--color-accent)] hover:underline cursor-pointer text-left"
+                              title={`Search for companies in ${ind.industry}`}
+                            >
+                              {ind.industry} &rarr;
+                            </button>
+                          ) : (
                             <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
-                            <span className="text-xs bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
-                              {ind.source === 'education' ? 'Education' : 'Career path'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{ind.reason}</p>
+                          )}
+                          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
+                            <span className="font-medium">Why this fits:</span> {ind.reason}
+                          </p>
+                          {ind.demand_hint && (
+                            <p className="text-xs text-emerald-600 mt-0.5">
+                              <span className="font-medium">Demand:</span> {ind.demand_hint}
+                            </p>
+                          )}
                         </div>
                       </div>
                     ))}
-                  </>
-                )}
-              </div>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-sm text-[var(--color-text-secondary)] bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-              Add a target role or education to see industry recommendations
+              Add a target role or education to see industry recommendations.
             </div>
           )}
         </div>

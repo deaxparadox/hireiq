@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
 import { useAuth } from '../../hooks/useAuth';
@@ -48,6 +48,20 @@ const MainLayout = () => {
   const handleSessionIdUpdate = useCallback((newSessionId: string) => {
     debugLog('🔑 MainLayout: SessionId updated:', newSessionId);
     setSessionId(newSessionId);
+  }, []);
+
+  // Ref to hold ChatInterface's sendMessage function
+  const sendMessageRef = useRef<((msg: string) => void) | null>(null);
+
+  const handleSendMessageRef = useCallback((fn: (msg: string) => void) => {
+    sendMessageRef.current = fn;
+  }, []);
+
+  // Handler for industry search from PortfolioRenderer → closes modal, sends chat message
+  const handleSearchIndustry = useCallback((industry: string) => {
+    if (sendMessageRef.current) {
+      sendMessageRef.current(`Show me companies in ${industry}`);
+    }
   }, []);
 
   // Show loading spinner while authentication is initializing
@@ -103,6 +117,7 @@ const MainLayout = () => {
           profile={profile}
           sessionId={sessionId}
           onProfileUpdate={handleProfileUpdate}
+          onSearchIndustry={handleSearchIndustry}
         />
       </div>
 
@@ -118,6 +133,7 @@ const MainLayout = () => {
             sidebarCollapsed={true}
             onProfileUpdate={handleProfileUpdate}
             onSessionIdUpdate={handleSessionIdUpdate}
+            onSendMessageRef={handleSendMessageRef}
           />
         </div>
       </div>

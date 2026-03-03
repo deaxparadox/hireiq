@@ -1,6 +1,7 @@
 # backend/services/user/portfolio_service.py
 
 import logging
+import re
 import time
 from typing import Dict, Any, List, Optional, Tuple
 
@@ -10,6 +11,8 @@ from models.portfolio_schemas import (
     StrengthItem,
     GrowthEdge,
     InterviewProfile,
+    InterviewProfileHint,
+    RecruiterView,
     SkillGapItem,
     SkillPlan,
     IndustryFit,
@@ -21,6 +24,179 @@ from core.llm import llm
 from config.dimension_templates import DIMENSION_TEMPLATES
 
 logger = logging.getLogger(__name__)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# MODULE-LEVEL CONSTANTS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Certification name patterns to filter out of skill gaps
+CERT_PATTERNS = frozenset({
+    "certified", "certificate", "certification",
+    "specialty", "associate", "professional exam",
+})
+
+# Static map: skill name → 1 sentence explaining why it matters
+WHY_IT_MATTERS: Dict[str, str] = {
+    "mlops": "Lets you take models from notebooks into reliable production pipelines.",
+    "kubernetes": "Required for deploying and scaling ML services in production.",
+    "docker": "Standard containerization for reproducible ML environments.",
+    "spark": "Handles large-scale data processing for training pipelines.",
+    "airflow": "Orchestrates complex ML workflows and scheduled retraining.",
+    "terraform": "Enables infrastructure-as-code for repeatable ML deployments.",
+    "sql": "Essential for data extraction and feature engineering.",
+    "python": "The primary language for ML, data science, and automation.",
+    "pytorch": "Leading deep learning framework for research and production.",
+    "tensorflow": "Widely adopted deep learning framework with strong deployment tooling.",
+    "aws": "Cloud infrastructure skills are expected for production ML roles.",
+    "gcp": "Google Cloud ML tools are widely used in ML-first organizations.",
+    "azure": "Enterprise ML deployments increasingly rely on Azure ML services.",
+    "react": "The most popular frontend framework for building web applications.",
+    "typescript": "Adds type safety to JavaScript for larger, more maintainable codebases.",
+    "java": "A core language for backend services and enterprise applications.",
+    "go": "Increasingly used for high-performance backend services and infrastructure.",
+    "rust": "Growing demand for systems programming with memory safety guarantees.",
+    "kafka": "Standard for real-time event streaming and data pipelines.",
+    "redis": "In-memory data store used for caching and real-time features.",
+    "elasticsearch": "Powers search and analytics across large datasets.",
+    "graphql": "Modern API query language used in many frontend-backend architectures.",
+    "ci/cd": "Continuous integration and deployment is expected in modern engineering.",
+    "agile": "Agile methodology is standard for software team collaboration.",
+    "scrum": "Common project management framework for engineering teams.",
+    "figma": "The industry-standard tool for collaborative UI/UX design.",
+    "tableau": "Leading business intelligence tool for data visualization.",
+    "powerbi": "Microsoft's BI tool widely used in enterprise analytics.",
+    "dbt": "The standard for analytics engineering and data transformation.",
+    "snowflake": "Cloud data warehouse increasingly adopted for analytics workloads.",
+    "pandas": "Core Python library for data manipulation and analysis.",
+    "numpy": "Fundamental library for numerical computing in Python.",
+    "scikit-learn": "Essential library for classical machine learning algorithms.",
+    "opencv": "Standard library for computer vision tasks.",
+    "nlp": "Natural language processing is a fast-growing ML specialization.",
+    "deep learning": "Core competency for advanced ML roles in vision, NLP, and generative AI.",
+    "reinforcement learning": "Specialized ML technique for decision-making and robotics.",
+    "computer vision": "Growing specialization for visual AI applications.",
+    "data engineering": "Builds the pipelines that feed ML models with clean data.",
+    "feature engineering": "Critical skill for translating raw data into model-ready features.",
+    "model deployment": "Bridges the gap between ML research and production value.",
+    "a/b testing": "Essential for measuring the real-world impact of ML models.",
+    "statistics": "Foundational for rigorous data analysis and model evaluation.",
+    "linear algebra": "Mathematical foundation for understanding ML algorithms.",
+    "distributed systems": "Required for building scalable data and ML infrastructure.",
+}
+
+# Static mapping: taxonomy node key → (display vertical name, demand hint)
+INDUSTRY_VERTICAL_MAP: Dict[str, Tuple[str, str]] = {
+    "machine_learning": ("Technology", "High demand globally"),
+    "artificial_intelligence": ("Technology", "High demand globally"),
+    "deep_learning": ("Technology", "High demand globally"),
+    "dl": ("Technology", "High demand globally"),
+    "information": ("Technology", "High demand globally"),
+    "information_technology": ("Technology", "High demand globally"),
+    "software": ("Technology", "High demand globally"),
+    "finance_insurance": ("Finance & Insurance", "Strong demand, competitive"),
+    "finance": ("Finance & Insurance", "Strong demand, competitive"),
+    "banking": ("Finance & Insurance", "Strong demand, competitive"),
+    "other_professional": ("Professional Services", "Steady demand"),
+    "professional_services": ("Professional Services", "Steady demand"),
+    "consulting": ("Professional Services", "Steady demand"),
+    "health_care": ("Healthcare", "Growing demand, especially AI/ML"),
+    "healthcare": ("Healthcare", "Growing demand, especially AI/ML"),
+    "biotech": ("Healthcare & Biotech", "Growing demand"),
+    "pharmaceutical": ("Healthcare & Biotech", "Growing demand"),
+    "manufacturing": ("Manufacturing", "Growing demand for automation"),
+    "mining_oil_gas": ("Energy & Oil/Gas", "Highly paid, cyclical"),
+    "energy": ("Energy & Utilities", "Emerging demand for tech roles"),
+    "utilities": ("Energy & Utilities", "Emerging demand for tech roles"),
+    "transportation_warehousing": ("Logistics & Transportation", "Growing with automation"),
+    "logistics": ("Logistics & Transportation", "Growing with automation"),
+    "retail_trade": ("Retail & E-Commerce", "High demand for data roles"),
+    "retail": ("Retail & E-Commerce", "High demand for data roles"),
+    "ecommerce": ("Retail & E-Commerce", "High demand for data roles"),
+    "e_commerce": ("Retail & E-Commerce", "High demand for data roles"),
+    "education": ("Education & EdTech", "Growing demand for tech integration"),
+    "edtech": ("Education & EdTech", "Growing demand for tech integration"),
+    "government": ("Government & Public Sector", "Stable demand, security clearance valued"),
+    "defense": ("Aerospace & Defense", "Niche but growing"),
+    "aerospace": ("Aerospace & Defense", "Niche but growing"),
+    "automotive": ("Automotive", "Growing demand for ML in autonomous systems"),
+    "telecommunications": ("Telecommunications", "Steady demand"),
+    "media": ("Media & Entertainment", "Creative tech demand growing"),
+    "entertainment": ("Media & Entertainment", "Creative tech demand growing"),
+    "gaming": ("Gaming", "Growing demand for ML and real-time systems"),
+    "real_estate": ("Real Estate & PropTech", "Emerging tech adoption"),
+    "agriculture": ("Agriculture & AgTech", "Emerging demand for data roles"),
+    # Technology subcategories
+    "computer_systems": ("Technology", "High demand globally"),
+    "data_analytics": ("Technology", "High demand globally"),
+    "data_processing": ("Technology", "High demand globally"),
+    "data_science_consulting": ("Technology", "High demand globally"),
+    "enterprise_software": ("Technology", "High demand globally"),
+    "cybersecurity": ("Technology", "High demand globally"),
+    "cloud_transformation": ("Technology", "High demand globally"),
+    "internet_publishing": ("Technology", "High demand globally"),
+    "computer_electronic": ("Technology", "High demand globally"),
+    "nlp_language": ("Technology", "High demand globally"),
+    "computer_vision": ("Technology", "High demand globally"),
+    "big_data_platforms": ("Technology", "High demand globally"),
+    "ai_automation": ("Technology", "High demand globally"),
+    "digital_transformation": ("Technology", "High demand globally"),
+    "b2b_saas": ("Technology", "High demand globally"),
+    # Finance subcategories
+    "fintech": ("Finance & Insurance", "Strong demand, competitive"),
+    "investment_banking": ("Finance & Insurance", "Strong demand, competitive"),
+    "asset_management": ("Finance & Insurance", "Strong demand, competitive"),
+    "financial_analytics": ("Finance & Insurance", "Strong demand, competitive"),
+    # Healthcare subcategories
+    "healthcare_social": ("Healthcare", "Growing demand, especially AI/ML"),
+    "digital_health": ("Healthcare & Biotech", "Growing demand"),
+    "biotechnology": ("Healthcare & Biotech", "Growing demand"),
+    # Professional Services subcategories
+    "professional_scientific": ("Professional Services", "Steady demand"),
+    "management_consulting": ("Professional Services", "Steady demand"),
+    "professional_training": ("Professional Services", "Steady demand"),
+    # Education subcategories
+    "educational_services": ("Education & EdTech", "Growing demand for tech integration"),
+    "colleges_universities": ("Education & EdTech", "Growing demand for tech integration"),
+    "business_schools": ("Education & EdTech", "Growing demand for tech integration"),
+    # Other
+    "accommodation_food": ("Hospitality & Tourism", "Growing with tech adoption"),
+    "public_administration": ("Government & Public Sector", "Stable demand"),
+    "wholesale_trade": ("Wholesale & Distribution", "Steady demand"),
+}
+
+# STEM boost industries for candidates with engineering education + ML skills
+STEM_BOOST_INDUSTRIES: List[Tuple[str, str, str]] = [
+    ("Energy & Oil/Gas", "Strong fit for STEM graduates with ML skills", "Highly paid, cyclical"),
+    ("Automotive", "Growing demand for ML in autonomous systems", "Emerging demand"),
+    ("Aerospace & Defense", "ML applications in simulation and analytics", "Niche but growing"),
+    ("Manufacturing", "Industry 4.0 drives demand for ML engineers", "Growing demand for automation"),
+    ("Healthcare & Biotech", "ML applications in diagnostics and drug discovery", "Growing demand"),
+]
+
+# Role family → generic interview tips (when no assessment is available)
+ROLE_FAMILY_HINTS: Dict[str, List[str]] = {
+    "engineering": [
+        "Practice explaining 2-3 projects using problem \u2192 approach \u2192 impact.",
+        "Prepare to discuss a system design decision and its trade-offs.",
+    ],
+    "data_ml": [
+        "Practice explaining 2-3 projects using problem \u2192 approach \u2192 impact.",
+        "Be ready to discuss how you evaluate model performance in production.",
+    ],
+    "product": [
+        "Prepare a story about a product decision you influenced with data.",
+        "Practice explaining how you prioritize features across stakeholders.",
+    ],
+    "design": [
+        "Walk through your design process for a real project you shipped.",
+        "Practice explaining how you handle feedback and iterate on designs.",
+    ],
+    "default": [
+        "Practice explaining 2-3 projects using problem \u2192 approach \u2192 impact.",
+        "Prepare a 2-minute career story that explains your transitions logically.",
+    ],
+}
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -123,6 +299,139 @@ def _sanitize_skills(raw: Any) -> List[str]:
     return [str(s).strip() for s in raw if s and str(s).strip()]
 
 
+def _match_label(pct: float) -> str:
+    """Map match percentage to a human-readable label. Pure function."""
+    if pct >= 80:
+        return "High fit"
+    if pct >= 50:
+        return "Strong emerging fit"
+    if pct >= 20:
+        return "Developing fit"
+    return "Early in journey"
+
+
+def _is_certification(name: str) -> bool:
+    """Check if a skill name looks like a certification. Pure function."""
+    name_lower = name.lower()
+    return any(pat in name_lower for pat in CERT_PATTERNS)
+
+
+def _why_it_matters(skill_name: str, target_role: str) -> str:
+    """Return a 1-sentence explanation of why a skill matters. Pure function.
+
+    Checks the static WHY_IT_MATTERS map first, then falls back to a generic sentence.
+    """
+    key = skill_name.lower().replace(" ", "").replace("-", "")
+    for k, v in WHY_IT_MATTERS.items():
+        k_normalized = k.replace(" ", "").replace("-", "")
+        if k_normalized in key or key in k_normalized:
+            return v
+    return f"Frequently required for {target_role} positions."
+
+
+def _build_interview_summary(
+    strengths: List[StrengthItem],
+    growth_edge: Optional[GrowthEdge],
+) -> str:
+    """Build a 1-sentence recruiter-language summary from scores. Pure, no LLM."""
+    strength_labels = [s.label.lower() for s in strengths[:2]]
+
+    if len(strength_labels) == 2:
+        summary = f"Comes across as {strength_labels[0]} with {strength_labels[1]}"
+    elif len(strength_labels) == 1:
+        summary = f"Demonstrates {strength_labels[0]}"
+    else:
+        return "Assessment data available but no standout strengths identified."
+
+    if growth_edge:
+        summary += f", but could {growth_edge.label.lower()}"
+
+    return summary + "."
+
+
+def _build_recruiter_view(
+    assessment: Dict[str, Any],
+    templates: Dict[str, Dict[str, str]],
+) -> RecruiterView:
+    """Build RecruiterView from assessment scores. Pure, no LLM."""
+    dims = [
+        (dim, assessment.get(dim))
+        for dim in templates
+        if isinstance(assessment.get(dim), (int, float))
+    ]
+    dims_sorted = sorted(dims, key=lambda x: x[1], reverse=True)
+
+    # Top 1-2 strengths (score >= 0.7)
+    key_strengths: List[str] = []
+    for dim, score in dims_sorted:
+        if score >= 0.7 and len(key_strengths) < 2:
+            key_strengths.append(templates[dim]["recruiter_strength"])
+
+    # 0-1 concerns (lowest score, only if <= 0.6)
+    concerns: List[str] = []
+    if dims_sorted:
+        lowest_dim, lowest_score = dims_sorted[-1]
+        if lowest_score <= 0.6:
+            concerns.append(templates[lowest_dim]["recruiter_concern"])
+
+    return RecruiterView(key_strengths=key_strengths, concerns=concerns)
+
+
+def _get_role_family(target_role: Optional[str]) -> str:
+    """Classify a target role into a role family for interview hints. Pure function."""
+    if not target_role:
+        return "default"
+    role_lower = target_role.lower()
+    if any(kw in role_lower for kw in ["ml", "machine learning", "data scientist", "data engineer", "ai "]):
+        return "data_ml"
+    if any(kw in role_lower for kw in ["product manager", "product owner", "pm"]):
+        return "product"
+    if any(kw in role_lower for kw in ["designer", "ux", "ui"]):
+        return "design"
+    if any(kw in role_lower for kw in ["engineer", "developer", "sre", "devops", "architect"]):
+        return "engineering"
+    return "default"
+
+
+def _map_to_vertical(industry_key: str, industry_name: str) -> Tuple[Optional[str], Optional[str]]:
+    """Map industry key to a vertical name + demand hint. Pure function.
+
+    Returns (None, None) if no mapping exists — caller must skip this entry.
+    """
+    key_lower = industry_key.lower()
+
+    # 1. Direct lookup
+    if key_lower in INDUSTRY_VERTICAL_MAP:
+        return INDUSTRY_VERTICAL_MAP[key_lower]
+
+    # 2. Substring fallback: check if any map key is a substring of industry_key
+    for map_key, (display, hint) in INDUSTRY_VERTICAL_MAP.items():
+        if map_key in key_lower:
+            return display, hint
+
+    # 3. No match → drop (do NOT pass through raw taxonomy name)
+    return None, None
+
+
+def _should_boost_stem(profile_data: Dict[str, Any]) -> bool:
+    """Check if user has STEM/engineering education + ML/data skills. Pure function."""
+    education = profile_data.get("resume_education", [])
+    skills = _sanitize_skills(profile_data.get("resume_skills"))
+
+    stem_keywords = ["engineering", "science", "physics", "math", "computer", "statistics"]
+    ml_keywords = ["python", "tensorflow", "pytorch", "ml", "machine learning", "deep learning"]
+
+    has_stem_edu = any(
+        any(kw in str(e).lower() for kw in stem_keywords)
+        for e in (education if isinstance(education, list) else [])
+    )
+    has_ml_skills = any(
+        any(kw in s.lower() for kw in ml_keywords)
+        for s in skills
+    )
+    return has_stem_edu and has_ml_skills
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # SERVICE CLASS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -180,10 +489,26 @@ class PortfolioGeneratorService:
             except Exception as e:
                 logger.error("Failed to fetch assessments for user %s: %s", user_id, e)
 
-        # 3. Interview profile (pure)
+        # 3. Interview profile (pure) + summary + recruiter_view
         interview_profile: Optional[InterviewProfile] = None
+        interview_profile_hints: Optional[List[InterviewProfileHint]] = None
         if assessment_data:
             interview_profile = _build_interview_profile(assessment_data)
+            if interview_profile:
+                # Add 1-sentence summary
+                interview_profile.summary = _build_interview_summary(
+                    interview_profile.strengths, interview_profile.growth_edge
+                )
+                # Add recruiter view
+                interview_profile.recruiter_view = _build_recruiter_view(
+                    assessment_data, DIMENSION_TEMPLATES
+                )
+
+        # If no interview profile, provide generic hints based on role family
+        if interview_profile is None:
+            role_family = _get_role_family(target_role)
+            hints = ROLE_FAMILY_HINTS.get(role_family, ROLE_FAMILY_HINTS["default"])
+            interview_profile_hints = [InterviewProfileHint(tip=tip) for tip in hints]
 
         # 4. Skill plan via GraphInsightsService
         skill_plan = await self._build_skill_plan(profile_data, target_role, target_industry)
@@ -191,15 +516,18 @@ class PortfolioGeneratorService:
         # 5. Transferable industries via career_graph_service
         transferable_industries = await self._build_transferable_industries(profile_data)
 
-        # 6. LLM pitch (1 call)
+        # 6. LLM pitch (1 call) — strip name from prompt to avoid it in pitch
         pitch = headline  # fallback
         try:
             profile_summary = self._create_profile_summary(profile_data)
             if len(profile_summary) >= 50:
+                # Remove name line to avoid it appearing in pitch
+                profile_summary_for_llm = re.sub(r'^Name:.*\n?', '', profile_summary, flags=re.MULTILINE)
                 prompt = (
-                    f"Write a 2-3 sentence professional pitch for this person. "
-                    f"Be specific, no fluff. Do not use first person.\n\n"
-                    f"Profile:\n{profile_summary}\n\nPitch:"
+                    "Write a 2-3 sentence professional pitch for this person. "
+                    "Be specific, no fluff. Do not use first person. "
+                    "Do not include the person's name.\n\n"
+                    f"Profile:\n{profile_summary_for_llm}\n\nPitch:"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
@@ -208,7 +536,15 @@ class PortfolioGeneratorService:
         except Exception as e:
             logger.error("LLM pitch call failed, using headline fallback: %s", e)
 
-        # 7. Assemble
+        # 7. AI verified description
+        ai_verified_description: Optional[str] = None
+        if has_assessment:
+            ai_verified_description = (
+                "Scored on clarity, technical depth, ownership, and impact "
+                "based on a live AI conversation."
+            )
+
+        # 8. Assemble
         elapsed_ms = int((time.time() - t0) * 1000)
         completion = self._calculate_completion(profile_data)
 
@@ -223,8 +559,10 @@ class PortfolioGeneratorService:
                 pitch=pitch,
                 ai_verified=has_assessment,
                 credibility_score=credibility_score,
+                ai_verified_description=ai_verified_description,
             ),
             interview_profile=interview_profile,
+            interview_profile_hints=interview_profile_hints,
             skill_plan=skill_plan,
             transferable_industries=transferable_industries,
             metadata=PersonaMetadata(
@@ -254,6 +592,7 @@ class PortfolioGeneratorService:
             cache = get_ontology_cache()
             normalized_role, meta = cache.normalize_term(target_role, "professions")
             profession_key = meta.get("key", normalized_role)
+            display_role = normalized_role  # Always human-readable
 
             resume_skills = _sanitize_skills(profile_data.get("resume_skills"))
 
@@ -263,28 +602,57 @@ class PortfolioGeneratorService:
                 target_role_key=profession_key,
             )
 
+            # Fallback: if match_pct is 0 and user has skills, try full name as key
+            if gap_result and gap_result.get("match_pct", 0) == 0.0 and resume_skills:
+                alt_key = normalized_role.lower().replace(" ", "_")
+                if alt_key != profession_key:
+                    alt_result = svc.skill_gap(
+                        user_skills=resume_skills,
+                        target_role_key=alt_key,
+                    )
+                    if alt_result and alt_result.get("match_pct", 0) > 0:
+                        gap_result = alt_result
+                        profession_key = alt_key
+
             if not gap_result:
                 return None
 
-            # Build skill gap items from top 2-5 missing skills (already sorted by weight)
+            # Deduplicate missing skills by canonical name
             missing = gap_result.get("missing_skills", [])
+            seen_names: set = set()
+            unique_skills: List[Dict[str, Any]] = []
+            for item in missing:
+                name_lower = item.get("name", "").lower()
+                if name_lower and name_lower not in seen_names:
+                    seen_names.add(name_lower)
+                    unique_skills.append(item)
+
+            # Filter out certifications
+            unique_skills = [s for s in unique_skills if not _is_certification(s.get("name", ""))]
+
+            # Build skill gap items from top 5 (after dedup + cert filter)
             hard_skill_gaps: List[SkillGapItem] = []
-            for item in missing[:5]:
+            for item in unique_skills[:5]:
+                skill_name = item.get("name", item.get("skill_id", "Unknown"))
                 reason = f"Key requirement for {target_role} roles"
                 if target_industry:
                     reason += f" in {target_industry}"
                 reason += "."
                 hard_skill_gaps.append(
                     SkillGapItem(
-                        skill=item.get("name", item.get("skill_id", "Unknown")),
+                        skill=skill_name,
                         reason=reason,
+                        why_it_matters=_why_it_matters(skill_name, target_role),
                         suggested_providers=["Coursera", "Udemy"],
                     )
                 )
 
+            match_pct = gap_result.get("match_pct", 0.0)
+
             return SkillPlan(
-                target_role=gap_result.get("target_role", target_role),
-                match_pct=gap_result.get("match_pct", 0.0),
+                target_role=display_role,
+                match_pct=match_pct,
+                match_label=_match_label(match_pct),
                 hard_skill_gaps=hard_skill_gaps,
             )
 
@@ -309,6 +677,7 @@ class PortfolioGeneratorService:
             primary_fits: List[IndustryFit] = []
             also_fits: List[IndustryFit] = []
             seen_keys: set = set()
+            seen_verticals: set = set()  # Track mapped vertical names to dedup
 
             # P→I: profession-based industries
             target_role = profile_data.get("target_role")
@@ -317,17 +686,33 @@ class PortfolioGeneratorService:
                 profession_key = role_meta.get("key", target_role)
                 try:
                     p2i_results = graph_svc.get_industries(profession_key, limit=3)
+
+                    # Fallback: try full name as key if no results
+                    if not p2i_results:
+                        normalized_role, _ = cache.normalize_term(target_role, "professions")
+                        alt_key = normalized_role.lower().replace(" ", "_")
+                        if alt_key != profession_key:
+                            p2i_results = graph_svc.get_industries(alt_key, limit=3)
+                            if p2i_results:
+                                profession_key = alt_key
+
                     for match in p2i_results:
                         key = match.to_key
                         if key not in seen_keys:
                             seen_keys.add(key)
-                            primary_fits.append(
-                                IndustryFit(
-                                    industry=match.to_name,
-                                    reason=f"Top industry for {target_role} professionals (rank #{match.rank})",
-                                    source="profession",
+                            display_name, demand_hint = _map_to_vertical(key, match.to_name)
+                            if display_name is None:
+                                continue  # Skip unmapped taxonomy entries
+                            if display_name not in seen_verticals:
+                                seen_verticals.add(display_name)
+                                primary_fits.append(
+                                    IndustryFit(
+                                        industry=display_name,
+                                        reason=f"Top industry for {target_role} professionals (rank #{match.rank})",
+                                        source="profession",
+                                        demand_hint=demand_hint,
+                                    )
                                 )
-                            )
                 except Exception as e:
                     logger.warning("P\u2192I graph call failed: %s", e)
 
@@ -341,13 +726,21 @@ class PortfolioGeneratorService:
                         key = item.get("industry_key", "")
                         if key and key not in seen_keys:
                             seen_keys.add(key)
-                            also_fits.append(
-                                IndustryFit(
-                                    industry=item.get("industry_name", key),
-                                    reason=item.get("why", "Relevant to your education background"),
-                                    source="education",
-                                )
+                            display_name, demand_hint = _map_to_vertical(
+                                key, item.get("industry_name", key)
                             )
+                            if display_name is None:
+                                continue  # Skip unmapped taxonomy entries
+                            if display_name not in seen_verticals:
+                                seen_verticals.add(display_name)
+                                also_fits.append(
+                                    IndustryFit(
+                                        industry=display_name,
+                                        reason=item.get("why", "Relevant to your education background"),
+                                        source="education",
+                                        demand_hint=demand_hint,
+                                    )
+                                )
                 except Exception as e:
                     logger.warning("E\u2192I graph call failed: %s", e)
 
@@ -360,15 +753,45 @@ class PortfolioGeneratorService:
                                 key = ind.get("to_key") or ind.get("industry_key", "")
                                 if key and key not in seen_keys:
                                     seen_keys.add(key)
-                                    also_fits.append(
-                                        IndustryFit(
-                                            industry=ind.get("to_name") or ind.get("industry_name", key),
-                                            reason=f"Via {prof.get('profession_name', 'related profession')} career path",
-                                            source="education_career_path",
-                                        )
+                                    display_name, demand_hint = _map_to_vertical(
+                                        key, ind.get("to_name") or ind.get("industry_name", key)
                                     )
+                                    if display_name is None:
+                                        continue  # Skip unmapped taxonomy entries
+                                    if display_name not in seen_verticals:
+                                        seen_verticals.add(display_name)
+                                        also_fits.append(
+                                            IndustryFit(
+                                                industry=display_name,
+                                                reason=f"Via {prof.get('profession_name', 'related profession')} career path",
+                                                source="education_career_path",
+                                                demand_hint=demand_hint,
+                                            )
+                                        )
                 except Exception as e:
                     logger.warning("E\u2192P\u2192I graph call failed: %s", e)
+
+            # STEM boost: engineering edu + ML skills → add relevant verticals
+            if _should_boost_stem(profile_data):
+                boost_added = 0
+                for boost_name, boost_reason, boost_hint in STEM_BOOST_INDUSTRIES:
+                    if boost_name not in seen_verticals:
+                        seen_verticals.add(boost_name)
+                        also_fits.append(
+                            IndustryFit(
+                                industry=boost_name,
+                                reason=boost_reason,
+                                source="education",
+                                demand_hint=boost_hint,
+                            )
+                        )
+                        boost_added += 1
+                        if boost_added >= 2:
+                            break
+
+            # Cap lists to avoid overwhelming the UI
+            primary_fits = primary_fits[:3]
+            also_fits = also_fits[:4]
 
             if not primary_fits and not also_fits:
                 return None
@@ -384,17 +807,49 @@ class PortfolioGeneratorService:
         profile_data: Dict[str, Any],
         cache: Any,
     ) -> Optional[str]:
-        """Extract normalized education key from profile data."""
+        """Extract normalized education key from profile data.
+
+        Tries multiple candidates: explicit field/major, extracted discipline
+        from degree string, and slug-form direct lookup.
+        """
         education = profile_data.get("resume_education")
-        if not education:
+        if not education or not isinstance(education, list) or len(education) == 0:
             return None
-        if isinstance(education, list) and len(education) > 0:
-            first = education[0]
-            if isinstance(first, dict):
-                field = first.get("field") or first.get("degree") or first.get("major")
-                if field:
-                    _, meta = cache.normalize_term(str(field), "education")
-                    return meta.get("key", str(field))
+
+        first = education[0]
+        if not isinstance(first, dict):
+            return None
+
+        candidates: List[str] = []
+
+        # 1. Explicit field of study
+        field = first.get("field") or first.get("major")
+        if field:
+            candidates.append(str(field))
+
+        # 2. Extract discipline from degree string (e.g. "MSc in Aerospace Engineering")
+        degree = first.get("degree", "")
+        if degree:
+            match = re.search(r'(?:in|of)\s+(.+)', str(degree), re.IGNORECASE)
+            if match:
+                candidates.append(match.group(1).strip())
+            candidates.append(str(degree))
+
+        # 3. Try each candidate via normalize_term
+        for candidate in candidates:
+            _, meta = cache.normalize_term(candidate, "education")
+            key = meta.get("key")
+            if key:
+                return key
+
+        # 4. Try slug-form direct lookup
+        for candidate in candidates:
+            slug = candidate.lower().replace(" ", "_")
+            _, meta = cache.normalize_term(slug, "education")
+            key = meta.get("key")
+            if key:
+                return key
+
         return None
 
     # ─── Shared helpers ──────────────────────────────────────────────────

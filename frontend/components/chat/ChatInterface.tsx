@@ -18,13 +18,15 @@ interface ChatInterfaceProps {
   sidebarCollapsed: boolean;
   onProfileUpdate?: (profile: Record<string, any>) => void;
   onSessionIdUpdate?: (sessionId: string) => void;
+  onSendMessageRef?: (fn: (msg: string) => void) => void;
 }
 
 const ChatInterface: React.FC<ChatInterfaceProps> = ({
   fileUploadTrigger,
   sidebarCollapsed,
   onProfileUpdate,
-  onSessionIdUpdate
+  onSessionIdUpdate,
+  onSendMessageRef
 }) => {
   const {
     messages,
@@ -140,6 +142,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       onSessionIdUpdate(sessionId);
     }
   }, [sessionId, onSessionIdUpdate]);
+
+  // Expose sendMessage to parent via callback ref
+  useEffect(() => {
+    if (onSendMessageRef) {
+      onSendMessageRef(sendMessage);
+    }
+  }, [onSendMessageRef, sendMessage]);
 
   // Handle file upload from sidebar
   useEffect(() => {

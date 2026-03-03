@@ -22,6 +22,7 @@ interface ProfileModalProps {
   userToken?: string;
   /** When true (e.g. Personalize flow), show voice first then form after save. When false (Profile button), show form immediately with fetched data. */
   startWithVoice?: boolean;
+  onSearchIndustry?: (industry: string) => void;
 }
 
 // All profile fields for accurate completion calculation
@@ -124,7 +125,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   currentProfile = {},
   onProfileUpdate,
   userToken,
-  startWithVoice = true
+  startWithVoice = true,
+  onSearchIndustry
 }) => {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
@@ -140,6 +142,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Ref for portfolio cache clear (used when profile is saved so Persona tab can regenerate)
   const portfolioCacheClearRef = useRef<{ clearCache?: () => void }>({});
+
+  // Wrapper: close modal first, then trigger industry search after brief delay
+  const handleSearchIndustry = (industry: string) => {
+    onClose();
+    setTimeout(() => {
+      onSearchIndustry?.(industry);
+    }, 150);
+  };
 
   const REQUIRED_PROFILE_FIELDS = [
     'resume_full_name', 'resume_email', 'target_role', 'target_industry',
@@ -529,6 +539,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     userToken={userToken}
                     manualTrigger={true}
                     onCacheClear={portfolioCacheClearRef as unknown as () => void}
+                    onSearchIndustry={onSearchIndustry ? handleSearchIndustry : undefined}
                   />
                 </div>
               )}
