@@ -199,14 +199,6 @@
   overflow-x: auto;
 }
 
-/* ========== TEMPLATE SPECIFIC ========== */
-.engineer-portfolio,
-.designer-portfolio,
-.manager-portfolio,
-.dynamic-portfolio {
-  animation: fadeIn 0.5s ease-out;
-}
-
 /* Badge styles */
 .skill-badge,
 .cert-badge {

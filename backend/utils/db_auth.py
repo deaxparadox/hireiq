@@ -165,6 +165,31 @@ class DatabaseAuthManager:
             logger.error(f"Failed to get user profile {user_id}: {e}")
             return None
     
+    async def get_user_assessments(self, user_id: str) -> Optional[Dict[str, Any]]:
+        """Fetch latest assessment scores for a user from user_assessments table.
+        Returns None if no assessment row exists."""
+        if not self.supabase:
+            return None
+
+        try:
+            result = (
+                self.supabase.table('user_assessments')
+                .select('*')
+                .eq('user_id', user_id)
+                .order('created_at', desc=True)
+                .limit(1)
+                .execute()
+            )
+
+            if result.data and len(result.data) > 0:
+                logger.info(f"Found assessment for user {user_id}")
+                return result.data[0]
+            return None
+
+        except Exception as e:
+            logger.error(f"Failed to get user assessments for {user_id}: {e}")
+            return None
+
     async def upsert_user_profile(self, user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
         """
         FIXED: Removed email field from database insert, fixed field mappings
@@ -803,6 +828,10 @@ async def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
     """Get user profile from database (PRESERVED)"""
     print(f"🔍 MAIN->DB: get_user_profile({user_id})")
     return await db_auth_manager.get_user_profile(user_id)
+
+async def get_user_assessments(user_id: str) -> Optional[Dict[str, Any]]:
+    """Fetch latest assessment scores for a user from user_assessments table."""
+    return await db_auth_manager.get_user_assessments(user_id)
 
 async def get_user_conversations(user_id: str, limit: int = 10) -> List[Dict[str, Any]]:
     """Get user's recent conversations (PRESERVED)"""

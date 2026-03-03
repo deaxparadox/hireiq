@@ -1,116 +1,98 @@
 // frontend/components/portfolio/PortfolioRenderer.tsx
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
-  BriefcaseIcon,
-  CodeBracketIcon,
-  AcademicCapIcon,
-  UserGroupIcon,
-  LightBulbIcon,
-  ChartBarIcon,
-  BuildingOfficeIcon,
-  GlobeAltIcon,
   DocumentTextIcon,
-  StarIcon
+  CheckBadgeIcon,
+  SparklesIcon,
+  AcademicCapIcon,
+  ArrowTrendingUpIcon,
+  LightBulbIcon,
+  BuildingOfficeIcon,
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
-import EngineerTemplate from './templates/EngineerTemplate';
-import DesignerTemplate from './templates/DesignerTemplate';
-import ManagerTemplate from './templates/ManagerTemplate';
-import DynamicTemplate from './templates/DynamicTemplate';
 import '../../styles/Portfolio.css';
 
-// TypeScript interfaces
-export interface PortfolioSection {
-  title: string;
-  fields: string[];
-  text?: string;
-  layout: 'list' | 'grid' | 'narrative' | 'badges';
-  priority: number;
-  icon?: string;
-  data?: {
-    skill_matrix?: Array<{
-      skill: string;
-      proof_impact?: string;
-      impact?: string;
-      transferable_trait?: string;
-      applies_to?: string;
-    }>;
-    industry_matrix?: Array<{
-      industry: string;
-      stars: number;
-      value_prop: string;
-    }>;
-    hidden_assets?: Array<{
-      asset: string;
-      value: string;
-    }>;
-    personality?: string;
-    superpowers?: string[];
-    growth_edge?: string[];
-    career_path?: string;
-    accelerators?: Array<{
-      status: string;
-      action: string;
-      note?: string;
-    }>;
-    [key: string]: unknown;
-  };
+// ═══════════════════════════════════════════════════════════════════════════════
+// TypeScript interfaces matching PersonaSummaryResponse from backend
+// ═══════════════════════════════════════════════════════════════════════════════
+
+interface PersonaBlock {
+  headline: string;
+  pitch: string;
+  ai_verified: boolean;
+  credibility_score: number | null;
 }
 
-export interface PortfolioData {
-  template: string;
-  persona: string;
-  professional_summary: string;
-  sections: PortfolioSection[];
-  field_order: string[];
-  metadata: {
-    total_fields: number;
-    filled_fields: number;
-    completion_percentage: number;
-  };
-  confidence: number;
+interface StrengthItem {
+  label: string;
+  description: string;
+  dimension: string;
+  score: number;
 }
 
+interface GrowthEdge {
+  label: string;
+  diagnosis: string;
+  tip: string;
+  dimension: string;
+  score: number;
+}
 
-// Icon mapping
-const iconMap: Record<string, React.ComponentType<any>> = {
-  briefcase: BriefcaseIcon,
-  code: CodeBracketIcon,
-  graduation: AcademicCapIcon,
-  users: UserGroupIcon,
-  lightbulb: LightBulbIcon,
-  chart: ChartBarIcon,
-  building: BuildingOfficeIcon,
-  globe: GlobeAltIcon,
-  document: DocumentTextIcon,
-  star: StarIcon,
-};
+interface InterviewProfile {
+  strengths: StrengthItem[];
+  growth_edge: GrowthEdge | null;
+}
 
-// Template registry
-const templateRegistry: Record<string, React.ComponentType<any>> = {
-  'engineer_profile': EngineerTemplate,
-  'designer_profile': DesignerTemplate,
-  'manager_profile': ManagerTemplate,
-  'dynamic_profile': DynamicTemplate,
-};
+interface SkillGapItem {
+  skill: string;
+  reason: string;
+  suggested_providers: string[];
+}
 
-// Profile fields list (27 total) - used for counting filled fields
-// Must match backend/models/profile.py and frontend/components/profile/ProfileModal.tsx
+interface SkillPlan {
+  target_role: string;
+  match_pct: number;
+  hard_skill_gaps: SkillGapItem[];
+}
+
+interface IndustryFit {
+  industry: string;
+  reason: string;
+  source: string;
+}
+
+interface TransferableIndustries {
+  primary: IndustryFit[];
+  also_fits: IndustryFit[];
+}
+
+interface PersonaMetadata {
+  has_assessment: boolean;
+  profile_completion: number;
+  llm_calls: number;
+  generation_time_ms: number;
+}
+
+interface PersonaSummaryResponse {
+  persona: PersonaBlock;
+  interview_profile: InterviewProfile | null;
+  skill_plan: SkillPlan | null;
+  transferable_industries: TransferableIndustries | null;
+  metadata: PersonaMetadata;
+}
+
+// Profile fields list (27 total)
 const PROFILE_FIELDS = [
-  // Essential (10)
   'target_role', 'target_industry', 'target_company_type', 'target_location',
   'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
   'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
-  // Career Priorities (6)
   'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
   'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
-  // Soft Skills (4)
   'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
-  // Resume (7)
   'current_role', 'resume_full_name', 'resume_email', 'resume_education',
-  'resume_work_experience', 'resume_skills', 'resume_certifications'
+  'resume_work_experience', 'resume_skills', 'resume_certifications',
 ];
 
 interface PortfolioRendererProps {
@@ -118,8 +100,8 @@ interface PortfolioRendererProps {
   sessionId?: string;
   userToken?: string;
   onError?: (error: string) => void;
-  manualTrigger?: boolean; // NEW: Only generate when manually triggered
-  onCacheClear?: () => void; // NEW: Callback to notify when cache is cleared
+  manualTrigger?: boolean;
+  onCacheClear?: () => void;
 }
 
 const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
@@ -127,116 +109,82 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   sessionId,
   userToken,
   onError,
-  manualTrigger = true, // NEW: Default to manual trigger only
-  onCacheClear // NEW: Callback to notify when cache is cleared
+  manualTrigger = true,
+  onCacheClear,
 }) => {
-  const [portfolioData, setPortfolioData] = useState<PortfolioData | null>(null);
+  const [personaData, setPersonaData] = useState<PersonaSummaryResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastProfileHash, setLastProfileHash] = useState<string>('');
-  const [hasTriggered, setHasTriggered] = useState(false); // NEW: Track if user has clicked to generate
+  const [hasTriggered, setHasTriggered] = useState(false);
 
-  // Helper function to generate profile hash
   const generateProfileHash = (profile: Record<string, any>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
-    return btoa(profileString).slice(0, 16); // Simple hash for frontend
+    return btoa(profileString).slice(0, 16);
   };
 
-  // NEW: Cache key for localStorage
-  const getCacheKey = (sessionId?: string, userToken?: string) => {
-    const identifier = userToken ? `user_${userToken.slice(-8)}` : `session_${sessionId}`;
-    return `portfolio_cache_${identifier}`;
+  const getCacheKey = (sid?: string, token?: string) => {
+    const identifier = token ? `user_${token.slice(-8)}` : `session_${sid}`;
+    return `persona_cache_${identifier}`;
   };
 
-  // NEW: Save portfolio to localStorage
-  const saveToCache = (data: PortfolioData, hash: string) => {
+  const saveToCache = (data: PersonaSummaryResponse, hash: string) => {
     try {
-      const cacheData = {
-        portfolio: data,
-        hash: hash,
-        timestamp: Date.now(),
-        sessionId: sessionId
-      };
+      const cacheData = { persona: data, hash, timestamp: Date.now(), sessionId };
       localStorage.setItem(getCacheKey(sessionId, userToken), JSON.stringify(cacheData));
-      debugLog('💾 Portfolio saved to cache with hash:', hash);
-    } catch (error) {
-      debugError('⚠️ Failed to save portfolio to cache:', error);
+      debugLog('Persona saved to cache with hash:', hash);
+    } catch (err) {
+      debugError('Failed to save persona to cache:', err);
     }
   };
 
-  // NEW: Load portfolio from localStorage
-  const loadFromCache = (currentHash: string) => {
+  const loadFromCache = (currentHash: string): PersonaSummaryResponse | null => {
     try {
       const cached = localStorage.getItem(getCacheKey(sessionId, userToken));
       if (!cached) return null;
-
       const cacheData = JSON.parse(cached);
-
-      // Check if hash matches (profile hasn't changed)
       if (cacheData.hash === currentHash) {
-        debugLog('✅ Portfolio loaded from cache with matching hash:', currentHash);
-        return cacheData.portfolio;
-      } else {
-        debugLog('❌ Cache hash mismatch, will regenerate. Cached:', cacheData.hash, 'Current:', currentHash);
-        // Clear outdated cache
-        localStorage.removeItem(getCacheKey(sessionId, userToken));
-        return null;
+        debugLog('Persona loaded from cache');
+        return cacheData.persona;
       }
-    } catch (error) {
-      debugError('⚠️ Failed to load portfolio from cache:', error);
+      localStorage.removeItem(getCacheKey(sessionId, userToken));
+      return null;
+    } catch (err) {
+      debugError('Failed to load persona from cache:', err);
       return null;
     }
   };
 
-  // NEW: Clear cache (called when profile is saved)
   const clearCache = () => {
     try {
       localStorage.removeItem(getCacheKey(sessionId, userToken));
-      debugLog('🗑️ Portfolio cache cleared');
-    } catch (error) {
-      debugError('⚠️ Failed to clear portfolio cache:', error);
+      debugLog('Persona cache cleared');
+    } catch (err) {
+      debugError('Failed to clear persona cache:', err);
     }
   };
 
-  debugLog('🎨 PortfolioRenderer rendered with:', {
-    profileDataKeys: Object.keys(profileData).length,
-    sessionId,
-    hasToken: !!userToken,
-    currentState: { portfolioData: !!portfolioData, isLoading, error }
-  });
-
-  // Function to generate portfolio with caching
   const generatePortfolio = async (forceRegenerate: boolean = false) => {
-    debugLog('🚀 generatePortfolio called', { forceRegenerate, manualTrigger, hasTriggered });
+    debugLog('generatePortfolio called', { forceRegenerate, manualTrigger, hasTriggered });
+    if (isLoading) return;
 
-    // Don't generate if already loading
-    if (isLoading) {
-      debugLog('⏸️ Already loading, skipping');
-      return;
-    }
-
-    // Check if profile data has changed
     const currentProfileHash = generateProfileHash(profileData);
 
-    // First, try to load from cache if not forcing regeneration
+    // Try cache first
     if (!forceRegenerate) {
-      const cachedPortfolio = loadFromCache(currentProfileHash);
-      if (cachedPortfolio) {
-        debugLog('🎯 Using cached portfolio');
-        setPortfolioData(cachedPortfolio);
+      const cachedPersona = loadFromCache(currentProfileHash);
+      if (cachedPersona) {
+        setPersonaData(cachedPersona);
         setLastProfileHash(currentProfileHash);
         setHasTriggered(true);
         return;
       }
     }
 
-    // Check if we already have current data and hash matches
-    if (!forceRegenerate && portfolioData && lastProfileHash === currentProfileHash) {
-      debugLog('✅ Profile unchanged and have portfolio data, skipping');
+    if (!forceRegenerate && personaData && lastProfileHash === currentProfileHash) {
       return;
     }
 
-    debugLog('📡 Starting portfolio generation...');
     setIsLoading(true);
     setError(null);
     setHasTriggered(true);
@@ -245,244 +193,375 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       const requestBody = {
         profile_data: profileData,
         session_id: sessionId,
-        include_narrative: true
+        include_narrative: true,
       };
-
-      debugLog('📡 Sending POST to /portfolio/generate');
-      debugLog('📡 Request body:', JSON.stringify(requestBody).substring(0, 200) + '...');
 
       const response = await fetch(`${API_URL}/portfolio/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(userToken && { 'Authorization': `Bearer ${userToken}` })
+          ...(userToken && { Authorization: `Bearer ${userToken}` }),
         },
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify(requestBody),
       });
 
-      debugLog('📡 Response status:', response.status);
-
       if (!response.ok) {
-        const errorText = await response.text();
-        debugError('❌ Error response:', errorText);
         throw new Error(`Server error: ${response.status}`);
       }
 
-      const data = await response.json();
-      debugLog('✅ Portfolio data received:', data);
+      const data: PersonaSummaryResponse = await response.json();
+      debugLog('Persona summary received:', data);
 
-      // Set the data, update hash, and save to cache
-      setPortfolioData(data);
+      setPersonaData(data);
       setLastProfileHash(currentProfileHash);
       saveToCache(data, currentProfileHash);
-      debugLog('✅ Portfolio data set in state, hash updated, and saved to cache');
-
-
     } catch (err: any) {
-      debugError('❌ Portfolio generation failed:', err);
-      const errorMsg = err.message || 'Failed to generate portfolio';
+      debugError('Persona generation failed:', err);
+      const errorMsg = err.message || 'Failed to generate persona';
       setError(errorMsg);
-      if (onError) {
-        onError(errorMsg);
-      }
+      if (onError) onError(errorMsg);
     } finally {
       setIsLoading(false);
-      debugLog('🏁 Generation complete, isLoading set to false');
     }
   };
 
-  // Effect to check cache on component mount and when profile data changes
+  // Check cache on mount
   useEffect(() => {
-    debugLog('📍 useEffect triggered - checking cache');
-
-    // Only try to load from cache on mount or when user has already triggered generation once
     if (!hasTriggered) {
-      debugLog('🔍 User has not triggered generation yet, checking cache for existing data...');
-
       const currentProfileHash = generateProfileHash(profileData);
-      const cachedPortfolio = loadFromCache(currentProfileHash);
-
-      if (cachedPortfolio) {
-        debugLog('✅ Found cached portfolio, loading it');
-        setPortfolioData(cachedPortfolio);
+      const cachedPersona = loadFromCache(currentProfileHash);
+      if (cachedPersona) {
+        setPersonaData(cachedPersona);
         setLastProfileHash(currentProfileHash);
         setHasTriggered(true);
-      } else {
-        debugLog('❌ No cached portfolio found');
       }
     }
 
-    // For manual trigger mode, don't auto-generate - user must click Persona tab
-    if (manualTrigger) {
-      debugLog('🔒 Manual trigger mode: waiting for user to click Persona tab');
-      return;
-    }
+    if (manualTrigger) return;
 
-    // Count only the 27 actual profile fields (not system fields like id, user_id, etc.)
     const filledFields = PROFILE_FIELDS.filter(field => {
       const value = profileData[field];
       return value && value !== '' && (!Array.isArray(value) || value.length > 0);
     }).length;
 
-    debugLog('📊 Profile has', filledFields, 'filled fields out of 27');
-
     if (filledFields >= 5 && hasTriggered) {
-      debugLog('✅ Enough data and user has triggered, checking if generation needed');
       generatePortfolio(false);
-    } else {
-      debugLog('⚠️ Not enough data or user has not triggered generation');
-      // Clear portfolio if we no longer have enough data
-      if (filledFields < 5 && portfolioData) {
-        setPortfolioData(null);
-        setLastProfileHash('');
-      }
+    } else if (filledFields < 5 && personaData) {
+      setPersonaData(null);
+      setLastProfileHash('');
     }
-  }, [JSON.stringify(profileData), hasTriggered]); // Depend on profile data and trigger state
+  }, [JSON.stringify(profileData), hasTriggered]);
 
-  // Expose clearCache function to parent through callback
+  // Expose clearCache
   useEffect(() => {
     if (onCacheClear) {
-      // Store clearCache function reference in parent
       (onCacheClear as any).clearCache = clearCache;
     }
   }, [onCacheClear]);
 
-  // Manual retry button handler
   const handleRetry = () => {
-    debugLog('🔄 Manual retry triggered');
-    setPortfolioData(null); // Clear existing data
-    setError(null); // Clear error
-    setLastProfileHash(''); // Reset hash to force regeneration
-    generatePortfolio(true); // Force regeneration
+    setPersonaData(null);
+    setError(null);
+    setLastProfileHash('');
+    generatePortfolio(true);
   };
 
-  // Count filled fields for display - uses PROFILE_FIELDS constant defined at top of file
   const filledFieldCount = PROFILE_FIELDS.filter(field => {
     const value = profileData[field];
     return value && value !== '' && (!Array.isArray(value) || value.length > 0);
   }).length;
 
-  // LOADING STATE
+  // ─── LOADING STATE ──────────────────────────────────────────────────
+
   if (isLoading) {
-    debugLog('🔄 Rendering loading state');
     return (
       <div className="portfolio-loading">
         <div className="portfolio-loading-content">
           <div className="portfolio-loading-spinner"></div>
-          <p className="portfolio-loading-text">Generating your professional portfolio...</p>
-          <p className="portfolio-loading-subtext">This may take a few moments...</p>
+          <p className="portfolio-loading-text">Generating your persona summary...</p>
+          <p className="portfolio-loading-subtext">This takes just a few seconds</p>
         </div>
       </div>
     );
   }
 
-  // ERROR STATE
+  // ─── ERROR STATE ────────────────────────────────────────────────────
+
   if (error) {
-    debugLog('❌ Rendering error state:', error);
     return (
       <div className="portfolio-error">
         <p className="portfolio-error-text">Error: {error}</p>
-        <button 
-          onClick={handleRetry}
-          className="portfolio-error-retry"
-        >
+        <button onClick={handleRetry} className="portfolio-error-retry">
           Try Again
         </button>
       </div>
     );
   }
 
-  // NOT ENOUGH DATA STATE
+  // ─── NOT ENOUGH DATA STATE ──────────────────────────────────────────
+
   if (filledFieldCount < 5) {
-    debugLog('⚠️ Rendering not enough data state');
     return (
       <div className="portfolio-empty">
         <DocumentTextIcon className="portfolio-empty-icon" />
-        <h3 className="portfolio-empty-title">
-          Complete your profile to generate a professional portfolio
-        </h3>
+        <h3 className="portfolio-empty-title">Complete your profile to generate your persona</h3>
         <p className="portfolio-empty-text">
           You have filled <strong>{filledFieldCount} fields</strong>
         </p>
-        <p className="portfolio-empty-hint">
-          Fill in at least 5 fields to see your portfolio
-        </p>
+        <p className="portfolio-empty-hint">Fill in at least 5 fields to see your persona</p>
       </div>
     );
   }
 
-  // MANUAL TRIGGER STATE (has enough data but user hasn't clicked yet)
-  if (manualTrigger && !hasTriggered && !portfolioData) {
-    debugLog('👆 Rendering manual trigger state');
+  // ─── MANUAL TRIGGER STATE ───────────────────────────────────────────
+
+  if (manualTrigger && !hasTriggered && !personaData) {
     return (
       <div className="portfolio-empty">
-        <DocumentTextIcon className="portfolio-empty-icon" />
-        <h3 className="portfolio-empty-title">
-          Generate Your Professional Portfolio
-        </h3>
+        <SparklesIcon className="portfolio-empty-icon" />
+        <h3 className="portfolio-empty-title">Generate Your Career Persona</h3>
         <p className="portfolio-empty-text">
-          You have filled <strong>{filledFieldCount} fields</strong> - ready to create your portfolio!
+          You have filled <strong>{filledFieldCount} fields</strong> — ready to create your persona!
         </p>
         <button
           onClick={() => generatePortfolio(false)}
           className="portfolio-generate-btn mt-4 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-6 py-3 rounded-lg cursor-pointer text-base font-medium transition-colors"
         >
-          Generate My Portfolio
+          Generate My Persona
         </button>
       </div>
     );
   }
 
-  // WAITING STATE (has enough data but no portfolio yet after triggering)
-  if (!portfolioData && hasTriggered) {
-    debugLog('⏳ Rendering waiting state');
+  // ─── WAITING STATE ──────────────────────────────────────────────────
+
+  if (!personaData && hasTriggered) {
     return (
       <div className="portfolio-loading">
         <div className="portfolio-loading-content">
           <div className="portfolio-loading-spinner"></div>
-          <p className="portfolio-loading-text">Preparing your portfolio...</p>
+          <p className="portfolio-loading-text">Preparing your persona...</p>
           <button
             onClick={handleRetry}
             className="portfolio-error-retry mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors"
           >
-            Click here if it's taking too long
+            Click here if it&apos;s taking too long
           </button>
         </div>
       </div>
     );
   }
 
-  // SUCCESS STATE - Portfolio ready
-  debugLog('✅ Rendering portfolio');
+  if (!personaData) return null;
 
-  // Guard against null portfolioData (TypeScript safety)
-  if (!portfolioData) {
-    return null;
-  }
+  // ═══════════════════════════════════════════════════════════════════════
+  // SUCCESS STATE — 3-block persona layout
+  // ═══════════════════════════════════════════════════════════════════════
 
-  // Select appropriate template
-  const TemplateComponent = templateRegistry[portfolioData.template] || DynamicTemplate;
-  
+  const { persona, interview_profile, skill_plan, transferable_industries, metadata } = personaData;
 
   return (
-    <div className="portfolio-container">
-      <div className={`${portfolioData.template.replace('_profile', '')}-portfolio`}>
-        <TemplateComponent
-          portfolioData={portfolioData}
-          profileData={profileData}
-          iconMap={iconMap}
-        />
+    <div className="portfolio-container space-y-6">
+      {/* ─── Block 1: Pitch + Badge ──────────────────────────────── */}
+      <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
+        <h2 className="text-xl font-semibold text-[var(--color-text)] mb-2">{persona.headline}</h2>
+        <p className="text-[var(--color-text-secondary)] text-base leading-relaxed mb-4">{persona.pitch}</p>
+
+        {persona.ai_verified && (
+          <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full text-sm font-medium">
+            <CheckBadgeIcon className="w-4 h-4" />
+            <span>AI Verified</span>
+            {persona.credibility_score !== null && (
+              <span className="bg-green-100 px-2 py-0.5 rounded-full text-xs font-semibold">
+                {Math.round(persona.credibility_score * 100)}%
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* ─── Block 2: Interview Profile ──────────────────────────── */}
+      <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
+        <h3 className="text-lg font-semibold text-[var(--color-text)] mb-4 flex items-center gap-2">
+          <SparklesIcon className="w-5 h-5 text-[var(--color-accent)]" />
+          Interview Profile
+        </h3>
+
+        {interview_profile ? (
+          <div className="space-y-4">
+            {/* Strengths */}
+            {interview_profile.strengths.length > 0 && (
+              <div>
+                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
+                  Your Strengths
+                </h4>
+                <div className="grid gap-3">
+                  {interview_profile.strengths.map((s, i) => (
+                    <div key={i} className="bg-green-50 border border-green-200 rounded-lg p-3">
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="font-medium text-green-800">{s.label}</span>
+                        <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">
+                          {Math.round(s.score * 100)}%
+                        </span>
+                      </div>
+                      <p className="text-sm text-green-700">{s.description}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Growth Edge */}
+            {interview_profile.growth_edge && (
+              <div>
+                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
+                  Growth Edge
+                </h4>
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="font-medium text-amber-800">{interview_profile.growth_edge.label}</span>
+                    <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+                      {Math.round(interview_profile.growth_edge.score * 100)}%
+                    </span>
+                  </div>
+                  <p className="text-sm text-amber-700 mb-2">{interview_profile.growth_edge.diagnosis}</p>
+                  <div className="flex items-start gap-2 bg-amber-100 rounded-md p-2">
+                    <LightBulbIcon className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
+                    <p className="text-sm text-amber-800">{interview_profile.growth_edge.tip}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="text-center py-6 text-[var(--color-text-secondary)]">
+            <AcademicCapIcon className="w-10 h-10 mx-auto mb-2 opacity-40" />
+            <p className="text-sm">
+              Complete a voice conversation with Akira to get your interview profile
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* ─── Block 3: Career Intelligence ────────────────────────── */}
+      <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
+        <h3 className="text-lg font-semibold text-[var(--color-text)] mb-4 flex items-center gap-2">
+          <ArrowTrendingUpIcon className="w-5 h-5 text-[var(--color-accent)]" />
+          Career Intelligence
+        </h3>
+
+        <div className="space-y-5">
+          {/* Skill Gaps */}
+          {skill_plan ? (
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide">
+                  Skill Gaps for {skill_plan.target_role}
+                </h4>
+                <span className="text-xs bg-[var(--color-accent-light,rgba(108,92,231,0.1))] text-[var(--color-accent)] px-2 py-0.5 rounded-full font-medium">
+                  {skill_plan.match_pct}% match
+                </span>
+              </div>
+              {skill_plan.hard_skill_gaps.length > 0 ? (
+                <div className="space-y-2">
+                  {skill_plan.hard_skill_gaps.map((gap, i) => (
+                    <div key={i} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+                      <div className="shrink-0 w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">
+                        {i + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-[var(--color-text)] text-sm">{gap.skill}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{gap.reason}</p>
+                        <div className="flex gap-1 mt-1.5">
+                          {gap.suggested_providers.map((p, j) => (
+                            <span key={j} className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded">
+                              {p}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-sm text-green-600 bg-green-50 rounded-lg p-3">
+                  Great match! No critical skill gaps identified.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="text-sm text-[var(--color-text-secondary)] bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+              Add a target role to your profile to see skill gap analysis
+            </div>
+          )}
+
+          {/* Transferable Industries */}
+          {transferable_industries ? (
+            <div>
+              <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
+                Transferable Industries
+              </h4>
+              <div className="space-y-2">
+                {transferable_industries.primary.map((ind, i) => (
+                  <div key={`p-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+                    <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
+                        <span className="text-xs bg-[var(--color-accent-light,rgba(108,92,231,0.1))] text-[var(--color-accent)] px-1.5 py-0.5 rounded">
+                          {ind.source === 'profession' ? 'Role-based' : 'Education-based'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{ind.reason}</p>
+                    </div>
+                  </div>
+                ))}
+                {transferable_industries.also_fits.length > 0 && (
+                  <>
+                    <p className="text-xs text-[var(--color-text-secondary)] uppercase tracking-wide mt-3 mb-1">
+                      Also fits
+                    </p>
+                    {transferable_industries.also_fits.map((ind, i) => (
+                      <div key={`a-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+                        <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-text-secondary)] shrink-0 mt-0.5" />
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
+                            <span className="text-xs bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded">
+                              {ind.source === 'education' ? 'Education' : 'Career path'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">{ind.reason}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="text-sm text-[var(--color-text-secondary)] bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+              Add a target role or education to see industry recommendations
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Regenerate button */}
+      <div className="flex justify-center">
+        <button
+          onClick={handleRetry}
+          className="text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors cursor-pointer"
+        >
+          Regenerate persona
+        </button>
       </div>
 
       {/* Debug Info */}
       {process.env.NODE_ENV === 'development' && (
         <details className="portfolio-debug">
-          <summary className="portfolio-debug-summary">
-            Debug: Portfolio Data
-          </summary>
-          <pre className="portfolio-debug-content">
-            {JSON.stringify(portfolioData, null, 2)}
-          </pre>
+          <summary className="portfolio-debug-summary">Debug: Persona Data</summary>
+          <pre className="portfolio-debug-content">{JSON.stringify(personaData, null, 2)}</pre>
         </details>
       )}
     </div>
