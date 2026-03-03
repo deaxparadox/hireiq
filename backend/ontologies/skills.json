@@ -1541,6 +1541,33 @@
                 "Communication"
               ],
               "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK934",
+              "name": "Data Visualization",
+              "type": "domain",
+              "synonyms": [
+                "data visualization",
+                "data viz",
+                "dataviz",
+                "information visualization",
+                "visual analytics",
+                "chart design"
+              ],
+              "description": "Presenting data through visual representations like charts, graphs, and dashboards",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Tableau",
+                "Power BI",
+                "Data Storytelling",
+                "Business Intelligence"
+              ],
+              "demand_trend": "high_growth"
             }
           ]
         },
@@ -9135,7 +9162,7 @@
           "name": "Systems Infrastructure",
           "skills": [
             {
-              "id": "SK420",
+              "id": "SK933",
               "name": "Linux",
               "synonyms": [
                 "linux",
@@ -11155,6 +11182,31 @@
                 "hipaa"
               ],
               "related_skills": []
+            },
+            {
+              "id": "SK936",
+              "name": "ISO 13485",
+              "type": "domain",
+              "synonyms": [
+                "iso 13485",
+                "iso13485",
+                "medical device quality management",
+                "medical device QMS",
+                "13485 certification"
+              ],
+              "description": "Quality management system standard for medical device manufacturing",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Healthcare Compliance",
+                "Quality Metrics",
+                "FDA Compliance"
+              ],
+              "demand_trend": "stable"
             }
           ]
         },
@@ -17654,6 +17706,35 @@
               "related_skills": [
                 "Python",
                 "Test Automation"
+              ],
+              "demand_trend": "stable_high"
+            },
+            {
+              "id": "SK935",
+              "name": "Software Testing",
+              "type": "domain",
+              "synonyms": [
+                "software testing",
+                "testing",
+                "QA testing",
+                "quality assurance",
+                "test engineering",
+                "software QA",
+                "manual testing",
+                "test planning"
+              ],
+              "description": "Systematic evaluation of software to identify defects and ensure quality",
+              "proficiency_levels": [
+                "basic",
+                "intermediate",
+                "advanced",
+                "expert"
+              ],
+              "related_skills": [
+                "Test Automation",
+                "Selenium",
+                "pytest",
+                "Cypress"
               ],
               "demand_trend": "stable_high"
             }

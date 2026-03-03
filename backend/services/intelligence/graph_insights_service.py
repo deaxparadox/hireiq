@@ -443,8 +443,12 @@ class GraphInsightsService:
     ) -> Dict[str, Any]:
         """Assess how well a role fits a target industry.
 
-        Walks: profession:{current_role_key} → PROFESSION_INDUSTRY edges.
-        Finds target industry weight vs top industries for that role.
+        Two-pass lookup:
+        1. Forward: profession → PROFESSION_INDUSTRY edges (role's typical industries)
+        2. Reverse: industry → INDUSTRY_PROFESSION edges (which roles this industry hires)
+
+        The forward pass may miss cross-sector industries (e.g. artificial_intelligence)
+        that aren't in the profession's direct mapping but DO hire that profession.
 
         Returns:
             {role, target_industry, fit_weight, rank,
@@ -465,7 +469,7 @@ class GraphInsightsService:
                 "suggestion": "Role not found in graph.",
             }
 
-        # Get all industry edges for this role
+        # Forward pass: get all industry edges for this role
         industry_edges = kg.get_neighbors(
             prof_node, edge_type=EdgeType.PROFESSION_INDUSTRY
         )
@@ -480,7 +484,7 @@ class GraphInsightsService:
                 "suggestion": "No industry data for this role.",
             }
 
-        # Build ranked list
+        # Build ranked list from forward edges
         top_industries = []
         target_weight = 0.0
         target_rank = None
@@ -497,18 +501,37 @@ class GraphInsightsService:
                 target_weight = edge.weight
                 target_rank = i + 1  # 1-based rank
 
-        # Generate suggestion
-        if target_rank is None:
+        # Reverse pass: if target wasn't in forward edges, check if the
+        # target industry hires this profession (INDUSTRY_PROFESSION direction)
+        reverse_weight = 0.0
+        if target_rank is None and kg.has_node(industry_node):
+            reverse_edges = kg.get_neighbors(
+                industry_node, edge_type=EdgeType.INDUSTRY_PROFESSION
+            )
+            for edge in reverse_edges:
+                if edge.dst == prof_node:
+                    reverse_weight = edge.weight
+                    break
+
+        # Generate suggestion based on both passes
+        if target_rank is not None and target_rank <= 3:
+            suggestion = "Strong fit — this is one of the top industries for your role."
+        elif target_rank is not None and target_rank <= 7:
+            suggestion = "Moderate fit — this industry hires for your role but it's not the most common."
+        elif target_rank is not None:
+            suggestion = "Weak fit — few professionals in your role work in this industry."
+        elif reverse_weight > 0:
+            # Not in profession's top industries, but the industry does hire this role
+            suggestion = (
+                "This industry actively hires your role, though it's not among "
+                "the most common industries for your profession."
+            )
+            target_weight = reverse_weight
+        else:
             suggestion = (
                 f"'{target_industry_key}' is not a typical industry for this role. "
                 "Consider roles more common in that industry."
             )
-        elif target_rank <= 3:
-            suggestion = "Strong fit — this is one of the top industries for your role."
-        elif target_rank <= 7:
-            suggestion = "Moderate fit — this industry hires for your role but it's not the most common."
-        else:
-            suggestion = "Weak fit — few professionals in your role work in this industry."
 
         return {
             "role": current_role_key,
@@ -540,10 +563,12 @@ class GraphInsightsService:
         user_node_ids = set(self._resolve_skill_ids(user_skill_keys))
 
         # Pre-compute roles the user already reaches via their current skills
+        # No min_weight filter: all SKILL_PROFESSION edges are valid connections
+        # derived from the ontology (82% have weight 0.49 = preferred × medium)
         existing_roles: set = set()
         for skill_node_id in user_node_ids:
             for edge in kg.get_neighbors(
-                skill_node_id, edge_type=EdgeType.SKILL_PROFESSION, min_weight=0.5
+                skill_node_id, edge_type=EdgeType.SKILL_PROFESSION
             ):
                 existing_roles.add(edge.dst)
 
@@ -563,7 +588,7 @@ class GraphInsightsService:
 
             # Find professions this skill connects to
             edges = kg.get_neighbors(
-                skill_node_id, edge_type=EdgeType.SKILL_PROFESSION, min_weight=0.5
+                skill_node_id, edge_type=EdgeType.SKILL_PROFESSION
             )
 
             # Count new roles (not in existing_roles)

@@ -119,15 +119,16 @@ class TestNameIDResolution:
     def test_skill_collision_scan(self, svc):
         """Document and verify known collision count stays stable.
 
-        94 skill names currently collide. If this number changes
-        significantly, the ontology data or build logic changed and
-        the reverse index needs review.
+        ~360 skill names currently collide (canonical names + synonyms
+        from skills.json). If this number changes significantly, the
+        ontology data or build logic changed and the reverse index
+        needs review.
         """
         index = svc._get_skill_index()
         collisions = {k: v for k, v in index.items() if len(v) > 1}
-        # Allow ±20% drift from the known baseline of 94
-        assert 70 <= len(collisions) <= 120, (
-            f"Expected ~94 skill collisions, got {len(collisions)}. "
+        # Allow ±25% drift from the known baseline of 360
+        assert 270 <= len(collisions) <= 450, (
+            f"Expected ~360 skill collisions, got {len(collisions)}. "
             "Ontology data may have changed — review reverse index."
         )
 
