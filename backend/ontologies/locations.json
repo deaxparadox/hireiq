@@ -59,8 +59,7 @@
             "bay area",
             "sf bay",
             "tech hub"
-          ],
-          "confidence": 0.95
+          ]
         },
         "new_york": {
           "canonical_name": "New York",
@@ -89,8 +88,7 @@
             "nyc",
             "manhattan",
             "brooklyn"
-          ],
-          "confidence": 0.95
+          ]
         },
         "los_angeles": {
           "canonical_name": "Los Angeles",
@@ -112,8 +110,7 @@
             "los angeles",
             "la",
             "southern california"
-          ],
-          "confidence": 0.95
+          ]
         },
         "austin": {
           "canonical_name": "Austin",
@@ -128,8 +125,7 @@
           ],
           "keywords": [
             "austin"
-          ],
-          "confidence": 0.95
+          ]
         },
         "seattle": {
           "canonical_name": "Seattle",
@@ -158,8 +154,7 @@
             "seattle",
             "pacific northwest",
             "washington state"
-          ],
-          "confidence": 0.95
+          ]
         },
         "boston": {
           "canonical_name": "Boston",
@@ -190,8 +185,7 @@
             "boston",
             "cambridge",
             "massachusetts"
-          ],
-          "confidence": 0.95
+          ]
         },
         "washington_dc": {
           "canonical_name": "Washington DC",
@@ -224,8 +218,7 @@
             "dmv",
             "virginia",
             "maryland"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chicago": {
           "canonical_name": "Chicago",
@@ -240,8 +233,7 @@
           ],
           "keywords": [
             "chicago"
-          ],
-          "confidence": 0.95
+          ]
         },
         "denver": {
           "canonical_name": "Denver",
@@ -270,8 +262,7 @@
             "salt lake",
             "colorado",
             "utah"
-          ],
-          "confidence": 0.95
+          ]
         },
         "atlanta": {
           "canonical_name": "Atlanta",
@@ -286,8 +277,7 @@
           ],
           "keywords": [
             "atlanta"
-          ],
-          "confidence": 0.95
+          ]
         },
         "philadelphia": {
           "canonical_name": "Philadelphia",
@@ -306,8 +296,7 @@
             "philadelphia",
             "philly",
             "pennsylvania"
-          ],
-          "confidence": 0.95
+          ]
         },
         "midwest_other": {
           "canonical_name": "Midwest Other",
@@ -331,8 +320,7 @@
           ],
           "keywords": [
             "midwest"
-          ],
-          "confidence": 0.85
+          ]
         },
         "delaware": {
           "canonical_name": "Delaware",
@@ -347,8 +335,7 @@
           ],
           "keywords": [
             "delaware"
-          ],
-          "confidence": 0.9
+          ]
         },
         "research_triangle": {
           "canonical_name": "Research Triangle",
@@ -370,8 +357,7 @@
             "triangle",
             "raleigh",
             "durham"
-          ],
-          "confidence": 0.95
+          ]
         },
         "miami": {
           "canonical_name": "Miami",
@@ -434,8 +420,7 @@
           ],
           "keywords": [
             "wyoming"
-          ],
-          "confidence": 0.85
+          ]
         },
         "dallas": {
           "canonical_name": "Dallas",
@@ -588,8 +573,7 @@
           ],
           "keywords": [
             "toronto"
-          ],
-          "confidence": 0.95
+          ]
         },
         "vancouver": {
           "canonical_name": "Vancouver",
@@ -607,8 +591,7 @@
           ],
           "keywords": [
             "vancouver"
-          ],
-          "confidence": 0.95
+          ]
         },
         "montreal": {
           "canonical_name": "Montreal",
@@ -627,8 +610,7 @@
           "keywords": [
             "montreal",
             "quebec"
-          ],
-          "confidence": 0.95
+          ]
         },
         "calgary_edmonton": {
           "canonical_name": "Alberta",
@@ -648,8 +630,7 @@
             "calgary",
             "edmonton",
             "alberta"
-          ],
-          "confidence": 0.9
+          ]
         },
         "ontario_other": {
           "canonical_name": "Ontario Other",
@@ -670,8 +651,7 @@
             "kitchener",
             "waterloo",
             "ontario"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -707,8 +687,7 @@
           ],
           "keywords": [
             "london"
-          ],
-          "confidence": 0.95
+          ]
         },
         "edinburgh": {
           "canonical_name": "Edinburgh",
@@ -722,8 +701,7 @@
           ],
           "keywords": [
             "edinburgh"
-          ],
-          "confidence": 0.95
+          ]
         },
         "manchester": {
           "canonical_name": "Manchester",
@@ -737,8 +715,7 @@
           ],
           "keywords": [
             "manchester"
-          ],
-          "confidence": 0.95
+          ]
         },
         "bristol": {
           "canonical_name": "Bristol",
@@ -754,8 +731,7 @@
           ],
           "keywords": [
             "bristol"
-          ],
-          "confidence": 0.95
+          ]
         },
         "cambridge_uk": {
           "canonical_name": "Cambridge (UK)",
@@ -771,8 +747,7 @@
           ],
           "keywords": [
             "cambridge uk"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -803,8 +778,7 @@
           ],
           "keywords": [
             "berlin"
-          ],
-          "confidence": 0.95
+          ]
         },
         "munich": {
           "canonical_name": "Munich",
@@ -825,8 +799,7 @@
           "keywords": [
             "munich",
             "bavaria"
-          ],
-          "confidence": 0.95
+          ]
         },
         "frankfurt": {
           "canonical_name": "Frankfurt",
@@ -840,8 +813,7 @@
           ],
           "keywords": [
             "frankfurt"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hamburg": {
           "canonical_name": "Hamburg",
@@ -854,8 +826,7 @@
           ],
           "keywords": [
             "hamburg"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -887,8 +858,7 @@
           ],
           "keywords": [
             "paris"
-          ],
-          "confidence": 0.95
+          ]
         },
         "lyon": {
           "canonical_name": "Lyon",
@@ -901,8 +871,7 @@
           ],
           "keywords": [
             "lyon"
-          ],
-          "confidence": 0.95
+          ]
         },
         "nantes": {
           "canonical_name": "Nantes",
@@ -915,8 +884,7 @@
           ],
           "keywords": [
             "nantes"
-          ],
-          "confidence": 0.95
+          ]
         },
         "france_other": {
           "canonical_name": "France Other",
@@ -930,8 +898,7 @@
           ],
           "keywords": [
             "france"
-          ],
-          "confidence": 0.85
+          ]
         }
       },
       "country_mapping": {
@@ -970,8 +937,7 @@
           ],
           "keywords": [
             "amsterdam"
-          ],
-          "confidence": 0.95
+          ]
         },
         "rotterdam_region": {
           "canonical_name": "Rotterdam Region",
@@ -994,8 +960,7 @@
             "rotterdam",
             "hague",
             "zuid-holland"
-          ],
-          "confidence": 0.95
+          ]
         },
         "utrecht_region": {
           "canonical_name": "Utrecht Region",
@@ -1009,8 +974,7 @@
           ],
           "keywords": [
             "utrecht"
-          ],
-          "confidence": 0.95
+          ]
         },
         "eindhoven_region": {
           "canonical_name": "Eindhoven Region",
@@ -1027,8 +991,7 @@
           "keywords": [
             "eindhoven",
             "brainport"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1063,8 +1026,7 @@
           ],
           "keywords": [
             "stockholm"
-          ],
-          "confidence": 0.95
+          ]
         },
         "gothenburg": {
           "canonical_name": "Gothenburg",
@@ -1080,8 +1042,7 @@
           ],
           "keywords": [
             "gothenburg"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1113,8 +1074,7 @@
           ],
           "keywords": [
             "zurich"
-          ],
-          "confidence": 0.95
+          ]
         },
         "lausanne": {
           "canonical_name": "Lausanne",
@@ -1129,8 +1089,7 @@
           ],
           "keywords": [
             "lausanne"
-          ],
-          "confidence": 0.95
+          ]
         },
         "geneva": {
           "canonical_name": "Geneva",
@@ -1144,8 +1103,7 @@
           ],
           "keywords": [
             "geneva"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1175,8 +1133,7 @@
           ],
           "keywords": [
             "dublin"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1206,8 +1163,7 @@
           ],
           "keywords": [
             "copenhagen"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1236,8 +1192,7 @@
           ],
           "keywords": [
             "helsinki"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1266,8 +1221,7 @@
           ],
           "keywords": [
             "oslo"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1297,8 +1251,7 @@
           ],
           "keywords": [
             "madrid"
-          ],
-          "confidence": 0.95
+          ]
         },
         "barcelona": {
           "canonical_name": "Barcelona",
@@ -1311,8 +1264,7 @@
           ],
           "keywords": [
             "barcelona"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1346,8 +1298,7 @@
           ],
           "keywords": [
             "milan"
-          ],
-          "confidence": 0.95
+          ]
         },
         "rome": {
           "canonical_name": "Rome",
@@ -1361,8 +1312,7 @@
           ],
           "keywords": [
             "rome"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1393,8 +1343,7 @@
           ],
           "keywords": [
             "singapore"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1426,8 +1375,7 @@
           ],
           "keywords": [
             "tokyo"
-          ],
-          "confidence": 0.95
+          ]
         },
         "osaka": {
           "canonical_name": "Osaka",
@@ -1440,8 +1388,7 @@
           ],
           "keywords": [
             "osaka"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1474,8 +1421,7 @@
           ],
           "keywords": [
             "seoul"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1505,8 +1451,7 @@
           ],
           "keywords": [
             "hong kong"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1535,8 +1480,7 @@
           ],
           "keywords": [
             "taipei"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1573,8 +1517,7 @@
             "bangalore",
             "bengaluru",
             "karnataka"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mumbai": {
           "canonical_name": "Mumbai",
@@ -1588,8 +1531,7 @@
           ],
           "keywords": [
             "mumbai"
-          ],
-          "confidence": 0.95
+          ]
         },
         "delhi": {
           "canonical_name": "Delhi",
@@ -1615,8 +1557,7 @@
             "gurgaon",
             "noida",
             "haryana"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hyderabad": {
           "canonical_name": "Hyderabad",
@@ -1631,8 +1572,7 @@
           ],
           "keywords": [
             "hyderabad"
-          ],
-          "confidence": 0.95
+          ]
         },
         "pune": {
           "canonical_name": "Pune",
@@ -1645,8 +1585,7 @@
           ],
           "keywords": [
             "pune"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chennai": {
           "canonical_name": "Chennai",
@@ -1660,8 +1599,7 @@
           ],
           "keywords": [
             "chennai"
-          ],
-          "confidence": 0.95
+          ]
         },
         "kolkata": {
           "canonical_name": "Kolkata",
@@ -1675,8 +1613,7 @@
           ],
           "keywords": [
             "kolkata"
-          ],
-          "confidence": 0.95
+          ]
         },
         "ahmedabad": {
           "canonical_name": "Ahmedabad",
@@ -1690,8 +1627,7 @@
           ],
           "keywords": [
             "ahmedabad"
-          ],
-          "confidence": 0.93
+          ]
         },
         "kochi": {
           "canonical_name": "Kochi",
@@ -1706,8 +1642,7 @@
           ],
           "keywords": [
             "kochi"
-          ],
-          "confidence": 0.91
+          ]
         },
         "jaipur": {
           "canonical_name": "Jaipur",
@@ -1720,8 +1655,7 @@
           ],
           "keywords": [
             "jaipur"
-          ],
-          "confidence": 0.88
+          ]
         },
         "chandigarh": {
           "canonical_name": "Chandigarh",
@@ -1736,8 +1670,7 @@
           ],
           "keywords": [
             "chandigarh"
-          ],
-          "confidence": 0.88
+          ]
         },
         "thiruvananthapuram": {
           "canonical_name": "Thiruvananthapuram",
@@ -1753,8 +1686,7 @@
           ],
           "keywords": [
             "thiruvananthapuram"
-          ],
-          "confidence": 0.88
+          ]
         },
         "coimbatore": {
           "canonical_name": "Coimbatore",
@@ -1767,8 +1699,7 @@
           ],
           "keywords": [
             "coimbatore"
-          ],
-          "confidence": 0.85
+          ]
         }
       },
       "country_mapping": {
@@ -1815,8 +1746,7 @@
           ],
           "keywords": [
             "sydney"
-          ],
-          "confidence": 0.95
+          ]
         },
         "melbourne": {
           "canonical_name": "Melbourne",
@@ -1832,8 +1762,7 @@
           "keywords": [
             "melbourne",
             "victoria"
-          ],
-          "confidence": 0.95
+          ]
         },
         "brisbane": {
           "canonical_name": "Brisbane",
@@ -1850,8 +1779,7 @@
           "keywords": [
             "brisbane",
             "queensland"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -1888,8 +1816,7 @@
           ],
           "keywords": [
             "tel aviv"
-          ],
-          "confidence": 0.95
+          ]
         },
         "jerusalem": {
           "canonical_name": "Jerusalem",
@@ -1903,8 +1830,7 @@
           ],
           "keywords": [
             "jerusalem"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -1934,8 +1860,7 @@
           ],
           "keywords": [
             "dubai"
-          ],
-          "confidence": 0.95
+          ]
         },
         "abu_dhabi": {
           "canonical_name": "Abu Dhabi",
@@ -1977,8 +1902,7 @@
           ],
           "keywords": [
             "sao paulo"
-          ],
-          "confidence": 0.95
+          ]
         },
         "rio_de_janeiro": {
           "canonical_name": "Rio de Janeiro",
@@ -1993,8 +1917,7 @@
           ],
           "keywords": [
             "rio"
-          ],
-          "confidence": 0.95
+          ]
         },
         "belo_horizonte": {
           "canonical_name": "Belo Horizonte",
@@ -2009,8 +1932,7 @@
           ],
           "keywords": [
             "belo horizonte"
-          ],
-          "confidence": 0.9
+          ]
         },
         "curitiba": {
           "canonical_name": "Curitiba",
@@ -2023,8 +1945,7 @@
           ],
           "keywords": [
             "curitiba"
-          ],
-          "confidence": 0.88
+          ]
         },
         "florianopolis": {
           "canonical_name": "Florianópolis",
@@ -2039,8 +1960,7 @@
           ],
           "keywords": [
             "florianopolis"
-          ],
-          "confidence": 0.88
+          ]
         }
       },
       "country_mapping": {
@@ -2074,8 +1994,7 @@
           ],
           "keywords": [
             "beijing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "shanghai": {
           "canonical_name": "Shanghai",
@@ -2089,8 +2008,7 @@
           ],
           "keywords": [
             "shanghai"
-          ],
-          "confidence": 0.95
+          ]
         },
         "shenzhen": {
           "canonical_name": "Shenzhen",
@@ -2104,8 +2022,7 @@
           "keywords": [
             "shenzhen",
             "hardware"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hangzhou": {
           "canonical_name": "Hangzhou",
@@ -2118,8 +2035,7 @@
           ],
           "keywords": [
             "hangzhou"
-          ],
-          "confidence": 0.93
+          ]
         },
         "guangzhou": {
           "canonical_name": "Guangzhou",
@@ -2133,8 +2049,7 @@
           ],
           "keywords": [
             "guangzhou"
-          ],
-          "confidence": 0.93
+          ]
         }
       },
       "country_mapping": {
@@ -2174,8 +2089,7 @@
           ],
           "keywords": [
             "mexico city"
-          ],
-          "confidence": 0.95
+          ]
         },
         "guadalajara": {
           "canonical_name": "Guadalajara",
@@ -2189,8 +2103,7 @@
           ],
           "keywords": [
             "guadalajara"
-          ],
-          "confidence": 0.93
+          ]
         },
         "monterrey": {
           "canonical_name": "Monterrey",
@@ -2204,8 +2117,7 @@
           ],
           "keywords": [
             "monterrey"
-          ],
-          "confidence": 0.93
+          ]
         }
       },
       "country_mapping": {
@@ -2240,8 +2152,7 @@
           ],
           "keywords": [
             "buenos aires"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -2273,8 +2184,7 @@
           ],
           "keywords": [
             "bogota"
-          ],
-          "confidence": 0.95
+          ]
         },
         "medellin": {
           "canonical_name": "Medellín",
@@ -2289,8 +2199,7 @@
           ],
           "keywords": [
             "medellin"
-          ],
-          "confidence": 0.93
+          ]
         }
       },
       "country_mapping": {
@@ -2321,8 +2230,7 @@
           ],
           "keywords": [
             "santiago"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -2354,8 +2262,7 @@
           ],
           "keywords": [
             "warsaw"
-          ],
-          "confidence": 0.95
+          ]
         },
         "krakow": {
           "canonical_name": "Kraków",
@@ -2371,8 +2278,7 @@
           ],
           "keywords": [
             "krakow"
-          ],
-          "confidence": 0.93
+          ]
         },
         "wroclaw": {
           "canonical_name": "Wrocław",
@@ -2387,8 +2293,7 @@
           ],
           "keywords": [
             "wroclaw"
-          ],
-          "confidence": 0.91
+          ]
         }
       },
       "country_mapping": {
@@ -2421,8 +2326,7 @@
           ],
           "keywords": [
             "lisbon"
-          ],
-          "confidence": 0.95
+          ]
         },
         "porto": {
           "canonical_name": "Porto",
@@ -2436,8 +2340,7 @@
           ],
           "keywords": [
             "porto"
-          ],
-          "confidence": 0.91
+          ]
         }
       },
       "country_mapping": {
@@ -2475,8 +2378,7 @@
           ],
           "keywords": [
             "prague"
-          ],
-          "confidence": 0.95
+          ]
         },
         "brno": {
           "canonical_name": "Brno",
@@ -2490,8 +2392,7 @@
           ],
           "keywords": [
             "brno"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -2523,8 +2424,7 @@
           ],
           "keywords": [
             "bucharest"
-          ],
-          "confidence": 0.95
+          ]
         },
         "cluj": {
           "canonical_name": "Cluj-Napoca",
@@ -2539,8 +2439,7 @@
           ],
           "keywords": [
             "cluj"
-          ],
-          "confidence": 0.91
+          ]
         }
       },
       "country_mapping": {
@@ -2575,8 +2474,7 @@
           "keywords": [
             "ho chi minh",
             "saigon"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hanoi": {
           "canonical_name": "Hanoi",
@@ -2589,8 +2487,7 @@
           ],
           "keywords": [
             "hanoi"
-          ],
-          "confidence": 0.93
+          ]
         }
       },
       "country_mapping": {
@@ -2621,8 +2518,7 @@
           ],
           "keywords": [
             "jakarta"
-          ],
-          "confidence": 0.95
+          ]
         },
         "bandung": {
           "canonical_name": "Bandung",
@@ -2635,8 +2531,7 @@
           ],
           "keywords": [
             "bandung"
-          ],
-          "confidence": 0.88
+          ]
         }
       },
       "country_mapping": {
@@ -2673,8 +2568,7 @@
           ],
           "keywords": [
             "manila"
-          ],
-          "confidence": 0.95
+          ]
         },
         "cebu": {
           "canonical_name": "Cebu",
@@ -2687,8 +2581,7 @@
           ],
           "keywords": [
             "cebu"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -2720,8 +2613,7 @@
           ],
           "keywords": [
             "cape town"
-          ],
-          "confidence": 0.95
+          ]
         },
         "johannesburg": {
           "canonical_name": "Johannesburg",
@@ -2738,8 +2630,7 @@
           ],
           "keywords": [
             "johannesburg"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -2770,8 +2661,7 @@
           ],
           "keywords": [
             "lagos"
-          ],
-          "confidence": 0.95
+          ]
         },
         "abuja": {
           "canonical_name": "Abuja",
@@ -2785,8 +2675,7 @@
           ],
           "keywords": [
             "abuja"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -2816,8 +2705,7 @@
           ],
           "keywords": [
             "nairobi"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mombasa": {
           "canonical_name": "Mombasa",
@@ -2830,8 +2718,7 @@
           ],
           "keywords": [
             "mombasa"
-          ],
-          "confidence": 0.85
+          ]
         }
       },
       "country_mapping": {
@@ -2861,8 +2748,7 @@
           ],
           "keywords": [
             "cairo"
-          ],
-          "confidence": 0.95
+          ]
         },
         "alexandria": {
           "canonical_name": "Alexandria",
@@ -2876,8 +2762,7 @@
           ],
           "keywords": [
             "alexandria"
-          ],
-          "confidence": 0.85
+          ]
         }
       },
       "country_mapping": {
@@ -2908,8 +2793,7 @@
           ],
           "keywords": [
             "colombo"
-          ],
-          "confidence": 0.95
+          ]
         },
         "kandy": {
           "canonical_name": "Kandy",
@@ -2922,8 +2806,7 @@
           ],
           "keywords": [
             "kandy"
-          ],
-          "confidence": 0.88
+          ]
         }
       },
       "country_mapping": {
@@ -2954,8 +2837,7 @@
           ],
           "keywords": [
             "karachi"
-          ],
-          "confidence": 0.95
+          ]
         },
         "lahore": {
           "canonical_name": "Lahore",
@@ -2968,8 +2850,7 @@
           ],
           "keywords": [
             "lahore"
-          ],
-          "confidence": 0.95
+          ]
         },
         "islamabad": {
           "canonical_name": "Islamabad",
@@ -2985,8 +2866,7 @@
           ],
           "keywords": [
             "islamabad"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3019,8 +2899,7 @@
           ],
           "keywords": [
             "dhaka"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chittagong": {
           "canonical_name": "Chittagong",
@@ -3035,8 +2914,7 @@
           ],
           "keywords": [
             "chittagong"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -3071,8 +2949,7 @@
           "keywords": [
             "kuala lumpur",
             "kl"
-          ],
-          "confidence": 0.95
+          ]
         },
         "penang": {
           "canonical_name": "Penang",
@@ -3087,8 +2964,7 @@
           ],
           "keywords": [
             "penang"
-          ],
-          "confidence": 0.9
+          ]
         },
         "cyberjaya": {
           "canonical_name": "Cyberjaya",
@@ -3102,8 +2978,7 @@
           ],
           "keywords": [
             "cyberjaya"
-          ],
-          "confidence": 0.85
+          ]
         }
       },
       "country_mapping": {
@@ -3137,8 +3012,7 @@
           ],
           "keywords": [
             "bangkok"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chiang_mai": {
           "canonical_name": "Chiang Mai",
@@ -3152,8 +3026,7 @@
           ],
           "keywords": [
             "chiang mai"
-          ],
-          "confidence": 0.9
+          ]
         },
         "phuket": {
           "canonical_name": "Phuket",
@@ -3166,8 +3039,7 @@
           ],
           "keywords": [
             "phuket"
-          ],
-          "confidence": 0.85
+          ]
         }
       },
       "country_mapping": {
@@ -3201,8 +3073,7 @@
           ],
           "keywords": [
             "kathmandu"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3272,8 +3143,7 @@
           ],
           "synonyms": [
             "riyadh"
-          ],
-          "confidence": 0.95
+          ]
         },
         "jeddah": {
           "canonical_name": "Jeddah",
@@ -3284,8 +3154,7 @@
           "synonyms": [
             "jeddah",
             "jiddah"
-          ],
-          "confidence": 0.93
+          ]
         }
       },
       "country_mapping": {
@@ -3312,8 +3181,7 @@
           ],
           "synonyms": [
             "doha"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3340,8 +3208,7 @@
           ],
           "synonyms": [
             "istanbul"
-          ],
-          "confidence": 0.95
+          ]
         },
         "ankara": {
           "canonical_name": "Ankara",
@@ -3351,8 +3218,7 @@
           ],
           "synonyms": [
             "ankara"
-          ],
-          "confidence": 0.93
+          ]
         },
         "izmir": {
           "canonical_name": "Izmir",
@@ -3365,8 +3231,7 @@
           ],
           "keywords": [
             "izmir"
-          ],
-          "confidence": 0.82
+          ]
         }
       },
       "country_mapping": {
@@ -3394,8 +3259,7 @@
           ],
           "synonyms": [
             "athens"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3421,8 +3285,7 @@
           ],
           "synonyms": [
             "budapest"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3450,8 +3313,7 @@
           "synonyms": [
             "kyiv",
             "kiev"
-          ],
-          "confidence": 0.95
+          ]
         },
         "lviv": {
           "canonical_name": "Lviv",
@@ -3461,8 +3323,7 @@
           ],
           "synonyms": [
             "lviv"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -3490,8 +3351,7 @@
           ],
           "synonyms": [
             "auckland"
-          ],
-          "confidence": 0.95
+          ]
         },
         "wellington": {
           "canonical_name": "Wellington",
@@ -3501,8 +3361,7 @@
           ],
           "synonyms": [
             "wellington"
-          ],
-          "confidence": 0.93
+          ]
         }
       },
       "country_mapping": {
@@ -3529,8 +3388,7 @@
           ],
           "synonyms": [
             "lima"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3558,8 +3416,7 @@
           "synonyms": [
             "san jose",
             "san josé"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3585,8 +3442,7 @@
           ],
           "synonyms": [
             "casablanca"
-          ],
-          "confidence": 0.95
+          ]
         },
         "rabat": {
           "canonical_name": "Rabat",
@@ -3596,8 +3452,7 @@
           ],
           "synonyms": [
             "rabat"
-          ],
-          "confidence": 0.9
+          ]
         }
       },
       "country_mapping": {
@@ -3624,8 +3479,7 @@
           ],
           "synonyms": [
             "accra"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3651,8 +3505,7 @@
           ],
           "synonyms": [
             "kigali"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3679,8 +3532,7 @@
           "synonyms": [
             "addis ababa",
             "addis"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3707,8 +3559,7 @@
           "synonyms": [
             "luxembourg",
             "luxembourg city"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3735,8 +3586,7 @@
           ],
           "synonyms": [
             "phnom penh"
-          ],
-          "confidence": 0.95
+          ]
         }
       },
       "country_mapping": {
@@ -3767,8 +3617,7 @@
           "keywords": [
             "dakar",
             "senegal tech"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3792,8 +3641,7 @@
           "keywords": [
             "windhoek",
             "namibia tech"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -3818,7 +3666,6 @@
             "vilnius",
             "lithuania fintech"
           ],
-          "confidence": 0.92,
           "english_friendly": true
         },
         "kaunas": {
@@ -3832,8 +3679,7 @@
           ],
           "keywords": [
             "kaunas"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -3858,7 +3704,6 @@
             "tallinn",
             "estonia tech"
           ],
-          "confidence": 0.95,
           "english_friendly": true
         },
         "tartu": {
@@ -3872,8 +3717,7 @@
           ],
           "keywords": [
             "tartu"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -3896,8 +3740,7 @@
           ],
           "keywords": [
             "riga"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3920,8 +3763,7 @@
           ],
           "keywords": [
             "sofia"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -3945,8 +3787,7 @@
           ],
           "keywords": [
             "belgrade"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -3969,8 +3810,7 @@
           ],
           "keywords": [
             "zagreb"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -3993,8 +3833,7 @@
           ],
           "keywords": [
             "ljubljana"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -4018,8 +3857,7 @@
           ],
           "keywords": [
             "almaty"
-          ],
-          "confidence": 0.85
+          ]
         },
         "astana": {
           "canonical_name": "Astana",
@@ -4034,8 +3872,7 @@
           ],
           "keywords": [
             "astana"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -4058,8 +3895,7 @@
           ],
           "keywords": [
             "tashkent"
-          ],
-          "confidence": 0.8
+          ]
         }
       }
     },
@@ -4085,8 +3921,7 @@
             "lagos",
             "nigeria",
             "west africa"
-          ],
-          "confidence": 0.9
+          ]
         },
         "nairobi": {
           "canonical_name": "Nairobi",
@@ -4103,8 +3938,7 @@
             "nairobi",
             "kenya",
             "east africa"
-          ],
-          "confidence": 0.9
+          ]
         },
         "cape_town": {
           "canonical_name": "Cape Town",
@@ -4120,8 +3954,7 @@
           "keywords": [
             "cape town",
             "south africa"
-          ],
-          "confidence": 0.9
+          ]
         },
         "cairo": {
           "canonical_name": "Cairo",
@@ -4137,8 +3970,7 @@
             "cairo",
             "egypt",
             "north africa"
-          ],
-          "confidence": 0.88
+          ]
         },
         "accra": {
           "canonical_name": "Accra",
@@ -4154,8 +3986,7 @@
             "accra",
             "ghana",
             "west africa"
-          ],
-          "confidence": 0.85
+          ]
         },
         "johannesburg": {
           "canonical_name": "Johannesburg",
@@ -4171,8 +4002,7 @@
           "keywords": [
             "johannesburg",
             "south africa"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -4198,8 +4028,7 @@
             "medellin",
             "colombia",
             "south america"
-          ],
-          "confidence": 0.88
+          ]
         },
         "buenos_aires": {
           "canonical_name": "Buenos Aires",
@@ -4215,8 +4044,7 @@
           "keywords": [
             "buenos aires",
             "argentina"
-          ],
-          "confidence": 0.9
+          ]
         },
         "bogota": {
           "canonical_name": "Bogotá",
@@ -4233,8 +4061,7 @@
           "keywords": [
             "bogota",
             "colombia"
-          ],
-          "confidence": 0.88
+          ]
         },
         "santiago": {
           "canonical_name": "Santiago",
@@ -4249,8 +4076,7 @@
           "keywords": [
             "santiago",
             "chile"
-          ],
-          "confidence": 0.88
+          ]
         },
         "lima": {
           "canonical_name": "Lima",
@@ -4265,8 +4091,7 @@
           "keywords": [
             "lima",
             "peru"
-          ],
-          "confidence": 0.85
+          ]
         },
         "guadalajara": {
           "canonical_name": "Guadalajara",
@@ -4282,8 +4107,7 @@
           "keywords": [
             "guadalajara",
             "mexico"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -4310,8 +4134,7 @@
             "ho chi minh",
             "saigon",
             "vietnam"
-          ],
-          "confidence": 0.9
+          ]
         },
         "jakarta": {
           "canonical_name": "Jakarta",
@@ -4327,8 +4150,7 @@
           "keywords": [
             "jakarta",
             "indonesia"
-          ],
-          "confidence": 0.92
+          ]
         },
         "kuala_lumpur": {
           "canonical_name": "Kuala Lumpur",
@@ -4344,8 +4166,7 @@
           "keywords": [
             "kuala lumpur",
             "malaysia"
-          ],
-          "confidence": 0.9
+          ]
         },
         "bangkok": {
           "canonical_name": "Bangkok",
@@ -4361,8 +4182,7 @@
           "keywords": [
             "bangkok",
             "thailand"
-          ],
-          "confidence": 0.88
+          ]
         },
         "manila": {
           "canonical_name": "Manila",
@@ -4379,8 +4199,7 @@
           "keywords": [
             "manila",
             "philippines"
-          ],
-          "confidence": 0.88
+          ]
         },
         "hanoi": {
           "canonical_name": "Hanoi",
@@ -4395,8 +4214,7 @@
           "keywords": [
             "hanoi",
             "vietnam"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -4421,8 +4239,7 @@
             "pune",
             "india",
             "maharashtra"
-          ],
-          "confidence": 0.92
+          ]
         },
         "hyderabad": {
           "canonical_name": "Hyderabad",
@@ -4440,8 +4257,7 @@
             "hyderabad",
             "india",
             "telangana"
-          ],
-          "confidence": 0.92
+          ]
         },
         "chennai": {
           "canonical_name": "Chennai",
@@ -4458,8 +4274,7 @@
             "chennai",
             "india",
             "tamil nadu"
-          ],
-          "confidence": 0.92
+          ]
         },
         "ahmedabad": {
           "canonical_name": "Ahmedabad",
@@ -4475,8 +4290,7 @@
             "ahmedabad",
             "india",
             "gujarat"
-          ],
-          "confidence": 0.88
+          ]
         },
         "kolkata": {
           "canonical_name": "Kolkata",
@@ -4493,8 +4307,7 @@
             "kolkata",
             "india",
             "west bengal"
-          ],
-          "confidence": 0.88
+          ]
         },
         "dhaka": {
           "canonical_name": "Dhaka",
@@ -4509,8 +4322,7 @@
           "keywords": [
             "dhaka",
             "bangladesh"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -4534,8 +4346,7 @@
             "riyadh",
             "saudi arabia",
             "ksa"
-          ],
-          "confidence": 0.88
+          ]
         },
         "doha": {
           "canonical_name": "Doha",
@@ -4550,8 +4361,7 @@
           "keywords": [
             "doha",
             "qatar"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -4574,8 +4384,7 @@
           "keywords": [
             "bucharest",
             "romania"
-          ],
-          "confidence": 0.88
+          ]
         },
         "sofia": {
           "canonical_name": "Sofia",
@@ -4590,8 +4399,7 @@
           "keywords": [
             "sofia",
             "bulgaria"
-          ],
-          "confidence": 0.85
+          ]
         },
         "belgrade": {
           "canonical_name": "Belgrade",
@@ -4606,8 +4414,7 @@
           "keywords": [
             "belgrade",
             "serbia"
-          ],
-          "confidence": 0.85
+          ]
         },
         "zagreb": {
           "canonical_name": "Zagreb",
@@ -4622,8 +4429,7 @@
           "keywords": [
             "zagreb",
             "croatia"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     }
@@ -4649,8 +4455,7 @@
         "anywhere",
         "location independent"
       ],
-      "database_behavior": "no_location_filter",
-      "confidence": 0.95
+      "database_behavior": "no_location_filter"
     },
     "global_tech_hubs": {
       "canonical_name": "Global Tech Hubs",
@@ -4680,8 +4485,7 @@
         "Tokyo, Japan",
         "Sydney, Australia",
         "Toronto, ON, Canada"
-      ],
-      "confidence": 0.85
+      ]
     },
     "emerging_tech_hubs": {
       "canonical_name": "Emerging Tech Hubs",
@@ -4704,8 +4508,7 @@
         "Amsterdam, Netherlands",
         "Stockholm, Sweden",
         "Helsinki, Finland"
-      ],
-      "confidence": 0.8
+      ]
     },
     "fintech_hubs": {
       "canonical_name": "Fintech Hubs",
@@ -4728,8 +4531,7 @@
         "Zurich, Switzerland",
         "Frankfurt, Germany",
         "Toronto, ON, Canada"
-      ],
-      "confidence": 0.85
+      ]
     },
     "european_union": {
       "canonical_name": "European Union",
@@ -4753,8 +4555,7 @@
         "Dublin, Ireland",
         "Barcelona, Spain",
         "Milan, Italy"
-      ],
-      "confidence": 0.85
+      ]
     },
     "asia_pacific": {
       "canonical_name": "Asia Pacific",
@@ -4776,8 +4577,7 @@
         "Sydney, Australia",
         "Bangalore, India",
         "Mumbai, India"
-      ],
-      "confidence": 0.85
+      ]
     },
     "nordics": {
       "canonical_name": "Nordic Countries",
@@ -4796,8 +4596,7 @@
         "Copenhagen, Denmark",
         "Helsinki, Finland",
         "Oslo, Norway"
-      ],
-      "confidence": 0.9
+      ]
     },
     "latam": {
       "canonical_name": "Latin America",
@@ -4820,8 +4619,7 @@
         "Bogotá, Colombia",
         "Santiago, Chile",
         "Lima, Peru"
-      ],
-      "confidence": 0.88
+      ]
     },
     "mena": {
       "canonical_name": "Middle East & North Africa",
@@ -4846,8 +4644,7 @@
         "Doha, Qatar",
         "Istanbul, Turkey",
         "Casablanca, Morocco"
-      ],
-      "confidence": 0.85
+      ]
     },
     "africa_tech": {
       "canonical_name": "African Tech Hubs",
@@ -4871,8 +4668,7 @@
         "Accra, Ghana",
         "Kigali, Rwanda",
         "Addis Ababa, Ethiopia"
-      ],
-      "confidence": 0.85
+      ]
     },
     "southeast_asia": {
       "canonical_name": "Southeast Asia",
@@ -4893,8 +4689,7 @@
         "Ho Chi Minh City, Vietnam",
         "Manila, Philippines",
         "Kuala Lumpur, Malaysia"
-      ],
-      "confidence": 0.88
+      ]
     },
     "south_asia": {
       "canonical_name": "South Asia",
@@ -4920,8 +4715,7 @@
         "Dhaka, Bangladesh",
         "Colombo, Sri Lanka",
         "Kathmandu, Nepal"
-      ],
-      "confidence": 0.88
+      ]
     },
     "biotech_hubs": {
       "canonical_name": "Biotech & Life Sciences Hubs",
@@ -4943,8 +4737,7 @@
         "Cambridge, UK",
         "Basel, Switzerland",
         "Singapore"
-      ],
-      "confidence": 0.88
+      ]
     },
     "gaming_hubs": {
       "canonical_name": "Gaming Industry Hubs",
@@ -4965,8 +4758,7 @@
         "Stockholm, Sweden",
         "Seoul, South Korea",
         "Warsaw, Poland"
-      ],
-      "confidence": 0.85
+      ]
     },
     "hardware_manufacturing": {
       "canonical_name": "Hardware & Manufacturing Hubs",
@@ -4987,8 +4779,7 @@
         "Seoul, South Korea",
         "Munich, Germany",
         "Tokyo, Japan"
-      ],
-      "confidence": 0.88
+      ]
     },
     "hybrid_work": {
       "canonical_name": "Hybrid Work",
@@ -5023,8 +4814,7 @@
         "work from home",
         "wfh"
       ],
-      "database_behavior": "location_agnostic",
-      "confidence": 0.9
+      "database_behavior": "location_agnostic"
     },
     "onsite_work": {
       "canonical_name": "On-site Work",
@@ -5057,8 +4847,7 @@
         "Frankfurt, Germany",
         "Vienna, Austria",
         "Zurich, Switzerland"
-      ],
-      "confidence": 0.9
+      ]
     }
   },
   "global_regions": {

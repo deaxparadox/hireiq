@@ -115,8 +115,7 @@
             "to_key": "executive_legislative"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "administrative_managers": {
       "canonical_name": "Administrative & Commercial Managers",
@@ -252,8 +251,7 @@
             "to_key": "commercial_space"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "project_managers": {
       "canonical_name": "Project Managers",
@@ -335,8 +333,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "product_managers": {
       "canonical_name": "Product Managers",
@@ -409,8 +406,7 @@
             "to_key": "educational_services"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "software_developers": {
       "canonical_name": "Software & Applications Developers",
@@ -501,8 +497,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "web_developers": {
       "canonical_name": "Web & Multimedia Developers",
@@ -584,8 +579,7 @@
             "to_key": "nonprofit_social"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "data_scientists": {
       "canonical_name": "Data Scientists & Analysts",
@@ -712,8 +706,7 @@
             "to_key": "big_data_platforms"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "cybersecurity_specialists": {
       "canonical_name": "Cybersecurity Specialists",
@@ -840,8 +833,7 @@
             "to_key": "cybersecurity_gov"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "ai_specialists": {
       "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
@@ -959,8 +951,7 @@
             "to_key": "dl"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "ux_designers": {
       "canonical_name": "UX/UI Designers",
@@ -1060,8 +1051,7 @@
             "to_key": "digital_customer_experience"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "product_designers": {
       "canonical_name": "Product Designers",
@@ -1161,8 +1151,7 @@
             "to_key": "design_technology"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "industrial_designers": {
       "canonical_name": "Industrial Designers",
@@ -1280,8 +1269,7 @@
             "to_key": "iiot"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "digital_marketers": {
       "canonical_name": "Digital Marketing Specialists",
@@ -1390,8 +1378,7 @@
             "to_key": "government_digital"
           }
         ]
-      },
-      "confidence": 0.86
+      }
     },
     "health_professionals": {
       "canonical_name": "Health Professionals",
@@ -1464,8 +1451,7 @@
             "to_key": "hospitals"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "teaching_professionals": {
       "canonical_name": "Teaching Professionals",
@@ -1529,8 +1515,7 @@
             "to_key": "colleges_universities"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "legal_professionals": {
       "canonical_name": "Legal, Social & Cultural Professionals",
@@ -1612,8 +1597,7 @@
             "to_key": "nonprofit_social"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "engineers": {
       "canonical_name": "Science & Engineering Professionals",
@@ -1695,8 +1679,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "financial_analysts": {
       "canonical_name": "Business & Administration Professionals",
@@ -1796,8 +1779,7 @@
             "to_key": "financial_analytics"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "sales_workers": {
       "canonical_name": "Sales Workers",
@@ -1897,8 +1879,7 @@
             "to_key": "warehousing_storage"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "content_creators": {
       "canonical_name": "Content Creators & Digital Influencers",
@@ -1989,8 +1970,7 @@
             "to_key": "metaverse"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "accountants": {
       "canonical_name": "Accountants & Auditors",
@@ -2072,8 +2052,7 @@
             "to_key": "construction"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "human_resources_specialists": {
       "canonical_name": "Human Resources Professionals",
@@ -2164,8 +2143,7 @@
             "to_key": "administration_human_resources"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "marketing_specialists": {
       "canonical_name": "Marketing & Sales Professionals",
@@ -2247,8 +2225,7 @@
             "to_key": "educational_services"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "sales_managers": {
       "canonical_name": "Sales Managers",
@@ -2330,8 +2307,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "civil_engineers": {
       "canonical_name": "Civil Engineers",
@@ -2413,8 +2389,7 @@
             "to_key": "building_construction"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "mechanical_engineers": {
       "canonical_name": "Mechanical Engineers",
@@ -2487,8 +2462,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "electrical_engineers": {
       "canonical_name": "Electrical Engineers",
@@ -2642,8 +2616,7 @@
             "to_key": "energytech"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "nurses": {
       "canonical_name": "Professional Nurses",
@@ -2707,8 +2680,7 @@
             "to_key": "nursing_care"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "pharmacists": {
       "canonical_name": "Pharmacists",
@@ -2781,8 +2753,7 @@
             "to_key": "health_personal_care"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "architects": {
       "canonical_name": "Architects",
@@ -2855,8 +2826,7 @@
             "to_key": "architecture_planning"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "acting_instructors": {
       "canonical_name": "Acting Teachers & Drama Instructors",
@@ -2902,8 +2872,7 @@
             "to_key": "performing_arts"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "affiliate_marketers": {
       "canonical_name": "Affiliate Marketing Specialists",
@@ -2949,8 +2918,7 @@
             "to_key": "electronic_markets"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "ar_filters_creators": {
       "canonical_name": "AR Filter & Effect Creators",
@@ -2996,8 +2964,7 @@
             "to_key": "augmented_reality"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "armed_forces": {
       "canonical_name": "Armed Forces Occupations",
@@ -3015,8 +2982,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.95
+      }
     },
     "beta_testers": {
       "canonical_name": "Software Beta Testers & QA",
@@ -3053,8 +3019,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "blockchain_specialists": {
       "canonical_name": "Blockchain & Cryptocurrency Specialists",
@@ -3118,8 +3083,7 @@
             "to_key": "crypto"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "clerical_support": {
       "canonical_name": "Clerical Support Workers",
@@ -3210,8 +3174,7 @@
             "to_key": "administrative_services"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "community_managers": {
       "canonical_name": "Online Community Managers",
@@ -3257,8 +3220,7 @@
             "to_key": "community_relations"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "craft_trades": {
       "canonical_name": "Craft & Related Trades Workers",
@@ -3295,8 +3257,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "crypto_traders": {
       "canonical_name": "Cryptocurrency Traders & Analysts",
@@ -3369,8 +3330,7 @@
             "to_key": "hft"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "dance_instructors": {
       "canonical_name": "Dance Teachers & Choreographers",
@@ -3407,8 +3367,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "digital_nomad_consultants": {
       "canonical_name": "Digital Nomad & Remote Work Consultants",
@@ -3454,8 +3413,7 @@
             "to_key": "digital_workplace"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "discord_moderators": {
       "canonical_name": "Discord Server Managers & Moderators",
@@ -3492,8 +3450,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.84
+      }
     },
     "dropshippers": {
       "canonical_name": "E-commerce Dropshippers",
@@ -3530,8 +3487,7 @@
             "to_key": "information"
           }
         ]
-      },
-      "confidence": 0.86
+      }
     },
     "elementary_occupations": {
       "canonical_name": "Elementary Occupations",
@@ -3595,8 +3551,7 @@
             "to_key": "agriculture_forestry_fishing"
           }
         ]
-      },
-      "confidence": 0.8
+      }
     },
     "etsy_sellers": {
       "canonical_name": "Etsy & Handmade Goods Sellers",
@@ -3651,8 +3606,7 @@
             "to_key": "building_materials"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "freelance_writers": {
       "canonical_name": "Freelance Content Writers",
@@ -3689,8 +3643,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.86
+      }
     },
     "growth_hackers": {
       "canonical_name": "Growth Hackers & Performance Marketers",
@@ -3736,8 +3689,7 @@
             "to_key": "startup_ecosystem"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "instagram_influencers": {
       "canonical_name": "Instagram Content Creators & Influencers",
@@ -3792,8 +3744,7 @@
             "to_key": "influencer_marketing"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "managers": {
       "canonical_name": "Managers",
@@ -3902,8 +3853,7 @@
             "to_key": "enterprise_software"
           }
         ]
-      },
-      "confidence": 0.82
+      }
     },
     "micro_influencers": {
       "canonical_name": "Micro-Influencers & Niche Content Creators",
@@ -3949,8 +3899,7 @@
             "to_key": "influencer_marketing"
           }
         ]
-      },
-      "confidence": 0.86
+      }
     },
     "music_instructors": {
       "canonical_name": "Music Teachers & Instructors",
@@ -3987,8 +3936,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "nft_artists": {
       "canonical_name": "NFT Digital Artists",
@@ -4034,8 +3982,7 @@
             "to_key": "nft_digital_art"
           }
         ]
-      },
-      "confidence": 0.84
+      }
     },
     "online_coaches": {
       "canonical_name": "Online Coaches & Mentors",
@@ -4072,8 +4019,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "online_fitness_coaches": {
       "canonical_name": "Online Fitness & Wellness Coaches",
@@ -4119,8 +4065,7 @@
             "to_key": "teletherapy_platforms"
           }
         ]
-      },
-      "confidence": 0.86
+      }
     },
     "online_resellers": {
       "canonical_name": "Online Resellers & Flippers",
@@ -4202,8 +4147,7 @@
             "to_key": "e_commerce_international"
           }
         ]
-      },
-      "confidence": 0.86
+      }
     },
     "online_tutors": {
       "canonical_name": "Online Tutors & Academic Instructors",
@@ -4249,8 +4193,7 @@
             "to_key": "edtech"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "plant_operators": {
       "canonical_name": "Plant & Machine Operators & Assemblers",
@@ -4350,8 +4293,7 @@
             "to_key": "ot"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "podcast_hosts": {
       "canonical_name": "Podcast Hosts & Audio Content Creators",
@@ -4397,8 +4339,7 @@
             "to_key": "podcast_audio"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "print_on_demand_designers": {
       "canonical_name": "Print-on-Demand Product Designers",
@@ -4444,8 +4385,7 @@
             "to_key": "printing"
           }
         ]
-      },
-      "confidence": 0.84
+      }
     },
     "professionals": {
       "canonical_name": "Professionals",
@@ -4527,8 +4467,7 @@
             "to_key": "defi"
           }
         ]
-      },
-      "confidence": 0.8
+      }
     },
     "prompt_engineers": {
       "canonical_name": "Prompt Engineers & AI Specialists",
@@ -4574,8 +4513,7 @@
             "to_key": "nlp_language"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "proofreaders": {
       "canonical_name": "Freelance Proofreaders & Editors",
@@ -4612,8 +4550,7 @@
             "to_key": "educational_services"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "remote_work_coordinators": {
       "canonical_name": "Remote Work Coordinators & Facilitators",
@@ -4659,8 +4596,7 @@
             "to_key": "digital_workplace"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "service_sales": {
       "canonical_name": "Service & Sales Workers",
@@ -4751,8 +4687,7 @@
             "to_key": "b2c_services"
           }
         ]
-      },
-      "confidence": 0.83
+      }
     },
     "skilled_agriculture": {
       "canonical_name": "Skilled Agricultural, Forestry & Fishery Workers",
@@ -4798,8 +4733,7 @@
             "to_key": "agriculture_forestry_support"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "social_media_managers": {
       "canonical_name": "Freelance Social Media Managers",
@@ -4863,8 +4797,7 @@
             "to_key": "social_networks"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "stock_photographers": {
       "canonical_name": "Stock Photographers & Visual Content Creators",
@@ -4901,8 +4834,7 @@
             "to_key": "arts_entertainment"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "sustainability_specialists": {
       "canonical_name": "Sustainability & Environmental Specialists",
@@ -4984,8 +4916,7 @@
             "to_key": "cleantech"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "sustainable_lifestyle_influencers": {
       "canonical_name": "Sustainability & Eco-Lifestyle Influencers",
@@ -5022,8 +4953,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.84
+      }
     },
     "technicians": {
       "canonical_name": "Technicians & Associate Professionals",
@@ -5096,8 +5026,7 @@
             "to_key": "technical_schools"
           }
         ]
-      },
-      "confidence": 0.81
+      }
     },
     "tiktok_creators": {
       "canonical_name": "TikTok Content Creators",
@@ -5134,8 +5063,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.89
+      }
     },
     "transcriptionists": {
       "canonical_name": "Audio Transcriptionists",
@@ -5172,8 +5100,7 @@
             "to_key": "information"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "twitch_streamers": {
       "canonical_name": "Twitch Streamers & Live Content Creators",
@@ -5228,8 +5155,7 @@
             "to_key": "streaming_media"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "user_generated_content_creators": {
       "canonical_name": "UGC Content Creators",
@@ -5275,8 +5201,7 @@
             "to_key": "content_platforms"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "virtual_assistants": {
       "canonical_name": "Virtual Assistants & Remote Support Specialists",
@@ -5322,8 +5247,7 @@
             "to_key": "teletherapy_platforms"
           }
         ]
-      },
-      "confidence": 0.87
+      }
     },
     "voice_actors": {
       "canonical_name": "Voice Actors & Voice-Over Artists",
@@ -5360,8 +5284,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "voice_coaches": {
       "canonical_name": "Voice Coaches & Speech Instructors",
@@ -5398,8 +5321,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "vr_content_creators": {
       "canonical_name": "VR Content Creators & Immersive Media Producers",
@@ -5445,8 +5367,7 @@
             "to_key": "metaverse"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "youtubers": {
       "canonical_name": "YouTube Content Creators",
@@ -5492,8 +5413,7 @@
             "to_key": "youtube_creators"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "lawyers": {
       "canonical_name": "Lawyers & Legal Professionals",
@@ -5886,8 +5806,7 @@
             "to_key": "food_corporate"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "strategy_consultant": {
       "canonical_name": "Strategy Consultant",
@@ -5923,8 +5842,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "management_consultant": {
       "canonical_name": "Management Consultant",
@@ -5960,8 +5878,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "business_development_manager": {
       "canonical_name": "Business Development Manager",
@@ -6025,8 +5942,7 @@
             "to_key": "rnd"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "operations_manager": {
       "canonical_name": "Operations Manager",
@@ -6063,8 +5979,7 @@
             "to_key": "transportation_warehousing"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "project_manager": {
       "canonical_name": "Project Manager",
@@ -6101,8 +6016,7 @@
             "to_key": "construction"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "investment_banking_associate": {
       "canonical_name": "Investment Banking Associate",
@@ -6175,8 +6089,7 @@
             "to_key": "trade_finance"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "private_equity_associate": {
       "canonical_name": "Private Equity Associate",
@@ -6222,8 +6135,7 @@
             "to_key": "funds_trusts"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "equity_research_analyst": {
       "canonical_name": "Equity Research Analyst",
@@ -6251,8 +6163,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "fpa_manager": {
       "canonical_name": "FP&A Manager",
@@ -6289,8 +6200,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "treasury_manager": {
       "canonical_name": "Treasury Manager",
@@ -6336,8 +6246,7 @@
             "to_key": "defi"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "credit_risk_analyst": {
       "canonical_name": "Credit Risk Analyst",
@@ -6410,8 +6319,7 @@
             "to_key": "climate_risk"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "actuary": {
       "canonical_name": "Actuary",
@@ -6429,8 +6337,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "underwriter": {
       "canonical_name": "Underwriter",
@@ -6448,8 +6355,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "tax_manager": {
       "canonical_name": "Tax Manager",
@@ -6476,8 +6382,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "auditor": {
       "canonical_name": "Auditor",
@@ -6504,8 +6409,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "hr_business_partner": {
       "canonical_name": "HR Business Partner",
@@ -6542,8 +6446,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "talent_acquisition_specialist": {
       "canonical_name": "Talent Acquisition Specialist",
@@ -6570,8 +6473,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "compensation_benefits_manager": {
       "canonical_name": "Compensation & Benefits Manager",
@@ -6598,8 +6500,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "learning_development_specialist": {
       "canonical_name": "L&D Specialist",
@@ -6626,8 +6527,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "organizational_development_consultant": {
       "canonical_name": "Organizational Development Consultant",
@@ -6655,8 +6555,7 @@
             "to_key": "rnd"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "brand_manager": {
       "canonical_name": "Brand Manager",
@@ -6711,8 +6610,7 @@
             "to_key": "licensing_partnerships"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "product_marketing_manager": {
       "canonical_name": "Product Marketing Manager",
@@ -6749,8 +6647,7 @@
             "to_key": "cpg"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "digital_marketing_manager": {
       "canonical_name": "Digital Marketing Manager",
@@ -6787,8 +6684,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "content_strategist": {
       "canonical_name": "Content Strategist",
@@ -6815,8 +6711,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "public_relations_manager": {
       "canonical_name": "Public Relations Manager",
@@ -6834,8 +6729,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "corporate_communications_manager": {
       "canonical_name": "Corporate Communications Manager",
@@ -6862,8 +6756,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "market_research_analyst": {
       "canonical_name": "Market Research Analyst",
@@ -6881,8 +6774,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "social_media_manager": {
       "canonical_name": "Social Media Manager",
@@ -6937,8 +6829,7 @@
             "to_key": "social_networks"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "corporate_lawyer": {
       "canonical_name": "Corporate Lawyer",
@@ -6965,8 +6856,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "compliance_manager": {
       "canonical_name": "Compliance Manager",
@@ -7021,8 +6911,7 @@
             "to_key": "regtech"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "contracts_manager": {
       "canonical_name": "Contracts Manager",
@@ -7049,8 +6938,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "paralegal": {
       "canonical_name": "Paralegal",
@@ -7068,8 +6956,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "policy_analyst": {
       "canonical_name": "Policy Analyst",
@@ -7106,8 +6993,7 @@
             "to_key": "administration_economic"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "government_relations_manager": {
       "canonical_name": "Government Relations Manager",
@@ -7189,8 +7075,7 @@
             "to_key": "government_digital"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "esg_manager": {
       "canonical_name": "ESG Manager",
@@ -7245,8 +7130,7 @@
             "to_key": "esg_consulting"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "research_scientist": {
       "canonical_name": "Research Scientist",
@@ -7292,8 +7176,7 @@
             "to_key": "scientific_rd"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "clinical_research_associate": {
       "canonical_name": "Clinical Research Associate",
@@ -7320,8 +7203,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "regulatory_affairs_specialist": {
       "canonical_name": "Regulatory Affairs Specialist",
@@ -7376,8 +7258,7 @@
             "to_key": "regtech"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "economist": {
       "canonical_name": "Economist",
@@ -7423,8 +7304,7 @@
             "to_key": "administration_economic"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "quantitative_analyst": {
       "canonical_name": "Quantitative Analyst",
@@ -7452,8 +7332,7 @@
             "to_key": "financial_analytics"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "healthcare_administrator": {
       "canonical_name": "Healthcare Administrator",
@@ -7481,8 +7360,7 @@
             "to_key": "hospitals"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "medical_affairs_manager": {
       "canonical_name": "Medical Affairs Manager",
@@ -7500,8 +7378,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "health_informatics_specialist": {
       "canonical_name": "Health Informatics Specialist",
@@ -7556,8 +7433,7 @@
             "to_key": "mental_health_tech"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "pharmacovigilance_specialist": {
       "canonical_name": "Pharmacovigilance Specialist",
@@ -7575,8 +7451,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "quality_assurance_manager": {
       "canonical_name": "Quality Assurance Manager",
@@ -7603,8 +7478,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "quality_engineer": {
       "canonical_name": "Quality Engineer",
@@ -7677,8 +7551,7 @@
             "to_key": "accommodation_food"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "industrial_engineer": {
       "canonical_name": "Industrial Engineer",
@@ -7715,8 +7588,7 @@
             "to_key": "process_automation"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "manufacturing_engineer": {
       "canonical_name": "Manufacturing Engineer",
@@ -7734,8 +7606,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "supply_chain_manager": {
       "canonical_name": "Supply Chain Manager",
@@ -7781,8 +7652,7 @@
             "to_key": "scm"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "supply_chain_planner": {
       "canonical_name": "Supply Chain Planner",
@@ -7828,8 +7698,7 @@
             "to_key": "supply_chain_analytics"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "procurement_manager": {
       "canonical_name": "Procurement Manager",
@@ -7875,8 +7744,7 @@
             "to_key": "mining_procurement"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "architect": {
       "canonical_name": "Architect",
@@ -7922,8 +7790,7 @@
             "to_key": "building_construction"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "urban_planner": {
       "canonical_name": "Urban Planner",
@@ -7996,8 +7863,7 @@
             "to_key": "smart_city_infrastructure"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "interior_designer": {
       "canonical_name": "Interior Designer",
@@ -8025,8 +7891,7 @@
             "to_key": "interior_design"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "ux_researcher": {
       "canonical_name": "UX Researcher",
@@ -8053,8 +7918,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "ux_designer": {
       "canonical_name": "UX Designer",
@@ -8100,8 +7964,7 @@
             "to_key": "digital_customer_experience"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "corporate_trainer": {
       "canonical_name": "Corporate Trainer",
@@ -8138,8 +8001,7 @@
             "to_key": "business_schools"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "academic_advisor": {
       "canonical_name": "Academic Advisor",
@@ -8157,8 +8019,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "education_consultant": {
       "canonical_name": "Education Consultant",
@@ -8195,8 +8056,7 @@
             "to_key": "educational_support"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "instructional_designer": {
       "canonical_name": "Instructional Designer",
@@ -8223,8 +8083,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "edtech_specialist": {
       "canonical_name": "EdTech Specialist",
@@ -8261,8 +8120,7 @@
             "to_key": "edtech"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "io_psychologist": {
       "canonical_name": "Industrial-Organizational Psychologist",
@@ -8290,8 +8148,7 @@
             "to_key": "employee_wellness"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "counseling_psychologist": {
       "canonical_name": "Counseling Psychologist",
@@ -8318,8 +8175,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "social_worker": {
       "canonical_name": "Social Worker",
@@ -8346,8 +8202,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "data_analyst": {
       "canonical_name": "Data Analyst",
@@ -8438,8 +8293,7 @@
             "to_key": "real_time_analytics"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "data_scientist": {
       "canonical_name": "Data Scientist",
@@ -8466,8 +8320,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "bi_analyst": {
       "canonical_name": "Business Intelligence Analyst",
@@ -8540,8 +8393,7 @@
             "to_key": "real_time_analytics"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "data_engineer": {
       "canonical_name": "Data Engineer",
@@ -8569,8 +8421,7 @@
             "to_key": "big_data_platforms"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "ml_engineer": {
       "canonical_name": "Machine Learning Engineer",
@@ -8598,8 +8449,7 @@
             "to_key": "dl"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "energy_commercial_manager": {
       "canonical_name": "Energy Commercial Manager",
@@ -8681,8 +8531,7 @@
             "to_key": "hydroelectric_systems"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "energy_trader": {
       "canonical_name": "Energy Trader",
@@ -8809,8 +8658,7 @@
             "to_key": "fx"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "pipeline_scheduler": {
       "canonical_name": "Pipeline Scheduler",
@@ -8838,8 +8686,7 @@
             "to_key": "pipeline_transportation"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "hse_manager": {
       "canonical_name": "HSE Manager",
@@ -8885,8 +8732,7 @@
             "to_key": "hse_management"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "energy_regulatory_affairs_manager": {
       "canonical_name": "Energy Regulatory Affairs Manager",
@@ -8959,8 +8805,7 @@
             "to_key": "energytech"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "carbon_ghg_analyst": {
       "canonical_name": "Carbon & GHG Analyst",
@@ -9015,8 +8860,7 @@
             "to_key": "climate_risk"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "mine_planner": {
       "canonical_name": "Mine Planner",
@@ -9053,8 +8897,7 @@
             "to_key": "mining_support"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "mining_investment_analyst": {
       "canonical_name": "Mining Investment Analyst",
@@ -9081,8 +8924,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "community_relations_manager": {
       "canonical_name": "Community Relations Manager",
@@ -9128,8 +8970,7 @@
             "to_key": "community_relations"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "airline_operations_manager": {
       "canonical_name": "Airline Operations Manager",
@@ -9175,8 +9016,7 @@
             "to_key": "air_transportation"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "airline_revenue_manager": {
       "canonical_name": "Airline Revenue Manager",
@@ -9204,8 +9044,7 @@
             "to_key": "revenue_management"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "airport_manager": {
       "canonical_name": "Airport Manager",
@@ -9233,8 +9072,7 @@
             "to_key": "ground_operations"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "aviation_safety_manager": {
       "canonical_name": "Aviation Safety Manager",
@@ -9262,8 +9100,7 @@
             "to_key": "aviation_safety"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "air_cargo_manager": {
       "canonical_name": "Air Cargo Manager",
@@ -9363,8 +9200,7 @@
             "to_key": "liner_trade"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "ship_manager": {
       "canonical_name": "Ship Manager",
@@ -9392,8 +9228,7 @@
             "to_key": "ship_management"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "shipbroker": {
       "canonical_name": "Shipbroker",
@@ -9421,8 +9256,7 @@
             "to_key": "chartering"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "port_manager": {
       "canonical_name": "Port Manager",
@@ -9449,8 +9283,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "bunker_trader": {
       "canonical_name": "Bunker Trader",
@@ -9505,8 +9338,7 @@
             "to_key": "liner_trade"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "maritime_claims_handler": {
       "canonical_name": "Maritime Claims Handler",
@@ -9543,8 +9375,7 @@
             "to_key": "maritime_compliance"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "sports_marketing_manager": {
       "canonical_name": "Sports Marketing Manager",
@@ -9572,8 +9403,7 @@
             "to_key": "sports_marketing"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "sports_event_manager": {
       "canonical_name": "Sports Event Manager",
@@ -9601,8 +9431,7 @@
             "to_key": "event_management"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "sports_agent": {
       "canonical_name": "Sports Agent",
@@ -9630,8 +9459,7 @@
             "to_key": "athlete_representation"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "club_general_manager": {
       "canonical_name": "Club General Manager",
@@ -9668,8 +9496,7 @@
             "to_key": "hotel_corporate"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "media_rights_manager": {
       "canonical_name": "Media Rights Manager",
@@ -9706,8 +9533,7 @@
             "to_key": "distribution_rights"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "film_producer": {
       "canonical_name": "Film Producer",
@@ -9744,8 +9570,7 @@
             "to_key": "line_production"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "line_producer": {
       "canonical_name": "Line Producer",
@@ -9773,8 +9598,7 @@
             "to_key": "line_production"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "talent_manager_entertainment": {
       "canonical_name": "Talent Manager",
@@ -9802,8 +9626,7 @@
             "to_key": "talent_management"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "content_acquisition_manager": {
       "canonical_name": "Content Acquisition Manager",
@@ -9885,8 +9708,7 @@
             "to_key": "content_platforms"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "film_distribution_manager": {
       "canonical_name": "Distribution Manager (Film)",
@@ -9914,8 +9736,7 @@
             "to_key": "film_production"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "luxury_brand_manager": {
       "canonical_name": "Luxury Brand Manager",
@@ -9952,8 +9773,7 @@
             "to_key": "luxury_brand"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "fashion_buyer": {
       "canonical_name": "Fashion Buyer",
@@ -10071,8 +9891,7 @@
             "to_key": "fmcg"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "merchandising_manager": {
       "canonical_name": "Merchandising Manager",
@@ -10099,8 +9918,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "clienteling_manager": {
       "canonical_name": "Clienteling Manager",
@@ -10137,8 +9955,7 @@
             "to_key": "service_design"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "licensing_manager": {
       "canonical_name": "Licensing Manager",
@@ -10184,8 +10001,7 @@
             "to_key": "licensing_partnerships"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "hotel_revenue_manager": {
       "canonical_name": "Hotel Revenue Manager",
@@ -10213,8 +10029,7 @@
             "to_key": "hotel_revenue"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "hotel_general_manager": {
       "canonical_name": "Hotel General Manager",
@@ -10232,8 +10047,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "mice_manager": {
       "canonical_name": "MICE Manager",
@@ -10261,8 +10075,7 @@
             "to_key": "mice_events"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "travel_product_manager": {
       "canonical_name": "Travel Product Manager",
@@ -10290,8 +10103,7 @@
             "to_key": "travel_product"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "destination_marketing_manager": {
       "canonical_name": "Destination Marketing Manager",
@@ -10337,8 +10149,7 @@
             "to_key": "scenic_sightseeing"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "wealth_manager": {
       "canonical_name": "Wealth Manager",
@@ -10384,8 +10195,7 @@
             "to_key": "wealth_advisory"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "private_banker": {
       "canonical_name": "Private Banker",
@@ -10422,8 +10232,7 @@
             "to_key": "private_banking"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "retail_banking_product_manager": {
       "canonical_name": "Retail Banking Product Manager",
@@ -10478,8 +10287,7 @@
             "to_key": "private_banking"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "branch_manager": {
       "canonical_name": "Branch Manager",
@@ -10534,8 +10342,7 @@
             "to_key": "branch_network"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "financial_advisor": {
       "canonical_name": "Financial Advisor",
@@ -10572,8 +10379,7 @@
             "to_key": "funds_trusts"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "telecom_product_manager": {
       "canonical_name": "Telecom Product Manager",
@@ -10610,8 +10416,7 @@
             "to_key": "telecommunications"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "telecom_pricing_manager": {
       "canonical_name": "Pricing Manager (Telecom)",
@@ -10639,8 +10444,7 @@
             "to_key": "telecommunications"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "telecom_wholesale_manager": {
       "canonical_name": "Wholesale Manager (Telecom)",
@@ -10668,8 +10472,7 @@
             "to_key": "wholesale_interconnect"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "customer_value_manager": {
       "canonical_name": "Customer Value Manager",
@@ -10697,8 +10500,7 @@
             "to_key": "customer_lifecycle"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "spectrum_manager": {
       "canonical_name": "Spectrum Manager",
@@ -10716,8 +10518,7 @@
           }
         ],
         "secondary_industries": []
-      },
-      "confidence": 0.9
+      }
     },
     "agri_commodity_trader": {
       "canonical_name": "Commodity Trader (Agri)",
@@ -10781,8 +10582,7 @@
             "to_key": "hft"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "agribusiness_strategy_manager": {
       "canonical_name": "Agribusiness Strategy Manager",
@@ -10810,8 +10610,7 @@
             "to_key": "food_corporate"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "rural_marketing_manager": {
       "canonical_name": "Rural Marketing Manager",
@@ -10839,8 +10638,7 @@
             "to_key": "farmer_services"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "food_safety_manager": {
       "canonical_name": "Food Safety Manager",
@@ -10877,8 +10675,7 @@
             "to_key": "food_quality"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "seed_business_manager": {
       "canonical_name": "Seed Business Manager",
@@ -10906,8 +10703,7 @@
             "to_key": "input_seed"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "religious_institution_administrator": {
       "canonical_name": "Religious Institution Administrator",
@@ -10953,8 +10749,7 @@
             "to_key": "faith_ngo"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "heritage_site_manager": {
       "canonical_name": "Heritage Site Manager",
@@ -11000,8 +10795,7 @@
             "to_key": "museums_historical"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "fundraising_manager_nonprofit": {
       "canonical_name": "Fundraising Manager (Nonprofit)",
@@ -11047,8 +10841,7 @@
             "to_key": "faith_ngo"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "software_developer": {
       "canonical_name": "Software Developer",
@@ -11107,7 +10900,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "15-1252.00"
     },
     "frontend_developer": {
@@ -11158,8 +10950,7 @@
             "to_key": "finance_insurance"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "backend_developer": {
       "canonical_name": "Backend Developer",
@@ -11209,8 +11000,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "full_stack_developer": {
       "canonical_name": "Full Stack Developer",
@@ -11260,8 +11050,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "devops_engineer": {
       "canonical_name": "DevOps Engineer",
@@ -11311,8 +11100,7 @@
             "to_key": "telecom_connectivity"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "site_reliability_engineer": {
       "canonical_name": "Site Reliability Engineer",
@@ -11362,8 +11150,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "platform_engineer": {
       "canonical_name": "Platform Engineer",
@@ -11413,8 +11200,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "cloud_engineer": {
       "canonical_name": "Cloud Engineer",
@@ -11482,8 +11268,7 @@
             "to_key": "cloud_transformation"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "cloud_architect": {
       "canonical_name": "Cloud Architect",
@@ -11552,7 +11337,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-1299.08"
     },
     "solutions_architect": {
@@ -11603,8 +11387,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "enterprise_architect": {
       "canonical_name": "Enterprise Architect",
@@ -11663,8 +11446,7 @@
             "to_key": "enterprise_software"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "database_administrator": {
       "canonical_name": "Database Administrator",
@@ -11723,7 +11505,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1242.00"
     },
     "network_engineer": {
@@ -11783,7 +11564,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1241.00"
     },
     "security_engineer": {
@@ -11862,7 +11642,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-1212.01"
     },
     "penetration_tester": {
@@ -11914,7 +11693,6 @@
           }
         ]
       },
-      "confidence": 0.92,
       "onet_code": "15-1299.04"
     },
     "machine_learning_engineer": {
@@ -11991,8 +11769,7 @@
             "to_key": "dl"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "ai_engineer": {
       "canonical_name": "AI Engineer",
@@ -12077,8 +11854,7 @@
             "to_key": "autonomous_defense"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "qa_engineer": {
       "canonical_name": "QA Engineer",
@@ -12137,7 +11913,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1253.00"
     },
     "test_engineer": {
@@ -12196,8 +11971,7 @@
             "to_key": "telecom_connectivity"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "automation_engineer": {
       "canonical_name": "Automation Engineer",
@@ -12255,8 +12029,7 @@
             "to_key": "computer_electronic"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "mobile_developer": {
       "canonical_name": "Mobile Developer",
@@ -12314,8 +12087,7 @@
             "to_key": "transportation_warehousing"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "ios_developer": {
       "canonical_name": "iOS Developer",
@@ -12373,8 +12145,7 @@
             "to_key": "transportation_warehousing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "android_developer": {
       "canonical_name": "Android Developer",
@@ -12432,8 +12203,7 @@
             "to_key": "transportation_warehousing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "embedded_systems_engineer": {
       "canonical_name": "Embedded Systems Engineer",
@@ -12491,8 +12261,7 @@
             "to_key": "national_security"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "firmware_engineer": {
       "canonical_name": "Firmware Engineer",
@@ -12550,8 +12319,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "blockchain_developer": {
       "canonical_name": "Blockchain Developer",
@@ -12610,8 +12378,7 @@
             "to_key": "blockchain_development"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "game_developer": {
       "canonical_name": "Game Developer",
@@ -12670,8 +12437,7 @@
             "to_key": "gaming"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "system_administrator": {
       "canonical_name": "System Administrator",
@@ -12738,7 +12504,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1244.00"
     },
     "technical_support": {
@@ -12824,7 +12589,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1232.00"
     },
     "business_analyst": {
@@ -12902,7 +12666,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "13-1111.00"
     },
     "business_intelligence_analyst": {
@@ -12962,7 +12725,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-2051.01"
     },
     "systems_analyst": {
@@ -13031,7 +12793,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1211.00"
     },
     "financial_analyst": {
@@ -13091,7 +12852,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "13-2051.00"
     },
     "marketing_analyst": {
@@ -13151,7 +12911,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "13-1161.00"
     },
     "risk_analyst": {
@@ -13211,7 +12970,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "13-2054.00"
     },
     "compliance_officer": {
@@ -13271,7 +13029,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "13-1041.00"
     },
     "engineering_manager": {
@@ -13331,7 +13088,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "11-9041.00"
     },
     "technical_program_manager": {
@@ -13382,8 +13138,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "scrum_master": {
       "canonical_name": "Scrum Master",
@@ -13441,8 +13196,7 @@
             "to_key": "telecom_connectivity"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "delivery_manager": {
       "canonical_name": "Delivery Manager",
@@ -13492,8 +13246,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "release_manager": {
       "canonical_name": "Release Manager",
@@ -13543,8 +13296,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.91
+      }
     },
     "hr_manager": {
       "canonical_name": "Human Resources Manager",
@@ -13619,7 +13371,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "11-3121.00"
     },
     "recruiter": {
@@ -13687,7 +13438,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "13-1071.00"
     },
     "sales_engineer": {
@@ -13747,7 +13497,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "41-9031.00"
     },
     "account_executive": {
@@ -13806,8 +13555,7 @@
             "to_key": "telecom_connectivity"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "account_manager": {
       "canonical_name": "Account Manager",
@@ -13873,8 +13621,7 @@
             "to_key": "arts_entertainment"
           }
         ]
-      },
-      "confidence": 0.94
+      }
     },
     "customer_success_manager": {
       "canonical_name": "Customer Success Manager",
@@ -13924,8 +13671,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "product_designer": {
       "canonical_name": "Product Designer",
@@ -13975,8 +13721,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "visual_designer": {
       "canonical_name": "Visual Designer",
@@ -14034,8 +13779,7 @@
             "to_key": "publishing"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "technical_writer": {
       "canonical_name": "Technical Writer",
@@ -14094,7 +13838,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "27-3042.00"
     },
     "registered_nurse": {
@@ -14146,7 +13889,6 @@
           }
         ]
       },
-      "confidence": 0.98,
       "onet_code": "29-1141.00"
     },
     "physician": {
@@ -14190,7 +13932,6 @@
           }
         ]
       },
-      "confidence": 0.98,
       "onet_code": "29-1069.00"
     },
     "physical_therapist": {
@@ -14234,7 +13975,6 @@
           }
         ]
       },
-      "confidence": 0.97,
       "onet_code": "29-1123.00"
     },
     "pharmacist": {
@@ -14287,7 +14027,6 @@
           }
         ]
       },
-      "confidence": 0.96,
       "onet_code": "29-1051.00"
     },
     "medical_technologist": {
@@ -14331,7 +14070,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "29-2011.00"
     },
     "civil_engineer": {
@@ -14383,7 +14121,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "17-2051.00"
     },
     "mechanical_engineer": {
@@ -14443,7 +14180,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "17-2141.00"
     },
     "electrical_engineer": {
@@ -14503,7 +14239,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "17-2071.00"
     },
     "chemical_engineer": {
@@ -14563,7 +14298,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "17-2041.00"
     },
     "environmental_engineer": {
@@ -14632,7 +14366,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "17-2081.00"
     },
     "biomedical_engineer": {
@@ -14701,7 +14434,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "17-2031.00"
     },
     "aerospace_engineer": {
@@ -14753,7 +14485,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "17-2011.00"
     },
     "attorney": {
@@ -14813,7 +14544,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "23-1011.00"
     },
     "teacher": {
@@ -14848,7 +14578,6 @@
         ],
         "secondary_industries": []
       },
-      "confidence": 0.97,
       "onet_code": "25-2021.00"
     },
     "professor": {
@@ -14883,7 +14612,6 @@
         ],
         "secondary_industries": []
       },
-      "confidence": 0.97,
       "onet_code": "25-1099.00"
     },
     "electrician": {
@@ -14943,7 +14671,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "47-2111.00"
     },
     "plumber": {
@@ -14995,7 +14722,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "47-2152.00"
     },
     "carpenter": {
@@ -15047,7 +14773,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "47-2031.00"
     },
     "hvac_technician": {
@@ -15107,7 +14832,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "49-9021.00"
     },
     "welder": {
@@ -15167,7 +14891,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "51-4121.00"
     },
     "logistics_manager": {
@@ -15236,7 +14959,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "11-3071.00"
     },
     "supply_chain_analyst": {
@@ -15295,8 +15017,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.93
+      }
     },
     "warehouse_manager": {
       "canonical_name": "Warehouse Manager",
@@ -15355,8 +15076,7 @@
             "to_key": "warehousing_storage"
           }
         ]
-      },
-      "confidence": 0.94
+      }
     },
     "sre": {
       "canonical_name": "Sre",
@@ -15407,7 +15127,6 @@
           }
         ]
       },
-      "confidence": 0.92,
       "alias_of": "site_reliability_engineer"
     },
     "sdet": {
@@ -15467,7 +15186,6 @@
           }
         ]
       },
-      "confidence": 0.94,
       "onet_code": "15-1253.00",
       "alias_of": "qa_engineer"
     },
@@ -15528,7 +15246,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-2051.01",
       "alias_of": "business_intelligence_analyst"
     },
@@ -15599,7 +15316,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-1212.01",
       "alias_of": "security_engineer"
     },
@@ -15652,7 +15368,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-1299.08",
       "alias_of": "cloud_architect"
     },
@@ -15722,7 +15437,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "alias_of": "machine_learning_engineer"
     },
     "ml_ops_engineer": {
@@ -15774,7 +15488,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "alias_of": "devops_engineer"
     },
     "robotics_engineer": {
@@ -15834,7 +15547,6 @@
           }
         ]
       },
-      "confidence": 0.95,
       "onet_code": "17-2141.00",
       "alias_of": "mechanical_engineer"
     },
@@ -15904,7 +15616,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "alias_of": "machine_learning_engineer"
     },
     "user_researcher": {
@@ -15933,7 +15644,6 @@
         ],
         "secondary_industries": []
       },
-      "confidence": 0.9,
       "alias_of": "ux_researcher"
     },
     "design_researcher": {
@@ -15962,7 +15672,6 @@
         ],
         "secondary_industries": []
       },
-      "confidence": 0.9,
       "alias_of": "ux_researcher"
     },
     "interaction_designer": {
@@ -16014,7 +15723,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "alias_of": "product_designer"
     },
     "technical_architect": {
@@ -16066,7 +15774,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "alias_of": "solutions_architect"
     },
     "system_architect": {
@@ -16118,7 +15825,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "alias_of": "solutions_architect"
     },
     "infrastructure_engineer": {
@@ -16170,7 +15876,6 @@
           }
         ]
       },
-      "confidence": 0.91,
       "alias_of": "platform_engineer"
     },
     "agile_coach": {
@@ -16230,7 +15935,6 @@
           }
         ]
       },
-      "confidence": 0.92,
       "alias_of": "scrum_master"
     },
     "growth_hacker": {
@@ -16290,7 +15994,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "13-1161.00",
       "alias_of": "marketing_analyst"
     },
@@ -16351,7 +16054,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "13-1161.00",
       "alias_of": "marketing_analyst"
     },
@@ -16448,7 +16150,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "13-1161.00",
       "alias_of": "marketing_analyst"
     },
@@ -16501,7 +16202,6 @@
           }
         ]
       },
-      "confidence": 0.93,
       "onet_code": "15-1212.01",
       "alias_of": "security_engineer"
     },
@@ -16553,8 +16253,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "optometrists": {
       "canonical_name": "Optometrists",
@@ -16604,8 +16303,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "physical_therapists": {
       "canonical_name": "Physical Therapists",
@@ -16664,8 +16362,7 @@
             "to_key": "teletherapy_platforms"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "occupational_therapists": {
       "canonical_name": "Occupational Therapists",
@@ -16715,8 +16412,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "speech_pathologists": {
       "canonical_name": "Speech-Language Pathologists",
@@ -16766,8 +16462,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "radiologists": {
       "canonical_name": "Radiologists",
@@ -16817,8 +16512,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "anesthesiologists": {
       "canonical_name": "Anesthesiologists",
@@ -16868,8 +16562,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "pathologists": {
       "canonical_name": "Pathologists",
@@ -16919,8 +16612,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "psychiatrists": {
       "canonical_name": "Psychiatrists",
@@ -16970,8 +16662,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "surgeons": {
       "canonical_name": "Surgeons",
@@ -17030,8 +16721,7 @@
             "to_key": "hospitals"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "medical_technologists": {
       "canonical_name": "Medical Laboratory Scientists",
@@ -17081,8 +16771,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "health_informatics": {
       "canonical_name": "Health Informatics Specialists",
@@ -17159,8 +16848,7 @@
             "to_key": "mental_health_tech"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "medical_coders": {
       "canonical_name": "Medical Coders",
@@ -17210,8 +16898,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "electricians": {
       "canonical_name": "Electricians",
@@ -17296,8 +16983,7 @@
             "to_key": "ev_charging_infrastructure"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "plumbers": {
       "canonical_name": "Plumbers",
@@ -17373,8 +17059,7 @@
             "to_key": "pipeline_transportation"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "hvac_technicians": {
       "canonical_name": "HVAC Technicians",
@@ -17432,8 +17117,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "carpenters": {
       "canonical_name": "Carpenters",
@@ -17509,8 +17193,7 @@
             "to_key": "furniture"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "welders": {
       "canonical_name": "Welders",
@@ -17577,8 +17260,7 @@
             "to_key": "primary_metals"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "machinists": {
       "canonical_name": "Machinists",
@@ -17654,8 +17336,7 @@
             "to_key": "fabricated_metals"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "automotive_technicians": {
       "canonical_name": "Automotive Service Technicians",
@@ -17776,8 +17457,7 @@
             "to_key": "rental_leasing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "industrial_maintenance": {
       "canonical_name": "Industrial Maintenance Technicians",
@@ -17835,8 +17515,7 @@
             "to_key": "retail_trade"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "animators": {
       "canonical_name": "Animators",
@@ -17894,8 +17573,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "game_designers": {
       "canonical_name": "Game Designers",
@@ -17971,8 +17649,7 @@
             "to_key": "gaming"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "sound_engineers": {
       "canonical_name": "Sound Engineers",
@@ -18057,8 +17734,7 @@
             "to_key": "podcast_audio"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "video_editors": {
       "canonical_name": "Video Editors",
@@ -18125,8 +17801,7 @@
             "to_key": "motion_picture"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "music_producers": {
       "canonical_name": "Music Producers",
@@ -18202,8 +17877,7 @@
             "to_key": "music_technology"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "photographers": {
       "canonical_name": "Photographers",
@@ -18261,8 +17935,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "copywriters": {
       "canonical_name": "Copywriters",
@@ -18329,8 +18002,7 @@
             "to_key": "influencer_marketing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "content_strategists": {
       "canonical_name": "Content Strategists",
@@ -18397,8 +18069,7 @@
             "to_key": "podcast_audio"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "ai_ethics_officers": {
       "canonical_name": "AI Ethics Officers",
@@ -18456,8 +18127,7 @@
             "to_key": "educational_services"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "sustainability_managers": {
       "canonical_name": "Sustainability Managers",
@@ -18614,8 +18284,7 @@
             "to_key": "carbon_management"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "blockchain_developers": {
       "canonical_name": "Blockchain Developers",
@@ -18700,8 +18369,7 @@
             "to_key": "crypto"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "vr_ar_developers": {
       "canonical_name": "VR/AR Developers",
@@ -18804,8 +18472,7 @@
             "to_key": "metaverse"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "robotics_engineers": {
       "canonical_name": "Robotics Engineers",
@@ -18881,8 +18548,7 @@
             "to_key": "autonomous_defense"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "iot_engineers": {
       "canonical_name": "IoT Engineers",
@@ -18985,8 +18651,7 @@
             "to_key": "iiot"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "quantum_computing": {
       "canonical_name": "Quantum Computing Scientists",
@@ -19080,8 +18745,7 @@
             "to_key": "quantum_sensing"
           }
         ]
-      },
-      "confidence": 0.85
+      }
     },
     "geologists": {
       "canonical_name": "Geologists",
@@ -19139,8 +18803,7 @@
             "to_key": "mining_quarrying_oil_gas"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "meteorologists": {
       "canonical_name": "Meteorologists",
@@ -19198,8 +18861,7 @@
             "to_key": "mining_quarrying_oil_gas"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "marine_biologists": {
       "canonical_name": "Marine Biologists",
@@ -19257,8 +18919,7 @@
             "to_key": "mining_quarrying_oil_gas"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "environmental_scientists": {
       "canonical_name": "Environmental Scientists",
@@ -19334,8 +18995,7 @@
             "to_key": "administration_environmental"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "biostatisticians": {
       "canonical_name": "Biostatisticians",
@@ -19393,8 +19053,7 @@
             "to_key": "mining_quarrying_oil_gas"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "bioinformatics": {
       "canonical_name": "Bioinformatics Scientists",
@@ -19461,8 +19120,7 @@
             "to_key": "biotechnology"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "cardiologists": {
       "canonical_name": "Cardiologists",
@@ -19504,8 +19162,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "dermatologists": {
       "canonical_name": "Dermatologists",
@@ -19547,8 +19204,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "neurologists": {
       "canonical_name": "Neurologists",
@@ -19590,8 +19246,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "oncologists": {
       "canonical_name": "Oncologists",
@@ -19633,8 +19288,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "pediatricians": {
       "canonical_name": "Pediatricians",
@@ -19676,8 +19330,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "obstetricians": {
       "canonical_name": "Obstetricians & Gynecologists",
@@ -19719,8 +19372,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "nurse_practitioners": {
       "canonical_name": "Nurse Practitioners",
@@ -19762,8 +19414,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "physician_assistants": {
       "canonical_name": "Physician Assistants",
@@ -19805,8 +19456,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "clinical_psychologists": {
       "canonical_name": "Clinical Psychologists",
@@ -19866,8 +19516,7 @@
             "to_key": "digital_therapy"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "veterinarians": {
       "canonical_name": "Veterinarians",
@@ -19927,8 +19576,7 @@
             "to_key": "pet_services_platform"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "corporate_lawyers": {
       "canonical_name": "Corporate Lawyers",
@@ -19978,8 +19626,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "litigation_attorneys": {
       "canonical_name": "Litigation Attorneys",
@@ -20029,8 +19676,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "patent_attorneys": {
       "canonical_name": "Patent Attorneys",
@@ -20089,8 +19735,7 @@
             "to_key": "lessors_nonfinancial"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "paralegals": {
       "canonical_name": "Paralegals",
@@ -20140,8 +19785,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "compliance_officers": {
       "canonical_name": "Compliance Officers",
@@ -20209,8 +19853,7 @@
             "to_key": "regtech"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "contract_managers": {
       "canonical_name": "Contract Managers",
@@ -20260,8 +19903,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "investment_bankers": {
       "canonical_name": "Investment Bankers",
@@ -20338,8 +19980,7 @@
             "to_key": "trade_finance"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "portfolio_managers": {
       "canonical_name": "Portfolio Managers",
@@ -20407,8 +20048,7 @@
             "to_key": "funds_trusts"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "quantitative_analysts": {
       "canonical_name": "Quantitative Analysts",
@@ -20458,8 +20098,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "risk_analysts": {
       "canonical_name": "Risk Analysts",
@@ -20527,8 +20166,7 @@
             "to_key": "climate_risk"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "actuaries": {
       "canonical_name": "Actuaries",
@@ -20578,8 +20216,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "auditors": {
       "canonical_name": "Auditors",
@@ -20629,8 +20266,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "tax_specialists": {
       "canonical_name": "Tax Specialists",
@@ -20680,8 +20316,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "financial_planners": {
       "canonical_name": "Financial Planners",
@@ -20749,8 +20384,7 @@
             "to_key": "defi"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "treasury_analysts": {
       "canonical_name": "Treasury Analysts",
@@ -20800,8 +20434,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "structural_engineers": {
       "canonical_name": "Structural Engineers",
@@ -20859,8 +20492,7 @@
             "to_key": "information"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "chemical_engineers": {
       "canonical_name": "Chemical Engineers",
@@ -20936,8 +20568,7 @@
             "to_key": "biomanufacturing"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "environmental_engineers": {
       "canonical_name": "Environmental Engineers",
@@ -21049,8 +20680,7 @@
             "to_key": "cleantech"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "petroleum_engineers": {
       "canonical_name": "Petroleum Engineers",
@@ -21135,8 +20765,7 @@
             "to_key": "pipeline_transportation"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "materials_engineers": {
       "canonical_name": "Materials Engineers",
@@ -21203,8 +20832,7 @@
             "to_key": "cell_engineering"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "nuclear_engineers": {
       "canonical_name": "Nuclear Engineers",
@@ -21271,8 +20899,7 @@
             "to_key": "energytech"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "aerospace_engineers": {
       "canonical_name": "Aerospace Engineers",
@@ -21366,8 +20993,7 @@
             "to_key": "space_infrastructure"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "systems_engineers": {
       "canonical_name": "Systems Engineers",
@@ -21425,8 +21051,7 @@
             "to_key": "information"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "controls_engineers": {
       "canonical_name": "Controls Engineers",
@@ -21484,8 +21109,7 @@
             "to_key": "information"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "manufacturing_engineers": {
       "canonical_name": "Manufacturing Engineers",
@@ -21543,8 +21167,7 @@
             "to_key": "information"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "motion_graphics_designers": {
       "canonical_name": "Motion Graphics Designers",
@@ -21594,8 +21217,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "interior_designers": {
       "canonical_name": "Interior Designers",
@@ -21654,8 +21276,7 @@
             "to_key": "interior_design"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "landscape_architects": {
       "canonical_name": "Landscape Architects",
@@ -21705,8 +21326,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "art_directors": {
       "canonical_name": "Art Directors",
@@ -21756,8 +21376,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "illustrators": {
       "canonical_name": "Illustrators",
@@ -21807,8 +21426,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "technical_writers": {
       "canonical_name": "Technical Writers",
@@ -21858,8 +21476,7 @@
             "to_key": "manufacturing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "astronomers": {
       "canonical_name": "Astronomers",
@@ -21918,8 +21535,7 @@
             "to_key": "space_research"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "chemists": {
       "canonical_name": "Chemists",
@@ -21969,8 +21585,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "physicists": {
       "canonical_name": "Physicists",
@@ -22020,8 +21635,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "microbiologists": {
       "canonical_name": "Microbiologists",
@@ -22080,8 +21694,7 @@
             "to_key": "biotechnology"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "geneticists": {
       "canonical_name": "Geneticists",
@@ -22131,8 +21744,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "epidemiologists": {
       "canonical_name": "Epidemiologists",
@@ -22182,8 +21794,7 @@
             "to_key": "public_administration"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "food_scientists": {
       "canonical_name": "Food Scientists",
@@ -22251,8 +21862,7 @@
             "to_key": "food_quality"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "management_consultants": {
       "canonical_name": "Management Consultants",
@@ -22319,8 +21929,7 @@
             "to_key": "business_schools"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "operations_managers": {
       "canonical_name": "Operations Managers",
@@ -22387,8 +21996,7 @@
             "to_key": "ot"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "supply_chain_managers": {
       "canonical_name": "Supply Chain Managers",
@@ -22473,8 +22081,7 @@
             "to_key": "logtech"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "purchasing_managers": {
       "canonical_name": "Purchasing Managers",
@@ -22550,8 +22157,7 @@
             "to_key": "mining_procurement"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "business_analysts": {
       "canonical_name": "Business Analysts",
@@ -22609,8 +22215,7 @@
             "to_key": "real_estate"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "customer_success_managers": {
       "canonical_name": "Customer Success Managers",
@@ -22668,8 +22273,7 @@
             "to_key": "real_estate"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "real_estate_agents": {
       "canonical_name": "Real Estate Agents",
@@ -22745,8 +22349,7 @@
             "to_key": "rental_leasing"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "instructional_designers": {
       "canonical_name": "Instructional Designers",
@@ -22788,8 +22391,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "academic_advisors": {
       "canonical_name": "Academic Advisors",
@@ -22831,8 +22433,7 @@
             "to_key": "healthcare_social"
           }
         ]
-      },
-      "confidence": 0.9
+      }
     },
     "training_specialists": {
       "canonical_name": "Training Specialists",
@@ -22883,8 +22484,7 @@
             "to_key": "professional_training"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "school_administrators": {
       "canonical_name": "School Administrators",
@@ -22944,8 +22544,7 @@
             "to_key": "colleges_universities"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "cnc_operators": {
       "canonical_name": "CNC Operators",
@@ -22995,8 +22594,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "sheet_metal_workers": {
       "canonical_name": "Sheet Metal Workers",
@@ -23055,8 +22653,7 @@
             "to_key": "fabricated_metals"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "construction_managers": {
       "canonical_name": "Construction Managers",
@@ -23115,8 +22712,7 @@
             "to_key": "proptech"
           }
         ]
-      },
-      "confidence": 0.95
+      }
     },
     "heavy_equipment_operators": {
       "canonical_name": "Heavy Equipment Operators",
@@ -23166,8 +22762,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "solar_installers": {
       "canonical_name": "Solar Panel Installers",
@@ -23235,8 +22830,7 @@
             "to_key": "space_infrastructure"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "wind_turbine_technicians": {
       "canonical_name": "Wind Turbine Technicians",
@@ -23295,8 +22889,7 @@
             "to_key": "wind_energy_systems"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "product_manager": {
       "canonical_name": "Product Managers",
@@ -23369,8 +22962,7 @@
             "to_key": "educational_services"
           }
         ]
-      },
-      "confidence": 0.88
+      }
     },
     "software_engineer": {
       "canonical_name": "Software & Applications Developers",
@@ -23461,8 +23053,7 @@
             "to_key": "professional_services"
           }
         ]
-      },
-      "confidence": 0.92
+      }
     },
     "chef": {
       "canonical_name": "Chefs and Head Cooks",

@@ -1580,8 +1580,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.93
+      }
     },
     "finance_insurance": {
       "canonical_name": "Finance & Insurance",
@@ -3103,8 +3102,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.91
+      }
     },
     "healthcare_social": {
       "canonical_name": "Healthcare & Social Assistance",
@@ -5591,8 +5589,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.88
+      }
     },
     "professional_scientific": {
       "canonical_name": "Professional, Scientific & Technical Services",
@@ -6931,8 +6928,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.91
+      }
     },
     "educational_services": {
       "canonical_name": "Educational Services",
@@ -7756,8 +7752,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.92
+      }
     },
     "retail_trade": {
       "canonical_name": "Retail Trade",
@@ -8675,8 +8670,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.85
+      }
     },
     "construction": {
       "canonical_name": "Construction",
@@ -9119,8 +9113,7 @@
           "category_name": "Inferred Roles (Pass 3)",
           "professions": []
         }
-      },
-      "confidence": 0.89
+      }
     },
     "public_administration": {
       "canonical_name": "Public Administration",
@@ -9976,8 +9969,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.88
+      }
     },
     "real_estate": {
       "canonical_name": "Real Estate",

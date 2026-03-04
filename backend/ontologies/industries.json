@@ -50,8 +50,7 @@
           "synonyms": [
             "crop farming",
             "plant cultivation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "animal_production": {
           "canonical_name": "Animal Production & Aquaculture",
@@ -63,8 +62,7 @@
             "livestock",
             "animal husbandry",
             "aquaculture"
-          ],
-          "confidence": 0.95
+          ]
         },
         "agtech": {
           "canonical_name": "Agricultural Technology & Precision Farming",
@@ -84,8 +82,7 @@
             "precision agriculture",
             "smart farming",
             "agricultural technology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "sustainable_agriculture": {
           "canonical_name": "Sustainable Agriculture & Organic Farming",
@@ -103,8 +100,7 @@
             "sustainable farming",
             "eco-friendly",
             "sustainable agriculture"
-          ],
-          "confidence": 0.95
+          ]
         },
         "forestry_logging": {
           "canonical_name": "Forestry & Logging",
@@ -116,8 +112,7 @@
             "forestry",
             "logging",
             "timber"
-          ],
-          "confidence": 0.95
+          ]
         },
         "fishing_hunting_trapping": {
           "canonical_name": "Fishing, Hunting & Trapping",
@@ -129,8 +124,7 @@
             "fishing",
             "hunting",
             "commercial fishing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "agriculture_forestry_support": {
           "canonical_name": "Support Activities for Agriculture & Forestry",
@@ -141,11 +135,9 @@
           "synonyms": [
             "agricultural support",
             "farm services"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "mining_quarrying_oil_gas": {
       "canonical_name": "Mining, Quarrying & Oil/Gas Extraction",
@@ -178,8 +170,7 @@
             "petroleum",
             "exploration",
             "drilling"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mining": {
           "canonical_name": "Mining (except Oil & Gas)",
@@ -191,8 +182,7 @@
             "mining",
             "coal mining",
             "metal mining"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mining_support": {
           "canonical_name": "Support Activities for Mining",
@@ -203,11 +193,9 @@
           "synonyms": [
             "mining support",
             "drilling services"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "utilities": {
       "canonical_name": "Energy & Utilities",
@@ -236,8 +224,7 @@
             "electric power",
             "electricity",
             "power generation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "renewable_energy": {
           "canonical_name": "Renewable Energy & Clean Technology",
@@ -259,8 +246,7 @@
             "wind",
             "clean technology",
             "sustainability"
-          ],
-          "confidence": 0.95
+          ]
         },
         "natural_gas_distribution": {
           "canonical_name": "Natural Gas Distribution",
@@ -271,8 +257,7 @@
           "synonyms": [
             "natural gas",
             "gas distribution"
-          ],
-          "confidence": 0.95
+          ]
         },
         "water_sewage": {
           "canonical_name": "Water, Sewage & Other Systems",
@@ -284,11 +269,9 @@
             "water utilities",
             "sewage treatment",
             "water systems"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "construction": {
       "canonical_name": "Construction",
@@ -315,8 +298,7 @@
             "building construction",
             "residential construction",
             "commercial construction"
-          ],
-          "confidence": 0.95
+          ]
         },
         "civil_engineering": {
           "canonical_name": "Heavy & Civil Engineering Construction",
@@ -335,8 +317,7 @@
             "bridges",
             "roads",
             "water systems"
-          ],
-          "confidence": 0.95
+          ]
         },
         "specialty_trades": {
           "canonical_name": "Specialty Trade Contractors",
@@ -348,8 +329,7 @@
             "specialty trades",
             "contractors",
             "specialized construction"
-          ],
-          "confidence": 0.95
+          ]
         },
         "water_management": {
           "canonical_name": "Water Management & Environmental Engineering",
@@ -370,11 +350,9 @@
             "environmental",
             "hydraulics",
             "water treatment"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "manufacturing": {
       "canonical_name": "Manufacturing",
@@ -403,8 +381,7 @@
             "food processing",
             "food production",
             "food manufacturing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "beverage_tobacco": {
           "canonical_name": "Beverage & Tobacco Product Manufacturing",
@@ -416,8 +393,7 @@
             "beverage manufacturing",
             "drinks",
             "tobacco"
-          ],
-          "confidence": 0.95
+          ]
         },
         "textile_apparel": {
           "canonical_name": "Textile Mills & Textile Product Mills",
@@ -430,8 +406,7 @@
             "textiles",
             "fabric",
             "textile manufacturing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "apparel_manufacturing": {
           "canonical_name": "Apparel Manufacturing",
@@ -443,8 +418,7 @@
             "apparel",
             "clothing manufacturing",
             "garment"
-          ],
-          "confidence": 0.95
+          ]
         },
         "leather_products": {
           "canonical_name": "Leather & Allied Product Manufacturing",
@@ -455,8 +429,7 @@
           "synonyms": [
             "leather",
             "leather goods"
-          ],
-          "confidence": 0.95
+          ]
         },
         "wood_products": {
           "canonical_name": "Wood Product Manufacturing",
@@ -468,8 +441,7 @@
             "wood products",
             "lumber",
             "timber products"
-          ],
-          "confidence": 0.95
+          ]
         },
         "paper_manufacturing": {
           "canonical_name": "Paper Manufacturing",
@@ -481,8 +453,7 @@
             "paper",
             "paper products",
             "pulp"
-          ],
-          "confidence": 0.95
+          ]
         },
         "printing": {
           "canonical_name": "Printing & Related Support Activities",
@@ -493,8 +464,7 @@
           "synonyms": [
             "printing",
             "publishing services"
-          ],
-          "confidence": 0.95
+          ]
         },
         "petroleum_coal": {
           "canonical_name": "Petroleum & Coal Products Manufacturing",
@@ -506,8 +476,7 @@
             "petroleum refining",
             "oil refining",
             "fuel"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chemical_manufacturing": {
           "canonical_name": "Chemical Manufacturing",
@@ -518,8 +487,7 @@
           "synonyms": [
             "chemicals",
             "chemical products"
-          ],
-          "confidence": 0.95
+          ]
         },
         "plastics_rubber": {
           "canonical_name": "Plastics & Rubber Products Manufacturing",
@@ -531,8 +499,7 @@
             "plastics",
             "rubber",
             "polymer"
-          ],
-          "confidence": 0.95
+          ]
         },
         "nonmetallic_mineral": {
           "canonical_name": "Nonmetallic Mineral Product Manufacturing",
@@ -545,8 +512,7 @@
             "cement",
             "ceramics",
             "concrete"
-          ],
-          "confidence": 0.95
+          ]
         },
         "primary_metals": {
           "canonical_name": "Primary Metal Manufacturing",
@@ -559,8 +525,7 @@
             "steel",
             "iron",
             "metallurgy"
-          ],
-          "confidence": 0.95
+          ]
         },
         "fabricated_metals": {
           "canonical_name": "Fabricated Metal Product Manufacturing",
@@ -572,8 +537,7 @@
             "metal products",
             "fabricated metals",
             "metal fabrication"
-          ],
-          "confidence": 0.95
+          ]
         },
         "machinery_manufacturing": {
           "canonical_name": "Machinery Manufacturing",
@@ -585,8 +549,7 @@
             "machinery",
             "industrial equipment",
             "mechanical equipment"
-          ],
-          "confidence": 0.95
+          ]
         },
         "computer_electronic": {
           "canonical_name": "Computer & Electronic Product Manufacturing",
@@ -612,8 +575,7 @@
             "computer hardware",
             "electronic hardware",
             "tech hardware"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electrical_equipment": {
           "canonical_name": "Electrical Equipment, Appliance & Component Manufacturing",
@@ -625,8 +587,7 @@
             "electrical equipment",
             "appliances",
             "electrical components"
-          ],
-          "confidence": 0.95
+          ]
         },
         "automotive": {
           "canonical_name": "Transportation Equipment Manufacturing",
@@ -646,8 +607,7 @@
             "vehicles",
             "transportation",
             "electric vehicles"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electric_vehicle_manufacturing": {
           "canonical_name": "Electric Vehicle Manufacturing",
@@ -678,8 +638,7 @@
             "tesla",
             "rivian"
           ],
-          "parent_category": "automotive",
-          "confidence": 0.95
+          "parent_category": "automotive"
         },
         "ev_charging_infrastructure": {
           "canonical_name": "Electric Vehicle Charging Infrastructure",
@@ -703,8 +662,7 @@
             "supercharger",
             "fast charging"
           ],
-          "parent_category": "automotive",
-          "confidence": 0.95
+          "parent_category": "automotive"
         },
         "ev_battery_technology": {
           "canonical_name": "Electric Vehicle Battery Technology",
@@ -726,8 +684,7 @@
             "automotive battery",
             "battery cells"
           ],
-          "parent_category": "automotive",
-          "confidence": 0.95
+          "parent_category": "automotive"
         },
         "traditional_automotive": {
           "canonical_name": "Traditional Automotive Manufacturing",
@@ -750,8 +707,7 @@
             "auto parts",
             "manufacturing"
           ],
-          "parent_category": "automotive",
-          "confidence": 0.95
+          "parent_category": "automotive"
         },
         "furniture": {
           "canonical_name": "Furniture & Related Product Manufacturing",
@@ -763,8 +719,7 @@
             "furniture",
             "fixtures",
             "home furnishings"
-          ],
-          "confidence": 0.95
+          ]
         },
         "miscellaneous_manufacturing": {
           "canonical_name": "Miscellaneous Manufacturing",
@@ -776,8 +731,7 @@
             "miscellaneous",
             "other manufacturing",
             "specialty manufacturing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "aerospace": {
           "canonical_name": "Aerospace & Defense",
@@ -799,8 +753,7 @@
             "defense",
             "space",
             "satellites"
-          ],
-          "confidence": 0.95
+          ]
         },
         "biotechnology": {
           "canonical_name": "Biotechnology & Pharmaceuticals",
@@ -827,8 +780,7 @@
             "medical devices",
             "drug discovery",
             "clinical trials"
-          ],
-          "confidence": 0.95
+          ]
         },
         "food_tech": {
           "canonical_name": "Food Technology & Innovation",
@@ -848,11 +800,9 @@
             "plant-based",
             "alternative proteins",
             "food innovation"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "wholesale_trade": {
       "canonical_name": "Wholesale Trade",
@@ -883,8 +833,7 @@
             "durable goods",
             "equipment wholesale",
             "machinery distribution"
-          ],
-          "confidence": 0.95
+          ]
         },
         "merchant_wholesalers_nondurable": {
           "canonical_name": "Merchant Wholesalers, Nondurable Goods",
@@ -896,8 +845,7 @@
             "nondurable goods",
             "consumables",
             "food distribution"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electronic_markets": {
           "canonical_name": "Wholesale Electronic Markets & Agents/Brokers",
@@ -909,11 +857,9 @@
             "electronic markets",
             "trade agents",
             "brokers"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "retail_trade": {
       "canonical_name": "Retail Trade",
@@ -941,8 +887,7 @@
             "auto dealers",
             "car dealerships",
             "automotive retail"
-          ],
-          "confidence": 0.95
+          ]
         },
         "furniture_electronics": {
           "canonical_name": "Furniture & Home Furnishings Stores",
@@ -954,8 +899,7 @@
             "furniture stores",
             "home furnishings",
             "home goods"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electronics_appliances": {
           "canonical_name": "Electronics & Appliance Stores",
@@ -967,8 +911,7 @@
             "electronics stores",
             "appliances",
             "consumer electronics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "building_materials": {
           "canonical_name": "Building Material & Garden Equipment Stores",
@@ -980,8 +923,7 @@
             "hardware stores",
             "home improvement",
             "garden centers"
-          ],
-          "confidence": 0.95
+          ]
         },
         "food_beverage": {
           "canonical_name": "Food & Beverage Stores",
@@ -993,8 +935,7 @@
             "grocery stores",
             "supermarkets",
             "food retail"
-          ],
-          "confidence": 0.95
+          ]
         },
         "health_personal_care": {
           "canonical_name": "Health & Personal Care Stores",
@@ -1006,8 +947,7 @@
             "pharmacies",
             "drug stores",
             "health stores"
-          ],
-          "confidence": 0.95
+          ]
         },
         "gasoline_stations": {
           "canonical_name": "Gasoline Stations",
@@ -1019,8 +959,7 @@
             "gas stations",
             "fuel stations",
             "service stations"
-          ],
-          "confidence": 0.95
+          ]
         },
         "clothing_accessories": {
           "canonical_name": "Clothing & Clothing Accessories Stores",
@@ -1032,8 +971,7 @@
             "clothing stores",
             "fashion retail",
             "apparel stores"
-          ],
-          "confidence": 0.95
+          ]
         },
         "sporting_goods": {
           "canonical_name": "Sporting Goods, Hobby, Musical Instrument & Book Stores",
@@ -1045,8 +983,7 @@
             "sporting goods",
             "bookstores",
             "hobby stores"
-          ],
-          "confidence": 0.95
+          ]
         },
         "general_merchandise": {
           "canonical_name": "General Merchandise Stores",
@@ -1058,8 +995,7 @@
             "department stores",
             "general merchandise",
             "big box stores"
-          ],
-          "confidence": 0.95
+          ]
         },
         "miscellaneous_retailers": {
           "canonical_name": "Miscellaneous Store Retailers",
@@ -1071,8 +1007,7 @@
             "specialty stores",
             "miscellaneous retail",
             "commerce"
-          ],
-          "confidence": 0.95
+          ]
         },
         "ecommerce": {
           "canonical_name": "E-commerce & Online Retail",
@@ -1093,11 +1028,9 @@
             "online shopping",
             "marketplace",
             "digital retail"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "transportation_warehousing": {
       "canonical_name": "Transportation & Warehousing",
@@ -1128,8 +1061,7 @@
             "airlines",
             "air transport",
             "aviation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "rail_transportation": {
           "canonical_name": "Rail Transportation",
@@ -1141,8 +1073,7 @@
             "railways",
             "rail transport",
             "trains"
-          ],
-          "confidence": 0.95
+          ]
         },
         "water_transportation": {
           "canonical_name": "Water Transportation",
@@ -1154,8 +1085,7 @@
             "shipping",
             "marine transport",
             "maritime"
-          ],
-          "confidence": 0.95
+          ]
         },
         "truck_transportation": {
           "canonical_name": "Truck Transportation",
@@ -1167,8 +1097,7 @@
             "trucking",
             "freight",
             "delivery"
-          ],
-          "confidence": 0.95
+          ]
         },
         "transit_ground_transportation": {
           "canonical_name": "Transit & Ground Passenger Transportation",
@@ -1180,8 +1109,7 @@
             "public transit",
             "bus services",
             "ground transport"
-          ],
-          "confidence": 0.95
+          ]
         },
         "pipeline_transportation": {
           "canonical_name": "Pipeline Transportation",
@@ -1192,8 +1120,7 @@
           "synonyms": [
             "pipeline",
             "pipeline transport"
-          ],
-          "confidence": 0.95
+          ]
         },
         "scenic_sightseeing": {
           "canonical_name": "Scenic & Sightseeing Transportation",
@@ -1205,8 +1132,7 @@
             "tourism transport",
             "sightseeing",
             "recreational transport"
-          ],
-          "confidence": 0.95
+          ]
         },
         "support_transportation": {
           "canonical_name": "Support Activities for Transportation",
@@ -1217,8 +1143,7 @@
           "synonyms": [
             "transportation support",
             "logistics support"
-          ],
-          "confidence": 0.95
+          ]
         },
         "postal_courier": {
           "canonical_name": "Postal Service & Couriers",
@@ -1231,8 +1156,7 @@
             "postal service",
             "couriers",
             "mail delivery"
-          ],
-          "confidence": 0.95
+          ]
         },
         "warehousing_storage": {
           "canonical_name": "Warehousing & Storage",
@@ -1244,8 +1168,7 @@
             "warehousing",
             "storage",
             "distribution centers"
-          ],
-          "confidence": 0.95
+          ]
         },
         "last_mile_delivery": {
           "canonical_name": "Last-Mile Delivery & Logistics",
@@ -1267,8 +1190,7 @@
             "last-mile",
             "package delivery",
             "food delivery"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mobility_services": {
           "canonical_name": "Mobility Services & Ride Sharing",
@@ -1288,11 +1210,9 @@
             "mobility",
             "transportation services",
             "car sharing"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "information": {
       "canonical_name": "Information",
@@ -1334,8 +1254,7 @@
             "publishing",
             "media publishing",
             "content publishing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "motion_picture": {
           "canonical_name": "Motion Picture & Sound Recording Industries",
@@ -1347,8 +1266,7 @@
             "film",
             "television",
             "music"
-          ],
-          "confidence": 0.95
+          ]
         },
         "broadcasting": {
           "canonical_name": "Broadcasting (except Internet)",
@@ -1360,8 +1278,7 @@
             "broadcasting",
             "radio",
             "television"
-          ],
-          "confidence": 0.95
+          ]
         },
         "internet_publishing": {
           "canonical_name": "Internet Publishing & Broadcasting",
@@ -1373,8 +1290,7 @@
             "internet publishing",
             "web content",
             "online media"
-          ],
-          "confidence": 0.95
+          ]
         },
         "telecommunications": {
           "canonical_name": "Telecommunications",
@@ -1388,8 +1304,7 @@
             "communications",
             "telco",
             "telcos"
-          ],
-          "confidence": 0.95
+          ]
         },
         "data_processing": {
           "canonical_name": "Data Processing, Hosting & Related Services",
@@ -1415,8 +1330,7 @@
             "google cloud platform",
             "cloud provider",
             "cloud infrastructure"
-          ],
-          "confidence": 0.95
+          ]
         },
         "other_information": {
           "canonical_name": "Other Information Services",
@@ -1428,8 +1342,7 @@
             "information services",
             "news services",
             "libraries"
-          ],
-          "confidence": 0.95
+          ]
         },
         "streaming_media": {
           "canonical_name": "Streaming & Digital Media",
@@ -1449,8 +1362,7 @@
             "digital content",
             "video platforms",
             "online media"
-          ],
-          "confidence": 0.95
+          ]
         },
         "gaming": {
           "canonical_name": "Gaming & Interactive Entertainment",
@@ -1471,8 +1383,7 @@
             "video games",
             "mobile games",
             "game development"
-          ],
-          "confidence": 0.95
+          ]
         },
         "social_media": {
           "canonical_name": "Social Media & Digital Platforms",
@@ -1492,8 +1403,7 @@
             "social networks",
             "digital platforms",
             "online communities"
-          ],
-          "confidence": 0.95
+          ]
         },
         "music_technology": {
           "canonical_name": "Music Technology",
@@ -1515,11 +1425,9 @@
             "entertainment",
             "sound",
             "music platform"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "finance_insurance": {
       "canonical_name": "Finance & Insurance",
@@ -1555,8 +1463,7 @@
             "central bank",
             "monetary authorities",
             "federal reserve"
-          ],
-          "confidence": 0.95
+          ]
         },
         "credit_intermediation": {
           "canonical_name": "Credit Intermediation & Related Activities",
@@ -1568,8 +1475,7 @@
             "banking",
             "lending",
             "credit institutions"
-          ],
-          "confidence": 0.95
+          ]
         },
         "securities_commodity": {
           "canonical_name": "Securities, Commodity Contracts & Other Financial Investments",
@@ -1582,8 +1488,7 @@
             "investment banking",
             "trading",
             "capital markets"
-          ],
-          "confidence": 0.95
+          ]
         },
         "insurance_carriers": {
           "canonical_name": "Insurance Carriers & Related Activities",
@@ -1597,8 +1502,7 @@
             "insurers",
             "insurtech",
             "insurance technology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "funds_trusts": {
           "canonical_name": "Funds, Trusts & Other Financial Vehicles",
@@ -1610,8 +1514,7 @@
             "investment funds",
             "trusts",
             "mutual funds"
-          ],
-          "confidence": 0.95
+          ]
         },
         "fintech": {
           "canonical_name": "Financial Technology",
@@ -1634,8 +1537,7 @@
             "blockchain",
             "digital banking",
             "cryptocurrency"
-          ],
-          "confidence": 0.95
+          ]
         },
         "investment_banking": {
           "canonical_name": "Investment Banking & Securities",
@@ -1660,8 +1562,7 @@
             "trading",
             "capital markets",
             "M&A"
-          ],
-          "confidence": 0.95
+          ]
         },
         "asset_management": {
           "canonical_name": "Asset Management & Wealth Management",
@@ -1681,11 +1582,9 @@
             "wealth management",
             "portfolio management",
             "investment funds"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "real_estate": {
       "canonical_name": "Real Estate & Rental/Leasing",
@@ -1713,8 +1612,7 @@
             "real estate services",
             "property management",
             "real estate brokerage"
-          ],
-          "confidence": 0.95
+          ]
         },
         "rental_leasing": {
           "canonical_name": "Rental & Leasing Services",
@@ -1726,8 +1624,7 @@
             "rental",
             "leasing",
             "equipment rental"
-          ],
-          "confidence": 0.95
+          ]
         },
         "lessors_nonfinancial": {
           "canonical_name": "Lessors of Nonfinancial Intangible Assets",
@@ -1739,8 +1636,7 @@
             "intellectual property",
             "licensing",
             "intangible assets"
-          ],
-          "confidence": 0.95
+          ]
         },
         "proptech": {
           "canonical_name": "Property Technology & Real Estate Tech",
@@ -1760,11 +1656,9 @@
             "real estate tech",
             "property management",
             "construction technology"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "professional_scientific": {
       "canonical_name": "Professional, Scientific & Technical Services",
@@ -1780,8 +1674,7 @@
         "professional technical",
         "scientific services"
       ],
-      "alias_of": "professional_services",
-      "confidence": 0.95
+      "alias_of": "professional_services"
     },
     "professional_services": {
       "canonical_name": "Professional, Scientific & Technical Services",
@@ -1824,8 +1717,7 @@
             "legaltech",
             "legal technology",
             "legal tech"
-          ],
-          "confidence": 0.95
+          ]
         },
         "accounting": {
           "canonical_name": "Accounting, Tax Preparation, Bookkeeping & Payroll Services",
@@ -1838,8 +1730,7 @@
             "tax preparation",
             "bookkeeping",
             "auditing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "architectural_engineering": {
           "canonical_name": "Architectural, Engineering & Related Services",
@@ -1851,8 +1742,7 @@
             "architecture",
             "engineering",
             "design services"
-          ],
-          "confidence": 0.95
+          ]
         },
         "specialized_design": {
           "canonical_name": "Specialized Design Services",
@@ -1886,8 +1776,7 @@
             "creative design",
             "visual design",
             "digital design"
-          ],
-          "confidence": 0.95
+          ]
         },
         "product_design": {
           "canonical_name": "Product Design",
@@ -1900,8 +1789,7 @@
             "product development design",
             "consumer product design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "industrial_design": {
           "canonical_name": "Industrial Design",
@@ -1913,8 +1801,7 @@
             "industrial design",
             "product industrial design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "graphic_design": {
           "canonical_name": "Graphic Design",
@@ -1927,8 +1814,7 @@
             "visual design",
             "print design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "digital_design": {
           "canonical_name": "Digital Design",
@@ -1945,8 +1831,7 @@
             "user experience design",
             "user interface design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "interior_design": {
           "canonical_name": "Interior Design",
@@ -1959,8 +1844,7 @@
             "space design",
             "interior architecture"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "fashion_design": {
           "canonical_name": "Fashion Design",
@@ -1973,8 +1857,7 @@
             "clothing design",
             "apparel design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "game_design": {
           "canonical_name": "Game Design",
@@ -1988,8 +1871,7 @@
             "interactive design",
             "games"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "service_design": {
           "canonical_name": "Service Design",
@@ -2002,8 +1884,7 @@
             "experience design",
             "customer experience design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "brand_design": {
           "canonical_name": "Brand Design",
@@ -2017,8 +1898,7 @@
             "visual identity design",
             "advertising design"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "architecture_planning": {
           "canonical_name": "Architecture & Planning",
@@ -2034,8 +1914,7 @@
             "urban planning",
             "city planning"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "design_technology": {
           "canonical_name": "Design Technology",
@@ -2049,8 +1928,7 @@
             "technical design",
             "design consulting"
           ],
-          "parent_category": "specialized_design",
-          "confidence": 0.95
+          "parent_category": "specialized_design"
         },
         "computer_systems": {
           "canonical_name": "Computer Systems Design & Related Services",
@@ -2062,8 +1940,7 @@
             "IT services",
             "software development",
             "systems design"
-          ],
-          "confidence": 0.95
+          ]
         },
         "management_consulting": {
           "canonical_name": "Management, Scientific & Technical Consulting Services",
@@ -2077,8 +1954,7 @@
             "advisory services",
             "strategy consulting",
             "business consulting"
-          ],
-          "confidence": 0.95
+          ]
         },
         "scientific_rd": {
           "canonical_name": "Scientific Research & Development Services",
@@ -2091,8 +1967,7 @@
             "research",
             "scientific research",
             "development"
-          ],
-          "confidence": 0.95
+          ]
         },
         "advertising": {
           "canonical_name": "Advertising, Public Relations & Related Services",
@@ -2109,8 +1984,7 @@
             "marketing technology",
             "adtech",
             "advertising technology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "other_professional": {
           "canonical_name": "Other Professional, Scientific & Technical Services",
@@ -2122,8 +1996,7 @@
             "professional services",
             "veterinary",
             "photography"
-          ],
-          "confidence": 0.95
+          ]
         },
         "technology_consulting": {
           "canonical_name": "Technology Consulting & Implementation",
@@ -2142,8 +2015,7 @@
             "systems integration",
             "digital transformation",
             "implementation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "cybersecurity": {
           "canonical_name": "Cybersecurity & Information Security",
@@ -2168,8 +2040,7 @@
             "encryption",
             "threat detection",
             "cyber defense"
-          ],
-          "confidence": 0.95
+          ]
         },
         "artificial_intelligence": {
           "canonical_name": "Artificial Intelligence & Machine Learning",
@@ -2191,11 +2062,9 @@
             "automation",
             "neural networks",
             "deep learning"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "management_companies": {
       "canonical_name": "Management of Companies & Enterprises",
@@ -2222,11 +2091,9 @@
             "corporate headquarters",
             "holding companies",
             "corporate management"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "administrative_support": {
       "canonical_name": "Administrative & Support Services",
@@ -2254,8 +2121,7 @@
             "administrative services",
             "office services",
             "business support"
-          ],
-          "confidence": 0.95
+          ]
         },
         "waste_management": {
           "canonical_name": "Waste Management & Remediation Services",
@@ -2267,11 +2133,9 @@
             "waste management",
             "environmental services",
             "remediation"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "educational_services": {
       "canonical_name": "Educational Services",
@@ -2303,8 +2167,7 @@
             "elementary schools",
             "secondary schools",
             "K-12"
-          ],
-          "confidence": 0.95
+          ]
         },
         "junior_colleges": {
           "canonical_name": "Junior Colleges",
@@ -2315,8 +2178,7 @@
           "synonyms": [
             "community colleges",
             "junior colleges"
-          ],
-          "confidence": 0.95
+          ]
         },
         "colleges_universities": {
           "canonical_name": "Colleges, Universities & Professional Schools",
@@ -2328,8 +2190,7 @@
             "universities",
             "colleges",
             "higher education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "business_schools": {
           "canonical_name": "Business Schools & Computer/Management Training",
@@ -2341,8 +2202,7 @@
             "business schools",
             "professional training",
             "management training"
-          ],
-          "confidence": 0.95
+          ]
         },
         "technical_schools": {
           "canonical_name": "Technical & Trade Schools",
@@ -2354,8 +2214,7 @@
             "technical schools",
             "trade schools",
             "vocational education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "other_schools": {
           "canonical_name": "Other Schools & Instruction",
@@ -2367,8 +2226,7 @@
             "language schools",
             "arts instruction",
             "specialized education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "educational_support": {
           "canonical_name": "Educational Support Services",
@@ -2382,8 +2240,7 @@
             "education consulting",
             "education technology",
             "academia"
-          ],
-          "confidence": 0.95
+          ]
         },
         "edtech": {
           "canonical_name": "Educational Technology",
@@ -2404,8 +2261,7 @@
             "e-learning",
             "online education",
             "educational software"
-          ],
-          "confidence": 0.95
+          ]
         },
         "professional_training": {
           "canonical_name": "Professional Training & Development",
@@ -2424,11 +2280,9 @@
             "professional training",
             "corporate training",
             "skill development"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "healthcare_social": {
       "canonical_name": "Health Care & Social Assistance",
@@ -2464,8 +2318,7 @@
             "outpatient",
             "medical clinics",
             "ambulatory care"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hospitals": {
           "canonical_name": "Hospitals",
@@ -2477,8 +2330,7 @@
             "hospitals",
             "medical centers",
             "health systems"
-          ],
-          "confidence": 0.95
+          ]
         },
         "nursing_care": {
           "canonical_name": "Nursing & Residential Care Facilities",
@@ -2490,8 +2342,7 @@
             "nursing homes",
             "residential care",
             "long-term care"
-          ],
-          "confidence": 0.95
+          ]
         },
         "social_assistance": {
           "canonical_name": "Social Assistance",
@@ -2503,8 +2354,7 @@
             "social services",
             "community services",
             "social assistance"
-          ],
-          "confidence": 0.95
+          ]
         },
         "digital_health": {
           "canonical_name": "Digital Health & Telemedicine",
@@ -2532,11 +2382,9 @@
             "health apps",
             "medical software",
             "digital therapeutics"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "arts_entertainment": {
       "canonical_name": "Arts, Entertainment & Recreation",
@@ -2584,8 +2432,7 @@
             "voice coach",
             "acting coach",
             "theater education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "museums_historical": {
           "canonical_name": "Museums, Historical Sites & Similar Institutions",
@@ -2597,8 +2444,7 @@
             "museums",
             "cultural institutions",
             "historical sites"
-          ],
-          "confidence": 0.95
+          ]
         },
         "amusement_recreation": {
           "canonical_name": "Amusement, Gambling & Recreation Industries",
@@ -2611,11 +2457,9 @@
             "recreation",
             "gambling",
             "entertainment venues"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "accommodation_food": {
       "canonical_name": "Accommodation & Food Services",
@@ -2646,8 +2490,7 @@
             "hotels",
             "lodging",
             "accommodation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "food_services": {
           "canonical_name": "Food Services & Drinking Places",
@@ -2660,8 +2503,7 @@
             "food service",
             "dining",
             "bars"
-          ],
-          "confidence": 0.95
+          ]
         },
         "travel_tech": {
           "canonical_name": "Travel Technology & Online Booking",
@@ -2681,11 +2523,9 @@
             "online booking",
             "travel platforms",
             "hospitality tech"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "other_services": {
       "canonical_name": "Other Services (except Public Administration)",
@@ -2712,8 +2552,7 @@
             "repair",
             "maintenance",
             "automotive repair"
-          ],
-          "confidence": 0.95
+          ]
         },
         "personal_laundry": {
           "canonical_name": "Personal & Laundry Services",
@@ -2725,8 +2564,7 @@
             "personal services",
             "laundry",
             "dry cleaning"
-          ],
-          "confidence": 0.95
+          ]
         },
         "religious_organizations": {
           "canonical_name": "Religious, Grantmaking, Civic, Professional & Similar Organizations",
@@ -2738,8 +2576,7 @@
             "religious organizations",
             "nonprofits",
             "associations"
-          ],
-          "confidence": 0.95
+          ]
         },
         "private_households": {
           "canonical_name": "Private Households",
@@ -2750,11 +2587,9 @@
           "synonyms": [
             "private households",
             "domestic services"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "public_administration": {
       "canonical_name": "Public Administration",
@@ -2781,8 +2616,7 @@
             "government administration",
             "executive branch",
             "legislative"
-          ],
-          "confidence": 0.95
+          ]
         },
         "justice_public_order": {
           "canonical_name": "Justice, Public Order & Safety Activities",
@@ -2795,8 +2629,7 @@
             "public safety",
             "courts",
             "police"
-          ],
-          "confidence": 0.95
+          ]
         },
         "administration_human_resources": {
           "canonical_name": "Administration of Human Resource Programs",
@@ -2812,8 +2645,7 @@
             "hr technology",
             "hr tech",
             "people tech"
-          ],
-          "confidence": 0.95
+          ]
         },
         "administration_environmental": {
           "canonical_name": "Administration of Environmental Quality Programs",
@@ -2825,8 +2657,7 @@
             "environmental protection",
             "natural resources",
             "EPA"
-          ],
-          "confidence": 0.95
+          ]
         },
         "administration_housing": {
           "canonical_name": "Administration of Housing Programs, Urban Planning & Community Development",
@@ -2838,8 +2669,7 @@
             "housing programs",
             "urban planning",
             "community development"
-          ],
-          "confidence": 0.95
+          ]
         },
         "administration_economic": {
           "canonical_name": "Administration of Economic Programs",
@@ -2851,8 +2681,7 @@
             "economic development",
             "regulatory agencies",
             "economic programs"
-          ],
-          "confidence": 0.95
+          ]
         },
         "space_research": {
           "canonical_name": "Space Research & Technology",
@@ -2864,8 +2693,7 @@
             "space research",
             "NASA",
             "space programs"
-          ],
-          "confidence": 0.95
+          ]
         },
         "national_security": {
           "canonical_name": "National Security & International Affairs",
@@ -2878,8 +2706,7 @@
             "defense",
             "foreign affairs",
             "military"
-          ],
-          "confidence": 0.95
+          ]
         },
         "federal_government": {
           "canonical_name": "Federal Government Agencies",
@@ -2899,8 +2726,7 @@
             "agencies",
             "public service",
             "civil service"
-          ],
-          "confidence": 0.95
+          ]
         },
         "local_government": {
           "canonical_name": "State & Local Government",
@@ -2922,11 +2748,9 @@
             "city",
             "county",
             "regional"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "nonprofit_social": {
       "canonical_name": "Non-Profit & Social Impact",
@@ -2967,11 +2791,9 @@
             "social enterprise",
             "mission-driven",
             "impact investing"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "creator_economy_digital": {
       "canonical_name": "Creator Economy & Digital Content",
@@ -3010,8 +2832,7 @@
             "video content",
             "vlogging",
             "content creators"
-          ],
-          "confidence": 0.95
+          ]
         },
         "social_media_influencers": {
           "canonical_name": "Social Media Influencers & Brand Partnerships",
@@ -3030,8 +2851,7 @@
             "brand deals",
             "sponsored content",
             "social media"
-          ],
-          "confidence": 0.95
+          ]
         },
         "podcast_audio": {
           "canonical_name": "Podcast & Audio Content Creation",
@@ -3050,11 +2870,9 @@
             "audio",
             "podcast creators",
             "audio production"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.92
+      }
     },
     "social_media_platforms": {
       "canonical_name": "Social Media & Digital Platforms",
@@ -3090,8 +2908,7 @@
             "twitter",
             "linkedin",
             "social media"
-          ],
-          "confidence": 0.95
+          ]
         },
         "content_platforms": {
           "canonical_name": "Content Sharing Platforms",
@@ -3111,11 +2928,9 @@
             "pinterest",
             "reddit",
             "content sharing"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.93
+      }
     },
     "energy_oil_gas": {
       "canonical_name": "Energy, Oil & Gas",
@@ -3153,8 +2968,7 @@
             "E&P",
             "reserves",
             "production planning"
-          ],
-          "confidence": 0.9
+          ]
         },
         "midstream_pipelines": {
           "canonical_name": "Midstream & Pipelines",
@@ -3165,8 +2979,7 @@
             "midstream",
             "gas transmission",
             "capacity booking"
-          ],
-          "confidence": 0.9
+          ]
         },
         "downstream_retail": {
           "canonical_name": "Downstream Retail & Trading",
@@ -3177,8 +2990,7 @@
             "refining",
             "petrochemicals",
             "fuel retail"
-          ],
-          "confidence": 0.9
+          ]
         },
         "energy_trading": {
           "canonical_name": "Energy Trading & Risk Management",
@@ -3189,8 +3001,7 @@
             "ETRM",
             "commodities trading",
             "power trading"
-          ],
-          "confidence": 0.9
+          ]
         },
         "power_utilities": {
           "canonical_name": "Power & Utilities",
@@ -3201,8 +3012,7 @@
             "utilities",
             "electricity",
             "grid operations"
-          ],
-          "confidence": 0.9
+          ]
         },
         "hse_management": {
           "canonical_name": "HSE Management",
@@ -3213,8 +3023,7 @@
             "health safety environment",
             "safety management",
             "EHS"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3247,8 +3056,7 @@
             "mine planning",
             "LOM planning",
             "resource planning"
-          ],
-          "confidence": 0.9
+          ]
         },
         "mining_sustainability": {
           "canonical_name": "Corporate Sustainability & ESG for Mining",
@@ -3258,8 +3066,7 @@
             "mining ESG",
             "sustainability mining",
             "environmental mining"
-          ],
-          "confidence": 0.9
+          ]
         },
         "resource_economics": {
           "canonical_name": "Resource Economics & Commodity Strategy",
@@ -3269,8 +3076,7 @@
             "commodity strategy",
             "resource economics",
             "mining investment"
-          ],
-          "confidence": 0.9
+          ]
         },
         "mining_procurement": {
           "canonical_name": "Mining Procurement & Contracts",
@@ -3280,8 +3086,7 @@
             "mining contracts",
             "mining procurement",
             "mining services"
-          ],
-          "confidence": 0.9
+          ]
         },
         "community_relations": {
           "canonical_name": "Community Relations & Social Performance",
@@ -3291,8 +3096,7 @@
             "community relations",
             "social performance",
             "stakeholder mining"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3326,8 +3130,7 @@
             "flight operations",
             "OCC",
             "operations control"
-          ],
-          "confidence": 0.9
+          ]
         },
         "ground_operations": {
           "canonical_name": "Ground Operations & Airport Management",
@@ -3337,8 +3140,7 @@
             "ground handling",
             "airport ops",
             "ramp operations"
-          ],
-          "confidence": 0.9
+          ]
         },
         "revenue_management": {
           "canonical_name": "Revenue Management & Network Planning",
@@ -3348,8 +3150,7 @@
             "airline revenue",
             "yield management",
             "network planning"
-          ],
-          "confidence": 0.9
+          ]
         },
         "aviation_safety": {
           "canonical_name": "Aviation Safety & Compliance",
@@ -3359,8 +3160,7 @@
             "aviation safety",
             "SMS",
             "safety management system"
-          ],
-          "confidence": 0.9
+          ]
         },
         "cargo_freight": {
           "canonical_name": "Cargo & Freight Management",
@@ -3370,8 +3170,7 @@
             "air cargo",
             "air freight",
             "cargo operations"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3403,8 +3202,7 @@
             "ship management",
             "vessel management",
             "fleet management"
-          ],
-          "confidence": 0.9
+          ]
         },
         "chartering": {
           "canonical_name": "Chartering & Shipbroking",
@@ -3414,8 +3212,7 @@
             "chartering",
             "shipbroking",
             "charter party"
-          ],
-          "confidence": 0.9
+          ]
         },
         "port_operations": {
           "canonical_name": "Port & Terminal Operations",
@@ -3425,8 +3222,7 @@
             "port ops",
             "terminal operations",
             "berth planning"
-          ],
-          "confidence": 0.9
+          ]
         },
         "liner_trade": {
           "canonical_name": "Liner Trade & Container Shipping Strategy",
@@ -3436,8 +3232,7 @@
             "liner shipping",
             "container strategy",
             "trade lane"
-          ],
-          "confidence": 0.9
+          ]
         },
         "maritime_compliance": {
           "canonical_name": "Maritime Compliance & Insurance",
@@ -3448,8 +3243,7 @@
             "maritime law",
             "H&M insurance",
             "maritime compliance"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3477,8 +3271,7 @@
             "club management",
             "franchise management",
             "team management"
-          ],
-          "confidence": 0.9
+          ]
         },
         "sports_marketing": {
           "canonical_name": "Sports Marketing & Sponsorship",
@@ -3488,8 +3281,7 @@
             "sports marketing",
             "sponsorship",
             "sports sponsorship"
-          ],
-          "confidence": 0.9
+          ]
         },
         "event_management": {
           "canonical_name": "Event & Tournament Management",
@@ -3499,8 +3291,7 @@
             "sports events",
             "tournament management",
             "matchday ops"
-          ],
-          "confidence": 0.9
+          ]
         },
         "athlete_representation": {
           "canonical_name": "Athlete Representation & Sports Agency",
@@ -3510,8 +3301,7 @@
             "sports agency",
             "athlete management",
             "sports agent"
-          ],
-          "confidence": 0.9
+          ]
         },
         "sports_governance": {
           "canonical_name": "Sports Governance & Compliance",
@@ -3521,8 +3311,7 @@
             "sports governance",
             "federation management",
             "sports compliance"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3554,8 +3343,7 @@
             "film production",
             "TV production",
             "content production"
-          ],
-          "confidence": 0.9
+          ]
         },
         "line_production": {
           "canonical_name": "Line Production & Budgeting",
@@ -3565,8 +3353,7 @@
             "line production",
             "production budget",
             "film budgeting"
-          ],
-          "confidence": 0.9
+          ]
         },
         "talent_management": {
           "canonical_name": "Talent & Artist Management",
@@ -3576,8 +3363,7 @@
             "talent management",
             "artist management",
             "celebrity management"
-          ],
-          "confidence": 0.9
+          ]
         },
         "distribution_rights": {
           "canonical_name": "Distribution & Rights Management",
@@ -3587,8 +3373,7 @@
             "content distribution",
             "rights management",
             "licensing"
-          ],
-          "confidence": 0.9
+          ]
         },
         "streaming_acquisition": {
           "canonical_name": "Streaming & Content Acquisition",
@@ -3599,8 +3384,7 @@
             "content acquisition",
             "OTT",
             "digital distribution"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3632,8 +3416,7 @@
             "luxury branding",
             "premium brand",
             "maison management"
-          ],
-          "confidence": 0.9
+          ]
         },
         "buying_merchandising": {
           "canonical_name": "Fashion Buying & Merchandising",
@@ -3643,8 +3426,7 @@
             "fashion buying",
             "merchandising",
             "assortment planning"
-          ],
-          "confidence": 0.9
+          ]
         },
         "retail_operations": {
           "canonical_name": "Retail & Boutique Operations",
@@ -3654,8 +3436,7 @@
             "boutique management",
             "luxury retail",
             "flagship stores"
-          ],
-          "confidence": 0.9
+          ]
         },
         "licensing_partnerships": {
           "canonical_name": "Licensing & Brand Partnerships",
@@ -3665,8 +3446,7 @@
             "brand licensing",
             "collaborations",
             "co-branding"
-          ],
-          "confidence": 0.9
+          ]
         },
         "clienteling": {
           "canonical_name": "CRM & Clienteling Strategy",
@@ -3676,8 +3456,7 @@
             "clienteling",
             "luxury CRM",
             "VIP management"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3708,8 +3487,7 @@
             "hotel corporate",
             "hotel chain",
             "hospitality HQ"
-          ],
-          "confidence": 0.9
+          ]
         },
         "hotel_revenue": {
           "canonical_name": "Revenue Management (Hotels, Resorts, Cruises)",
@@ -3719,8 +3497,7 @@
             "hotel revenue",
             "REVPAR",
             "yield management hotels"
-          ],
-          "confidence": 0.9
+          ]
         },
         "travel_product": {
           "canonical_name": "Travel Product Management",
@@ -3731,8 +3508,7 @@
             "OTA",
             "travel product",
             "package design"
-          ],
-          "confidence": 0.9
+          ]
         },
         "mice_events": {
           "canonical_name": "MICE & Corporate Events",
@@ -3744,8 +3520,7 @@
             "incentives",
             "conferences",
             "exhibitions"
-          ],
-          "confidence": 0.9
+          ]
         },
         "destination_marketing": {
           "canonical_name": "Destination Marketing & Tourism Boards",
@@ -3755,8 +3530,7 @@
             "destination marketing",
             "tourism board",
             "DMO"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3787,8 +3561,7 @@
             "retail products",
             "savings accounts",
             "consumer loans"
-          ],
-          "confidence": 0.9
+          ]
         },
         "wealth_advisory": {
           "canonical_name": "Wealth Management / Investment Advisory",
@@ -3798,8 +3571,7 @@
             "wealth advisory",
             "investment advisory",
             "portfolio management"
-          ],
-          "confidence": 0.9
+          ]
         },
         "private_banking": {
           "canonical_name": "Private Banking (HNI / UHNI)",
@@ -3810,8 +3582,7 @@
             "HNI",
             "UHNI",
             "family office"
-          ],
-          "confidence": 0.9
+          ]
         },
         "branch_network": {
           "canonical_name": "Branch Network & Distribution Strategy",
@@ -3821,8 +3592,7 @@
             "branch banking",
             "distribution strategy",
             "channel management"
-          ],
-          "confidence": 0.9
+          ]
         },
         "consumer_lending": {
           "canonical_name": "Consumer Lending & Cards",
@@ -3833,8 +3603,7 @@
             "credit cards",
             "personal loans",
             "mortgages"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3866,8 +3635,7 @@
             "mobile products",
             "broadband products",
             "B2B connectivity"
-          ],
-          "confidence": 0.9
+          ]
         },
         "pricing_tariff": {
           "canonical_name": "Pricing & Tariff Strategy",
@@ -3877,8 +3645,7 @@
             "tariff design",
             "pricing strategy",
             "plan design"
-          ],
-          "confidence": 0.9
+          ]
         },
         "wholesale_interconnect": {
           "canonical_name": "Wholesale & Interconnect",
@@ -3889,8 +3656,7 @@
             "interconnect",
             "roaming",
             "carrier relations"
-          ],
-          "confidence": 0.9
+          ]
         },
         "regulatory_spectrum": {
           "canonical_name": "Regulatory & Spectrum Affairs",
@@ -3900,8 +3666,7 @@
             "spectrum",
             "regulatory affairs telecom",
             "telecom regulation"
-          ],
-          "confidence": 0.9
+          ]
         },
         "customer_lifecycle": {
           "canonical_name": "Customer Lifecycle & Churn Management",
@@ -3912,8 +3677,7 @@
             "CVM",
             "retention",
             "customer value"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3945,8 +3709,7 @@
             "commodity trading",
             "grain trading",
             "agri commodities"
-          ],
-          "confidence": 0.9
+          ]
         },
         "food_corporate": {
           "canonical_name": "Food & Beverage Corporate Development",
@@ -3956,8 +3719,7 @@
             "food corporate",
             "F&B strategy",
             "food M&A"
-          ],
-          "confidence": 0.9
+          ]
         },
         "input_seed": {
           "canonical_name": "Input & Seed Business Management",
@@ -3968,8 +3730,7 @@
             "agri inputs",
             "fertilizers",
             "crop protection"
-          ],
-          "confidence": 0.9
+          ]
         },
         "farmer_services": {
           "canonical_name": "Farmer Services & Rural Marketing",
@@ -3979,8 +3740,7 @@
             "farmer services",
             "rural marketing",
             "agri extension"
-          ],
-          "confidence": 0.9
+          ]
         },
         "food_quality": {
           "canonical_name": "Food Quality & Regulatory",
@@ -3991,8 +3751,7 @@
             "food quality",
             "FSSAI",
             "FDA food"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -4022,8 +3781,7 @@
             "church admin",
             "mosque admin",
             "gurdwara admin"
-          ],
-          "confidence": 0.9
+          ]
         },
         "cultural_center": {
           "canonical_name": "Cultural Center / Heritage Site Management",
@@ -4033,8 +3791,7 @@
             "heritage management",
             "museum admin",
             "cultural center"
-          ],
-          "confidence": 0.9
+          ]
         },
         "faith_ngo": {
           "canonical_name": "Faith-based NGO Operations & Fundraising",
@@ -4044,8 +3801,7 @@
             "faith NGO",
             "religious charity",
             "religious fundraising"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -4056,7 +3812,6 @@
       "nace_codes": [],
       "synonyms": [],
       "subcategories": {},
-      "confidence": 0.5,
       "status": "stub",
       "added_date": "2025-12-26",
       "added_reason": "referenced_by_mapping"
@@ -4075,7 +3830,6 @@
         "gov"
       ],
       "subcategories": {},
-      "confidence": 0.5,
       "status": "stub",
       "added_date": "2025-12-26",
       "added_reason": "referenced_by_mapping"
@@ -4119,8 +3873,7 @@
             "sustainability strategy",
             "carbon footprint",
             "environmental compliance"
-          ],
-          "confidence": 0.95
+          ]
         },
         "renewable_energy_systems": {
           "canonical_name": "Renewable Energy Systems & Technology",
@@ -4166,8 +3919,7 @@
                 "grid battery",
                 "utility scale storage",
                 "grid storage"
-              ],
-              "confidence": 0.95
+              ]
             },
             "solar_energy_systems": {
               "canonical_name": "Solar Energy Systems & Technology",
@@ -4189,8 +3941,7 @@
                 "solar installation",
                 "solar power",
                 "renewable solar"
-              ],
-              "confidence": 0.95
+              ]
             },
             "wind_energy_systems": {
               "canonical_name": "Wind Energy Systems & Technology",
@@ -4212,8 +3963,7 @@
                 "wind farms",
                 "offshore wind",
                 "wind technology"
-              ],
-              "confidence": 0.95
+              ]
             },
             "hydroelectric_systems": {
               "canonical_name": "Hydroelectric & Water Energy Systems",
@@ -4234,11 +3984,9 @@
                 "water energy",
                 "hydro turbines",
                 "renewable water"
-              ],
-              "confidence": 0.95
+              ]
             }
-          },
-          "confidence": 0.95
+          }
         },
         "sustainable_materials": {
           "canonical_name": "Sustainable Materials & Green Building",
@@ -4259,8 +4007,7 @@
             "sustainable packaging",
             "recycled materials",
             "LEED certification"
-          ],
-          "confidence": 0.95
+          ]
         },
         "sustainable_agriculture_tech": {
           "canonical_name": "Sustainable Agriculture & Food Technology",
@@ -4281,8 +4028,7 @@
             "precision agriculture",
             "plant-based foods",
             "sustainable farming"
-          ],
-          "confidence": 0.95
+          ]
         },
         "esg_services": {
           "canonical_name": "ESG & Sustainability Reporting",
@@ -4302,8 +4048,7 @@
             "sustainability metrics",
             "impact investing",
             "corporate responsibility"
-          ],
-          "confidence": 0.95
+          ]
         },
         "water_sustainability": {
           "canonical_name": "Water Management & Conservation Technology",
@@ -4324,11 +4069,9 @@
             "water recycling",
             "smart water systems",
             "drought management"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "digital_transformation": {
       "canonical_name": "Digital Transformation",
@@ -4366,8 +4109,7 @@
             "Google Cloud",
             "cloud migration",
             "cloud architecture"
-          ],
-          "confidence": 0.95
+          ]
         },
         "process_automation": {
           "canonical_name": "Process Automation & RPA",
@@ -4387,8 +4129,7 @@
             "workflow optimization",
             "process mining",
             "automation tools"
-          ],
-          "confidence": 0.95
+          ]
         },
         "enterprise_software": {
           "canonical_name": "Enterprise Software & Platforms",
@@ -4412,8 +4153,7 @@
             "Oracle",
             "enterprise integration",
             "system implementation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "digital_workplace": {
           "canonical_name": "Digital Workplace & Collaboration",
@@ -4434,8 +4174,7 @@
             "digital workspace",
             "collaboration tools",
             "remote work"
-          ],
-          "confidence": 0.95
+          ]
         },
         "digital_customer_experience": {
           "canonical_name": "Digital Customer Experience & UX",
@@ -4455,8 +4194,7 @@
             "digital touchpoints",
             "omnichannel",
             "customer journey mapping"
-          ],
-          "confidence": 0.95
+          ]
         },
         "iot_digital_integration": {
           "canonical_name": "IoT & Connected Systems Integration",
@@ -4482,8 +4220,7 @@
             "IoT sensors",
             "connected devices",
             "smart infrastructure"
-          ],
-          "confidence": 0.95
+          ]
         },
         "cybersecurity_transformation": {
           "canonical_name": "Cybersecurity & Digital Risk Management",
@@ -4503,11 +4240,9 @@
             "digital risk",
             "security transformation",
             "cyber resilience"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "data_analytics": {
       "canonical_name": "Data Analytics & Business Intelligence",
@@ -4545,8 +4280,7 @@
             "business dashboards",
             "reporting tools",
             "data visualization"
-          ],
-          "confidence": 0.95
+          ]
         },
         "data_science_consulting": {
           "canonical_name": "Data Science & Predictive Analytics",
@@ -4567,8 +4301,7 @@
             "machine learning models",
             "predictive modeling",
             "statistical analysis"
-          ],
-          "confidence": 0.95
+          ]
         },
         "big_data_platforms": {
           "canonical_name": "Big Data & Data Engineering",
@@ -4591,8 +4324,7 @@
             "data lakes",
             "data pipelines",
             "ETL"
-          ],
-          "confidence": 0.95
+          ]
         },
         "customer_analytics": {
           "canonical_name": "Customer Analytics & Marketing Intelligence",
@@ -4612,8 +4344,7 @@
             "marketing ROI",
             "customer journey analytics",
             "behavioral analysis"
-          ],
-          "confidence": 0.95
+          ]
         },
         "financial_analytics": {
           "canonical_name": "Financial Analytics & Risk Modeling",
@@ -4633,8 +4364,7 @@
             "financial modeling",
             "credit scoring",
             "investment analytics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "healthcare_analytics": {
           "canonical_name": "Healthcare Analytics & Medical Data",
@@ -4654,8 +4384,7 @@
             "medical research",
             "health outcomes",
             "patient analytics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "supply_chain_analytics": {
           "canonical_name": "Supply Chain & Operations Analytics",
@@ -4675,8 +4404,7 @@
             "inventory analytics",
             "demand forecasting",
             "logistics optimization"
-          ],
-          "confidence": 0.95
+          ]
         },
         "real_time_analytics": {
           "canonical_name": "Real-time Analytics & Stream Processing",
@@ -4696,11 +4424,9 @@
             "streaming data",
             "event processing",
             "live analytics"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "international_trade": {
       "canonical_name": "International Trade & Global Commerce",
@@ -4737,8 +4463,7 @@
             "trade compliance",
             "international shipping",
             "trade finance"
-          ],
-          "confidence": 0.95
+          ]
         },
         "global_logistics": {
           "canonical_name": "Global Logistics & Supply Chain",
@@ -4758,8 +4483,7 @@
             "international shipping",
             "global supply chain",
             "cross-border logistics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "trade_finance": {
           "canonical_name": "Trade Finance & International Banking",
@@ -4779,8 +4503,7 @@
             "trade financing",
             "export credit",
             "international payments"
-          ],
-          "confidence": 0.95
+          ]
         },
         "customs_compliance": {
           "canonical_name": "Customs & Trade Compliance",
@@ -4800,8 +4523,7 @@
             "trade compliance",
             "import regulations",
             "export compliance"
-          ],
-          "confidence": 0.95
+          ]
         },
         "global_sourcing": {
           "canonical_name": "Global Sourcing & Procurement",
@@ -4821,8 +4543,7 @@
             "international sourcing",
             "procurement services",
             "supplier networks"
-          ],
-          "confidence": 0.95
+          ]
         },
         "e_commerce_international": {
           "canonical_name": "International E-commerce & Cross-border Sales",
@@ -4842,8 +4563,7 @@
             "international marketplaces",
             "global e-commerce",
             "international shipping"
-          ],
-          "confidence": 0.95
+          ]
         },
         "trade_technology": {
           "canonical_name": "Trade Technology & Digital Commerce",
@@ -4863,8 +4583,7 @@
             "digital trade solutions",
             "trade automation",
             "commerce technology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "commodity_trading": {
           "canonical_name": "Commodity Trading & Raw Materials",
@@ -4884,11 +4603,9 @@
             "raw materials",
             "agricultural commodities",
             "energy trading"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "web3_blockchain": {
       "canonical_name": "Web3 & Blockchain Technology",
@@ -4931,8 +4648,7 @@
             "crypto",
             "digital currency",
             "blockchain"
-          ],
-          "confidence": 0.95
+          ]
         },
         "defi": {
           "canonical_name": "Decentralized Finance (DeFi)",
@@ -4953,8 +4669,7 @@
             "liquidity pools",
             "amm",
             "dex"
-          ],
-          "confidence": 0.95
+          ]
         },
         "nft_digital_art": {
           "canonical_name": "NFT & Digital Art Platforms",
@@ -4975,8 +4690,7 @@
             "digital collectibles",
             "crypto art",
             "blockchain art"
-          ],
-          "confidence": 0.95
+          ]
         },
         "blockchain_development": {
           "canonical_name": "Blockchain Development & Infrastructure",
@@ -4996,11 +4710,9 @@
             "smart contracts",
             "solidity",
             "web3 development"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "creator_economy": {
       "canonical_name": "Creator Economy & Digital Content",
@@ -5040,8 +4752,7 @@
             "content creator",
             "social media",
             "video creator"
-          ],
-          "confidence": 0.95
+          ]
         },
         "live_streaming": {
           "canonical_name": "Live Streaming & Gaming Content",
@@ -5063,8 +4774,7 @@
             "gaming",
             "esports",
             "live streaming"
-          ],
-          "confidence": 0.95
+          ]
         },
         "podcast_audio": {
           "canonical_name": "Podcast & Audio Content",
@@ -5085,8 +4795,7 @@
             "audio content",
             "spotify",
             "audio"
-          ],
-          "confidence": 0.95
+          ]
         },
         "influencer_marketing": {
           "canonical_name": "Influencer Marketing & Brand Partnerships",
@@ -5106,11 +4815,9 @@
             "brand partnerships",
             "sponsored content",
             "creator marketing"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "immersive_technology": {
       "canonical_name": "Immersive Technology (VR/AR/XR)",
@@ -5155,8 +4862,7 @@
             "oculus",
             "immersive",
             "vr games"
-          ],
-          "confidence": 0.95
+          ]
         },
         "augmented_reality": {
           "canonical_name": "Augmented Reality & Mixed Reality",
@@ -5177,8 +4883,7 @@
             "mixed reality",
             "hololens",
             "spatial"
-          ],
-          "confidence": 0.95
+          ]
         },
         "metaverse": {
           "canonical_name": "Metaverse & Virtual Worlds",
@@ -5199,11 +4904,9 @@
             "horizon worlds",
             "spatial",
             "vr chat"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "sustainability_climate": {
       "canonical_name": "Sustainability & Climate Technology",
@@ -5246,8 +4949,7 @@
             "renewable",
             "clean energy",
             "green energy"
-          ],
-          "confidence": 0.95
+          ]
         },
         "carbon_management": {
           "canonical_name": "Carbon Management & Offset Solutions",
@@ -5268,8 +4970,7 @@
             "carbon capture",
             "carbon credits",
             "offset"
-          ],
-          "confidence": 0.95
+          ]
         },
         "circular_economy": {
           "canonical_name": "Circular Economy & Waste Management",
@@ -5289,8 +4990,7 @@
             "waste reduction",
             "recycling",
             "sustainable materials"
-          ],
-          "confidence": 0.95
+          ]
         },
         "esg_consulting": {
           "canonical_name": "ESG & Sustainability Consulting",
@@ -5311,11 +5011,9 @@
             "environmental consulting",
             "governance",
             "impact"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "artificial_intelligence": {
       "canonical_name": "Artificial Intelligence & Machine Learning",
@@ -5357,8 +5055,7 @@
             "data science",
             "ml models",
             "algorithms"
-          ],
-          "confidence": 0.95
+          ]
         },
         "nlp_language": {
           "canonical_name": "Natural Language Processing & LLMs",
@@ -5380,8 +5077,7 @@
             "gpt",
             "bert",
             "conversational ai"
-          ],
-          "confidence": 0.95
+          ]
         },
         "computer_vision": {
           "canonical_name": "Computer Vision & Image Recognition",
@@ -5402,8 +5098,7 @@
             "opencv",
             "autonomous",
             "visual ai"
-          ],
-          "confidence": 0.95
+          ]
         },
         "ai_automation": {
           "canonical_name": "AI Automation & Intelligent Process Automation",
@@ -5424,11 +5119,9 @@
             "workflow",
             "intelligent automation",
             "ai processes"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "space_aerospace": {
       "canonical_name": "Space Technology & Aerospace",
@@ -5470,8 +5163,7 @@
             "launch",
             "orbital",
             "spaceflight"
-          ],
-          "confidence": 0.92
+          ]
         },
         "satellite_services": {
           "canonical_name": "Satellite Technology & Services",
@@ -5491,8 +5183,7 @@
             "starlink",
             "earth observation",
             "communications"
-          ],
-          "confidence": 0.93
+          ]
         },
         "space_infrastructure": {
           "canonical_name": "Space Infrastructure & Habitation",
@@ -5509,11 +5200,9 @@
             "space station",
             "orbital",
             "space habitat"
-          ],
-          "confidence": 0.85
+          ]
         }
-      },
-      "confidence": 0.93
+      }
     },
     "quantum_technology": {
       "canonical_name": "Quantum Technology",
@@ -5556,8 +5245,7 @@
             "qubit",
             "quantum processor",
             "superconducting"
-          ],
-          "confidence": 0.88
+          ]
         },
         "quantum_software": {
           "canonical_name": "Quantum Software & Algorithms",
@@ -5575,8 +5263,7 @@
             "quantum algorithms",
             "qiskit",
             "quantum simulation"
-          ],
-          "confidence": 0.85
+          ]
         },
         "quantum_sensing": {
           "canonical_name": "Quantum Sensing & Metrology",
@@ -5594,11 +5281,9 @@
             "quantum sensors",
             "precision",
             "metrology"
-          ],
-          "confidence": 0.82
+          ]
         }
-      },
-      "confidence": 0.87
+      }
     },
     "synthetic_biology": {
       "canonical_name": "Synthetic Biology & Bioengineering",
@@ -5636,8 +5321,7 @@
             "tissue",
             "stem cells",
             "regenerative"
-          ],
-          "confidence": 0.9
+          ]
         },
         "biomanufacturing": {
           "canonical_name": "Biomanufacturing & Biofoundries",
@@ -5656,8 +5340,7 @@
             "biomanufacturing",
             "fermentation",
             "bio-based materials"
-          ],
-          "confidence": 0.88
+          ]
         },
         "precision_fermentation": {
           "canonical_name": "Precision Fermentation & Alternative Proteins",
@@ -5675,11 +5358,9 @@
             "precision fermentation",
             "alternative protein",
             "cultivated"
-          ],
-          "confidence": 0.87
+          ]
         }
-      },
-      "confidence": 0.89
+      }
     },
     "climate_adaptation": {
       "canonical_name": "Climate Adaptation & Resilience",
@@ -5720,8 +5401,7 @@
             "physical risk",
             "tcfd",
             "climate disclosure"
-          ],
-          "confidence": 0.9
+          ]
         },
         "resilience_infrastructure": {
           "canonical_name": "Resilient Infrastructure & Construction",
@@ -5740,8 +5420,7 @@
             "climate-proof",
             "flood defense",
             "heat resilience"
-          ],
-          "confidence": 0.88
+          ]
         },
         "disaster_tech": {
           "canonical_name": "Disaster Technology & Early Warning",
@@ -5760,11 +5439,9 @@
             "disaster",
             "emergency",
             "alerts"
-          ],
-          "confidence": 0.86
+          ]
         }
-      },
-      "confidence": 0.88
+      }
     },
     "mental_health_tech": {
       "canonical_name": "Mental Health Technology",
@@ -5808,8 +5485,7 @@
             "digital therapy",
             "cbt app",
             "mindfulness"
-          ],
-          "confidence": 0.91
+          ]
         },
         "teletherapy_platforms": {
           "canonical_name": "Teletherapy & Virtual Care",
@@ -5827,8 +5503,7 @@
             "teletherapy",
             "online counseling",
             "virtual therapy"
-          ],
-          "confidence": 0.92
+          ]
         },
         "employee_wellness": {
           "canonical_name": "Employee Mental Health & Wellness",
@@ -5847,11 +5522,9 @@
             "employee wellness",
             "workplace mental health",
             "eap"
-          ],
-          "confidence": 0.9
+          ]
         }
-      },
-      "confidence": 0.91
+      }
     },
     "longevity_eldercare": {
       "canonical_name": "Longevity & Elder Care Technology",
@@ -5890,8 +5563,7 @@
             "aging",
             "senescence",
             "lifespan"
-          ],
-          "confidence": 0.85
+          ]
         },
         "senior_care_tech": {
           "canonical_name": "Senior Care Technology & Monitoring",
@@ -5910,8 +5582,7 @@
             "fall detection",
             "aging in place",
             "remote monitoring"
-          ],
-          "confidence": 0.89
+          ]
         },
         "assistive_technology": {
           "canonical_name": "Assistive Technology & Accessibility",
@@ -5930,11 +5601,9 @@
             "accessibility",
             "adaptive",
             "disability"
-          ],
-          "confidence": 0.88
+          ]
         }
-      },
-      "confidence": 0.88
+      }
     },
     "govtech": {
       "canonical_name": "GovTech & Smart Cities",
@@ -5974,8 +5643,7 @@
             "digital government",
             "e-government",
             "citizen services"
-          ],
-          "confidence": 0.91
+          ]
         },
         "smart_city_infrastructure": {
           "canonical_name": "Smart City Infrastructure",
@@ -5994,8 +5662,7 @@
             "smart city",
             "urban iot",
             "connected infrastructure"
-          ],
-          "confidence": 0.9
+          ]
         },
         "regtech": {
           "canonical_name": "RegTech & Compliance Technology",
@@ -6015,11 +5682,9 @@
             "regulatory",
             "aml",
             "kyc"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "defense_technology": {
       "canonical_name": "Defense Technology & National Security",
@@ -6060,8 +5725,7 @@
             "military",
             "intelligence",
             "classified"
-          ],
-          "confidence": 0.88
+          ]
         },
         "autonomous_defense": {
           "canonical_name": "Autonomous Defense & Robotics",
@@ -6080,8 +5744,7 @@
             "uav",
             "autonomous",
             "unmanned"
-          ],
-          "confidence": 0.87
+          ]
         },
         "cybersecurity_gov": {
           "canonical_name": "Government Cybersecurity",
@@ -6098,11 +5761,9 @@
             "government security",
             "critical infrastructure",
             "cyber defense"
-          ],
-          "confidence": 0.91
+          ]
         }
-      },
-      "confidence": 0.89
+      }
     },
     "pet_technology": {
       "canonical_name": "Pet Technology & Animal Care",
@@ -6142,8 +5803,7 @@
             "pet health",
             "veterinary",
             "pet monitoring"
-          ],
-          "confidence": 0.88
+          ]
         },
         "pet_services_platform": {
           "canonical_name": "Pet Services Platforms",
@@ -6161,8 +5821,7 @@
             "pet sitting",
             "dog walking",
             "pet care services"
-          ],
-          "confidence": 0.87
+          ]
         },
         "pet_products_dtp": {
           "canonical_name": "Smart Pet Products",
@@ -6180,11 +5839,9 @@
             "smart feeder",
             "pet tracker",
             "pet wearable"
-          ],
-          "confidence": 0.85
+          ]
         }
-      },
-      "confidence": 0.87
+      }
     },
     "sleep_technology": {
       "canonical_name": "Sleep Technology & Wellness",
@@ -6223,8 +5880,7 @@
             "sleep tracker",
             "sleep monitoring",
             "sleep analysis"
-          ],
-          "confidence": 0.88
+          ]
         },
         "sleep_products": {
           "canonical_name": "Smart Sleep Products",
@@ -6242,8 +5898,7 @@
             "smart mattress",
             "sleep optimization",
             "sleep environment"
-          ],
-          "confidence": 0.85
+          ]
         },
         "sleep_health": {
           "canonical_name": "Sleep Health & Treatment",
@@ -6262,11 +5917,9 @@
             "insomnia",
             "sleep apnea",
             "sleep medicine"
-          ],
-          "confidence": 0.87
+          ]
         }
-      },
-      "confidence": 0.86
+      }
     },
     "startup_ecosystem": {
       "canonical_name": "Startup Ecosystem",
@@ -6435,8 +6088,7 @@
         "evs",
         "ev"
       ],
-      "maps_to": "electric_vehicle_manufacturing",
-      "confidence": 0.95
+      "maps_to": "electric_vehicle_manufacturing"
     },
     "dl": {
       "canonical_name": "Deep Learning",
@@ -6450,8 +6102,7 @@
         "dl",
         "deep learning"
       ],
-      "maps_to": "artificial_intelligence",
-      "confidence": 0.95
+      "maps_to": "artificial_intelligence"
     },
     "iiot": {
       "canonical_name": "Industrial Internet of Things",
@@ -6465,8 +6116,7 @@
         "iiot",
         "industrial iot"
       ],
-      "maps_to": "iot_smart_systems",
-      "confidence": 0.95
+      "maps_to": "iot_smart_systems"
     },
     "logtech": {
       "canonical_name": "Logistics Technology",
@@ -6479,8 +6129,7 @@
       "keywords": [
         "logtech"
       ],
-      "maps_to": "last_mile_delivery",
-      "confidence": 0.9
+      "maps_to": "last_mile_delivery"
     },
     "energytech": {
       "canonical_name": "Energy Technology",
@@ -6493,8 +6142,7 @@
       "keywords": [
         "energytech"
       ],
-      "maps_to": "renewable_energy_systems",
-      "confidence": 0.9
+      "maps_to": "renewable_energy_systems"
     },
     "mobilitytech": {
       "canonical_name": "Mobility Technology",
@@ -6507,8 +6155,7 @@
       "keywords": [
         "mobilitytech"
       ],
-      "maps_to": "mobility_services",
-      "confidence": 0.9
+      "maps_to": "mobility_services"
     },
     "autotech": {
       "canonical_name": "Automotive Technology",
@@ -6521,8 +6168,7 @@
       "keywords": [
         "autotech"
       ],
-      "maps_to": "automotive",
-      "confidence": 0.9
+      "maps_to": "automotive"
     },
     "cpg": {
       "canonical_name": "Consumer Packaged Goods",
@@ -6534,8 +6180,7 @@
       ],
       "keywords": [
         "cpg"
-      ],
-      "confidence": 0.95
+      ]
     },
     "fmcg": {
       "canonical_name": "Fast-Moving Consumer Goods",
@@ -6547,8 +6192,7 @@
       ],
       "keywords": [
         "fmcg"
-      ],
-      "confidence": 0.95
+      ]
     },
     "scm": {
       "canonical_name": "Supply Chain Management",
@@ -6561,8 +6205,7 @@
       "keywords": [
         "scm"
       ],
-      "maps_to": "supply_chain_analytics",
-      "confidence": 0.9
+      "maps_to": "supply_chain_analytics"
     },
     "cybersec": {
       "canonical_name": "Cybersecurity",
@@ -6575,8 +6218,7 @@
       "keywords": [
         "cybersec"
       ],
-      "maps_to": "cybersecurity",
-      "confidence": 0.95
+      "maps_to": "cybersecurity"
     },
     "ot": {
       "canonical_name": "Operational Technology",
@@ -6588,8 +6230,7 @@
       ],
       "keywords": [
         "ot"
-      ],
-      "confidence": 0.9
+      ]
     },
     "csr": {
       "canonical_name": "Corporate Social Responsibility",
@@ -6601,8 +6242,7 @@
       "keywords": [
         "csr"
       ],
-      "maps_to": "esg_consulting",
-      "confidence": 0.9
+      "maps_to": "esg_consulting"
     },
     "dei": {
       "canonical_name": "Diversity, Equity & Inclusion",
@@ -6614,8 +6254,7 @@
       ],
       "keywords": [
         "dei"
-      ],
-      "confidence": 0.9
+      ]
     },
     "vc": {
       "canonical_name": "Venture Capital",
@@ -6628,8 +6267,7 @@
       "keywords": [
         "vc"
       ],
-      "maps_to": "investment_management",
-      "confidence": 0.95
+      "maps_to": "investment_management"
     },
     "pe": {
       "canonical_name": "Private Equity",
@@ -6642,8 +6280,7 @@
       "keywords": [
         "pe"
       ],
-      "maps_to": "investment_management",
-      "confidence": 0.95
+      "maps_to": "investment_management"
     },
     "hft": {
       "canonical_name": "High-Frequency Trading",
@@ -6656,8 +6293,7 @@
       "keywords": [
         "hft"
       ],
-      "maps_to": "investment_banking",
-      "confidence": 0.9
+      "maps_to": "investment_banking"
     },
     "fx": {
       "canonical_name": "Foreign Exchange",
@@ -6672,8 +6308,7 @@
         "fx",
         "forex"
       ],
-      "maps_to": "investment_banking",
-      "confidence": 0.9
+      "maps_to": "investment_banking"
     },
     "rnd": {
       "canonical_name": "Research & Development",
@@ -6688,8 +6323,7 @@
         "rnd",
         "r&d"
       ],
-      "maps_to": "scientific_rd",
-      "confidence": 0.95
+      "maps_to": "scientific_rd"
     },
     "computer_systems": {
       "canonical_name": "Computer Systems Design & Related Services",
@@ -6709,8 +6343,7 @@
         "systems design",
         "custom programming",
         "IT consulting"
-      ],
-      "confidence": 0.95
+      ]
     },
     "automotive": {
       "canonical_name": "Automotive Manufacturing & Services",
@@ -6731,8 +6364,7 @@
         "motor vehicles",
         "car manufacturing",
         "automotive sector"
-      ],
-      "confidence": 0.95
+      ]
     },
     "publishing": {
       "canonical_name": "Publishing Industries",
@@ -6748,8 +6380,7 @@
         "magazine publishing",
         "newspaper publishing",
         "digital publishing"
-      ],
-      "confidence": 0.95
+      ]
     },
     "architectural_engineering": {
       "canonical_name": "Architectural & Engineering Services",
@@ -6765,8 +6396,7 @@
         "engineering services",
         "structural engineering",
         "civil engineering"
-      ],
-      "confidence": 0.95
+      ]
     },
     "clothing_accessories": {
       "canonical_name": "Clothing & Accessories Retail",
@@ -6784,8 +6414,7 @@
         "fashion retail",
         "clothing stores",
         "fashion industry"
-      ],
-      "confidence": 0.95
+      ]
     }
   }
 }
