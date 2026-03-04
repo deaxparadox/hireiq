@@ -45,8 +45,7 @@
             "basic education",
             "literacy programmes",
             "numeracy programmes"
-          ],
-          "confidence": 0.95
+          ]
         },
         "personal_development": {
           "canonical_name": "Personal Development & Skills",
@@ -56,11 +55,9 @@
             "personal development",
             "life skills",
             "personal skills"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "education": {
       "canonical_name": "Education",
@@ -82,8 +79,7 @@
             "pedagogy",
             "educational theory",
             "curriculum studies"
-          ],
-          "confidence": 0.95
+          ]
         },
         "teacher_training": {
           "canonical_name": "Training for Pre-school Teachers",
@@ -93,8 +89,7 @@
             "pre-school teacher training",
             "early childhood education",
             "kindergarten teacher training"
-          ],
-          "confidence": 0.95
+          ]
         },
         "primary_teacher_training": {
           "canonical_name": "Training for Teachers at Primary Level",
@@ -103,8 +98,7 @@
           "synonyms": [
             "primary teacher training",
             "elementary teacher education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "subject_teacher_training": {
           "canonical_name": "Training for Subject Teachers",
@@ -114,8 +108,7 @@
             "subject teacher training",
             "secondary teacher education",
             "specialist teacher training"
-          ],
-          "confidence": 0.95
+          ]
         },
         "vocational_teacher_training": {
           "canonical_name": "Training for Vocational Teachers",
@@ -124,8 +117,7 @@
           "synonyms": [
             "vocational teacher training",
             "technical teacher education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "other_teacher_training": {
           "canonical_name": "Training for Other Teachers",
@@ -134,8 +126,7 @@
           "synonyms": [
             "special education teacher training",
             "specialized teacher education"
-          ],
-          "confidence": 0.95
+          ]
         },
         "primary_education": {
           "canonical_name": "Primary Education",
@@ -144,8 +135,7 @@
           "synonyms": [
             "elementary education",
             "primary teaching"
-          ],
-          "confidence": 0.92
+          ]
         },
         "secondary_education": {
           "canonical_name": "Secondary Education",
@@ -154,8 +144,7 @@
           "synonyms": [
             "high school education",
             "secondary teaching"
-          ],
-          "confidence": 0.92
+          ]
         },
         "special_needs_education": {
           "canonical_name": "Special Needs Education",
@@ -164,8 +153,7 @@
           "synonyms": [
             "special education",
             "inclusive education"
-          ],
-          "confidence": 0.92
+          ]
         },
         "early_childhood_education": {
           "canonical_name": "Early Childhood Education",
@@ -174,8 +162,7 @@
           "synonyms": [
             "preschool education",
             "kindergarten teaching"
-          ],
-          "confidence": 0.92
+          ]
         },
         "educational_psychology": {
           "canonical_name": "Educational Psychology",
@@ -184,8 +171,7 @@
           "synonyms": [
             "learning psychology",
             "educational development"
-          ],
-          "confidence": 0.92
+          ]
         },
         "curriculum_and_instruction": {
           "canonical_name": "Curriculum & Instruction",
@@ -194,8 +180,7 @@
           "synonyms": [
             "instructional design",
             "curriculum development"
-          ],
-          "confidence": 0.92
+          ]
         },
         "tesol": {
           "canonical_name": "TESOL",
@@ -205,8 +190,7 @@
             "ESL",
             "English language teaching",
             "language education"
-          ],
-          "confidence": 0.92
+          ]
         },
         "international_teacher_education": {
           "canonical_name": "International Teacher Education",
@@ -215,8 +199,7 @@
           "synonyms": [
             "global education",
             "international teaching"
-          ],
-          "confidence": 0.92
+          ]
         },
         "higher_education_management": {
           "canonical_name": "Higher Education Management",
@@ -225,11 +208,9 @@
           "synonyms": [
             "university administration",
             "academic management"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "arts_humanities": {
       "canonical_name": "Arts & Humanities",
@@ -253,8 +234,7 @@
             "sculpture",
             "BFA",
             "studio art"
-          ],
-          "confidence": 0.95
+          ]
         },
         "music_performing_arts": {
           "canonical_name": "Music & Performing Arts",
@@ -266,8 +246,7 @@
             "dance",
             "drama",
             "theatre"
-          ],
-          "confidence": 0.95
+          ]
         },
         "audio_visual_media": {
           "canonical_name": "Audio-Visual Techniques & Media Production",
@@ -279,8 +258,7 @@
             "photography",
             "audio-visual",
             "film"
-          ],
-          "confidence": 0.95
+          ]
         },
         "design_applied_arts": {
           "canonical_name": "Design & Applied Arts",
@@ -292,8 +270,7 @@
             "industrial design",
             "fashion design",
             "interior design"
-          ],
-          "confidence": 0.95
+          ]
         },
         "product_design": {
           "canonical_name": "Product Design",
@@ -304,8 +281,7 @@
             "design innovation",
             "user-centered design",
             "design methodology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "handicrafts": {
           "canonical_name": "Handicrafts",
@@ -316,8 +292,7 @@
             "crafts",
             "artisanal",
             "traditional arts"
-          ],
-          "confidence": 0.95
+          ]
         },
         "religion_theology": {
           "canonical_name": "Religion & Theology",
@@ -328,8 +303,7 @@
             "theology",
             "religious studies",
             "divinity"
-          ],
-          "confidence": 0.95
+          ]
         },
         "foreign_languages": {
           "canonical_name": "Foreign Languages",
@@ -340,8 +314,7 @@
             "linguistics",
             "language studies",
             "modern languages"
-          ],
-          "confidence": 0.95
+          ]
         },
         "native_languages": {
           "canonical_name": "Native Languages",
@@ -351,8 +324,7 @@
             "native languages",
             "mother tongue",
             "first language"
-          ],
-          "confidence": 0.95
+          ]
         },
         "literature_linguistics": {
           "canonical_name": "Literature & Linguistics",
@@ -363,8 +335,7 @@
             "linguistics",
             "literary studies",
             "philology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "history_archaeology": {
           "canonical_name": "History & Archaeology",
@@ -375,8 +346,7 @@
             "archaeology",
             "historical studies",
             "heritage studies"
-          ],
-          "confidence": 0.95
+          ]
         },
         "philosophy_ethics": {
           "canonical_name": "Philosophy & Ethics",
@@ -387,8 +357,7 @@
             "ethics",
             "moral philosophy",
             "philosophical studies"
-          ],
-          "confidence": 0.95
+          ]
         },
         "history": {
           "canonical_name": "History",
@@ -397,8 +366,7 @@
           "synonyms": [
             "historical studies",
             "historiography"
-          ],
-          "confidence": 0.92
+          ]
         },
         "philosophy": {
           "canonical_name": "Philosophy",
@@ -407,8 +375,7 @@
           "synonyms": [
             "philosophical studies",
             "ethics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "literature": {
           "canonical_name": "Literature",
@@ -418,8 +385,7 @@
             "literary studies",
             "comparative literature",
             "English literature"
-          ],
-          "confidence": 0.92
+          ]
         },
         "linguistics": {
           "canonical_name": "Linguistics",
@@ -428,8 +394,7 @@
           "synonyms": [
             "language studies",
             "applied linguistics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "cultural_studies": {
           "canonical_name": "Cultural Studies",
@@ -438,8 +403,7 @@
           "synonyms": [
             "culture studies",
             "intercultural studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "theology": {
           "canonical_name": "Theology",
@@ -449,8 +413,7 @@
             "religious studies",
             "divinity",
             "theological studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "classics": {
           "canonical_name": "Classics",
@@ -460,8 +423,7 @@
             "classical studies",
             "Greek and Roman studies",
             "Latin studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "asian_studies": {
           "canonical_name": "Asian Studies",
@@ -470,8 +432,7 @@
           "synonyms": [
             "East Asian studies",
             "South Asian studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "african_studies": {
           "canonical_name": "African Studies",
@@ -479,8 +440,7 @@
           "isced_narrow_code": "0221",
           "synonyms": [
             "Africana studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "middle_eastern_studies": {
           "canonical_name": "Middle Eastern Studies",
@@ -489,8 +449,7 @@
           "synonyms": [
             "Near Eastern studies",
             "Arabic studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "latin_american_studies": {
           "canonical_name": "Latin American Studies",
@@ -498,8 +457,7 @@
           "isced_narrow_code": "0221",
           "synonyms": [
             "Hispanic studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "art_history": {
           "canonical_name": "Art History",
@@ -508,8 +466,7 @@
           "synonyms": [
             "history of art",
             "visual culture"
-          ],
-          "confidence": 0.92
+          ]
         },
         "archaeology": {
           "canonical_name": "Archaeology",
@@ -518,8 +475,7 @@
           "synonyms": [
             "archaeological studies",
             "prehistory"
-          ],
-          "confidence": 0.92
+          ]
         },
         "graphic_design": {
           "canonical_name": "Graphic Design",
@@ -528,8 +484,7 @@
           "synonyms": [
             "visual design",
             "communication design"
-          ],
-          "confidence": 0.92
+          ]
         },
         "photography": {
           "canonical_name": "Photography",
@@ -538,8 +493,7 @@
           "synonyms": [
             "photographic arts",
             "visual photography"
-          ],
-          "confidence": 0.92
+          ]
         },
         "film_and_media_studies": {
           "canonical_name": "Film & Media Studies",
@@ -549,8 +503,7 @@
             "cinema studies",
             "media production",
             "filmmaking"
-          ],
-          "confidence": 0.92
+          ]
         },
         "animation_and_visual_effects": {
           "canonical_name": "Animation & Visual Effects",
@@ -560,8 +513,7 @@
             "VFX",
             "motion graphics",
             "3D animation"
-          ],
-          "confidence": 0.92
+          ]
         },
         "game_design": {
           "canonical_name": "Game Design",
@@ -570,8 +522,7 @@
           "synonyms": [
             "game development",
             "interactive entertainment"
-          ],
-          "confidence": 0.92
+          ]
         },
         "digital_media_and_communication": {
           "canonical_name": "Digital Media & Communication",
@@ -580,8 +531,7 @@
           "synonyms": [
             "new media",
             "digital communications"
-          ],
-          "confidence": 0.92
+          ]
         },
         "interaction_and_ux_design": {
           "canonical_name": "Interaction & UX Design",
@@ -591,8 +541,7 @@
             "user experience",
             "UI design",
             "HCI"
-          ],
-          "confidence": 0.92
+          ]
         },
         "fashion_design": {
           "canonical_name": "Fashion Design",
@@ -601,8 +550,7 @@
           "synonyms": [
             "fashion studies",
             "apparel design"
-          ],
-          "confidence": 0.92
+          ]
         },
         "industrial_design": {
           "canonical_name": "Industrial Design",
@@ -611,8 +559,7 @@
           "synonyms": [
             "product design",
             "industrial arts"
-          ],
-          "confidence": 0.92
+          ]
         },
         "theatre": {
           "canonical_name": "Theatre",
@@ -622,8 +569,7 @@
             "drama",
             "performing arts",
             "theatrical arts"
-          ],
-          "confidence": 0.92
+          ]
         },
         "music": {
           "canonical_name": "Music",
@@ -633,8 +579,7 @@
             "music performance",
             "music composition",
             "music production"
-          ],
-          "confidence": 0.92
+          ]
         },
         "journalism": {
           "canonical_name": "Journalism",
@@ -644,8 +589,7 @@
             "news media",
             "broadcast journalism",
             "print journalism"
-          ],
-          "confidence": 0.92
+          ]
         },
         "advertising_and_pr": {
           "canonical_name": "Advertising & PR",
@@ -655,8 +599,7 @@
             "public relations",
             "marketing communications",
             "creative advertising"
-          ],
-          "confidence": 0.92
+          ]
         },
         "creative_business": {
           "canonical_name": "Creative Business",
@@ -665,11 +608,9 @@
           "synonyms": [
             "creative industries",
             "creative management"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "social_sciences": {
       "canonical_name": "Social Sciences, Journalism & Information",
@@ -691,8 +632,7 @@
             "behavioral sciences",
             "sociology",
             "anthropology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "journalism_information": {
           "canonical_name": "Journalism & Information",
@@ -707,8 +647,7 @@
             "media communications",
             "journalism and communications",
             "news media"
-          ],
-          "confidence": 0.95
+          ]
         },
         "library_information": {
           "canonical_name": "Library, Information & Archival Science",
@@ -719,8 +658,7 @@
             "information science",
             "archival science",
             "information management"
-          ],
-          "confidence": 0.95
+          ]
         },
         "psychology": {
           "canonical_name": "Psychology",
@@ -730,8 +668,7 @@
             "psychology",
             "behavioral psychology",
             "cognitive psychology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "sociology_cultural_studies": {
           "canonical_name": "Sociology & Cultural Studies",
@@ -742,8 +679,7 @@
             "cultural studies",
             "social studies",
             "anthropology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "political_science": {
           "canonical_name": "Political Sciences & Civics",
@@ -757,8 +693,7 @@
             "politics",
             "political studies",
             "government"
-          ],
-          "confidence": 0.95
+          ]
         },
         "economics": {
           "canonical_name": "Economics",
@@ -768,8 +703,7 @@
             "economics",
             "economic studies",
             "economic theory"
-          ],
-          "confidence": 0.95
+          ]
         },
         "human_geography": {
           "canonical_name": "Human Geography",
@@ -779,8 +713,7 @@
             "human geography",
             "social geography",
             "cultural geography"
-          ],
-          "confidence": 0.95
+          ]
         },
         "international_relations": {
           "canonical_name": "International Relations",
@@ -790,8 +723,7 @@
             "IR",
             "international affairs",
             "global politics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "european_studies": {
           "canonical_name": "European Studies",
@@ -800,8 +732,7 @@
           "synonyms": [
             "EU studies",
             "European affairs"
-          ],
-          "confidence": 0.92
+          ]
         },
         "development_studies": {
           "canonical_name": "Development Studies",
@@ -810,8 +741,7 @@
           "synonyms": [
             "international development",
             "global development"
-          ],
-          "confidence": 0.92
+          ]
         },
         "public_policy": {
           "canonical_name": "Public Policy",
@@ -820,8 +750,7 @@
           "synonyms": [
             "policy studies",
             "public administration"
-          ],
-          "confidence": 0.92
+          ]
         },
         "sociology": {
           "canonical_name": "Sociology",
@@ -830,8 +759,7 @@
           "synonyms": [
             "social studies",
             "sociological studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "anthropology": {
           "canonical_name": "Anthropology",
@@ -840,8 +768,7 @@
           "synonyms": [
             "cultural anthropology",
             "social anthropology"
-          ],
-          "confidence": 0.92
+          ]
         },
         "urban_studies": {
           "canonical_name": "Urban Studies",
@@ -851,8 +778,7 @@
             "urban planning",
             "city planning",
             "urban design"
-          ],
-          "confidence": 0.92
+          ]
         },
         "social_work": {
           "canonical_name": "Social Work",
@@ -861,8 +787,7 @@
           "synonyms": [
             "social welfare",
             "community work"
-          ],
-          "confidence": 0.92
+          ]
         },
         "criminology": {
           "canonical_name": "Criminology",
@@ -871,8 +796,7 @@
           "synonyms": [
             "criminal justice",
             "crime studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "global_governance": {
           "canonical_name": "Global Governance",
@@ -881,8 +805,7 @@
           "synonyms": [
             "international governance",
             "global institutions"
-          ],
-          "confidence": 0.92
+          ]
         },
         "gender_studies": {
           "canonical_name": "Gender Studies",
@@ -891,8 +814,7 @@
           "synonyms": [
             "women's studies",
             "feminist studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "migration_studies": {
           "canonical_name": "Migration Studies",
@@ -901,8 +823,7 @@
           "synonyms": [
             "refugee studies",
             "mobility studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "peace_and_conflict_studies": {
           "canonical_name": "Peace & Conflict Studies",
@@ -911,11 +832,9 @@
           "synonyms": [
             "conflict resolution",
             "peace studies"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "business_administration": {
       "canonical_name": "Business, Administration & Law",
@@ -941,8 +860,7 @@
             "BBA",
             "Bachelor of Business Administration",
             "business admin"
-          ],
-          "confidence": 0.95
+          ]
         },
         "law": {
           "canonical_name": "Law",
@@ -953,8 +871,7 @@
             "legal studies",
             "jurisprudence",
             "legal science"
-          ],
-          "confidence": 0.95
+          ]
         },
         "management_leadership": {
           "canonical_name": "Management & Leadership",
@@ -965,8 +882,7 @@
             "leadership",
             "business management",
             "executive management"
-          ],
-          "confidence": 0.95
+          ]
         },
         "finance_banking": {
           "canonical_name": "Finance, Banking & Insurance",
@@ -977,8 +893,7 @@
             "banking",
             "insurance",
             "financial studies"
-          ],
-          "confidence": 0.95
+          ]
         },
         "fintech": {
           "canonical_name": "Financial Technology (FinTech)",
@@ -989,8 +904,7 @@
             "financial technology",
             "digital finance",
             "financial innovation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "accounting_taxation": {
           "canonical_name": "Accounting & Taxation",
@@ -1001,8 +915,7 @@
             "taxation",
             "bookkeeping",
             "financial accounting"
-          ],
-          "confidence": 0.95
+          ]
         },
         "marketing_advertising": {
           "canonical_name": "Marketing & Advertising",
@@ -1013,8 +926,7 @@
             "advertising",
             "sales",
             "digital marketing"
-          ],
-          "confidence": 0.95
+          ]
         },
         "secretarial_office": {
           "canonical_name": "Secretarial & Office Work",
@@ -1024,8 +936,7 @@
             "secretarial",
             "office administration",
             "administrative skills"
-          ],
-          "confidence": 0.95
+          ]
         },
         "wholesale_retail": {
           "canonical_name": "Wholesale & Retail Sales",
@@ -1036,8 +947,7 @@
             "wholesale",
             "sales",
             "merchandising"
-          ],
-          "confidence": 0.95
+          ]
         },
         "work_skills": {
           "canonical_name": "Work Skills",
@@ -1048,8 +958,7 @@
             "employability",
             "workplace skills",
             "soft skills"
-          ],
-          "confidence": 0.95
+          ]
         },
         "international_management": {
           "canonical_name": "International Management",
@@ -1058,8 +967,7 @@
           "synonyms": [
             "global management",
             "international business management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "international_business_and_trade": {
           "canonical_name": "International Business & Trade",
@@ -1069,8 +977,7 @@
             "global business",
             "international commerce",
             "global trade"
-          ],
-          "confidence": 0.92
+          ]
         },
         "business_analytics": {
           "canonical_name": "Business Analytics",
@@ -1079,8 +986,7 @@
           "synonyms": [
             "business data analytics",
             "commercial analytics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "entrepreneurship_and_innovation": {
           "canonical_name": "Entrepreneurship & Innovation",
@@ -1090,8 +996,7 @@
             "startup management",
             "venture creation",
             "new venture management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "operations_and_supply_chain": {
           "canonical_name": "Operations & Supply Chain",
@@ -1101,8 +1006,7 @@
             "supply chain management",
             "SCM",
             "logistics management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "strategic_management": {
           "canonical_name": "Strategic Management",
@@ -1111,8 +1015,7 @@
           "synonyms": [
             "corporate strategy",
             "business strategy"
-          ],
-          "confidence": 0.92
+          ]
         },
         "human_resource_management": {
           "canonical_name": "Human Resource Management",
@@ -1122,8 +1025,7 @@
             "HRM",
             "HR management",
             "people management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "organizational_behavior": {
           "canonical_name": "Organizational Behavior",
@@ -1132,8 +1034,7 @@
           "synonyms": [
             "OB",
             "organizational psychology"
-          ],
-          "confidence": 0.92
+          ]
         },
         "accounting_and_finance": {
           "canonical_name": "Accounting & Finance",
@@ -1143,8 +1044,7 @@
             "accountancy",
             "financial accounting",
             "corporate finance"
-          ],
-          "confidence": 0.92
+          ]
         },
         "actuarial_science": {
           "canonical_name": "Actuarial Science",
@@ -1154,8 +1054,7 @@
             "actuarial studies",
             "insurance mathematics",
             "risk mathematics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "banking_and_financial_services": {
           "canonical_name": "Banking & Financial Services",
@@ -1164,8 +1063,7 @@
           "synonyms": [
             "banking studies",
             "financial services"
-          ],
-          "confidence": 0.92
+          ]
         },
         "marketing_management": {
           "canonical_name": "Marketing Management",
@@ -1174,8 +1072,7 @@
           "synonyms": [
             "marketing studies",
             "commercial marketing"
-          ],
-          "confidence": 0.92
+          ]
         },
         "digital_marketing": {
           "canonical_name": "Digital Marketing",
@@ -1184,8 +1081,7 @@
           "synonyms": [
             "online marketing",
             "internet marketing"
-          ],
-          "confidence": 0.92
+          ]
         },
         "advertising_and_pr": {
           "canonical_name": "Advertising & PR",
@@ -1194,8 +1090,7 @@
           "synonyms": [
             "public relations",
             "marketing communications"
-          ],
-          "confidence": 0.92
+          ]
         },
         "hospitality_and_tourism_management": {
           "canonical_name": "Hospitality & Tourism Management",
@@ -1205,8 +1100,7 @@
             "hotel management",
             "tourism studies",
             "BHMCT"
-          ],
-          "confidence": 0.92
+          ]
         },
         "real_estate_management": {
           "canonical_name": "Real Estate Management",
@@ -1215,8 +1109,7 @@
           "synonyms": [
             "property management",
             "real estate studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "executive_mba": {
           "canonical_name": "Executive MBA",
@@ -1225,8 +1118,7 @@
           "synonyms": [
             "EMBA",
             "professional MBA"
-          ],
-          "confidence": 0.92
+          ]
         },
         "agribusiness_management": {
           "canonical_name": "Agribusiness Management",
@@ -1235,8 +1127,7 @@
           "synonyms": [
             "agricultural business",
             "farm management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "sports_management": {
           "canonical_name": "Sports Management",
@@ -1245,8 +1136,7 @@
           "synonyms": [
             "sports business",
             "athletic administration"
-          ],
-          "confidence": 0.92
+          ]
         },
         "retail_and_fashion_management": {
           "canonical_name": "Retail & Fashion Management",
@@ -1255,8 +1145,7 @@
           "synonyms": [
             "retail management",
             "fashion business"
-          ],
-          "confidence": 0.92
+          ]
         },
         "maritime_economics_and_logistics": {
           "canonical_name": "Maritime Economics & Logistics",
@@ -1266,8 +1155,7 @@
             "shipping management",
             "port management",
             "maritime business"
-          ],
-          "confidence": 0.92
+          ]
         },
         "maritime_economics": {
           "canonical_name": "Maritime Economics",
@@ -1277,8 +1165,7 @@
             "maritime economics",
             "shipping economics",
             "ocean economics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "llb": {
           "canonical_name": "LLB",
@@ -1288,8 +1175,7 @@
             "Bachelor of Laws",
             "law degree",
             "legal studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "international_and_european_law": {
           "canonical_name": "International & European Law",
@@ -1298,8 +1184,7 @@
           "synonyms": [
             "EU law",
             "international law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "global_law": {
           "canonical_name": "Global Law",
@@ -1308,8 +1193,7 @@
           "synonyms": [
             "transnational law",
             "comparative law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "corporate_law": {
           "canonical_name": "Corporate Law",
@@ -1319,8 +1203,7 @@
             "business law",
             "commercial law",
             "company law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "criminal_law": {
           "canonical_name": "Criminal Law",
@@ -1329,8 +1212,7 @@
           "synonyms": [
             "penal law",
             "criminal justice law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "intellectual_property_law": {
           "canonical_name": "Intellectual Property Law",
@@ -1340,8 +1222,7 @@
             "IP law",
             "patent law",
             "copyright law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "environmental_law": {
           "canonical_name": "Environmental Law",
@@ -1350,8 +1231,7 @@
           "synonyms": [
             "ecological law",
             "green law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "human_rights_law": {
           "canonical_name": "Human Rights Law",
@@ -1360,8 +1240,7 @@
           "synonyms": [
             "civil rights law",
             "humanitarian law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "tax_law": {
           "canonical_name": "Tax Law",
@@ -1370,8 +1249,7 @@
           "synonyms": [
             "taxation law",
             "fiscal law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "regulatory_law": {
           "canonical_name": "Regulatory Law",
@@ -1380,8 +1258,7 @@
           "synonyms": [
             "compliance law",
             "administrative law"
-          ],
-          "confidence": 0.92
+          ]
         },
         "maritime_law": {
           "canonical_name": "Maritime Law",
@@ -1391,11 +1268,9 @@
             "admiralty law",
             "shipping law",
             "ocean law"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "natural_sciences": {
       "canonical_name": "Natural Sciences, Mathematics & Statistics",
@@ -1417,8 +1292,7 @@
             "life sciences",
             "biological sciences",
             "biochemistry"
-          ],
-          "confidence": 0.95
+          ]
         },
         "environment": {
           "canonical_name": "Environment",
@@ -1428,8 +1302,7 @@
             "environmental science",
             "ecology",
             "environmental studies"
-          ],
-          "confidence": 0.95
+          ]
         },
         "physical_sciences": {
           "canonical_name": "Physical Sciences",
@@ -1440,8 +1313,7 @@
             "chemistry",
             "physical sciences",
             "earth sciences"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mathematics": {
           "canonical_name": "Mathematics",
@@ -1452,8 +1324,7 @@
             "math",
             "applied mathematics",
             "pure mathematics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "statistics": {
           "canonical_name": "Statistics",
@@ -1466,8 +1337,7 @@
             "data analytics",
             "statistical science",
             "data statistics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "biology_biochemistry": {
           "canonical_name": "Biology & Biochemistry",
@@ -1478,8 +1348,7 @@
             "biochemistry",
             "molecular biology",
             "cell biology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chemistry": {
           "canonical_name": "Chemistry",
@@ -1490,8 +1359,7 @@
             "chemical science",
             "analytical chemistry",
             "chemical sciences"
-          ],
-          "confidence": 0.95
+          ]
         },
         "earth_sciences": {
           "canonical_name": "Earth Sciences",
@@ -1502,8 +1370,7 @@
             "geology",
             "meteorology",
             "geoscience"
-          ],
-          "confidence": 0.95
+          ]
         },
         "physics": {
           "canonical_name": "Physics",
@@ -1514,8 +1381,7 @@
             "theoretical physics",
             "applied physics",
             "physical sciences"
-          ],
-          "confidence": 0.95
+          ]
         },
         "biochemistry": {
           "canonical_name": "Biochemistry",
@@ -1524,8 +1390,7 @@
           "synonyms": [
             "biological chemistry",
             "molecular biology"
-          ],
-          "confidence": 0.92
+          ]
         },
         "geology": {
           "canonical_name": "Geology",
@@ -1534,8 +1399,7 @@
           "synonyms": [
             "geological science",
             "geophysics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "climate_science": {
           "canonical_name": "Climate Science",
@@ -1544,8 +1408,7 @@
           "synonyms": [
             "climatology",
             "atmospheric science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "environmental_science": {
           "canonical_name": "Environmental Science",
@@ -1554,8 +1417,7 @@
           "synonyms": [
             "ecological science",
             "environmental studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "marine_science": {
           "canonical_name": "Marine Science",
@@ -1564,8 +1426,7 @@
           "synonyms": [
             "oceanography",
             "marine biology"
-          ],
-          "confidence": 0.92
+          ]
         },
         "astronomy": {
           "canonical_name": "Astronomy",
@@ -1574,8 +1435,7 @@
           "synonyms": [
             "astrophysics",
             "space science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "biology": {
           "canonical_name": "Biology",
@@ -1584,8 +1444,7 @@
           "synonyms": [
             "biological sciences",
             "life sciences"
-          ],
-          "confidence": 0.92
+          ]
         },
         "neuroscience": {
           "canonical_name": "Neuroscience",
@@ -1594,8 +1453,7 @@
           "synonyms": [
             "brain science",
             "neural science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "cognitive_science": {
           "canonical_name": "Cognitive Science",
@@ -1604,11 +1462,9 @@
           "synonyms": [
             "cognitive studies",
             "mind science"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "information_technology": {
       "canonical_name": "Information & Communication Technologies",
@@ -1629,8 +1485,7 @@
             "computer use",
             "computer skills",
             "digital literacy"
-          ],
-          "confidence": 0.95
+          ]
         },
         "database_design": {
           "canonical_name": "Database & Network Design & Administration",
@@ -1641,8 +1496,7 @@
             "network administration",
             "database design",
             "system administration"
-          ],
-          "confidence": 0.95
+          ]
         },
         "software_applications": {
           "canonical_name": "Software & Applications Development",
@@ -1653,8 +1507,7 @@
             "programming",
             "application development",
             "coding"
-          ],
-          "confidence": 0.95
+          ]
         },
         "computer_science": {
           "canonical_name": "Computer Science",
@@ -1664,8 +1517,7 @@
             "computer science",
             "computational science",
             "algorithms"
-          ],
-          "confidence": 0.95
+          ]
         },
         "information_systems": {
           "canonical_name": "Information Systems",
@@ -1675,8 +1527,7 @@
             "information systems",
             "business analysis",
             "systems analysis"
-          ],
-          "confidence": 0.95
+          ]
         },
         "software_engineering": {
           "canonical_name": "Software Engineering",
@@ -1686,8 +1537,7 @@
             "software engineering",
             "software architecture",
             "systems engineering"
-          ],
-          "confidence": 0.95
+          ]
         },
         "cybersecurity": {
           "canonical_name": "Cybersecurity & Information Security",
@@ -1698,8 +1548,7 @@
             "information security",
             "network security",
             "cyber defense"
-          ],
-          "confidence": 0.95
+          ]
         },
         "artificial_intelligence": {
           "canonical_name": "Artificial Intelligence & Machine Learning",
@@ -1710,8 +1559,7 @@
             "AI",
             "machine learning",
             "data science"
-          ],
-          "confidence": 0.95
+          ]
         },
         "blockchain_technology": {
           "canonical_name": "Blockchain & Distributed Systems",
@@ -1723,8 +1571,7 @@
             "distributed systems",
             "web3",
             "defi"
-          ],
-          "confidence": 0.88
+          ]
         },
         "cloud_computing": {
           "canonical_name": "Cloud Computing & DevOps",
@@ -1737,8 +1584,7 @@
             "aws",
             "azure",
             "kubernetes"
-          ],
-          "confidence": 0.92
+          ]
         },
         "ux_ui_design": {
           "canonical_name": "User Experience & Interface Design",
@@ -1750,8 +1596,7 @@
             "user experience",
             "design thinking",
             "interaction design"
-          ],
-          "confidence": 0.9
+          ]
         },
         "digital_marketing_analytics": {
           "canonical_name": "Digital Marketing & Analytics",
@@ -1763,8 +1608,7 @@
             "marketing analytics",
             "seo",
             "content marketing"
-          ],
-          "confidence": 0.9
+          ]
         },
         "liberal_arts_and_sciences": {
           "canonical_name": "Liberal Arts & Sciences",
@@ -1774,8 +1618,7 @@
             "liberal studies",
             "general studies",
             "interdisciplinary studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "cognitive_science": {
           "canonical_name": "Cognitive Science",
@@ -1784,8 +1627,7 @@
           "synonyms": [
             "mind science",
             "cognitive studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "human-computer_interaction": {
           "canonical_name": "Human-Computer Interaction",
@@ -1794,8 +1636,7 @@
           "synonyms": [
             "HCI",
             "interaction design"
-          ],
-          "confidence": 0.92
+          ]
         },
         "data_science_and_society": {
           "canonical_name": "Data Science & Society",
@@ -1804,8 +1645,7 @@
           "synonyms": [
             "social data science",
             "computational social science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "science,_technology_and_society": {
           "canonical_name": "Science, Technology & Society",
@@ -1814,8 +1654,7 @@
           "synonyms": [
             "STS",
             "technology studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "digital_society": {
           "canonical_name": "Digital Society",
@@ -1824,8 +1663,7 @@
           "synonyms": [
             "digital transformation",
             "digital culture"
-          ],
-          "confidence": 0.92
+          ]
         },
         "ethical_ai": {
           "canonical_name": "Ethical AI",
@@ -1835,8 +1673,7 @@
             "tech ethics",
             "AI ethics",
             "responsible AI"
-          ],
-          "confidence": 0.92
+          ]
         },
         "smart_cities": {
           "canonical_name": "Smart Cities",
@@ -1845,8 +1682,7 @@
           "synonyms": [
             "urban technology",
             "urban informatics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "global_health": {
           "canonical_name": "Global Health",
@@ -1855,8 +1691,7 @@
           "synonyms": [
             "international health",
             "world health"
-          ],
-          "confidence": 0.92
+          ]
         },
         "robotics_and_human-robot_interaction": {
           "canonical_name": "Robotics & Human-Robot Interaction",
@@ -1865,8 +1700,7 @@
           "synonyms": [
             "social robotics",
             "HRI"
-          ],
-          "confidence": 0.92
+          ]
         },
         "sustainability_science": {
           "canonical_name": "Sustainability Science",
@@ -1875,8 +1709,7 @@
           "synonyms": [
             "sustainability studies",
             "sustainable systems"
-          ],
-          "confidence": 0.92
+          ]
         },
         "policy_analytics": {
           "canonical_name": "Policy Analytics",
@@ -1885,8 +1718,7 @@
           "synonyms": [
             "evidence-based policy",
             "policy data science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "migration_and_refugee_studies": {
           "canonical_name": "Migration & Refugee Studies",
@@ -1895,8 +1727,7 @@
           "synonyms": [
             "forced migration",
             "displacement studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "forensic_studies": {
           "canonical_name": "Forensic Studies",
@@ -1905,8 +1736,7 @@
           "synonyms": [
             "forensic science",
             "criminalistic studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "innovation_and_technology_management": {
           "canonical_name": "Innovation & Technology Management",
@@ -1915,11 +1745,9 @@
           "synonyms": [
             "tech management",
             "innovation studies"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "engineering": {
       "canonical_name": "Engineering, Manufacturing & Construction",
@@ -1940,8 +1768,7 @@
             "engineering",
             "engineering trades",
             "technical engineering"
-          ],
-          "confidence": 0.95
+          ]
         },
         "manufacturing_processing": {
           "canonical_name": "Manufacturing & Processing",
@@ -1951,8 +1778,7 @@
             "manufacturing",
             "industrial processing",
             "production"
-          ],
-          "confidence": 0.95
+          ]
         },
         "architecture_construction": {
           "canonical_name": "Architecture & Construction",
@@ -1963,8 +1789,7 @@
             "construction",
             "building",
             "civil engineering"
-          ],
-          "confidence": 0.95
+          ]
         },
         "mechanical_engineering": {
           "canonical_name": "Mechanics & Metal Trades",
@@ -1976,8 +1801,7 @@
             "mechanical trades",
             "mech eng",
             "mechanical systems"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electrical_engineering": {
           "canonical_name": "Electricity & Energy",
@@ -1989,8 +1813,7 @@
             "power engineering",
             "EE",
             "electrical systems"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electronics_automation": {
           "canonical_name": "Electronics & Automation",
@@ -2001,8 +1824,7 @@
             "automation",
             "control systems",
             "instrumentation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "chemical_engineering": {
           "canonical_name": "Chemical Engineering & Processes",
@@ -2013,8 +1835,7 @@
             "process engineering",
             "materials engineering",
             "chem eng"
-          ],
-          "confidence": 0.95
+          ]
         },
         "civil_engineering": {
           "canonical_name": "Civil Engineering",
@@ -2025,8 +1846,7 @@
             "structural engineering",
             "infrastructure",
             "infrastructure engineering"
-          ],
-          "confidence": 0.95
+          ]
         },
         "environmental_engineering": {
           "canonical_name": "Environmental Engineering",
@@ -2037,8 +1857,7 @@
             "sustainability engineering",
             "green technology",
             "green engineering"
-          ],
-          "confidence": 0.95
+          ]
         },
         "renewable_energy_engineering": {
           "canonical_name": "Renewable Energy Engineering",
@@ -2049,8 +1868,7 @@
             "sustainable energy",
             "clean energy engineering",
             "energy systems"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electric_vehicle_engineering": {
           "canonical_name": "Electric Vehicle Engineering",
@@ -2061,8 +1879,7 @@
             "ev engineering",
             "automotive electrification",
             "electric mobility"
-          ],
-          "confidence": 0.95
+          ]
         },
         "battery_technology": {
           "canonical_name": "Battery Technology & Energy Storage",
@@ -2073,8 +1890,7 @@
             "energy storage",
             "electrochemical engineering",
             "battery systems"
-          ],
-          "confidence": 0.95
+          ]
         },
         "aerospace_engineering": {
           "canonical_name": "Aerospace Engineering",
@@ -2084,8 +1900,7 @@
             "aerospace engineering",
             "aeronautical engineering",
             "aviation engineering"
-          ],
-          "confidence": 0.95
+          ]
         },
         "biomedical_engineering": {
           "canonical_name": "Biomedical Engineering",
@@ -2096,8 +1911,7 @@
             "medical engineering",
             "biotechnology engineering",
             "biomed eng"
-          ],
-          "confidence": 0.95
+          ]
         },
         "computer_engineering": {
           "canonical_name": "Computer Engineering",
@@ -2111,8 +1925,7 @@
             "computer hardware engineering",
             "CE",
             "CpE"
-          ],
-          "confidence": 0.95
+          ]
         },
         "electronics_engineering": {
           "canonical_name": "Electronics Engineering",
@@ -2121,8 +1934,7 @@
           "synonyms": [
             "electronics",
             "electronic systems"
-          ],
-          "confidence": 0.92
+          ]
         },
         "industrial_engineering": {
           "canonical_name": "Industrial Engineering",
@@ -2131,8 +1943,7 @@
           "synonyms": [
             "IE",
             "manufacturing engineering"
-          ],
-          "confidence": 0.92
+          ]
         },
         "mechatronics": {
           "canonical_name": "Mechatronics",
@@ -2141,8 +1952,7 @@
           "synonyms": [
             "robotics engineering",
             "automation engineering"
-          ],
-          "confidence": 0.92
+          ]
         },
         "ai_and_machine_learning": {
           "canonical_name": "AI & Machine Learning",
@@ -2152,8 +1962,7 @@
             "artificial intelligence",
             "ML engineering",
             "deep learning"
-          ],
-          "confidence": 0.92
+          ]
         },
         "data_science": {
           "canonical_name": "Data Science",
@@ -2162,8 +1971,7 @@
           "synonyms": [
             "data engineering",
             "big data"
-          ],
-          "confidence": 0.92
+          ]
         },
         "computer_science": {
           "canonical_name": "Computer Science",
@@ -2173,8 +1981,7 @@
             "CS",
             "computing",
             "computational science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "software_engineering": {
           "canonical_name": "Software Engineering",
@@ -2183,8 +1990,7 @@
           "synonyms": [
             "software development",
             "programming"
-          ],
-          "confidence": 0.92
+          ]
         },
         "information_systems": {
           "canonical_name": "Information Systems",
@@ -2194,8 +2000,7 @@
             "IS",
             "MIS",
             "business systems"
-          ],
-          "confidence": 0.92
+          ]
         },
         "bioinformatics": {
           "canonical_name": "Bioinformatics",
@@ -2204,8 +2009,7 @@
           "synonyms": [
             "computational biology",
             "genomics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "energy_engineering": {
           "canonical_name": "Energy Engineering",
@@ -2214,8 +2018,7 @@
           "synonyms": [
             "power engineering",
             "renewable energy"
-          ],
-          "confidence": 0.92
+          ]
         },
         "materials_science": {
           "canonical_name": "Materials Science",
@@ -2224,8 +2027,7 @@
           "synonyms": [
             "materials engineering",
             "nanotechnology"
-          ],
-          "confidence": 0.92
+          ]
         },
         "automotive_engineering": {
           "canonical_name": "Automotive Engineering",
@@ -2234,8 +2036,7 @@
           "synonyms": [
             "vehicle engineering",
             "EV engineering"
-          ],
-          "confidence": 0.92
+          ]
         },
         "marine_engineering": {
           "canonical_name": "Marine Engineering",
@@ -2244,8 +2045,7 @@
           "synonyms": [
             "naval engineering",
             "offshore engineering"
-          ],
-          "confidence": 0.92
+          ]
         },
         "nanotechnology": {
           "canonical_name": "Nanotechnology",
@@ -2254,11 +2054,9 @@
           "synonyms": [
             "nanoscience",
             "nano-engineering"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "agriculture": {
       "canonical_name": "Agriculture, Forestry, Fisheries & Veterinary",
@@ -2280,8 +2078,7 @@
             "farming",
             "crop production",
             "livestock"
-          ],
-          "confidence": 0.95
+          ]
         },
         "horticulture": {
           "canonical_name": "Horticulture",
@@ -2293,8 +2090,7 @@
             "landscape design",
             "horticultural science",
             "plant science"
-          ],
-          "confidence": 0.95
+          ]
         },
         "forestry": {
           "canonical_name": "Forestry",
@@ -2305,8 +2101,7 @@
             "forest management",
             "wood science",
             "forest science"
-          ],
-          "confidence": 0.95
+          ]
         },
         "fisheries": {
           "canonical_name": "Fisheries",
@@ -2316,8 +2111,7 @@
             "fisheries",
             "aquaculture",
             "marine biology"
-          ],
-          "confidence": 0.95
+          ]
         },
         "veterinary": {
           "canonical_name": "Veterinary",
@@ -2327,8 +2121,7 @@
             "veterinary",
             "veterinary medicine",
             "animal health"
-          ],
-          "confidence": 0.95
+          ]
         },
         "sustainable_agriculture": {
           "canonical_name": "Sustainable Agriculture",
@@ -2338,8 +2131,7 @@
             "sustainable agriculture",
             "organic farming",
             "ecological agriculture"
-          ],
-          "confidence": 0.95
+          ]
         },
         "agricultural_technology": {
           "canonical_name": "Agricultural Technology",
@@ -2349,8 +2141,7 @@
             "agricultural technology",
             "agtech",
             "precision agriculture"
-          ],
-          "confidence": 0.95
+          ]
         },
         "ecology": {
           "canonical_name": "Ecology",
@@ -2359,8 +2150,7 @@
           "synonyms": [
             "ecological science",
             "ecosystem science"
-          ],
-          "confidence": 0.92
+          ]
         },
         "marine_ecology": {
           "canonical_name": "Marine Ecology",
@@ -2369,8 +2159,7 @@
           "synonyms": [
             "marine conservation",
             "ocean ecology"
-          ],
-          "confidence": 0.92
+          ]
         },
         "agricultural_science": {
           "canonical_name": "Agricultural Science",
@@ -2380,8 +2169,7 @@
             "agronomy",
             "crop science",
             "BSc Agriculture"
-          ],
-          "confidence": 0.92
+          ]
         },
         "food_technology": {
           "canonical_name": "Food Technology",
@@ -2390,8 +2178,7 @@
           "synonyms": [
             "food science",
             "food engineering"
-          ],
-          "confidence": 0.92
+          ]
         },
         "sustainable_development": {
           "canonical_name": "Sustainable Development",
@@ -2400,8 +2187,7 @@
           "synonyms": [
             "sustainability studies",
             "SDG studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "environmental_governance": {
           "canonical_name": "Environmental Governance",
@@ -2410,8 +2196,7 @@
           "synonyms": [
             "environmental policy",
             "environmental management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "water_management": {
           "canonical_name": "Water Management",
@@ -2421,8 +2206,7 @@
             "hydrology",
             "water resources",
             "aquatic management"
-          ],
-          "confidence": 0.92
+          ]
         },
         "climate_adaptation_science": {
           "canonical_name": "Climate Adaptation Science",
@@ -2431,8 +2215,7 @@
           "synonyms": [
             "climate resilience",
             "climate studies"
-          ],
-          "confidence": 0.92
+          ]
         },
         "future_planet_studies": {
           "canonical_name": "Future Planet Studies",
@@ -2441,11 +2224,9 @@
           "synonyms": [
             "planetary science",
             "global change"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "health_welfare": {
       "canonical_name": "Health & Welfare",
@@ -2467,8 +2248,7 @@
             "health",
             "medical sciences",
             "healthcare"
-          ],
-          "confidence": 0.95
+          ]
         },
         "welfare": {
           "canonical_name": "Welfare",
@@ -2478,8 +2258,7 @@
             "welfare",
             "social work",
             "social services"
-          ],
-          "confidence": 0.95
+          ]
         },
         "medicine": {
           "canonical_name": "Medicine",
@@ -2493,8 +2272,7 @@
             "MD",
             "DO",
             "medical degree"
-          ],
-          "confidence": 0.95
+          ]
         },
         "nursing_midwifery": {
           "canonical_name": "Nursing & Midwifery",
@@ -2504,8 +2282,7 @@
             "nursing",
             "midwifery",
             "nursing care"
-          ],
-          "confidence": 0.95
+          ]
         },
         "dental_studies": {
           "canonical_name": "Dental Studies",
@@ -2515,8 +2292,7 @@
             "dentistry",
             "dental studies",
             "dental care"
-          ],
-          "confidence": 0.95
+          ]
         },
         "medical_diagnostic": {
           "canonical_name": "Medical Diagnostic & Treatment Technology",
@@ -2526,8 +2302,7 @@
             "medical technology",
             "medical diagnostics",
             "medical imaging"
-          ],
-          "confidence": 0.95
+          ]
         },
         "therapy_rehabilitation": {
           "canonical_name": "Therapy & Rehabilitation",
@@ -2538,8 +2313,7 @@
             "rehabilitation",
             "physical therapy",
             "occupational therapy"
-          ],
-          "confidence": 0.95
+          ]
         },
         "pharmacy": {
           "canonical_name": "Pharmacy",
@@ -2550,8 +2324,7 @@
             "pharmaceutical sciences",
             "pharmacology",
             "PharmD"
-          ],
-          "confidence": 0.95
+          ]
         },
         "traditional_medicine": {
           "canonical_name": "Traditional & Complementary Medicine",
@@ -2561,8 +2334,7 @@
             "traditional medicine",
             "complementary medicine",
             "alternative medicine"
-          ],
-          "confidence": 0.95
+          ]
         },
         "social_work": {
           "canonical_name": "Social Work & Counselling",
@@ -2573,8 +2345,7 @@
             "counseling",
             "social services",
             "community work"
-          ],
-          "confidence": 0.95
+          ]
         },
         "child_care": {
           "canonical_name": "Child Care & Youth Services",
@@ -2584,8 +2355,7 @@
             "child care",
             "youth services",
             "child development"
-          ],
-          "confidence": 0.95
+          ]
         },
         "public_health": {
           "canonical_name": "Public Health",
@@ -2598,8 +2368,7 @@
             "population health",
             "community health",
             "MPH"
-          ],
-          "confidence": 0.95
+          ]
         },
         "dentistry": {
           "canonical_name": "Dentistry",
@@ -2609,8 +2378,7 @@
             "dental surgery",
             "dental science",
             "BDS"
-          ],
-          "confidence": 0.92
+          ]
         },
         "veterinary_science": {
           "canonical_name": "Veterinary Science",
@@ -2619,8 +2387,7 @@
           "synonyms": [
             "veterinary medicine",
             "animal medicine"
-          ],
-          "confidence": 0.92
+          ]
         },
         "nursing": {
           "canonical_name": "Nursing",
@@ -2630,8 +2397,7 @@
             "BSN",
             "nursing science",
             "registered nursing"
-          ],
-          "confidence": 0.92
+          ]
         },
         "midwifery": {
           "canonical_name": "Midwifery",
@@ -2640,8 +2406,7 @@
           "synonyms": [
             "midwifery studies",
             "maternal care"
-          ],
-          "confidence": 0.92
+          ]
         },
         "physiotherapy": {
           "canonical_name": "Physiotherapy",
@@ -2651,8 +2416,7 @@
             "physical therapy",
             "kinesiology",
             "rehabilitation"
-          ],
-          "confidence": 0.92
+          ]
         },
         "occupational_therapy": {
           "canonical_name": "Occupational Therapy",
@@ -2661,8 +2425,7 @@
           "synonyms": [
             "OT",
             "rehabilitation therapy"
-          ],
-          "confidence": 0.92
+          ]
         },
         "speech_and_hearing_sciences": {
           "canonical_name": "Speech & Hearing Sciences",
@@ -2672,8 +2435,7 @@
             "audiology",
             "speech therapy",
             "communication disorders"
-          ],
-          "confidence": 0.92
+          ]
         },
         "nutrition_and_dietetics": {
           "canonical_name": "Nutrition & Dietetics",
@@ -2682,8 +2444,7 @@
           "synonyms": [
             "nutritional science",
             "dietetics"
-          ],
-          "confidence": 0.92
+          ]
         },
         "epidemiology": {
           "canonical_name": "Epidemiology",
@@ -2692,8 +2453,7 @@
           "synonyms": [
             "disease epidemiology",
             "infectious disease"
-          ],
-          "confidence": 0.92
+          ]
         },
         "health_informatics": {
           "canonical_name": "Health Informatics",
@@ -2702,8 +2462,7 @@
           "synonyms": [
             "medical informatics",
             "healthcare IT"
-          ],
-          "confidence": 0.92
+          ]
         },
         "biomedical_sciences": {
           "canonical_name": "Biomedical Sciences",
@@ -2712,8 +2471,7 @@
           "synonyms": [
             "biomed",
             "medical sciences"
-          ],
-          "confidence": 0.92
+          ]
         },
         "medical_biotechnology": {
           "canonical_name": "Medical Biotechnology",
@@ -2722,11 +2480,9 @@
           "synonyms": [
             "biomedical technology",
             "medical biotech"
-          ],
-          "confidence": 0.92
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     },
     "services": {
       "canonical_name": "Services",
@@ -2746,8 +2502,7 @@
             "personal services",
             "beauty services",
             "personal care"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hygiene_occupational_health": {
           "canonical_name": "Hygiene & Occupational Health Services",
@@ -2758,8 +2513,7 @@
             "occupational health",
             "public health",
             "safety"
-          ],
-          "confidence": 0.95
+          ]
         },
         "security_services": {
           "canonical_name": "Security Services",
@@ -2769,8 +2523,7 @@
             "security",
             "law enforcement",
             "public safety"
-          ],
-          "confidence": 0.95
+          ]
         },
         "transport_services": {
           "canonical_name": "Transport Services",
@@ -2780,8 +2533,7 @@
             "transport",
             "transportation",
             "logistics"
-          ],
-          "confidence": 0.95
+          ]
         },
         "environmental_protection": {
           "canonical_name": "Environmental Protection",
@@ -2791,8 +2543,7 @@
             "environmental protection",
             "environmental services",
             "sustainability"
-          ],
-          "confidence": 0.95
+          ]
         },
         "hospitality_tourism": {
           "canonical_name": "Hospitality, Tourism & Recreation",
@@ -2803,8 +2554,7 @@
             "tourism",
             "hotel management",
             "recreation"
-          ],
-          "confidence": 0.95
+          ]
         },
         "sports": {
           "canonical_name": "Sports",
@@ -2815,11 +2565,9 @@
             "recreation",
             "sports science",
             "physical education"
-          ],
-          "confidence": 0.95
+          ]
         }
-      },
-      "confidence": 0.95
+      }
     }
   },
   "modern_certifications": {
@@ -2842,8 +2590,7 @@
             "tech certs",
             "it certifications",
             "cloud certifications"
-          ],
-          "confidence": 0.95
+          ]
         },
         "digital_marketing_certifications": {
           "canonical_name": "Digital Marketing Certifications",
@@ -2859,8 +2606,7 @@
             "marketing certs",
             "advertising certifications",
             "social media certifications"
-          ],
-          "confidence": 0.92
+          ]
         },
         "project_management_certifications": {
           "canonical_name": "Project Management Certifications",
@@ -2876,8 +2622,7 @@
             "pm certifications",
             "agile certifications",
             "scrum certifications"
-          ],
-          "confidence": 0.94
+          ]
         },
         "data_analytics_certifications": {
           "canonical_name": "Data & Analytics Certifications",
@@ -2893,8 +2638,7 @@
             "data certs",
             "analytics certifications",
             "business intelligence certs"
-          ],
-          "confidence": 0.93
+          ]
         }
       }
     },
@@ -2915,8 +2659,7 @@
             "online certificates",
             "mooc credentials",
             "digital certificates"
-          ],
-          "confidence": 0.88
+          ]
         },
         "bootcamp_credentials": {
           "canonical_name": "Bootcamp & Intensive Program Credentials",
@@ -2930,8 +2673,7 @@
           "synonyms": [
             "bootcamp certificates",
             "intensive program credentials"
-          ],
-          "confidence": 0.85
+          ]
         },
         "industry_specific_badges": {
           "canonical_name": "Industry-Specific Digital Badges",
@@ -2946,8 +2688,7 @@
             "digital badges",
             "skill badges",
             "industry badges"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     }
@@ -2982,8 +2723,7 @@
             "bioinformatics_specialist",
             "computational_biologist",
             "genomics_data_scientist"
-          ],
-          "confidence": 0.93
+          ]
         },
         "cognitive_science": {
           "canonical_name": "Cognitive Science",
@@ -3011,8 +2751,7 @@
             "cognitive_scientist",
             "ux_researcher",
             "ai_researcher"
-          ],
-          "confidence": 0.91
+          ]
         },
         "digital_humanities": {
           "canonical_name": "Digital Humanities",
@@ -3037,8 +2776,7 @@
             "digital_archivist",
             "digital_humanities_researcher",
             "cultural_data_analyst"
-          ],
-          "confidence": 0.88
+          ]
         },
         "environmental_informatics": {
           "canonical_name": "Environmental Informatics & GeoScience",
@@ -3063,8 +2801,7 @@
             "environmental_data_scientist",
             "gis_analyst",
             "climate_analyst"
-          ],
-          "confidence": 0.9
+          ]
         },
         "health_informatics": {
           "canonical_name": "Health Informatics & Medical Data Science",
@@ -3090,8 +2827,7 @@
             "health_data_analyst",
             "clinical_informaticist",
             "medical_data_scientist"
-          ],
-          "confidence": 0.92
+          ]
         },
         "neurocomputing": {
           "canonical_name": "Neurocomputing & Brain-Computer Interfaces",
@@ -3117,8 +2853,7 @@
             "neural_engineer",
             "bci_researcher",
             "computational_neuroscientist"
-          ],
-          "confidence": 0.85
+          ]
         }
       }
     },
@@ -3150,8 +2885,7 @@
             "ux_designer",
             "interaction_designer",
             "user_researcher"
-          ],
-          "confidence": 0.94
+          ]
         },
         "game_design": {
           "canonical_name": "Game Design & Interactive Media",
@@ -3178,8 +2912,7 @@
             "game_designer",
             "game_developer",
             "narrative_designer"
-          ],
-          "confidence": 0.91
+          ]
         },
         "quantum_computing": {
           "canonical_name": "Quantum Computing & Quantum Information",
@@ -3203,8 +2936,7 @@
           "typical_professions": [
             "quantum_researcher",
             "quantum_software_engineer"
-          ],
-          "confidence": 0.82
+          ]
         },
         "robotics_studies": {
           "canonical_name": "Robotics & Autonomous Systems",
@@ -3230,8 +2962,7 @@
             "robotics_engineer",
             "automation_engineer",
             "autonomous_vehicle_engineer"
-          ],
-          "confidence": 0.93
+          ]
         },
         "cybersecurity_studies": {
           "canonical_name": "Cybersecurity & Information Assurance",
@@ -3256,8 +2987,7 @@
             "security_engineer",
             "penetration_tester",
             "security_analyst"
-          ],
-          "confidence": 0.95
+          ]
         }
       }
     },
@@ -3289,8 +3019,7 @@
             "supply_chain_analyst",
             "logistics_manager",
             "operations_manager"
-          ],
-          "confidence": 0.94
+          ]
         },
         "product_management_studies": {
           "canonical_name": "Product Management & Strategy",
@@ -3315,8 +3044,7 @@
             "product_manager",
             "product_owner",
             "product_strategist"
-          ],
-          "confidence": 0.9
+          ]
         },
         "business_analytics": {
           "canonical_name": "Business Analytics & Intelligence",
@@ -3343,8 +3071,7 @@
             "business_analyst",
             "data_analyst",
             "bi_analyst"
-          ],
-          "confidence": 0.94
+          ]
         },
         "sports_management": {
           "canonical_name": "Sports Management & Science",
@@ -3369,8 +3096,7 @@
             "sports_manager",
             "athletic_director",
             "sports_analyst"
-          ],
-          "confidence": 0.89
+          ]
         },
         "actuarial_science": {
           "canonical_name": "Actuarial Science",
@@ -3395,8 +3121,7 @@
             "actuary",
             "risk_analyst",
             "insurance_analyst"
-          ],
-          "confidence": 0.93
+          ]
         }
       }
     },
@@ -3429,8 +3154,7 @@
             "urban_planner",
             "city_planner",
             "urban_designer"
-          ],
-          "confidence": 0.92
+          ]
         },
         "service_design_studies": {
           "canonical_name": "Service Design & Innovation",
@@ -3455,8 +3179,7 @@
             "service_designer",
             "innovation_consultant",
             "design_strategist"
-          ],
-          "confidence": 0.88
+          ]
         },
         "sound_design_studies": {
           "canonical_name": "Sound Design & Audio Engineering",
@@ -3482,8 +3205,7 @@
             "sound_designer",
             "audio_engineer",
             "music_producer"
-          ],
-          "confidence": 0.9
+          ]
         }
       }
     },
@@ -3503,8 +3225,7 @@
             "Renewable Energy Systems",
             "Sustainability",
             "Engineering"
-          ],
-          "confidence": 0.9
+          ]
         },
         "circular_economy": {
           "canonical_name": "Circular Economy & Waste Management",
@@ -3518,8 +3239,7 @@
             "Sustainability",
             "Business Strategy",
             "Environmental Science"
-          ],
-          "confidence": 0.87
+          ]
         },
         "climate_science": {
           "canonical_name": "Climate Science & Environmental Policy",
@@ -3533,8 +3253,7 @@
             "Climate Modeling",
             "Policy Analysis",
             "Data Analysis"
-          ],
-          "confidence": 0.92
+          ]
         },
         "sustainable_development": {
           "canonical_name": "Sustainable Development Studies",
@@ -3549,8 +3268,7 @@
             "Sustainability",
             "Project Management",
             "Policy Analysis"
-          ],
-          "confidence": 0.91
+          ]
         }
       }
     },
@@ -3566,8 +3284,7 @@
             "video production",
             "podcasting",
             "social media"
-          ],
-          "confidence": 0.85
+          ]
         },
         "influencer_marketing_studies": {
           "canonical_name": "Influencer Marketing & Personal Branding",
@@ -3576,8 +3293,7 @@
             "influencer marketing",
             "personal branding",
             "audience building"
-          ],
-          "confidence": 0.83
+          ]
         },
         "live_streaming_studies": {
           "canonical_name": "Live Streaming & Community Management",
@@ -3586,8 +3302,7 @@
             "live streaming",
             "community management",
             "online engagement"
-          ],
-          "confidence": 0.8
+          ]
         }
       }
     },
@@ -3602,8 +3317,7 @@
             "virtual reality",
             "vr development",
             "immersive design"
-          ],
-          "confidence": 0.88
+          ]
         },
         "augmented_reality_studies": {
           "canonical_name": "Augmented Reality & Mixed Reality",
@@ -3612,8 +3326,7 @@
             "augmented reality",
             "mixed reality",
             "spatial computing"
-          ],
-          "confidence": 0.85
+          ]
         },
         "metaverse_studies": {
           "canonical_name": "Metaverse & Virtual Worlds",
@@ -3622,8 +3335,7 @@
             "metaverse",
             "virtual worlds",
             "digital environments"
-          ],
-          "confidence": 0.8
+          ]
         }
       }
     }
@@ -3640,8 +3352,7 @@
             "self-taught",
             "autodidactic",
             "self-directed learning"
-          ],
-          "confidence": 0.85
+          ]
         },
         "mentorship_apprenticeship": {
           "canonical_name": "Mentorship & Apprenticeship",
@@ -3650,8 +3361,7 @@
             "mentorship",
             "apprenticeship",
             "practical experience"
-          ],
-          "confidence": 0.9
+          ]
         },
         "project_based_learning": {
           "canonical_name": "Project-Based Learning",
@@ -3660,8 +3370,7 @@
             "project-based learning",
             "portfolio building",
             "practical projects"
-          ],
-          "confidence": 0.88
+          ]
         }
       }
     },
@@ -3676,8 +3385,7 @@
             "open source",
             "collaborative development",
             "community projects"
-          ],
-          "confidence": 0.85
+          ]
         },
         "maker_spaces": {
           "canonical_name": "Maker Spaces & Fab Labs",
@@ -3686,8 +3394,7 @@
             "maker spaces",
             "fab labs",
             "community workshops"
-          ],
-          "confidence": 0.82
+          ]
         },
         "peer_learning_networks": {
           "canonical_name": "Peer Learning Networks",
@@ -3696,8 +3403,7 @@
             "peer learning",
             "study groups",
             "learning communities"
-          ],
-          "confidence": 0.87
+          ]
         }
       }
     }
@@ -3710,8 +3416,7 @@
         "digital literacy",
         "technology integration",
         "digital skills"
-      ],
-      "confidence": 0.9
+      ]
     },
     "sustainability": {
       "canonical_name": "Sustainability & Environmental Awareness",
@@ -3720,8 +3425,7 @@
         "sustainability",
         "environmental awareness",
         "green studies"
-      ],
-      "confidence": 0.9
+      ]
     },
     "entrepreneurship": {
       "canonical_name": "Entrepreneurship & Innovation",
@@ -3730,8 +3434,7 @@
         "entrepreneurship",
         "innovation",
         "startup skills"
-      ],
-      "confidence": 0.9
+      ]
     },
     "interdisciplinary": {
       "canonical_name": "Interdisciplinary Studies",
@@ -3740,8 +3443,7 @@
         "interdisciplinary",
         "multidisciplinary",
         "cross-disciplinary"
-      ],
-      "confidence": 0.9
+      ]
     }
   },
   "regional_specializations": {

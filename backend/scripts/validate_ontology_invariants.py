@@ -370,7 +370,8 @@ class OntologyValidator:
                     if isinstance(edge, dict):
                         if "to_key" not in edge:
                             missing_to_key += 1
-                        if "weight" not in edge:
+                        # confidence is the actual weight field for E→P edges
+                        if "weight" not in edge and "confidence" not in edge:
                             missing_weight += 1
                     else:
                         # Edge is just a string - needs normalization

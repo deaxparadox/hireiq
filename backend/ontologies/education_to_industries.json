@@ -70,8 +70,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.78
+      }
     },
     "education": {
       "canonical_name": "Education",
@@ -137,8 +136,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "arts_humanities": {
       "canonical_name": "Arts & Humanities",
@@ -275,8 +273,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.82
+      }
     },
     "social_sciences": {
       "canonical_name": "Social Sciences, Journalism & Information",
@@ -388,8 +385,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.84
+      }
     },
     "business_administration": {
       "canonical_name": "Business, Administration & Law",
@@ -589,8 +585,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.87
+      }
     },
     "natural_sciences": {
       "canonical_name": "Natural Sciences, Mathematics & Statistics",
@@ -728,8 +723,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.86
+      }
     },
     "information_technology": {
       "canonical_name": "Information & Communication Technologies",
@@ -854,8 +848,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.89
+      }
     },
     "engineering": {
       "canonical_name": "Engineering, Manufacturing & Construction",
@@ -1187,8 +1180,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.87
+      }
     },
     "agriculture": {
       "canonical_name": "Agriculture, Forestry, Fisheries & Veterinary",
@@ -1305,8 +1297,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.83
+      }
     },
     "health_welfare": {
       "canonical_name": "Health & Welfare",
@@ -1405,8 +1396,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "services": {
       "canonical_name": "Services",
@@ -1515,8 +1505,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.81
+      }
     },
     "maritime_economics": {
       "canonical_name": "Maritime Economics & Logistics",
@@ -1548,8 +1537,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.92
+      }
     },
     "sports_management": {
       "canonical_name": "Sports Management",
@@ -1581,8 +1569,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "fashion_design": {
       "canonical_name": "Fashion Design",
@@ -1614,8 +1601,7 @@
             }
           ]
         }
-      },
-      "confidence": 0.9
+      }
     },
     "hospitality_tourism": {
       "canonical_name": "Hospitality & Tourism Management",
@@ -1647,13 +1633,11 @@
             }
           ]
         }
-      },
-      "confidence": 0.92
+      }
     },
     "manufacturing_processing": {
       "canonical_name": "Manufacturing & Processing",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1710,7 +1694,6 @@
     "child_care": {
       "canonical_name": "Child Care & Youth Services",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1731,7 +1714,6 @@
     "ai_and_machine_learning": {
       "canonical_name": "AI & Machine Learning",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1770,7 +1752,6 @@
     "accounting_and_finance": {
       "canonical_name": "Accounting & Finance",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1800,7 +1781,6 @@
     "cybersecurity": {
       "canonical_name": "Cybersecurity & Information Security",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1848,7 +1828,6 @@
     "audio_visual_media": {
       "canonical_name": "Audio-Visual Techniques & Media Production",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1878,7 +1857,6 @@
     "chemical_engineering": {
       "canonical_name": "Chemical Engineering & Processes",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1899,7 +1877,6 @@
     "nursing_midwifery": {
       "canonical_name": "Nursing & Midwifery",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1920,7 +1897,6 @@
     "agriculture_sciences": {
       "canonical_name": "Agriculture",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -1968,7 +1944,6 @@
     "sustainable_agriculture": {
       "canonical_name": "Sustainable Agriculture",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2016,7 +1991,6 @@
     "music_performing_arts": {
       "canonical_name": "Music & Performing Arts",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2046,7 +2020,6 @@
     "security_services": {
       "canonical_name": "Security Services",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2076,7 +2049,6 @@
     "aerospace_engineering": {
       "canonical_name": "Aerospace Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2115,7 +2087,6 @@
     "agricultural_science": {
       "canonical_name": "Agricultural Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2136,7 +2107,6 @@
     "agricultural_technology": {
       "canonical_name": "Agricultural Technology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2193,7 +2163,6 @@
     "forestry": {
       "canonical_name": "Forestry",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2214,7 +2183,6 @@
     "agribusiness_management": {
       "canonical_name": "Agribusiness Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2244,7 +2212,6 @@
     "renewable_energy_engineering": {
       "canonical_name": "Renewable Energy Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2301,7 +2268,6 @@
     "business_analytics": {
       "canonical_name": "Business Analytics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2331,7 +2297,6 @@
     "sports": {
       "canonical_name": "Sports",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2361,7 +2326,6 @@
     "primary_education": {
       "canonical_name": "Primary Education",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2382,7 +2346,6 @@
     "veterinary": {
       "canonical_name": "Veterinary",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2421,7 +2384,6 @@
     "water_management": {
       "canonical_name": "Water Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2451,7 +2413,6 @@
     "transport_services": {
       "canonical_name": "Transport Services",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2508,7 +2469,6 @@
     "game_design": {
       "canonical_name": "Game Design",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2538,7 +2498,6 @@
     "industrial_design": {
       "canonical_name": "Industrial Design",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2559,7 +2518,6 @@
     "health": {
       "canonical_name": "Health",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2580,7 +2538,6 @@
     "electric_vehicle_engineering": {
       "canonical_name": "Electric Vehicle Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2628,7 +2585,6 @@
     "graphic_design": {
       "canonical_name": "Graphic Design",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2649,7 +2605,6 @@
     "vocational_teacher_training": {
       "canonical_name": "Training for Vocational Teachers",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2670,7 +2625,6 @@
     "environmental_engineering": {
       "canonical_name": "Environmental Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2718,7 +2672,6 @@
     "environmental_protection": {
       "canonical_name": "Environmental Protection",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2748,7 +2701,6 @@
     "operations_and_supply_chain": {
       "canonical_name": "Operations & Supply Chain",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2769,7 +2721,6 @@
     "electrical_engineering": {
       "canonical_name": "Electricity & Energy",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2817,7 +2768,6 @@
     "ux_ui_design": {
       "canonical_name": "User Experience & Interface Design",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2838,7 +2788,6 @@
     "design_applied_arts": {
       "canonical_name": "Design & Applied Arts",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2868,7 +2817,6 @@
     "personal_services": {
       "canonical_name": "Personal Services",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2889,7 +2837,6 @@
     "advertising_and_pr": {
       "canonical_name": "Advertising & PR",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2910,7 +2857,6 @@
     "banking_and_financial_services": {
       "canonical_name": "Banking & Financial Services",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2940,7 +2886,6 @@
     "fisheries": {
       "canonical_name": "Fisheries",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2961,7 +2906,6 @@
     "biology_biochemistry": {
       "canonical_name": "Biology & Biochemistry",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -2982,7 +2926,6 @@
     "medical_biotechnology": {
       "canonical_name": "Medical Biotechnology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3012,7 +2955,6 @@
     "real_estate_management": {
       "canonical_name": "Real Estate Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3033,7 +2975,6 @@
     "life_sciences": {
       "canonical_name": "Biological & Related Sciences",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3054,7 +2995,6 @@
     "energy_engineering": {
       "canonical_name": "Energy Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3075,7 +3015,6 @@
     "architecture_construction": {
       "canonical_name": "Architecture & Construction",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3132,7 +3071,6 @@
     "product_design": {
       "canonical_name": "Product Design",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3162,7 +3100,6 @@
     "international_business_and_trade": {
       "canonical_name": "International Business & Trade",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3192,7 +3129,6 @@
     "social_work": {
       "canonical_name": "Social Work & Counselling",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3213,7 +3149,6 @@
     "maritime_economics_and_logistics": {
       "canonical_name": "Maritime Economics & Logistics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3234,7 +3169,6 @@
     "marketing_advertising": {
       "canonical_name": "Marketing & Advertising",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3255,7 +3189,6 @@
     "higher_education_management": {
       "canonical_name": "Higher Education Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3276,7 +3209,6 @@
     "civil_engineering": {
       "canonical_name": "Civil Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3315,7 +3247,6 @@
     "artificial_intelligence": {
       "canonical_name": "Artificial Intelligence & Machine Learning",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3372,7 +3303,6 @@
     "digital_marketing_analytics": {
       "canonical_name": "Digital Marketing & Analytics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3429,7 +3359,6 @@
     "blockchain_technology": {
       "canonical_name": "Blockchain & Distributed Systems",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3459,7 +3388,6 @@
     "human_resource_management": {
       "canonical_name": "Human Resource Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3480,7 +3408,6 @@
     "law": {
       "canonical_name": "Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3501,7 +3428,6 @@
     "statistics": {
       "canonical_name": "Statistics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3531,7 +3457,6 @@
     "welfare": {
       "canonical_name": "Welfare",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3561,7 +3486,6 @@
     "finance_banking": {
       "canonical_name": "Finance, Banking & Insurance",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3618,7 +3542,6 @@
     "data_science": {
       "canonical_name": "Data Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3639,7 +3562,6 @@
     "wholesale_retail": {
       "canonical_name": "Wholesale & Retail Sales",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3696,7 +3618,6 @@
     "accounting_taxation": {
       "canonical_name": "Accounting & Taxation",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3717,7 +3638,6 @@
     "biomedical_engineering": {
       "canonical_name": "Biomedical Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3756,7 +3676,6 @@
     "secondary_education": {
       "canonical_name": "Secondary Education",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3777,7 +3696,6 @@
     "fintech": {
       "canonical_name": "Financial Technology (FinTech)",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3798,7 +3716,6 @@
     "smart_cities": {
       "canonical_name": "Smart Cities",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3819,7 +3736,6 @@
     "battery_technology": {
       "canonical_name": "Battery Technology & Energy Storage",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3858,7 +3774,6 @@
     "climate_adaptation_science": {
       "canonical_name": "Climate Adaptation Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -3879,7 +3794,6 @@
     "personal_development": {
       "canonical_name": "Personal Development & Skills",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -3918,7 +3832,6 @@
     "education_science": {
       "canonical_name": "Education Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -3957,7 +3870,6 @@
     "teacher_training": {
       "canonical_name": "Training for Pre-school Teachers",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -3996,7 +3908,6 @@
     "primary_teacher_training": {
       "canonical_name": "Training for Teachers at Primary Level",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4035,7 +3946,6 @@
     "subject_teacher_training": {
       "canonical_name": "Training for Subject Teachers",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4074,7 +3984,6 @@
     "other_teacher_training": {
       "canonical_name": "Training for Other Teachers",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4113,7 +4022,6 @@
     "special_needs_education": {
       "canonical_name": "Special Needs Education",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4152,7 +4060,6 @@
     "early_childhood_education": {
       "canonical_name": "Early Childhood Education",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4191,7 +4098,6 @@
     "educational_psychology": {
       "canonical_name": "Educational Psychology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4230,7 +4136,6 @@
     "curriculum_and_instruction": {
       "canonical_name": "Curriculum & Instruction",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4269,7 +4174,6 @@
     "tesol": {
       "canonical_name": "TESOL",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4299,7 +4203,6 @@
     "international_teacher_education": {
       "canonical_name": "International Teacher Education",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4329,7 +4232,6 @@
     "fine_arts": {
       "canonical_name": "Fine Arts",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4368,7 +4270,6 @@
     "handicrafts": {
       "canonical_name": "Handicrafts",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4398,7 +4299,6 @@
     "religion_theology": {
       "canonical_name": "Religion & Theology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4437,7 +4337,6 @@
     "foreign_languages": {
       "canonical_name": "Foreign Languages",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4476,7 +4375,6 @@
     "literature_linguistics": {
       "canonical_name": "Literature & Linguistics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4497,7 +4395,6 @@
     "history_archaeology": {
       "canonical_name": "History & Archaeology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4536,7 +4433,6 @@
     "history": {
       "canonical_name": "History",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4566,7 +4462,6 @@
     "philosophy": {
       "canonical_name": "Philosophy",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4587,7 +4482,6 @@
     "literature": {
       "canonical_name": "Literature",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4617,7 +4511,6 @@
     "linguistics": {
       "canonical_name": "Linguistics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4638,7 +4531,6 @@
     "cultural_studies": {
       "canonical_name": "Cultural Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4677,7 +4569,6 @@
     "theology": {
       "canonical_name": "Theology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4716,7 +4607,6 @@
     "asian_studies": {
       "canonical_name": "Asian Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4737,7 +4627,6 @@
     "latin_american_studies": {
       "canonical_name": "Latin American Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4758,7 +4647,6 @@
     "art_history": {
       "canonical_name": "Art History",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4797,7 +4685,6 @@
     "archaeology": {
       "canonical_name": "Archaeology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4818,7 +4705,6 @@
     "photography": {
       "canonical_name": "Photography",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4857,7 +4743,6 @@
     "film_and_media_studies": {
       "canonical_name": "Film & Media Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4896,7 +4781,6 @@
     "animation_and_visual_effects": {
       "canonical_name": "Animation & Visual Effects",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4935,7 +4819,6 @@
     "digital_media_and_communication": {
       "canonical_name": "Digital Media & Communication",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -4974,7 +4857,6 @@
     "interaction_and_ux_design": {
       "canonical_name": "Interaction & UX Design",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5013,7 +4895,6 @@
     "theatre": {
       "canonical_name": "Theatre",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5052,7 +4933,6 @@
     "music": {
       "canonical_name": "Music",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5082,7 +4962,6 @@
     "journalism": {
       "canonical_name": "Journalism",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5121,7 +5000,6 @@
     "creative_business": {
       "canonical_name": "Creative Business",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5160,7 +5038,6 @@
     "social_behavioral_sciences": {
       "canonical_name": "Social & Behavioural Sciences",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5199,7 +5076,6 @@
     "journalism_information": {
       "canonical_name": "Journalism & Information",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5238,7 +5114,6 @@
     "library_information": {
       "canonical_name": "Library, Information & Archival Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5277,7 +5152,6 @@
     "psychology": {
       "canonical_name": "Psychology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5316,7 +5190,6 @@
     "sociology_cultural_studies": {
       "canonical_name": "Sociology & Cultural Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5355,7 +5228,6 @@
     "political_science": {
       "canonical_name": "Political Sciences & Civics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5394,7 +5266,6 @@
     "economics": {
       "canonical_name": "Economics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5433,7 +5304,6 @@
     "human_geography": {
       "canonical_name": "Human Geography",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5463,7 +5333,6 @@
     "international_relations": {
       "canonical_name": "International Relations",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5484,7 +5353,6 @@
     "european_studies": {
       "canonical_name": "European Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5505,7 +5373,6 @@
     "development_studies": {
       "canonical_name": "Development Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5544,7 +5411,6 @@
     "public_policy": {
       "canonical_name": "Public Policy",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5583,7 +5449,6 @@
     "sociology": {
       "canonical_name": "Sociology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5622,7 +5487,6 @@
     "anthropology": {
       "canonical_name": "Anthropology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5652,7 +5516,6 @@
     "urban_studies": {
       "canonical_name": "Urban Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5691,7 +5554,6 @@
     "criminology": {
       "canonical_name": "Criminology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5730,7 +5592,6 @@
     "global_governance": {
       "canonical_name": "Global Governance",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5769,7 +5630,6 @@
     "gender_studies": {
       "canonical_name": "Gender Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5790,7 +5650,6 @@
     "peace_and_conflict_studies": {
       "canonical_name": "Peace & Conflict Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5820,7 +5679,6 @@
     "business_and_administration": {
       "canonical_name": "Business & Administration",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5859,7 +5717,6 @@
     "management_leadership": {
       "canonical_name": "Management & Leadership",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5898,7 +5755,6 @@
     "secretarial_office": {
       "canonical_name": "Secretarial & Office Work",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5937,7 +5793,6 @@
     "work_skills": {
       "canonical_name": "Work Skills",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -5967,7 +5822,6 @@
     "international_management": {
       "canonical_name": "International Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6006,7 +5860,6 @@
     "entrepreneurship_and_innovation": {
       "canonical_name": "Entrepreneurship & Innovation",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6045,7 +5898,6 @@
     "strategic_management": {
       "canonical_name": "Strategic Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6084,7 +5936,6 @@
     "actuarial_science": {
       "canonical_name": "Actuarial Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6123,7 +5974,6 @@
     "marketing_management": {
       "canonical_name": "Marketing Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6162,7 +6012,6 @@
     "digital_marketing": {
       "canonical_name": "Digital Marketing",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6201,7 +6050,6 @@
     "hospitality_and_tourism_management": {
       "canonical_name": "Hospitality & Tourism Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6240,7 +6088,6 @@
     "executive_mba": {
       "canonical_name": "Executive MBA",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6279,7 +6126,6 @@
     "retail_and_fashion_management": {
       "canonical_name": "Retail & Fashion Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6318,7 +6164,6 @@
     "llb": {
       "canonical_name": "LLB",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6339,7 +6184,6 @@
     "corporate_law": {
       "canonical_name": "Corporate Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6378,7 +6222,6 @@
     "criminal_law": {
       "canonical_name": "Criminal Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6417,7 +6260,6 @@
     "intellectual_property_law": {
       "canonical_name": "Intellectual Property Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6438,7 +6280,6 @@
     "environmental_law": {
       "canonical_name": "Environmental Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6459,7 +6300,6 @@
     "regulatory_law": {
       "canonical_name": "Regulatory Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6498,7 +6338,6 @@
     "maritime_law": {
       "canonical_name": "Maritime Law",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6537,7 +6376,6 @@
     "environment": {
       "canonical_name": "Environment",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6576,7 +6414,6 @@
     "physical_sciences": {
       "canonical_name": "Physical Sciences",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6615,7 +6452,6 @@
     "chemistry": {
       "canonical_name": "Chemistry",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6654,7 +6490,6 @@
     "earth_sciences": {
       "canonical_name": "Earth Sciences",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6693,7 +6528,6 @@
     "physics": {
       "canonical_name": "Physics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6732,7 +6566,6 @@
     "biochemistry": {
       "canonical_name": "Biochemistry",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6771,7 +6604,6 @@
     "geology": {
       "canonical_name": "Geology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6801,7 +6633,6 @@
     "climate_science": {
       "canonical_name": "Climate Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6840,7 +6671,6 @@
     "environmental_science": {
       "canonical_name": "Environmental Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6879,7 +6709,6 @@
     "marine_science": {
       "canonical_name": "Marine Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6918,7 +6747,6 @@
     "astronomy": {
       "canonical_name": "Astronomy",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6957,7 +6785,6 @@
     "biology": {
       "canonical_name": "Biology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -6996,7 +6823,6 @@
     "neuroscience": {
       "canonical_name": "Neuroscience",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7017,7 +6843,6 @@
     "cognitive_science": {
       "canonical_name": "Cognitive Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7056,7 +6881,6 @@
     "computer_use": {
       "canonical_name": "Computer Use",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7095,7 +6919,6 @@
     "database_design": {
       "canonical_name": "Database & Network Design & Administration",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7134,7 +6957,6 @@
     "software_applications": {
       "canonical_name": "Software & Applications Development",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7173,7 +6995,6 @@
     "computer_science": {
       "canonical_name": "Computer Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7212,7 +7033,6 @@
     "information_systems": {
       "canonical_name": "Information Systems",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7251,7 +7071,6 @@
     "software_engineering": {
       "canonical_name": "Software Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7290,7 +7109,6 @@
     "cloud_computing": {
       "canonical_name": "Cloud Computing & DevOps",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7329,7 +7147,6 @@
     "liberal_arts_and_sciences": {
       "canonical_name": "Liberal Arts & Sciences",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7368,7 +7185,6 @@
     "data_science_and_society": {
       "canonical_name": "Data Science & Society",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7407,7 +7223,6 @@
     "science,_technology_and_society": {
       "canonical_name": "Science, Technology & Society",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7446,7 +7261,6 @@
     "digital_society": {
       "canonical_name": "Digital Society",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7485,7 +7299,6 @@
     "ethical_ai": {
       "canonical_name": "Ethical AI",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7506,7 +7319,6 @@
     "global_health": {
       "canonical_name": "Global Health",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7536,7 +7348,6 @@
     "robotics_and_human-robot_interaction": {
       "canonical_name": "Robotics & Human-Robot Interaction",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7575,7 +7386,6 @@
     "sustainability_science": {
       "canonical_name": "Sustainability Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7614,7 +7424,6 @@
     "policy_analytics": {
       "canonical_name": "Policy Analytics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7653,7 +7462,6 @@
     "forensic_studies": {
       "canonical_name": "Forensic Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7674,7 +7482,6 @@
     "innovation_and_technology_management": {
       "canonical_name": "Innovation & Technology Management",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7713,7 +7520,6 @@
     "engineering_professions": {
       "canonical_name": "Engineering & Engineering Trades",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7752,7 +7558,6 @@
     "mechanical_engineering": {
       "canonical_name": "Mechanics & Metal Trades",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7791,7 +7596,6 @@
     "electronics_automation": {
       "canonical_name": "Electronics & Automation",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7830,7 +7634,6 @@
     "electronics_engineering": {
       "canonical_name": "Electronics Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7869,7 +7672,6 @@
     "industrial_engineering": {
       "canonical_name": "Industrial Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7908,7 +7710,6 @@
     "mechatronics": {
       "canonical_name": "Mechatronics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7947,7 +7748,6 @@
     "bioinformatics": {
       "canonical_name": "Bioinformatics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -7986,7 +7786,6 @@
     "materials_science": {
       "canonical_name": "Materials Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8025,7 +7824,6 @@
     "automotive_engineering": {
       "canonical_name": "Automotive Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8064,7 +7862,6 @@
     "marine_engineering": {
       "canonical_name": "Marine Engineering",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8103,7 +7900,6 @@
     "nanotechnology": {
       "canonical_name": "Nanotechnology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8142,7 +7938,6 @@
     "horticulture": {
       "canonical_name": "Horticulture",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8181,7 +7976,6 @@
     "ecology": {
       "canonical_name": "Ecology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8220,7 +8014,6 @@
     "marine_ecology": {
       "canonical_name": "Marine Ecology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8241,7 +8034,6 @@
     "food_technology": {
       "canonical_name": "Food Technology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8280,7 +8072,6 @@
     "sustainable_development": {
       "canonical_name": "Sustainable Development",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8319,7 +8110,6 @@
     "environmental_governance": {
       "canonical_name": "Environmental Governance",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8358,7 +8148,6 @@
     "future_planet_studies": {
       "canonical_name": "Future Planet Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8379,7 +8168,6 @@
     "medicine": {
       "canonical_name": "Medicine",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8418,7 +8206,6 @@
     "dental_studies": {
       "canonical_name": "Dental Studies",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8457,7 +8244,6 @@
     "medical_diagnostic": {
       "canonical_name": "Medical Diagnostic & Treatment Technology",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8496,7 +8282,6 @@
     "therapy_rehabilitation": {
       "canonical_name": "Therapy & Rehabilitation",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8535,7 +8320,6 @@
     "pharmacy": {
       "canonical_name": "Pharmacy",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8574,7 +8358,6 @@
     "public_health": {
       "canonical_name": "Public Health",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8613,7 +8396,6 @@
     "dentistry": {
       "canonical_name": "Dentistry",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8643,7 +8425,6 @@
     "veterinary_science": {
       "canonical_name": "Veterinary Science",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8682,7 +8463,6 @@
     "nursing": {
       "canonical_name": "Nursing",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8721,7 +8501,6 @@
     "midwifery": {
       "canonical_name": "Midwifery",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8751,7 +8530,6 @@
     "nutrition_and_dietetics": {
       "canonical_name": "Nutrition & Dietetics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8772,7 +8550,6 @@
     "health_informatics": {
       "canonical_name": "Health Informatics",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8811,7 +8588,6 @@
     "biomedical_sciences": {
       "canonical_name": "Biomedical Sciences",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8850,7 +8626,6 @@
     "hygiene_occupational_health": {
       "canonical_name": "Hygiene & Occupational Health Services",
       "description": "",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links_v3": {
           "category_name": "Inferred Links (Pass 3)",
@@ -8889,7 +8664,6 @@
     "computer_engineering": {
       "canonical_name": "Computer Engineering",
       "description": "Computer engineering bridging hardware and software systems",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
@@ -8946,14 +8720,13 @@
     "mathematics": {
       "canonical_name": "Mathematics",
       "description": "Mathematics education enabling quantitative roles across sectors",
-      "confidence": 0.7,
       "industry_pathways": {
         "inferred_links": {
           "category_name": "Inferred Links",
           "industries": [
             {
               "industry": "Finance & Insurance",
-              "relevance": 0.80,
+              "relevance": 0.8,
               "entry_level": "bachelors",
               "typical_roles": [],
               "description": "Inferred via semantic similarity (0.80)",
