@@ -230,8 +230,8 @@ MARKET_HINT_TEMPLATES: Dict[str, str] = {
     "hot_crowded": "{demand_adj} demand for {role}, but {count} other roles also target {industry}.",
     "high_leverage": "Emerging {role} demand in {industry} with few specialists — your skills give you an edge.",
     "competitive": "Moderate demand in {industry}, but competition is stiff across {count} roles.",
-    "niche": "Specialized market — fewer openings but very few candidates with your profile.",
-    "tough": "Limited demand and high competition — consider only if you have a specific connection.",
+    "niche": "{role} is a niche specialization in {industry} — few openings but very few competing candidates.",
+    "tough": "Limited {role} demand in {industry} and competition across {count} roles — consider only with a specific connection.",
 }
 
 # Display-friendly demand level adjectives for hint templates
@@ -641,43 +641,117 @@ class PortfolioGeneratorService:
         # 4. Skill plan via GraphInsightsService
         skill_plan = await self._build_skill_plan(profile_data, target_role, target_industry)
 
-        # 5. Transferable industries via career_graph_service
-        transferable_industries = await self._build_transferable_industries(profile_data)
-
-        # 5b. Market view: demand vs competition heatmap (KG-only, no LLM)
-        market_view: Optional[MarketView] = None
+        # 4b. Resolve profession key ONCE — shared by transferable_industries + market_view
+        resolved_profession_key: Optional[str] = None
         if target_role:
             try:
                 from core.ontology_cache import get_ontology_cache
                 cache = get_ontology_cache()
-                _, role_meta = cache.normalize_term(target_role, "professions")
-                mv_profession_key = role_meta.get("key", target_role)
-                mv_display_role = target_role
+                normalized_role, role_meta = cache.normalize_term(target_role, "professions")
+                primary_key = role_meta.get("key", target_role)
+                alt_key = normalized_role.lower().replace(" ", "_")
 
+                # Pick the key that produces more KG edges (same heuristic as _build_skill_plan)
+                from core.knowledge_graph import get_knowledge_graph, EdgeType
+                kg = get_knowledge_graph()
+                primary_edges = kg.get_neighbors(f"profession:{primary_key}", EdgeType.PROFESSION_INDUSTRY)
+                alt_edges = kg.get_neighbors(f"profession:{alt_key}", EdgeType.PROFESSION_INDUSTRY) if alt_key != primary_key else []
+
+                if len(alt_edges) > len(primary_edges):
+                    resolved_profession_key = alt_key
+                    logger.info("Profession key resolved via alt: %s → %s (%d vs %d edges)",
+                                primary_key, alt_key, len(primary_edges), len(alt_edges))
+                else:
+                    resolved_profession_key = primary_key
+            except Exception as e:
+                logger.warning("Failed to resolve profession key: %s", e)
+
+        # 5. Transferable industries via career_graph_service
+        transferable_industries = await self._build_transferable_industries(
+            profile_data, profession_key_override=resolved_profession_key
+        )
+
+        # 5b. Market view: demand vs competition heatmap (KG-only, no LLM)
+        market_view: Optional[MarketView] = None
+        if target_role and resolved_profession_key:
+            try:
                 market_view = self._build_market_view(
                     target_role=target_role,
-                    profession_key=mv_profession_key,
-                    display_role=mv_display_role,
+                    profession_key=resolved_profession_key,
+                    display_role=target_role,
                 )
             except Exception as e:
                 logger.warning("Failed to build market_view: %s", e)
 
         # 6. LLM pitch (1 call) — strip name from prompt to avoid it in pitch
+        #    Also generate market recommendation if market_view is available
         pitch = headline  # fallback
         try:
             profile_summary = self._create_profile_summary(profile_data)
             if len(profile_summary) >= 50:
                 # Remove name line to avoid it appearing in pitch
                 profile_summary_for_llm = re.sub(r'^Name:.*\n?', '', profile_summary, flags=re.MULTILINE)
+
+                # Build market data table for LLM context (if available)
+                market_prompt_section = ""
+                if market_view and market_view.industries:
+                    rows = []
+                    for item in market_view.industries:
+                        rows.append(
+                            f"  {item.industry_name} | demand={item.demand_weight} | "
+                            f"competition={item.competition_count} roles | "
+                            f"type={item.role_type} | label={item.opportunity_label}"
+                        )
+                    market_table = "\n".join(rows)
+                    market_prompt_section = (
+                        "\n---\n"
+                        f"Also, given these industry opportunities for {target_role}:\n"
+                        f"{market_table}\n\n"
+                        "Write a 2-sentence strategic recommendation: which 2 industries "
+                        "offer the best odds and why. Be specific with numbers. "
+                        "Start with \"Your best odds:\".\n\n"
+                        "Recommendation:"
+                    )
+
                 prompt = (
                     "Write a 2-3 sentence professional pitch for this person. "
                     "Be specific, no fluff. Do not use first person. "
                     "Do not include the person's name.\n\n"
                     f"Profile:\n{profile_summary_for_llm}\n\nPitch:"
+                    f"{market_prompt_section}"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
-                pitch = response.content.strip()
+                raw_response = response.content.strip()
+
+                # Parse pitch and recommendation from LLM response
+                if market_prompt_section and "---" in raw_response:
+                    parts = raw_response.split("---", 1)
+                    pitch = parts[0].strip()
+                    rec_part = parts[1].strip() if len(parts) > 1 else ""
+                    # Extract recommendation after "Recommendation:" label
+                    rec_match = re.search(r'Recommendation:\s*(.+)', rec_part, re.DOTALL)
+                    if rec_match:
+                        llm_rec = rec_match.group(1).strip()
+                    else:
+                        llm_rec = rec_part
+                    # Validate: must start with "Your best odds:" and be reasonable length
+                    if llm_rec.startswith("Your best odds:") and 20 < len(llm_rec) < 500:
+                        market_view.recommendation = llm_rec
+                        logger.info("LLM recommendation generated (%d chars)", len(llm_rec))
+                elif market_prompt_section and "Your best odds:" in raw_response:
+                    # LLM didn't use --- delimiter but did include recommendation
+                    rec_idx = raw_response.index("Your best odds:")
+                    pitch = raw_response[:rec_idx].strip()
+                    # Strip any trailing "Recommendation:" label from pitch
+                    pitch = re.sub(r'\s*Recommendation:\s*$', '', pitch).strip()
+                    llm_rec = raw_response[rec_idx:].strip()
+                    if 20 < len(llm_rec) < 500:
+                        market_view.recommendation = llm_rec
+                        logger.info("LLM recommendation generated (%d chars)", len(llm_rec))
+                else:
+                    pitch = raw_response
+
                 logger.info("LLM pitch generated (%d chars)", len(pitch))
         except Exception as e:
             logger.error("LLM pitch call failed, using headline fallback: %s", e)
@@ -812,6 +886,7 @@ class PortfolioGeneratorService:
     async def _build_transferable_industries(
         self,
         profile_data: Dict[str, Any],
+        profession_key_override: Optional[str] = None,
     ) -> Optional[TransferableIndustries]:
         """Build TransferableIndustries via career_graph_service. No LLM."""
         try:
@@ -829,17 +904,22 @@ class PortfolioGeneratorService:
             # P→I: profession-based industries
             target_role = profile_data.get("target_role")
             if target_role:
-                _, role_meta = cache.normalize_term(target_role, "professions")
-                profession_key = role_meta.get("key", target_role)
+                # Use pre-resolved key if provided, otherwise resolve here
+                if profession_key_override:
+                    profession_key = profession_key_override
+                else:
+                    _, role_meta = cache.normalize_term(target_role, "professions")
+                    profession_key = role_meta.get("key", target_role)
                 try:
-                    p2i_results = graph_svc.get_industries(profession_key, limit=3)
+                    # Use limit=5 to align with market_view's MARKET_VIEW_MAX_INDUSTRIES
+                    p2i_results = graph_svc.get_industries(profession_key, limit=5)
 
-                    # Fallback: try full name as key if no results
-                    if not p2i_results:
+                    # Fallback: try full name as key if no results (only when no override)
+                    if not p2i_results and not profession_key_override:
                         normalized_role, _ = cache.normalize_term(target_role, "professions")
                         alt_key = normalized_role.lower().replace(" ", "_")
                         if alt_key != profession_key:
-                            p2i_results = graph_svc.get_industries(alt_key, limit=3)
+                            p2i_results = graph_svc.get_industries(alt_key, limit=5)
                             if p2i_results:
                                 profession_key = alt_key
 
