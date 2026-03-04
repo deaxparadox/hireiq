@@ -702,6 +702,10 @@
             "journalism",
             "media studies",
             "mass communication",
+            "communications",
+            "mass communications",
+            "media communications",
+            "journalism and communications",
             "news media"
           ],
           "confidence": 0.95
@@ -1262,6 +1266,17 @@
             "shipping management",
             "port management",
             "maritime business"
+          ],
+          "confidence": 0.92
+        },
+        "maritime_economics": {
+          "canonical_name": "Maritime Economics",
+          "description": "Economics of maritime trade, shipping, and port operations",
+          "isced_narrow_code": "0413",
+          "synonyms": [
+            "maritime economics",
+            "shipping economics",
+            "ocean economics"
           ],
           "confidence": 0.92
         },
@@ -2081,6 +2096,21 @@
             "medical engineering",
             "biotechnology engineering",
             "biomed eng"
+          ],
+          "confidence": 0.95
+        },
+        "computer_engineering": {
+          "canonical_name": "Computer Engineering",
+          "description": "Design and development of computer hardware, embedded systems, and hardware-software integration",
+          "isced_narrow_code": "0713",
+          "synonyms": [
+            "computer engineering",
+            "computer systems engineering",
+            "embedded systems engineering",
+            "hardware engineering",
+            "computer hardware engineering",
+            "CE",
+            "CpE"
           ],
           "confidence": 0.95
         },

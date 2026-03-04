@@ -8885,6 +8885,120 @@
           ]
         }
       }
+    },
+    "computer_engineering": {
+      "canonical_name": "Computer Engineering",
+      "description": "Computer engineering bridging hardware and software systems",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links": {
+          "category_name": "Inferred Links",
+          "industries": [
+            {
+              "industry": "Computer Systems Design & Related Services",
+              "relevance": 0.82,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.82)",
+              "to_name": "Computer Systems Design & Related Services",
+              "to_key": "computer_systems"
+            },
+            {
+              "industry": "Computer & Electronic Product Manufacturing",
+              "relevance": 0.78,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Computer & Electronic Product Manufacturing",
+              "to_key": "computer_electronic"
+            },
+            {
+              "industry": "Enterprise Software",
+              "relevance": 0.75,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Enterprise Software",
+              "to_key": "enterprise_software"
+            },
+            {
+              "industry": "Cybersecurity",
+              "relevance": 0.72,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Cybersecurity",
+              "to_key": "cybersecurity"
+            },
+            {
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.68,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
+            }
+          ]
+        }
+      }
+    },
+    "mathematics": {
+      "canonical_name": "Mathematics",
+      "description": "Mathematics education enabling quantitative roles across sectors",
+      "confidence": 0.7,
+      "industry_pathways": {
+        "inferred_links": {
+          "category_name": "Inferred Links",
+          "industries": [
+            {
+              "industry": "Finance & Insurance",
+              "relevance": 0.80,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.80)",
+              "to_name": "Finance & Insurance",
+              "to_key": "finance_insurance"
+            },
+            {
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.75,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.75)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
+            },
+            {
+              "industry": "Computer Systems Design & Related Services",
+              "relevance": 0.72,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Computer Systems Design & Related Services",
+              "to_key": "computer_systems"
+            },
+            {
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.68,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_scientific"
+            },
+            {
+              "industry": "Educational Services",
+              "relevance": 0.65,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Educational Services",
+              "to_key": "educational_services"
+            }
+          ]
+        }
+      }
     }
   },
   "cross_industry_education": {

@@ -19,6 +19,7 @@ class PersonaBlock(BaseModel):
     pitch: str                             # 2-3 sentence LLM-generated pitch
     ai_verified: bool                      # True if user has assessment data
     credibility_score: Optional[float] = None  # overall_credibility score, None if no assessment
+    ai_verified_description: Optional[str] = None  # Explains what AI Verified means
 
 class StrengthItem(BaseModel):
     """A single interview strength derived from assessment scores"""
@@ -35,28 +36,46 @@ class GrowthEdge(BaseModel):
     dimension: str
     score: float
 
+class RecruiterView(BaseModel):
+    """Structured recruiter perspective: strengths + concerns"""
+    key_strengths: List[str]               # 1-2 bullets, max 80 chars each
+    concerns: List[str]                    # 0-1 bullets
+
 class InterviewProfile(BaseModel):
     """Assessment-powered interview readiness block"""
     strengths: List[StrengthItem]          # Top 2-3 dimensions (score >= 0.7)
     growth_edge: Optional[GrowthEdge] = None  # Lowest dimension (score <= 0.6)
+    summary: Optional[str] = None          # 1 sentence recruiter-language summary
+    recruiter_view: Optional[RecruiterView] = None  # Structured strengths/concerns
+
+class InterviewProfileHint(BaseModel):
+    """Generic interview tip when no assessment is available"""
+    tip: str
 
 class SkillGapItem(BaseModel):
     """A single missing skill from GraphInsightsService"""
     skill: str                             # From missing_skills[].name
     reason: str                            # Templated reason
+    why_it_matters: str = ""               # 1 sentence about why this skill matters
     suggested_providers: List[str]         # e.g. ["Coursera", "Udemy"]
 
 class SkillPlan(BaseModel):
     """Skill gap analysis from GraphInsightsService.skill_gap()"""
-    target_role: str
+    target_role: str                       # Human-readable, not ontology key
     match_pct: float                       # From skill_gap().match_pct
+    match_label: str = ""                  # "Early in journey" / "Developing fit" / "Strong emerging fit" / "High fit"
     hard_skill_gaps: List[SkillGapItem]    # Top 2-5 missing skills
+    external_demand_level: Optional[str] = None  # Stub: "high" / "medium" / "low" / null
+    external_sources: Optional[List[str]] = None  # Stub: ["ESCO", "EMSI"] / null
 
 class IndustryFit(BaseModel):
     """A single transferable industry from graph traversal"""
     industry: str
     reason: str
     source: str                            # "profession" | "education" | "education_career_path"
+    demand_hint: Optional[str] = None      # e.g. "High demand globally"
+    demand_level: Optional[str] = None     # Stub: "high" / "medium" / "low" / null
+    example_roles: Optional[List[str]] = None  # Stub: role titles / null
 
 class TransferableIndustries(BaseModel):
     """Graph-derived industry recommendations"""
@@ -74,6 +93,7 @@ class PersonaSummaryResponse(BaseModel):
     """Persona summary response for the Persona tab"""
     persona: PersonaBlock
     interview_profile: Optional[InterviewProfile] = None   # None if no assessment
+    interview_profile_hints: Optional[List[InterviewProfileHint]] = None  # When no assessment
     skill_plan: Optional[SkillPlan] = None                 # None if no target_role
     transferable_industries: Optional[TransferableIndustries] = None  # None if graph fails
     metadata: PersonaMetadata

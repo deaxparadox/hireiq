@@ -19484,6 +19484,264 @@
           ]
         }
       }
+    },
+    "computer_engineering": {
+      "canonical_name": "Computer Engineering",
+      "description": "Computer engineering bridging hardware and software for systems design roles",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Software Developers",
+              "confidence": 0.82,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.82)",
+              "to_name": "Software Developers",
+              "to_key": "software_developers",
+              "weight": null
+            },
+            {
+              "profession": "Systems Engineers",
+              "confidence": 0.78,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.78)",
+              "to_name": "Systems Engineers",
+              "to_key": "systems_engineers",
+              "weight": null
+            },
+            {
+              "profession": "Embedded Systems Engineers",
+              "confidence": 0.76,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.76)",
+              "to_name": "Embedded Systems Engineers",
+              "to_key": "embedded_systems_engineers",
+              "weight": null
+            },
+            {
+              "profession": "DevOps Engineers",
+              "confidence": 0.70,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "DevOps Engineers",
+              "to_key": "devops_engineers",
+              "weight": null
+            },
+            {
+              "profession": "IoT Engineers",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "IoT Engineers",
+              "to_key": "iot_engineers",
+              "weight": null
+            },
+            {
+              "profession": "Machine Learning Engineers",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Machine Learning Engineers",
+              "to_key": "machine_learning_engineers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "liberal_arts_and_sciences": {
+      "canonical_name": "Liberal Arts & Sciences",
+      "description": "Broad liberal arts education enabling diverse professional roles",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Marketing Managers",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Marketing Managers",
+              "to_key": "marketing_managers",
+              "weight": null
+            },
+            {
+              "profession": "Human Resources Specialists",
+              "confidence": 0.62,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Human Resources Specialists",
+              "to_key": "human_resources_specialists",
+              "weight": null
+            },
+            {
+              "profession": "Technical Writers",
+              "confidence": 0.58,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Technical Writers",
+              "to_key": "technical_writers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "philosophy": {
+      "canonical_name": "Philosophy & Ethics",
+      "description": "Philosophy education enabling analytical and policy roles",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Compliance Officers",
+              "confidence": 0.60,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Compliance Officers",
+              "to_key": "compliance_officers",
+              "weight": null
+            },
+            {
+              "profession": "Policy Analysts",
+              "confidence": 0.58,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.58)",
+              "to_name": "Policy Analysts",
+              "to_key": "policy_analysts",
+              "weight": null
+            },
+            {
+              "profession": "UX Researchers",
+              "confidence": 0.52,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.52)",
+              "to_name": "UX Researchers",
+              "to_key": "ux_researchers",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "literature": {
+      "canonical_name": "Literature",
+      "description": "Literature education enabling communication-intensive roles",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "Technical Writers",
+              "confidence": 0.65,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.65)",
+              "to_name": "Technical Writers",
+              "to_key": "technical_writers",
+              "weight": null
+            },
+            {
+              "profession": "Content Strategists",
+              "confidence": 0.62,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.62)",
+              "to_name": "Content Strategists",
+              "to_key": "content_strategists",
+              "weight": null
+            },
+            {
+              "profession": "Public Relations Specialists",
+              "confidence": 0.55,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Public Relations Specialists",
+              "to_key": "public_relations_specialists",
+              "weight": null
+            }
+          ]
+        }
+      }
+    },
+    "linguistics": {
+      "canonical_name": "Linguistics",
+      "description": "Linguistics education enabling language technology and communication roles",
+      "confidence": null,
+      "pathways": {
+        "inferred_links": {
+          "canonical_name": "Inferred Links",
+          "professions": [
+            {
+              "profession": "NLP Engineers",
+              "confidence": 0.68,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.68)",
+              "to_name": "NLP Engineers",
+              "to_key": "nlp_engineers",
+              "weight": null
+            },
+            {
+              "profession": "Technical Writers",
+              "confidence": 0.60,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.60)",
+              "to_name": "Technical Writers",
+              "to_key": "technical_writers",
+              "weight": null
+            },
+            {
+              "profession": "Translators & Interpreters",
+              "confidence": 0.72,
+              "pathway_type": "inferred",
+              "entry_level": "bachelors",
+              "experience_required": "0-2 years",
+              "description": "Inferred via semantic similarity (0.72)",
+              "to_name": "Translators & Interpreters",
+              "to_key": "translators_interpreters",
+              "weight": null
+            }
+          ]
+        }
+      }
     }
   },
   "pathway_progression": {
