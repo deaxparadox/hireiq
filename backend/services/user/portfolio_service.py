@@ -17,6 +17,8 @@ from models.portfolio_schemas import (
     SkillPlan,
     IndustryFit,
     TransferableIndustries,
+    MarketViewItem,
+    MarketView,
     PersonaMetadata,
     FIELD_DISPLAY_MAP,
 )
@@ -196,6 +198,47 @@ ROLE_FAMILY_HINTS: Dict[str, List[str]] = {
         "Practice explaining 2-3 projects using problem \u2192 approach \u2192 impact.",
         "Prepare a 2-minute career story that explains your transitions logically.",
     ],
+}
+
+
+# ─── Market view thresholds & templates ──────────────────────────────────────
+# Demand proxy: P→I edge weight (how much an industry needs the user's role)
+DEMAND_HIGH_THRESHOLD: float = 0.50
+DEMAND_MODERATE_THRESHOLD: float = 0.35
+
+# Competition proxy: I→P edge count (how many profession types target this industry)
+# Based on real KG distribution: median=3, p95≈20, max=229
+COMPETITION_HIGH_THRESHOLD: int = 50
+COMPETITION_MODERATE_THRESHOLD: int = 10
+
+# Max industries to show in the market heatmap
+MARKET_VIEW_MAX_INDUSTRIES: int = 5
+
+# Opportunity label priority for sorting (lower = better opportunity)
+OPPORTUNITY_SORT_ORDER: Dict[str, int] = {
+    "sweet_spot": 0,
+    "high_leverage": 1,
+    "niche": 2,
+    "hot_crowded": 3,
+    "competitive": 4,
+    "tough": 5,
+}
+
+# Template-based market hints — no LLM calls
+MARKET_HINT_TEMPLATES: Dict[str, str] = {
+    "sweet_spot": "{demand_adj} demand for {role} in {industry}, with relatively few competing candidates.",
+    "hot_crowded": "{demand_adj} demand for {role}, but {count} other roles also target {industry}.",
+    "high_leverage": "Emerging {role} demand in {industry} with few specialists — your skills give you an edge.",
+    "competitive": "Moderate demand in {industry}, but competition is stiff across {count} roles.",
+    "niche": "Specialized market — fewer openings but very few candidates with your profile.",
+    "tough": "Limited demand and high competition — consider only if you have a specific connection.",
+}
+
+# Display-friendly demand level adjectives for hint templates
+DEMAND_ADJECTIVE: Dict[str, str] = {
+    "high": "High",
+    "moderate": "Growing",
+    "low": "Limited",
 }
 
 
@@ -432,6 +475,91 @@ def _should_boost_stem(profile_data: Dict[str, Any]) -> bool:
     return has_stem_edu and has_ml_skills
 
 
+def _classify_demand(weight: float) -> str:
+    """Classify P→I edge weight into demand level. Pure function."""
+    if weight >= DEMAND_HIGH_THRESHOLD:
+        return "high"
+    if weight >= DEMAND_MODERATE_THRESHOLD:
+        return "moderate"
+    return "low"
+
+
+def _classify_competition(count: int) -> str:
+    """Classify I→P profession count into competition level. Pure function."""
+    if count >= COMPETITION_HIGH_THRESHOLD:
+        return "high"
+    if count >= COMPETITION_MODERATE_THRESHOLD:
+        return "moderate"
+    return "low"
+
+
+def _classify_opportunity(
+    demand_level: str,
+    competition_level: str,
+    role_type: str,
+) -> str:
+    """Deterministic 2x2 classification into opportunity label. Pure function.
+
+    Support roles in crowded industries get upgraded because fewer candidates
+    have the user's specific specialization.
+    """
+    if demand_level == "high" and competition_level == "low":
+        return "sweet_spot"
+    if demand_level == "high" and competition_level in ("moderate", "high"):
+        # Support roles stand out even in crowded industries
+        if role_type == "support":
+            return "sweet_spot"
+        return "hot_crowded"
+    if demand_level == "moderate" and competition_level == "low":
+        return "high_leverage"
+    if demand_level == "moderate" and competition_level in ("moderate", "high"):
+        if role_type == "support":
+            return "high_leverage"
+        return "competitive"
+    if competition_level == "low":
+        return "niche"
+    return "tough"
+
+
+def _generate_market_hint(
+    label: str,
+    role: str,
+    industry_name: str,
+    competition_count: int,
+    demand_level: str,
+) -> str:
+    """Generate a plain-language hint from template. No LLM. Pure function."""
+    template = MARKET_HINT_TEMPLATES.get(label, MARKET_HINT_TEMPLATES["tough"])
+    return template.format(
+        demand_adj=DEMAND_ADJECTIVE.get(demand_level, "Moderate"),
+        role=role,
+        industry=industry_name,
+        count=competition_count,
+    )
+
+
+def _generate_recommendation(
+    items: List[MarketViewItem],
+    target_role: str,
+) -> str:
+    """Generate 1-2 sentence strategic recommendation. Template-based, no LLM."""
+    best = [it for it in items if it.opportunity_label in ("sweet_spot", "high_leverage")]
+    crowded = [it for it in items if it.opportunity_label == "hot_crowded"]
+
+    if not best and not crowded:
+        return f"Explore niche markets where {target_role} specialists are rare — low volume but high leverage."
+
+    parts: List[str] = []
+    if best:
+        names = " and ".join(it.industry_name for it in best[:2])
+        parts.append(f"Your best odds are in {names} — strong demand with fewer competing candidates.")
+    if crowded:
+        names = " and ".join(it.industry_name for it in crowded[:2])
+        parts.append(f"{names} {'has' if len(crowded) == 1 else 'have'} the most openings but also the most competition.")
+
+    return " ".join(parts)
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # SERVICE CLASS
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -516,6 +644,24 @@ class PortfolioGeneratorService:
         # 5. Transferable industries via career_graph_service
         transferable_industries = await self._build_transferable_industries(profile_data)
 
+        # 5b. Market view: demand vs competition heatmap (KG-only, no LLM)
+        market_view: Optional[MarketView] = None
+        if target_role:
+            try:
+                from core.ontology_cache import get_ontology_cache
+                cache = get_ontology_cache()
+                _, role_meta = cache.normalize_term(target_role, "professions")
+                mv_profession_key = role_meta.get("key", target_role)
+                mv_display_role = target_role
+
+                market_view = self._build_market_view(
+                    target_role=target_role,
+                    profession_key=mv_profession_key,
+                    display_role=mv_display_role,
+                )
+            except Exception as e:
+                logger.warning("Failed to build market_view: %s", e)
+
         # 6. LLM pitch (1 call) — strip name from prompt to avoid it in pitch
         pitch = headline  # fallback
         try:
@@ -565,6 +711,7 @@ class PortfolioGeneratorService:
             interview_profile_hints=interview_profile_hints,
             skill_plan=skill_plan,
             transferable_industries=transferable_industries,
+            market_view=market_view,
             metadata=PersonaMetadata(
                 has_assessment=has_assessment,
                 profile_completion=completion,
@@ -801,6 +948,125 @@ class PortfolioGeneratorService:
         except Exception as e:
             logger.error("Failed to build transferable_industries: %s", e)
             return None
+
+    # ─── Market view builder ─────────────────────────────────────────────
+
+    def _build_market_view(
+        self,
+        target_role: str,
+        profession_key: str,
+        display_role: str,
+    ) -> Optional[MarketView]:
+        """Build MarketView from KG: demand (P→I weight) vs competition (I→P count).
+
+        Deterministic, no LLM calls. Uses KnowledgeGraph edges directly.
+        Returns None if no P→I edges exist for the profession.
+        """
+        try:
+            from core.knowledge_graph import get_knowledge_graph, EdgeType
+
+            kg = get_knowledge_graph()
+            prof_node_id = f"profession:{profession_key}"
+
+            # Demand: get P→I edges for this role, sorted by weight desc
+            p2i_edges = kg.get_neighbors(
+                node_id=prof_node_id,
+                edge_type=EdgeType.PROFESSION_INDUSTRY,
+            )
+            if not p2i_edges:
+                logger.info("No P→I edges for %s, skipping market_view", prof_node_id)
+                return None
+
+            items: List[MarketViewItem] = []
+            seen_verticals: set = set()
+
+            for edge in p2i_edges:
+                ind_key = edge.dst.split(":")[1] if ":" in edge.dst else edge.dst
+                role_type = edge.attrs.get("role_type", "core") or "core"
+
+                # Map to display name; skip unmapped entries
+                display_name, _ = _map_to_vertical(ind_key, ind_key)
+                if display_name is None:
+                    continue
+                # Deduplicate by display vertical name
+                if display_name in seen_verticals:
+                    continue
+                seen_verticals.add(display_name)
+
+                # Competition: count I→P edges for this industry
+                i2p_edges = kg.get_neighbors(
+                    node_id=edge.dst,
+                    edge_type=EdgeType.INDUSTRY_PROFESSION,
+                )
+                competition_count = len(i2p_edges)
+
+                item = self._build_market_item(
+                    industry_key=ind_key,
+                    industry_name=display_name,
+                    demand_weight=edge.weight,
+                    competition_count=competition_count,
+                    role_type=role_type,
+                    target_role=display_role,
+                )
+                items.append(item)
+
+                if len(items) >= MARKET_VIEW_MAX_INDUSTRIES:
+                    break
+
+            if not items:
+                return None
+
+            # Sort by opportunity quality (best opportunities first)
+            items.sort(key=lambda it: OPPORTUNITY_SORT_ORDER.get(it.opportunity_label, 5))
+
+            recommendation = _generate_recommendation(items, display_role)
+
+            logger.info(
+                "market_view built: role=%s, industries=%d",
+                display_role, len(items),
+            )
+
+            return MarketView(
+                target_role=display_role,
+                industries=items,
+                recommendation=recommendation,
+            )
+
+        except Exception as e:
+            logger.error("Failed to build market_view: %s", e)
+            return None
+
+    @staticmethod
+    def _build_market_item(
+        industry_key: str,
+        industry_name: str,
+        demand_weight: float,
+        competition_count: int,
+        role_type: str,
+        target_role: str,
+    ) -> MarketViewItem:
+        """Classify a single industry into a MarketViewItem. Pure function."""
+        demand_level = _classify_demand(demand_weight)
+        competition_level = _classify_competition(competition_count)
+        opportunity_label = _classify_opportunity(demand_level, competition_level, role_type)
+        market_hint = _generate_market_hint(
+            label=opportunity_label,
+            role=target_role,
+            industry_name=industry_name,
+            competition_count=competition_count,
+            demand_level=demand_level,
+        )
+        return MarketViewItem(
+            industry_key=industry_key,
+            industry_name=industry_name,
+            demand_weight=round(demand_weight, 3),
+            demand_level=demand_level,
+            competition_count=competition_count,
+            competition_level=competition_level,
+            role_type=role_type,
+            opportunity_label=opportunity_label,
+            market_hint=market_hint,
+        )
 
     def _extract_education_key(
         self,

@@ -1,0 +1,349 @@
+POST-LAUNCH ROADMAP — CAREER ADVISOR BOT
+==========================================
+Items That Improve the Product but Don't Block Public Launch
+
+Version:    1.0
+Date:       2026-02-27
+Based on:   PRD_PRODUCTION_READINESS.txt v2.0 (2026-02-25)
+Author:     Ritesh Sharma
+Audience:   Developer(s) planning post-launch work
+Scope:      P1 items 3.8-3.12 (moved from v2.0) + all P2 items (4.1-4.7)
+            + Perplexity-sourced addition (secret rotation playbook)
+
+
+1. OVERVIEW
+-----------
+
+This document contains items from the original PRD (v2.0) that do NOT block
+public launch. They were moved here to keep PRD_PRODUCTION_READINESS_V1.txt
+focused on launch-blocking work.
+
+For launch-blocking items, see PRD_PRODUCTION_READINESS_V1.txt.
+
+Origin of each section:
+  Section 2 — P1 items 3.8-3.12 moved from v2.0 Phase 2
+  Section 3 — P1 security items moved from v2.0 Phase 2
+  Section 4 — P2 item 4.1 from v2.0 Phase 3
+  Section 5 — P2 items 4.2-4.5 from v2.0 Phase 3
+  Section 6 — P2 items 4.6-4.7 from v2.0 Phase 3
+
+
+================================================================================
+2. CODE QUALITY & DEVELOPER EXPERIENCE
+================================================================================
+
+
+2.1  Frontend ESLint Configuration (was v2.0 §3.8)
+----------------------------------------------------
+
+Problem: No .eslintrc.json. Code quality will drift.
+
+Requirements:
+  - Create frontend/.eslintrc.json extending next/core-web-vitals
+  - Add rules: no-console (warn), no-unused-vars (error),
+    explicit-function-return-type (warn)
+  - Ensure npm run lint passes with zero errors
+
+Acceptance criteria:
+  [ ] ESLint config exists and is enforced
+  [ ] npm run lint passes
+
+
+2.2  Pin LiveKit Dependency Versions (was v2.0 §3.9)
+------------------------------------------------------
+
+Problem: requirements.txt has unpinned LiveKit packages (livekit,
+livekit-agents, livekit-api, livekit-plugins-openai,
+livekit-plugins-noise-cancellation). Versions may drift between environments.
+
+Requirements:
+  - Pin all LiveKit packages to current working versions
+  - Pin livekit-client in frontend/package.json to exact version
+  - Run npm audit and pip audit to check for vulnerabilities
+
+Acceptance criteria:
+  [ ] All LiveKit packages have pinned versions in requirements.txt
+  [ ] npm audit shows no high/critical vulnerabilities
+
+
+2.3  CI/CD Pipeline (was v2.0 §4.2)
+-------------------------------------
+
+Requirements:
+  - GitHub Actions workflow:
+      On PR: lint + type check + unit tests (backend and frontend)
+      On merge to main: build Docker images + deploy to staging
+      On release tag: deploy to production
+  - Environment secrets managed via GitHub Secrets
+
+
+2.4  Frontend Testing Expansion (was v2.0 §4.6)
+-------------------------------------------------
+
+Current: Only 2 component test files vs 63 components.
+
+Priority test targets:
+  1. ChatInterface — core user interaction
+  2. ProfileModal — data input validation
+  3. CompaniesPanel — data display correctness
+  4. Auth flows — login/signup/session management
+  5. Voice agent — profile save flow, input validation, session lifecycle
+  6. useLiveKit hook — connect/disconnect/cleanup
+
+
+================================================================================
+3. SECURITY HARDENING (NON-BLOCKING)
+================================================================================
+
+
+3.1  Voice Agent: Microphone Permission UX (was v2.0 §3.10)
+-------------------------------------------------------------
+
+Problem: AudioVisualizer.tsx calls getUserMedia() but if the user denies
+microphone permission, the error is only logged to console. No user feedback.
+
+Requirements:
+  - Check navigator.permissions.query({name: 'microphone'}) before attempt
+  - If denied: show toast "Microphone access required for voice calls"
+  - If prompt: proceed normally
+  - If error: show toast with retry option
+  - Graceful degradation: if mic denied, voice call still works (user can
+    hear agent, just can't speak)
+
+Files to modify:
+  - frontend/components/voice/AudioVisualizer.tsx (lines 213-229)
+
+Acceptance criteria:
+  [ ] User gets clear feedback when mic permission is denied
+  [ ] Voice call doesn't crash on mic denial
+
+
+3.2  Voice Agent: Extract System Prompt to Config File (was v2.0 §3.11)
+------------------------------------------------------------------------
+
+Problem: voice_agent.py has a 632-line system prompt hardcoded in the
+Python file. Impossible to iterate without code deployment, wastes tokens,
+blocks A/B testing.
+
+Requirements:
+  - Extract prompt to backend/agents/prompts/akira_onboarding.yaml (or .txt)
+  - Load prompt at agent startup, not per-session
+  - Cache in memory after first load
+
+Files to create/modify:
+  - Create backend/agents/prompts/akira_onboarding.yaml
+  - backend/agents/voice_agent.py (load prompt from file)
+
+Acceptance criteria:
+  [ ] System prompt lives in a separate file
+  [ ] Prompt changes don't require Python code changes
+  [ ] Prompt is loaded once and cached
+
+
+3.3  Voice Agent: Supabase Service Role Key Security (was v2.0 §3.12)
+----------------------------------------------------------------------
+
+Problem: backend/agents/database.py uses SUPABASE_SERVICE_ROLE_KEY which
+bypasses ALL Row Level Security. The voice agent can read/write any user's
+data.
+
+Requirements:
+  - Evaluate if service role key is truly needed (can voice agent use
+    user's JWT instead?)
+  - If service role key must be used:
+      Add application-level access control (only write to own row)
+      Add user_id verification (compare participant.identity vs profile)
+      Log all service-role writes with user context for audit
+  - Add UUID validation on participant.identity before using as user_id
+
+Files to modify:
+  - backend/agents/database.py
+  - backend/agents/voice_agent.py (insert_user_information, store_assessment)
+
+Acceptance criteria:
+  [ ] Voice agent can only write to the authenticated user's own data
+  [ ] participant.identity validated as UUID before use
+  [ ] All service-role DB writes logged with user context
+
+
+3.4  [NEW] Token and Secret Rotation Playbook (Perplexity addition)
+--------------------------------------------------------------------
+
+Problem: No documented process for rotating API keys and secrets when
+compromised or on a regular schedule.
+
+Requirements:
+  - Document rotation procedures for each secret:
+      GOOGLE_API_KEY — how to generate new key, update in all environments
+      SUPABASE_ANON_KEY / SERVICE_ROLE_KEY — Supabase dashboard procedure
+      LIVEKIT_API_KEY / API_SECRET — LiveKit dashboard procedure
+      OPENAI_API_KEY — OpenAI dashboard procedure
+      SENTRY_DSN — rotation not typically needed, but document process
+  - Define rotation schedule: quarterly for API keys, immediately on
+    suspected compromise
+  - Document zero-downtime rotation (dual-key support where possible)
+  - Create a checklist for emergency key rotation (suspected breach)
+
+Deliverable:
+  - docs/SECRET_ROTATION_PLAYBOOK.md
+
+Acceptance criteria:
+  [ ] Every secret has a documented rotation procedure
+  [ ] Emergency rotation checklist exists
+  [ ] Rotation tested at least once in staging
+
+
+================================================================================
+4. COST OPTIMIZATION
+================================================================================
+
+
+4.1  LLM Cost Optimization (was v2.0 §4.1)
+--------------------------------------------
+
+Current state: 36 Gemini call locations. Per chat message: 3-4 calls.
+Portfolio: 8 calls.
+
+Opportunities (priority order):
+
+  1. Cache match reasons per company-profile pair
+     Key: hash(user_profile + company_id). TTL: 7 days.
+     Impact: ~30% reduction in enrichment calls.
+
+  2. Batch portfolio generation
+     Currently 8 sequential calls. Merge into 1-2 calls with structured output.
+     Impact: ~75% reduction for portfolio.
+
+  3. Cache extraction for identical/similar queries
+     "show me AI companies in SF" asked by 100 users = 1 extraction call.
+     Key: normalized query string. TTL: 1 hour. Impact: ~20% reduction.
+
+  4. Use cheaper model for extraction
+     Extraction is structured data parsing. Use Flash for extraction,
+     keep Pro for response generation only if quality difference is noticeable.
+
+  5. Skip feedback processing
+     feedback.py LLM call may not be needed for every message.
+     Only run on explicit user feedback.
+
+  Target: Reduce from ~4 calls/message to ~2 calls/message average.
+
+  6. Voice agent cost control (v2.0):
+     - OpenAI Realtime API billed per minute — enforce 10 min max duration
+     - Limit voice calls per user per day (3 calls/day for free tier)
+     - Consider making voice a premium feature if costs exceed budget
+     - Track per-user voice minutes for billing/analytics
+
+
+================================================================================
+5. INFRASTRUCTURE & ENVIRONMENTS
+================================================================================
+
+
+5.1  Environments — Staging + Production (was v2.0 §4.3)
+---------------------------------------------------------
+
+Requirements:
+  - Two deployment URLs:
+      staging.yourdomain.com — auto-deploys from main branch
+      app.yourdomain.com — deploys from release tags
+  - Separate Supabase projects for staging vs production
+  - Separate Gemini API keys with different quotas
+
+
+5.2  Monitoring and Alerting (was v2.0 §4.4)
+----------------------------------------------
+
+Requirements:
+  - APM: response time p50/p95/p99 tracking
+  - Cost monitoring: Gemini API usage + Supabase usage
+  - Uptime monitoring: external ping every 5 minutes
+  - Alerts: error rate >5%, response time p95 >5s, Gemini spend >daily cap
+
+
+5.3  Database Improvements (was v2.0 §4.5)
+--------------------------------------------
+
+Requirements:
+  - Connection pooling via PgBouncer or Supabase connection pooler
+  - Database migration system (Alembic for Python)
+  - Automated backups verification
+  - Read replica evaluation (only if needed at scale)
+
+
+================================================================================
+6. NICE-TO-HAVES
+================================================================================
+
+
+6.1  Frontend Enhancements (was v2.0 §4.7)
+--------------------------------------------
+
+  - PWA support (manifest.json, service worker)
+  - Bundle size analysis (@next/bundle-analyzer)
+  - Accessibility audit (automated + manual)
+  - Dark mode
+  - next/image optimization for any images
+  - Dynamic imports for heavy components
+
+
+================================================================================
+7. TRACEABILITY — ORIGINAL PRD ITEM MAPPING
+================================================================================
+
+Every item from the original PRD (v2.0) is accounted for in one of the two
+new documents. No content has been lost.
+
+  Original Item                          → New Location
+  -------------------------------------- → ------------------------------------
+  2.1  Rate Limiting                     → V1 §2.1  (unchanged)
+  2.2  JWT Verification                  → V1 §2.2  (unchanged)
+  2.3  Security Headers                  → V1 §2.3  (unchanged)
+  2.4  Request Size Limits               → V1 §2.4  (unchanged)
+  2.5  Error/Loading Pages               → V1 §2.5  (unchanged)
+  2.6  Fix Hardcoded URLs                → V1 §2.6  (unchanged)
+  2.7  Remove alert() Calls             → V1 §2.7  (unchanged)
+  2.8  Remove console.log               → V1 §2.8  (unchanged)
+  2.9  Voice Env Vars                    → V1 §2.9  (unchanged)
+  2.10 Voice PII in Logs                 → V1 §2.10 (unchanged)
+  2.11 Voice Input Validation            → V1 §2.11 (unchanged)
+  2.12 LiveKit Token Scope               → V1 §2.12 (unchanged)
+  2.13 Voice Error Handling              → V1 §2.13 (unchanged)
+  2.14 Voice Import Path                 → V1 §2.14 (unchanged)
+  2.15 Voice Resource Cleanup            → V1 §2.15 (unchanged)
+  3.1  Sentry                            → V1 §3.1  (unchanged)
+  3.2  Docker                            → V1 §3.2  (unchanged)
+  3.3  PII Sanitization                  → V1 §3.3  (unchanged)
+  3.4  Gemini Rate Limiter               → V1 §3.4  (unchanged)
+  3.5  SEO Basics                        → V1 §3.5  (unchanged)
+  3.6  Analytics                         → V1 §3.6  (unchanged)
+  3.7  Footer                            → V1 §3.7  (unchanged)
+  3.8  ESLint Config                     → Roadmap §2.1  (moved)
+  3.9  Pin LiveKit Versions              → Roadmap §2.2  (moved)
+  3.10 Mic Permission UX                 → Roadmap §3.1  (moved)
+  3.11 Extract System Prompt             → Roadmap §3.2  (moved)
+  3.12 Service Role Key Security         → Roadmap §3.3  (moved)
+  4.1  LLM Cost Optimization             → Roadmap §4.1  (moved)
+  4.2  CI/CD Pipeline                    → Roadmap §2.3  (moved)
+  4.3  Staging/Production Environments   → Roadmap §5.1  (moved)
+  4.4  Monitoring and Alerting           → Roadmap §5.2  (moved)
+  4.5  Database Improvements             → Roadmap §5.3  (moved)
+  4.6  Frontend Testing                  → Roadmap §2.4  (moved)
+  4.7  Nice-to-Haves                     → Roadmap §6.1  (moved)
+  5.0  Cost Estimation                   → V1 §5   (unchanged)
+  6.0  Hosting Stack                     → V1 §6   (unchanged)
+  7.0  Developer Handoff Checklist       → V1 §7   (unchanged)
+  8.0  Execution Order                   → V1 §8   (unchanged)
+
+  NEW items (Perplexity additions):
+  Config Validation                      → V1 §2.16  (new)
+  CORS Origin Policy                     → V1 §2.17  (new)
+  Health/Readiness Endpoints             → V1 §2.18  (new)
+  Demo Checklists per Week               → V1 §8     (new)
+  Deployment Doc Reference               → V1 §6     (new)
+  Token/Secret Rotation Playbook         → Roadmap §3.4  (new)
+
+
+================================================================================
+END OF DOCUMENT
+================================================================================

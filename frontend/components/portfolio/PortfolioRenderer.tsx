@@ -87,6 +87,24 @@ interface TransferableIndustries {
   also_fits: IndustryFit[];
 }
 
+interface MarketViewItem {
+  industry_key: string;
+  industry_name: string;
+  demand_weight: number;
+  demand_level: string;
+  competition_count: number;
+  competition_level: string;
+  role_type: string;
+  opportunity_label: string;
+  market_hint: string;
+}
+
+interface MarketView {
+  target_role: string;
+  industries: MarketViewItem[];
+  recommendation: string;
+}
+
 interface PersonaMetadata {
   has_assessment: boolean;
   profile_completion: number;
@@ -100,6 +118,7 @@ interface PersonaSummaryResponse {
   interview_profile_hints?: InterviewProfileHint[] | null;
   skill_plan: SkillPlan | null;
   transferable_industries: TransferableIndustries | null;
+  market_view?: MarketView | null;
   metadata: PersonaMetadata;
 }
 
@@ -110,6 +129,25 @@ const PROVIDER_URLS: Record<string, string> = {
   "edX": "https://www.edx.org/search?q=",
   "Pluralsight": "https://www.pluralsight.com/search?q=",
   "LinkedIn Learning": "https://www.linkedin.com/learning/search?keywords=",
+};
+
+// Opportunity label → visual indicator for market heatmap
+const OPPORTUNITY_STYLE: Record<string, { dot: string; bg: string; border: string; text: string }> = {
+  sweet_spot:   { dot: "bg-green-500",  bg: "bg-green-50",  border: "border-green-200", text: "text-green-800" },
+  high_leverage: { dot: "bg-green-500", bg: "bg-green-50",  border: "border-green-200", text: "text-green-800" },
+  niche:        { dot: "bg-blue-500",   bg: "bg-blue-50",   border: "border-blue-200",  text: "text-blue-800" },
+  hot_crowded:  { dot: "bg-red-500",    bg: "bg-red-50",    border: "border-red-200",   text: "text-red-800" },
+  competitive:  { dot: "bg-amber-500",  bg: "bg-amber-50",  border: "border-amber-200", text: "text-amber-800" },
+  tough:        { dot: "bg-gray-400",   bg: "bg-gray-50",   border: "border-gray-200",  text: "text-gray-700" },
+};
+
+const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
+  sweet_spot: "Sweet spot",
+  high_leverage: "High leverage",
+  niche: "Niche specialist",
+  hot_crowded: "Hot & crowded",
+  competitive: "Competitive",
+  tough: "Tough market",
 };
 
 // Profile fields list (27 total)
@@ -391,7 +429,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // SUCCESS STATE — 3-block persona layout
   // ═══════════════════════════════════════════════════════════════════════
 
-  const { persona, interview_profile, skill_plan, transferable_industries, metadata } = personaData;
+  const { persona, interview_profile, skill_plan, transferable_industries, market_view, metadata } = personaData;
 
   const visibleGaps = skill_plan
     ? (showAllGaps ? skill_plan.hard_skill_gaps : skill_plan.hard_skill_gaps.slice(0, 3))
@@ -702,6 +740,67 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           ) : (
             <div className="text-sm text-[var(--color-text-secondary)] bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
               Add a target role or education to see industry recommendations.
+            </div>
+          )}
+
+          {/* ── 3c: Where You Have the Best Odds (Market Heatmap) ── */}
+          {market_view && market_view.industries.length > 0 && (
+            <div>
+              <h4 className="text-base font-semibold text-[var(--color-text)] mb-1">
+                Where You Have the Best Odds
+              </h4>
+              <p className="text-xs text-[var(--color-text-muted)] mb-3">
+                for {market_view.target_role}
+              </p>
+
+              <div className="space-y-2">
+                {market_view.industries.map((item, i) => {
+                  const style = OPPORTUNITY_STYLE[item.opportunity_label] ?? OPPORTUNITY_STYLE.tough;
+                  const label = OPPORTUNITY_LABEL_DISPLAY[item.opportunity_label] ?? item.opportunity_label;
+                  return (
+                    <div
+                      key={`mv-${i}`}
+                      className={`flex items-start gap-3 ${style.bg} border ${style.border} rounded-lg p-3`}
+                    >
+                      {/* Color dot indicator */}
+                      <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ${style.dot}`} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          {onSearchIndustry ? (
+                            <button
+                              onClick={() => onSearchIndustry(item.industry_name)}
+                              className={`font-medium text-sm ${style.text} hover:underline cursor-pointer text-left`}
+                              title={`Search for companies in ${item.industry_name}`}
+                            >
+                              {item.industry_name} &rarr;
+                            </button>
+                          ) : (
+                            <span className={`font-medium text-sm ${style.text}`}>
+                              {item.industry_name}
+                            </span>
+                          )}
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border} font-medium`}>
+                            {label}
+                          </span>
+                        </div>
+                        <p className={`text-xs ${style.text} opacity-80 mt-0.5`}>
+                          {item.market_hint}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Recommendation */}
+              {market_view.recommendation && (
+                <div className="flex items-start gap-2 mt-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
+                  <LightBulbIcon className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <p className="text-sm text-[var(--color-text-secondary)]">
+                    {market_view.recommendation}
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>

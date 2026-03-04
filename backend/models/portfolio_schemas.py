@@ -82,6 +82,34 @@ class TransferableIndustries(BaseModel):
     primary: List[IndustryFit]             # From P→I (profession-based)
     also_fits: List[IndustryFit]           # From E→I / E→P→I (education-based)
 
+
+class MarketViewItem(BaseModel):
+    """Single industry in the market heatmap — demand vs competition for the user's role.
+
+    Demand proxy: P→I edge weight (how much this industry needs your role).
+    Competition proxy: I→P edge count (how many profession types target this industry).
+    """
+    industry_key: str                      # KG node key, e.g. "information"
+    industry_name: str                     # Display name, e.g. "Information & Technology"
+    demand_weight: float                   # Raw P→I edge weight [0.0–1.0]
+    demand_level: str                      # "high" | "moderate" | "low"
+    competition_count: int                 # I→P profession count
+    competition_level: str                 # "high" | "moderate" | "low"
+    role_type: str                         # "core" | "support" | "specialist"
+    opportunity_label: str                 # "sweet_spot" | "hot_crowded" | "high_leverage" | "competitive" | "niche" | "tough"
+    market_hint: str                       # 1 plain-language sentence (template-based, no LLM)
+
+
+class MarketView(BaseModel):
+    """Market heatmap: where the user has the best odds given demand vs competition.
+
+    Computed deterministically from KG edges — no LLM calls.
+    """
+    target_role: str                       # Human-readable role name
+    industries: List[MarketViewItem]       # Up to 5 items, sorted by opportunity
+    recommendation: str                    # 1-2 sentence strategic advice
+
+
 class PersonaMetadata(BaseModel):
     """Generation metadata for observability"""
     has_assessment: bool
@@ -96,6 +124,7 @@ class PersonaSummaryResponse(BaseModel):
     interview_profile_hints: Optional[List[InterviewProfileHint]] = None  # When no assessment
     skill_plan: Optional[SkillPlan] = None                 # None if no target_role
     transferable_industries: Optional[TransferableIndustries] = None  # None if graph fails
+    market_view: Optional[MarketView] = None               # None if no target_role or KG fails
     metadata: PersonaMetadata
 
 # Field display mappings (aligned with UserProfile in models/profile.py)
