@@ -1,6 +1,6 @@
 # backend/middleware/error_handler.py
 """
-Enhanced error handling middleware with structured logging and LangSmith integration
+Enhanced error handling middleware with structured logging, LangSmith and Sentry integration.
 """
 
 import logging
@@ -14,6 +14,23 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 logger = logging.getLogger(__name__)
+
+
+def _report_to_sentry(error: Exception, error_id: str, node_name: Optional[str], thread_id: Optional[str], context: Optional[Dict[str, Any]]) -> None:
+    """Report error to Sentry when SDK is initialized; no-op if Sentry is disabled."""
+    try:
+        import sentry_sdk
+        with sentry_sdk.configure_scope() as scope:
+            scope.set_tag("error_id", error_id)
+            if node_name:
+                scope.set_tag("node_name", node_name)
+            if thread_id:
+                scope.set_tag("thread_id", thread_id)
+            if context:
+                scope.set_context("career_advisor", context)
+        sentry_sdk.capture_exception(error)
+    except Exception:  # never let Sentry reporting break the app
+        pass
 
 class StructuredError:
     """Structured error for consistent logging"""
@@ -109,7 +126,10 @@ class GlobalErrorHandler:
         
         # Add to LangSmith queue
         self.langsmith_errors.append(structured_error.to_langsmith_format())
-        
+
+        # Report to Sentry for production visibility (wired into GlobalErrorHandler)
+        _report_to_sentry(error, error_id, node_name, thread_id, context)
+
         return error_id
     
     def get_error(self, error_id: str) -> Optional[StructuredError]:

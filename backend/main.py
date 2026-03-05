@@ -38,10 +38,25 @@ import uuid
 import logging
 import json
 
-from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes, email_routes, email_webhooks, livekit_routes
+from routes import user_interactions_routes, portfolio_routes, admin_routes, chat_routes, companies_routes, jobs_routes, contacts_routes, engage_routes, tracking_routes, email_routes, email_webhooks, livekit_routes, graph_insights
 
 # Core imports
 from config.settings import settings
+
+# Sentry: single init at startup (no per-request/route config)
+if getattr(settings, "sentry_dsn", "") and str(settings.sentry_dsn).strip():
+    import sentry_sdk
+    from sentry_sdk.integrations.fastapi import FastApiIntegration
+    sentry_sdk.init(
+        dsn=settings.sentry_dsn,
+        environment=settings.sentry_environment,
+        integrations=[FastApiIntegration()],
+        traces_sample_rate=0.1,
+        send_default_pii=False,
+    )
+    print("✅ Sentry initialized (backend)")
+else:
+    print("ℹ️ Sentry disabled (no SENTRY_DSN_BACKEND)")
 
 # API version for liveness/readiness and root (single source of truth)
 API_VERSION = "6.1.0"
@@ -168,6 +183,7 @@ app.include_router(tracking_routes.router)
 app.include_router(email_routes.router)
 app.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
 app.include_router(livekit_routes.router)  # LiveKit token service
+app.include_router(graph_insights.router)  # KnowledgeGraph career insight cards
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
