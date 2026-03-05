@@ -191,6 +191,7 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
     PUBLIC_ROUTES = {
         "/",
         "/health",
+        "/ready",
         "/livekit/health",
         "/docs",
         "/redoc",

@@ -8,6 +8,25 @@ from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
 
+
+class ConfigValidationError(Exception):
+    """Raised at startup when required environment variables are missing."""
+
+    def __init__(self, message: str, missing: list[str]):
+        super().__init__(message)
+        self.missing = missing
+
+
+def _mask_value(value: str) -> str:
+    """Return a safe, masked representation for logging (no secrets)."""
+    if not value or not value.strip():
+        return "(empty)"
+    s = value.strip()
+    if len(s) <= 4:
+        return "****"
+    return s[:2] + "..." + s[-2:] + f" (len={len(s)})"
+
+
 # Get the backend directory
 BACKEND_DIR = Path(__file__).parent.parent
 ROOT_DIR = BACKEND_DIR.parent
@@ -16,15 +35,16 @@ ROOT_DIR = BACKEND_DIR.parent
 env_path = ROOT_DIR / ".env"
 if env_path.exists():
     load_dotenv(env_path)
-    print(f"✅ Loaded environment from: {env_path}")
+    logger.info("Loaded environment from: %s", env_path)
 else:
     # Try to load from backend directory as fallback
     env_path = BACKEND_DIR / ".env"
     if env_path.exists():
         load_dotenv(env_path)
-        print(f"✅ Loaded environment from: {env_path}")
+        logger.info("Loaded environment from: %s", env_path)
     else:
-        print("⚠️  No .env file found")
+        logger.warning("No .env file found")
+
 
 class Settings(BaseSettings):
     # API Keys
@@ -39,6 +59,9 @@ class Settings(BaseSettings):
     LIVEKIT_URL: Optional[str] = os.getenv("LIVEKIT_URL", "")
     LIVEKIT_API_KEY: Optional[str] = os.getenv("LIVEKIT_API_KEY", "")
     LIVEKIT_API_SECRET: Optional[str] = os.getenv("LIVEKIT_API_SECRET", "")
+    
+    # OpenAI (required when voice/LiveKit is enabled, for voice agent)
+    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
     
     # App Settings
     app_name: str = "Career Advisor Platform"
@@ -190,34 +213,81 @@ class Settings(BaseSettings):
 # Create settings instance
 settings = Settings()
 
-# Validate critical settings
-if not settings.google_api_key:
-    print("WARNING: GOOGLE_API_KEY not set in environment variables")
-    
-if not settings.supabase_url or not settings.supabase_key:
-    print("WARNING: Supabase credentials not set. Will use local fallback.")
+# ---------------------------------------------------------------------------
+# Startup config validation: fail fast if required env vars are missing
+# ---------------------------------------------------------------------------
 
-if settings.supabase_service_key:
-    print("✅ Service role key configured - backend will have full database access")
-else:
-    print("⚠️  Service role key not set - using anon key for backend operations")
+REQUIRED_ALWAYS = [
+    ("GOOGLE_API_KEY", lambda: settings.google_api_key),
+    ("SUPABASE_URL", lambda: settings.supabase_url),
+    ("SUPABASE_ANON_KEY", lambda: settings.supabase_key),
+]
 
-# LiveKit / voice agent: warn when URL is set but other vars are missing (deployment will fail for voice)
-_livekit_url = (settings.LIVEKIT_URL or "").strip()
-_livekit_key = (settings.LIVEKIT_API_KEY or "").strip()
-_livekit_secret = (settings.LIVEKIT_API_SECRET or "").strip()
-_openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
-if _livekit_url and (_livekit_key and _livekit_secret and _openai_key):
-    logger.info("LiveKit/voice agent env vars configured; voice agent available.")
-elif _livekit_url:
-    missing = []
-    if not _livekit_key:
-        missing.append("LIVEKIT_API_KEY")
-    if not _livekit_secret:
-        missing.append("LIVEKIT_API_SECRET")
-    if not _openai_key:
-        missing.append("OPENAI_API_KEY")
-    logger.warning(
-        "LiveKit URL is set but voice agent env vars are missing: %s. Voice agent may not work.",
-        ", ".join(missing),
-    )
+
+def _is_voice_enabled() -> bool:
+    """Voice is expected when LIVEKIT_URL is set (opt-in)."""
+    return bool((settings.LIVEKIT_URL or "").strip())
+
+
+def _required_for_voice() -> list[tuple[str, callable]]:
+    return [
+        ("LIVEKIT_URL", lambda: settings.LIVEKIT_URL or ""),
+        ("LIVEKIT_API_KEY", lambda: settings.LIVEKIT_API_KEY or ""),
+        ("LIVEKIT_API_SECRET", lambda: settings.LIVEKIT_API_SECRET or ""),
+        ("OPENAI_API_KEY", lambda: settings.openai_api_key),
+    ]
+
+
+def validate_startup_config() -> None:
+    """
+    Validate required environment variables at startup.
+    Raises ConfigValidationError if any required var is missing.
+    Logs a config summary (masked) at INFO.
+    Skipped when PYTEST_CURRENT_TEST or SKIP_CONFIG_VALIDATION=1 (e.g. tests).
+    """
+    if os.environ.get("SKIP_CONFIG_VALIDATION") == "1" or "PYTEST_CURRENT_TEST" in os.environ:
+        logger.info("Skipping config validation (test or SKIP_CONFIG_VALIDATION=1)")
+        return
+    missing: list[str] = []
+    for name, getter in REQUIRED_ALWAYS:
+        val = getter()
+        if not val or not str(val).strip():
+            missing.append(name)
+
+    voice_enabled = _is_voice_enabled()
+    if voice_enabled:
+        for name, getter in _required_for_voice():
+            val = getter()
+            if not val or not str(val).strip():
+                missing.append(name)
+
+    if missing:
+        raise ConfigValidationError(
+            f"Missing required environment variable(s): {', '.join(missing)}. "
+            "Set them in .env or the environment and restart.",
+            missing=missing,
+        )
+
+    # Log config summary with masked values (INFO)
+    summary = [
+        "Config summary (values masked):",
+        f"  GOOGLE_API_KEY={_mask_value(settings.google_api_key)}",
+        f"  SUPABASE_URL={_mask_value(settings.supabase_url)}",
+        f"  SUPABASE_ANON_KEY={_mask_value(settings.supabase_key)}",
+        f"  DEBUG={settings.debug}",
+        f"  FRONTEND_URL={settings.frontend_url}",
+        f"  DATABASE_URL={'set' if settings.database_url else '(empty)'}",
+    ]
+    if settings.supabase_service_key:
+        summary.append("  SUPABASE_SERVICE_ROLE_KEY=set (masked)")
+    else:
+        summary.append("  SUPABASE_SERVICE_ROLE_KEY=(not set, using anon key)")
+    if voice_enabled:
+        summary.append("  Voice enabled: LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, OPENAI_API_KEY=set (masked)")
+    else:
+        summary.append("  Voice/LiveKit=not configured (LIVEKIT_URL not set)")
+    logger.info("\n".join(summary))
+
+
+# Run validation at import time so the app refuses to start if config is invalid
+validate_startup_config()
