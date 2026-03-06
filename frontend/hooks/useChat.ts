@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from './useAuth';
 import { API_URL } from '@/lib/config';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
+import { trackEvent } from '@/lib/analytics';
 import type {
   Message,
   PanelData,
@@ -396,7 +397,13 @@ export const useChat = () => {
 
       // Add new message to conversation (keep all previous messages including company cards)
       setMessages(prev => [...prev, botMessage]);
-      
+
+      // Analytics: chat message sent (no PII - only length)
+      trackEvent('chat_message_sent', { message_length: content.trim().length });
+      if (data.panel_data?.companies?.length) {
+        trackEvent('companies_viewed', { companies_count: data.panel_data.companies.length });
+      }
+
       if (data.extracted_fields && Object.keys(data.extracted_fields).length > 0) {
         debugLog('Silently extracted fields');
         const filteredExtracted = filterProfile(data.extracted_fields);

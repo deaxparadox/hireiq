@@ -3,6 +3,8 @@ import { Manrope, Inter, DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/g
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 import { SettingsProvider } from "@/contexts/SettingsContext";
+import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 
 const manrope = Manrope({
   subsets: ["latin"],
@@ -48,11 +50,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${manrope.variable} ${inter.variable} ${dmSerif.variable} ${plusJakarta.variable}`}>
       <body className={`${manrope.className} antialiased`}>
-        <SettingsProvider>
-          <ToastProvider>
-            {children}
-          </ToastProvider>
-        </SettingsProvider>
+        <PostHogProvider>
+          <PostHogPageView />
+          <SettingsProvider>
+            <ToastProvider>
+              {children}
+            </ToastProvider>
+          </SettingsProvider>
+        </PostHogProvider>
       </body>
     </html>
   );

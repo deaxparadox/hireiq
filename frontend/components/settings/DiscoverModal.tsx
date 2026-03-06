@@ -16,6 +16,7 @@ import SignupNudgeModal from '../ui/SignupNudgeModal';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import { API_URL } from '@/lib/config';
+import { trackEvent } from '@/lib/analytics';
 import type { Company } from '../../types';
 
 /**
@@ -193,10 +194,12 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
             // Company was already saved - just sync state
             await fetchSavedCompanies();
             toast.info('Already saved', `${company.name} is already in your Saved list.`);
+            trackEvent('company_saved', { already_saved: true, source: 'discover' });
           } else {
             // New save
             setSavedCompanyIds(prev => [...prev, companyId]);
             toast.success('Company saved', `${company.name} added to your list`);
+            trackEvent('company_saved', { already_saved: false, source: 'discover' });
           }
         } else {
           // Simple error handling

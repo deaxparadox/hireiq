@@ -11,6 +11,7 @@ import PowerSkillsAssessment from './PowerSkillsAssessment';
 import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
+import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
 
 interface ProfileModalProps {
@@ -262,6 +263,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         setShowFormView(true);
         if (onProfileUpdate) onProfileUpdate(merged);
         toast.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
+        trackEvent('profile_saved');
       } catch (e) {
         debugError('Error checking profile:', e);
       }
@@ -336,6 +338,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         }
 
         toast.success('Profile saved', 'Your changes have been saved.');
+        trackEvent('profile_saved');
       } else {
         if (onProfileUpdate) {
           onProfileUpdate(profileData);
