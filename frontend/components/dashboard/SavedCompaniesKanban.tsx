@@ -2,8 +2,7 @@
 // Parent component - GTM Pipeline with 2-panel layout: MY COMPANIES + CONNECT & ENGAGE
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search, X, ArrowLeft } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -120,8 +119,7 @@ interface SavedCompaniesKanbanProps {
   backRoute?: string;
 }
 
-export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage, backRoute }: SavedCompaniesKanbanProps) {
-  const router = useRouter();
+export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: SavedCompaniesKanbanProps) {
   // Core state
   const [companies, setCompanies] = useState<SavedCompany[]>([]);
   const [loading, setLoading] = useState(false);
@@ -738,29 +736,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage, bac
 
   const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
 
-  const handleBack = () => {
-    if (backRoute) {
-      router.push(backRoute);
-    } else {
-      onClose();
-    }
-  };
-
   return (
     <div className={wrapperClass} style={pageBg}>
       <div className="shrink-0 border-b flex flex-col gap-2 px-4 py-3" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            {embedInPage && (
-              <button
-                onClick={handleBack}
-                aria-label="Back"
-                className="p-1.5 rounded-full shrink-0 hover:opacity-70 transition-opacity"
-                style={{ color: 'var(--landing-text-muted)' }}
-              >
-                <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
-              </button>
-            )}
             <h1 className="text-[20px] font-semibold tracking-[-0.01em] leading-tight" style={{ color: 'var(--landing-text)' }}>
               Shortlist
             </h1>

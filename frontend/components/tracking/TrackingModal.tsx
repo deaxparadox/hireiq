@@ -4,7 +4,6 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import {
   X,
   Activity,
@@ -19,8 +18,7 @@ import {
   Briefcase,
   ChevronRight,
   Calendar,
-  RefreshCw,
-  ArrowLeft
+  RefreshCw
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
@@ -91,22 +89,13 @@ const ACTIVITY_ICONS: Record<string, typeof Building2> = {
   reminder_completed: CheckCircle2,
 };
 
-const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNavigateToAuth, onNewChat, embedInPage, backRoute }) => {
-  const router = useRouter();
+const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNavigateToAuth, onNewChat, embedInPage }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [summary, setSummary] = useState<TrackingSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const { session } = useAuth();
-
-  const handleBack = () => {
-    if (backRoute) {
-      router.push(backRoute);
-    } else {
-      onClose();
-    }
-  };
 
   // Fetch tracking summary on mount (only for authenticated users)
   useEffect(() => {
@@ -174,16 +163,6 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     <div className={wrapperClass}>
       <div className="px-6 py-4 border-b shrink-0" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
         <div className="flex items-center gap-4">
-          {embedInPage && (
-            <button
-              onClick={handleBack}
-              aria-label="Back"
-              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          )}
           <div className="flex items-center gap-3 flex-1">
             <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)' }}>
               <Activity className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />

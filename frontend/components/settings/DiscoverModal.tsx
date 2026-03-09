@@ -4,8 +4,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { X, Building2, Loader2, ArrowLeft } from 'lucide-react';
+import { X, Building2, Loader2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -37,8 +36,7 @@ interface DiscoverModalProps {
   backRoute?: string;
 }
 
-const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth, embedInPage, backRoute }) => {
-  const router = useRouter();
+const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth, embedInPage }) => {
   // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
@@ -279,28 +277,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
     : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
 
-  const handleBack = () => {
-    if (backRoute) {
-      router.push(backRoute);
-    } else {
-      onClose();
-    }
-  };
-
   return (
     <div className={wrapperClass}>
       <div className="px-6 py-4 border-b shrink-0" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
         <div className="flex items-center gap-4">
-          {embedInPage && (
-            <button
-              onClick={handleBack}
-              aria-label="Back"
-              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          )}
           <div className="flex-1">
             <h2 className="text-xl font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Matches</h2>
             <p className="text-sm mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Companies that match your profile and goals.</p>

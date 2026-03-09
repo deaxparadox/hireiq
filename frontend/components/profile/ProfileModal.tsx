@@ -3,9 +3,8 @@
 
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
-import { XMarkIcon, ArrowLeftIcon } from '@heroicons/react/24/outline';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -129,9 +128,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   userToken,
   startWithVoice = true,
   embedInPage,
-  backRoute,
 }) => {
-  const router = useRouter();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
@@ -482,28 +479,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     ? 'flex-1 flex flex-col min-h-0 overflow-hidden bg-[var(--color-background)]'
     : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]';
 
-  const handleBack = () => {
-    if (backRoute) {
-      router.push(backRoute);
-    } else {
-      onClose();
-    }
-  };
-
   return (
     <div className={wrapperClass}>
       <div className="shrink-0 px-4 sm:px-6 py-4 sm:py-5 border-b relative" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/30 to-transparent opacity-80" aria-hidden />
         <div className="flex items-center gap-4 relative">
-          {embedInPage && (
-            <button
-              onClick={handleBack}
-              aria-label="Back"
-              className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-all duration-200"
-            >
-              <ArrowLeftIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-          )}
           <div className="flex-1 min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
               {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
@@ -561,7 +541,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 border-b-2 -mb-px ${
+                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200  ${
                     activeTab === tab.key
                       ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
                       : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'

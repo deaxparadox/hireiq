@@ -1,64 +1,30 @@
-# Create .gitignore to exclude unnecessary files
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-env/
-venv/
-ENV/
-.venv
-*.egg-info/
-.pytest_cache/
-
-# Node
+# Dependencies
 node_modules/
+
+# Next.js build output
 .next/
 out/
 dist/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
 # Environment variables
 .env
 .env.local
 .env.production
 
-# IDEs
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# IDE/OS
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# OS
 .DS_Store
 Thumbs.db
 
-# Database
-*.db
-*.sqlite
-*.sqlite3
-career_advisor.db
-
-# Logs
-*.log
-
-# Dependencies
-frontend/package-lock.json
-frontend/yarn.lock
-backend/Pipfile.lock
-
-
-# ML Pipeline
-ml_pipeline/models/*
-!ml_pipeline/models/.gitkeep
-review_batches/*.json
-*.db
-*.pt
-*.bin
-*.pkl
-EOF
+# Deploy
 .vercel
