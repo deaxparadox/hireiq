@@ -200,8 +200,8 @@ export default function SuggestedContacts({
       <div className="px-4 py-3 border-b border-gray-100">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4 text-[var(--color-accent)]" />
-            <h3 className="text-sm font-semibold text-gray-900">
+            <Users className="w-4 h-4" style={{ color: 'var(--color-text-primary)' }} />
+            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
               Suggested Contacts
             </h3>
             {getSourceBadge()}
@@ -250,9 +250,10 @@ export default function SuggestedContacts({
                   <button
                     key={index}
                     onClick={() => handleLinkedInSearch(search.url)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-[var(--color-accent)] text-white text-sm font-medium rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors"
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors"
+                    style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
                   >
-                    <Search className="w-4 h-4" />
+                    <Search className="w-4 h-4" style={{ color: '#ffffff' }} />
                     {search.label}
                   </button>
                 ))}
@@ -285,7 +286,8 @@ export default function SuggestedContacts({
                 <button
                   key={index}
                   onClick={() => handleLinkedInSearch(search.url)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:bg-[var(--color-accent-subtle)] rounded-md border border-[var(--color-accent-light)] transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-md border transition-colors"
+                  style={{ color: 'var(--color-accent)', borderColor: 'var(--color-border)' }}
                   title={search.query}
                 >
                   <ExternalLink className="w-3 h-3" />

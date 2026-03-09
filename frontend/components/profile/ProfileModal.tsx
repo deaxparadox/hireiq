@@ -21,9 +21,9 @@ interface ProfileModalProps {
   currentProfile?: ProfileData;
   onProfileUpdate?: (profile: ProfileData) => void;
   userToken?: string;
-  /** When true (e.g. Personalize flow), show voice first then form after save. When false (Profile button), show form immediately with fetched data. */
   startWithVoice?: boolean;
-  onSearchIndustry?: (industry: string) => void;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
 // All profile fields for accurate completion calculation
@@ -127,7 +127,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   onProfileUpdate,
   userToken,
   startWithVoice = true,
-  onSearchIndustry
+  embedInPage,
 }) => {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
@@ -141,16 +141,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [profileCheckDone, setProfileCheckDone] = useState(!startWithVoice);
   const hasShownCompleteToast = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Throttle GET /user/profile: skip if we fetched in the last 2s (avoids storm when token/session re-run effects)
+  const lastProfileFetchAt = useRef<number>(0);
+  const PROFILE_FETCH_THROTTLE_MS = 2000;
   // Ref for portfolio cache clear (used when profile is saved so Persona tab can regenerate)
   const portfolioCacheClearRef = useRef<{ clearCache?: () => void }>({});
-
-  // Wrapper: close modal first, then trigger industry search after brief delay
-  const handleSearchIndustry = (industry: string) => {
-    onClose();
-    setTimeout(() => {
-      onSearchIndustry?.(industry);
-    }, 150);
-  };
+  // Refs for callbacks used in profile-fetch effects so deps stay stable and we avoid request storms (GET /user/profile)
+  const onProfileUpdateRef = useRef(onProfileUpdate);
+  const toastRef = useRef(toast);
+  onProfileUpdateRef.current = onProfileUpdate;
+  toastRef.current = toast;
 
   const REQUIRED_PROFILE_FIELDS = [
     'resume_full_name', 'resume_email', 'target_role', 'target_industry',
@@ -195,6 +195,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     let cancelled = false;
     const check = async () => {
+      if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
+      lastProfileFetchAt.current = Date.now();
       try {
         const response = await fetch(`${API_URL}/user/profile`, {
           method: 'GET',
@@ -221,7 +223,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           };
           setProfileData(merged);
           setShowFormView(true);
-          if (onProfileUpdate) onProfileUpdate(merged);
+          onProfileUpdateRef.current?.(merged);
         }
       } catch (e) {
         if (!cancelled) setProfileCheckDone(true);
@@ -230,13 +232,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     };
     check();
     return () => { cancelled = true; };
-  }, [isOpen, startWithVoice, userToken, onProfileUpdate]);
+  }, [isOpen, startWithVoice, userToken]);
 
   // Poll GET /user/profile when in voice flow; when complete, fetch profile and switch to form view (no redirect)
   useEffect(() => {
     if (!isOpen || !userToken || !startWithVoice || showFormView || !profileCheckDone) return;
 
     const fetchAndShowForm = async () => {
+      if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
+      lastProfileFetchAt.current = Date.now();
       try {
         const response = await fetch(`${API_URL}/user/profile`, {
           method: 'GET',
@@ -264,6 +268,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         if (onProfileUpdate) onProfileUpdate(merged);
         toast.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
         trackEvent('profile_saved');
+        onProfileUpdateRef.current?.(merged);
+        toastRef.current?.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
       } catch (e) {
         debugError('Error checking profile:', e);
       }
@@ -280,7 +286,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       clearTimeout(startDelay);
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone, onProfileUpdate, toast]);
+  }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone]);
   
 
   // Handle field change - accepts strings, numbers, and arrays (for resume fields)
@@ -469,12 +475,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const isCheckingProfile = startWithVoice && !profileCheckDone;
   const isVoiceView = startWithVoice && profileCheckDone && !showFormView;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 overflow-hidden bg-[var(--color-background)]'
+    : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]';
+
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]">
-      <div className="shrink-0 px-4 sm:px-6 py-5 sm:py-6 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)] relative">
+    <div className={wrapperClass}>
+      <div className="shrink-0 px-4 sm:px-6 py-4 sm:py-5 border-b relative" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/30 to-transparent opacity-80" aria-hidden />
-        <div className="flex items-start justify-between gap-4 relative">
-          <div className="min-w-0">
+        <div className="flex items-center gap-4 relative">
+          <div className="flex-1 min-w-0">
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
               {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
             </h2>
@@ -482,13 +492,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
             </p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-all duration-200"
-          >
-            <XMarkIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
+          {!embedInPage && (
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-all duration-200"
+            >
+              <XMarkIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -501,21 +513,35 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         </div>
       ) : isVoiceView ? (
-        <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-bg-gradient-start)] bg-gradient-to-b from-[var(--color-bg-gradient-start)] to-[var(--color-bg-gradient-mid)]">
+        <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-background)]">
           <div className="w-full max-w-2xl animate-fade-in">
             <AkiraOnboarding onClose={() => {}} />
           </div>
         </div>
       ) : (
         <>
-          <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-[var(--shadow-sm)]">
+          {startWithVoice && (
+            <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-[var(--color-border)] bg-[var(--color-accent-subtle)] flex items-center justify-between gap-4 flex-wrap">
+              <p className="text-sm text-[var(--color-text-secondary)]">
+                You can also complete your profile by talking to Akira.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowFormView(false)}
+                className="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-accent)] text-[var(--color-text-inverse)] hover:bg-[var(--color-accent-hover)] transition-colors"
+              >
+                Start voice interview
+              </button>
+            </div>
+          )}
+          <div className="shrink-0 border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
             <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto scrollbar-thin py-1" aria-label="Profile sections">
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 border-b-2 -mb-px ${
+                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200  ${
                     activeTab === tab.key
                       ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
                       : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'
@@ -542,7 +568,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     userToken={userToken}
                     manualTrigger={true}
                     onCacheClear={portfolioCacheClearRef as unknown as () => void}
-                    onSearchIndustry={onSearchIndustry ? handleSearchIndustry : undefined}
                   />
                 </div>
               )}
@@ -561,11 +586,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-6 py-2.5 rounded-xl bg-[var(--color-accent)] text-white font-semibold text-sm shadow-sm hover:bg-[var(--color-accent-hover)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-[var(--color-accent)] transition-all duration-200"
+                className="px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm hover:opacity-90 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">
-                    <span className="auth-spinner w-4 h-4 border-2" aria-hidden />
+                    <span className="auth-spinner w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden />
                     Saving...
                   </span>
                 ) : (

@@ -32,9 +32,11 @@ interface DiscoverModalProps {
   onClose: () => void;
   onNewChat: () => void;
   onNavigateToAuth?: () => void;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
-const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth }) => {
+const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth, embedInPage }) => {
   // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
@@ -271,22 +273,28 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
   if (!isOpen) return null;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
+    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header - simplified, no back button */}
-      <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Matches</h2>
-            <p className="text-sm text-gray-500 mt-0.5">These companies match your profile and hiring goals right now.</p>
+    <div className={wrapperClass}>
+      <div className="px-6 py-4 border-b shrink-0" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+        <div className="flex items-center gap-4">
+          <div className="flex-1">
+            <h2 className="text-xl font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Matches</h2>
+            <p className="text-sm mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Companies that match your profile and goals.</p>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-          </button>
+          {!embedInPage && (
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
       </div>
 
@@ -306,7 +314,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       <div className="flex-1 overflow-hidden">
         {/* Anonymous users: Show empty state ONLY */}
         {!session?.access_token && (
-          <div className="h-full flex items-center justify-center p-8 bg-gray-50">
+          <div className="h-full flex items-center justify-center p-8" style={{ backgroundColor: 'var(--color-background)' }}>
             <MatchesEmptyState
               onSignUp={() => onNavigateToAuth?.()}
               onExplore={() => {
@@ -319,9 +327,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
         {/* Authenticated users: Show curated matches directly */}
         {session?.access_token && (
-          <div className="h-full flex flex-col bg-gray-50">
+          <div className="h-full flex flex-col" style={{ backgroundColor: 'var(--color-background)' }}>
             {/* Companies Grid */}
-            <div className="flex-1 overflow-y-auto px-8 py-6">
+            <div className="flex-1 overflow-y-auto px-6 py-5">
               <div className="max-w-5xl mx-auto">
                 {/* Onboarding Banner - shows for first-time users */}
                 <MatchesOnboarding
@@ -334,10 +342,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Loading State with Skeleton */}
                 {loading && (
                   <div className="space-y-4">
-                    {/* Enrichment loading message for authenticated users */}
-                    <div className="text-center text-sm text-gray-500 mb-4 flex items-center justify-center gap-2">
+                    <div className="text-center text-sm mb-4 flex items-center justify-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      Personalizing matches based on your profile...
+                      Personalizing matches...
                     </div>
                     {/* Skeleton grid - 8 skeletons for curated feel */}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
@@ -351,16 +358,16 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Error State */}
                 {error && !loading && (
                   <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <p className="text-gray-500">{error}</p>
+                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40" style={{ color: 'var(--color-text-muted)' }} />
+                    <p style={{ color: 'var(--color-text-muted)' }}>{error}</p>
                   </div>
                 )}
 
                 {/* Empty State */}
                 {!loading && !error && companies.length === 0 && (
                   <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <p className="text-gray-500">No companies found</p>
+                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40" style={{ color: 'var(--color-text-muted)' }} />
+                    <p style={{ color: 'var(--color-text-muted)' }}>No companies found</p>
                   </div>
                 )}
 
@@ -403,9 +410,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Results count */}
                 {!loading && companies.length > 0 && (
-                  <div className="mt-6 text-center text-sm text-gray-400">
-                    Showing {companies.length} curated matches
-                    <span className="ml-1 text-[var(--color-accent)]">• Personalized for you</span>
+                  <div className="mt-6 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                    Showing {companies.length} matches
+                    <span className="ml-1" style={{ color: 'var(--color-text-primary)' }}>· Personalized for you</span>
                   </div>
                 )}
               </div>

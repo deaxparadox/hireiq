@@ -1,34 +1,35 @@
 /* frontend/styles/tokens.css */
-/* Design tokens - CSS Custom Properties */
+/* Minimal, clean theme (Medium-like): light bg, dark text, soft borders */
 
 :root {
-  /* Warm, professional color palette with subtle polish */
-  --color-background: #FAFAF8;
+  /* Surfaces - clean white / off-white */
+  --color-background: #FAFAFA;
   --color-card: #FFFFFF;
-  --color-border: #E5E5E0;
-  --color-border-light: #F0F0EC;
+  --color-border: #e5e5e5;
+  --color-border-light: #f0f0f0;
 
-  /* Refined text colors with warmer undertones */
-  --color-text-primary: #1A1A18;
-  --color-text-secondary: #52524D;
-  --color-text-muted: #8A8A82;
-  --color-text-inverse: #FFFFFF;
+  /* Text - always readable: dark on light */
+  --color-text-primary: #1a1a1a;
+  --color-text-secondary: #444444;
+  --color-text-muted: #757575;
+  --color-text-inverse: #ffffff;
 
-  /* Accent colors - refined purple */
-  --color-accent: #6C5CE7;
-  --color-accent-hover: #5B4BD5;
-  --color-accent-light: #EDE9FF;
-  --color-accent-subtle: #F6F4FF;
+  /* Primary CTA only - single dark button with white text */
+  --color-accent: #1a1a1a;
+  --color-accent-hover: #000000;
+  --color-accent-light: #f5f5f5;
+  --color-accent-subtle: #fafafa;
 
-  /* Warm highlight for special elements */
-  --color-warm-bg: #FAF9F6;
-  --color-warm-border: #EAE8E0;
+  /* Subtle highlights */
+  --color-warm-bg: #fafafa;
+  --color-warm-border: #eaeaea;
 
-  /* Background gradient colors */
-  --color-bg-gradient-start: #FAFAF8;
-  --color-bg-gradient-mid: #F8F7F5;
-  --color-bg-gradient-end: #FAF9F7;
+  /* Flat theme */
+  --color-bg-gradient-start: #FAFAFA;
+  --color-bg-gradient-mid: #FAFAFA;
+  --color-bg-gradient-end: #FAFAFA;
 
+  /* Semantic */
   --color-success: #10B981;
   --color-success-light: #D1FAE5;
   --color-error: #EF4444;
@@ -64,4 +65,25 @@
 
   /* Card typography */
   --font-family-card: var(--font-card), 'Plus Jakarta Sans', -apple-system, sans-serif;
+
+  /* Landing - minimal, same as global */
+  --landing-bg: #FAFAF7;
+  --landing-text: #1a1a1a;
+  --landing-text-muted: #757575;
+  --landing-text-body: #444444;
+  --landing-cta-bg: #1a1a1a;
+  --landing-cta-text: #ffffff;
+  --landing-tag-bg: #1a1a1a;
+  --landing-step-tag-bg: #f5f5f5;
+  --landing-border: #e5e5e5;
+  --landing-footer-text: #757575;
+  --landing-footer-bg: #1a1a1a;
+  --landing-pad: clamp(48px, 8vw, 128px);
+  --landing-header-height: 75px;
+  --landing-footer-height: 69px;
+}
+
+/* Landing footer: default bg from token, overridden by Tailwind at 900px+ */
+.landing-footer-bg {
+  background-color: var(--landing-footer-bg);
 }

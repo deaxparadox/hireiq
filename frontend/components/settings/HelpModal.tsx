@@ -4,11 +4,14 @@
 "use client";
 
 import React, { useState } from 'react';
-import { X, Search, ChevronDown, ChevronUp, BookOpen, Video, MessageCircle, Mail, HelpCircle, Briefcase, User, Shield } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { X, Search, ChevronDown, ChevronUp, BookOpen, Video, MessageCircle, Mail, HelpCircle, Briefcase, User, Shield, ArrowLeft } from 'lucide-react';
 
 interface HelpModalProps {
   isOpen: boolean;
   onClose: () => void;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
 interface FAQItem {
@@ -60,10 +63,19 @@ const TABS: { key: HelpCategory; label: string; icon: typeof HelpCircle }[] = [
   { key: 'Privacy', label: 'Privacy', icon: Shield },
 ];
 
-const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
+const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, backRoute }) => {
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<HelpCategory>('all');
   const [expandedFAQ, setExpandedFAQ] = useState<number | null>(null);
+
+  const handleBack = () => {
+    if (backRoute) {
+      router.push(backRoute);
+    } else {
+      onClose();
+    }
+  };
 
   const filteredFAQs = FAQ_ITEMS.filter(item => {
     const matchesSearch = searchQuery === '' ||
@@ -75,19 +87,33 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
+    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header */}
+    <div className={wrapperClass}>
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Help Center</h2>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-          </button>
+        <div className="flex items-center gap-4">
+          {embedInPage && (
+            <button
+              onClick={handleBack}
+              aria-label="Back"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+            </button>
+          )}
+          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Help Center</h2>
+          {!embedInPage && (
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+            </button>
+          )}
         </div>
       </div>
 

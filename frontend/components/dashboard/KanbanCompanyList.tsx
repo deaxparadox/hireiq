@@ -32,6 +32,8 @@ function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): Inlin
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
 interface KanbanCompanyListProps {
+  /** When true, the parent renders the column header (keeps kanban columns consistent). */
+  hideHeader?: boolean;
   companies: SavedCompany[];
   jobsLoading: string | null;
   // Jobs data per company
@@ -52,6 +54,7 @@ interface KanbanCompanyListProps {
 }
 
 export default function KanbanCompanyList({
+  hideHeader = false,
   companies,
   jobsLoading,
   companyJobs,
@@ -83,34 +86,21 @@ export default function KanbanCompanyList({
   };
 
   return (
-    <div className="flex-1 min-w-[400px] max-w-[500px] flex flex-col">
-      {/* Column Header */}
-      <div className="rounded-t-lg border-t border-l border-r p-3 min-h-[56px] bg-[var(--color-accent-subtle)] border-[var(--color-accent-light)]">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Heart className="w-4 h-4 text-[var(--color-accent)]" />
-            <h3 className="font-semibold text-gray-800">Prospects</h3>
-          </div>
+    <div className="flex flex-col min-h-0">
+      {!hideHeader && (
+        <div className="flex items-center justify-between shrink-0 pb-3">
+          <h2 className="text-[14px] font-medium leading-none" style={{ color: 'var(--landing-text)' }}>Prospects</h2>
           <div className="flex items-center gap-2">
             {companies.length > 0 && (
-              <button
-                onClick={onClearAll}
-                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50 transition-colors"
-                title="Clear all companies"
-              >
-                Clear All
-              </button>
+              <button onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 transition-opacity" style={{ color: 'var(--landing-text-muted)' }} title="Remove all">Clear all</button>
             )}
-            <span className="bg-white text-gray-600 text-sm px-2 py-1 rounded">
-              {companies.length}
-            </span>
+            <span className="text-[14px] tabular-nums" style={{ color: 'var(--landing-text-muted)' }}>{companies.length}</span>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Column Content */}
-      <div className="border-l border-r border-b rounded-b-lg bg-[var(--color-background)] flex-1 overflow-y-auto p-3">
-        <div className="space-y-4">
+      {/* Parent column owns scrolling for a consistent kanban feel */}
+      <div className="space-y-3">
           {companies.map(company => {
             const companyName = company.company_data.name;
             const showJobs = canShowJobs(company);
@@ -175,31 +165,28 @@ export default function KanbanCompanyList({
                   onStatusChange={onStatusChange ? (newStatus) => onStatusChange(company.id, newStatus) : undefined}
                 />
 
-                {/* Tier C fallback - shown when jobs section is disabled (no matches / unverified) */}
+                {/* Tier C fallback - minimal, keep actions clear */}
                 {!showJobs && (
-                  <div className="mt-2 p-3 bg-[var(--color-accent-subtle)] rounded-lg border border-[var(--color-accent-light)]">
-                    <div className="flex items-center gap-2 text-xs text-[var(--color-accent)] mb-3">
-                      <span className="text-[var(--color-accent)]">ℹ</span>
-                      <span>
-                        {company.company_data.tier === 'C'
-                          ? 'No matching jobs for your profile'
-                          : 'Jobs unavailable'}
-                      </span>
-                    </div>
+                  <div className="mt-2 p-3 rounded-lg border" style={{ backgroundColor: 'var(--color-accent-subtle)', borderColor: 'var(--color-border)' }}>
+                    <p className="text-xs mb-3" style={{ color: 'var(--color-text-muted)' }}>
+                      {company.company_data.tier === 'C' ? 'No matching jobs for your profile' : 'Jobs unavailable'}
+                    </p>
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => onConnectAnyway(company)}
-                        className="flex-1 text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-2 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center justify-center gap-1"
+                        className="flex-1 text-xs px-3 py-2 rounded-md font-medium flex items-center justify-center gap-1 transition-colors"
+                        style={{ backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent)' }}
                       >
                         <Users className="w-3.5 h-3.5" />
-                        Connect Anyway
+                        Connect anyway
                       </button>
                       <button
                         onClick={() => onSaveForAlerts(company)}
-                        className="flex-1 text-xs bg-white text-gray-700 px-3 py-2 rounded-md hover:bg-gray-100 transition-colors font-medium flex items-center justify-center gap-1 border border-gray-300"
+                        className="flex-1 text-xs px-3 py-2 rounded-md font-medium flex items-center justify-center gap-1 border transition-colors"
+                        style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
                       >
                         <Bell className="w-3.5 h-3.5" />
-                        Save for Job Alerts
+                        Save for alerts
                       </button>
                     </div>
                   </div>
@@ -209,13 +196,14 @@ export default function KanbanCompanyList({
           })}
 
           {companies.length === 0 && (
-            <div className="text-center py-12 text-gray-500">
-              <Heart className="w-12 h-12 mx-auto mb-3 text-gray-300" />
-              <p className="text-sm font-medium">No companies saved yet</p>
-              <p className="text-xs mt-1">Save companies from chat to track them here</p>
+            <div className="text-center py-12" style={{ color: 'var(--landing-text-muted)' }}>
+              <Heart className="w-10 h-10 mx-auto mb-3 opacity-50" strokeWidth={1.2} />
+              <p className="text-[14px] font-medium" style={{ color: 'var(--landing-text)' }}>Your shortlist is empty</p>
+              <p className="text-[14px] mt-1 max-w-[260px] mx-auto leading-relaxed">
+                Save companies from Explore or Matches to track them here.
+              </p>
             </div>
           )}
-        </div>
       </div>
     </div>
   );

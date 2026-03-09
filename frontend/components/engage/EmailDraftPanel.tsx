@@ -6,6 +6,8 @@ import { debugError } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
 
 interface EmailDraftPanelProps {
+  /** When true, renders without its own card chrome (used inside the 3-column pipeline view). */
+  embedded?: boolean;
   contact: {
     id: string;
     full_name: string;
@@ -78,7 +80,7 @@ function saveToCache(cacheKey: string, data: CachedDraft): void {
   }
 }
 
-export default function EmailDraftPanel({ contact, company, job, onClose, onEmailSent }: EmailDraftPanelProps) {
+export default function EmailDraftPanel({ embedded = false, contact, company, job, onClose, onEmailSent }: EmailDraftPanelProps) {
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [draftState, setDraftState] = useState<DraftState>('idle');
@@ -302,30 +304,10 @@ export default function EmailDraftPanel({ contact, company, job, onClose, onEmai
     }
   };
 
-  return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
-      {/* Header */}
-      <div className="flex justify-between items-start px-4 py-3 border-b border-gray-100">
-        <div>
-          <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-[var(--color-accent)]" />
-            <h3 className="font-semibold text-gray-900 text-sm">Engage</h3>
-          </div>
-          <p className="text-xs text-gray-500 mt-0.5">
-            To: {contact.full_name} at {company.name}
-          </p>
-        </div>
-        {onClose && (
-          <button
-            onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-      </div>
+  const contentPadding = embedded ? '' : 'p-4';
 
-      <div className="p-4 space-y-4">
+  const content = (
+      <div className={`${contentPadding} space-y-4`}>
         {draftState === 'loading' ? (
           <div className="flex items-center justify-center py-8">
             <RefreshCw className="w-5 h-5 animate-spin text-[var(--color-accent)]" />
@@ -521,6 +503,46 @@ export default function EmailDraftPanel({ contact, company, job, onClose, onEmai
           </>
         )}
       </div>
+  );
+
+  if (embedded) {
+    // Embedded mode avoids duplicate headers inside the column shell.
+    return (
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-xs text-gray-500">
+            To: <span className="text-gray-900 font-medium">{contact.full_name}</span> · {company.name}
+          </p>
+        </div>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+      {/* Header */}
+      <div className="flex justify-between items-start px-4 py-3 border-b border-gray-100">
+        <div>
+          <div className="flex items-center gap-2">
+            <Mail className="w-4 h-4 text-[var(--color-accent)]" />
+            <h3 className="font-semibold text-gray-900 text-sm">Engage</h3>
+          </div>
+          <p className="text-xs text-gray-500 mt-0.5">
+            To: {contact.full_name} at {company.name}
+          </p>
+        </div>
+        {onClose && (
+          <button
+            onClick={onClose}
+            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      {content}
     </div>
   );
 }
