@@ -7,6 +7,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
+import { trackEvent } from '@/lib/analytics';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -337,10 +338,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             // Company was already saved - just sync state
             await fetchSavedCompanies();
             toast.info('Already saved', `${company.name} is already in your Saved list.`);
+            trackEvent('company_saved', { already_saved: true });
           } else {
             // New save
             setSavedCompanyIds(prev => [...prev, companyId]);
             toast.success('Company saved', `${company.name} added to your list`);
+            trackEvent('company_saved', { already_saved: false });
           }
         } else {
           // Simple error handling

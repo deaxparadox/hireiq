@@ -57,13 +57,6 @@ const MainLayout = () => {
     sendMessageRef.current = fn;
   }, []);
 
-  // Handler for industry search from PortfolioRenderer → closes modal, sends chat message
-  const handleSearchIndustry = useCallback((industry: string) => {
-    if (sendMessageRef.current) {
-      sendMessageRef.current(`Show me companies in ${industry}`);
-    }
-  }, []);
-
   // Show loading spinner while authentication is initializing
   if (authLoading) {
     return (
@@ -92,7 +85,7 @@ const MainLayout = () => {
               <Menu className="w-6 h-6 text-[var(--color-text-secondary)]" />
             )}
           </button>
-          <span className="text-lg font-semibold text-[var(--color-text-primary)]">InterestInk</span>
+          <span className="text-lg font-semibold text-[var(--color-text-primary)]">Trajectry</span>
           <div className="w-10" /> {/* Spacer for centering */}
         </div>
       )}
@@ -117,7 +110,6 @@ const MainLayout = () => {
           profile={profile}
           sessionId={sessionId}
           onProfileUpdate={handleProfileUpdate}
-          onSearchIndustry={handleSearchIndustry}
         />
       </div>
 

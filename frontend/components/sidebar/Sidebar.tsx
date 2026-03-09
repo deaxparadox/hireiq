@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   Plus,
@@ -25,16 +25,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { API_URL } from '@/lib/config';
 import { debugError, debugLog } from '../../lib/debugLog';
-import ProfileModal from '../profile/ProfileModal';
 import { ConfirmModal } from '../ui/ConfirmModal';
-import SavedCompaniesKanban from '../dashboard/SavedCompaniesKanban';
-import SettingsModal from '../settings/SettingsModal';
-import LanguageSelector from '../settings/LanguageSelector';
-import HelpModal from '../settings/HelpModal';
-import TasksModal from '../settings/TasksModal';
 import UpgradePlanModal from '../settings/UpgradePlanModal';
-import DiscoverModal from '../settings/DiscoverModal';
-import TrackingModal from '../tracking/TrackingModal';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -43,45 +35,37 @@ interface SidebarProps {
   sessionId?: string;
   onProfileUpdate?: (profile: Record<string, any>) => void;
   onFileUpload?: (file: File) => void;
-  onSearchIndustry?: (industry: string) => void;
+  onNewChat?: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpdate, onFileUpload, onSearchIndustry }) => {
+const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpdate, onFileUpload, onNewChat }) => {
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
-  const [showProfileModal, setShowProfileModal] = useState(false);
   const [databaseProfile, setDatabaseProfile] = useState<Record<string, any>>({});
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
-  const profileButtonRef = useRef<HTMLButtonElement>(null);
-  const [showKanban, setShowKanban] = useState(false);
+  const profileButtonRef = useRef<HTMLAnchorElement>(null);
   const [userRole, setUserRole] = useState<string>('user');
-  const [showSettingsModal, setShowSettingsModal] = useState(false);
-  const [showLanguageSelector, setShowLanguageSelector] = useState(false);
-  const [languageSelectorPosition, setLanguageSelectorPosition] = useState({ x: 0, y: 0 });
-  const [showHelpModal, setShowHelpModal] = useState(false);
-  const [showTasksModal, setShowTasksModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [showDiscoverModal, setShowDiscoverModal] = useState(false);
-  const [showTrackingModal, setShowTrackingModal] = useState(false);
   const [showDeleteDataConfirm, setShowDeleteDataConfirm] = useState(false);
 
-  const { user, signOut, session, loading: authLoading } = useAuth();
+  const { user, signOut, session } = useAuth();
   const toast = useToast();
-  const searchParams = useSearchParams();
+  const pathname = usePathname();
   const router = useRouter();
 
-  // Personalize flow: require login first; redirect to login with returnUrl if not authenticated
-  useEffect(() => {
-    if (authLoading) return;
-    if (searchParams.get('view') !== 'profile') return;
-    if (!user) {
-      const returnUrl = encodeURIComponent('/app?view=profile');
-      router.replace(`/auth/login?returnUrl=${returnUrl}`);
-      return;
-    }
-    setActiveNav('profile');
-    setShowProfileModal(true);
-  }, [searchParams, user, authLoading, router]);
+  // Derive active nav from pathname for highlighting
+  const activeNav =
+    pathname === '/app/profile'
+      ? 'profile'
+      : pathname === '/app/matches'
+        ? 'discover'
+        : pathname === '/app/pipeline'
+          ? 'saved'
+          : pathname === '/app/tracking'
+            ? 'tracking'
+            : pathname === '/app/chat' || pathname === '/app'
+              ? 'home'
+              : 'home';
 
   // Calculate profile completion based on database profile (27 total fields)
   const calculateProfileCompletion = (profile: Record<string, any>) => {
@@ -97,17 +81,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     });
 
     return Math.round((filledFields.length / TOTAL_FIELDS) * 100);
-  };
-
-  const handleNewChat = () => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('force_new_chat', 'true');
-      localStorage.removeItem('career_advisor_session');
-      sessionStorage.removeItem('chat_session_state');
-      sessionStorage.removeItem('chat_messages');
-      sessionStorage.removeItem('chat_artifacts');
-      window.location.reload();
-    }
   };
 
   const handleMouseEnterProfile = () => {
@@ -165,18 +138,13 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
   };
 
+  // Fetch profile/role when user identity is known; use user id so token refresh doesn't retrigger (avoids GET /user/profile storm and 429s)
   useEffect(() => {
-    if (session?.access_token) {
+    if (session?.access_token && session?.user?.id) {
       fetchDatabaseProfile();
       fetchUserRole();
     }
-  }, [session?.access_token]);
-
-  useEffect(() => {
-    if (showProfileModal && session?.access_token) {
-      fetchDatabaseProfile();
-    }
-  }, [showProfileModal, session?.access_token]);
+  }, [session?.user?.id]);
 
   const handleAdminAction = async (action: string) => {
     setShowAccountDropdown(false);
@@ -214,23 +182,20 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       case 'logout':
         if (user) {
           await signOut();
+          router.push('/');
         }
         break;
       case 'settings':
-        setShowSettingsModal(true);
+        router.push('/app/settings');
         break;
       case 'language':
-        if (event) {
-          const rect = (event.target as HTMLElement).getBoundingClientRect();
-          setLanguageSelectorPosition({ x: rect.right + 8, y: rect.top });
-        }
-        setShowLanguageSelector(true);
+        router.push('/app/language');
         break;
       case 'tasks':
-        setShowTasksModal(true);
+        router.push('/app/tasks');
         break;
       case 'help':
-        setShowHelpModal(true);
+        router.push('/app/help');
         break;
       case 'upgrade':
         setShowUpgradeModal(true);
@@ -243,107 +208,77 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const profileCompletion = calculateProfileCompletion(databaseProfile);
   const isAdmin = userRole === 'admin';
 
-  // Track active nav item
-  const [activeNav, setActiveNav] = useState<string>('home');
+  const navItemClass = (active: boolean) =>
+    `w-full py-3 flex flex-col items-center gap-1 transition-colors border-l-2 ${
+      active ? 'border-[var(--landing-cta-bg)]' : 'border-transparent hover:bg-black/5'
+    }`;
+  const navItemStyle = (active: boolean) =>
+    active ? { color: 'var(--landing-text)', backgroundColor: 'var(--color-border-light)' } : { color: 'var(--landing-text-muted)' };
 
   return (
     <>
-      {/* Fixed Icon Sidebar - Mercor Style */}
-      <div className="fixed left-0 top-0 h-full w-20 border-r border-[var(--color-border)] bg-[var(--color-card)] z-30 flex flex-col">
-        {/* Logo */}
+      {/* Fixed Icon Sidebar - same theme as landing / single-page */}
+      <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
+        {/* Logo - dark bg, white text; span needs inline color so base.css span rule doesn't override */}
         <div className="py-6 flex justify-center">
-          <div className="w-10 h-10 rounded-xl bg-[var(--color-accent)] flex items-center justify-center">
-            <span className="text-white font-bold text-xl">I</span>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#1a1a1a' }}>
+            <span className="font-bold text-xl" style={{ color: '#ffffff' }}>T</span>
           </div>
         </div>
 
-        {/* Main Navigation - Vertical stack with labels */}
+        {/* Main Navigation - vertical stack, landing-style (14px, font-medium) */}
         <div className="flex-1 flex flex-col items-center pt-2">
-          {/* Matches - First item */}
-          <button
-            onClick={() => {
-              setActiveNav('discover');
-              setShowDiscoverModal(true);
-            }}
-            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
-              activeNav === 'discover'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
-            }`}
+          <Link
+            href="/app/matches"
+            className={navItemClass(activeNav === 'discover')}
+            style={navItemStyle(activeNav === 'discover')}
           >
             <Compass className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Matches</span>
-          </button>
+            <span className="text-[14px] font-medium leading-none">Matches</span>
+          </Link>
 
-          {/* Explore / New Chat - Second item */}
           <button
-            onClick={() => {
-              setActiveNav('home');
-              handleNewChat();
-            }}
-            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
-              activeNav === 'home'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
-            }`}
+            type="button"
+            onClick={() => onNewChat?.()}
+            className={navItemClass(activeNav === 'home')}
+            style={navItemStyle(activeNav === 'home')}
           >
             <Plus className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Explore</span>
+            <span className="text-[14px] font-medium leading-none">Explore</span>
           </button>
 
-          {/* Saved Companies */}
-          <button
-            onClick={() => {
-              setActiveNav('saved');
-              setShowKanban(true);
-            }}
-            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
-              activeNav === 'saved'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
-            }`}
+          <Link
+            href="/app/pipeline"
+            className={navItemClass(activeNav === 'saved')}
+            style={navItemStyle(activeNav === 'saved')}
           >
             <Building2 className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Saved</span>
-          </button>
+            <span className="text-[14px] font-medium leading-none">Shortlist</span>
+          </Link>
 
-          {/* Tracking */}
-          <button
-            onClick={() => {
-              setActiveNav('tracking');
-              setShowTrackingModal(true);
-            }}
-            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors ${
-              activeNav === 'tracking'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
-            }`}
+          <Link
+            href="/app/tracking"
+            className={navItemClass(activeNav === 'tracking')}
+            style={navItemStyle(activeNav === 'tracking')}
           >
             <ListChecks className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Tracking</span>
-          </button>
+            <span className="text-[14px] font-medium leading-none">Tracking</span>
+          </Link>
 
-          {/* Profile */}
-          <button
+          <Link
             ref={profileButtonRef}
-            onClick={() => {
-              setActiveNav('profile');
-              setShowProfileModal(true);
-            }}
+            href="/app/profile"
+            className={`${navItemClass(activeNav === 'profile')} relative`}
+            style={navItemStyle(activeNav === 'profile')}
             onMouseEnter={handleMouseEnterProfile}
             onMouseLeave={() => setShowTooltip(false)}
-            className={`w-full py-3 flex flex-col items-center gap-1 transition-colors relative ${
-              activeNav === 'profile'
-                ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)] border-l-2 border-[var(--color-accent)]'
-                : 'text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-secondary)] border-l-2 border-transparent'
-            }`}
           >
             <UserCircle className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-xs font-medium">Profile</span>
+            <span className="text-[14px] font-medium leading-none">Profile</span>
             {profileCompletion > 0 && profileCompletion < 100 && (
-              <div className="absolute top-2 right-4 w-2 h-2 rounded-full bg-amber-500"></div>
+              <span className="absolute top-2 right-4 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
             )}
-          </button>
+          </Link>
         </div>
 
         {/* Bottom Section - User Avatar only */}
@@ -352,26 +287,27 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           <div className="relative">
             <button
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              className="w-10 h-10 rounded-full bg-[var(--color-border-light)] hover:bg-[var(--color-accent-light)] flex items-center justify-center transition-colors overflow-hidden"
+              className="w-10 h-10 rounded-full flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
+              style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
             >
               {user ? (
-                <span className="text-sm font-medium text-[var(--color-text-secondary)]">
+                <span className="text-sm font-medium">
                   {user.email?.charAt(0).toUpperCase() || 'U'}
                 </span>
               ) : (
-                <User className="w-5 h-5 text-[var(--color-text-muted)]" strokeWidth={1.5} />
+                <User className="w-5 h-5" strokeWidth={1.5} style={{ color: 'var(--landing-text-muted)' }} />
               )}
             </button>
 
-            {/* Account Dropdown Menu */}
+            {/* Account Dropdown Menu - same theme as landing cards */}
             {showAccountDropdown && (
-              <div className="absolute left-14 bottom-0 bg-[var(--color-card)]/95 backdrop-blur-md rounded-xl shadow-xl border border-[var(--color-border)] w-56 overflow-hidden z-50 dropdown-animate-in">
+              <div className="absolute left-14 bottom-0 backdrop-blur-md rounded-xl shadow-xl w-56 overflow-hidden z-50 dropdown-animate-in border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--landing-border)' }}>
                 {/* Header */}
-                <div className="px-4 py-3 border-b border-[var(--color-border-light)]">
-                  <div className="text-sm font-medium text-[var(--color-text-primary)] truncate">
+                <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--color-border-light)' }}>
+                  <div className="text-sm font-medium truncate" style={{ color: 'var(--landing-text)' }}>
                     {user?.email || 'user@example.com'}
                   </div>
-                  <div className="text-xs text-[var(--color-text-muted)] mt-0.5 flex items-center gap-1.5">
+                  <div className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: 'var(--landing-text-muted)' }}>
                     Personal
                     <span className="px-1.5 py-0.5 bg-[var(--color-border-light)] rounded text-xs">
                       {user ? 'Authenticated' : 'Free'}
@@ -386,15 +322,15 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                       <div className="px-4 py-1.5">
                         <span className="text-xs font-semibold text-[var(--color-text-muted)] uppercase">Admin</span>
                       </div>
-                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                         <BarChart3 className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Admin Dashboard
                       </button>
-                      <button onClick={() => handleAdminAction('manage-users')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                      <button onClick={() => handleAdminAction('manage-users')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                         <User className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Manage Users
                       </button>
-                      <button onClick={() => handleAdminAction('audit-logs')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                      <button onClick={() => handleAdminAction('audit-logs')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                         <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Audit Logs
                       </button>
@@ -420,17 +356,17 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                 <div className="py-1">
                   {!user ? (
                     <>
-                      <Link href="/auth/login" className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
-                        <LogIn className="w-4 h-4 text-[var(--color-text-muted)]" />
+                      <Link href="/?auth=login" className="w-full px-4 py-2 text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                        <LogIn className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
                         Log in
                       </Link>
-                      <Link href="/auth/signup" className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
-                        <User className="w-4 h-4 text-[var(--color-text-muted)]" />
+                      <Link href="/?auth=signup" className="w-full px-4 py-2 text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                        <User className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
                         Sign up
                       </Link>
                     </>
                   ) : (
-                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                       <LogOut className="w-4 h-4 text-[var(--color-text-muted)]" />
                       Log out
                     </button>
@@ -441,15 +377,15 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
                 {/* Settings & Options */}
                 <div className="py-1">
-                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                     <Settings className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Settings
                   </button>
-                  <button onClick={(e) => handleAccountAction('language', e)} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                  <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                     <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Language
                   </button>
-                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                     <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Tasks
                   </button>
@@ -459,11 +395,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
                 {/* Help & Upgrade */}
                 <div className="py-1">
-                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                     <HelpCircle className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Get help
                   </button>
-                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3">
+                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                     <Sparkles className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Upgrade plan
                   </button>
@@ -497,79 +433,9 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         </div>
       )}
 
-      {/* Modals */}
-      <ProfileModal
-        isOpen={showProfileModal}
-        onClose={() => {
-          setShowProfileModal(false);
-          setActiveNav('home');
-          if (searchParams.get('view') === 'profile') {
-            router.replace('/app', { scroll: false });
-          }
-        }}
-        sessionId={sessionId || ''}
-        currentProfile={databaseProfile}
-        onProfileUpdate={(updatedProfile) => {
-          setDatabaseProfile(updatedProfile);
-          if (onProfileUpdate) {
-            onProfileUpdate(updatedProfile);
-          }
-        }}
-        userToken={session?.access_token}
-        startWithVoice={searchParams.get('view') === 'profile'}
-        onSearchIndustry={onSearchIndustry}
-      />
-
-      <SavedCompaniesKanban
-        isOpen={showKanban}
-        onClose={() => setShowKanban(false)}
-      />
-
-      <DiscoverModal
-        isOpen={showDiscoverModal}
-        onClose={() => setShowDiscoverModal(false)}
-        onNewChat={handleNewChat}
-        onNavigateToAuth={() => {
-          setShowDiscoverModal(false);
-          window.location.href = '/auth/signup';
-        }}
-      />
-
-      <SettingsModal
-        isOpen={showSettingsModal}
-        onClose={() => setShowSettingsModal(false)}
-        userToken={session?.access_token}
-      />
-
-      <LanguageSelector
-        isOpen={showLanguageSelector}
-        onClose={() => setShowLanguageSelector(false)}
-        anchorPosition={languageSelectorPosition}
-      />
-
-      <HelpModal
-        isOpen={showHelpModal}
-        onClose={() => setShowHelpModal(false)}
-      />
-
-      <TasksModal
-        isOpen={showTasksModal}
-        onClose={() => setShowTasksModal(false)}
-      />
-
       <UpgradePlanModal
         isOpen={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
-      />
-
-      <TrackingModal
-        isOpen={showTrackingModal}
-        onClose={() => setShowTrackingModal(false)}
-        onNavigateToAuth={() => {
-          setShowTrackingModal(false);
-          window.location.href = '/auth/signup';
-        }}
-        onNewChat={handleNewChat}
       />
 
       <ConfirmModal
@@ -603,6 +469,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                 `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
               );
               await signOut();
+              router.push('/');
             } else {
               const error = await response.json();
               toast.error('Delete failed', error.detail ?? 'Unknown error');

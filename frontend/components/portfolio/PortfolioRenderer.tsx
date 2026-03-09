@@ -12,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
+import { trackEvent } from '@/lib/analytics';
 import '../../styles/Portfolio.css';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -285,6 +286,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       setPersonaData(data);
       setLastProfileHash(currentProfileHash);
       saveToCache(data, currentProfileHash);
+      trackEvent('portfolio_generated');
     } catch (err: any) {
       debugError('Persona generation failed:', err);
       const errorMsg = err.message || 'Failed to generate persona';

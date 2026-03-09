@@ -79,6 +79,11 @@ livekit-plugins-openai
 livekit-plugins-noise-cancellation
 
 # ========================================
+# Error Tracking (Sentry)
+# ========================================
+sentry-sdk[fastapi]>=2.0.0
+
+# ========================================
 # Utilities
 # ========================================
 # Environment variables

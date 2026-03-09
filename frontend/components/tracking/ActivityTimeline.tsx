@@ -54,8 +54,8 @@ const ACTIVITY_CONFIGS: Record<string, {
   },
   company_status_changed: {
     icon: RefreshCw,
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-100',
+    color: 'text-[var(--color-accent)]',
+    bgColor: 'bg-[var(--color-accent-light)]',
     label: 'Status changed',
   },
   company_removed: {

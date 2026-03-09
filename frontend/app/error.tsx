@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import Link from "next/link";
+import * as Sentry from "@sentry/nextjs";
 import { debugError } from "@/lib/debugLog";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
 
@@ -13,6 +14,8 @@ interface ErrorProps {
 export default function Error({ error, reset }: ErrorProps) {
   useEffect(() => {
     debugError("Application error:", error?.message ?? error, error?.digest ? { digest: error.digest } : undefined);
+    // Report to Sentry for production visibility
+    if (error) Sentry.captureException(error);
   }, [error]);
 
   return (

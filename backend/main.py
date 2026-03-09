@@ -43,6 +43,21 @@ from routes import user_interactions_routes, portfolio_routes, admin_routes, cha
 # Core imports
 from config.settings import settings
 
+# Sentry: single init at startup (no per-request/route config)
+if getattr(settings, "sentry_dsn", "") and str(settings.sentry_dsn).strip():
+    import sentry_sdk
+    from sentry_sdk.integrations.fastapi import FastApiIntegration
+    sentry_sdk.init(
+        dsn=settings.sentry_dsn,
+        environment=settings.sentry_environment,
+        integrations=[FastApiIntegration()],
+        traces_sample_rate=0.1,
+        send_default_pii=False,
+    )
+    print("✅ Sentry initialized (backend)")
+else:
+    print("ℹ️ Sentry disabled (no SENTRY_DSN_BACKEND)")
+
 # API version for liveness/readiness and root (single source of truth)
 API_VERSION = "6.1.0"
 from models.profile import ChatMessage, ChatResponse

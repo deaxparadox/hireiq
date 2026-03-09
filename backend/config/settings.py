@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     
     # Frontend URL for CORS
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
+
+    # Sentry (error tracking) - optional; disabled when DSN is empty
+    sentry_dsn: Optional[str] = os.getenv("SENTRY_DSN_BACKEND", "")
+    sentry_environment: str = os.getenv("SENTRY_ENVIRONMENT", "development")
     
     # Model Settings
     llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")  # Using full version for grounded search support

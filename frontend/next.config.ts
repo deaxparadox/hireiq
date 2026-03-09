@@ -1,10 +1,21 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
   // Move the dev indicator to top-right so it doesn't block the sidebar
   devIndicators: {
-    position: 'top-right',
+    position: "top-right",
   },
 };
 
-export default nextConfig;
+// Sentry: source map upload and build-time instrumentation (uses SENTRY_AUTH_TOKEN when set)
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  sourcemaps: {
+    deleteSourcemapsAfterUpload: true,
+  },
+});

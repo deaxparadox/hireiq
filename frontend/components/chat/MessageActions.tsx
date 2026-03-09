@@ -122,41 +122,43 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
                   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
                   padding: 20px; 
                   line-height: 1.6;
-                  color: #52524D; /* --color-text-secondary */
+                  background: #FAFAFA;
+                  color: #1a1a1a;
                 }
                 .header {
-                  border-bottom: 2px solid #E5E5E0; /* --color-border */
+                  border-bottom: 1px solid #e5e5e5;
                   padding-bottom: 16px; 
                   margin-bottom: 24px;
+                  color: #1a1a1a;
                 }
                 .source { 
                   margin-bottom: 16px; 
                   padding: 16px; 
-                  border-left: 4px solid #6C5CE7; /* --color-accent */
-                  background: #FAFAF8; /* --color-background */
+                  border-left: 4px solid #1a1a1a;
+                  background: #f5f5f5;
                   border-radius: 0 8px 8px 0;
                 }
                 .source-title { 
                   font-weight: 600; 
                   margin-bottom: 8px; 
-                  color: #1A1A18; /* --color-text-primary */
+                  color: #1a1a1a;
                 }
                 .source-url {
-                  color: #6C5CE7; /* --color-accent */
+                  color: #1a1a1a;
                   text-decoration: none; 
                 }
                 .placeholder { 
-                  color: #8A8A82; /* --color-text-muted */
+                  color: #757575;
                   font-style: italic;
-                  background: #FEF3C7; /* --color-warning-light */
+                  background: #FEF3C7;
                   padding: 16px;
                   border-radius: 8px;
-                  border: 1px solid #F59E0B; /* --color-warning */
+                  border: 1px solid #F59E0B;
                 }
                 .coming-soon {
-                  background: #EDE9FF; /* --color-accent-light */
-                  border: 1px solid #6C5CE7; /* --color-accent */
-                  color: #5B4BD5; /* --color-accent-hover */
+                  background: #f5f5f5;
+                  border: 1px solid #e5e5e5;
+                  color: #1a1a1a;
                   padding: 12px;
                   border-radius: 8px;
                   margin-top: 16px;
