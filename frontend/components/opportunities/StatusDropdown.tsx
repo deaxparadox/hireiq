@@ -146,31 +146,24 @@ export default function StatusDropdown({
       </button>
 
       {isOpen && (
-        <div role="listbox" aria-label="Status options" className="absolute z-50 mt-1 w-36 bg-white rounded-lg shadow-lg border border-gray-200 py-1">
+        <div role="listbox" aria-label="Status options" className="absolute z-50 mt-1 w-36 py-1 rounded-lg border shadow-sm" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
             const isSelected = s === status;
-
             return (
               <button
                 key={s}
                 role="option"
                 aria-selected={isSelected}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSelect(s);
-                }}
-                className={`
-                  w-full px-3 py-1.5 text-left text-xs flex items-center justify-between
-                  hover:bg-gray-50 transition-colors
-                  ${isSelected ? 'font-medium' : ''}
-                `}
+                onClick={(e) => { e.stopPropagation(); handleSelect(s); }}
+                className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors hover:bg-[var(--color-border-light)] ${isSelected ? 'font-medium' : ''}`}
+                style={{ color: 'var(--color-text-primary)' }}
               >
-                <span className={`flex items-center gap-2`}>
-                  <span className={`w-2 h-2 rounded-full ${statusConfig.bgColor} ${statusConfig.borderColor} border`} />
+                <span className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full border ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
                   <span className={statusConfig.color}>{statusConfig.label}</span>
                 </span>
-                {isSelected && <Check className="w-3 h-3 text-[var(--color-accent)]" />}
+                {isSelected && <Check className="w-3 h-3" style={{ color: 'var(--color-accent)' }} />}
               </button>
             );
           })}

@@ -91,9 +91,9 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
       `}
     >
       <div className="flex items-start gap-3">
-        {/* Avatar with initials */}
-        <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-[var(--color-accent)] to-[var(--color-accent-hover)] rounded-full flex items-center justify-center">
-          <span className="text-white font-medium text-sm">
+        {/* Avatar with initials - dark bg, always white text */}
+        <div className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #1a1a1a, #000000)', color: '#ffffff' }}>
+          <span className="font-medium text-sm">
             {getInitials(contact.full_name)}
           </span>
         </div>

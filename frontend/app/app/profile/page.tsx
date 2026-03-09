@@ -1,0 +1,59 @@
+'use client';
+
+import React, { useState, useEffect, useCallback } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import ProfileModal from '@/components/profile/ProfileModal';
+import { useAppShell } from '@/contexts/AppShellContext';
+import { useAuth } from '@/hooks/useAuth';
+import { API_URL } from '@/lib/config';
+import type { ProfileData } from '@/types';
+
+export default function ProfilePage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { setProfile, sessionId } = useAppShell();
+  const { session } = useAuth();
+  const [currentProfile, setCurrentProfile] = useState<ProfileData>({});
+
+  useEffect(() => {
+    if (!session?.access_token || !session?.user?.id) return;
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/user/profile`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setCurrentProfile(data.profile || {});
+        }
+      } catch {
+        setCurrentProfile({});
+      }
+    })();
+  }, [session?.user?.id]);
+
+  const onProfileUpdate = useCallback((p: ProfileData) => {
+    setCurrentProfile(prev => ({ ...prev, ...p }));
+    setProfile(p as Record<string, unknown>);
+  }, [setProfile]);
+
+  const handleBack = useCallback(() => {
+    router.push('/app/chat');
+  }, [router]);
+
+  return (
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
+      <ProfileModal
+        isOpen={true}
+        onClose={handleBack}
+        backRoute="/app/chat"
+        sessionId={sessionId}
+        currentProfile={currentProfile}
+        onProfileUpdate={onProfileUpdate}
+        userToken={session?.access_token ?? undefined}
+        startWithVoice={searchParams.get('view') === 'profile'}
+        embedInPage={true}
+      />
+    </div>
+  );
+}

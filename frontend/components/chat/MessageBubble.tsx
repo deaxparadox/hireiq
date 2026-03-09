@@ -89,10 +89,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           /* User message: Claude-style - avatar INSIDE the gray bar */
           <div className="group/user">
             {isEditing ? (
-              /* Edit mode */
-              <div className="bg-gradient-to-r from-stone-100 to-stone-50 rounded-2xl px-4 py-3 border border-stone-200/50">
+              /* Edit mode - same theme as landing */
+              <div className="rounded-2xl px-4 py-3 border bg-[var(--color-card)]" style={{ borderColor: 'var(--landing-border)' }}>
                 <div className="flex items-start gap-3">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-[var(--color-accent)] text-white flex items-center justify-center text-xs font-semibold mt-0.5 shadow-sm">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold mt-0.5 shadow-sm text-white" style={{ backgroundColor: 'var(--landing-cta-bg)' }}>
                     {userInitial}
                   </div>
                   <div className="flex-1">
@@ -113,8 +113,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                           }
                           setIsEditing(false);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-800 text-white
-                          rounded-lg text-xs font-medium hover:bg-gray-900 transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-white rounded-full text-xs font-medium hover:opacity-90 transition-opacity"
+                        style={{ backgroundColor: 'var(--landing-cta-bg)' }}
                       >
                         <Check className="w-3.5 h-3.5" />
                         Save
@@ -135,13 +135,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : (
-              /* Display mode - with subtle gradient background */
-              <div className="bg-gradient-to-r from-stone-100 to-stone-50 rounded-2xl px-4 py-3 border border-stone-200/50">
+              /* Display mode - same theme as landing cards */
+              <div className="rounded-2xl px-4 py-3 border bg-[var(--color-card)]" style={{ borderColor: 'var(--landing-border)' }}>
                 <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 w-7 h-7 rounded-full bg-[var(--color-accent)] text-white flex items-center justify-center text-xs font-semibold shadow-sm">
+                  <div className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold shadow-sm text-white" style={{ backgroundColor: 'var(--landing-cta-bg)' }}>
                     {userInitial}
                   </div>
-                  <div className="flex-1 text-sm leading-relaxed text-stone-800">
+                  <div className="flex-1 text-sm leading-relaxed" style={{ color: 'var(--landing-text)' }}>
                     {message.content}
                   </div>
                 </div>
@@ -156,14 +156,16 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="p-1.5 rounded-md text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors"
+                  className="p-1.5 rounded-md hover:bg-black/5 transition-colors"
+                  style={{ color: 'var(--landing-text-muted)' }}
                   title="Copy"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
                 <button
                   onClick={() => setIsEditing(true)}
-                  className="p-1.5 rounded-md text-stone-400 hover:text-stone-600 hover:bg-stone-100 transition-colors"
+                  className="p-1.5 rounded-md hover:bg-black/5 transition-colors"
+                  style={{ color: 'var(--landing-text-muted)' }}
                   title="Edit"
                 >
                   <Pencil className="w-3.5 h-3.5" />
@@ -172,14 +174,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             )}
           </div>
         ) : (
-          /* Bot message: Cat mascot avatar + content */
+          /* Bot message - same theme as landing */
           <div className="w-full">
-            {/* Bot avatar - Cat mascot */}
+            {/* Bot avatar */}
             <div className="flex items-start gap-3 mb-2">
-              <div className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center text-base shadow-sm">
+              <div className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-base shadow-sm text-white" style={{ backgroundColor: 'var(--landing-cta-bg)' }}>
                 🐱
               </div>
-              <span className="text-xs font-medium text-stone-600 mt-1">Akira</span>
+              <span className="text-xs font-medium mt-1" style={{ color: 'var(--landing-text-muted)' }}>Akira</span>
             </div>
             {/* Bot message content with company cards */}
             <>

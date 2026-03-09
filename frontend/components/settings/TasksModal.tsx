@@ -4,11 +4,14 @@
 "use client";
 
 import React, { useState } from 'react';
-import { X, CheckCircle2, Circle, ChevronRight, ListTodo, Target, Briefcase, FileText } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { X, CheckCircle2, Circle, ChevronRight, ListTodo, Target, Briefcase, FileText, ArrowLeft } from 'lucide-react';
 
 interface TasksModalProps {
   isOpen: boolean;
   onClose: () => void;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
 interface Task {
@@ -72,9 +75,18 @@ const TABS: { key: TaskCategory; label: string; icon: typeof ListTodo }[] = [
   { key: 'application', label: 'Applications', icon: FileText },
 ];
 
-const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose }) => {
+const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, backRoute }) => {
+  const router = useRouter();
   const [tasks, setTasks] = useState<Task[]>(SAMPLE_TASKS);
   const [activeTab, setActiveTab] = useState<TaskCategory>('all');
+
+  const handleBack = () => {
+    if (backRoute) {
+      router.push(backRoute);
+    } else {
+      onClose();
+    }
+  };
 
   const toggleTask = (taskId: string) => {
     setTasks(prev => prev.map(task =>
@@ -100,19 +112,33 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose }) => {
 
   if (!isOpen) return null;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
+    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header */}
+    <div className={wrapperClass}>
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Your Tasks</h2>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-          </button>
+        <div className="flex items-center gap-4">
+          {embedInPage && (
+            <button
+              onClick={handleBack}
+              aria-label="Back"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+            </button>
+          )}
+          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Your Tasks</h2>
+          {!embedInPage && (
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+            </button>
+          )}
         </div>
       </div>
 

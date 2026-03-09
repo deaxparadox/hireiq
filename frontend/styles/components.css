@@ -88,7 +88,7 @@ section + section {
 .landing-greeting {
   font-size: 1rem;
   font-weight: 500;
-  color: var(--color-accent);
+  color: var(--landing-text-muted);
   text-align: center;
   margin: 0;
   transition: opacity 300ms ease-out, transform 300ms ease-out;
@@ -99,7 +99,7 @@ section + section {
   font-size: 2.25rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--color-text-primary);
+  color: var(--landing-text);
   text-align: center;
   margin: 0;
   line-height: 1.2;
@@ -199,7 +199,8 @@ section + section {
 .chat-input-container-large {
   background-color: var(--color-card);
   border-radius: 28px;
-  border-color: var(--color-accent-light);
+  border-color: var(--landing-border);
+  border-width: 1px;
   min-height: 100px;
   max-width: 600px;
   width: 100%;
@@ -208,7 +209,8 @@ section + section {
 .chat-input-container-small {
   background-color: var(--color-card);
   border-radius: 16px;
-  border-color: var(--color-border);
+  border-color: var(--landing-border);
+  border-width: 1px;
   min-height: 56px;
   max-width: 100%;
   width: auto;
@@ -253,19 +255,20 @@ section + section {
   color: var(--color-text-muted);
 }
 
+/* Send button: dark bg + white text (uses tokens; ensure --landing-cta-text is #fff for contrast) */
 .send-button-upward {
-  background-color: var(--color-accent);
-  color: var(--color-text-inverse);
-  border-radius: 0.5rem;
+  background-color: var(--landing-cta-bg);
+  color: var(--landing-cta-text);
+  border-radius: 50%;
   padding: 0.5rem;
   transition: all 0.2s ease-in-out;
   transform: rotate(0deg);
 }
 
 .send-button-upward:hover {
-  background-color: var(--color-accent-hover);
+  opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .send-button-upward:active {
@@ -322,7 +325,7 @@ section + section {
 }
 
 .message-content-text {
-  color: var(--color-text-primary);
+  color: var(--landing-text);
 }
 
 /* Message actions */
@@ -416,27 +419,7 @@ section + section {
   color: var(--color-text-inverse);
 }
 
-/* ========== AUTHENTICATION PAGES ========== */
-.auth-page-container {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: 2rem;
-  padding-top: 4rem;
-  overflow: hidden;
-  background-color: var(--color-background);
-}
-
-.auth-back-link {
-  position: absolute;
-  top: 1.5rem;
-  left: 1.5rem;
-  z-index: 10;
-}
-
+/* ========== AUTHENTICATION (modals on landing) ========== */
 .auth-card-wrap {
   position: relative;
   z-index: 10;
@@ -545,14 +528,12 @@ section + section {
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+  transition: background-color 0.2s ease, transform 0.1s ease;
 }
 
 .auth-button:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
 .auth-button:active:not(:disabled) {
@@ -612,25 +593,6 @@ section + section {
 .auth-link:hover {
   color: var(--color-accent-hover);
   text-decoration: underline;
-}
-
-.auth-back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--color-text-secondary);
-  text-decoration: none;
-  font-size: 0.875rem;
-  transition: color 0.2s ease-in-out;
-}
-
-.auth-back-link:hover {
-  color: var(--color-text-primary);
-}
-
-.auth-back-icon {
-  width: 1rem;
-  height: 1rem;
 }
 
 .auth-spinner {

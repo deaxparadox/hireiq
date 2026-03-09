@@ -230,7 +230,7 @@ export default function OpportunityCard({
 
         {/* Dates + Website Row (Kanban only) */}
         {showSavedDate && (
-          <div className="pt-2 border-t border-gray-100 space-y-2">
+          <div className="pt-2 border-t space-y-2" style={{ borderColor: 'var(--color-border-light)' }}>
             {/* Activity badges row - shows contacted/applied dates */}
             {(contactedAt || appliedAt) && companyStatus && companyStatus !== 'interested' && (
               <div className="flex items-center gap-2 flex-wrap">

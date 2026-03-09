@@ -67,10 +67,15 @@ export const useAuth = (): UseAuthReturn => {
     try {
       setLoading(true)
       setError(null)
+      const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
+      const emailRedirectTo = `${baseUrl}/app`
       
       const { error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          emailRedirectTo,
+        },
       })
 
       if (error) {

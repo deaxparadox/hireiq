@@ -2,7 +2,8 @@
 // Parent component - GTM Pipeline with 2-panel layout: MY COMPANIES + CONNECT & ENGAGE
 
 import React, { useState, useEffect } from 'react';
-import { Building, Plus, Filter, Search, X } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Search, X, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -16,6 +17,52 @@ import { API_URL } from '@/lib/config';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+
+// Column shell keeps the “kanban-like” structure consistent across panels.
+function ColumnShell({
+  title,
+  count,
+  action,
+  children,
+}: {
+  title: string;
+  count?: number;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section
+      className="flex-1 flex flex-col min-h-0 rounded-2xl border bg-white"
+      style={{ borderColor: 'var(--landing-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
+    >
+      {/* Sticky header */}
+      <div
+        className="shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 border-b rounded-t-2xl"
+        style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--color-accent-subtle)' }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <h2 className="text-[13px] font-semibold tracking-[-0.01em] truncate" style={{ color: 'var(--landing-text)' }}>
+            {title}
+          </h2>
+          {typeof count === 'number' && (
+            <span
+              className="shrink-0 text-[11px] tabular-nums px-1.5 py-0.5 rounded-full font-medium"
+              style={{ backgroundColor: 'var(--color-accent-light)', color: 'var(--landing-text-muted)' }}
+            >
+              {count}
+            </span>
+          )}
+        </div>
+        {action}
+      </div>
+
+      {/* Scrollable content area */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3">
+        {children}
+      </div>
+    </section>
+  );
+}
 
 interface SavedCompany {
   id: string;
@@ -69,9 +116,12 @@ interface SavedCompany {
 interface SavedCompaniesKanbanProps {
   isOpen: boolean;
   onClose: () => void;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
-export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompaniesKanbanProps) {
+export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage, backRoute }: SavedCompaniesKanbanProps) {
+  const router = useRouter();
   // Core state
   const [companies, setCompanies] = useState<SavedCompany[]>([]);
   const [loading, setLoading] = useState(false);
@@ -682,170 +732,251 @@ export default function SavedCompaniesKanban({ isOpen, onClose }: SavedCompanies
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Compact Header */}
-      <div className="border-b bg-white">
-        {/* Title Row */}
-        <div className="flex items-center justify-between px-6 py-4">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
-              <Building className="w-5 h-5 text-[var(--color-accent)]" />
-              Saved Companies
-            </h2>
-            <p className="text-sm text-gray-500 mt-0.5 ml-7">Your pipeline</p>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-          >
-            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-          </button>
-        </div>
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
+    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
 
-        {/* Controls Row */}
-        <div className="flex items-center gap-3 px-6 pb-3">
-          <div className="flex-1 relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search companies..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-1.5 border border-[var(--color-border)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-light)] focus:border-[var(--color-accent)] text-sm"
-            />
+  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
+
+  const handleBack = () => {
+    if (backRoute) {
+      router.push(backRoute);
+    } else {
+      onClose();
+    }
+  };
+
+  return (
+    <div className={wrapperClass} style={pageBg}>
+      <div className="shrink-0 border-b flex flex-col gap-2 px-4 py-3" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            {embedInPage && (
+              <button
+                onClick={handleBack}
+                aria-label="Back"
+                className="p-1.5 rounded-full shrink-0 hover:opacity-70 transition-opacity"
+                style={{ color: 'var(--landing-text-muted)' }}
+              >
+                <ArrowLeft className="w-5 h-5" strokeWidth={1.5} />
+              </button>
+            )}
+            <h1 className="text-[20px] font-semibold tracking-[-0.01em] leading-tight" style={{ color: 'var(--landing-text)' }}>
+              Shortlist
+            </h1>
+            <span className="text-[13px] tabular-nums" style={{ color: 'var(--landing-text-muted)' }}>{filteredCompanies.length} of {companies.length}</span>
           </div>
           <div className="flex items-center gap-2">
-            <Filter className="w-4 h-4 text-gray-500" />
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--landing-text-muted)' }} />
+              <input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus:outline-none bg-white"
+                style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
+              />
+            </div>
             <select
               value={selectedIndustry}
               onChange={(e) => setSelectedIndustry(e.target.value)}
-              className="border border-[var(--color-border)] rounded-md px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-light)] focus:border-[var(--color-accent)] text-sm"
+              className="rounded-full border px-3 py-1.5 text-[13px] focus:outline-none bg-white"
+              style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
             >
-              <option value="all">All Industries</option>
+              <option value="all">All industries</option>
               {industries.map(industry => (
                 <option key={industry} value={industry}>{industry}</option>
               ))}
             </select>
-          </div>
-          <div className="text-xs text-gray-500">
-            {filteredCompanies.length} of {companies.length} companies
+            {!embedInPage && (
+              <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full shrink-0 hover:opacity-70 transition-opacity" style={{ color: 'var(--landing-text-muted)' }}>
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* 2-Panel Layout: MY COMPANIES + CONNECT & ENGAGE */}
-      <div className="flex-1 overflow-hidden">
+      {/* 2-Panel Layout - landing padding, no extra borders */}
+      <div className="flex-1 overflow-hidden min-h-0" style={{ backgroundColor: 'var(--landing-bg)' }}>
         {loading ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <div className="w-8 h-8 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-              <p className="text-gray-600">Loading saved companies...</p>
+              <p className="text-[14px] font-medium" style={{ color: 'var(--landing-text)' }}>Loading your shortlist</p>
+              <p className="text-[14px] mt-1" style={{ color: 'var(--landing-text-muted)' }}>Fetching saved companies…</p>
             </div>
           </div>
         ) : error ? (
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <p className="text-red-600 mb-4">{error}</p>
+              <p className="text-[14px] mb-4" style={{ color: 'var(--color-error)' }}>{error}</p>
               <button
                 onClick={fetchSavedCompanies}
-                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)]"
+                className="px-[18px] py-[9px] rounded-full text-[14px] font-medium hover:opacity-90 transition-opacity"
+                style={{ backgroundColor: '#1a1a1a', color: '#ffffff' }}
               >
-                Retry
+                Try again
               </button>
             </div>
           </div>
         ) : (
-          <div className="flex h-full gap-4 p-4">
-            {/* Left Panel: MY COMPANIES (with inline jobs) */}
-            <KanbanCompanyList
-              companies={interestedCompanies}
-              jobsLoading={jobsLoading}
-              companyJobs={companyJobs}
-              expandedJobsCompanies={expandedJobsCompanies}
-              appliedJobs={appliedJobs}
-              onDeleteCompany={deleteCompany}
-              onFetchJobs={fetchCompanyJobs}
-              onToggleJobs={toggleJobsExpansion}
-              onClearAll={openClearAllConfirm}
-              onConnectFirst={handleConnectFirst}
-              onApplyTrack={handleApplyTrack}
-              onConnectAnyway={handleConnectAnyway}
-              onSaveForAlerts={handleSaveForAlerts}
-              onStatusChange={handleStatusChange}
-            />
-
-            {/* Right Panel: CONNECT & ENGAGE */}
-            <KanbanNetworkingPanel
-              networkingGuidance={networkingGuidance}
-              connectEngageLoading={connectEngageLoading}
-              connectEngageError={connectEngageError}
-              expandedTips={expandedTips}
-              shortlistedJobsCount={currentNetworkingContext ? 1 : 0}
-              currentContext={currentNetworkingContext}
-              onToggleTips={toggleTips}
-              onRemove={removeNetworkingGuidance}
-              onClearAll={clearNetworkingGuidance}
-              onGenerate={() => {
-                if (currentNetworkingContext?.company) {
-                  if (currentNetworkingContext.job) {
-                    fetchNetworkingGuidanceForJob(
-                      currentNetworkingContext.company,
-                      currentNetworkingContext.job
-                    );
-                  } else {
-                    fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
+          <div className="h-full min-w-0 overflow-hidden px-16 md:px-12 py-3">
+            <div className="flex h-full min-w-0 gap-3 overflow-x-auto overflow-y-hidden">
+              {/* Prospects column */}
+              <div className="flex-1 min-w-[320px] max-w-[450px] h-full flex flex-col">
+                <ColumnShell
+                  title="Prospects"
+                  count={interestedCompanies.length}
+                  action={
+                    interestedCompanies.length > 0 ? (
+                      <button
+                        onClick={openClearAllConfirm}
+                        className="text-[12px] font-medium hover:opacity-80 transition-opacity"
+                        style={{ color: 'var(--landing-text-muted)' }}
+                        title="Remove all"
+                      >
+                        Clear all
+                      </button>
+                    ) : null
                   }
-                }
-              }}
-              onRetry={() => {
-                if (currentNetworkingContext?.company) {
-                  if (currentNetworkingContext.job) {
-                    fetchNetworkingGuidanceForJob(
-                      currentNetworkingContext.company,
-                      currentNetworkingContext.job
-                    );
-                  } else {
-                    fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
-                  }
-                }
-              }}
-              onDraftEmail={handleDraftEmail}
-            />
-
-            {/* Email Draft Panel - shown when a contact is selected */}
-            {selectedContactForEmail && currentNetworkingContext?.company && (
-              <div className="flex-1 min-w-[380px]">
-                <EmailDraftPanel
-                  contact={{
-                    id: selectedContactForEmail.id,
-                    full_name: selectedContactForEmail.full_name,
-                    current_title: selectedContactForEmail.current_title,
-                    contact_type: selectedContactForEmail.contact_type,
-                    email: selectedContactForEmail.email,
-                    linkedin_url: selectedContactForEmail.linkedin_url,
-                  }}
-                  company={{
-                    company_id: currentNetworkingContext.company.company_id,
-                    name: currentNetworkingContext.company.company_data.name,
-                    domain: currentNetworkingContext.company.company_data.domain,
-                    industry: currentNetworkingContext.company.company_data.industry,
-                    location: currentNetworkingContext.company.company_data.location,
-                    tier: currentNetworkingContext.company.company_data.tier || 'B',
-                    // Note: match_reasons are user-centric (why matched), signals should be company-centric
-                    // TODO: Add dedicated company signals field (e.g., funding, growth, news) for better personalization
-                    signals: currentNetworkingContext.company.company_data.match_reasons || [],
-                  }}
-                  job={currentNetworkingContext.job ? {
-                    job_id: currentNetworkingContext.job.id,
-                    title: currentNetworkingContext.job.title,
-                    description: currentNetworkingContext.job.description,
-                  } : undefined}
-                  onClose={handleCloseEmailDraft}
-                />
+                >
+                  <KanbanCompanyList
+                    hideHeader={true}
+                    companies={interestedCompanies}
+                    jobsLoading={jobsLoading}
+                    companyJobs={companyJobs}
+                    expandedJobsCompanies={expandedJobsCompanies}
+                    appliedJobs={appliedJobs}
+                    onDeleteCompany={deleteCompany}
+                    onFetchJobs={fetchCompanyJobs}
+                    onToggleJobs={toggleJobsExpansion}
+                    onClearAll={openClearAllConfirm}
+                    onConnectFirst={handleConnectFirst}
+                    onApplyTrack={handleApplyTrack}
+                    onConnectAnyway={handleConnectAnyway}
+                    onSaveForAlerts={handleSaveForAlerts}
+                    onStatusChange={handleStatusChange}
+                  />
+                </ColumnShell>
               </div>
-            )}
+
+              {/* Connect column */}
+              <div className="flex-1 min-w-[300px] max-w-[360px] h-full flex flex-col">
+                <ColumnShell
+                  title="Connect"
+                  count={networkingGuidance.length}
+                  action={
+                    networkingGuidance.length > 0 ? (
+                      <button
+                        onClick={clearNetworkingGuidance}
+                        className="text-[12px] font-medium hover:opacity-80 transition-opacity"
+                        style={{ color: 'var(--landing-text-muted)' }}
+                        title="Clear"
+                      >
+                        Clear
+                      </button>
+                    ) : null
+                  }
+                >
+                  <KanbanNetworkingPanel
+                    hideHeader={true}
+                    networkingGuidance={networkingGuidance}
+                    connectEngageLoading={connectEngageLoading}
+                    connectEngageError={connectEngageError}
+                    expandedTips={expandedTips}
+                    shortlistedJobsCount={currentNetworkingContext ? 1 : 0}
+                    currentContext={currentNetworkingContext}
+                    onToggleTips={toggleTips}
+                    onRemove={removeNetworkingGuidance}
+                    onClearAll={clearNetworkingGuidance}
+                    onGenerate={() => {
+                      if (currentNetworkingContext?.company) {
+                        if (currentNetworkingContext.job) {
+                          fetchNetworkingGuidanceForJob(
+                            currentNetworkingContext.company,
+                            currentNetworkingContext.job
+                          );
+                        } else {
+                          fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
+                        }
+                      }
+                    }}
+                    onRetry={() => {
+                      if (currentNetworkingContext?.company) {
+                        if (currentNetworkingContext.job) {
+                          fetchNetworkingGuidanceForJob(
+                            currentNetworkingContext.company,
+                            currentNetworkingContext.job
+                          );
+                        } else {
+                          fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
+                        }
+                      }
+                    }}
+                    onDraftEmail={handleDraftEmail}
+                  />
+                </ColumnShell>
+              </div>
+
+              {/* Engage column */}
+              <div className="flex-1 min-w-[320px] max-w-[400px] h-full flex flex-col">
+                <ColumnShell
+                  title="Engage"
+                  count={selectedContactForEmail ? 1 : 0}
+                  action={
+                    selectedContactForEmail ? (
+                      <button
+                        onClick={handleCloseEmailDraft}
+                        className="text-[12px] font-medium hover:opacity-80 transition-opacity"
+                        style={{ color: 'var(--landing-text-muted)' }}
+                        title="Close"
+                      >
+                        Close
+                      </button>
+                    ) : null
+                  }
+                >
+                  {selectedContactForEmail && currentNetworkingContext?.company ? (
+                    <EmailDraftPanel
+                      embedded={true}
+                      contact={{
+                        id: selectedContactForEmail.id,
+                        full_name: selectedContactForEmail.full_name,
+                        current_title: selectedContactForEmail.current_title,
+                        contact_type: selectedContactForEmail.contact_type,
+                        email: selectedContactForEmail.email,
+                        linkedin_url: selectedContactForEmail.linkedin_url,
+                      }}
+                      company={{
+                        company_id: currentNetworkingContext.company.company_id,
+                        name: currentNetworkingContext.company.company_data.name,
+                        domain: currentNetworkingContext.company.company_data.domain,
+                        industry: currentNetworkingContext.company.company_data.industry,
+                        location: currentNetworkingContext.company.company_data.location,
+                        tier: currentNetworkingContext.company.company_data.tier || 'B',
+                        // match_reasons are user-centric; they still work as lightweight signals for now
+                        signals: currentNetworkingContext.company.company_data.match_reasons || [],
+                      }}
+                      job={currentNetworkingContext.job ? {
+                        job_id: currentNetworkingContext.job.id,
+                        title: currentNetworkingContext.job.title,
+                        description: currentNetworkingContext.job.description,
+                      } : undefined}
+                    />
+                  ) : (
+                    <div className="rounded-xl border p-4" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--color-accent-subtle)' }}>
+                      <p className="text-[13px] font-medium" style={{ color: 'var(--landing-text)' }}>
+                        Draft outreach in one click
+                      </p>
+                      <p className="text-[13px] mt-1 leading-relaxed" style={{ color: 'var(--landing-text-muted)' }}>
+                        Pick a company in <span style={{ color: 'var(--landing-text)' }}>Prospects</span>, then choose a contact in <span style={{ color: 'var(--landing-text)' }}>Connect</span> to generate a tailored email.
+                      </p>
+                    </div>
+                  )}
+                </ColumnShell>
+              </div>
+            </div>
           </div>
         )}
       </div>

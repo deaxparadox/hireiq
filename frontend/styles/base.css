@@ -12,14 +12,8 @@ html {
 }
 
 body {
-  /* Subtle gradient background for visual warmth - uses CSS variables from tokens.css */
-  background: linear-gradient(
-    135deg,
-    var(--color-bg-gradient-start) 0%,
-    var(--color-bg-gradient-mid) 50%,
-    var(--color-bg-gradient-end) 100%
-  );
-  background-attachment: fixed;
+  /* Minimal theme: same as landing (FAFAFA) */
+  background-color: var(--color-background);
   color: var(--color-text-primary);
   font-family: var(--font-family);
   font-size: var(--font-size-base);
@@ -53,10 +47,14 @@ h4 { font-size: 1.125rem; }  /* 18px - small headers */
 h5 { font-size: 1rem; }      /* 16px */
 h6 { font-size: 0.875rem; }  /* 14px */
 
-/* Body text elements */
-p, span, li {
+/* Body text elements - p and li get primary color; span inherits so parent can set white on dark bg */
+p, li {
   font-family: var(--font-family);
   color: var(--color-text-primary);
+  letter-spacing: var(--tracking-normal);
+}
+span {
+  font-family: var(--font-family);
   letter-spacing: var(--tracking-normal);
 }
 

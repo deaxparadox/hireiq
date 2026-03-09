@@ -4,6 +4,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   X,
   Activity,
@@ -18,7 +19,8 @@ import {
   Briefcase,
   ChevronRight,
   Calendar,
-  RefreshCw
+  RefreshCw,
+  ArrowLeft
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
@@ -31,6 +33,8 @@ interface TrackingModalProps {
   onClose: () => void;
   onNavigateToAuth?: () => void;
   onNewChat?: () => void;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
 interface TrackingSummary {
@@ -87,13 +91,22 @@ const ACTIVITY_ICONS: Record<string, typeof Building2> = {
   reminder_completed: CheckCircle2,
 };
 
-const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNavigateToAuth, onNewChat }) => {
+const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNavigateToAuth, onNewChat, embedInPage, backRoute }) => {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [summary, setSummary] = useState<TrackingSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const { session } = useAuth();
+
+  const handleBack = () => {
+    if (backRoute) {
+      router.push(backRoute);
+    } else {
+      onClose();
+    }
+  };
 
   // Fetch tracking summary on mount (only for authenticated users)
   useEffect(() => {
@@ -153,33 +166,49 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
   if (!isOpen) return null;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 overflow-hidden bg-[var(--color-card)]'
+    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header */}
-      <div className="px-6 py-4 border-b border-[var(--color-border)] bg-white">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[var(--color-accent-light)] flex items-center justify-center">
-              <Activity className="w-5 h-5 text-[var(--color-accent)]" />
+    <div className={wrapperClass}>
+      <div className="px-6 py-4 border-b shrink-0" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
+        <div className="flex items-center gap-4">
+          {embedInPage && (
+            <button
+              onClick={handleBack}
+              aria-label="Back"
+              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </button>
+          )}
+          <div className="flex items-center gap-3 flex-1">
+            <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)' }}>
+              <Activity className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>Tracking</h2>
-              <p className="text-sm text-[var(--color-text-muted)]">Activities, reminders & progress</p>
+              <h2 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Tracking</h2>
+              <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Activities, reminders & progress</p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-[var(--color-border-light)] rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6 text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-secondary)]" />
-          </button>
+          {!embedInPage && (
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Tab Navigation */}
-      <div className="border-b border-[var(--color-border)] bg-white">
-        <nav className="flex px-6 gap-8" role="tablist">
+      <div className="border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
+        <nav className="flex px-6 gap-6" role="tablist">
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -204,34 +233,30 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         {/* Anonymous user empty state */}
         {!session?.access_token ? (
           <div className="flex items-center justify-center h-full p-8">
-            <div className="flex flex-col items-center gap-6 text-center max-w-md">
-              <div className="w-16 h-16 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center">
-                <Activity className="w-8 h-8 text-[var(--color-accent)]" />
+            <div className="flex flex-col items-center gap-5 text-center max-w-md">
+              <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)' }}>
+                <Activity className="w-7 h-7" style={{ color: 'var(--color-accent)' }} />
               </div>
               <div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-2">Track Your Job Search</h3>
-                <p className="text-gray-500">
-                  Sign up to track your activities, set reminders, and monitor your progress across saved companies.
+                <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Track your job search</h3>
+                <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
+                  Sign up to track activities, set reminders, and see progress across saved companies.
                 </p>
               </div>
               <div className="flex gap-3">
                 <button
-                  onClick={() => {
-                    onClose();
-                    onNavigateToAuth?.();
-                  }}
-                  className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors font-medium"
+                  onClick={() => { onClose(); onNavigateToAuth?.(); }}
+                  className="px-5 py-2.5 rounded-lg font-medium transition-colors"
+                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
                 >
-                  Sign Up - It's Free
+                  Sign up — free
                 </button>
                 <button
-                  onClick={() => {
-                    onClose();
-                    onNewChat?.();
-                  }}
-                  className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                  onClick={() => { onClose(); onNewChat?.(); }}
+                  className="px-5 py-2.5 rounded-lg font-medium border transition-colors"
+                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
                 >
-                  Explore First
+                  Explore first
                 </button>
               </div>
             </div>
@@ -260,69 +285,63 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
           <div key={activeTab} className="animate-fade-in-up p-6">
             {activeTab === 'overview' && summary && (
               <div className="space-y-6">
-                {/* Stats Cards */}
+                {/* Stats Cards - minimal, keep status colors for icons */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-lg bg-blue-100 flex items-center justify-center">
                         <Building2 className="w-5 h-5 text-blue-600" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[var(--color-text-primary)]">{summary.total_companies_saved}</p>
-                        <p className="text-sm text-[var(--color-text-muted)]">Companies Saved</p>
+                        <p className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>{summary.total_companies_saved}</p>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Companies saved</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-green-100 flex items-center justify-center">
+                      <div className="w-9 h-9 rounded-lg bg-green-100 flex items-center justify-center">
                         <Briefcase className="w-5 h-5 text-green-600" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[var(--color-text-primary)]">{summary.applications_submitted}</p>
-                        <p className="text-sm text-[var(--color-text-muted)]">Applications</p>
+                        <p className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>{summary.applications_submitted}</p>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>Applications</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
-                        <Activity className="w-5 h-5 text-purple-600" />
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent)' }}>
+                        <Activity className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[var(--color-text-primary)]">{summary.activities_this_week}</p>
-                        <p className="text-sm text-[var(--color-text-muted)]">This Week</p>
+                        <p className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>{summary.activities_this_week}</p>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>This week</p>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
                     <div className="flex items-center gap-3">
-                      <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                        summary.overdue_reminders > 0 ? 'bg-red-100' : 'bg-amber-100'
-                      }`}>
-                        <Bell className={`w-5 h-5 ${
-                          summary.overdue_reminders > 0 ? 'text-red-600' : 'text-amber-600'
-                        }`} />
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${summary.overdue_reminders > 0 ? 'bg-red-100' : 'bg-amber-100'}`}>
+                        <Bell className={`w-5 h-5 ${summary.overdue_reminders > 0 ? 'text-red-600' : 'text-amber-600'}`} />
                       </div>
                       <div>
-                        <p className="text-2xl font-bold text-[var(--color-text-primary)]">{summary.pending_reminders}</p>
-                        <p className="text-sm text-[var(--color-text-muted)]">
-                          {summary.overdue_reminders > 0
-                            ? `${summary.overdue_reminders} overdue`
-                            : 'Pending'}
+                        <p className="text-xl font-semibold" style={{ color: 'var(--color-text-primary)' }}>{summary.pending_reminders}</p>
+                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                          {summary.overdue_reminders > 0 ? `${summary.overdue_reminders} overdue` : 'Pending'}
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Status Breakdown */}
+                {/* Status Breakdown - keep status colors (green/blue/amber/red) */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
-                    <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-4" style={{ fontFamily: 'var(--font-family-serif)' }}>Pipeline Status</h3>
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+                    <h3 className="text-base font-semibold mb-3" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Pipeline status</h3>
                     <div className="flex flex-wrap gap-3">
                       {Object.entries(summary.companies_by_status).map(([status, count]) => (
                         <div
@@ -345,10 +364,9 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                 {/* Two Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  {/* Recent Activities */}
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>Recent Activity</h3>
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Recent activity</h3>
                       <button
                         onClick={() => setActiveTab('activities')}
                         className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
@@ -358,19 +376,19 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     </div>
 
                     {summary.recent_activities.length === 0 ? (
-                      <div className="text-center py-8 text-[var(--color-text-muted)]">
-                        <Activity className="w-10 h-10 mx-auto mb-2 text-[var(--color-text-muted)]" />
-                        <p>No activities yet</p>
-                        <p className="text-sm">Start by saving some companies!</p>
+                      <div className="text-center py-6" style={{ color: 'var(--color-text-muted)' }}>
+                        <Activity className="w-9 h-9 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">No activities yet</p>
+                        <p className="text-xs mt-0.5">Save companies to see activity here.</p>
                       </div>
                     ) : (
-                      <div className="space-y-3">
+                      <div className="space-y-2">
                         {summary.recent_activities.slice(0, 5).map((activity) => {
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
-                            <div key={activity.id} className="flex items-start gap-3 p-3 rounded-lg hover:bg-[var(--color-background)]">
-                              <div className="w-8 h-8 rounded-full bg-[var(--color-background)] flex items-center justify-center flex-shrink-0">
-                                <Icon className="w-4 h-4 text-[var(--color-text-secondary)]" />
+                            <div key={activity.id} className="flex items-start gap-3 p-2.5 rounded-lg transition-colors hover:bg-[var(--color-border-light)]">
+                              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'var(--color-background)' }}>
+                                <Icon className="w-4 h-4" style={{ color: 'var(--color-text-secondary)' }} />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-medium text-[var(--color-text-primary)]">
@@ -388,10 +406,9 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     )}
                   </div>
 
-                  {/* Upcoming Reminders */}
-                  <div className="bg-white rounded-xl p-5 border border-[var(--color-border)] shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>Upcoming Reminders</h3>
+                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Upcoming reminders</h3>
                       <button
                         onClick={() => setActiveTab('reminders')}
                         className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
@@ -401,21 +418,20 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     </div>
 
                     {summary.upcoming_reminders.length === 0 ? (
-                      <div className="text-center py-8 text-[var(--color-text-muted)]">
-                        <Bell className="w-10 h-10 mx-auto mb-2 text-[var(--color-text-muted)]" />
-                        <p>No reminders set</p>
-                        <p className="text-sm">Create one to stay on track!</p>
+                      <div className="text-center py-6" style={{ color: 'var(--color-text-muted)' }}>
+                        <Bell className="w-9 h-9 mx-auto mb-2 opacity-50" />
+                        <p className="text-sm">No reminders</p>
+                        <p className="text-xs mt-0.5">Create one to stay on track.</p>
                       </div>
                     ) : (
                       <div className="space-y-3">
                         {summary.upcoming_reminders.map((reminder) => (
                           <div
                             key={reminder.id}
-                            className={`p-3 rounded-lg border ${
-                              reminder.is_overdue
-                                ? 'border-red-200 bg-red-50'
-                                : 'border-[var(--color-border)] hover:bg-[var(--color-background)]'
+                            className={`p-2.5 rounded-lg border transition-colors ${
+                              reminder.is_overdue ? 'border-red-200 bg-red-50' : 'hover:bg-[var(--color-border-light)]'
                             }`}
+                            style={!reminder.is_overdue ? { borderColor: 'var(--color-border)' } : undefined}
                           >
                             <div className="flex items-start gap-3">
                               <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${

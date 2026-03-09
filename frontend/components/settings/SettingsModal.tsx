@@ -4,7 +4,8 @@
 "use client";
 
 import React, { useState } from 'react';
-import { X, Bell, Palette, Shield, Download, Check } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { X, Bell, Palette, Shield, Download, Check, ArrowLeft } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
@@ -14,6 +15,8 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   userToken?: string;
+  embedInPage?: boolean;
+  backRoute?: string;
 }
 
 type SettingsTab = 'notifications' | 'appearance' | 'privacy';
@@ -24,11 +27,20 @@ const TABS: { key: SettingsTab; label: string; icon: typeof Bell }[] = [
   { key: 'privacy', label: 'Privacy', icon: Shield },
 ];
 
-const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToken }) => {
+const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToken, embedInPage, backRoute }) => {
+  const router = useRouter();
   const { settings, updateSettings } = useSettings();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<SettingsTab>('notifications');
   const [isSaving, setIsSaving] = useState(false);
+
+  const handleBack = () => {
+    if (backRoute) {
+      router.push(backRoute);
+    } else {
+      onClose();
+    }
+  };
 
   const handleSettingChange = (key: string, value: boolean | string) => {
     updateSettings({ [key]: value });
@@ -72,19 +84,33 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
 
   if (!isOpen) return null;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
+    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+
   return (
-    <div className="fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn">
-      {/* Header */}
+    <div className={wrapperClass}>
       <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center justify-between">
-          <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h2>
-          <button
-            onClick={onClose}
-            aria-label="Close"
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-          >
-            <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-          </button>
+        <div className="flex items-center gap-4">
+          {embedInPage && (
+            <button
+              onClick={handleBack}
+              aria-label="Back"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+            </button>
+          )}
+          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h2>
+          {!embedInPage && (
+            <button
+              onClick={onClose}
+              aria-label="Close"
+              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+            </button>
+          )}
         </div>
       </div>
 
