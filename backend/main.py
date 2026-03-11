@@ -28,7 +28,7 @@ except Exception as e:
 # Now import normally - using v3 (7-node refactored workflow)
 from graph.workflow.graph import get_enhanced_workflow
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 import asyncio
@@ -146,7 +146,10 @@ class InitializeRequest(BaseModel):
 app = FastAPI(
     title="Career Advisor API",
     version=API_VERSION,
-    description="AI-powered career discovery platform with user-approved profile management"
+    description="AI-powered career discovery platform with user-approved profile management",
+    docs_url="/apiv1/docs",
+    redoc_url="/apiv1/redoc",
+    openapi_url="/apiv1/openapi.json",
 )
 
 # Rate limiter: per-user when authenticated, else per-IP; default 60/min (GET), overridden on heavy routes
@@ -170,20 +173,23 @@ app.add_middleware(GlobalRateLimitMiddleware)  # 100 req/min per IP
 app.add_middleware(ErrorHandlerMiddleware)
 app.add_middleware(AuthenticationMiddleware)
 
-# Register routers HERE - AFTER all middleware
-app.include_router(user_interactions_routes.router)
-app.include_router(portfolio_routes.router)
-app.include_router(admin_routes.router)
-app.include_router(chat_routes.router)
-app.include_router(companies_routes.router)
-app.include_router(jobs_routes.router)
-app.include_router(contacts_routes.router)
-app.include_router(engage_routes.router)
-app.include_router(tracking_routes.router)
-app.include_router(email_routes.router)
-app.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
-app.include_router(livekit_routes.router)  # LiveKit token service
+# prefix the routers with /apiv1
+api_v1_router = APIRouter(prefix="/apiv1")
 
+# Register routers HERE - AFTER all middleware
+api_v1_router.include_router(user_interactions_routes.router)
+api_v1_router.include_router(portfolio_routes.router)
+api_v1_router.include_router(admin_routes.router)
+api_v1_router.include_router(chat_routes.router)
+api_v1_router.include_router(companies_routes.router)
+api_v1_router.include_router(jobs_routes.router)
+api_v1_router.include_router(contacts_routes.router)
+api_v1_router.include_router(engage_routes.router)
+api_v1_router.include_router(tracking_routes.router)
+api_v1_router.include_router(email_routes.router)
+api_v1_router.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
+api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
+app.include_router(api_v1_router)
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
 # ============================================
@@ -343,7 +349,7 @@ async def startup_event():
 # CORE API ENDPOINTS
 # ============================================
 
-@app.get("/")
+@api_v1_router.get("/")
 @limiter.exempt
 def read_root():
     """API root endpoint with comprehensive status"""
@@ -371,14 +377,14 @@ def read_root():
         ]
     }
 
-@app.get("/health")
+@api_v1_router.get("/health")
 @limiter.exempt
 def health_check():
     """Liveness probe: returns 200 if process is alive. No dependency checks."""
     return {"status": "ok", "version": API_VERSION}
 
 
-@app.get("/ready")
+@api_v1_router.get("/ready")
 @limiter.exempt
 async def ready_check():
     """
@@ -460,7 +466,7 @@ async def ready_check():
         content={"status": "not_ready", "checks": checks},
     )
 
-@app.get("/metrics/search")
+@api_v1_router.get("/metrics/search")
 def get_search_metrics_endpoint():
     """Get search metrics for monitoring key-based vs label-based usage.
 
@@ -471,7 +477,7 @@ def get_search_metrics_endpoint():
     return metrics.get_summary()
 
 
-@app.post("/metrics/search/reset")
+@api_v1_router.post("/metrics/search/reset")
 def reset_search_metrics_endpoint():
     """Reset search metrics counters."""
     if not settings.debug:
@@ -481,7 +487,7 @@ def reset_search_metrics_endpoint():
     return {"status": "reset", "message": "Search metrics reset successfully"}
 
 
-@app.get("/metrics/fallback")
+@api_v1_router.get("/metrics/fallback")
 def get_fallback_status():
     """Get current fallback deprecation status and coverage metrics.
 
@@ -571,7 +577,7 @@ def get_fallback_status():
     }
 
 
-@app.post("/metrics/fallback/mode/{mode}")
+@api_v1_router.post("/metrics/fallback/mode/{mode}")
 def set_fallback_mode_endpoint(mode: str, field: str = None):
     """Set the fallback deprecation mode (global or per-field).
 
@@ -631,7 +637,7 @@ def set_fallback_mode_endpoint(mode: str, field: str = None):
         }
 
 
-@app.get("/debug/context/{thread_id}")
+@api_v1_router.get("/debug/context/{thread_id}")
 async def debug_get_context(thread_id: str):
     """Debug endpoint to get conversation context for testing"""
     if not settings.debug:
@@ -724,7 +730,7 @@ async def debug_get_context(thread_id: str):
 # USER PROFILE AND DATA MANAGEMENT (PRESERVED)
 # ============================================
 
-@app.get("/user/profile")
+@api_v1_router.get("/user/profile")
 async def get_user_profile_endpoint(request: Request):
     """Get current authenticated user's profile"""
     current_user = get_current_user(request)
@@ -757,7 +763,7 @@ async def get_user_profile_endpoint(request: Request):
         raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
 
 
-@app.put("/user/profile")
+@api_v1_router.put("/user/profile")
 async def update_user_profile_endpoint(request: Request):
     """
     Update authenticated user's profile in database
@@ -900,7 +906,7 @@ async def update_user_profile_endpoint(request: Request):
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
 
-@app.get("/user/conversations")
+@api_v1_router.get("/user/conversations")
 async def get_user_conversations_endpoint(request: Request, limit: int = 10):
     """Get authenticated user's recent conversations"""
     current_user = get_current_user(request)
@@ -926,7 +932,7 @@ async def get_user_conversations_endpoint(request: Request, limit: int = 10):
         logger.error(f"❌ GET_USER_CONVERSATIONS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get conversations: {str(e)}")
 
-@app.delete("/user/delete-all-data")
+@api_v1_router.delete("/user/delete-all-data")
 async def delete_all_user_data(request: Request):
     """
     GDPR Compliance: Delete all user data
@@ -1007,7 +1013,7 @@ async def delete_all_user_data(request: Request):
         logger.error(f"❌ GDPR DELETE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Data deletion failed: {str(e)}")
 
-@app.get("/user/data-summary")
+@api_v1_router.get("/user/data-summary")
 async def get_user_data_summary(request: Request):
     """
     Show user what data they have before deletion (GDPR transparency)
@@ -1057,7 +1063,7 @@ async def get_user_data_summary(request: Request):
 # USER ROLE ENDPOINT (kept in main.py - frontend uses this)
 # ============================================
 
-@app.get("/user/role")
+@api_v1_router.get("/user/role")
 async def get_user_role(request: Request):
     """
     Get the current user's role from app_metadata
@@ -1105,7 +1111,7 @@ async def get_user_role(request: Request):
 # SCHEMA ENDPOINTS (OPTIONAL - PRESERVED)
 # ============================================
 
-@app.get("/api/schema/industries")
+@api_v1_router.get("/api/schema/industries")
 async def list_industries():
     """List all normalized industries"""
     try:
@@ -1120,7 +1126,7 @@ async def list_industries():
         logger.error(f"❌ LIST_INDUSTRIES FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to list industries: {str(e)}")
 
-@app.post("/api/schema/normalize")
+@api_v1_router.post("/api/schema/normalize")
 async def normalize_term(term: str):
     """Normalize an industry term"""
     try:

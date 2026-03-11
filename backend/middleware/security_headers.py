@@ -46,12 +46,30 @@ def _build_csp() -> str:
     )
 
 
+def _build_csp_for_docs() -> str:
+    """Relaxed CSP for /docs and /redoc so Swagger UI inline scripts and CDN assets can load."""
+    connect_src = _livekit_connect_src()
+    return (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; "
+        f"connect-src {connect_src} 'self'; "
+        "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; "
+        "img-src 'self' data: https:; "
+        "frame-ancestors 'self'"
+    )
+
+
 def _is_https(request: Request) -> bool:
     """True if request is considered over HTTPS (direct or via X-Forwarded-Proto)."""
     if request.url.scheme == "https":
         return True
     proto = (request.headers.get("x-forwarded-proto") or "").strip().lower()
     return proto == "https"
+
+
+# Paths that serve Swagger/ReDoc UI (under /apiv1); use relaxed CSP so docs load correctly
+DOCS_PATHS = ("/apiv1/docs", "/apiv1/redoc", "/apiv1/openapi.json")
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -64,7 +82,9 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["X-XSS-Protection"] = "1; mode=block"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Content-Security-Policy"] = _build_csp()
+        # Use relaxed CSP for docs so Swagger UI inline scripts and CDN assets are allowed
+        csp = _build_csp_for_docs() if request.url.path in DOCS_PATHS else _build_csp()
+        response.headers["Content-Security-Policy"] = csp
         response.headers["Permissions-Policy"] = "camera=(), microphone=(self), geolocation=()"
 
         if _is_https(request):

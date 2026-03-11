@@ -1,11 +1,14 @@
 /**
  * Sentry client-side (browser) configuration.
- * Loaded when the app runs in the browser; enables error reporting and optional replay.
+ * Replaces sentry.client.config.ts for Turbopack compatibility.
  */
 import * as Sentry from "@sentry/nextjs";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
-const environment = process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.SENTRY_ENVIRONMENT || "development";
+const environment =
+  process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
+  process.env.SENTRY_ENVIRONMENT ||
+  "development";
 
 if (dsn) {
   Sentry.init({
@@ -17,3 +20,6 @@ if (dsn) {
     sendDefaultPii: false,
   });
 }
+
+/** Instrument client-side navigations for tracing */
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;

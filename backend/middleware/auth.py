@@ -188,27 +188,29 @@ jwt_validator = SupabaseJWTValidator()
 class AuthenticationMiddleware(BaseHTTPMiddleware):
     """Middleware to handle JWT authentication"""
 
+    # All API routes are under /apiv1 prefix (nginx + FastAPI api_v1_router)
     PUBLIC_ROUTES = {
-        "/",
-        "/health",
-        "/ready",
-        "/livekit/health",
-        "/docs",
-        "/redoc",
-        "/openapi.json",
+        "/apiv1",
+        "/apiv1/",
+        "/apiv1/health",
+        "/apiv1/ready",
+        "/apiv1/livekit/health",
+        "/apiv1/docs",
+        "/apiv1/redoc",
+        "/apiv1/openapi.json",
     }
 
     OPTIONAL_AUTH_ROUTES = {
-        "/chat",
-        "/chat/initialize",
-        "/chat/upload",
-        "/api/feedback",
-        "/api/bookmarks",
-        "/api/reports",
-        "/portfolio/generate",
-        "/portfolio/regenerate",
-        "/portfolio/templates",
-        "/portfolio/field-mappings",
+        "/apiv1/chat",
+        "/apiv1/chat/initialize",
+        "/apiv1/chat/upload",
+        "/apiv1/api/feedback",
+        "/apiv1/api/bookmarks",
+        "/apiv1/api/reports",
+        "/apiv1/portfolio/generate",
+        "/apiv1/portfolio/regenerate",
+        "/apiv1/portfolio/templates",
+        "/apiv1/portfolio/field-mappings",
     }
 
     async def dispatch(self, request: Request, call_next):
@@ -231,9 +233,9 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 logger.warning("Invalid token for request: %s", request.url.path)
 
         if (
-            request.url.path.startswith("/chat")
+            request.url.path.startswith("/apiv1/chat")
             or request.url.path in self.OPTIONAL_AUTH_ROUTES
-            or request.url.path.startswith("/api/")
+            or request.url.path.startswith("/apiv1/api/")
         ):
             request.state.user = user
             request.state.authenticated = user is not None
