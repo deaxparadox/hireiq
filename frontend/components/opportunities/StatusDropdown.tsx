@@ -5,8 +5,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
-
-export type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
+import type { CompanyStatus } from './types';
 
 interface StatusConfig {
   label: string;

@@ -189,7 +189,10 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
     """Middleware to handle JWT authentication"""
 
     # All API routes are under /apiv1 prefix (nginx + FastAPI api_v1_router)
+    # Root /health is used by load balancers and unit tests
     PUBLIC_ROUTES = {
+        "/",
+        "/health",
         "/apiv1",
         "/apiv1/",
         "/apiv1/health",

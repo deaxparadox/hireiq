@@ -52,14 +52,15 @@ async def test_security_headers_present_on_health():
 
 @pytest.mark.asyncio
 async def test_security_headers_present_on_api():
-    """Another route (e.g. root) also gets security headers."""
+    """Another route (root /health) also gets security headers."""
     from main import app
 
     transport = ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        r = await client.get("/")
+        r = await client.get("/health")
+    assert r.status_code == 200
     for name in list(REQUIRED_HEADERS) + list(HEADERS_PRESENT_ONLY):
-        assert name in r.headers, f"Missing header {name} on / response"
+        assert name in r.headers, f"Missing header {name} on /health response"
 
 
 @pytest.mark.asyncio

@@ -1,15 +1,12 @@
 // frontend/components/opportunities/mappers.ts
 // Utility functions for mapping between different company data formats
 
-import type { Company, Opportunity } from './types';
+import type { Company, Opportunity, CompanyStatus } from './types';
 
 /**
  * SavedCompany interface matching the backend response for saved companies.
  * This is the format returned by the /api/companies/saved endpoint.
  */
-// Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
-export type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
-
 export interface SavedCompany {
   id: string;
   company_id?: string;

@@ -324,6 +324,14 @@ async def get_user_role(request: Request):
         return {"role": "user", "source": "error_fallback"}
 
 app.include_router(api_v1_router)
+
+# Root-level /health for monitoring and tests (no /apiv1 prefix)
+@app.get("/health")
+@limiter.exempt
+def root_health_check():
+    """Liveness at root path for load balancers and unit tests."""
+    return {"status": "ok", "version": API_VERSION}
+
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
 # ============================================

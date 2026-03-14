@@ -4,10 +4,4 @@
  * Provides UI components for email tracking and status display.
  */
 
-export {
-  default as EmailStatusBadge,
-  useEmailDisplayState,
-  type EmailStatusBadgeProps,
-  type DeliveryStatus,
-  type DisplayState,
-} from "./EmailStatusBadge";
+export { default as EmailStatusBadge, type EmailStatusBadgeProps } from "./EmailStatusBadge";

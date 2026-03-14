@@ -26,7 +26,6 @@ from .language_filter import (
     is_language_compatible_multi,
     parse_language_field,
 )
-from .level_filter import is_level_compatible, compute_level_distance
 from .location_filter import is_location_compatible
 
 
@@ -38,10 +37,6 @@ def remove_impossible_jobs(
     onsite_keywords: Set[str],
     remote_keywords: Set[str],
     hybrid_keywords: Set[str],
-    # DEPRECATED - kept for backward compatibility, not used
-    level_order: Tuple[str, ...] = (),
-    level_aliases: Dict[str, str] = None,
-    max_level_distance: int = 0,
 ) -> FilterResult:
     """
     Remove jobs that are impossible for the user based on hard facts.
@@ -224,59 +219,6 @@ def _check_language(
             )
 
     # Compatible
-    return _CheckResult()
-
-
-def _check_level(
-    job: Job,
-    user: UserProfile,
-    level_order: Tuple[str, ...],
-    level_aliases: Dict[str, str],
-    max_distance: int,
-) -> _CheckResult:
-    """
-    Check level compatibility.
-
-    - If job level is None: FLAG as unknown
-    - If level distance > max_distance: REMOVE
-    - Otherwise: KEEP
-
-    NOTE: Level filtering is DISABLED because career_level doesn't exist
-    in user_profiles table. This function always returns early.
-    """
-    # SCHEMA: user_profiles.career_level doesn't exist - level filtering disabled
-    # UserProfile dataclass no longer has 'level' attribute
-    user_level = getattr(user, 'level', None)
-    if user_level is None:
-        return _CheckResult()  # Keep all jobs, no level filtering
-
-    # Case: Job level unknown
-    if job.level is None:
-        return _CheckResult(flag=FilterFlag.LEVEL_UNKNOWN)
-
-    # Case: User level unknown (can't filter)
-    if user_level is None:
-        return _CheckResult()  # Keep, no flag needed
-
-    # Compute distance
-    distance = compute_level_distance(
-        job_level=job.level,
-        user_level=user_level,
-        level_order=level_order,
-        level_aliases=level_aliases,
-    )
-
-    # If distance can't be computed (unknown levels), don't filter
-    if distance is None:
-        return _CheckResult(flag=FilterFlag.LEVEL_UNKNOWN)
-
-    # Check against threshold
-    if distance > max_distance:
-        return _CheckResult(
-            should_remove=True,
-            detail=f"Job: {job.level}, User: {user_level}, Distance: {distance}",
-        )
-
     return _CheckResult()
 
 

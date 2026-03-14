@@ -9,9 +9,6 @@ Functions for gathering and building search context from conversation state:
 - _build_search_parameters: Build search parameters with multi-strategy enabled
 - _extract_cross_industry_enrichments: Extract cross-industry enrichments
 - _apply_cross_industry_filter_enrichment: Apply cross-industry filter enrichment
-- build_priority_context: Build priority metadata for job verification
-- is_high_priority: Check if priority field indicates high importance
-
 PUBLIC API (called by companies.py):
 - _gather_search_context(state) -> Dict
 - _build_search_parameters(context, state, thread_id) -> Dict
@@ -33,92 +30,12 @@ __all__ = [
     "build_search_parameters",
     "extract_cross_industry_enrichments",
     "apply_cross_industry_filter_enrichment",
-    "build_priority_context",
-    "is_high_priority",
-    "PRIORITY_TO_COMPANY_FIELD",
     # Backward compatibility aliases (underscore-prefixed)
     "_gather_search_context",
     "_build_search_parameters",
     "_extract_cross_industry_enrichments",
     "_apply_cross_industry_filter_enrichment",
 ]
-
-
-# ============================================
-# PRIORITY FIELD MAPPING
-# ============================================
-
-# Maps user priority fields to company fields for ranking
-PRIORITY_TO_COMPANY_FIELD = {
-    # Profile field → (company field, check type)
-    'purpose_culture_priority': ('culture_keywords', 'has_data'),
-    'diversity_inclusion_priority': ('diversity_inclusion', 'has_data'),
-    'work_life_balance_priority': ('work_life_balance_score', 'has_value'),
-    'career_growth_priority': ('learning_development_programs', 'has_data'),
-    'tech_stack_priority': ('tech_stack', 'has_data'),
-    'location_flexibility_priority': ('remote_friendly', 'is_true')
-}
-
-
-# ============================================
-# PRIORITY CONTEXT HELPERS
-# ============================================
-
-def is_high_priority(value):
-    """
-    Check if priority field indicates high importance.
-
-    Args:
-        value: Priority value (int 1-5 or string "Important"/"Very important")
-
-    Returns:
-        bool: True if priority is high (4-5 or Important/Very important)
-    """
-    if isinstance(value, int):
-        return value >= 4
-    if isinstance(value, str):
-        return value in ["Important", "Very important"]
-    return False
-
-
-def build_priority_context(user_profile, logger, thread_id):
-    """
-    Build metadata context for high-priority preferences.
-
-    These are NOT hard filters (we don't exclude companies).
-    Instead, they're passed to job verification for semantic scoring.
-
-    Args:
-        user_profile: User's profile dictionary
-        logger: Logger instance
-        thread_id: Thread ID for logging
-
-    Returns:
-        Dict: Priority context with mappings to company fields
-
-    Example:
-        {
-            "purpose_culture_priority": {
-                "value": "Important",
-                "target_field": "culture_keywords",
-                "check_type": "has_data"
-            }
-        }
-    """
-    priority_context = {}
-
-    for profile_key, (company_field, check_type) in PRIORITY_TO_COMPANY_FIELD.items():
-        priority_value = user_profile.get(profile_key)
-
-        if is_high_priority(priority_value):
-            priority_context[profile_key] = {
-                'value': priority_value,
-                'target_field': company_field,
-                'check_type': check_type
-            }
-            logger.info(f"🎯 [{thread_id}] High priority detected: {profile_key} = {priority_value} → checking {company_field}")
-
-    return priority_context
 
 
 # ============================================
@@ -950,14 +867,6 @@ def build_search_parameters(
             # Track hard filter fields for debugging/testing
             params["hard_filter_fields"] = list(filters.keys())
             logger.info(f"🔒 [{thread_id}] HARD FILTERS: {params['hard_filter_fields']}")
-
-            # ============================================
-            # PRIORITY CONTEXT (metadata for job verification, not filters)
-            # ============================================
-            priority_context = build_priority_context(user_profile, logger, thread_id)
-            if priority_context:
-                params["priority_context"] = priority_context
-                logger.info(f"🎯 [{thread_id}] Built priority context with {len(priority_context)} high priorities")
 
             # Apply cross-industry enrichments to expand search
             apply_cross_industry_filter_enrichment(filters, context, thread_id)

@@ -49,9 +49,9 @@ async def test_global_rate_limit_returns_429_with_retry_after():
     transport = ASGITransport(app=app)
     async with _client_with_ip(transport, "192.168.100.2") as client:
         for i in range(60):
-            r = await client.get("/portfolio/templates")
+            r = await client.get("/apiv1/portfolio/field-mappings")
             assert r.status_code == 200, f"Request {i+1} got {r.status_code}"
-        r = await client.get("/portfolio/templates")
+        r = await client.get("/apiv1/portfolio/field-mappings")
         assert r.status_code == 429, (
             "61st request should be 429 (default 60/min for GET), got %s" % r.status_code
         )
@@ -75,9 +75,9 @@ async def test_per_route_chat_initialize_returns_429_after_10():
         transport, "192.168.100.3", timeout=60.0
     ) as client:
         for i in range(10):
-            r = await client.post("/chat/initialize", json={})
+            r = await client.post("/apiv1/chat/initialize", json={})
             assert r.status_code == 200, f"Request {i+1} got {r.status_code}"
-        r = await client.post("/chat/initialize", json={})
+        r = await client.post("/apiv1/chat/initialize", json={})
         assert r.status_code == 429, (
             "11th POST /chat/initialize should be 429 (limit 10/min), got %s" % r.status_code
         )
@@ -88,10 +88,10 @@ async def test_per_route_chat_initialize_returns_429_after_10():
 
 @pytest.mark.unit
 def test_exempt_paths_include_health_and_docs():
-    """Sanity: exempt set includes expected paths for monitoring/docs."""
+    """Sanity: exempt set includes expected paths for monitoring/docs (root and /apiv1)."""
     assert "/" in GLOBAL_EXEMPT_PATHS
-    assert "/health" in GLOBAL_EXEMPT_PATHS
-    assert "/ready" in GLOBAL_EXEMPT_PATHS
-    assert "/docs" in GLOBAL_EXEMPT_PATHS
-    assert "/openapi.json" in GLOBAL_EXEMPT_PATHS
-    assert "/livekit/health" in GLOBAL_EXEMPT_PATHS
+    assert "/apiv1/health" in GLOBAL_EXEMPT_PATHS
+    assert "/apiv1/ready" in GLOBAL_EXEMPT_PATHS
+    assert "/apiv1/docs" in GLOBAL_EXEMPT_PATHS
+    assert "/apiv1/openapi.json" in GLOBAL_EXEMPT_PATHS
+    assert "/apiv1/livekit/health" in GLOBAL_EXEMPT_PATHS

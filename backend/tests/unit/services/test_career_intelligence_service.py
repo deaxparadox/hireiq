@@ -114,7 +114,7 @@ def mock_ontology_cache():
         }
     }
 
-    with patch('services.career_intelligence_service._get_ontology', return_value=cache):
+    with patch('services.intelligence.career_intelligence_service._get_ontology', return_value=cache):
         yield cache
 
 

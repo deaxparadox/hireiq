@@ -16,7 +16,7 @@ Following CODING_STANDARDS.md:
 """
 
 import pytest
-from unittest.mock import Mock, AsyncMock, patch
+from unittest.mock import Mock, MagicMock, AsyncMock, patch
 from datetime import datetime
 
 from services.email.webhook_service import WebhookService
@@ -429,16 +429,17 @@ class TestBounceSemantics:
                 'email_status': 'invalid',
                 'bounce_reason': 'Previously bounced'
             }]
-
-        result = await email_service.send_email(
-            user_id="user-123",
-            user_name="Test User",
-            user_email="user@example.com",
-            to_email="invalid@example.com",
-            subject="Test",
-            body_html="<p>Test</p>",
-            contact_id="contact-with-invalid-email",
-        )
+        # Ensure send_email reaches contact validation (not "Resend not installed")
+        with patch.object(email_service, "_get_resend", return_value=MagicMock()):
+            result = await email_service.send_email(
+                user_id="user-123",
+                user_name="Test User",
+                user_email="user@example.com",
+                to_email="invalid@example.com",
+                subject="Test",
+                body_html="<p>Test</p>",
+                contact_id="contact-with-invalid-email",
+            )
 
         assert result.success is False
         assert "Cannot send: email previously bounced" in result.error
