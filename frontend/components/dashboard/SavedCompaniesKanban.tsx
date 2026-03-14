@@ -2,7 +2,7 @@
 // Parent component - GTM Pipeline with 2-panel layout: MY COMPANIES + CONNECT & ENGAGE
 
 import React, { useState, useEffect } from 'react';
-import { Search, X } from 'lucide-react';
+import { Search, X, Building2 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -738,16 +738,18 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
   return (
     <div className={wrapperClass} style={pageBg}>
-      <div className="shrink-0 border-b flex flex-col gap-2 px-4 py-3" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <h1 className="text-[20px] font-semibold tracking-[-0.01em] leading-tight" style={{ color: 'var(--landing-text)' }}>
-              Shortlist
-            </h1>
-            <span className="text-[13px] tabular-nums" style={{ color: 'var(--landing-text-muted)' }}>{filteredCompanies.length} of {companies.length}</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
+      <header className="section-header border-b">
+        <div className="section-header-icon" aria-hidden>
+          <Building2 className="w-5 h-5" strokeWidth={1.5} />
+        </div>
+        <div className="section-header-text">
+          <h2 className="section-header-title">Shortlist</h2>
+          <p className="section-header-subtitle">
+            <span className="tabular-nums">{filteredCompanies.length} of {companies.length}</span> companies
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--landing-text-muted)' }} />
               <input
                 type="text"
@@ -769,14 +771,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 <option key={industry} value={industry}>{industry}</option>
               ))}
             </select>
-            {!embedInPage && (
-              <button onClick={onClose} aria-label="Close" className="p-1.5 rounded-full shrink-0 hover:opacity-70 transition-opacity" style={{ color: 'var(--landing-text-muted)' }}>
-                <X className="w-4 h-4" strokeWidth={1.5} />
-              </button>
-            )}
-          </div>
+          {!embedInPage && (
+            <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+              <X className="w-5 h-5" strokeWidth={1.5} />
+            </button>
+          )}
         </div>
-      </div>
+      </header>
 
       {/* 2-Panel Layout - landing padding, no extra borders */}
       <div className="flex-1 overflow-hidden min-h-0" style={{ backgroundColor: 'var(--landing-bg)' }}>

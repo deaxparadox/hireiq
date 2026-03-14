@@ -407,6 +407,8 @@ async def browse_companies(
         if not result.success:
             raise HTTPException(status_code=500, detail=f"Browse failed: {result.error_id}")
 
+        effective_industry = industry if industry is not None else result.normalized_term
+
         # Build response from service result
         logger.info(f"   - Found: {result.total} companies (after filtering and tiering)")
         logger.info(f"   - Tier distribution: A={result.tier_distribution.get('A', 0)}, "
@@ -422,15 +424,15 @@ async def browse_companies(
             "searchContext": {
                 "intent": "browse_companies",
                 "filters": {
-                    "industry": industry,
+                    "industry": effective_industry,
                     "search": search,
                     "sort": sort
                 },
-                "target_industry": result.normalized_term
+                "target_industry": result.normalized_term or effective_industry
             },
             "filters_applied": {
                 "sort": sort,
-                "industry": industry,
+                "industry": effective_industry,
                 "search": search,
                 "enrich": enrich
             },

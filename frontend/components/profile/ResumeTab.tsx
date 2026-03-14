@@ -83,10 +83,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
       setSkillsInitialized(true);
     }
   }, [profileData.resume_skills, skillsInitialized]);
+  const asArray = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 
   // Helper to get array data with defaults - ensure IDs exist
   const getEducation = (): Education[] => {
-    const education = profileData.resume_education || [];
+    const education = asArray(profileData.resume_education);
     // Map entries and ensure IDs exist - don't filter here so new empty entries show
     return education.map((edu: any) => ({
       ...edu,
@@ -94,24 +95,24 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     }));
   };
   const getWorkExperience = (): WorkExperience[] => {
-    const work = profileData.resume_work_experience || [];
+    const work = asArray(profileData.resume_work_experience);
     return work.map((w: any) => ({ ...w, id: w.id || generateId() }));
   };
   const getCertifications = (): Certification[] => {
-    const certs = profileData.resume_certifications || [];
+    const certs = asArray(profileData.resume_certifications);
     return certs.map((c: any) => ({ ...c, id: c.id || generateId() }));
   };
   const getProjects = (): Project[] => {
-    const projects = profileData.resume_projects || [];
+    const projects = asArray(profileData.resume_projects);
     return projects.map((p: any) => ({ ...p, id: p.id || generateId() }));
   };
-  const getLanguages = (): string[] => profileData.resume_languages || [];
+  const getLanguages = (): string[] => asArray(profileData.resume_languages) as string[];
   const getAchievements = (): Achievement[] => {
-    const achievements = profileData.resume_achievements || [];
+    const achievements = asArray(profileData.resume_achievements);
     return achievements.map((a: any) => ({ ...a, id: a.id || generateId() }));
   };
   const getPublishedWorks = (): PublishedWork[] => {
-    const works = profileData.resume_published_works || [];
+    const works = asArray(profileData.resume_published_works);
     return works.map((w: any) => ({ ...w, id: w.id || generateId() }));
   };
   const getInterests = (): string[] => profileData.resume_interests || [];

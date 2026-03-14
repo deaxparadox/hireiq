@@ -162,16 +162,34 @@ app.add_middleware(SecurityHeadersMiddleware)
 # Request size: reject body > 1MB (413) before app reads body
 app.add_middleware(RequestSizeMiddleware)
 app.add_middleware(SlowAPIMiddleware)
+# CORS: allow all origins (allow_credentials must be False when origins are "*")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_url],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
 app.add_middleware(GlobalRateLimitMiddleware)  # 100 req/min per IP
 app.add_middleware(ErrorHandlerMiddleware)
 app.add_middleware(AuthenticationMiddleware)
+
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response as StarletteResponse
+
+class OptionsPreflightMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        if request.method == "OPTIONS":
+            return StarletteResponse(status_code=200, headers={
+                "Access-Control-Allow-Origin": "*",
+                "Access-Control-Allow-Methods": "*",
+                "Access-Control-Allow-Headers": "*",
+                "Access-Control-Max-Age": "86400",
+            })
+        return await call_next(request)
+
+app.add_middleware(OptionsPreflightMiddleware)
 
 # prefix the routers with /apiv1
 api_v1_router = APIRouter(prefix="/apiv1")
@@ -189,6 +207,122 @@ api_v1_router.include_router(tracking_routes.router)
 api_v1_router.include_router(email_routes.router)
 api_v1_router.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
 api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
+
+# User profile and role routes must be registered before include_router so they are mounted
+@api_v1_router.get("/user/profile")
+async def get_user_profile_endpoint(request: Request):
+    """Get current authenticated user's profile"""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        logger.info(f"👤 GET_USER_PROFILE: {current_user.email}")
+        profile = await get_user_profile(current_user.id)
+        if profile:
+            logger.info(f"   - Profile found: {len(profile)} fields")
+            return {
+                "profile": profile,
+                "user_email": current_user.email,
+                "profile_exists": True,
+                "field_count": len(profile)
+            }
+        return {
+            "profile": {},
+            "user_email": current_user.email,
+            "profile_exists": False,
+            "field_count": 0
+        }
+    except Exception as e:
+        logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
+
+
+@api_v1_router.put("/user/profile")
+async def update_user_profile_endpoint(request: Request):
+    """
+    Update authenticated user's profile in database
+    This endpoint saves all accepted profile fields to the user_profiles table
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        body = await request.json()
+        session_id = body.get("session_id")
+        profile_data = body.get("profile_data", {})
+        logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
+        cleaned_profile = {}
+        for key, value in profile_data.items():
+            if key in ['skills', 'languages', 'certifications', 'portfolio_links', 'published_works', 'interests_hobbies']:
+                if isinstance(value, str):
+                    cleaned_profile[key] = None if value.strip() in ['', 'None', 'null', 'undefined', 'none'] else [item.strip() for item in value.split(',') if item.strip()] or None
+                elif isinstance(value, list):
+                    items = [str(item).strip() for item in value if item and str(item).strip() not in ['', 'None', 'null', 'undefined', 'none']]
+                    cleaned_profile[key] = items if items else None
+                else:
+                    cleaned_profile[key] = None
+            elif key in ['work_preferences', 'target_company_type']:
+                if value is not None and value != "" and value != []:
+                    cleaned_value = str(value).lower().strip()
+                    if key == 'work_preferences' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                        cleaned_profile[key] = cleaned_value
+                    elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
+                        cleaned_profile[key] = cleaned_value
+            elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
+                        'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
+                        'location_flexibility_priority']:
+                if value is not None and value != "":
+                    try:
+                        int_value = int(value)
+                        if key.endswith('_priority') and 1 <= int_value <= 5:
+                            cleaned_profile[key] = int_value
+                        elif not key.endswith('_priority') and int_value >= 0:
+                            cleaned_profile[key] = int_value
+                    except (ValueError, TypeError):
+                        pass
+            else:
+                if value is not None and value != "" and value != []:
+                    cleaned_profile[key] = value
+        save_result = await sync_profile_to_database(current_user.id, current_user.email, cleaned_profile)
+        if save_result:
+            if session_id:
+                try:
+                    workflow = await get_enhanced_workflow()
+                    config = {"configurable": {"thread_id": session_id}}
+                    current_state = await workflow.aget_state(config)
+                    if current_state and current_state.values:
+                        await workflow.aupdate_state(config, {**current_state.values, "profile": cleaned_profile})
+                except Exception as e:
+                    logger.warning(f"⚠️ Could not update conversation state: {e}")
+            return {"success": True, "message": "Profile updated successfully", "profile": cleaned_profile, "fields_updated": len(cleaned_profile)}
+        raise HTTPException(status_code=500, detail="Failed to save profile to database")
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ UPDATE_USER_PROFILE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
+
+
+@api_v1_router.get("/user/role")
+async def get_user_role(request: Request):
+    """Get the current user's role from app_metadata."""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        if not settings.supabase_service_key:
+            return {"role": "user", "source": "fallback"}
+        from supabase import create_client
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        if user_data.user:
+            role = user_data.user.app_metadata.get('role', 'user')
+            return {"role": role, "user_id": current_user.id, "source": "app_metadata"}
+        return {"role": "user", "source": "default"}
+    except Exception as e:
+        logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
+        return {"role": "user", "source": "error_fallback"}
+
 app.include_router(api_v1_router)
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
@@ -726,185 +860,7 @@ async def debug_get_context(thread_id: str):
 # GET /conversation/{thread_id} and DELETE /conversation/{thread_id}
 # have been moved to routes/chat_routes.py
 
-# ============================================
-# USER PROFILE AND DATA MANAGEMENT (PRESERVED)
-# ============================================
-
-@api_v1_router.get("/user/profile")
-async def get_user_profile_endpoint(request: Request):
-    """Get current authenticated user's profile"""
-    current_user = get_current_user(request)
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Authentication required")
-    
-    try:
-        logger.info(f"👤 GET_USER_PROFILE: {current_user.email}")
-        
-        profile = await get_user_profile(current_user.id)
-        
-        if profile:
-            logger.info(f"   - Profile found: {len(profile)} fields")
-            return {
-                "profile": profile,
-                "user_email": current_user.email,
-                "profile_exists": True,
-                "field_count": len(profile)
-            }
-        # No profile yet is normal for new users (e.g. before voice onboarding)
-        return {
-            "profile": {},
-            "user_email": current_user.email,
-            "profile_exists": False,
-            "field_count": 0
-        }
-            
-    except Exception as e:
-        logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
-
-
-@api_v1_router.put("/user/profile")
-async def update_user_profile_endpoint(request: Request):
-    """
-    Update authenticated user's profile in database
-    This endpoint saves all accepted profile fields to the user_profiles table
-    """
-    current_user = get_current_user(request)
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Authentication required")
-    
-    try:
-        # Parse request body
-        body = await request.json()
-        session_id = body.get("session_id")
-        profile_data = body.get("profile_data", {})
-        
-        logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
-        logger.info(f"   - Session: {session_id}")
-        logger.info(f"   - Fields to update: {len(profile_data)}")
-        logger.info(f"   - Field keys: {list(profile_data.keys())}")
-        logger.info(f"   - Priority fields received: purpose_culture={profile_data.get('purpose_culture_priority')}, diversity_inclusion={profile_data.get('diversity_inclusion_priority')}, career_growth={profile_data.get('career_growth_priority')}, work_life_balance={profile_data.get('work_life_balance_priority')}, tech_stack={profile_data.get('tech_stack_priority')}, location_flexibility={profile_data.get('location_flexibility_priority')}")
-        
-        # Clean profile data - handle all values properly including None
-        cleaned_profile = {}
-        for key, value in profile_data.items():
-            # Handle array fields for PostgreSQL TEXT[] columns
-            if key in ['skills', 'languages', 'certifications', 'portfolio_links', 'published_works', 'interests_hobbies']:
-                if isinstance(value, str):
-                    # Check for problematic string values first
-                    if value.strip() in ['', 'None', 'null', 'undefined', 'none']:
-                        cleaned_profile[key] = None
-                    else:
-                        # Convert comma-separated string to array
-                        items = [item.strip() for item in value.split(',') if item.strip()]
-                        cleaned_profile[key] = items if items else None
-                elif isinstance(value, list):
-                    # Already a list - clean it
-                    items = [str(item).strip() for item in value if item and str(item).strip() not in ['', 'None', 'null', 'undefined', 'none']]
-                    cleaned_profile[key] = items if items else None
-                else:
-                    # None or other type
-                    cleaned_profile[key] = None
-            # Handle enum fields that need lowercase normalization
-            elif key in ['work_preferences', 'target_company_type']:
-                if value is not None and value != "" and value != []:
-                    # Normalize to lowercase to match database constraints
-                    cleaned_value = str(value).lower().strip()
-
-                    # Validate against allowed values
-                    if key == 'work_preferences':
-                        allowed_values = ['remote', 'hybrid', 'onsite', 'flexible']
-                        if cleaned_value in allowed_values:
-                            cleaned_profile[key] = cleaned_value
-                        else:
-                            logger.warning(f"Invalid work_preferences value: {value}. Allowed: {allowed_values}")
-                    elif key == 'target_company_type':
-                        allowed_values = ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']
-                        if cleaned_value in allowed_values:
-                            cleaned_profile[key] = cleaned_value
-                        else:
-                            logger.warning(f"Invalid target_company_type value: {value}. Allowed: {allowed_values}")
-            # Handle integer fields (years_experience and career priorities)
-            elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
-                        'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
-                        'location_flexibility_priority']:
-                if value is not None and value != "":
-                    try:
-                        # Convert to integer
-                        int_value = int(value)
-
-                        # Validate priority range (1-5) for priority fields
-                        if key.endswith('_priority'):
-                            if 1 <= int_value <= 5:
-                                cleaned_profile[key] = int_value
-                                logger.info(f"   ✓ Priority field '{key}' = {int_value}")
-                            else:
-                                logger.warning(f"Invalid {key} value: {int_value}. Must be between 1-5")
-                        else:
-                            # years_experience can be any non-negative integer
-                            if int_value >= 0:
-                                cleaned_profile[key] = int_value
-                            else:
-                                logger.warning(f"Invalid years_experience: {int_value}. Must be non-negative")
-                    except (ValueError, TypeError) as e:
-                        logger.warning(f"Could not convert {key}={value} to integer: {e}")
-            else:
-                # Non-array fields - only include if not empty
-                if value is not None and value != "" and value != []:
-                    cleaned_profile[key] = value
-        
-        logger.info(f"   - Cleaned fields: {len(cleaned_profile)}")
-        
-        # Save to database using existing function
-        save_result = await sync_profile_to_database(
-            current_user.id, 
-            current_user.email, 
-            cleaned_profile
-        )
-        
-        if save_result:
-            logger.info(f"✅ Profile updated successfully for {current_user.email}")
-            
-            # Also update the conversation state if session_id provided
-            if session_id:
-                try:
-                    workflow = await get_enhanced_workflow()
-                    config = {"configurable": {"thread_id": session_id}}
-                    
-                    # Get current state
-                    current_state = await workflow.aget_state(config)
-                    if current_state and current_state.values:
-                        # Update profile in conversation state
-                        updated_state = {
-                            **current_state.values,
-                            "profile": cleaned_profile,
-                        }
-                        
-                        # Save updated state
-                        await workflow.aupdate_state(config, updated_state)
-                        logger.info(f"✅ Conversation state updated, suggestions cleared")
-                        
-                except Exception as e:
-                    logger.warning(f"⚠️ Could not update conversation state: {e}")
-                    # Don't fail the request if state update fails
-            
-            return {
-                "success": True,
-                "message": "Profile updated successfully",
-                "profile": cleaned_profile,
-                "fields_updated": len(cleaned_profile)
-            }
-        else:
-            logger.error(f"❌ Failed to save profile for {current_user.email}")
-            raise HTTPException(status_code=500, detail="Failed to save profile to database")
-            
-    except HTTPException:
-        raise
-    except Exception as e:
-        logger.error(f"❌ UPDATE_USER_PROFILE FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
+# User profile and role endpoints are registered above (before include_router).
 
 @api_v1_router.get("/user/conversations")
 async def get_user_conversations_endpoint(request: Request, limit: int = 10):
@@ -1058,48 +1014,6 @@ async def get_user_data_summary(request: Request):
     except Exception as e:
         logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")
-
-# ============================================
-# USER ROLE ENDPOINT (kept in main.py - frontend uses this)
-# ============================================
-
-@api_v1_router.get("/user/role")
-async def get_user_role(request: Request):
-    """
-    Get the current user's role from app_metadata
-    This is the secure way for frontend to check role
-    """
-    current_user = get_current_user(request)
-
-    if not current_user:
-        raise HTTPException(status_code=401, detail="Authentication required")
-
-    try:
-        from supabase import create_client
-
-        if not settings.supabase_service_key:
-            # Fallback: return 'user' if no service key
-            return {"role": "user", "source": "fallback"}
-
-        # Use service key to get user's app_metadata
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
-        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
-
-        if user_data.user:
-            role = user_data.user.app_metadata.get('role', 'user')
-            return {
-                "role": role,
-                "user_id": current_user.id,
-                "source": "app_metadata"
-            }
-        else:
-            return {"role": "user", "source": "default"}
-
-    except Exception as e:
-        logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
-        # Default to 'user' on error for security
-        return {"role": "user", "source": "error_fallback"}
-
 
 # ============================================
 # JOBS ENDPOINTS (MOVED)

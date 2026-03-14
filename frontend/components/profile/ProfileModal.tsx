@@ -5,6 +5,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
+import { UserCircle } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -481,28 +482,24 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   return (
     <div className={wrapperClass}>
-      <div className="shrink-0 px-4 sm:px-6 py-4 sm:py-5 border-b relative" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
-        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[var(--color-accent)]/30 to-transparent opacity-80" aria-hidden />
-        <div className="flex items-center gap-4 relative">
-          <div className="flex-1 min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
-              {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
-            </h2>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 max-w-xl leading-relaxed">
-              {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
-            </p>
-          </div>
-          {!embedInPage && (
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="shrink-0 p-2.5 rounded-xl text-[var(--color-text-muted)] cursor-pointer hover:text-[var(--color-text-primary)] hover:bg-[var(--color-border-light)] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-all duration-200"
-            >
-              <XMarkIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-          )}
+      <header className="section-header border-b">
+        <div className="section-header-icon" aria-hidden>
+          <UserCircle className="w-5 h-5" strokeWidth={1.5} />
         </div>
-      </div>
+        <div className="section-header-text">
+          <h2 className="section-header-title">
+            {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
+          </h2>
+          <p className="section-header-subtitle">
+            {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
+          </p>
+        </div>
+        {!embedInPage && (
+          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+            <XMarkIcon className="w-5 h-5" />
+          </button>
+        )}
+      </header>
 
       {isCheckingProfile ? (
         <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">

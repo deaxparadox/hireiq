@@ -208,12 +208,15 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const profileCompletion = calculateProfileCompletion(databaseProfile);
   const isAdmin = userRole === 'admin';
 
+  // Shared nav item: same width, padding, min-height, icon + label for consistency
+  const navItemBase =
+    'w-full min-h-[56px] py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border';
   const navItemClass = (active: boolean) =>
-    `w-full py-3 flex flex-col items-center gap-1 transition-colors border-l-2 ${
-      active ? 'border-[var(--landing-cta-bg)]' : 'border-transparent hover:bg-black/5'
-    }`;
+    `${navItemBase} ${active ? 'border-[var(--landing-cta-bg)]' : 'border-transparent hover:bg-black/5'}`;
   const navItemStyle = (active: boolean) =>
     active ? { color: 'var(--landing-text)', backgroundColor: 'var(--color-border-light)' } : { color: 'var(--landing-text-muted)' };
+  const navIconClass = 'w-6 h-6 shrink-0';
+  const navLabelClass = 'text-[13px] font-medium leading-none text-center';
 
   return (
     <>
@@ -226,25 +229,25 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           </div>
         </div>
 
-        {/* Main Navigation - vertical stack, landing-style (14px, font-medium) */}
-        <div className="flex-1 flex flex-col items-center pt-2">
+        {/* Main Navigation - vertical stack, consistent padding and icons */}
+        <nav className="flex-1 flex flex-col w-full pt-2" aria-label="Main navigation">
           <Link
             href="/app/matches"
             className={navItemClass(activeNav === 'discover')}
             style={navItemStyle(activeNav === 'discover')}
           >
-            <Compass className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[14px] font-medium leading-none">Matches</span>
+            <Compass className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <span className={navLabelClass}>Matches</span>
           </Link>
 
           <button
             type="button"
             onClick={() => onNewChat?.()}
-            className={navItemClass(activeNav === 'home')}
+            className={`${navItemClass(activeNav === 'home')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
             style={navItemStyle(activeNav === 'home')}
           >
-            <Plus className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[14px] font-medium leading-none">Explore</span>
+            <Plus className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <span className={navLabelClass}>Explore</span>
           </button>
 
           <Link
@@ -252,8 +255,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={navItemClass(activeNav === 'saved')}
             style={navItemStyle(activeNav === 'saved')}
           >
-            <Building2 className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[14px] font-medium leading-none">Shortlist</span>
+            <Building2 className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <span className={navLabelClass}>Shortlist</span>
           </Link>
 
           <Link
@@ -261,8 +264,8 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={navItemClass(activeNav === 'tracking')}
             style={navItemStyle(activeNav === 'tracking')}
           >
-            <ListChecks className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[14px] font-medium leading-none">Tracking</span>
+            <ListChecks className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <span className={navLabelClass}>Tracking</span>
           </Link>
 
           <Link
@@ -273,13 +276,13 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             onMouseEnter={handleMouseEnterProfile}
             onMouseLeave={() => setShowTooltip(false)}
           >
-            <UserCircle className="w-6 h-6" strokeWidth={1.5} />
-            <span className="text-[14px] font-medium leading-none">Profile</span>
+            <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <span className={navLabelClass}>Profile</span>
             {profileCompletion > 0 && profileCompletion < 100 && (
-              <span className="absolute top-2 right-4 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
+              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
             )}
           </Link>
-        </div>
+        </nav>
 
         {/* Bottom Section - User Avatar only */}
         <div className="py-4 flex flex-col items-center gap-3">

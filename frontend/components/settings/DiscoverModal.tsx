@@ -4,7 +4,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Building2, Loader2 } from 'lucide-react';
+import { X, Building2, Loader2, Compass } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -279,24 +279,20 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
   return (
     <div className={wrapperClass}>
-      <div className="px-6 py-4 border-b shrink-0" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
-        <div className="flex items-center gap-4">
-          <div className="flex-1">
-            <h2 className="text-xl font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Matches</h2>
-            <p className="text-sm mt-0.5" style={{ color: 'var(--color-text-muted)' }}>Companies that match your profile and goals.</p>
-          </div>
-          {!embedInPage && (
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
+      <header className="section-header border-b">
+        <div className="section-header-icon" aria-hidden>
+          <Compass className="w-5 h-5" strokeWidth={1.5} />
         </div>
-      </div>
+        <div className="section-header-text">
+          <h2 className="section-header-title">Matches</h2>
+          <p className="section-header-subtitle">Companies that match your profile and goals.</p>
+        </div>
+        {!embedInPage && (
+          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </header>
 
       {/* Signup Nudge Modal - shown when anonymous user tries gated actions */}
       <SignupNudgeModal
