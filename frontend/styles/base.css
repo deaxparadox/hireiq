@@ -59,12 +59,21 @@ span {
 }
 
 /* ========== GLOBAL FORM ELEMENTS ========== */
-input, textarea, select, button {
+/* Buttons: no default color so component/Tailwind can set it (avoids all buttons looking the same) */
+input, textarea, select {
   font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: 1.6;
   color: var(--color-text-primary);
   letter-spacing: var(--tracking-normal);
+}
+
+button {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  letter-spacing: var(--tracking-normal);
+  /* color not set - let component/Tailwind control so primary vs secondary vs muted buttons differ */
 }
 
 textarea {

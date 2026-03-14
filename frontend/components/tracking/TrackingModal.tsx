@@ -161,29 +161,20 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
   return (
     <div className={wrapperClass}>
-      <div className="px-6 py-4 border-b shrink-0" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-3 flex-1">
-            <div className="w-9 h-9 rounded-lg flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)' }}>
-              <Activity className="w-5 h-5" style={{ color: 'var(--color-accent)' }} />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Tracking</h2>
-              <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Activities, reminders & progress</p>
-            </div>
-          </div>
-          {!embedInPage && (
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="p-2 rounded-lg transition-colors hover:bg-[var(--color-border-light)]"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          )}
+      <header className="section-header border-b">
+        <div className="section-header-icon" aria-hidden>
+          <Activity className="w-5 h-5" strokeWidth={1.5} />
         </div>
-      </div>
+        <div className="section-header-text">
+          <h2 className="section-header-title">Tracking</h2>
+          <p className="section-header-subtitle">Activities, reminders & progress</p>
+        </div>
+        {!embedInPage && (
+          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </header>
 
       {/* Tab Navigation */}
       <div className="border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>

@@ -1,6 +1,65 @@
 /* frontend/styles/components.css */
 /* Component-specific styles: chat interface, auth pages, UI elements */
 
+/* ========== MAIN SECTION HEADERS (Matches, Shortlist, Tracking, Profile) ========== */
+/* Single source of truth so width, padding, and buttons are consistent and not repetitive */
+.section-header {
+  flex-shrink: 0;
+  padding: 1rem 1.5rem;
+  border-bottom-width: 1px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+}
+.section-header-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--color-border-light);
+}
+.section-header-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-text-secondary);
+}
+.section-header-text {
+  flex: 1;
+  min-width: 0;
+}
+.section-header-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-family: var(--font-family-serif), Georgia, serif;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+.section-header-subtitle {
+  font-size: 0.875rem;
+  margin: 0.125rem 0 0 0;
+  color: var(--color-text-muted);
+}
+.section-header-close {
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--color-text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s;
+}
+.section-header-close:hover {
+  color: var(--color-text-primary);
+  background-color: var(--color-border-light);
+}
+
 /* Smooth section transitions */
 section + section {
   border-top: 1px solid rgba(0, 0, 0, 0.03);

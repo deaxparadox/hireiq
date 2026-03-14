@@ -398,7 +398,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         </p>
         <button
           onClick={() => generatePortfolio(false)}
-          className="portfolio-generate-btn mt-4 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white px-6 py-3 rounded-lg cursor-pointer text-base font-medium transition-colors"
+          className="portfolio-generate-btn mt-4 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] !text-white px-6 py-3 rounded-lg cursor-pointer text-base font-medium transition-colors"
         >
           Generate My Persona
         </button>
