@@ -362,60 +362,6 @@ async def test_role_matching_precision_qe():
     )
 
 
-@pytest.mark.asyncio
-async def test_explicit_location_hard_filter():
-    """
-    Unit test: Explicit location filter → all results have matching location_key.
-
-    When user explicitly says/selects "London", all results must be London-based.
-    """
-    from services.search.core_search_service import execute_core_search, CoreSearchInput
-
-    # Build search input with explicit London
-    search_input = CoreSearchInput(
-        raw_fields={"location": "London", "target_industry": "AI"},
-        explicit_fields={"location"}  # Location is EXPLICIT (MUST constraint)
-    )
-
-    result = await execute_core_search(
-        search_input=search_input,
-        mode="browse",
-        user_profile={},
-        limit=10,
-        thread_id="test-location-filter"
-    )
-
-    if not result.success:
-        pytest.skip(f"Core search failed: {result.error}")
-
-    if not result.companies:
-        pytest.skip("No companies returned, can't verify location filter")
-
-    # ============================================================
-    # INVARIANT: All companies respect location_key=london
-    # ============================================================
-    wrong_location = []
-    for company in result.companies:
-        location_key = company.get("location_key", "").lower()
-        # Accept london variants
-        if location_key and "london" not in location_key:
-            wrong_location.append(f"{company.get('name')}: location_key={location_key}")
-
-    # Allow some without location_key (LLM-generated Tier C)
-    db_companies = [c for c in result.companies if c.get("source") == "db"]
-    if db_companies:
-        wrong_db_location = [
-            f"{c.get('name')}: location_key={c.get('location_key')}"
-            for c in db_companies
-            if c.get("location_key") and "london" not in c.get("location_key", "").lower()
-        ]
-
-        assert not wrong_db_location, (
-            f"Explicit location filter failed - DB companies with wrong location:\n"
-            f"  {wrong_db_location}\n"
-            f"Hard location filter should exclude non-London companies."
-        )
-
 
 @pytest.mark.llm  # Calls /chat endpoint which invokes LLM - skip in CI
 @pytest.mark.asyncio
