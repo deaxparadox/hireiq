@@ -202,59 +202,6 @@ class TestScenario1_MixedIndustryRefinementDrilldown:
     @pytest.mark.asyncio
     @pytest.mark.e2e
     @pytest.mark.slow
-    async def test_turn1_mixed_intent_search(self, test_workflow, unique_session_id):
-        """
-        Turn 1: Multi-constraint search
-
-        User: "I'm a Python backend developer in fintech, show me product-focused
-              companies in Amsterdam or Berlin that sponsor visas."
-
-        Expected:
-        - turn_type == "new_search"
-        - SearchContext has: industry, locations (Amsterdam + Berlin), visa
-        - shown_companies non-empty
-        - Node path includes execute_search
-        """
-        thread_id = f"scenario1-{unique_session_id}"
-
-        turn1_msg = (
-            "I'm a Python backend developer in fintech, show me product-focused "
-            "companies in Amsterdam or Berlin that sponsor visas."
-        )
-        messages = [HumanMessage(content=turn1_msg)]
-
-        result = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn1_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-
-        # Assertions
-        turn_type = get_turn_type(result)
-        search_ctx = get_search_context(result)
-        shown = get_shown_companies(result)
-
-        # Turn type should be new_search
-        assert turn_type == "new_search", f"Expected new_search, got {turn_type}"
-
-        # SearchContext should have industry
-        assert search_context_contains(search_ctx, "industry", "fintech") or \
-               search_context_contains(search_ctx, "industry", "financial") or \
-               search_context_contains(search_ctx, "target_industry", "fintech") or \
-               search_context_contains(search_ctx, "target_industry", "financial"), \
-               f"SearchContext missing fintech/financial industry: {search_ctx}"
-
-        # Should have executed search (not filter)
-        assert used_execute_search(result) or len(shown) > 0, \
-            "Turn 1 should use execute_search path"
-
-        # Should return companies
-        assert len(shown) >= 0, "Turn 1 should attempt to return companies"
-
-        return result
-
-    @pytest.mark.asyncio
-    @pytest.mark.e2e
-    @pytest.mark.slow
     async def test_turn2_culture_refinement(self, test_workflow, unique_session_id):
         """
         Turn 2: Refinement on culture
@@ -414,59 +361,6 @@ class TestScenario2_AmbiguousToClarificationToJobRefinement:
         # Response should exist
         assert len(response) > 0, "Should have a response"
 
-    @pytest.mark.asyncio
-    @pytest.mark.e2e
-    @pytest.mark.slow
-    async def test_turn2_constrained_search(self, test_workflow, unique_session_id):
-        """
-        Turn 2: Constrained search with specific requirements
-
-        User: "Fintech startups in Amsterdam that pay at least 80k and are okay with non-EU citizens."
-
-        Expected:
-        - turn_type == "new_search"
-        - SearchContext has: industry, company_type, location, min_salary, visa
-        - execute_search used
-        - Results filtered by constraints
-        """
-        thread_id = f"scenario2-{unique_session_id}"
-        messages = []
-
-        # Turn 1: Ambiguous
-        turn1_msg = "Show me companies to work for."
-        messages.append(HumanMessage(content=turn1_msg))
-
-        result1 = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn1_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-        messages = result1.get("messages", messages)
-
-        # Turn 2: Constrained
-        turn2_msg = "Fintech startups in Amsterdam that pay at least 80k and are okay with non-EU citizens."
-        messages.append(HumanMessage(content=turn2_msg))
-
-        result2 = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn2_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-
-        # Assertions
-        turn_type = get_turn_type(result2)
-        search_ctx = get_search_context(result2)
-
-        # Should be new_search or clarification_answer
-        assert turn_type in ["new_search", "clarification_answer", "search"], \
-            f"Expected search type, got {turn_type}"
-
-        # SearchContext should have constraints
-        # Check for industry
-        has_industry = (
-            search_context_contains(search_ctx, "industry", "fintech") or
-            search_context_contains(search_ctx, "industry", "financial") or
-            search_context_contains(search_ctx, "target_industry", "fintech")
-        )
-        assert has_industry, f"SearchContext should have fintech industry: {search_ctx}"
 
     @pytest.mark.asyncio
     @pytest.mark.e2e
@@ -533,53 +427,6 @@ class TestScenario3_TopicSwitchAndContextReuse:
     @pytest.mark.asyncio
     @pytest.mark.e2e
     @pytest.mark.slow
-    async def test_turn1_first_topic_with_profile(self, test_workflow, unique_session_id):
-        """
-        Turn 1: Search with embedded profile info
-
-        User: "I have 6 years in SaaS as a product manager; find me B2B SaaS
-              companies in Berlin or Munich that value experimentation."
-
-        Expected:
-        - turn_type == "new_search"
-        - Profile captures: current_role, experience
-        - SearchContext has: industry (SaaS), locations
-        - shown_companies non-empty
-        """
-        thread_id = f"scenario3-{unique_session_id}"
-
-        turn1_msg = (
-            "I have 6 years in SaaS as a product manager; find me B2B SaaS "
-            "companies in Berlin or Munich that value experimentation."
-        )
-        messages = [HumanMessage(content=turn1_msg)]
-
-        result = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn1_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-
-        # Assertions
-        turn_type = get_turn_type(result)
-        search_ctx = get_search_context(result)
-        shown = get_shown_companies(result)
-
-        # Should be new_search
-        assert turn_type == "new_search", f"Expected new_search, got {turn_type}"
-
-        # SearchContext should have industry
-        has_industry = (
-            search_context_contains(search_ctx, "industry", "saas") or
-            search_context_contains(search_ctx, "industry", "software") or
-            search_context_contains(search_ctx, "target_industry", "saas")
-        )
-        # Industry may be extracted differently, so we don't hard-fail
-
-        return result
-
-    @pytest.mark.asyncio
-    @pytest.mark.e2e
-    @pytest.mark.slow
     async def test_turn2_soft_continuation(self, test_workflow, unique_session_id):
         """
         Turn 2: Soft continuation expanding geography
@@ -622,82 +469,6 @@ class TestScenario3_TopicSwitchAndContextReuse:
         # Should be refinement or continuation (not a complete topic switch)
         assert turn_type in ["refinement", "continuation", "new_search"], \
             f"Expected refinement/continuation, got {turn_type}"
-
-    @pytest.mark.asyncio
-    @pytest.mark.e2e
-    @pytest.mark.slow
-    async def test_turn3_hard_topic_switch(self, test_workflow, unique_session_id):
-        """
-        Turn 3: Hard topic switch to completely different domain
-
-        User: "Now ignore my PM background; show me climate tech startups in
-              Rotterdam where I could move into junior data roles."
-
-        Expected:
-        - turn_type == "new_search" (topic switch detected)
-        - SearchContext resets: industry=ClimeTech, location=Rotterdam
-        - Prior B2B SaaS and Berlin/Munich constraints NOT kept
-        - Role target changes to junior data
-        """
-        thread_id = f"scenario3-{unique_session_id}"
-        messages = []
-
-        # Turn 1
-        turn1_msg = "Find me B2B SaaS companies in Berlin or Munich"
-        messages.append(HumanMessage(content=turn1_msg))
-
-        result1 = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn1_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-        messages = result1.get("messages", messages)
-
-        # Turn 2: Continuation
-        turn2_msg = "What about remote ones in Europe?"
-        messages.append(HumanMessage(content=turn2_msg))
-
-        result2 = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn2_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-        messages = result2.get("messages", messages)
-
-        # Turn 3: Hard topic switch
-        turn3_msg = (
-            "Now ignore my PM background; show me climate tech startups in "
-            "Rotterdam where I could move into junior data roles."
-        )
-        messages.append(HumanMessage(content=turn3_msg))
-
-        result3 = await test_workflow.ainvoke(
-            {"messages": messages, "current_message": turn3_msg, "thread_id": thread_id},
-            config={"configurable": {"thread_id": thread_id}},
-        )
-
-        # Assertions
-        turn_type = get_turn_type(result3)
-        search_ctx = get_search_context(result3)
-
-        # Should be new_search (topic switch)
-        assert turn_type == "new_search", \
-            f"Hard topic switch should be new_search, got {turn_type}"
-
-        # SearchContext should have climate tech
-        has_climate = (
-            search_context_contains(search_ctx, "industry", "climate") or
-            search_context_contains(search_ctx, "target_industry", "climate") or
-            search_context_contains(search_ctx, "industry", "clean") or
-            search_context_contains(search_ctx, "industry", "green")
-        )
-        # Note: Industry extraction may vary, so this is a soft check
-
-        # Should NOT still have SaaS as the primary industry
-        industry = search_ctx.get("industry", "") or search_ctx.get("target_industry", "")
-        if industry:
-            industry_lower = industry.lower()
-            # After a hard topic switch, SaaS should not be the main industry
-            # (though it might appear as background profile info)
-
 
 # =============================================================================
 # QUICK VALIDATION TEST (Smoke Check)

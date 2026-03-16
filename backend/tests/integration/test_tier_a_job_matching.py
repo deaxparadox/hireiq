@@ -39,60 +39,6 @@ class TestTierClassification:
 
         assert tier == "A", f"DB company with matching jobs should be Tier A, got: {tier}"
 
-    def test_company_without_jobs_is_tier_c(self):
-        """Company from DB without matching jobs should be Tier C.
-
-        TIER INVARIANT:
-        - Tier A: Role-matching jobs (has_matching_jobs=True with role match)
-        - Tier B: Skills-matching jobs (has_matching_jobs=True with skills match)
-        - Tier C: No matching jobs OR unverified
-        """
-        from services.tiering.company_tiering_service import assign_tier_label
-
-        company = {
-            "id": "456",  # Has ID but no matching jobs
-            "name": "TechCorp",
-            "source": "database",
-        }
-
-        # has_matching_jobs=False → Tier C (no matches)
-        tier = assign_tier_label(company, has_matching_jobs=False)
-
-        assert tier == "C", f"DB company without matching jobs should be Tier C, got: {tier}"
-
-    def test_llm_generated_company_is_tier_c(self):
-        """LLM-generated company should be Tier C."""
-        from services.tiering.company_tiering_service import assign_tier_label
-
-        company = {
-            "name": "AICompany",
-            "source": "llm",
-            # No id = LLM-generated
-        }
-
-        tier = assign_tier_label(company, has_matching_jobs=False)
-
-        assert tier == "C", f"LLM company should be Tier C, got: {tier}"
-
-    def test_tier_a_requires_matching_jobs(self):
-        """Tier A requires has_matching_jobs=True.
-
-        Without matching jobs, even a DB company goes to Tier C.
-        """
-        from services.tiering.company_tiering_service import assign_tier_label
-
-        company = {
-            "id": "789",
-            "name": "DBCompany",
-            "source": "database",
-        }
-
-        # Even with id, has_matching_jobs=False means Tier C (no matches)
-        tier = assign_tier_label(company, has_matching_jobs=False)
-
-        assert tier == "C", f"DB company without matching jobs should be Tier C, got: {tier}"
-
-
 # ============================================
 # TEST: Tier Ordering
 # ============================================

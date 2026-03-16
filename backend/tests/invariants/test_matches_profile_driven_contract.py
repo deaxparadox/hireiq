@@ -28,13 +28,15 @@ async def test_matches_profile_driven_contract():
     client = httpx.AsyncClient(transport=transport, base_url="http://test")
 
     # ═══════════════════════════════════════════════════════════════════
-    # CASE 1: Unauthenticated → 401
+    # CASE 1: Unauthenticated → 401 (middleware returns "error"; route would use "detail")
     # ═══════════════════════════════════════════════════════════════════
     with patch("routes.companies_routes.get_current_user") as mock_auth:
         mock_auth.return_value = None
-        response = await client.get("/api/companies/matches")
+        response = await client.get("/apiv1/api/companies/matches")
         assert response.status_code == 401, f"Expected 401, got {response.status_code}"
-        assert "Authentication required" in response.json().get("detail", "")
+        body = response.json()
+        msg = body.get("detail") or body.get("error") or ""
+        assert "Authentication required" in msg
 
     # ═══════════════════════════════════════════════════════════════════
     # CASE 2: Missing target_industry → 400
@@ -49,7 +51,7 @@ async def test_matches_profile_driven_contract():
          patch("routes.companies_routes.get_user_profile", new_callable=AsyncMock) as mock_profile:
         mock_auth.return_value = mock_user
         mock_profile.return_value = profile_no_industry
-        response = await client.get("/api/companies/matches")
+        response = await client.get("/apiv1/api/companies/matches")
         assert response.status_code == 400, f"Expected 400, got {response.status_code}"
         assert "target_industry" in response.json().get("detail", "").lower()
 
@@ -104,7 +106,7 @@ async def test_matches_profile_driven_contract():
         mock_tier.return_value = mock_tiered
         mock_enrich.return_value = mock_enriched
 
-        response = await client.get("/api/companies/matches?limit=10")
+        response = await client.get("/apiv1/api/companies/matches?limit=10")
 
         # INVARIANT: 200 OK
         assert response.status_code == 200, f"Expected 200, got {response.status_code}: {response.text}"

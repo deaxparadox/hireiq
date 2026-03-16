@@ -18,6 +18,14 @@ import pytest
 _backend = Path(__file__).resolve().parent.parent.parent
 if str(_backend) not in sys.path:
     sys.path.insert(0, str(_backend))
+_agents = _backend / "agents"
+if str(_agents) not in sys.path:
+    sys.path.insert(0, str(_agents))
+
+# Alias "database" so voice_agent's "from database import supabase_client" resolves to agents.database
+if "database" not in sys.modules:
+    import agents.database as _agents_db
+    sys.modules["database"] = _agents_db
 
 
 @pytest.fixture

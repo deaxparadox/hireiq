@@ -31,9 +31,6 @@ from services.filtering.models import (
 from services.filtering.fact_filter import remove_impossible_jobs
 from services.filtering.constants import (
     LANGUAGE_ALIASES,
-    LEVEL_ORDER,
-    LEVEL_ALIASES,
-    MAX_LEVEL_DISTANCE,
     REGION_COUNTRIES,
     ONSITE_ARRANGEMENTS,
     REMOTE_ARRANGEMENTS,
@@ -52,9 +49,6 @@ def _filter(jobs: tuple[Job, ...], user: UserProfile) -> FilterResult:
         jobs=jobs,
         user=user,
         language_aliases=LANGUAGE_ALIASES,
-        level_order=LEVEL_ORDER,
-        level_aliases=LEVEL_ALIASES,
-        max_level_distance=MAX_LEVEL_DISTANCE,
         region_countries=REGION_COUNTRIES,
         onsite_keywords=ONSITE_ARRANGEMENTS,
         remote_keywords=REMOTE_ARRANGEMENTS,

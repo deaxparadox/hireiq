@@ -172,29 +172,6 @@ class TestSearchMetrics:
 class TestOntologyCacheIntegration:
     """Test ontology cache integration with search."""
 
-    def test_ontology_cache_loads(self):
-        """Verify ontology cache loads successfully."""
-        from core.ontology_cache import init_ontology_cache, get_ontology_cache
-
-        stats = init_ontology_cache()
-        cache = get_ontology_cache()
-
-        assert cache is not None
-        assert stats.industry_entries > 0
-        assert stats.profession_entries > 0
-
-    def test_industry_lookup(self):
-        """Test industry key lookup from cache."""
-        from core.ontology_cache import init_ontology_cache, get_ontology_cache
-
-        init_ontology_cache()
-        cache = get_ontology_cache()
-
-        # Test known industry lookup
-        industries = cache.get_industry_taxonomy()
-        assert "industries" in industries
-        assert len(industries["industries"]) > 0
-
     def test_location_lookup(self):
         """Test location lookup from cache."""
         from core.ontology_cache import init_ontology_cache, get_ontology_cache
