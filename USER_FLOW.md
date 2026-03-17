@@ -1,77 +1,113 @@
 # Career Advisor Bot - User Flow
 
-> **Version:** 6.0 | **Last Updated:** February 5, 2026
+> **Version:** 7.0 | **Last Updated:** March 11, 2026
 
 ---
 
-## UI Organization (4 Sidebar Sections)
+## UI Organization (App Shell + Sidebar)
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│  SIDEBAR                           MAIN CONTENT AREA                 │
-│  ────────                          ──────────────────                │
-│                                                                      │
-│  ┌──────────┐                                                        │
-│  │ MATCHES  │ ──→ Browse best-fit companies (6-factor scoring)      │
-│  └──────────┘     └─ DiscoverModal.tsx                               │
-│                                                                      │
-│  ┌──────────┐                                                        │
-│  │ EXPLORE  │ ──→ Chat interface (multi-turn search)                │
-│  └──────────┘     ├─ ChatInterface.tsx (left panel)                  │
-│                   └─ CompaniesPanel.tsx (right panel - results)      │
-│                                                                      │
-│  ┌──────────┐                                                        │
-│  │  SAVED   │ ──→ 3-column layout (My Companies + Connect + Email)  │
-│  └──────────┘     ├─ KanbanCompanyList.tsx (column 1 - companies)    │
-│                   ├─ KanbanNetworkingPanel.tsx (column 2 - contacts) │
-│                   └─ EmailDraftPanel.tsx (column 3 - email draft)    │
-│                                                                      │
-│  ┌──────────┐                                                        │
-│  │ PROFILE  │ ──→ Profile modal (27 fields)                         │
-│  └──────────┘     └─ ProfileModal.tsx                                │
-│                                                                      │
-│  ─────────────                                                       │
-│  User Avatar ──→ Settings, Help, Language, Logout                   │
-│                                                                      │
-└──────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────┐
+│  SIDEBAR (80px, icons)              MAIN CONTENT AREA (/app/* routes)    │
+│  ──────────────────                 ─────────────────────────────        │
+│                                                                          │
+│  ┌──────────┐                                                            │
+│  │ 🧭 Matches│ ──→ /app/matches   Browse best-fit companies             │
+│  └──────────┘     └─ DiscoverModal (embedInPage=true)                    │
+│                                                                          │
+│  ┌──────────┐                                                            │
+│  │ ➕ Explore│ ──→ /app/chat      Chat interface (multi-turn search)     │
+│  └──────────┘     └─ ChatInterface.tsx                                   │
+│                                                                          │
+│  ┌──────────┐                                                            │
+│  │ 🏢 Shortlist─→ /app/pipeline   3-col: Prospects · Connect · Engage   │
+│  └──────────┘     └─ SavedCompaniesKanban (embedInPage=true)             │
+│                                                                          │
+│  ┌──────────┐                                                            │
+│  │ ☑ Tracking──→ /app/tracking    3-tab: Overview, Activities, Reminders │
+│  └──────────┘     └─ TrackingModal (embedInPage=true)                    │
+│                                                                          │
+│  ┌──────────┐                                                            │
+│  │ 👤 Profile──→ /app/profile     Profile editor (27 fields)             │
+│  └──────────┘     └─ ProfileModal (embedInPage=true)                     │
+│                      + completion % badge                                │
+│                                                                          │
+│  ─────────────                                                           │
+│  User Avatar ──→ Account dropdown                                        │
+│                  ├── Settings, Language, Tasks                            │
+│                  ├── Admin (if admin role)                                │
+│                  ├── Help, Upgrade plan                                   │
+│                  └── Logout / Delete Data (GDPR)                         │
+│                                                                          │
+│  MOBILE (< 768px):  Sidebar = overlay with toggle in top header          │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 **Feature Nesting:**
 
-| Sidebar Section | Contains |
-|-----------------|----------|
-| **Matches** | Browse companies, 6-factor scoring, save to Saved |
-| **Explore** | Chat search, multi-turn refinement, company results panel |
-| **Saved** | My Companies (with inline jobs) → Connect & Engage → Email Draft |
-| **Profile** | 27-field profile, persona generation |
+| Sidebar Section | Route | Contains |
+|-----------------|-------|----------|
+| **Matches** | `/app/matches` | Browse companies, 6-factor scoring, save to Shortlist |
+| **Explore** | `/app/chat` | Chat search, multi-turn refinement, company results |
+| **Shortlist** | `/app/pipeline` | Prospects · Connect · Engage (3-column kanban) |
+| **Tracking** | `/app/tracking` | Overview dashboard, activity timeline, reminder management |
+| **Profile** | `/app/profile` | 27-field profile, persona, portfolio, voice onboarding (Akira) |
 
 ---
 
 ## Flow Overview
 
 ```
-ONBOARD → PROFILE → PERSONA → MATCHES → EXPLORE CHAT
-                                              │
-                                              ▼
-                                       SAVE COMPANIES
-                                              │
-                                              ▼
-                                  ┌───────────────────────┐
-                                  │  SAVED (3 Columns)    │
-                                  ├───────────────────────┤
-                                  │ 1. MY COMPANIES       │
-                                  │    (inline jobs)      │
-                                  │         │             │
-                                  │    [Connect First]    │
-                                  │         ▼             │
-                                  │ 2. CONNECT & ENGAGE   │
-                                  │    (contacts)         │
-                                  │         │             │
-                                  │    [📧 Draft Email]   │
-                                  │         ▼             │
-                                  │ 3. EMAIL DRAFT        │
-                                  │    (AI-generated)     │
-                                  └───────────────────────┘
+┌───────────────────────────────────────────────────────────────────────┐
+│                                                                       │
+│  LANDING PAGE (/)                                                     │
+│  ├── "Never apply to a random job again"                              │
+│  ├── [Explore] → /app  │  [Personalise] → /app?view=profile         │
+│  └── Auth modals (overlay on landing):                               │
+│       ├── ?auth=login → LoginModal                                    │
+│       └── ?auth=signup → SignupModal                                  │
+│                    │                                                  │
+│                    ▼                                                  │
+│  /app (App Shell Entry)                                               │
+│  ├── Profile complete? → /app/chat                                   │
+│  └── Profile incomplete? → /app/profile                              │
+│                    │                                                  │
+│       ┌────────────┴────────────────────────┐                        │
+│       ▼                                     ▼                        │
+│  PROFILE (/app/profile)              VOICE ONBOARD (optional)        │
+│  ├── 27-field manual input           └── Talk to Akira (LiveKit)     │
+│  ├── 5 tabs (Goal · Priorities · Resume · Power Skills · Your Persona)│
+│  └── Generates persona                                               │
+│       │                                                               │
+│       ▼                                                               │
+│  MATCHES (/app/matches) ◄──► EXPLORE CHAT (/app/chat)               │
+│       │                              │                                │
+│       └──────────┬───────────────────┘                                │
+│                  ▼                                                    │
+│  SAVE COMPANIES → moves to Shortlist                                 │
+│                  │                                                    │
+│                  ▼                                                    │
+│  SHORTLIST (/app/pipeline)                                            │
+│  ├── PROSPECTS (column 1)                                             │
+│  │   └── Inline jobs + status tracking                               │
+│  │        [Connect First] ──────────┐                                │
+│  │        [Apply & Track]           │                                │
+│  │                                  ▼                                │
+│  ├── CONNECT (column 2)                                               │
+│  │   └── Suggested contacts                                          │
+│  │                                  │                                │
+│  │                                  ▼                                │
+│  └── ENGAGE (column 3)                                                │
+│       └── [📧 Email] → AI-generated email draft                      │
+│                  │                                                    │
+│                  ▼                                                    │
+│  TRACKING (/app/tracking)                                             │
+│  ├── Overview (summary stats)                                         │
+│  ├── Activities (timeline)                                            │
+│  └── Reminders (with snooze/complete)                                │
+│                                                                       │
+└───────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -79,30 +115,37 @@ ONBOARD → PROFILE → PERSONA → MATCHES → EXPLORE CHAT
 ## Stage 1: Onboard
 
 **Entry Points:**
-- New user: `/auth/signup`
-- Returning user: `/auth/login`
-- Anonymous session (limited features)
+- Landing page CTA → `/?auth=signup` (SignupModal overlaid on landing page)
+- Returning user → `/?auth=login` (LoginModal overlaid on landing page)
+- Direct link → `/auth/login` or `/auth/signup` (legacy standalone pages)
+- SignupNudgeModal (triggered when anonymous user tries to save)
 
 **What Happens:**
-- Supabase authentication
-- Session created
+- Landing page shows auth modals as overlays (not separate page navigation)
+- Supabase authentication (email/password)
+- Session created, JWT issued
+- Post-auth redirect to `/app` (or returnUrl if specified)
+- `/app` entry: checks profile completion → routes to `/app/profile` or `/app/chat`
 - If anonymous user signs up mid-session → session migrated to authenticated
 
 ---
 
 ## Stage 2: Profile
 
-**Location:** Profile Modal
+**Location:** `/app/profile` (ProfileModal, embedInPage=true)
+
+**Two Paths:**
+- **Manual**: 5-tab form (Goal, Priorities, Resume, Power Skills, Your Persona) + Portfolio
+- **Voice** (optional): Talk to Akira (LiveKit voice agent) for conversational profile building
 
 **27 Fields Across Categories:**
 
 | Category | Fields |
 |----------|--------|
-| Identity | Name, email, current role, experience level |
-| Preferences | Target industry, preferred locations, company size, work type |
-| Skills | Technical skills, soft skills, languages |
-| Requirements | Visa sponsorship, salary expectations, remote preference |
-| Career Goals | Target role, career level, timeline |
+| Essential | Target role, industry, location, company type, salary, availability, visa, language |
+| Priorities | Purpose & Culture, D&I, Career Growth, Work-Life Balance, Tech Stack, Location (1-5 scale) |
+| Resume | Name, email, education, work experience, skills, certifications |
+| Power Skills | Communication style, teamwork/leadership, adaptability/creativity, personality type |
 
 ---
 
@@ -122,11 +165,31 @@ ONBOARD → PROFILE → PERSONA → MATCHES → EXPLORE CHAT
 
 ## Stage 4: Matches
 
-**Location:** Browse/Discover panel
+**Location:** `/app/matches` (DiscoverModal, embedInPage=true)
 
 **How It Works:**
 ```
 Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
+```
+
+**Screen:**
+```
+┌──────────────────────────────────────────────────────────┐
+│  YOUR TOP MATCHES                                         │
+│                                                           │
+│  ┌─────────────────┐  ┌─────────────────┐                │
+│  │  OpportunityCard │  │  OpportunityCard │               │
+│  │  Company Name    │  │  Company Name    │               │
+│  │  [Tier A Badge]  │  │  [Tier B Badge]  │               │
+│  │  "Why you match" │  │  "Why you match" │               │
+│  │  Industry, Loc   │  │  Industry, Loc   │               │
+│  │  [Save] [Jobs▼]  │  │  [Save] [Jobs▼]  │               │
+│  └─────────────────┘  └─────────────────┘                │
+│                                                           │
+│  Shows top 8 companies from /api/companies/browse         │
+│  Requires authentication + profile data                   │
+│  Anonymous users see empty state + signup CTA              │
+└──────────────────────────────────────────────────────────┘
 ```
 
 **6-Factor Scoring:**
@@ -169,21 +232,22 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 
 ## Stage 6: Save Companies
 
-**Location:** Saved Companies (accessible from sidebar)
+**Location:** Shortlist (`/app/pipeline`, accessible from sidebar)
 
 **How to Save:**
-- Click bookmark icon on company card in Matches or Explore
+- Click bookmark icon on company card in Matches or Chat
 - Companies saved with search context and tier classification
+- Anonymous users get SignupNudgeModal → auto-save after auth
 
 ---
 
-## Stage 7: Saved Companies (3-Column Layout)
+## Stage 7: Shortlist (3-Column Layout)
 
-**Location:** Full-screen modal when clicking "Saved" in sidebar
+**Location:** `/app/pipeline` (SavedCompaniesKanban, embedInPage=true)
 
 ```
 ┌─────────────────────────┐  ┌─────────────────────────┐  ┌─────────────────────────┐
-│ ♡ My Companies      [7] │  │ 🤝 Connect & Engage     │  │ ✉ Email Draft        ✕ │
+│ ♡ Prospects         [7] │  │ 🤝 Connect              │  │ ✉ Engage             ✕ │
 ├─────────────────────────┤  ├─────────────────────────┤  ├─────────────────────────┤
 │                         │  │                         │  │                         │
 │ ┌─────────────────────┐ │  │ For Role:               │  │ To: Liam Ellis at Cleo  │
@@ -213,7 +277,7 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 └─────────────────────────┘  └─────────────────────────┘  └─────────────────────────┘
 ```
 
-### Column 1: My Companies
+### Column 1: Prospects
 
 **Company Card Contents:**
 - Company name + logo initial
@@ -235,7 +299,7 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 **Tier B/C (No matching jobs):**
 - Shows: [Connect Anyway] [Save for Job Alerts]
 
-### Column 2: Connect & Engage
+### Column 2: Connect
 
 **Triggered By:** Click [Connect First] or [Connect Anyway]
 
@@ -415,21 +479,98 @@ Company domain → Contact Discovery → Enrich → Display
 
 ---
 
+## Tracking View (3 Tabs)
+
+**Location:** `/app/tracking` (TrackingModal, embedInPage=true)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│  [Overview]    [Activities]    [Reminders]                           │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  OVERVIEW TAB                                                       │
+│  ├── Total saved companies                                          │
+│  ├── Companies by status breakdown                                  │
+│  ├── Activities this week                                           │
+│  ├── Emails sent, applications submitted                            │
+│  └── Pending and overdue reminders                                  │
+│                                                                     │
+│  ACTIVITIES TAB                                                     │
+│  └── ActivityTimeline                                               │
+│       ├── Recent interactions: saves, contacts, applications        │
+│       ├── Filterable by type                                        │
+│       └── Company/contact context per activity                      │
+│                                                                     │
+│  REMINDERS TAB                                                      │
+│  └── ReminderWidget                                                 │
+│       ├── Upcoming reminders with due dates                         │
+│       ├── Overdue reminders highlighted                             │
+│       └── Actions: [Complete] [Snooze] [Delete]                     │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Voice Onboarding (Akira)
+
+**Location:** Available within Profile page (optional)
+
+```
+User clicks "Talk to Akira"
+     │
+     ▼
+LiveKit room created (unique per session)
+     │
+     ▼
+Voice conversation (AkiraOnboarding + AudioVisualizer)
+     │
+     ├── Akira asks about career goals, skills, preferences
+     ├── User responds via microphone
+     └── Voice agent extracts profile fields
+          │
+          ▼
+Profile fields saved to Supabase (user_profiles)
+     │
+     ▼
+User redirected to /app/chat with populated profile
+```
+
+**Requirements:** LiveKit + OpenAI credentials configured
+
+---
+
 ## Component Architecture
 
 ```
-SavedCompaniesKanban.tsx (Parent Container)
-├── KanbanCompanyList.tsx          # Column 1 - My Companies
-│   └── OpportunityCard.tsx        # Individual company card
-│       ├── TierBadge.tsx          # A/B/C tier indicator
-│       ├── StatusDropdown.tsx     # Status tracking dropdown
-│       └── InlineJobCard.tsx      # Jobs within company card
+AppLayout (/app/layout.tsx)
+├── AppShellContext.Provider        # Shared state: sessionId, profile
+├── Sidebar.tsx                     # Fixed 80px icon sidebar (5 nav + avatar)
+│   └── Account dropdown           # Settings, Admin, Logout, GDPR
+├── Mobile Header (< 768px)        # Menu toggle + sidebar overlay
 │
-├── KanbanNetworkingPanel.tsx      # Column 2 - Connect & Engage
-│   └── SuggestedContacts.tsx      # Contact list wrapper
-│       └── ContactCard.tsx        # Individual contact card
-│
-└── EmailDraftPanel.tsx            # Column 3 - Email Draft
+└── Route-Based Pages:
+    ├── ChatInterface.tsx           # /app/chat
+    ├── DiscoverModal.tsx           # /app/matches (embedInPage)
+    ├── SavedCompaniesKanban.tsx    # /app/pipeline (embedInPage)
+    │   ├── KanbanCompanyList.tsx   #   Left panel - My Companies
+    │   │   └── OpportunityCard.tsx #     Company card
+    │   │       ├── TierBadge.tsx   #       A/B/C tier indicator
+    │   │       ├── StatusDropdown  #       Status tracking dropdown
+    │   │       └── InlineJobCard   #       Jobs within company card
+    │   └── KanbanNetworkingPanel   #   Right panel - Connect & Engage
+    │       ├── SuggestedContacts   #     Contact list
+    │       │   └── ContactCard     #       Individual contact
+    │       └── EmailDraftPanel     #     AI email draft
+    ├── TrackingModal.tsx           # /app/tracking (embedInPage, 3 tabs)
+    └── ProfileModal.tsx            # /app/profile (embedInPage)
+        └── AkiraOnboarding.tsx     #   Voice onboarding (optional)
+
+Landing Page:
+├── LandingLayout.tsx               # Header + footer + auth modal logic
+│   ├── LoginModal.tsx              # Overlay on ?auth=login
+│   └── SignupModal.tsx             # Overlay on ?auth=signup
+└── LandingPage.tsx                 # Hero + CTA
 ```
 
 ---
@@ -441,15 +582,125 @@ SavedCompaniesKanban.tsx (Parent Container)
 | `/api/companies/saved` | GET | Fetch all saved companies |
 | `/api/companies/saved/remove` | DELETE | Remove company from saved |
 | `/api/companies/saved/{id}/status` | PATCH | Update company status |
+| `/api/companies/browse` | GET | Profile-driven company matches |
 | `/api/companies/{name}/jobs` | POST | Fetch jobs for company |
 | `/api/companies/{name}/contacts` | GET | Fetch contacts (with tier) |
 | `/api/jobs/track-intent` | POST | Log apply/connect intent |
 | `/api/jobs/connect-engage` | POST | Get networking guidance |
-| `/api/engage/draft-email` | POST | Generate AI email draft |
-| `/api/tracking/activities` | POST | Log status changes |
+| `/engage/email-draft` | POST | Generate AI email draft |
+| `/api/tracking/activities` | GET/POST | Activity timeline |
+| `/api/tracking/reminders` | GET/POST | Reminder management |
+| `/api/tracking/summary` | GET | Tracking dashboard summary |
+| `/api/livekit/token` | POST | LiveKit voice room token |
+| `/health` | GET | Liveness probe |
+| `/ready` | GET | Readiness probe |
+
+---
+
+## Key Routing Rules
+
+| Scenario | Destination |
+|----------|-------------|
+| Click "Explore" on landing | `/app/chat` — Chat active |
+| Click "Personalize" (not logged in) | `?auth=login` modal on landing |
+| Click "Personalize" (logged in) | `/app/matches` — Matches active |
+| New user completes signup | Voicebot (Akira) → `/app/matches` |
+| Returning user logs in | `/app/matches` |
+| User with incomplete profile hits `/app` | `/app/profile` (forced completion) |
+| User with complete profile hits `/app` | `/app/chat` |
+| Anonymous user tries to save company | SignupNudgeModal → signup → auto-save |
+
+---
+
+## Data Flow
+
+```
+┌───────────────────────────────────────────────────────────────────┐
+│                     DATA FLOW OVERVIEW                             │
+│                                                                    │
+│  NEW USER SIGNUP                                                   │
+│  ═══════════════                                                   │
+│                                                                    │
+│  Landing → Signup Modal → Voicebot (Akira)                        │
+│                               │                                    │
+│                               ├── user_profiles (Supabase)        │
+│                               │   (name, target_role, skills,     │
+│                               │    education, preferences)         │
+│                               │                                    │
+│                               └── user_assessments (Supabase)     │
+│                                   (8 capability scores)            │
+│                               │                                    │
+│                               ▼                                    │
+│                          Matches View                              │
+│                               │                                    │
+│                               ├── Reads user_profiles              │
+│                               ├── Reads user_assessments           │
+│                               └── Queries companies + jobs         │
+│                                   (ranked by fit via tiering)      │
+│                                                                    │
+│  CHAT SEARCH FLOW                                                  │
+│  ════════════════                                                  │
+│                                                                    │
+│  User Message → POST /chat                                        │
+│       │                                                            │
+│       ▼                                                            │
+│  LangGraph Workflow                                                │
+│       │                                                            │
+│       ├── Extract intent + entities (Gemini)                      │
+│       ├── Normalize via ontology (9,200+ lookups)                 │
+│       ├── Route: search / filter / clarify / respond              │
+│       ├── Search companies + jobs (Supabase)                      │
+│       ├── Tier results (A/B/C)                                    │
+│       ├── Enrich with match reasons + positioning advice          │
+│       └── Generate response + panel_data                          │
+│                   │                                                │
+│                   ▼                                                │
+│              SSE Stream → Frontend                                 │
+│              (progress + final response)                           │
+│                                                                    │
+│  CRM PIPELINE FLOW                                                 │
+│  ═════════════════                                                 │
+│                                                                    │
+│  Save Company → saved_companies table                             │
+│       │                                                            │
+│       ├── Update status (interested → applied → ...)              │
+│       ├── Find contacts (Apollo/Prospeo)                          │
+│       ├── Draft outreach email (AI-generated)                     │
+│       ├── Send email (Resend)                                     │
+│       └── Track activities + set reminders                        │
+│                                                                    │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Session & State Persistence
+
+| Data | Storage | Persistence |
+|------|---------|-------------|
+| Auth session | Supabase Auth (JWT) | Across sessions |
+| Chat messages | sessionStorage | Current browser tab |
+| Session ID | localStorage | Across tabs |
+| Profile | Supabase DB | Permanent |
+| Saved companies | Supabase DB | Permanent |
+| User settings | localStorage | Per browser |
+| Conversation state | SQLite checkpoint | Backend-managed |
+
+---
+
+## Error States & Edge Cases
+
+| Scenario | Behavior |
+|----------|----------|
+| No profile data + /app/matches | Empty state with "Complete your profile" CTA |
+| Anonymous user + save company | SignupNudgeModal with company context |
+| Chat SSE disconnects | Retry with timeout, show error toast |
+| Voice call fails to connect | Error toast, 15s timeout, manual retry |
+| Backend unreachable | Error boundary page with retry action |
+| 404 route | Custom not-found page |
+| JS error | Sentry capture + error boundary fallback UI |
 
 ---
 
 *For technical implementation details, see `ARCHITECTURE.md`*
-*For directory structure, see `Directory_structure.md`*
 *For project overview, see `README.md`*

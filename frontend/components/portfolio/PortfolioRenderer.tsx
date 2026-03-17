@@ -8,7 +8,6 @@ import {
   AcademicCapIcon,
   ArrowTrendingUpIcon,
   LightBulbIcon,
-  BuildingOfficeIcon,
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
@@ -489,9 +488,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             {/* Strengths */}
             {interview_profile.strengths.length > 0 && (
               <div>
-                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
-                  Your Strengths
-                </h4>
                 <div className="grid gap-3">
                   {interview_profile.strengths.map((s, i) => (
                     <div key={i} className="bg-green-50 border border-green-200 rounded-lg p-3">
@@ -530,20 +526,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
             )}
 
-            {/* Recruiter View */}
-            {interview_profile.recruiter_view && (
-              <div className="pt-3 border-t border-[var(--color-border)]">
-                <h4 className="text-sm font-medium text-[var(--color-text-secondary)] uppercase tracking-wide mb-2">
-                  Recruiter View
-                </h4>
-                {interview_profile.recruiter_view.key_strengths.map((s, i) => (
-                  <p key={i} className="text-sm text-green-700">+ {s}</p>
-                ))}
-                {interview_profile.recruiter_view.concerns.map((c, i) => (
-                  <p key={i} className="text-sm text-amber-700 mt-1">~ {c}</p>
-                ))}
-              </div>
-            )}
           </div>
         ) : (
           <div className="space-y-4">
@@ -658,94 +640,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           )}
 
-          {/* ── 3b: Where do I fit? ────────────────────────────────── */}
-          {transferable_industries ? (
-            <div>
-              <h4 className="text-base font-semibold text-[var(--color-text)] mb-3">
-                Where do I fit?
-              </h4>
-
-              {/* Primary verticals */}
-              {transferable_industries.primary.length > 0 && (
-                <div className="mb-3">
-                  <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
-                    Primary verticals for {skill_plan?.target_role ?? 'your target role'}:
-                  </p>
-                  <div className="space-y-2">
-                    {transferable_industries.primary.map((ind, i) => (
-                      <div key={`p-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-                        <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
-                        <div>
-                          {onSearchIndustry ? (
-                            <button
-                              onClick={() => onSearchIndustry(ind.industry)}
-                              className="font-medium text-sm text-[var(--color-accent)] hover:underline cursor-pointer text-left"
-                              title={`Search for companies in ${ind.industry}`}
-                            >
-                              {ind.industry} &rarr;
-                            </button>
-                          ) : (
-                            <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
-                          )}
-                          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-                            <span className="font-medium">Why this fits:</span> {ind.reason}
-                          </p>
-                          {ind.demand_hint && (
-                            <p className="text-xs text-emerald-600 mt-0.5">
-                              <span className="font-medium">Demand:</span> {ind.demand_hint}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Also fits */}
-              {transferable_industries.also_fits.length > 0 && (
-                <div>
-                  <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
-                    Also fits (based on your education and skills):
-                  </p>
-                  <div className="space-y-2">
-                    {transferable_industries.also_fits.map((ind, i) => (
-                      <div key={`a-${i}`} className="flex items-start gap-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-                        <BuildingOfficeIcon className="w-5 h-5 text-[var(--color-text-secondary)] shrink-0 mt-0.5" />
-                        <div>
-                          {onSearchIndustry ? (
-                            <button
-                              onClick={() => onSearchIndustry(ind.industry)}
-                              className="font-medium text-sm text-[var(--color-accent)] hover:underline cursor-pointer text-left"
-                              title={`Search for companies in ${ind.industry}`}
-                            >
-                              {ind.industry} &rarr;
-                            </button>
-                          ) : (
-                            <p className="font-medium text-[var(--color-text)] text-sm">{ind.industry}</p>
-                          )}
-                          <p className="text-xs text-[var(--color-text-secondary)] mt-0.5">
-                            <span className="font-medium">Why this fits:</span> {ind.reason}
-                          </p>
-                          {ind.demand_hint && (
-                            <p className="text-xs text-emerald-600 mt-0.5">
-                              <span className="font-medium">Demand:</span> {ind.demand_hint}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-sm text-[var(--color-text-secondary)] bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-              Add a target role or education to see industry recommendations.
-            </div>
-          )}
-
-          {/* ── 3c: Where You Have the Best Odds (Market Heatmap) ── */}
+          {/* ── 3b: Where You Have the Best Odds (Market Heatmap) ── */}
           {market_view && market_view.industries.length > 0 && (
             <div>
               <h4 className="text-base font-semibold text-[var(--color-text)] mb-1">
@@ -794,15 +689,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 })}
               </div>
 
-              {/* Recommendation */}
-              {market_view.recommendation && (
-                <div className="flex items-start gap-2 mt-3 bg-[var(--color-surface-hover,#f5f5f5)] rounded-lg p-3">
-                  <LightBulbIcon className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
-                  <p className="text-sm text-[var(--color-text-secondary)]">
-                    {market_view.recommendation}
-                  </p>
-                </div>
-              )}
             </div>
           )}
         </div>
@@ -818,13 +704,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         </button>
       </div>
 
-      {/* Debug Info */}
-      {process.env.NODE_ENV === 'development' && (
-        <details className="portfolio-debug">
-          <summary className="portfolio-debug-summary">Debug: Persona Data</summary>
-          <pre className="portfolio-debug-content">{JSON.stringify(personaData, null, 2)}</pre>
-        </details>
-      )}
     </div>
   );
 };

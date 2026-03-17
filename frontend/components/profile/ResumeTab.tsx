@@ -78,12 +78,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
   // Initialize skills input from profile data
   React.useEffect(() => {
     if (!skillsInitialized && profileData.resume_skills) {
-      const skills = profileData.resume_skills as string[];
+      const raw = profileData.resume_skills;
+      // DB may store skills as a comma-separated string or an array
+      const skills = Array.isArray(raw) ? raw : typeof raw === 'string' ? raw.split(',').map((s: string) => s.trim()).filter(Boolean) : [];
       setSkillsInput(skills.join(', '));
       setSkillsInitialized(true);
     }
   }, [profileData.resume_skills, skillsInitialized]);
   const asArray = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+
+  // Helper to safely coerce profile data to an array.
+  // DB may store these fields as plain strings instead of object arrays.
+  const safeArray = (val: unknown): any[] => {
+    if (Array.isArray(val)) return val;
+    return [];
+  };
 
   // Helper to get array data with defaults - ensure IDs exist
   const getEducation = (): Education[] => {
@@ -115,7 +124,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     const works = asArray(profileData.resume_published_works);
     return works.map((w: any) => ({ ...w, id: w.id || generateId() }));
   };
-  const getInterests = (): string[] => profileData.resume_interests || [];
+  const getInterests = (): string[] => safeArray(profileData.resume_interests);
 
   // Education handlers
   const addEducation = () => {

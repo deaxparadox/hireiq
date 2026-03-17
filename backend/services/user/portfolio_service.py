@@ -666,10 +666,8 @@ class PortfolioGeneratorService:
             except Exception as e:
                 logger.warning("Failed to resolve profession key: %s", e)
 
-        # 5. Transferable industries via career_graph_service
-        transferable_industries = await self._build_transferable_industries(
-            profile_data, profession_key_override=resolved_profession_key
-        )
+        # 5. Transferable industries — skipped; "Best Odds" (market_view) replaces this section
+        transferable_industries = None
 
         # 5b. Market view: demand vs competition heatmap (KG-only, no LLM)
         market_view: Optional[MarketView] = None
@@ -692,65 +690,15 @@ class PortfolioGeneratorService:
                 # Remove name line to avoid it appearing in pitch
                 profile_summary_for_llm = re.sub(r'^Name:.*\n?', '', profile_summary, flags=re.MULTILINE)
 
-                # Build market data table for LLM context (if available)
-                market_prompt_section = ""
-                if market_view and market_view.industries:
-                    rows = []
-                    for item in market_view.industries:
-                        rows.append(
-                            f"  {item.industry_name} | demand={item.demand_weight} | "
-                            f"competition={item.competition_count} roles | "
-                            f"type={item.role_type} | label={item.opportunity_label}"
-                        )
-                    market_table = "\n".join(rows)
-                    market_prompt_section = (
-                        "\n---\n"
-                        f"Also, given these industry opportunities for {target_role}:\n"
-                        f"{market_table}\n\n"
-                        "Write a 2-sentence strategic recommendation: which 2 industries "
-                        "offer the best odds and why. Be specific with numbers. "
-                        "Start with \"Your best odds:\".\n\n"
-                        "Recommendation:"
-                    )
-
                 prompt = (
                     "Write a 2-3 sentence professional pitch for this person. "
                     "Be specific, no fluff. Do not use first person. "
                     "Do not include the person's name.\n\n"
                     f"Profile:\n{profile_summary_for_llm}\n\nPitch:"
-                    f"{market_prompt_section}"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
-                raw_response = response.content.strip()
-
-                # Parse pitch and recommendation from LLM response
-                if market_prompt_section and "---" in raw_response:
-                    parts = raw_response.split("---", 1)
-                    pitch = parts[0].strip()
-                    rec_part = parts[1].strip() if len(parts) > 1 else ""
-                    # Extract recommendation after "Recommendation:" label
-                    rec_match = re.search(r'Recommendation:\s*(.+)', rec_part, re.DOTALL)
-                    if rec_match:
-                        llm_rec = rec_match.group(1).strip()
-                    else:
-                        llm_rec = rec_part
-                    # Validate: must start with "Your best odds:" and be reasonable length
-                    if llm_rec.startswith("Your best odds:") and 20 < len(llm_rec) < 500:
-                        market_view.recommendation = llm_rec
-                        logger.info("LLM recommendation generated (%d chars)", len(llm_rec))
-                elif market_prompt_section and "Your best odds:" in raw_response:
-                    # LLM didn't use --- delimiter but did include recommendation
-                    rec_idx = raw_response.index("Your best odds:")
-                    pitch = raw_response[:rec_idx].strip()
-                    # Strip any trailing "Recommendation:" label from pitch
-                    pitch = re.sub(r'\s*Recommendation:\s*$', '', pitch).strip()
-                    llm_rec = raw_response[rec_idx:].strip()
-                    if 20 < len(llm_rec) < 500:
-                        market_view.recommendation = llm_rec
-                        logger.info("LLM recommendation generated (%d chars)", len(llm_rec))
-                else:
-                    pitch = raw_response
+                pitch = response.content.strip()
 
                 logger.info("LLM pitch generated (%d chars)", len(pitch))
         except Exception as e:

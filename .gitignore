@@ -65,3 +65,7 @@ backend/*.db-wal
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Competitive intelligence (internal only)
+docs/AI_RECRUITER_COMPETITIVE_INTEL.md
+docs/JACK_AND_JILL_INTEL.md
