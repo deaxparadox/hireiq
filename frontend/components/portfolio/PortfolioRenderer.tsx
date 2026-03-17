@@ -8,6 +8,7 @@ import {
   AcademicCapIcon,
   ArrowTrendingUpIcon,
   LightBulbIcon,
+  ChartBarIcon,
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
@@ -562,20 +563,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         <div className="space-y-6">
 
-          {/* ── 3a: Am I ready for {target_role}? ──────────────────── */}
+          {/* ── 3a: Skill gaps ──────────────────── */}
           {skill_plan ? (
             <div>
-              <h4 className="text-base font-semibold text-[var(--color-text)] mb-1">
-                Am I ready for {skill_plan.target_role}?
-              </h4>
-              <p className="text-sm text-[var(--color-text-secondary)] mb-3">
-                Match: {skill_plan.match_label} ({skill_plan.match_pct}%)
-              </p>
-
               {skill_plan.hard_skill_gaps.length > 0 ? (
                 <div>
                   <p className="text-sm font-medium text-[var(--color-text-secondary)] mb-2">
-                    Top skill gaps for {skill_plan.target_role}:
+                    Top skill gaps for you
                   </p>
                   <div className="space-y-2">
                     {visibleGaps.map((gap, i) => (
@@ -640,59 +634,60 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           )}
 
-          {/* ── 3b: Where You Have the Best Odds (Market Heatmap) ── */}
-          {market_view && market_view.industries.length > 0 && (
-            <div>
-              <h4 className="text-base font-semibold text-[var(--color-text)] mb-1">
-                Where You Have the Best Odds
-              </h4>
-              <p className="text-xs text-[var(--color-text-muted)] mb-3">
-                for {market_view.target_role}
-              </p>
-
-              <div className="space-y-2">
-                {market_view.industries.map((item, i) => {
-                  const style = OPPORTUNITY_STYLE[item.opportunity_label] ?? OPPORTUNITY_STYLE.tough;
-                  const label = OPPORTUNITY_LABEL_DISPLAY[item.opportunity_label] ?? item.opportunity_label;
-                  return (
-                    <div
-                      key={`mv-${i}`}
-                      className={`flex items-start gap-3 ${style.bg} border ${style.border} rounded-lg p-3`}
-                    >
-                      {/* Color dot indicator */}
-                      <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ${style.dot}`} />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          {onSearchIndustry ? (
-                            <button
-                              onClick={() => onSearchIndustry(item.industry_name)}
-                              className={`font-medium text-sm ${style.text} hover:underline cursor-pointer text-left`}
-                              title={`Search for companies in ${item.industry_name}`}
-                            >
-                              {item.industry_name} &rarr;
-                            </button>
-                          ) : (
-                            <span className={`font-medium text-sm ${style.text}`}>
-                              {item.industry_name}
-                            </span>
-                          )}
-                          <span className={`text-xs px-1.5 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border} font-medium`}>
-                            {label}
-                          </span>
-                        </div>
-                        <p className={`text-xs ${style.text} opacity-80 mt-0.5`}>
-                          {item.market_hint}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-            </div>
-          )}
         </div>
       </div>
+
+      {/* ─── Block 4: Market Positioning ───────────────────────────── */}
+      {market_view && market_view.industries.length > 0 && (
+        <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
+          <h3 className="text-lg font-semibold text-[var(--color-text)] mb-1 flex items-center gap-2">
+            <ChartBarIcon className="w-5 h-5 text-[var(--color-accent)]" />
+            Labor Market Research
+          </h3>
+          <p className="text-sm text-[var(--color-text-secondary)] mb-4">
+            Industries where you have the best odds
+          </p>
+
+          <div className="space-y-2">
+            {market_view.industries.map((item, i) => {
+              const style = OPPORTUNITY_STYLE[item.opportunity_label] ?? OPPORTUNITY_STYLE.tough;
+              const label = OPPORTUNITY_LABEL_DISPLAY[item.opportunity_label] ?? item.opportunity_label;
+              return (
+                <div
+                  key={`mv-${i}`}
+                  className={`flex items-start gap-3 ${style.bg} border ${style.border} rounded-lg p-3`}
+                >
+                  {/* Color dot indicator */}
+                  <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ${style.dot}`} />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {onSearchIndustry ? (
+                        <button
+                          onClick={() => onSearchIndustry(item.industry_name)}
+                          className={`font-medium text-sm ${style.text} hover:underline cursor-pointer text-left`}
+                          title={`Search for companies in ${item.industry_name}`}
+                        >
+                          {item.industry_name} &rarr;
+                        </button>
+                      ) : (
+                        <span className={`font-medium text-sm ${style.text}`}>
+                          {item.industry_name}
+                        </span>
+                      )}
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${style.bg} ${style.text} border ${style.border} font-medium`}>
+                        {label}
+                      </span>
+                    </div>
+                    <p className={`text-xs ${style.text} opacity-80 mt-0.5`}>
+                      {item.market_hint}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Regenerate button */}
       <div className="flex justify-center">
