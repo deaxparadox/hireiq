@@ -207,11 +207,10 @@ async def get_field_mappings():
         "mappings": FIELD_DISPLAY_MAP,
         "total_fields": len(FIELD_DISPLAY_MAP),
         "categories": {
-            "essential": ["current_role", "career_goal", "skills", "years_experience"],
-            "experience": ["current_company", "project_experience", "achievements", "certifications"],
-            "preferences": ["work_preferences", "target_industry", "target_company_type", "location"],
-            "personality": ["communication_style", "teamwork_leadership", "adaptability_creativity", "personality_type"],
-            "additional": ["portfolio_links", "published_works", "languages", "interests_hobbies"],
+            "essential": ["current_role", "target_role", "target_industry", "target_company_type", "target_location"],
+            "experience": ["resume_education", "resume_work_experience", "resume_skills", "quantified_achievements"],
+            "preferences": ["remote_preference", "target_industry", "target_company_type", "career_priority", "deal_breakers"],
+            "additional": ["professional_summary", "min_salary_fulltime", "target_salary", "working_language_pref"],
         },
     }
 

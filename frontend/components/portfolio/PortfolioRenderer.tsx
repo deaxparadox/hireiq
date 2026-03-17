@@ -151,16 +151,13 @@ const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
   tough: "Tough market",
 };
 
-// Profile fields list (27 total)
+// Profile fields list (post 012 schema - 20 fields)
 const PROFILE_FIELDS = [
-  'target_role', 'target_industry', 'target_company_type', 'target_location',
-  'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
-  'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
-  'purpose_culture_priority', 'diversity_inclusion_priority', 'career_growth_priority',
-  'work_life_balance_priority', 'tech_stack_priority', 'location_flexibility_priority',
-  'communication_style', 'teamwork_leadership', 'adaptability_creativity', 'personality_type',
-  'current_role', 'resume_full_name', 'resume_email', 'resume_education',
-  'resume_work_experience', 'resume_skills', 'resume_certifications',
+  'current_role', 'target_role', 'target_industry', 'target_company_type', 'target_location',
+  'min_salary_fulltime', 'target_salary', 'availability_to_start', 'remote_preference',
+  'visa_sponsorship_required', 'working_language_pref', 'career_priority',
+  'deal_breakers', 'resume_full_name', 'resume_email', 'resume_education',
+  'resume_work_experience', 'resume_skills', 'quantified_achievements', 'professional_summary',
 ];
 
 interface PortfolioRendererProps {

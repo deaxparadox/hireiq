@@ -941,12 +941,8 @@ def _extract_user_preferences(context: Dict[str, Any]) -> List[str]:
     """
     preferences = []
 
-    # Check profile for explicit preferences
+    # Check profile for explicit preferences (post 012 schema)
     profile = context.get("user_profile", {})
-
-    # Work-life balance
-    if profile.get("work_life_balance_priority") or profile.get("priorities", {}).get("work_life_balance"):
-        preferences.append("work-life balance")
 
     # Remote work
     if profile.get("remote_preference") or profile.get("prefers_remote"):
@@ -961,8 +957,9 @@ def _extract_user_preferences(context: Dict[str, Any]) -> List[str]:
     if company_size_pref:
         preferences.append(f"{company_size_pref} companies")
 
-    # Career growth
-    if profile.get("career_growth_priority") or profile.get("priorities", {}).get("growth"):
+    # Career priority (growth / stability / balanced)
+    cp = (profile.get("career_priority") or "").strip().lower()
+    if cp == "growth":
         preferences.append("career growth opportunities")
 
     # Check search context for implicit preferences

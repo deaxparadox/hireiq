@@ -125,7 +125,7 @@ def test_validate_email_rejects_none():
 
 
 def _valid_profile_strings():
-    """Return a dict of all profile string args at valid lengths."""
+    """Return a dict of all profile string args at valid lengths (post 012 schema)."""
     s = "x" * 50  # under all limits
     return {
         "resume_full_name": s,
@@ -138,16 +138,9 @@ def _valid_profile_strings():
         "availability_to_start": s,
         "visa_sponsorship_required": "no",
         "working_language_pref": s,
-        "work_life_balance_priority": s,
-        "career_growth_priority": s,
-        "tech_stack_priority": s,
-        "diversity_inclusion_priority": s,
-        "purpose_culture_priority": s,
-        "location_flexibility_priority": s,
-        "communication_style": s,
-        "teamwork_leadership": s,
-        "adaptability_creativity": s,
-        "personality_type": s,
+        "career_priority": "growth",
+        "remote_preference": "remote",
+        "professional_summary": s,
     }
 
 
@@ -172,8 +165,8 @@ def test_validate_profile_string_lengths_rejects_target_role_over_200():
 
 def test_validate_profile_string_lengths_rejects_text_field_over_1000():
     kwargs = _valid_profile_strings()
-    kwargs["communication_style"] = "x" * (MAX_LEN_TEXT + 1)
-    with pytest.raises(ValueError, match="communication_style.*1000"):
+    kwargs["professional_summary"] = "x" * (MAX_LEN_TEXT + 1)
+    with pytest.raises(ValueError, match="professional_summary.*1000"):
         validate_profile_string_lengths(**kwargs)
 
 
@@ -183,39 +176,18 @@ def test_validate_profile_string_lengths_rejects_text_field_over_1000():
 
 
 def test_validate_profile_numerics_accepts_valid():
-    validate_profile_numerics(
-        preferred_hours_per_week=40,
-        min_salary_fulltime=50000,
-        min_salary_parttime=50,
-    )
-    validate_profile_numerics(preferred_hours_per_week=0, min_salary_fulltime=0, min_salary_parttime=0)
-
-
-def test_validate_profile_numerics_rejects_hours_negative():
-    with pytest.raises(ValueError, match="preferred_hours_per_week"):
-        validate_profile_numerics(
-            preferred_hours_per_week=-1,
-            min_salary_fulltime=0,
-            min_salary_parttime=0,
-        )
-
-
-def test_validate_profile_numerics_rejects_hours_over_168():
-    with pytest.raises(ValueError, match="168"):
-        validate_profile_numerics(
-            preferred_hours_per_week=169,
-            min_salary_fulltime=0,
-            min_salary_parttime=0,
-        )
+    validate_profile_numerics(min_salary_fulltime=50000, target_salary=60000)
+    validate_profile_numerics(min_salary_fulltime=0, target_salary=0)
 
 
 def test_validate_profile_numerics_rejects_salary_negative():
     with pytest.raises(ValueError, match="min_salary_fulltime"):
-        validate_profile_numerics(
-            preferred_hours_per_week=40,
-            min_salary_fulltime=-1,
-            min_salary_parttime=0,
-        )
+        validate_profile_numerics(min_salary_fulltime=-1, target_salary=0)
+
+
+def test_validate_profile_numerics_rejects_target_salary_negative():
+    with pytest.raises(ValueError, match="target_salary"):
+        validate_profile_numerics(min_salary_fulltime=0, target_salary=-1)
 
 
 # -----------------------------------------------------------------------------

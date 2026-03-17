@@ -261,23 +261,24 @@ async def update_user_profile_endpoint(request: Request):
                     cleaned_profile[key] = items if items else None
                 else:
                     cleaned_profile[key] = None
-            elif key in ['work_preferences', 'target_company_type']:
+            elif key in ['work_preferences', 'target_company_type', 'remote_preference']:
                 if value is not None and value != "" and value != []:
                     cleaned_value = str(value).lower().strip()
                     if key == 'work_preferences' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
                         cleaned_profile[key] = cleaned_value
+                    elif key == 'remote_preference' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                        cleaned_profile[key] = cleaned_value
                     elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
                         cleaned_profile[key] = cleaned_value
-            elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
-                        'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
-                        'location_flexibility_priority']:
+            elif key == 'career_priority':
+                if value is not None and value != "" and str(value).strip().lower() in ('growth', 'stability', 'balanced'):
+                    cleaned_profile[key] = str(value).strip().lower()
+            elif key == 'target_salary':
                 if value is not None and value != "":
                     try:
-                        int_value = int(value)
-                        if key.endswith('_priority') and 1 <= int_value <= 5:
-                            cleaned_profile[key] = int_value
-                        elif not key.endswith('_priority') and int_value >= 0:
-                            cleaned_profile[key] = int_value
+                        v = int(value)
+                        if v >= 0:
+                            cleaned_profile[key] = v
                     except (ValueError, TypeError):
                         pass
             else:

@@ -87,19 +87,13 @@ def validate_profile_string_lengths(
     availability_to_start: str,
     visa_sponsorship_required: str,
     working_language_pref: str,
-    work_life_balance_priority: str,
-    career_growth_priority: str,
-    tech_stack_priority: str,
-    diversity_inclusion_priority: str,
-    purpose_culture_priority: str,
-    location_flexibility_priority: str,
-    communication_style: str,
-    teamwork_leadership: str,
-    adaptability_creativity: str,
-    personality_type: str,
+    career_priority: str = "",
+    remote_preference: str = "",
+    professional_summary: str = "",
 ) -> None:
     """
-    Validate all profile string field lengths. Raises ValueError if any exceed limit.
+    Validate profile string field lengths (post 012 schema).
+    Raises ValueError if any exceed limit.
     """
     _check_length("resume_full_name", (resume_full_name or ""), MAX_LEN_NAME)
     _check_length("resume_email", (resume_email or ""), MAX_LEN_EMAIL)
@@ -112,38 +106,24 @@ def validate_profile_string_lengths(
         ("availability_to_start", availability_to_start),
         ("visa_sponsorship_required", visa_sponsorship_required),
         ("working_language_pref", working_language_pref),
-        ("work_life_balance_priority", work_life_balance_priority),
-        ("career_growth_priority", career_growth_priority),
-        ("tech_stack_priority", tech_stack_priority),
-        ("diversity_inclusion_priority", diversity_inclusion_priority),
-        ("purpose_culture_priority", purpose_culture_priority),
-        ("location_flexibility_priority", location_flexibility_priority),
-        ("communication_style", communication_style),
-        ("teamwork_leadership", teamwork_leadership),
-        ("adaptability_creativity", adaptability_creativity),
-        ("personality_type", personality_type),
+        ("career_priority", career_priority),
+        ("remote_preference", remote_preference),
+        ("professional_summary", professional_summary),
     ]:
         _check_length(name, (val or ""), MAX_LEN_TEXT)
 
 
 def validate_profile_numerics(
-    preferred_hours_per_week: int,
     min_salary_fulltime: int,
-    min_salary_parttime: int,
+    target_salary: int = 0,
 ) -> None:
     """
-    Validate profile numeric fields (hours 0-168, salaries non-negative and capped).
-    Raises ValueError if out of range.
+    Validate profile salary fields (non-negative and capped).
+    Raises ValueError if out of range. target_salary optional (0 = not set).
     """
-    if not isinstance(preferred_hours_per_week, int):
-        raise ValueError("preferred_hours_per_week must be an integer")
-    if preferred_hours_per_week < HOURS_PER_WEEK_MIN or preferred_hours_per_week > HOURS_PER_WEEK_MAX:
-        raise ValueError(
-            f"preferred_hours_per_week must be between {HOURS_PER_WEEK_MIN} and {HOURS_PER_WEEK_MAX}"
-        )
     for name, val in [
         ("min_salary_fulltime", min_salary_fulltime),
-        ("min_salary_parttime", min_salary_parttime),
+        ("target_salary", target_salary),
     ]:
         if not isinstance(val, int):
             raise ValueError(f"{name} must be an integer")

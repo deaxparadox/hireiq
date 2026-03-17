@@ -31,11 +31,6 @@ interface WorkExperience {
   description: string;
 }
 
-interface Certification {
-  id: string;
-  name: string;
-}
-
 interface Project {
   id: string;
   name: string;
@@ -107,9 +102,9 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     const work = asArray(profileData.resume_work_experience);
     return work.map((w: any) => ({ ...w, id: w.id || generateId() }));
   };
-  const getCertifications = (): Certification[] => {
-    const certs = asArray(profileData.resume_certifications);
-    return certs.map((c: any) => ({ ...c, id: c.id || generateId() }));
+  const getQuantifiedAchievements = (): string[] => {
+    const qa = profileData.quantified_achievements;
+    return Array.isArray(qa) ? qa : (typeof qa === 'string' && qa ? [qa] : []);
   };
   const getProjects = (): Project[] => {
     const projects = asArray(profileData.resume_projects);
@@ -177,21 +172,20 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     onFieldChange('resume_work_experience', getWorkExperience().filter(work => work.id !== id));
   };
 
-  // Certification handlers
-  const addCertification = () => {
-    const newCert: Certification = { id: generateId(), name: '' };
-    onFieldChange('resume_certifications', [...getCertifications(), newCert]);
+  // Quantified achievements handlers (list of strings, e.g. "17% YoY revenue", "scaled to 2M users")
+  const addQuantifiedAchievement = () => {
+    onFieldChange('quantified_achievements', [...getQuantifiedAchievements(), '']);
   };
 
-  const updateCertification = (id: string, value: string) => {
-    const updated = getCertifications().map(cert =>
-      cert.id === id ? { ...cert, name: value } : cert
-    );
-    onFieldChange('resume_certifications', updated);
+  const updateQuantifiedAchievement = (index: number, value: string) => {
+    const list = [...getQuantifiedAchievements()];
+    list[index] = value;
+    onFieldChange('quantified_achievements', list);
   };
 
-  const removeCertification = (id: string) => {
-    onFieldChange('resume_certifications', getCertifications().filter(cert => cert.id !== id));
+  const removeQuantifiedAchievement = (index: number) => {
+    const list = getQuantifiedAchievements().filter((_, i) => i !== index);
+    onFieldChange('quantified_achievements', list);
   };
 
   // Skills handlers - use local state to allow free typing with spaces
@@ -611,21 +605,22 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
         </div>
       </div>
 
-      {/* Certifications */}
+      {/* Quantified achievements */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Certifications</h4>
+        <h4 className={sectionTitleClass}>Quantified achievements</h4>
+        <p className="text-sm text-[var(--color-text-secondary)] mb-3">e.g. &quot;17% YoY revenue increase&quot;, &quot;scaled to 2M users&quot;</p>
         <div className="space-y-3">
-          {getCertifications().map((cert) => (
-            <div key={cert.id} className="flex items-center gap-2">
+          {getQuantifiedAchievements().map((item, index) => (
+            <div key={index} className="flex items-center gap-2">
               <input
                 type="text"
                 className={`${inputClass} flex-1`}
-                value={cert.name}
-                onChange={(e) => updateCertification(cert.id, e.target.value)}
-                placeholder="Certification name and issuing organization"
+                value={item}
+                onChange={(e) => updateQuantifiedAchievement(index, e.target.value)}
+                placeholder="Achievement with numbers or impact"
               />
               <button
-                onClick={() => removeCertification(cert.id)}
+                onClick={() => removeQuantifiedAchievement(index)}
                 className="text-[var(--color-error)] hover:text-[var(--color-error)] p-2"
                 title="Remove"
               >
@@ -634,11 +629,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
             </div>
           ))}
           <button
-            onClick={addCertification}
+            onClick={addQuantifiedAchievement}
             className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
             <PlusIcon className="w-4 h-4" />
-            Add Certification
+            Add achievement
           </button>
         </div>
       </div>
