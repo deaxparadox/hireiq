@@ -122,6 +122,17 @@ def remove_impossible_jobs(
                 job_flags.add(location_result.flag)
 
         # ─────────────────────────────────────────────────────────────
+        # FACT 3: Deal-breakers (Story 6 - user hard constraints)
+        # Keyword match: e.g. "no fully onsite" -> remove if job is onsite
+        # ─────────────────────────────────────────────────────────────
+        if not should_remove and getattr(user, "deal_breakers", None):
+            deal_result = _check_deal_breakers(job, user)
+            if deal_result.should_remove:
+                should_remove = True
+                removal_reason = RemovalReason.DEAL_BREAKER
+                removal_detail = deal_result.detail
+
+        # ─────────────────────────────────────────────────────────────
         # Build result
         # ─────────────────────────────────────────────────────────────
         if should_remove and removal_reason:
@@ -275,5 +286,46 @@ def _check_location(
 
     if reason == "unknown":
         return _CheckResult(flag=FilterFlag.WORK_ARRANGEMENT_UNKNOWN)
+
+    return _CheckResult()
+
+
+def _check_deal_breakers(job: Job, user: UserProfile) -> _CheckResult:
+    """
+    Check user deal-breakers (Story 6). Keyword-based matching.
+
+    - "no fully onsite" / "no onsite" -> remove if job is onsite
+    - "no startups" -> remove if company_size is startup
+    - "no relocation" -> remove if job indicates relocation (when we have the field)
+    """
+    deal_breakers = getattr(user, "deal_breakers", None) or ()
+    if not deal_breakers:
+        return _CheckResult()
+
+    job_wa = (job.work_arrangement or "").strip().lower()
+    job_size = (job.company_size or "").strip().lower()
+
+    for phrase in deal_breakers:
+        p = (phrase or "").strip().lower()
+        if not p:
+            continue
+        # No onsite: job must not be fully onsite
+        if "onsite" in p or "on-site" in p:
+            if job_wa in ("onsite", "on-site", "in-office", "in office"):
+                return _CheckResult(
+                    should_remove=True,
+                    detail=f"User deal-breaker: {phrase.strip()}",
+                )
+        # No startups
+        if "startup" in p:
+            if job_size == "startup":
+                return _CheckResult(
+                    should_remove=True,
+                    detail=f"User deal-breaker: {phrase.strip()}",
+                )
+        # No relocation (future: add job.relocation_required when available)
+        if "relocation" in p:
+            # Skip until we have job-level relocation data
+            pass
 
     return _CheckResult()

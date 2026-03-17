@@ -219,9 +219,42 @@ async def execute_core_search(
                 profile_fallback_fields.append("career_level")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: career_level = {profile_level}")
 
+        # work_env_type: extracted > profile.remote_preference
+        # NOTE: Tiering already understands work_env_type as a hard constraint when explicit.
+        # When coming from profile fallback, it acts as a soft preference via existing mappings.
+        if not query_context.get("work_env_type"):
+            remote_pref = profile.get("remote_preference")
+            if remote_pref:
+                query_context["work_env_type"] = remote_pref
+                profile_fallback_fields.append("work_env_type")
+                logger.info(f"[{thread_id}] 📋 Profile fallback: work_env_type = {remote_pref}")
+
         logger.info(f"[{thread_id}] Query context built: {list(query_context.keys())}")
         if profile_fallback_fields:
             logger.info(f"[{thread_id}] Profile fallback fields: {profile_fallback_fields}")
+
+        # ============================================================
+        # STEP 2.55: KG transferable industries (Story 5)
+        # When user did NOT specify industry but HAS target_role, expand search
+        # with top 2-3 industries from P→I graph (profession → industry).
+        # ============================================================
+        transferable_industry_names: List[str] = []
+        if not query_context.get("target_industry") and (
+            query_context.get("target_role") or (profile and profile.get("target_role"))
+        ):
+            try:
+                from services.user.portfolio_service import portfolio_service
+
+                profile_data = {**(profile or {}), **{k: v for k, v in query_context.items() if k not in ("_explicit_fields", "_mode")}}
+                ti = await portfolio_service._build_transferable_industries(profile_data)
+                if ti and ti.primary:
+                    transferable_industry_names = [fit.industry for fit in ti.primary[:3] if fit.industry]
+                    if transferable_industry_names:
+                        logger.info(
+                            f"[{thread_id}] STEP 2.55: KG transferable industries (no target_industry): {transferable_industry_names}"
+                        )
+            except Exception as e:
+                logger.warning(f"[{thread_id}] Transferable industries from KG failed: {e}")
 
         # ============================================================
         # STEP 2.6: Industry Hierarchy Expansion (Week 2 Feature)
@@ -274,7 +307,8 @@ async def execute_core_search(
             profile=user_profile,
             limit=limit * 2,  # Over-fetch for tiering
             thread_id=thread_id,
-            mode=mode
+            mode=mode,
+            transferable_industry_names=transferable_industry_names,
         )
 
         # Extract companies and metadata from retrieval
@@ -452,6 +486,8 @@ async def execute_core_search(
                 "processing_time": elapsed_time,
                 # Graph ranking metadata (Week 1: Ontology-Powered Ranking)
                 "graph_ranking_applied": graph_ranking_applied,
+                # Story 5: transferable industries used for discovery (for response "why")
+                "transferable_industries": transferable_industry_names,
             },
             # Transparency metadata (GPT 5.2)
             profile_fallback_used=len(profile_fallback_fields) > 0,
@@ -484,7 +520,8 @@ async def _search_companies_core(
     profile: Optional[Dict],
     limit: int,
     thread_id: str,
-    mode: str
+    mode: str,
+    transferable_industry_names: Optional[List[str]] = None,
 ) -> CoreSearchRetrieval:
     """
     Core company retrieval - used by both /chat and /browse.
@@ -534,6 +571,15 @@ async def _search_companies_core(
 
     # Gather search context using existing function
     search_context = gather_search_context(pseudo_state)
+
+    # Story 5: Merge KG transferable industries into cross_industry_enrichments so
+    # build_search_parameters applies them via apply_cross_industry_filter_enrichment
+    if transferable_industry_names:
+        cie = search_context.get("cross_industry_enrichments") or {}
+        existing = list(cie.get("industries_to_search") or [])
+        cie["industries_to_search"] = list(dict.fromkeys(existing + transferable_industry_names))
+        search_context["cross_industry_enrichments"] = cie
+        logger.info(f"[{thread_id}] Merged {len(transferable_industry_names)} KG industries into search context")
 
     # Build search parameters using existing function
     # FIX (2025-01-06): Pass mode to control profile fallback behavior

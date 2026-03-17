@@ -30,6 +30,7 @@ class RemovalReason(str, Enum):
     LEVEL_MISMATCH = "level_mismatch"
     LOCATION_MISMATCH = "location_mismatch"
     REMOTE_REGION_MISMATCH = "remote_region_mismatch"
+    DEAL_BREAKER = "deal_breaker"  # Story 6: user deal-breaker (e.g. no onsite, no startups)
 
 
 @dataclass(frozen=True)
@@ -55,6 +56,8 @@ class Job:
     posted_at: str | None = None  # When job was originally posted
     last_seen_at: str | None = None  # When PredictLeads last verified job is open
     required_skills: List[str] | None = None  # PredictLeads Keywords (tags)
+    # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
+    company_size: str | None = None  # "startup" | "small" | "medium" | "enterprise" etc.
 
     def with_flag(self, flag: FilterFlag) -> "FlaggedJob":
         """Create a flagged version of this job."""
@@ -98,6 +101,7 @@ class UserProfile:
     id: str
     language: str | None = None
     location: str | None = None
+    deal_breakers: tuple[str, ...] = ()  # Story 6: e.g. ("no fully onsite", "no startups")
 
 
 @dataclass(frozen=True)

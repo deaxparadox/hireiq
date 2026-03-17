@@ -435,6 +435,23 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         if "tier_reason" not in company or not company.get("tier_reason"):
             company["tier_reason"] = f"Tier {company.get('tier', 'C')} company"
 
+    # Story 5 Step 4: Surface "why" for companies from transferable industries
+    # When search used KG transferable industries (no explicit target_industry), explain why
+    transferable_industries = query_results.get("retrieval_metadata", {}).get("transferable_industries") or []
+    profile_for_role = state.get("profile") or {}
+    target_role_display = profile_for_role.get("target_role") or profile_for_role.get("current_role") or "your role"
+    if transferable_industries and target_role_display:
+        transferable_set = {str(i).strip().lower() for i in transferable_industries}
+        for company in companies_to_display:
+            industry = company.get("industry") or (company.get("industries") or [None])[0]
+            if industry and str(industry).strip().lower() in transferable_set:
+                opportunity_label = company.get("opportunity_label", "")
+                opportunity_phrase = f" — {opportunity_label.replace('_', ' ')} opportunity" if opportunity_label else ""
+                company["transferable_why"] = (
+                    f"Your {target_role_display} background transfers well to {industry}"
+                    f"{opportunity_phrase}."
+                )
+
     # Log tier distribution for audit
     if companies_to_display:
         tier_counts = {"A": 0, "B": 0, "C": 0}

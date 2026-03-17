@@ -1214,6 +1214,14 @@ class PortfolioGeneratorService:
         if cp in ("growth", "stability", "balanced"):
             summary_parts.append(f"Career priority: {cp.capitalize()}")
 
+        if profile_data.get("professional_summary"):
+            summary_parts.append(f"Summary: {profile_data['professional_summary']}")
+        if profile_data.get("remote_preference"):
+            summary_parts.append(f"Remote Preference: {profile_data['remote_preference']}")
+        dbs = profile_data.get("deal_breakers")
+        if dbs and isinstance(dbs, list) and len(dbs) > 0:
+            summary_parts.append(f"Deal-Breakers: {', '.join(str(d) for d in dbs)}")
+
         return "\n".join(summary_parts) if summary_parts else "Professional seeking new opportunities"
 
     def _calculate_completion(self, profile_data: Dict[str, Any]) -> float:

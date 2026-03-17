@@ -203,6 +203,8 @@ class FactFilterService:
                 posted_at=job.get("posted_at"),
                 last_seen_at=job.get("last_seen_at"),
                 required_skills=job.get("required_skills"),
+                # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
+                company_size=job.get("company_size"),
             )
             for job in jobs
         )
@@ -218,10 +220,17 @@ class FactFilterService:
         - level: career_level field doesn't exist in user_profiles
         - country: target_country field doesn't exist in user_profiles
         """
+        # Story 6: deal_breakers from user_profiles (list or tuple -> tuple)
+        raw_db = user.get("deal_breakers")
+        if isinstance(raw_db, (list, tuple)):
+            deal_breakers = tuple(str(x).strip() for x in raw_db if x)
+        else:
+            deal_breakers = ()
         return UserProfile(
             id=str(user.get("id", "")),
             language=user.get("language") or user.get("working_language_pref"),
             location=user.get("location") or user.get("target_location"),
+            deal_breakers=deal_breakers,
         )
 
     def _convert_result(self, result: FilterResult) -> Dict[str, Any]:
