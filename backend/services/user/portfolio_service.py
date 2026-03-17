@@ -380,9 +380,9 @@ def _build_interview_summary(
     strength_labels = [s.label.lower() for s in strengths[:2]]
 
     if len(strength_labels) == 2:
-        summary = f"Comes across as {strength_labels[0]} with {strength_labels[1]}"
+        summary = f"Shows {strength_labels[0]} and {strength_labels[1]}"
     elif len(strength_labels) == 1:
-        summary = f"Demonstrates {strength_labels[0]}"
+        summary = f"Shows {strength_labels[0]}"
     else:
         return "Assessment data available but no standout strengths identified."
 

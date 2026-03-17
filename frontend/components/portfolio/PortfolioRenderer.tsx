@@ -445,28 +445,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         <h2 className="text-xl font-semibold text-[var(--color-text)] mb-2">{persona.headline}</h2>
         <p className="text-[var(--color-text-secondary)] text-base leading-relaxed mb-4">{persona.pitch}</p>
 
-        {persona.ai_verified ? (
-          <div>
-            <p className="text-sm text-[var(--color-text)]">
-              <CheckBadgeIcon className="w-4 h-4 inline text-green-600 mr-1" />
-              <span className="font-medium">AI Verified: Yes</span>
-              {persona.credibility_score !== null && (
-                <span className="text-[var(--color-text-secondary)]"> · {Math.round(persona.credibility_score * 100)}%</span>
-              )}
-            </p>
-            {persona.ai_verified_description && (
-              <p className="text-xs text-[var(--color-text-muted)] mt-1">{persona.ai_verified_description}</p>
+        {persona.ai_verified && (
+          <p className="text-sm font-semibold text-green-700">
+            <CheckBadgeIcon className="w-4 h-4 inline text-green-600 mr-1" />
+            Verified via AI Interview
+            {persona.credibility_score !== null && (
+              <span> — Scored {Math.round(persona.credibility_score * 100)}% on clarity, depth, and impact</span>
             )}
-          </div>
-        ) : (
-          <div>
-            <p className="text-sm text-[var(--color-text)]">
-              <span className="font-medium">AI Verified:</span> No
-            </p>
-            <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              Complete a voice conversation with Akira to get AI-verified credibility.
-            </p>
-          </div>
+          </p>
         )}
       </div>
 
@@ -640,7 +626,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       {/* ─── Block 4: Market Positioning ───────────────────────────── */}
       {market_view && market_view.industries.length > 0 && (
         <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
-          <h3 className="text-lg font-semibold text-[var(--color-text)] mb-1 flex items-center gap-2">
+          <h3 className="text-lg font-semibold text-[var(--color-text)] mb-4 flex items-center gap-2">
             <ChartBarIcon className="w-5 h-5 text-[var(--color-accent)]" />
             Labor Market Research
           </h3>
