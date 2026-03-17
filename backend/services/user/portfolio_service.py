@@ -389,7 +389,7 @@ def _build_interview_summary(
     if growth_edge:
         summary += f", but could {growth_edge.label.lower()}"
 
-    return summary + "."
+    return summary
 
 
 def _build_recruiter_view(

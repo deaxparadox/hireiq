@@ -467,7 +467,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           <div className="space-y-4">
             {/* Interview Summary */}
             {interview_profile.summary && (
-              <p className="text-sm text-[var(--color-text-secondary)] italic pb-3 border-b border-[var(--color-border)]">
+              <p className="text-sm text-[var(--color-text-secondary)] pb-3 border-b border-[var(--color-border)]">
                 {interview_profile.summary}
               </p>
             )}
