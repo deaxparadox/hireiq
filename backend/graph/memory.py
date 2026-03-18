@@ -25,6 +25,14 @@ except ImportError:
     SQLITE_AVAILABLE = False
     logger.warning("AsyncSqliteSaver not available")
 
+try:
+    from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+    POSTGRES_AVAILABLE = True
+except ImportError:
+    POSTGRES_AVAILABLE = False
+    AsyncPostgresSaver = None
+    logger.warning("AsyncPostgresSaver not available (install langgraph-checkpoint-postgres)")
+
 # Global checkpointer instance
 _checkpointer = None
 _sqlite_connection = None
@@ -78,7 +86,18 @@ async def create_async_checkpointer():
                 return _checkpointer
 
         else:
-            # Production mode
+            # Production mode: prefer PostgreSQL when POSTGRES_CHECKPOINT_URL (or postgres DATABASE_URL) is set (Story 9)
+            pg_url = settings.postgres_checkpoint_url
+            if POSTGRES_AVAILABLE and pg_url:
+                try:
+                    cm = AsyncPostgresSaver.from_conn_string(pg_url)
+                    _checkpointer = await cm.__aenter__()
+                    await _checkpointer.setup()
+                    logger.info("Using AsyncPostgresSaver (PostgreSQL) for production")
+                    return _checkpointer
+                except Exception as e:
+                    logger.error("PostgreSQL checkpointer failed: %s; falling back to SQLite/Memory", e)
+
             if SQLITE_AVAILABLE:
                 try:
                     if _sqlite_connection is None:

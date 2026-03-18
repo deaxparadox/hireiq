@@ -46,8 +46,11 @@ langsmith>=0.1.0
 # Supabase for company data
 supabase==2.16.0
 
-# Async SQLite for conversation checkpointing
+# Async SQLite for conversation checkpointing (dev/single-worker)
 aiosqlite==0.19.0
+
+# PostgreSQL checkpointer for production (Story 9 scale)
+langgraph-checkpoint-postgres>=2.0.0
 
 # PostgreSQL support (if needed) - REMOVED: causes compilation errors
 # asyncpg==0.29.0

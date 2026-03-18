@@ -1113,21 +1113,31 @@ async def normalize_term(term: str):
 if __name__ == "__main__":
     import uvicorn
     import os
+    import multiprocessing
 
-    # Get port from environment variable or default to 8000
     port = int(os.getenv("PORT", 8000))
+    # Story 9: multi-worker only when Postgres checkpointer is used (set POSTGRES_CHECKPOINT_URL)
+    workers = 1
+    if os.getenv("POSTGRES_CHECKPOINT_URL"):
+        workers = int(os.getenv("UVICORN_WORKERS", min(multiprocessing.cpu_count() * 2 + 1, 17)))
 
-    # Optional production limits (set UVICORN_LIMIT_MAX_REQUESTS / UVICORN_LIMIT_CONCURRENCY in production)
-    kwargs = {"app": app, "host": "0.0.0.0", "port": port}
+    kwargs = {
+        "app": "main:app" if workers > 1 else app,
+        "host": "0.0.0.0",
+        "port": port,
+        "workers": workers,
+    }
     limit_max = os.getenv("UVICORN_LIMIT_MAX_REQUESTS")
     limit_concurrency = os.getenv("UVICORN_LIMIT_CONCURRENCY")
     if limit_max is not None:
         kwargs["limit_max_requests"] = int(limit_max)
     if limit_concurrency is not None:
         kwargs["limit_concurrency"] = int(limit_concurrency)
+    if workers > 1:
+        kwargs.setdefault("timeout_keep_alive", 30)
 
     print(f"\n{'🚀' * 60}")
-    print(f"🚀 STARTING CAREER ADVISOR API")
+    print(f"🚀 STARTING CAREER ADVISOR API (workers={workers})")
     print(f"🚀 User-Approved Profile Management Enabled")
     print(f"🚀 Running on: http://localhost:{port}")
     print(f"{'🚀' * 60}\n")

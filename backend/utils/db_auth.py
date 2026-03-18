@@ -10,6 +10,12 @@ from datetime import datetime, timedelta
 from supabase import create_client, Client
 from config.settings import settings
 
+# Story 9: optional ClientOptions for timeout (supabase-py)
+try:
+    from supabase.lib.client_options import ClientOptions
+except ImportError:
+    ClientOptions = None
+
 logger = logging.getLogger(__name__)
 
 # Priority rating mappings for career priorities (1-5 scale)
@@ -51,7 +57,13 @@ class DatabaseAuthManager:
             print(f"🔍 DEBUG DB: Supabase Key: {'✓ Set' if settings.backend_database_key else '✗ Missing'}")
             
             if settings.supabase_url and settings.supabase_key:
-                self.supabase = create_client(settings.supabase_url, settings.backend_database_key)
+                # Story 9: ClientOptions timeout for scale; enable connection pooling in Supabase (port 6543)
+                opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
+                self.supabase = (
+                    create_client(settings.supabase_url, settings.backend_database_key, options=opts)
+                    if opts
+                    else create_client(settings.supabase_url, settings.backend_database_key)
+                )
                 print("✅ DB: Supabase client initialized for auth operations")
                 logger.info("Supabase client initialized for auth operations")
             else:

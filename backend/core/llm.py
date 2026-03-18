@@ -1,6 +1,15 @@
+import asyncio
+import logging
+
 from langchain_google_genai import ChatGoogleGenerativeAI
 from config.settings import settings
 import google.generativeai as genai
+
+logger = logging.getLogger(__name__)
+
+# Story 9: rate limit concurrent Gemini calls and retry on 429/transient errors
+_LLM_MAX_RETRIES = 3
+_LLM_BASE_DELAY = 1.0
 
 # Configure Google Generative AI
 genai.configure(api_key=settings.google_api_key)
@@ -46,6 +55,13 @@ def reset_llm_instances():
     _structured_llm_instance = None
 
 
+def _get_llm_semaphore():
+    """Lazy semaphore so settings.llm_max_concurrent is read at first use (tests can override env)."""
+    if not hasattr(_get_llm_semaphore, "_sem"):
+        _get_llm_semaphore._sem = asyncio.Semaphore(settings.llm_max_concurrent)
+    return _get_llm_semaphore._sem
+
+
 # Create a lazy proxy class that creates fresh instances on demand
 class _LLMProxy:
     """Proxy that creates a fresh LLM instance on each use in tests."""
@@ -72,8 +88,35 @@ class _LLMProxy:
             )
 
     async def ainvoke(self, *args, **kwargs):
-        instance = self._get_instance()
-        return await instance.ainvoke(*args, **kwargs)
+        sem = _get_llm_semaphore()
+        last_error = None
+        timeout = settings.llm_timeout_seconds
+        for attempt in range(_LLM_MAX_RETRIES):
+            try:
+                async with sem:
+                    instance = self._get_instance()
+                    result = await asyncio.wait_for(
+                        instance.ainvoke(*args, **kwargs),
+                        timeout=timeout,
+                    )
+                    return result
+            except asyncio.TimeoutError:
+                last_error = TimeoutError(f"LLM call timed out after {timeout}s")
+                logger.warning("LLM timeout (attempt %s/%s)", attempt + 1, _LLM_MAX_RETRIES)
+            except Exception as e:
+                last_error = e
+                err_str = str(e).lower()
+                if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
+                    delay = _LLM_BASE_DELAY * (2 ** attempt)
+                    logger.warning("LLM rate limited (attempt %s/%s), retrying in %ss", attempt + 1, _LLM_MAX_RETRIES, delay)
+                    await asyncio.sleep(delay)
+                    continue
+                if "400" in err_str or "invalid" in err_str:
+                    raise
+                delay = _LLM_BASE_DELAY * (2 ** attempt)
+                logger.warning("LLM error (attempt %s/%s): %s, retrying in %ss", attempt + 1, _LLM_MAX_RETRIES, e, delay)
+                await asyncio.sleep(delay)
+        raise last_error or RuntimeError("LLM call failed after all retries")
 
     def invoke(self, *args, **kwargs):
         instance = self._get_instance()
