@@ -4,7 +4,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  Plus,
+  MessageSquare,
+  Target,
+  BookmarkCheck,
+  Activity,
   UserCircle,
   User,
   LogIn,
@@ -13,13 +16,9 @@ import {
   HelpCircle,
   ClipboardList,
   Settings,
-  AlertTriangle,
   BarChart3,
   Trash2,
-  Compass,
   Sparkles,
-  Building2,
-  ListChecks
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
@@ -222,11 +221,16 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     <>
       {/* Fixed Icon Sidebar - same theme as landing / single-page */}
       <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
-        {/* Logo - dark bg, white text; span needs inline color so base.css span rule doesn't override */}
+        {/* Logo - clickable, navigates to app home (Explore) */}
         <div className="py-6 flex justify-center">
-          <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: '#1a1a1a' }}>
+          <Link
+            href="/"
+            className="w-10 h-10 rounded-xl flex items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
+            style={{ backgroundColor: '#1a1a1a' }}
+            aria-label="Go to home"
+          >
             <span className="font-bold text-xl" style={{ color: '#ffffff' }}>T</span>
-          </div>
+          </Link>
         </div>
 
         {/* Main Navigation - vertical stack, consistent padding and icons */}
@@ -236,7 +240,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={navItemClass(activeNav === 'discover')}
             style={navItemStyle(activeNav === 'discover')}
           >
-            <Compass className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
             <span className={navLabelClass}>Matches</span>
           </Link>
 
@@ -246,7 +250,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={`${navItemClass(activeNav === 'home')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
             style={navItemStyle(activeNav === 'home')}
           >
-            <Plus className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
             <span className={navLabelClass}>Explore</span>
           </button>
 
@@ -255,7 +259,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={navItemClass(activeNav === 'saved')}
             style={navItemStyle(activeNav === 'saved')}
           >
-            <Building2 className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <BookmarkCheck className={navIconClass} strokeWidth={1.5} aria-hidden />
             <span className={navLabelClass}>Shortlist</span>
           </Link>
 
@@ -264,7 +268,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={navItemClass(activeNav === 'tracking')}
             style={navItemStyle(activeNav === 'tracking')}
           >
-            <ListChecks className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
             <span className={navLabelClass}>Tracking</span>
           </Link>
 

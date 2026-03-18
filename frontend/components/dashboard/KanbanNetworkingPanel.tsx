@@ -127,18 +127,18 @@ Best regards`;
   };
 
   return (
-    <div className="flex flex-col min-h-0">
+    <div className="flex flex-col min-h-0 w-full min-w-0">
       {!hideHeader && (
         <div className="flex items-center justify-between shrink-0 pb-3">
-          <h2 className="text-[14px] font-medium leading-none" style={{ color: 'var(--color-text-primary)' }}>Connect</h2>
+          <h2 className="text-[13px] font-medium leading-none" style={{ color: 'var(--color-text-primary)' }}>Connect</h2>
           {networkingGuidance.length > 0 && (
             <button onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 transition-opacity" style={{ color: 'var(--landing-text-muted)' }} title="Clear">Clear</button>
           )}
         </div>
       )}
 
-      {/* Parent column owns scrolling for a consistent kanban feel */}
-      <div className="space-y-3">
+      {/* Parent column owns scrolling; w-full min-w-0 so cards use full column width */}
+      <div className="space-y-3 w-full min-w-0">
           {/* ALWAYS show context header and contacts when a company is selected */}
           {currentContext?.company && (
             <>
@@ -347,7 +347,7 @@ Best regards`;
               <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: '#f5f5f5' }}>
                 <Users className="w-7 h-7" style={{ color: '#1a1a1a' }} />
               </div>
-              <h4 className="font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Connect</h4>
+              <h4 className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Connect</h4>
               <p className="text-sm max-w-xs" style={{ color: 'var(--color-text-muted)' }}>
                 Use <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>Connect first</span> on a job or <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>Connect anyway</span> on a company to see guidance here.
               </p>

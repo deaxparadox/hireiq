@@ -60,6 +60,14 @@
   background-color: var(--color-border-light);
 }
 
+/* Kanban column titles (Prospects, Connect, Engage) – override base h2 so they stay small */
+.kanban-column-title {
+  font-size: 1.25rem;
+  font-weight: 400;
+  margin: 0;
+  line-height: 1.2;
+}
+
 /* Smooth section transitions */
 section + section {
   border-top: 1px solid rgba(0, 0, 0, 0.03);
