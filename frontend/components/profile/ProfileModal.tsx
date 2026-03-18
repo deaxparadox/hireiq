@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { UserCircle } from 'lucide-react';
+import { UserCircle, Lock } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -92,16 +92,29 @@ const PROFILE_FIELDS = {
     title: "Your Persona",
     description: "AI-generated pitch and interview profile. Generate from your profile data.",
     fields: []
+  },
+  // Story 7: PrivateFactSheet — never shared with employers
+  private: {
+    title: "Private notes",
+    description: "For your eyes and your agent only. Never shared with employers or in outreach.",
+    fields: [
+      { key: 'private_header', label: 'Private notes', type: 'header', hint: 'Lock icon: this data is never shared with employers.', bold: true },
+      { key: 'urgency_level', label: 'How urgently you need a new role', type: 'text', required: false, placeholder: 'e.g. In the next month, Not in a rush', hint: 'Helps your agent prioritize' },
+      { key: 'personal_context', label: 'Personal context for job change', type: 'textarea', required: false, placeholder: 'e.g. Relocating, family reasons, burnout', hint: 'Private context only your agent sees' },
+      { key: 'negotiation_notes', label: 'Salary/negotiation notes', type: 'textarea', required: false, placeholder: 'e.g. Must meet X, flexible on equity', hint: 'Never shared' },
+      { key: 'other_applications', label: 'Other companies you\'re considering', type: 'tags', required: false, placeholder: 'Company names or "in talks with 2"', hint: 'Helps avoid duplicate outreach' },
+    ]
   }
 };
 
-type TabKey = 'essential' | 'preferences' | 'resume' | 'persona';
+type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
 
-const TABS: { key: TabKey; label: string }[] = [
+const TABS: { key: TabKey; label: string; private?: boolean }[] = [
   { key: 'essential', label: 'Goal' },
   { key: 'preferences', label: 'Preferences' },
   { key: 'resume', label: 'Resume' },
   { key: 'persona', label: 'Your Persona' },
+  { key: 'private', label: 'Private notes', private: true },
 ];
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -514,12 +527,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   key={tab.key}
                   type="button"
                   onClick={() => setActiveTab(tab.key)}
-                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200  ${
+                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 inline-flex items-center gap-1.5 ${
                     activeTab === tab.key
                       ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
                       : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'
                   }`}
                 >
+                  {tab.private && <Lock className="w-3.5 h-3.5" aria-hidden />}
                   {tab.label}
                 </button>
               ))}
@@ -532,6 +546,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
               {activeTab === 'essential' && renderFormSection('essential')}
               {activeTab === 'preferences' && renderFormSection('preferences')}
+              {activeTab === 'private' && (
+                <div className="rounded-xl border border-amber-200/60 bg-amber-50/30 dark:bg-amber-900/10 dark:border-amber-700/40 p-4 mb-4">
+                  <p className="text-sm text-amber-800 dark:text-amber-200 flex items-center gap-2">
+                    <Lock className="w-4 h-4 shrink-0" aria-hidden />
+                    This tab is private. Nothing here is shared with employers or in outreach.
+                  </p>
+                </div>
+              )}
+              {activeTab === 'private' && renderFormSection('private')}
               {activeTab === 'persona' && (
                 <div className="min-h-[400px]">
                   <PortfolioRenderer

@@ -84,6 +84,13 @@ except ImportError:
 
 # Import authentication and database utilities
 from middleware.auth import AuthenticationMiddleware, get_current_user, is_authenticated
+from models.profile import (
+    split_profile,
+    merge_profile,
+    CandidateProfile,
+    SearchBrief,
+    PrivateFactSheet,
+)
 from utils.db_auth import (
     migrate_session_to_user,
     create_user_session,
@@ -211,7 +218,7 @@ api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
 # User profile and role routes must be registered before include_router so they are mounted
 @api_v1_router.get("/user/profile")
 async def get_user_profile_endpoint(request: Request):
-    """Get current authenticated user's profile"""
+    """Get current authenticated user's profile. Returns three documents (Story 7) + merged profile for backward compatibility."""
     current_user = get_current_user(request)
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -220,28 +227,52 @@ async def get_user_profile_endpoint(request: Request):
         profile = await get_user_profile(current_user.id)
         if profile:
             logger.info(f"   - Profile found: {len(profile)} fields")
+            cp, sb, pf = split_profile(profile)
             return {
                 "profile": profile,
+                "candidate_profile": cp.to_dict(),
+                "search_brief": sb.to_dict(),
+                "private_fact_sheet": pf.to_dict(),
                 "user_email": current_user.email,
                 "profile_exists": True,
-                "field_count": len(profile)
+                "field_count": len(profile),
             }
         return {
             "profile": {},
+            "candidate_profile": {},
+            "search_brief": {},
+            "private_fact_sheet": {},
             "user_email": current_user.email,
             "profile_exists": False,
-            "field_count": 0
+            "field_count": 0,
         }
     except Exception as e:
         logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
 
 
+@api_v1_router.get("/user/public-profile")
+async def get_public_profile_endpoint(request: Request):
+    """Return CandidateProfile only (for future employer agent / outreach). Story 7."""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        profile = await get_user_profile(current_user.id)
+        if not profile:
+            return {"candidate_profile": {}}
+        cp, _, _ = split_profile(profile)
+        return {"candidate_profile": cp.to_dict()}
+    except Exception as e:
+        logger.error(f"❌ GET_PUBLIC_PROFILE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get public profile")
+
+
 @api_v1_router.put("/user/profile")
 async def update_user_profile_endpoint(request: Request):
     """
-    Update authenticated user's profile in database
-    This endpoint saves all accepted profile fields to the user_profiles table
+    Update authenticated user's profile in database.
+    Accepts either three documents (Story 7) or legacy profile_data.
     """
     current_user = get_current_user(request)
     if not current_user:
@@ -249,41 +280,50 @@ async def update_user_profile_endpoint(request: Request):
     try:
         body = await request.json()
         session_id = body.get("session_id")
-        profile_data = body.get("profile_data", {})
-        logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
-        cleaned_profile = {}
-        for key, value in profile_data.items():
-            if key in ['skills', 'languages', 'certifications', 'portfolio_links', 'published_works', 'interests_hobbies']:
-                if isinstance(value, str):
-                    cleaned_profile[key] = None if value.strip() in ['', 'None', 'null', 'undefined', 'none'] else [item.strip() for item in value.split(',') if item.strip()] or None
-                elif isinstance(value, list):
-                    items = [str(item).strip() for item in value if item and str(item).strip() not in ['', 'None', 'null', 'undefined', 'none']]
-                    cleaned_profile[key] = items if items else None
+        # Story 7: accept three-document payload
+        if body.get("candidate_profile") is not None or body.get("search_brief") is not None or body.get("private_fact_sheet") is not None:
+            cp = CandidateProfile(**(body.get("candidate_profile") or {}))
+            sb = SearchBrief(**(body.get("search_brief") or {}))
+            pf = PrivateFactSheet(**(body.get("private_fact_sheet") or {}))
+            profile_data = merge_profile(cp, sb, pf)
+            cleaned_profile = {k: v for k, v in profile_data.items() if v is not None}
+            logger.info(f"👤 UPDATE_USER_PROFILE (three-doc): {current_user.email}")
+        else:
+            profile_data = body.get("profile_data", {})
+            cleaned_profile = {}
+            for key, value in profile_data.items():
+                if key in ['skills', 'languages', 'certifications', 'portfolio_links', 'published_works', 'interests_hobbies']:
+                    if isinstance(value, str):
+                        cleaned_profile[key] = None if value.strip() in ['', 'None', 'null', 'undefined', 'none'] else [item.strip() for item in value.split(',') if item.strip()] or None
+                    elif isinstance(value, list):
+                        items = [str(item).strip() for item in value if item and str(item).strip() not in ['', 'None', 'null', 'undefined', 'none']]
+                        cleaned_profile[key] = items if items else None
+                    else:
+                        cleaned_profile[key] = None
+                elif key in ['work_preferences', 'target_company_type', 'remote_preference']:
+                    if value is not None and value != "" and value != []:
+                        cleaned_value = str(value).lower().strip()
+                        if key == 'work_preferences' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                            cleaned_profile[key] = cleaned_value
+                        elif key == 'remote_preference' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                            cleaned_profile[key] = cleaned_value
+                        elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
+                            cleaned_profile[key] = cleaned_value
+                elif key == 'career_priority':
+                    if value is not None and value != "" and str(value).strip().lower() in ('growth', 'stability', 'balanced'):
+                        cleaned_profile[key] = str(value).strip().lower()
+                elif key == 'target_salary':
+                    if value is not None and value != "":
+                        try:
+                            v = int(value)
+                            if v >= 0:
+                                cleaned_profile[key] = v
+                        except (ValueError, TypeError):
+                            pass
                 else:
-                    cleaned_profile[key] = None
-            elif key in ['work_preferences', 'target_company_type', 'remote_preference']:
-                if value is not None and value != "" and value != []:
-                    cleaned_value = str(value).lower().strip()
-                    if key == 'work_preferences' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
-                        cleaned_profile[key] = cleaned_value
-                    elif key == 'remote_preference' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
-                        cleaned_profile[key] = cleaned_value
-                    elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
-                        cleaned_profile[key] = cleaned_value
-            elif key == 'career_priority':
-                if value is not None and value != "" and str(value).strip().lower() in ('growth', 'stability', 'balanced'):
-                    cleaned_profile[key] = str(value).strip().lower()
-            elif key == 'target_salary':
-                if value is not None and value != "":
-                    try:
-                        v = int(value)
-                        if v >= 0:
-                            cleaned_profile[key] = v
-                    except (ValueError, TypeError):
-                        pass
-            else:
-                if value is not None and value != "" and value != []:
-                    cleaned_profile[key] = value
+                    if value is not None and value != "" and value != []:
+                        cleaned_profile[key] = value
+            logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
         save_result = await sync_profile_to_database(current_user.id, current_user.email, cleaned_profile)
         if save_result:
             if session_id:

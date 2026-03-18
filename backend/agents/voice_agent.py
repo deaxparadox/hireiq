@@ -456,6 +456,17 @@ to stay in your current area, or are you open to relocating? Remote work is also
 aligns with what you're looking for."
 
 --------------------------------------------------
+PRIVATE INFORMATION (Story 7 - never shared with employers)
+--------------------------------------------------
+If the candidate mentions any of the following, include them when calling insert_user_information.
+These fields are private and never shared with employers or in outreach.
+- other_applications: If they mention interviewing at or considering other companies, save a brief list (e.g. company names or "in talks with 2 companies").
+- urgency_level: If they mention timeline ("I need to find something in the next month", "not in a rush"), capture it.
+- personal_context: If they share personal reasons for job change (family, relocation, burnout, etc.), save a short note.
+- negotiation_notes: If they mention salary expectations, negotiation preferences, or constraints, note them here.
+Only include these if the candidate shared the information naturally; do not ask directly for private context.
+
+--------------------------------------------------
 COMPLETION & WRAP-UP
 --------------------------------------------------
 
@@ -752,8 +763,14 @@ class Assistant(Agent):
         deal_breakers: list[str] | None = None,
         quantified_achievements: list[str] | None = None,
         professional_summary: str = "",
+        # Story 7: PrivateFactSheet (never shared with employers)
+        other_applications: list[dict] | list[str] | None = None,
+        negotiation_notes: str = "",
+        urgency_level: str = "",
+        personal_context: str = "",
+        rejection_history: list[dict] | None = None,
     ):
-        """Insert or update user profile (post 012 schema). Mandatory: resume_full_name, resume_email, target_role, target_industry, target_company_type, target_location, current_role, availability_to_start, visa_sponsorship_required, working_language_pref. Optional: resume_education, resume_work_experience, resume_skills, min_salary_fulltime, target_salary, career_priority (growth/stability/balanced), remote_preference (remote/hybrid/onsite/flexible), deal_breakers, quantified_achievements, professional_summary."""
+        """Insert or update user profile (post 012 schema). Mandatory: resume_full_name, resume_email, target_role, target_industry, target_company_type, target_location, current_role, availability_to_start, visa_sponsorship_required, working_language_pref. Optional: resume_education, resume_work_experience, resume_skills, min_salary_fulltime, target_salary, career_priority (growth/stability/balanced), remote_preference (remote/hybrid/onsite/flexible), deal_breakers, quantified_achievements, professional_summary. Private (Story 7): other_applications, negotiation_notes, urgency_level, personal_context, rejection_history — never shared with employers."""
         # Validate and sanitize input before any DB access
         try:
             resume_full_name = sanitize_value(resume_full_name) or ""
@@ -829,7 +846,16 @@ class Assistant(Agent):
             "resume_skills": resume_skills,
             "deal_breakers": deal_breakers if isinstance(deal_breakers, list) and len(deal_breakers) > 0 else None,
             "quantified_achievements": quantified_achievements if isinstance(quantified_achievements, list) and len(quantified_achievements) > 0 else None,
+            # Story 7: PrivateFactSheet (never shared with employers)
+            "other_applications": other_applications if isinstance(other_applications, list) and len(other_applications) > 0 else None,
+            "rejection_history": rejection_history if isinstance(rejection_history, list) and len(rejection_history) > 0 else None,
         }
+        if negotiation_notes:
+            profile_data["negotiation_notes"] = sanitize_value(negotiation_notes)
+        if urgency_level:
+            profile_data["urgency_level"] = sanitize_value(urgency_level)
+        if personal_context:
+            profile_data["personal_context"] = sanitize_value(personal_context)
         if user_id:
             profile_data["user_id"] = user_id
 

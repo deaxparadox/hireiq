@@ -12,6 +12,7 @@ from models.portfolio_schemas import (
     FIELD_DISPLAY_MAP,
 )
 from services.user.portfolio_service import portfolio_service
+from models.profile import get_candidate_and_brief_from_profile
 from utils.db_auth import get_user_profile
 
 from middleware.auth import get_current_user
@@ -129,10 +130,11 @@ async def generate_portfolio(
         if cached:
             return cached
 
-        # Generate fresh persona summary
+        # Generate fresh persona summary (Story 7: persona uses Candidate + SearchBrief only)
         logger.info("Generating new persona summary...")
+        profile_for_persona = get_candidate_and_brief_from_profile(profile_data)
         result = await portfolio_service.generate_persona_summary(
-            profile_data=profile_data,
+            profile_data=profile_for_persona,
             user_id=user_id,
         )
 
@@ -177,9 +179,10 @@ async def regenerate_portfolio(
                 del persona_cache[cache_key]
                 logger.info("Cleared persona cache for regeneration")
 
-        # Force fresh generation
+        # Force fresh generation (Story 7: Candidate + SearchBrief only)
+        profile_for_persona = get_candidate_and_brief_from_profile(profile_data)
         result = await portfolio_service.generate_persona_summary(
-            profile_data=profile_data,
+            profile_data=profile_for_persona,
             user_id=user_id,
         )
 
@@ -233,9 +236,10 @@ async def preview_portfolio(user_id: str, request: Request):
         for field in ('id', 'user_id', 'created_at', 'updated_at', 'email'):
             profile.pop(field, None)
 
-        # Preview uses lean persona summary
+        # Preview uses lean persona summary (Story 7: Candidate + SearchBrief only)
+        profile_for_persona = get_candidate_and_brief_from_profile(profile)
         result = await portfolio_service.generate_persona_summary(
-            profile_data=profile,
+            profile_data=profile_for_persona,
             user_id=user_id,
         )
         return result

@@ -43,6 +43,8 @@ import logging
 
 # UNIFIED SEARCH: Single source of truth for both /chat and /browse
 from services.search.core_search_service import execute_core_search, CoreSearchInput
+# Story 7: pass only Candidate + SearchBrief to search (never PrivateFactSheet)
+from models.profile import get_candidate_and_brief_from_profile
 
 # Context update (post-search)
 from graph.components.search.post_context import update_search_context_after_search
@@ -123,6 +125,8 @@ async def execute_search_node(
         normalized_fields = state.get("normalized_fields", {})
         normalized_keys = state.get("normalized_keys", {})
         profile = state.get("profile", {})
+        # Story 7: search/tiering receive only Candidate + SearchBrief (never PrivateFactSheet)
+        profile_for_search = get_candidate_and_brief_from_profile(profile)
 
         # Extract explicit_fields from state (MUST constraints for tiering)
         explicit_fields = _build_explicit_fields_from_state(state, thread_id)
@@ -145,7 +149,7 @@ async def execute_search_node(
         result = await execute_core_search(
             search_input=search_input,
             mode="chat",
-            user_profile=profile,
+            user_profile=profile_for_search,
             limit=10,
             thread_id=thread_id
         )
