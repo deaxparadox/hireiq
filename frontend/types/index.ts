@@ -108,7 +108,6 @@ export interface ProfileData {
     description?: string;
   }>;
   resume_skills?: string[];
-  // Story 7: PrivateFactSheet (never shared with employers)
   other_applications?: Array<{ name?: string; stage?: string }> | string[];
   negotiation_notes?: string;
   urgency_level?: string;

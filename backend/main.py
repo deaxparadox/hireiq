@@ -103,6 +103,13 @@ except ImportError:
 
 # Import authentication and database utilities (startup and chat still use some)
 from middleware.auth import AuthenticationMiddleware, get_current_user, is_authenticated
+from models.profile import (
+    split_profile,
+    merge_profile,
+    CandidateProfile,
+    SearchBrief,
+    PrivateFactSheet,
+)
 from utils.db_auth import (
     migrate_session_to_user,
     create_user_session,
