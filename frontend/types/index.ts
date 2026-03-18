@@ -62,46 +62,29 @@ export interface ProgressEvent {
 }
 
 /**
- * ProfileData interface - user profile data structure
- * Replaces the weak [key: string]: any typing
- *
- * Note: Some fields may be optional as they are progressively filled in
- * during the user's profile completion journey.
+ * ProfileData interface - user profile data structure (post 012 schema migration).
+ * 20 profile fields; optional for progressive completion.
  */
 export interface ProfileData {
-  // Career Goal fields
+  // Career goal
   target_role?: string;
   target_industry?: string;
   target_company_type?: string;
   target_location?: string;
 
-  // Compensation fields
+  // Compensation & availability
   min_salary_fulltime?: number | string;
-  min_salary_parttime?: number | string;
-
-  // Availability fields
+  target_salary?: number | string;
   availability_to_start?: 'immediately' | '2_weeks' | '1_month' | '2_months' | '3_months' | string;
-  preferred_hours_per_week?: number | string;
-
-  // Requirements fields
+  remote_preference?: 'remote' | 'hybrid' | 'onsite' | 'flexible' | string;
   visa_sponsorship_required?: 'yes' | 'no' | string;
   working_language_pref?: string;
+  career_priority?: 'growth' | 'stability' | 'balanced' | string;
+  deal_breakers?: string[];
+  quantified_achievements?: string[];
+  professional_summary?: string;
 
-  // Career Priorities (1-5 ratings)
-  purpose_culture_priority?: number;
-  diversity_inclusion_priority?: number;
-  career_growth_priority?: number;
-  work_life_balance_priority?: number;
-  tech_stack_priority?: number;
-  location_flexibility_priority?: number;
-
-  // Soft Skills
-  communication_style?: string;
-  teamwork_leadership?: string;
-  adaptability_creativity?: string;
-  personality_type?: string;
-
-  // Resume fields
+  // Resume
   current_role?: string;
   resume_full_name?: string;
   resume_email?: string;
@@ -125,7 +108,6 @@ export interface ProfileData {
     description?: string;
   }>;
   resume_skills?: string[];
-  resume_certifications?: Array<{ id: string; name: string }>;
   resume_projects?: Array<{
     id: string;
     name: string;
@@ -146,8 +128,6 @@ export interface ProfileData {
   }>;
   resume_interests?: string[];
 
-  // Allow additional fields for backwards compatibility
-  // Updated to support arrays for resume fields
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }

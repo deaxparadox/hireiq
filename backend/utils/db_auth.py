@@ -1,8 +1,7 @@
 # backend/utils/db_auth.py
 """
-Database authentication helpers for user management and session association
-ENHANCED: Now handles all 27+ profile fields from expanded schema
-FIXED: Removed email field, fixed current_role -> user_role mapping
+Database authentication helpers for user management and session association.
+Profile sync uses 20 profile fields (post 012 profile schema migration).
 """
 
 import logging
@@ -208,53 +207,33 @@ class DatabaseAuthManager:
             print(f"🔄 DB: Syncing expanded profile for user {email}")
             logger.info(f"Syncing expanded profile for user {email}")
             
-            # Map profile_data fields to actual database column names (27-field model)
+            # Map profile_data to DB columns (post 012 profile schema: 20 profile fields + user_id)
             db_profile_data = {
-                'user_id': user_id,  # Always include user_id
+                'user_id': user_id,
 
-                # ========================================================================
-                # ESSENTIAL INFO (10 fields)
-                # ========================================================================
+                # Essential
                 'target_role': profile_data.get('target_role'),
                 'target_industry': profile_data.get('target_industry'),
                 'target_company_type': profile_data.get('target_company_type'),
                 'target_location': profile_data.get('target_location'),
                 'min_salary_fulltime': profile_data.get('min_salary_fulltime'),
-                'min_salary_parttime': profile_data.get('min_salary_parttime'),
+                'target_salary': profile_data.get('target_salary'),
                 'availability_to_start': profile_data.get('availability_to_start'),
-                'preferred_hours_per_week': profile_data.get('preferred_hours_per_week'),
+                'remote_preference': profile_data.get('remote_preference'),
                 'visa_sponsorship_required': profile_data.get('visa_sponsorship_required'),
                 'working_language_pref': profile_data.get('working_language_pref'),
+                'career_priority': profile_data.get('career_priority'),
+                'deal_breakers': profile_data.get('deal_breakers'),
+                'quantified_achievements': profile_data.get('quantified_achievements'),
+                'professional_summary': profile_data.get('professional_summary'),
 
-                # ========================================================================
-                # CAREER PRIORITIES (6 fields - convert numbers to text labels)
-                # Frontend sends numbers (1-5), we convert to text before saving
-                # ========================================================================
-                'purpose_culture_priority': convert_priority_to_text(profile_data.get('purpose_culture_priority')),
-                'diversity_inclusion_priority': convert_priority_to_text(profile_data.get('diversity_inclusion_priority')),
-                'career_growth_priority': convert_priority_to_text(profile_data.get('career_growth_priority')),
-                'work_life_balance_priority': convert_priority_to_text(profile_data.get('work_life_balance_priority')),
-                'tech_stack_priority': convert_priority_to_text(profile_data.get('tech_stack_priority')),
-                'location_flexibility_priority': convert_priority_to_text(profile_data.get('location_flexibility_priority')),
-
-                # ========================================================================
-                # SOFT SKILLS (4 fields)
-                # ========================================================================
-                'communication_style': profile_data.get('communication_style'),
-                'teamwork_leadership': profile_data.get('teamwork_leadership'),
-                'adaptability_creativity': profile_data.get('adaptability_creativity'),
-                'personality_type': profile_data.get('personality_type'),
-
-                # ========================================================================
-                # RESUME DATA (7 fields)
-                # ========================================================================
+                # Resume
                 'current_role': profile_data.get('current_role'),
                 'resume_full_name': profile_data.get('resume_full_name'),
                 'resume_email': profile_data.get('resume_email'),
                 'resume_education': profile_data.get('resume_education'),
                 'resume_work_experience': profile_data.get('resume_work_experience'),
                 'resume_skills': profile_data.get('resume_skills', []),
-                'resume_certifications': profile_data.get('resume_certifications'),
             }
             
             # NO MORE ENUM MAPPINGS - Users can type whatever they want!
@@ -263,90 +242,31 @@ class DatabaseAuthManager:
             cleaned_profile_data = {}
             for key, value in db_profile_data.items():
                 if value is not None:
-                    # CRITICAL: Handle PostgreSQL TEXT[] array fields correctly FIRST
-                    if key in ['resume_skills', 'resume_certifications']:
-                        # DEBUGGING: Log what we received
-                        print(f"🔧 DB: Processing array field '{key}': {type(value)} = {value}")
-                        
+                    # PostgreSQL array (resume_skills) and JSONB list (deal_breakers, quantified_achievements)
+                    if key == 'resume_skills':
                         if isinstance(value, list):
-                            # Already a list - clean each item
-                            clean_items = []
-                            for item in value:
-                                clean_item = str(item).strip() if item else ''
-                                if clean_item and clean_item not in ['', 'None', 'null', 'undefined']:
-                                    clean_items.append(clean_item)
+                            clean_items = [str(item).strip() for item in value if item and str(item).strip() not in ('', 'None', 'null', 'undefined')]
                             cleaned_profile_data[key] = clean_items if clean_items else None
-                            print(f"🔧 DB: List '{key}': {value} → {clean_items}")
-                            
-                        elif isinstance(value, str):
-                            # Check for problematic string values
-                            if value.strip() in ['', 'None', 'null', 'undefined', 'none']:
-                                # Explicitly set to None for empty/null string values
-                                cleaned_profile_data[key] = None
-                                print(f"🔧 DB: Empty string '{key}': '{value}' → None")
-                            else:
-                                # Convert valid string to PostgreSQL array format
-                                clean_items = []
-                                
-                                # Split by comma if it contains commas, otherwise treat as single item
-                                if ',' in value:
-                                    items = [item.strip() for item in value.split(',')]
-                                else:
-                                    items = [value.strip()]
-                                
-                                for item in items:
-                                    clean_item = item.strip()
-                                    if clean_item and clean_item not in ['', 'None', 'null', 'undefined', 'none']:
-                                        clean_items.append(clean_item)
-                                
-                                # IMPORTANT: Always save as array for PostgreSQL TEXT[] fields
-                                cleaned_profile_data[key] = clean_items if clean_items else None
-                                print(f"🔧 DB: String '{key}': '{value}' → {clean_items}")
-                            
+                        elif isinstance(value, str) and value.strip():
+                            cleaned_profile_data[key] = [s.strip() for s in value.split(',') if s.strip()]
                         else:
-                            # None or other type - explicitly set to None
                             cleaned_profile_data[key] = None
-                            print(f"🔧 DB: Other type '{key}': {type(value)} {value} → None")
-                    
-                    # Handle all text fields - constraints removed, users can type anything!
-                    elif isinstance(value, str) and key in ['communication_style', 'teamwork_leadership', 'adaptability_creativity', 'work_preferences', 'personality_type', 'achievements', 'project_experience']:
-                        # Save any text value - no more restrictions!
-                        cleaned_profile_data[key] = value.strip() if value.strip() else None
-                        print(f"💬 DB: Saving text field '{key}': '{value}'")
-                    
-                    # Handle integer fields (years_experience and priority ratings)
-                    elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
-                                'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
-                                'location_flexibility_priority']:
-                        if isinstance(value, int):
-                            # Validate priority range (1-5)
-                            if key.endswith('_priority') and not (1 <= value <= 5):
-                                print(f"🔧 DB: Skipping '{key}': {value} (must be between 1-5)")
-                            else:
-                                cleaned_profile_data[key] = value
-                        elif isinstance(value, str):
-                            # Try to convert string to integer
-                            if value.strip().isdigit():
-                                int_value = int(value.strip())
-                                # Validate priority range (1-5)
-                                if key.endswith('_priority') and not (1 <= int_value <= 5):
-                                    print(f"🔧 DB: Skipping '{key}': {int_value} (must be between 1-5)")
-                                else:
-                                    cleaned_profile_data[key] = int_value
-                                    print(f"🔧 DB: Converted '{key}' string to int: '{value}' → {int_value}")
-                            else:
-                                # Invalid integer string - skip this field
-                                print(f"🔧 DB: Skipping invalid integer '{key}': '{value}' (not a number)")
-                                # Don't include this field in the update
+                    elif key in ('deal_breakers', 'quantified_achievements'):
+                        # Store as JSONB array; Supabase accepts list as JSONB
+                        if isinstance(value, list):
+                            clean_items = [str(item).strip() for item in value if item and str(item).strip()]
+                            cleaned_profile_data[key] = clean_items if clean_items else None
                         else:
-                            # None or other type - skip
-                            print(f"🔧 DB: Skipping '{key}': {type(value)} {value} (not a valid integer)")
-                    
-                    # Handle other text fields normally
+                            cleaned_profile_data[key] = None
+                    elif key in ('min_salary_fulltime', 'target_salary') and value is not None:
+                        try:
+                            v = int(value) if not isinstance(value, int) else value
+                            if v >= 0:
+                                cleaned_profile_data[key] = v
+                        except (TypeError, ValueError):
+                            pass
                     elif isinstance(value, str):
                         cleaned_profile_data[key] = value.strip() if value.strip() else None
-                    
-                    # Handle other types (like int, dict, etc.)
                     else:
                         cleaned_profile_data[key] = value
             
@@ -855,36 +775,14 @@ async def log_user_interaction(thread_id: str, user_id: Optional[str], interacti
 
 def calculate_profile_completion(profile_data: Dict[str, Any]) -> float:
     """
-    Calculate profile completion percentage based on 27 fields
-    This ensures consistency with frontend calculation and UserProfile model
+    Calculate profile completion percentage (20 fields, aligned with DB and UserProfile).
     """
-    # All 27 fields that count toward completion (matching UserProfile in models/profile.py)
     ALL_PROFILE_FIELDS = [
-        # ========================================================================
-        # ESSENTIAL INFO (10 fields)
-        # ========================================================================
-        'target_role', 'target_industry', 'target_company_type', 'target_location',
-        'min_salary_fulltime', 'min_salary_parttime', 'availability_to_start',
-        'preferred_hours_per_week', 'visa_sponsorship_required', 'working_language_pref',
-
-        # ========================================================================
-        # CAREER PRIORITIES (6 fields - 1-5 rating scale)
-        # ========================================================================
-        'purpose_culture_priority', 'diversity_inclusion_priority',
-        'career_growth_priority', 'work_life_balance_priority',
-        'tech_stack_priority', 'location_flexibility_priority',
-
-        # ========================================================================
-        # SOFT SKILLS (4 fields)
-        # ========================================================================
-        'communication_style', 'teamwork_leadership', 'adaptability_creativity',
-        'personality_type',
-
-        # ========================================================================
-        # RESUME DATA (7 fields)
-        # ========================================================================
-        'current_role', 'resume_full_name', 'resume_email', 'resume_education',
-        'resume_work_experience', 'resume_skills', 'resume_certifications'
+        'current_role', 'target_role', 'target_industry', 'target_company_type', 'target_location',
+        'min_salary_fulltime', 'target_salary', 'availability_to_start', 'remote_preference',
+        'visa_sponsorship_required', 'working_language_pref', 'career_priority',
+        'deal_breakers', 'resume_full_name', 'resume_email', 'resume_education',
+        'resume_work_experience', 'resume_skills', 'quantified_achievements', 'professional_summary',
     ]
     
     filled_count = 0

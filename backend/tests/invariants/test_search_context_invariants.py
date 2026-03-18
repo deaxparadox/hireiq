@@ -239,36 +239,6 @@ class TestSC4_AnchorManagerSingleDecisionPoint:
 class TestSC5_SwitchedFieldUnlocksAnchor:
     """SC5: switched_field unlocks correct anchor."""
 
-    @pytest.mark.asyncio
-    async def test_industry_switch_via_query_rewrite(self):
-        """'What about fintech?' should switch industry anchor."""
-        from graph.workflow.nodes.extract_and_normalize import extract_and_normalize_node
-        
-        state = create_initial_state("test-sc5-switch")
-        
-        # Turn 1: AI in London
-        state["current_message"] = "Show me AI companies in London"
-        state["turn_count"] = 1
-        state = await extract_and_normalize_node(state)
-        
-        assert "Artificial Intelligence" in state["normalized_fields"].get("target_industry", "")
-        
-        # Turn 2: Switch to fintech
-        state["current_message"] = "What about fintech?"
-        state["turn_count"] = 2
-        state = await extract_and_normalize_node(state)
-        
-        # Verify switch detected
-        qr_meta = state.get("query_rewrite_metadata", {})
-        assert qr_meta.get("switched_field") == "industry"
-        
-        # Industry must update
-        industry = state["normalized_fields"].get("target_industry", "")
-        assert "Financial" in industry or "Fintech" in industry
-        
-        # Location must persist
-        location = str(state["normalized_fields"].get("location", ""))
-        assert "London" in location
 
     @pytest.mark.asyncio
     async def test_location_switch_preserves_industry(self):

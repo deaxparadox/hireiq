@@ -40,22 +40,3 @@ export function requireAuth(
   }
   return true;
 }
-
-/**
- * Async version of requireAuth for async operations
- * Useful when the unauthenticated handler is async
- *
- * @param session - Supabase session object or null
- * @param onUnauthed - Async callback to execute when user is not authenticated
- * @returns true if authenticated, false otherwise
- */
-export async function requireAuthAsync(
-  session: Session | null,
-  onUnauthed: () => Promise<void>
-): Promise<boolean> {
-  if (!isAuthenticated(session)) {
-    await onUnauthed();
-    return false;
-  }
-  return true;
-}

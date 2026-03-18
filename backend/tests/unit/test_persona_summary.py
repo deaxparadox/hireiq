@@ -1237,9 +1237,10 @@ class TestResponseShapeInvariant:
             interview_profile_hints=None,
             skill_plan=None,
             transferable_industries=None,
+            market_view=None,
             metadata=PersonaMetadata(has_assessment=False, profile_completion=0.0, llm_calls=1, generation_time_ms=100),
         )
         data = response.dict()
         top_keys = set(data.keys())
-        expected = {"persona", "interview_profile", "interview_profile_hints", "skill_plan", "transferable_industries", "metadata"}
+        expected = {"persona", "interview_profile", "interview_profile_hints", "skill_plan", "transferable_industries", "market_view", "metadata"}
         assert top_keys == expected

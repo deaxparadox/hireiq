@@ -127,44 +127,26 @@ class PersonaSummaryResponse(BaseModel):
     market_view: Optional[MarketView] = None               # None if no target_role or KG fails
     metadata: PersonaMetadata
 
-# Field display mappings (aligned with UserProfile in models/profile.py)
+# Field display mappings (aligned with UserProfile after 012 profile schema migration)
 FIELD_DISPLAY_MAP = {
     # ========================================================================
-    # ESSENTIAL INFO (10 fields)
+    # ESSENTIAL (career goal, compensation, availability)
     # ========================================================================
-    # Career Goal fields (4 - role, industry, company type, location)
     "target_role": {"label": "Target Role", "type": "text", "icon": "briefcase"},
     "target_industry": {"label": "Target Industry", "type": "text", "icon": "building"},
-    "target_company": {"label": "Preferred Company Type", "type": "text", "icon": "office"},
+    "target_company_type": {"label": "Preferred Company Type", "type": "text", "icon": "office"},
     "target_location": {"label": "Preferred Location", "type": "text", "icon": "map-pin"},
-    # Other Essential fields (6)
     "min_salary_fulltime": {"label": "Min Full-Time Salary", "type": "currency", "icon": "currency-dollar"},
-    "min_salary_parttime": {"label": "Min Part-Time Rate", "type": "currency", "icon": "currency-dollar"},
+    "target_salary": {"label": "Target Salary", "type": "currency", "icon": "currency-dollar"},
     "availability_to_start": {"label": "Availability", "type": "text", "icon": "clock"},
-    "preferred_hours_per_week": {"label": "Preferred Hours/Week", "type": "text", "icon": "clock"},
+    "remote_preference": {"label": "Remote Preference", "type": "text", "icon": "map"},
     "visa_sponsorship_required": {"label": "Visa Sponsorship", "type": "text", "icon": "document"},
     "working_language_pref": {"label": "Working Languages", "type": "text", "icon": "language"},
+    "career_priority": {"label": "Career Priority", "type": "text", "icon": "chart-bar"},
+    "deal_breakers": {"label": "Deal Breakers", "type": "list", "icon": "x-circle"},
 
     # ========================================================================
-    # CAREER PRIORITIES (6 fields - 1-5 rating scale)
-    # ========================================================================
-    "purpose_culture_priority": {"label": "Purpose & Culture Priority", "type": "rating", "icon": "heart"},
-    "diversity_inclusion_priority": {"label": "Diversity & Inclusion Priority", "type": "rating", "icon": "users"},
-    "career_growth_priority": {"label": "Career Growth Priority", "type": "rating", "icon": "chart-bar"},
-    "work_life_balance_priority": {"label": "Work-Life Balance Priority", "type": "rating", "icon": "scale"},
-    "tech_stack_priority": {"label": "Tech Stack Priority", "type": "rating", "icon": "code"},
-    "location_flexibility_priority": {"label": "Location Flexibility Priority", "type": "rating", "icon": "map"},
-
-    # ========================================================================
-    # SOFT SKILLS (4 fields)
-    # ========================================================================
-    "communication_style": {"label": "Communication Style", "type": "text", "icon": "chat"},
-    "teamwork_leadership": {"label": "Leadership Style", "type": "text", "icon": "users"},
-    "adaptability_creativity": {"label": "Creativity", "type": "text", "icon": "lightbulb"},
-    "personality_type": {"label": "Personality", "type": "text", "icon": "user"},
-
-    # ========================================================================
-    # RESUME DATA (7 fields - removed resume_city, resume_country)
+    # RESUME & NARRATIVE
     # ========================================================================
     "current_role": {"label": "Current Role", "type": "text", "icon": "briefcase"},
     "resume_full_name": {"label": "Name", "type": "text", "icon": "user"},
@@ -172,7 +154,8 @@ FIELD_DISPLAY_MAP = {
     "resume_education": {"label": "Education", "type": "list", "icon": "graduation"},
     "resume_work_experience": {"label": "Work Experience", "type": "list", "icon": "briefcase"},
     "resume_skills": {"label": "Skills", "type": "badges", "icon": "tools"},
-    "resume_certifications": {"label": "Certifications", "type": "badges", "icon": "certificate"},
+    "quantified_achievements": {"label": "Quantified Achievements", "type": "list", "icon": "trophy"},
+    "professional_summary": {"label": "Professional Summary", "type": "text", "icon": "document-text"},
 }
 
 # Field validation rules

@@ -92,7 +92,7 @@ async def test_request_at_1mb_allowed():
 
 @pytest.mark.asyncio
 async def test_small_request_unchanged():
-    """Normal small request (e.g. GET /health) still returns 200."""
+    """Normal small request (e.g. GET /apiv1/health) still returns 200."""
     from main import app
 
     transport = ASGITransport(app=app)

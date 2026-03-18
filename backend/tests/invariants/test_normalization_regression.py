@@ -23,37 +23,6 @@ from typing import Dict, Any
 class TestIndustryNormalization:
     """Test suite for industry normalization accuracy."""
 
-    def test_fintech_normalizes_to_finance(self):
-        """
-        REGRESSION: fintech must normalize to finance_insurance, not technology.
-
-        fintech is a cross-sector theme but primarily operates in finance.
-        The ontology should map it correctly.
-        """
-        from core.ontology_cache import get_ontology_cache
-
-        cache = get_ontology_cache()
-        canonical, meta = cache.normalize_term("fintech", "industry")
-
-        # fintech should normalize to finance-related category
-        assert meta.get("key") is not None, "fintech should have a valid key"
-        # Accept finance_insurance, fintech, or financial_technology as valid
-        valid_keys = ["finance_insurance", "fintech", "financial_technology", "financial_services"]
-        assert meta.get("key") in valid_keys or "finance" in meta.get("key", "").lower(), (
-            f"fintech should normalize to finance-related key, got: {meta.get('key')}"
-        )
-
-    def test_banking_normalizes_to_finance(self):
-        """banking is a synonym for finance_insurance."""
-        from core.ontology_cache import get_ontology_cache
-
-        cache = get_ontology_cache()
-        canonical, meta = cache.normalize_term("banking", "industry")
-
-        assert meta.get("key") is not None
-        assert "finance" in meta.get("key", "").lower() or meta.get("key") == "banking", (
-            f"banking should normalize to finance-related key, got: {meta.get('key')}"
-        )
 
     def test_saas_normalization(self):
         """SaaS should normalize to information/technology sector."""

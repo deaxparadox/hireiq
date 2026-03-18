@@ -683,7 +683,18 @@ class CompanyTieringService:
             "id": user_profile.get("id", "") if user_profile else "",
             "language": user_profile.get("working_language_pref") if user_profile else None,
             "location": user_profile.get("target_location") if user_profile else None,
+            # Story 6: deal-breakers for fact filter (no onsite, no startups, etc.)
+            "deal_breakers": user_profile.get("deal_breakers") if user_profile else None,
         }
+
+        # Story 6: Enrich jobs with company_size for deal-breaker filtering ("no startups")
+        company_by_id = {(c.get("id") or c.get("company_id")): c for c in verified_companies if (c.get("id") or c.get("company_id"))}
+        for cid, company_jobs in jobs_by_company.items():
+            company = company_by_id.get(cid) or {}
+            size_cat = employee_count_to_size_category(company.get("employee_count")) or company.get("size")
+            for job in company_jobs:
+                if size_cat and "company_size" not in job:
+                    job["company_size"] = size_cat
 
         # Filter each company's jobs
         total_removed = 0
@@ -832,9 +843,72 @@ class CompanyTieringService:
         def score_sort_key(c):
             return -(c.get("overall_score") or c.get("relevance_score") or 0)
 
-        tier_a_companies.sort(key=score_sort_key)
-        tier_b_companies.sort(key=score_sort_key)
-        tier_c_companies.sort(key=score_sort_key)
+        # Story 5 Step 3: Market opportunity scoring within tiers
+        # Sort by opportunity_score (sweet_spot first) then by overall_score
+        target_role_for_market = search_context.get("target_role") or (user_profile.get("target_role") if user_profile else None)
+        if target_role_for_market:
+            try:
+                from services.user.portfolio_service import portfolio_service
+                from core.ontology_cache import get_ontology_cache
+
+                cache = get_ontology_cache()
+                _, role_meta = cache.normalize_term(target_role_for_market, "professions")
+                profession_key = role_meta.get("key", target_role_for_market)
+                if not profession_key:
+                    profession_key = str(target_role_for_market).lower().replace(" ", "_")
+                market_view = portfolio_service._build_market_view(
+                    target_role_for_market, profession_key, target_role_for_market
+                )
+                if market_view and market_view.industries:
+                    # Map: sweet_spot=6, high_leverage=5, niche=4, competitive=3, hot_crowded=2, tough=1
+                    opportunity_score_map = {
+                        "sweet_spot": 6, "high_leverage": 5, "niche": 4,
+                        "competitive": 3, "hot_crowded": 2, "tough": 1,
+                    }
+                    industry_to_opportunity: Dict[str, int] = {}
+                    for item in market_view.industries:
+                        score = opportunity_score_map.get(item.opportunity_label, 3)
+                        industry_to_opportunity[item.industry_key] = score
+                        industry_to_opportunity[item.industry_name] = score
+
+                    def assign_opportunity(c: Dict) -> None:
+                        key = c.get("industry_key") or c.get("industry") or (c.get("industries") or [None])[0]
+                        score = industry_to_opportunity.get(key, 3) if key else 3
+                        c["opportunity_score"] = score
+                        if key and key in industry_to_opportunity:
+                            for it in market_view.industries:
+                                if it.industry_key == key or it.industry_name == key:
+                                    c["opportunity_label"] = it.opportunity_label
+                                    break
+
+                    for lst in (tier_a_companies, tier_b_companies, tier_c_no_jobs, tier_c_companies):
+                        for c in lst:
+                            assign_opportunity(c)
+
+                    def opportunity_sort_key(c):
+                        return (-(c.get("opportunity_score") or 0), -(c.get("overall_score") or c.get("relevance_score") or 0))
+
+                    tier_a_companies.sort(key=opportunity_sort_key)
+                    tier_b_companies.sort(key=opportunity_sort_key)
+                    tier_c_no_jobs.sort(key=opportunity_sort_key)
+                    tier_c_companies.sort(key=opportunity_sort_key)
+                    self.logger.info("Applied market opportunity scoring within tiers (Story 5)")
+                else:
+                    tier_a_companies.sort(key=score_sort_key)
+                    tier_b_companies.sort(key=score_sort_key)
+                    tier_c_no_jobs.sort(key=score_sort_key)
+                    tier_c_companies.sort(key=score_sort_key)
+            except Exception as e:
+                self.logger.warning("Market opportunity scoring skipped: %s", e)
+                tier_a_companies.sort(key=score_sort_key)
+                tier_b_companies.sort(key=score_sort_key)
+                tier_c_no_jobs.sort(key=score_sort_key)
+                tier_c_companies.sort(key=score_sort_key)
+        else:
+            tier_a_companies.sort(key=score_sort_key)
+            tier_b_companies.sort(key=score_sort_key)
+            tier_c_no_jobs.sort(key=score_sort_key)
+            tier_c_companies.sort(key=score_sort_key)
 
         # Split Tier B: companies with open jobs first, then those without
         # Within each group, already sorted by score
@@ -1088,6 +1162,7 @@ class CompanyTieringService:
         career_level = None
         work_env = None
         target_industry = None
+        target_salary: Optional[int] = None
 
         if search_context:
             visa_required = search_context.get("visa_sponsorship") or search_context.get("visa")
@@ -1098,7 +1173,15 @@ class CompanyTieringService:
         if user_profile:
             visa_required = visa_required or user_profile.get("visa_required")
             career_level = career_level or user_profile.get("career_level")
-            work_env = work_env or user_profile.get("work_env_type")
+            work_env = work_env or user_profile.get("work_env_type") or user_profile.get("remote_preference")
+            raw_target_salary = user_profile.get("target_salary")
+            if raw_target_salary is not None and raw_target_salary != "":
+                try:
+                    v = int(raw_target_salary)
+                    if v > 0:
+                        target_salary = v
+                except (TypeError, ValueError):
+                    target_salary = None
 
         explicit_fields = explicit_fields or set()
 
@@ -1107,6 +1190,34 @@ class CompanyTieringService:
             f"skills={len(user_skills)}, location='{user_location}', "
             f"explicit_fields={explicit_fields}"
         )
+
+        # ============================================================
+        # STAGE 0: SALARY FILTER (profile-only preference)
+        # If user has a target_salary and the job has salary_max, exclude
+        # jobs that are clearly underpaying (20% tolerance).
+        # ============================================================
+        if target_salary and jobs:
+            kept = []
+            excluded = 0
+            cutoff = target_salary * 0.8
+            for job in jobs:
+                job_max = job.get("salary_max") if isinstance(job, dict) else None
+                try:
+                    job_max_v = int(job_max) if job_max is not None and job_max != "" else None
+                except (TypeError, ValueError):
+                    job_max_v = None
+
+                if job_max_v is not None and job_max_v < cutoff:
+                    excluded += 1
+                    continue
+                kept.append(job)
+
+            if excluded:
+                self.logger.info(
+                    f"Salary filter: excluded {excluded}/{len(jobs)} jobs "
+                    f"(salary_max < {cutoff:.0f}, target_salary={target_salary})"
+                )
+            jobs = kept
 
         # ============================================================
         # STAGE 1: HARD FILTER - Explicit fields are MUST constraints

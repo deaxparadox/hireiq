@@ -166,9 +166,6 @@ from graph.components.search.context import (
     build_search_parameters,
     extract_cross_industry_enrichments,
     apply_cross_industry_filter_enrichment,
-    build_priority_context,
-    is_high_priority,
-    PRIORITY_TO_COMPANY_FIELD,
 )
 
 # Import intent filtering (ChatGPT/Claude-inspired post-retrieval verification)
@@ -563,9 +560,6 @@ def _calculate_performance_metrics(strategy_results: Dict) -> Dict[str, Any]:
 # - _build_search_parameters() -> context.build_search_parameters()
 # - _extract_cross_industry_enrichments() -> context.extract_cross_industry_enrichments()
 # - _apply_cross_industry_filter_enrichment() -> context.apply_cross_industry_filter_enrichment()
-# - build_priority_context() -> context.build_priority_context()
-# - is_high_priority() -> context.is_high_priority()
-# - PRIORITY_TO_COMPANY_FIELD -> context.PRIORITY_TO_COMPANY_FIELD
 #
 # Backward compatibility aliases are defined at lines 215-219 in this file.
 
@@ -1232,15 +1226,6 @@ def _extract_industries_for_recruiter_search(
 
 # ============================================
 # PROFILE-BASED PRIORITY MAPPING (MOVED TO context.py)
-# ============================================
-# REFACTOR PHASE 8: Priority functions moved to context.py:
-# - PRIORITY_TO_COMPANY_FIELD -> context.PRIORITY_TO_COMPANY_FIELD
-# - is_high_priority() -> context.is_high_priority()
-# - build_priority_context() -> context.build_priority_context()
-#
-# Imported at line 165-167, used via import (no alias needed).
-
-
 # ============================================
 # MAIN NODE FUNCTION
 # ============================================

@@ -269,7 +269,7 @@ class TestPhase2Validation:
         """Umbrella industries should be rejected during Phase 2 validation."""
         from graph.components.normalization.normalization_completion import validate_normalized_fields_phase2
 
-        with patch('graph.nodes.normalization.normalization_cached._get_cached_ontologies') as mock_cache:
+        with patch('graph.components.normalization.normalization_cached._get_cached_ontologies') as mock_cache:
             mock_ontology = MagicMock()
             mock_ontology.is_loaded.return_value = True
             mock_ontology.get_industry_taxonomy.return_value = {"industries": {}}

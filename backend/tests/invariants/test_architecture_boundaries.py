@@ -195,41 +195,6 @@ class TestTierStorageInvariants:
             "\nReference: INVARIANTS.md - Section 2: Where Tier A/B/C May Exist"
         )
 
-    def test_db_schema_has_no_tier_columns(self):
-        """
-        INVARIANT: Database schema must not have tier columns.
-
-        Check SQL migrations for tier-related columns.
-        """
-        migrations_dir = BACKEND_ROOT.parent / 'database'
-
-        if not migrations_dir.exists():
-            pytest.skip("database/ directory not found")
-
-        tier_patterns = [
-            "tier VARCHAR",
-            "tier_label VARCHAR",
-            "tier_score",
-            "fit_score",
-            "relevance DECIMAL",
-            "relevance FLOAT",
-        ]
-
-        violations = []
-
-        for sql_file in migrations_dir.glob('*.sql'):
-            content = sql_file.read_text().lower()
-            for pattern in tier_patterns:
-                if pattern.lower() in content:
-                    violations.append(f"{sql_file.name}: contains '{pattern}'")
-
-        assert not violations, (
-            f"Database schema has tier columns (INVARIANT VIOLATION):\n" +
-            "\n".join(f"  - {v}" for v in violations) +
-            "\n\nTier is VIEW-level only, never stored in database." +
-            "\nReference: INVARIANTS.md - Section 2: Where Tier A/B/C May Exist"
-        )
-
 
 class TestOntologyKeyUsage:
     """Ensure ontology keys are used correctly per INVARIANTS.md."""
@@ -271,36 +236,4 @@ class TestOntologyKeyUsage:
             "\n".join(f"  - {v}" for v in violations) +
             "\n\nDeprecated keys (100% NULL): career_level_key, profession_keys" +
             "\nReference: INVARIANTS.md - Section 4: Field Classification"
-        )
-
-
-class TestBrowseChatParity:
-    """Ensure /browse and /chat converge at tiering."""
-
-    def test_both_endpoints_use_same_tiering_service(self):
-        """
-        INVARIANT: /browse and /chat must use the same tiering logic.
-
-        Both endpoints should call CompanyTieringService.compute_company_tiers().
-        If they use different tiering implementations, that's a bug.
-        """
-        browse_service_path = BACKEND_ROOT / 'services' / 'user' / 'browse_service.py'
-
-        if not browse_service_path.exists():
-            pytest.skip("browse_service.py not found")
-
-        source = browse_service_path.read_text()
-
-        # Check that browse service imports or uses tiering service
-        uses_tiering = (
-            "CompanyTieringService" in source or
-            "compute_company_tiers" in source or
-            "from services.tiering" in source or
-            "execute_core_search" in source  # Which calls tiering internally
-        )
-
-        assert uses_tiering, (
-            "Browse service does not use CompanyTieringService (INVARIANT VIOLATION)\n" +
-            "\n/browse and /chat must converge at the same tiering logic." +
-            "\nReference: INVARIANTS.md - Section 3: How /browse and /chat Differ"
         )

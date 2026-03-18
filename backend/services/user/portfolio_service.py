@@ -1202,46 +1202,25 @@ class PortfolioGeneratorService:
                 if edu_parts:
                     summary_parts.append(f"Education: {', '.join(edu_parts)}")
 
-        if profile_data.get("resume_certifications"):
-            certs = profile_data["resume_certifications"]
-            if isinstance(certs, list) and len(certs) > 0:
-                cert_names = []
-                for cert in certs:
-                    if isinstance(cert, dict) and cert.get("name"):
-                        cert_names.append(cert["name"])
-                    elif isinstance(cert, str):
-                        cert_names.append(cert)
-                if cert_names:
-                    summary_parts.append(f"Certifications: {', '.join(cert_names)}")
+        if profile_data.get("quantified_achievements"):
+            qa = profile_data["quantified_achievements"]
+            if isinstance(qa, list) and len(qa) > 0:
+                summary_parts.append(f"Achievements: {', '.join(str(a) for a in qa[:5])}")
 
         if profile_data.get("working_language_pref"):
             summary_parts.append(f"Languages: {profile_data['working_language_pref']}")
 
-        soft_skills = []
-        if profile_data.get("personality_type"):
-            soft_skills.append(f"Personality: {profile_data['personality_type']}")
-        if profile_data.get("communication_style"):
-            soft_skills.append(f"Communication: {profile_data['communication_style']}")
-        if profile_data.get("teamwork_leadership"):
-            soft_skills.append(f"Leadership: {profile_data['teamwork_leadership']}")
-        if soft_skills:
-            summary_parts.append(" | ".join(soft_skills))
+        cp = (profile_data.get("career_priority") or "").strip().lower()
+        if cp in ("growth", "stability", "balanced"):
+            summary_parts.append(f"Career priority: {cp.capitalize()}")
 
-        priorities = []
-        priority_fields = {
-            "purpose_culture_priority": "Purpose & Culture",
-            "diversity_inclusion_priority": "Diversity & Inclusion",
-            "career_growth_priority": "Career Growth",
-            "work_life_balance_priority": "Work-Life Balance",
-            "tech_stack_priority": "Tech Stack",
-            "location_flexibility_priority": "Location Flexibility",
-        }
-        for field, label in priority_fields.items():
-            value = profile_data.get(field)
-            if value and isinstance(value, (int, float)) and value >= 4:
-                priorities.append(f"{label} ({value}/5)")
-        if priorities:
-            summary_parts.append(f"Top Priorities: {', '.join(priorities)}")
+        if profile_data.get("professional_summary"):
+            summary_parts.append(f"Summary: {profile_data['professional_summary']}")
+        if profile_data.get("remote_preference"):
+            summary_parts.append(f"Remote Preference: {profile_data['remote_preference']}")
+        dbs = profile_data.get("deal_breakers")
+        if dbs and isinstance(dbs, list) and len(dbs) > 0:
+            summary_parts.append(f"Deal-Breakers: {', '.join(str(d) for d in dbs)}")
 
         return "\n".join(summary_parts) if summary_parts else "Professional seeking new opportunities"
 

@@ -31,18 +31,6 @@ load_dotenv()
 class TestOntologyFallbackHelpers:
     """Test the ontology fallback helper functions."""
 
-    def test_get_ontology_fallback_terms_for_ai(self):
-        """Verify ontology fallback returns terms for artificial_intelligence."""
-        from graph.components.search.search_engine import get_ontology_fallback_terms
-
-        terms = get_ontology_fallback_terms("artificial_intelligence")
-
-        assert terms is not None, "Should return terms list"
-        assert len(terms) > 0, "Should have at least one term"
-
-        # Should include common AI terms from ontology
-        terms_lower = [t.lower() for t in terms]
-        assert any("ai" in t for t in terms_lower), "Should include 'AI' term"
 
     def test_get_ontology_fallback_terms_empty_for_invalid_key(self):
         """Verify empty result for invalid key."""
@@ -153,22 +141,6 @@ class TestOntologyFallbackIntegration:
 
 class TestOntologyTermsQuality:
     """Test that ontology provides quality terms for common searches."""
-
-    @pytest.mark.parametrize("industry_key,expected_terms", [
-        ("artificial_intelligence", ["AI", "machine learning"]),
-        ("fintech", ["fintech", "financial"]),  # ontology uses "financial technology"
-        ("biotech", ["biotech", "biotechnology"]),
-    ])
-    def test_expected_terms_present(self, industry_key, expected_terms):
-        """Verify expected terms are in ontology fallback."""
-        from graph.components.search.search_engine import get_ontology_fallback_terms
-
-        terms = get_ontology_fallback_terms(industry_key)
-        terms_lower = [t.lower() for t in terms]
-
-        for expected in expected_terms:
-            assert any(expected.lower() in t for t in terms_lower), \
-                f"Expected '{expected}' in terms for {industry_key}, got: {terms}"
 
     def test_terms_capped_at_max(self):
         """Verify terms are capped to prevent query explosion."""

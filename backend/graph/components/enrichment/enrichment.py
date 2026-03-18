@@ -654,15 +654,8 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         "certifications": profile.get("certifications", []),
         "salary_expectation": profile.get("salary_expectation", ""),
 
-        # CAREER PRIORITIES (1-5 ratings) - from profile only
-        "priorities": {
-            "purpose_culture": profile.get("purpose_culture_priority"),
-            "diversity_inclusion": profile.get("diversity_inclusion_priority"),
-            "career_growth": profile.get("career_growth_priority"),
-            "work_life_balance": profile.get("work_life_balance_priority"),
-            "tech_stack": profile.get("tech_stack_priority"),
-            "location_flexibility": profile.get("location_flexibility_priority")
-        },
+        # Career priority (single choice: growth / stability / balanced) - from profile only
+        "career_priority": profile.get("career_priority"),
 
         # PHASE 3B: Profession-based skill context (from ontology mappings)
         # Used for enriching explanations when user skills list is sparse
@@ -689,55 +682,13 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
     try:
         # Generate intelligent match reasons using LLM
 
-        # Build priority context string
-        priorities = complete_user_profile.get('priorities', {})
+        # Build priority context string from single career_priority (growth / stability / balanced)
+        career_priority = complete_user_profile.get('career_priority') or ""
         priority_text = ""
-        priority_labels = {
-            'purpose_culture': 'Purpose & Culture',
-            'diversity_inclusion': 'Diversity & Inclusion',
-            'career_growth': 'Career Growth',
-            'work_life_balance': 'Work-Life Balance',
-            'tech_stack': 'Tech Stack & Innovation',
-            'location_flexibility': 'Location Flexibility'
-        }
-
-        # Text-to-integer mapping for priority values
-        # Handles both text ("Important") and numeric ("4") priorities from DB
-        PRIORITY_TEXT_TO_INT = {
-            'very important': 5,
-            'important': 4,
-            'moderately important': 3,
-            'slightly important': 2,
-            'not important': 1,
-            'not applicable': 0,
-        }
-
-        top_priorities = []
-        for key, value in priorities.items():
-            if not value:
-                continue
-
-            # Convert text priority to numeric value
-            if isinstance(value, str):
-                # Try direct text-to-int mapping first
-                numeric_value = PRIORITY_TEXT_TO_INT.get(value.lower())
-                if numeric_value is None:
-                    # Try parsing as numeric string ("4", "5")
-                    try:
-                        numeric_value = int(value)
-                    except ValueError:
-                        logger.warning(f"⚠️  Unknown priority value '{value}' for {key}, skipping")
-                        continue
-            else:
-                numeric_value = value  # Already an int
-
-            # Include priorities rated 4 or 5 (Important or Very Important)
-            if numeric_value >= 4:
-                label = priority_labels.get(key, key)
-                top_priorities.append(f"{label} (rated {value}/5)")
-
-        if top_priorities:
-            priority_text = f"\nTop Career Priorities: {', '.join(top_priorities)}"
+        if career_priority and isinstance(career_priority, str):
+            cp = career_priority.strip().lower()
+            if cp in ("growth", "stability", "balanced"):
+                priority_text = f"\nCareer priority: {cp.capitalize()}"
 
         # Build dimensional score summary for LLM to reference
         dim_scores = company_info.get('dimension_scores', {})

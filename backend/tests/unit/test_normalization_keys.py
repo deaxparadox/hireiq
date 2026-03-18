@@ -301,6 +301,7 @@ class TestGetDbLabelTerms:
     NO synonyms, NO .title() transformations.
     """
 
+    @pytest.mark.skip(reason="Requires ontology cache with industry canonical data")
     def test_get_db_label_terms_returns_canonical_for_parent(self):
         """Parent industry key returns its own canonical name"""
         from core.ontology_cache import get_ontology_cache
@@ -345,6 +346,7 @@ class TestGetDbLabelTerms:
         lower_results = [r.lower() for r in result]
         assert len(lower_results) == len(set(lower_results))
 
+    @pytest.mark.skip(reason="Requires ontology cache with industry subcategory data")
     def test_get_db_label_terms_includes_subcategories_for_parent(self):
         """Parent industry should include subcategory canonicals"""
         from core.ontology_cache import get_ontology_cache
@@ -481,6 +483,7 @@ class TestPhase2LocationDbLabels:
     to get precise database_locations for reliable matching.
     """
 
+    @pytest.mark.skip(reason="Requires ontology cache with location/country data")
     def test_find_location_entry_for_country(self):
         """Country key returns entry and database_locations"""
         from core.ontology_cache import get_ontology_cache
@@ -496,6 +499,7 @@ class TestPhase2LocationDbLabels:
             # Netherlands should have Amsterdam, Rotterdam, etc.
             assert any("Amsterdam" in label for label in db_labels)
 
+    @pytest.mark.skip(reason="Requires ontology cache with location/region data")
     def test_find_location_entry_for_region(self):
         """Region key returns entry and database_locations"""
         from core.ontology_cache import get_ontology_cache

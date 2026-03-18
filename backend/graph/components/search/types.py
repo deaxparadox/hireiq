@@ -13,14 +13,10 @@ from .config import MAX_COMPANIES_PER_SEARCH, MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
 __all__ = [
     "MAX_COMPANIES_PER_SEARCH",
     "MIN_DB_RESULTS_BEFORE_LLM_FALLBACK",
-    "MAX_FALLBACK_TERMS",
     "SearchResult",
     "CompanyDict",
     "SearchParams",
 ]
-
-# Maximum number of fallback terms to use in ontology-based search
-MAX_FALLBACK_TERMS = 5
 
 # Type definitions for search results
 class SearchResult(TypedDict, total=False):

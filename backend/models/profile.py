@@ -211,43 +211,32 @@ class UserProfile(BaseModel):
     """
 
     # ========================================================================
-    # ESSENTIAL INFO (10 fields)
+    # ESSENTIAL INFO (aligned with user_profiles schema after 012 migration)
     # ========================================================================
-    # Career Goal fields (4 fields - role, industry, company type, location)
+    # Career goal (4)
     target_role: Optional[str] = Field(None, max_length=200, description="Target job title or role")
     target_industry: Optional[str] = Field(None, max_length=200, description="Target industry or sector")
     target_company_type: Optional[str] = Field(None, max_length=200, description="Preferred company size/stage: Startup, Scaleup, Mid-sized, Large, Enterprise")
     target_location: Optional[str] = Field(None, max_length=200, description="Preferred work location (city, country, or 'Remote')")
 
-    # Other Essential fields (6 fields)
-    min_salary_fulltime: Optional[int] = Field(None, ge=0, description="Minimum full-time salary per year")
-    min_salary_parttime: Optional[int] = Field(None, ge=0, description="Minimum part-time hourly rate")
+    # Compensation & availability (4)
+    min_salary_fulltime: Optional[int] = Field(None, ge=0, description="Minimum full-time salary per year (floor)")
     availability_to_start: Optional[str] = Field(None, description="When user can start: immediately, 2_weeks, 1_month, 2_months, 3_months")
-    preferred_hours_per_week: Optional[int] = Field(None, ge=0, le=168, description="Preferred weekly work hours")
     visa_sponsorship_required: Optional[str] = Field(None, max_length=10, description="Visa sponsorship requirement: yes or no")
     working_language_pref: Optional[str] = Field(None, max_length=500, description="Preferred working languages (comma-separated)")
 
-    # ========================================================================
-    # CAREER PRIORITIES (6 fields - stored as text labels in database)
-    # Frontend sends numbers (1-5), backend converts to text before saving
-    # ========================================================================
-    purpose_culture_priority: Optional[Union[int, str]] = Field(None, description="Mission-driven work, company values")
-    diversity_inclusion_priority: Optional[Union[int, str]] = Field(None, description="Diverse teams, inclusive environment")
-    career_growth_priority: Optional[Union[int, str]] = Field(None, description="Learning opportunities, mentorship")
-    work_life_balance_priority: Optional[Union[int, str]] = Field(None, description="Flexible hours, reasonable workload")
-    tech_stack_priority: Optional[Union[int, str]] = Field(None, description="Modern technologies, cutting-edge tools")
-    location_flexibility_priority: Optional[Union[int, str]] = Field(None, description="Remote work, hybrid options")
+    # Career preference (1) — replaced 6 priority sliders with single choice
+    career_priority: Optional[str] = Field(None, description="Career focus: growth, stability, or balanced")
+
+    # New high-value fields (5)
+    target_salary: Optional[int] = Field(None, ge=0, description="Target salary (min_salary_fulltime is floor)")
+    deal_breakers: Optional[List[str]] = Field(default_factory=list, description="e.g. ['no fully onsite', 'no tobacco']")
+    remote_preference: Optional[str] = Field(None, description="remote, hybrid, onsite, or flexible")
+    quantified_achievements: Optional[List[str]] = Field(default_factory=list, description="e.g. ['17% YoY revenue', 'scaled to 2M users']")
+    professional_summary: Optional[str] = Field(None, description="AI-generated narrative for outreach")
 
     # ========================================================================
-    # SOFT SKILLS (4 fields)
-    # ========================================================================
-    communication_style: Optional[str] = Field(None, max_length=200, description="Self-assessed communication style")
-    teamwork_leadership: Optional[str] = Field(None, max_length=200, description="Teamwork and leadership approach")
-    adaptability_creativity: Optional[str] = Field(None, max_length=200, description="Adaptability and problem-solving style")
-    personality_type: Optional[str] = Field(None, max_length=100, description="Personality type (e.g., MBTI)")
-
-    # ========================================================================
-    # RESUME DATA (7 fields - removed resume_city, resume_country)
+    # RESUME DATA (6 fields; resume_certifications removed, use quantified_achievements)
     # ========================================================================
     current_role: Optional[str] = Field(None, max_length=200, description="Current or most recent job title")
     resume_full_name: Optional[str] = Field(None, max_length=100)
@@ -255,7 +244,6 @@ class UserProfile(BaseModel):
     resume_education: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Array of education entries")
     resume_work_experience: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Array of work experience entries")
     resume_skills: Optional[List[str]] = Field(default_factory=list, description="Array of skills")
-    resume_certifications: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Array of certifications")
 
     @validator('availability_to_start')
     def validate_availability(cls, v):
@@ -274,48 +262,38 @@ class UserProfile(BaseModel):
 
     def calculate_completeness(self) -> float:
         """
-        Calculate profile completeness score based on frontend ALL_PROFILE_FIELDS
-        Total: 28 fields (Essential: 10, Career Priorities: 6, Soft Skills: 4, Resume: 7)
+        Calculate profile completeness (20 fields, aligned with DB calculate_profile_completeness).
         """
-        total_fields = 27
+        total_fields = 20
         filled_fields = 0
 
-        # Essential Info (10 fields)
-        # Career Goal fields (4 - role, industry, company type, location)
+        # Career / role (2)
+        if self.current_role: filled_fields += 1
         if self.target_role: filled_fields += 1
+        # Target (3)
         if self.target_industry: filled_fields += 1
-        if self.target_company: filled_fields += 1
+        if self.target_company_type: filled_fields += 1
         if self.target_location: filled_fields += 1
-        # Other Essential fields (6)
+        # Compensation & availability (4)
         if self.min_salary_fulltime is not None: filled_fields += 1
-        if self.min_salary_parttime is not None: filled_fields += 1
+        if self.target_salary is not None: filled_fields += 1
         if self.availability_to_start: filled_fields += 1
-        if self.preferred_hours_per_week is not None: filled_fields += 1
+        if self.remote_preference: filled_fields += 1
+        # Preferences (3)
         if self.visa_sponsorship_required: filled_fields += 1
         if self.working_language_pref: filled_fields += 1
-
-        # Career Priorities (6 fields)
-        if self.purpose_culture_priority is not None: filled_fields += 1
-        if self.diversity_inclusion_priority is not None: filled_fields += 1
-        if self.career_growth_priority is not None: filled_fields += 1
-        if self.work_life_balance_priority is not None: filled_fields += 1
-        if self.tech_stack_priority is not None: filled_fields += 1
-        if self.location_flexibility_priority is not None: filled_fields += 1
-
-        # Soft Skills (4 fields)
-        if self.communication_style: filled_fields += 1
-        if self.teamwork_leadership: filled_fields += 1
-        if self.adaptability_creativity: filled_fields += 1
-        if self.personality_type: filled_fields += 1
-
-        # Resume Data (7 fields - removed resume_city, resume_country)
-        if self.current_role: filled_fields += 1
+        if self.career_priority: filled_fields += 1
+        # Deal breakers (1)
+        if self.deal_breakers and len(self.deal_breakers) > 0: filled_fields += 1
+        # Resume (5)
         if self.resume_full_name: filled_fields += 1
         if self.resume_email: filled_fields += 1
         if self.resume_education: filled_fields += 1
         if self.resume_work_experience: filled_fields += 1
         if self.resume_skills: filled_fields += 1
-        if self.resume_certifications: filled_fields += 1
+        # New (2)
+        if self.quantified_achievements and len(self.quantified_achievements) > 0: filled_fields += 1
+        if self.professional_summary: filled_fields += 1
 
         return round(filled_fields / total_fields, 2)
 
@@ -550,38 +528,30 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
 
     valid_fields = {}
 
-    # Define field validators - only for ProfileModal fields
+    # Define field validators - only for ProfileModal fields (post 012 schema)
     field_validators = {
-        # Essential fields
-        'career_goal': lambda x: isinstance(x, str) and len(x) > 1,
+        # Essential
+        'target_role': lambda x: isinstance(x, str) and len(x) > 0,
+        'target_industry': lambda x: isinstance(x, str) and len(x) > 0,
+        'target_company_type': lambda x: isinstance(x, str) and len(x) > 0,
+        'target_location': lambda x: isinstance(x, str) and len(x) > 0,
         'min_salary_fulltime': lambda x: isinstance(x, (int, float)) and x >= 0,
-        'min_salary_parttime': lambda x: isinstance(x, (int, float)) and x >= 0,
+        'target_salary': lambda x: isinstance(x, (int, float)) and x >= 0,
         'availability_to_start': lambda x: x in ['immediately', '2_weeks', '1_month', '2_months', '3_months'],
-        'preferred_hours_per_week': lambda x: isinstance(x, (int, float)) and 0 <= x <= 168,
-        'timezone': lambda x: isinstance(x, str) and len(x) > 1,
+        'remote_preference': lambda x: x in ['remote', 'hybrid', 'onsite', 'flexible'],
         'visa_sponsorship_required': lambda x: x in ['yes', 'no'],
         'working_language_pref': lambda x: isinstance(x, str) and len(x) > 0,
-        # Career priorities (1-5 rating)
-        'purpose_culture_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
-        'diversity_inclusion_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
-        'career_growth_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
-        'work_life_balance_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
-        'tech_stack_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
-        'location_flexibility_priority': lambda x: isinstance(x, int) and 1 <= x <= 5,
-        # Soft skills
-        'communication_style': lambda x: isinstance(x, str) and len(x) > 1,
-        'teamwork_leadership': lambda x: isinstance(x, str) and len(x) > 1,
-        'adaptability_creativity': lambda x: isinstance(x, str) and len(x) > 1,
-        'personality_type': lambda x: isinstance(x, str) and len(x) > 1,
-        # Resume fields
+        'career_priority': lambda x: isinstance(x, str) and x in ['growth', 'stability', 'balanced'],
+        'deal_breakers': lambda x: isinstance(x, list),
+        'quantified_achievements': lambda x: isinstance(x, list),
+        'professional_summary': lambda x: isinstance(x, str) and len(x) > 0,
+        # Resume
+        'current_role': lambda x: isinstance(x, str) and len(x) > 0,
         'resume_full_name': lambda x: isinstance(x, str) and len(x) > 1,
         'resume_email': lambda x: isinstance(x, str) and '@' in x,
-        'resume_city': lambda x: isinstance(x, str) and len(x) > 1,
-        'resume_country': lambda x: isinstance(x, str) and len(x) > 1,
         'resume_education': lambda x: isinstance(x, list),
         'resume_work_experience': lambda x: isinstance(x, list),
         'resume_skills': lambda x: isinstance(x, list) and len(x) > 0,
-        'resume_certifications': lambda x: isinstance(x, list)
     }
     
     for field, value in fields.items():

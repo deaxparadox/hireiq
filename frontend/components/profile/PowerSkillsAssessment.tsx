@@ -4,15 +4,9 @@
 import React, { useState } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
 
-interface AssessmentResults {
-  communication_style: string;
-  teamwork_leadership: string;
-  adaptability_creativity: string;
-  personality_type: string;
-}
-
+// No longer persisted to profile (soft skills removed in 012 schema); assessment still runs for display
 interface PowerSkillsAssessmentProps {
-  onComplete: (results: AssessmentResults) => void;
+  onComplete: (results: Record<string, never>) => void;
   onCancel: () => void;
 }
 
@@ -309,14 +303,8 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
       .map(q => answers[q.id])
       .filter(Boolean);
 
-    const results: AssessmentResults = {
-      communication_style: mapCommunicationStyle(commAnswers),
-      teamwork_leadership: mapTeamworkLeadership(teamAnswers),
-      adaptability_creativity: mapAdaptabilityCreativity(adaptAnswers),
-      personality_type: mapPersonalityType(persAnswers)
-    };
-
-    onComplete(results);
+    // Results no longer written to profile (soft skills removed in 012 schema); close assessment
+    onComplete({});
   };
 
   const isLastQuestion = currentQuestion === totalQuestions - 1;

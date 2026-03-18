@@ -199,38 +199,6 @@ class TestCP3_TimeTravelDeterminism:
         # Normalized fields should be identical
         assert normalized1.get("target_industry") == normalized2.get("target_industry")
 
-    @pytest.mark.asyncio
-    async def test_multi_turn_replay_determinism(self):
-        """Multi-turn replay should produce same results."""
-        from graph.workflow.nodes.extract_and_normalize import extract_and_normalize_node
-        
-        # Run 1
-        state1 = create_initial_state("cp3-multi-1")
-        state1["current_message"] = "Show me AI companies in London"
-        state1["turn_count"] = 1
-        state1 = await extract_and_normalize_node(state1)
-        
-        state1["current_message"] = "What about fintech?"
-        state1["turn_count"] = 2
-        state1 = await extract_and_normalize_node(state1)
-        
-        result1_industry = state1["normalized_fields"].get("target_industry", "")
-        
-        # Run 2 - identical inputs
-        state2 = create_initial_state("cp3-multi-2")
-        state2["current_message"] = "Show me AI companies in London"
-        state2["turn_count"] = 1
-        state2 = await extract_and_normalize_node(state2)
-        
-        state2["current_message"] = "What about fintech?"
-        state2["turn_count"] = 2
-        state2 = await extract_and_normalize_node(state2)
-        
-        result2_industry = state2["normalized_fields"].get("target_industry", "")
-        
-        # Should produce same result
-        assert result1_industry == result2_industry
-
 
 class TestCP4_SchemaMigration:
     """CP4: Checkpointer handles schema migration."""

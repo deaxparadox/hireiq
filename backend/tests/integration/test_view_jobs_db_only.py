@@ -17,27 +17,6 @@ from unittest.mock import patch, MagicMock, AsyncMock
 class TestViewJobsDBOnly:
     """Tests for DB-first job fetching implementation."""
 
-    def test_no_gemini_grounded_search_in_view_jobs(self):
-        """Verify that View Jobs endpoint does not import or call Gemini grounded search."""
-        import importlib
-        import main
-
-        # Get the source code of the endpoint
-        import inspect
-        source = inspect.getsource(main.get_company_jobs_with_context)
-
-        # Assert no grounded search imports (actual code, not comments)
-        assert "from core.llm import grounded_search" not in source, \
-            "View Jobs endpoint should not import grounded_search"
-        assert "grounded_search_client.models.generate_content" not in source, \
-            "View Jobs endpoint should not call grounded_search_client"
-
-        # Assert no Serper imports (actual code, not comments)
-        assert "from services.serper_service" not in source, \
-            "View Jobs endpoint should not import serper_service"
-        assert "serper_service." not in source.lower(), \
-            "View Jobs endpoint should not call serper_service methods"
-
     def test_no_web_search_in_company_search_node(self):
         """Verify that company search node does not perform job verification."""
         from graph.components.search import companies

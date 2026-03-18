@@ -26,7 +26,6 @@ from .language_filter import (
     is_language_compatible_multi,
     parse_language_field,
 )
-from .level_filter import is_level_compatible, compute_level_distance
 from .location_filter import is_location_compatible
 
 
@@ -38,10 +37,6 @@ def remove_impossible_jobs(
     onsite_keywords: Set[str],
     remote_keywords: Set[str],
     hybrid_keywords: Set[str],
-    # DEPRECATED - kept for backward compatibility, not used
-    level_order: Tuple[str, ...] = (),
-    level_aliases: Dict[str, str] = None,
-    max_level_distance: int = 0,
 ) -> FilterResult:
     """
     Remove jobs that are impossible for the user based on hard facts.
@@ -125,6 +120,17 @@ def remove_impossible_jobs(
                 removal_detail = location_result.detail
             if location_result.flag:
                 job_flags.add(location_result.flag)
+
+        # ─────────────────────────────────────────────────────────────
+        # FACT 3: Deal-breakers (Story 6 - user hard constraints)
+        # Keyword match: e.g. "no fully onsite" -> remove if job is onsite
+        # ─────────────────────────────────────────────────────────────
+        if not should_remove and getattr(user, "deal_breakers", None):
+            deal_result = _check_deal_breakers(job, user)
+            if deal_result.should_remove:
+                should_remove = True
+                removal_reason = RemovalReason.DEAL_BREAKER
+                removal_detail = deal_result.detail
 
         # ─────────────────────────────────────────────────────────────
         # Build result
@@ -227,59 +233,6 @@ def _check_language(
     return _CheckResult()
 
 
-def _check_level(
-    job: Job,
-    user: UserProfile,
-    level_order: Tuple[str, ...],
-    level_aliases: Dict[str, str],
-    max_distance: int,
-) -> _CheckResult:
-    """
-    Check level compatibility.
-
-    - If job level is None: FLAG as unknown
-    - If level distance > max_distance: REMOVE
-    - Otherwise: KEEP
-
-    NOTE: Level filtering is DISABLED because career_level doesn't exist
-    in user_profiles table. This function always returns early.
-    """
-    # SCHEMA: user_profiles.career_level doesn't exist - level filtering disabled
-    # UserProfile dataclass no longer has 'level' attribute
-    user_level = getattr(user, 'level', None)
-    if user_level is None:
-        return _CheckResult()  # Keep all jobs, no level filtering
-
-    # Case: Job level unknown
-    if job.level is None:
-        return _CheckResult(flag=FilterFlag.LEVEL_UNKNOWN)
-
-    # Case: User level unknown (can't filter)
-    if user_level is None:
-        return _CheckResult()  # Keep, no flag needed
-
-    # Compute distance
-    distance = compute_level_distance(
-        job_level=job.level,
-        user_level=user_level,
-        level_order=level_order,
-        level_aliases=level_aliases,
-    )
-
-    # If distance can't be computed (unknown levels), don't filter
-    if distance is None:
-        return _CheckResult(flag=FilterFlag.LEVEL_UNKNOWN)
-
-    # Check against threshold
-    if distance > max_distance:
-        return _CheckResult(
-            should_remove=True,
-            detail=f"Job: {job.level}, User: {user_level}, Distance: {distance}",
-        )
-
-    return _CheckResult()
-
-
 def _check_location(
     job: Job,
     user: UserProfile,
@@ -333,5 +286,46 @@ def _check_location(
 
     if reason == "unknown":
         return _CheckResult(flag=FilterFlag.WORK_ARRANGEMENT_UNKNOWN)
+
+    return _CheckResult()
+
+
+def _check_deal_breakers(job: Job, user: UserProfile) -> _CheckResult:
+    """
+    Check user deal-breakers (Story 6). Keyword-based matching.
+
+    - "no fully onsite" / "no onsite" -> remove if job is onsite
+    - "no startups" -> remove if company_size is startup
+    - "no relocation" -> remove if job indicates relocation (when we have the field)
+    """
+    deal_breakers = getattr(user, "deal_breakers", None) or ()
+    if not deal_breakers:
+        return _CheckResult()
+
+    job_wa = (job.work_arrangement or "").strip().lower()
+    job_size = (job.company_size or "").strip().lower()
+
+    for phrase in deal_breakers:
+        p = (phrase or "").strip().lower()
+        if not p:
+            continue
+        # No onsite: job must not be fully onsite
+        if "onsite" in p or "on-site" in p:
+            if job_wa in ("onsite", "on-site", "in-office", "in office"):
+                return _CheckResult(
+                    should_remove=True,
+                    detail=f"User deal-breaker: {phrase.strip()}",
+                )
+        # No startups
+        if "startup" in p:
+            if job_size == "startup":
+                return _CheckResult(
+                    should_remove=True,
+                    detail=f"User deal-breaker: {phrase.strip()}",
+                )
+        # No relocation (future: add job.relocation_required when available)
+        if "relocation" in p:
+            # Skip until we have job-level relocation data
+            pass
 
     return _CheckResult()

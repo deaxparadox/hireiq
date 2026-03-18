@@ -44,19 +44,19 @@ from routes import user_interactions_routes, portfolio_routes, admin_routes, cha
 from config.settings import settings
 
 # Sentry: single init at startup (no per-request/route config)
-if getattr(settings, "sentry_dsn", "") and str(settings.sentry_dsn).strip():
-    import sentry_sdk
-    from sentry_sdk.integrations.fastapi import FastApiIntegration
-    sentry_sdk.init(
-        dsn=settings.sentry_dsn,
-        environment=settings.sentry_environment,
-        integrations=[FastApiIntegration()],
-        traces_sample_rate=0.1,
-        send_default_pii=False,
-    )
-    print("✅ Sentry initialized (backend)")
-else:
-    print("ℹ️ Sentry disabled (no SENTRY_DSN_BACKEND)")
+# if getattr(settings, "sentry_dsn", "") and str(settings.sentry_dsn).strip():
+#     import sentry_sdk
+#     from sentry_sdk.integrations.fastapi import FastApiIntegration
+#     sentry_sdk.init(
+#         dsn=settings.sentry_dsn,
+#         environment=settings.sentry_environment,
+#         integrations=[FastApiIntegration()],
+#         traces_sample_rate=0.1,
+#         send_default_pii=False,
+#     )
+#     print("✅ Sentry initialized (backend)")
+# else:
+#     print("ℹ️ Sentry disabled (no SENTRY_DSN_BACKEND)")
 
 # API version for liveness/readiness and root (single source of truth)
 API_VERSION = "6.1.0"
@@ -261,23 +261,24 @@ async def update_user_profile_endpoint(request: Request):
                     cleaned_profile[key] = items if items else None
                 else:
                     cleaned_profile[key] = None
-            elif key in ['work_preferences', 'target_company_type']:
+            elif key in ['work_preferences', 'target_company_type', 'remote_preference']:
                 if value is not None and value != "" and value != []:
                     cleaned_value = str(value).lower().strip()
                     if key == 'work_preferences' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
                         cleaned_profile[key] = cleaned_value
+                    elif key == 'remote_preference' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                        cleaned_profile[key] = cleaned_value
                     elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
                         cleaned_profile[key] = cleaned_value
-            elif key in ['years_experience', 'purpose_culture_priority', 'diversity_inclusion_priority',
-                        'career_growth_priority', 'work_life_balance_priority', 'tech_stack_priority',
-                        'location_flexibility_priority']:
+            elif key == 'career_priority':
+                if value is not None and value != "" and str(value).strip().lower() in ('growth', 'stability', 'balanced'):
+                    cleaned_profile[key] = str(value).strip().lower()
+            elif key == 'target_salary':
                 if value is not None and value != "":
                     try:
-                        int_value = int(value)
-                        if key.endswith('_priority') and 1 <= int_value <= 5:
-                            cleaned_profile[key] = int_value
-                        elif not key.endswith('_priority') and int_value >= 0:
-                            cleaned_profile[key] = int_value
+                        v = int(value)
+                        if v >= 0:
+                            cleaned_profile[key] = v
                     except (ValueError, TypeError):
                         pass
             else:
@@ -324,6 +325,14 @@ async def get_user_role(request: Request):
         return {"role": "user", "source": "error_fallback"}
 
 app.include_router(api_v1_router)
+
+# Root-level /health for monitoring and tests (no /apiv1 prefix)
+@app.get("/health")
+@limiter.exempt
+def root_health_check():
+    """Liveness at root path for load balancers and unit tests."""
+    return {"status": "ok", "version": API_VERSION}
+
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
 # ============================================

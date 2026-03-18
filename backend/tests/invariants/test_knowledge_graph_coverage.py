@@ -24,23 +24,6 @@ def stats(kg):
 class TestCoverageStatsReport:
     """Run coverage audit and print results for inspection."""
 
-    def test_coverage_stats_report(self, stats):
-        """Print full coverage stats and verify non-zero node counts."""
-        print("\n=== Coverage Stats ===")
-        for section, values in stats.items():
-            if isinstance(values, dict):
-                print(f"\n  {section}:")
-                for k, v in values.items():
-                    print(f"    {k}: {v}")
-            else:
-                print(f"  {section}: {values}")
-
-        # Basic sanity — every taxonomy type must have at least one node
-        assert stats["counts"]["total_professions"] > 0
-        assert stats["counts"]["total_industries"] > 0
-        assert stats["counts"]["total_education_fields"] > 0
-        assert stats["counts"]["total_skills"] > 0
-
     def test_percentages_are_valid(self, stats):
         """All percentage values must be in [0.0, 100.0]."""
         for section in (

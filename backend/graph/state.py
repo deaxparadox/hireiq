@@ -207,10 +207,6 @@ class ConversationState(TypedDict):
     # Example: {"visa_sponsorship": "yes", "min_salary": 100000, "working_language": "English"}
     extracted_preferences: Optional[Dict[str, Any]]
 
-    # High-priority preferences for job verification ranking
-    # Example: {"purpose_culture_priority": {"value": "Important", "target_field": "culture_keywords", "check_type": "has_data"}}
-    priority_context: Optional[Dict[str, Any]]
-    
     # Context tracking
     conversation_context: Dict[str, Any]
     conversation_phase: ConversationPhase

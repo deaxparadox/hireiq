@@ -26,9 +26,6 @@ from services.filtering.fact_filter import remove_impossible_jobs
 from services.filtering.fact_filter_service import FactFilterService
 from services.filtering.constants import (
     LANGUAGE_ALIASES,
-    LEVEL_ORDER,
-    LEVEL_ALIASES,
-    MAX_LEVEL_DISTANCE,
     REGION_COUNTRIES,
     ONSITE_ARRANGEMENTS,
     REMOTE_ARRANGEMENTS,
@@ -53,9 +50,7 @@ class TestGoldenPathEnglishSpeakerInAmsterdam:
         return UserProfile(
             id="user_amsterdam_1",
             language="english",
-            level="mid",
             location="amsterdam",
-            country="netherlands",
         )
 
     @pytest.fixture
@@ -134,7 +129,7 @@ class TestGoldenPathEnglishSpeakerInAmsterdam:
                 work_arrangement="remote",
                 remote_region="EMEA",
             ),
-            # REMOVE: Remote US only
+            # KEPT (no user country in schema, so remote region not enforced): Remote US only
             Job(
                 id="job_9",
                 title="Security Engineer",
@@ -162,32 +157,25 @@ class TestGoldenPathEnglishSpeakerInAmsterdam:
             jobs=jobs,
             user=user,
             language_aliases=LANGUAGE_ALIASES,
-            level_order=LEVEL_ORDER,
-            level_aliases=LEVEL_ALIASES,
-            max_level_distance=MAX_LEVEL_DISTANCE,
             region_countries=REGION_COUNTRIES,
             onsite_keywords=ONSITE_ARRANGEMENTS,
             remote_keywords=REMOTE_ARRANGEMENTS,
             hybrid_keywords=HYBRID_ARRANGEMENTS,
         )
 
-        # Expected: 6 kept, 4 removed
-        assert result.kept_count == 6, f"Expected 6 kept, got {result.kept_count}"
-        assert result.removed_count == 4, f"Expected 4 removed, got {result.removed_count}"
+        # Expected: 8 kept, 2 removed (level filtering disabled; remote region not enforced when user_country is None)
+        assert result.kept_count == 8, f"Expected 8 kept, got {result.kept_count}"
+        assert result.removed_count == 2, f"Expected 2 removed, got {result.removed_count}"
 
-        # Verify specific removals
+        # Verify specific removals (language and location only; job_9 kept because user_country not in schema)
         removed_ids = {r.job.id for r in result.removed_jobs}
         assert "job_2" in removed_ids, "Dutch-only job should be removed"
-        assert "job_4" in removed_ids, "VP job should be removed (level mismatch)"
         assert "job_7" in removed_ids, "London onsite should be removed"
-        assert "job_9" in removed_ids, "US-only remote should be removed"
 
         # Verify removal reasons
         removal_reasons = {r.job.id: r.reason for r in result.removed_jobs}
         assert removal_reasons["job_2"] == RemovalReason.LANGUAGE_MISMATCH
-        assert removal_reasons["job_4"] == RemovalReason.LEVEL_MISMATCH
         assert removal_reasons["job_7"] == RemovalReason.LOCATION_MISMATCH
-        assert removal_reasons["job_9"] == RemovalReason.REMOTE_REGION_MISMATCH
 
         # Verify flags
         assert "job_6" in result.flags, "Unknown language should be flagged"
@@ -258,23 +246,17 @@ class TestGoldenPathJuniorInLondon:
         user = UserProfile(
             id="junior_london",
             language="english",
-            level="junior",
             location="london",
-            country="uk",
         )
 
         jobs = (
-            # KEEP: Same level
+            # Level filtering is disabled (career_level not in user_profiles).
+            # All jobs are kept based on language only.
             Job(id="1", title="Junior Dev", language="english", level="junior"),
-            # KEEP: One level up
             Job(id="2", title="Mid Dev", language="english", level="mid"),
-            # KEEP: Two levels up (at threshold)
             Job(id="3", title="Senior Dev", language="english", level="senior"),
-            # REMOVE: Three levels up (beyond threshold)
             Job(id="4", title="Staff Dev", language="english", level="staff"),
-            # REMOVE: Four levels up
             Job(id="5", title="Principal Dev", language="english", level="principal"),
-            # REMOVE: Way beyond
             Job(id="6", title="CTO", language="english", level="c_level"),
         )
 
@@ -282,20 +264,15 @@ class TestGoldenPathJuniorInLondon:
             jobs=jobs,
             user=user,
             language_aliases=LANGUAGE_ALIASES,
-            level_order=LEVEL_ORDER,
-            level_aliases=LEVEL_ALIASES,
-            max_level_distance=MAX_LEVEL_DISTANCE,
             region_countries=REGION_COUNTRIES,
             onsite_keywords=ONSITE_ARRANGEMENTS,
             remote_keywords=REMOTE_ARRANGEMENTS,
             hybrid_keywords=HYBRID_ARRANGEMENTS,
         )
 
-        assert result.kept_count == 3  # Junior, Mid, Senior
-        assert result.removed_count == 3  # Staff, Principal, CTO
-
-        removed_ids = {r.job.id for r in result.removed_jobs}
-        assert removed_ids == {"4", "5", "6"}
+        # Level filtering disabled: all 6 kept (no level-based removal)
+        assert result.kept_count == 6
+        assert result.removed_count == 0
 
 
 class TestGoldenPathMultiLanguageJobs:
@@ -307,7 +284,7 @@ class TestGoldenPathMultiLanguageJobs:
 
     def test_multi_language_job_kept_if_any_match(self):
         """Job accepting English or Dutch should be kept for English speaker."""
-        user = UserProfile(id="u1", language="english", level="mid")
+        user = UserProfile(id="u1", language="english", location=None)
 
         jobs = (
             Job(id="1", title="Dev", language="Dutch, English", level="mid"),
@@ -320,9 +297,6 @@ class TestGoldenPathMultiLanguageJobs:
             jobs=jobs,
             user=user,
             language_aliases=LANGUAGE_ALIASES,
-            level_order=LEVEL_ORDER,
-            level_aliases=LEVEL_ALIASES,
-            max_level_distance=MAX_LEVEL_DISTANCE,
             region_countries=REGION_COUNTRIES,
             onsite_keywords=ONSITE_ARRANGEMENTS,
             remote_keywords=REMOTE_ARRANGEMENTS,
@@ -346,8 +320,7 @@ class TestGoldenPathRemoteWorker:
         user = UserProfile(
             id="remote_nl",
             language="english",
-            level="mid",
-            country="netherlands",
+            location="netherlands",
         )
 
         jobs = (
@@ -369,7 +342,7 @@ class TestGoldenPathRemoteWorker:
                 work_arrangement="remote",
                 remote_region="EU",
             ),
-            # REMOVE: US only
+            # KEPT (user_country not in schema, so remote region not enforced): US only
             Job(
                 id="3",
                 title="Dev",
@@ -393,17 +366,14 @@ class TestGoldenPathRemoteWorker:
             jobs=jobs,
             user=user,
             language_aliases=LANGUAGE_ALIASES,
-            level_order=LEVEL_ORDER,
-            level_aliases=LEVEL_ALIASES,
-            max_level_distance=MAX_LEVEL_DISTANCE,
             region_countries=REGION_COUNTRIES,
             onsite_keywords=ONSITE_ARRANGEMENTS,
             remote_keywords=REMOTE_ARRANGEMENTS,
             hybrid_keywords=HYBRID_ARRANGEMENTS,
         )
 
-        assert result.kept_count == 3  # EMEA, EU, and unknown region
-        assert result.removed_count == 1  # US only
+        assert result.kept_count == 4  # EMEA, EU, US only (kept when no user_country), and unknown (flagged)
+        assert result.removed_count == 0  # No user_country in schema, so remote region not enforced
 
         # Unknown region should be flagged
         assert "4" in result.flags

@@ -739,58 +739,22 @@ class Assistant(Agent):
         target_company_type: str,
         target_location: str,
         current_role: str,
-        preferred_hours_per_week: int,
         availability_to_start: str,
         visa_sponsorship_required: str,
         working_language_pref: str,
-        work_life_balance_priority: str,
-        career_growth_priority: str,
-        tech_stack_priority: str,
-        diversity_inclusion_priority: str,
-        purpose_culture_priority: str,
-        location_flexibility_priority: str,
-        communication_style: str,
-        teamwork_leadership: str,
-        adaptability_creativity: str,
-        personality_type: str,
         resume_education: dict | str | None = None,
         resume_work_experience: dict | str | None = None,
         resume_skills: list[str] | None = None,
-        resume_certifications: dict | str | None = None,
         min_salary_fulltime: int = 0,
-        min_salary_parttime: int = 0,
+        target_salary: int = 0,
+        career_priority: str = "",
+        remote_preference: str = "",
+        deal_breakers: list[str] | None = None,
+        quantified_achievements: list[str] | None = None,
+        professional_summary: str = "",
     ):
-        """The function is to insert data in the table. All the fields in this are mandatory.
-        Description for the following are below:
-        resume_full_name: full name for the applicant.
-        resume_email: email of the applicant
-        target_role: The role user targetting.
-        target_industry: The industry looked by the applicant.
-        target_location: The location for which user is targetting for the user.
-        target_company_type: The company types for which user is targetting for the user.
-        current_role: The curreny designation or role of the user.
-        min_salary_fulltime: The minimum salary for the full_time role which appkicant agrees too.
-        min_salary_parttime: The minimum salary for the part_time role which applicant agrees to.
-        preferred_hours_per_week: The preffered weekly hours what user wants to serve.
-        availability_to_start: How soon the applicant can start (e.g., immediately, 2_weeks, 1_month).
-        visa_sponsorship_required: Whether the applicant requires visa sponsorship ("yes" or "no").
-        working_language_pref: Preferred working language of the applicant.
-        work_life_balance_priority: Importance of work-life balance to the applicant.
-        career_growth_priority: Importance of career growth and learning opportunities.
-        tech_stack_priority: Importance of the technology stack in job selection.
-        diversity_inclusion_priority: Importance of diversity and inclusion in the workplace.
-        purpose_culture_priority: Importance of company mission, values, and culture.
-        location_flexibility_priority: Importance of remote or hybrid work flexibility.
-        communication_style: Description of the applicant's communication style inferred from conversation.
-        teamwork_leadership: Description of how the applicant collaborates or leads within a team.
-        adaptability_creativity: Assessment of the applicant's adaptability and creativity.
-        personality_type: Optional personality classification (e.g., MBTI-style).
-        resume_education: Structured education history of the applicant.
-        resume_work_experience: Structured work experience history of the applicant.
-        resume_skills: List of skills identified from the applicant's resume or conversation.
-        resume_certifications: Structured dictionary of professional certifications held by the applicant.
-        """
-        # Validate and sanitize input before any DB access (reject invalid; no HTML/script injection)
+        """Insert or update user profile (post 012 schema). Mandatory: resume_full_name, resume_email, target_role, target_industry, target_company_type, target_location, current_role, availability_to_start, visa_sponsorship_required, working_language_pref. Optional: resume_education, resume_work_experience, resume_skills, min_salary_fulltime, target_salary, career_priority (growth/stability/balanced), remote_preference (remote/hybrid/onsite/flexible), deal_breakers, quantified_achievements, professional_summary."""
+        # Validate and sanitize input before any DB access
         try:
             resume_full_name = sanitize_value(resume_full_name) or ""
             resume_email_s = (sanitize_value(resume_email) or "").strip()
@@ -802,16 +766,13 @@ class Assistant(Agent):
             availability_to_start = _normalize_availability_to_start(sanitize_value(availability_to_start) or "")
             visa_sponsorship_required = sanitize_value(visa_sponsorship_required) or ""
             working_language_pref = sanitize_value(working_language_pref) or ""
-            work_life_balance_priority_s = sanitize_value(work_life_balance_priority) or ""
-            career_growth_priority_s = sanitize_value(career_growth_priority) or ""
-            tech_stack_priority_s = sanitize_value(tech_stack_priority) or ""
-            diversity_inclusion_priority_s = sanitize_value(diversity_inclusion_priority) or ""
-            purpose_culture_priority_s = sanitize_value(purpose_culture_priority) or ""
-            location_flexibility_priority_s = sanitize_value(location_flexibility_priority) or ""
-            communication_style = sanitize_value(communication_style) or ""
-            teamwork_leadership = sanitize_value(teamwork_leadership) or ""
-            adaptability_creativity = sanitize_value(adaptability_creativity) or ""
-            personality_type = sanitize_value(personality_type) or ""
+            career_priority_s = (sanitize_value(career_priority) or "").strip().lower()
+            if career_priority_s and career_priority_s not in ("growth", "stability", "balanced"):
+                career_priority_s = ""
+            remote_preference_s = (sanitize_value(remote_preference) or "").strip().lower()
+            if remote_preference_s and remote_preference_s not in ("remote", "hybrid", "onsite", "flexible"):
+                remote_preference_s = ""
+            professional_summary_s = sanitize_value(professional_summary) or ""
             validate_email(resume_email_s)
             validate_profile_string_lengths(
                 resume_full_name=resume_full_name,
@@ -824,33 +785,15 @@ class Assistant(Agent):
                 availability_to_start=availability_to_start,
                 visa_sponsorship_required=visa_sponsorship_required,
                 working_language_pref=working_language_pref,
-                work_life_balance_priority=work_life_balance_priority_s,
-                career_growth_priority=career_growth_priority_s,
-                tech_stack_priority=tech_stack_priority_s,
-                diversity_inclusion_priority=diversity_inclusion_priority_s,
-                purpose_culture_priority=purpose_culture_priority_s,
-                location_flexibility_priority=location_flexibility_priority_s,
-                communication_style=communication_style,
-                teamwork_leadership=teamwork_leadership,
-                adaptability_creativity=adaptability_creativity,
-                personality_type=personality_type,
+                career_priority=career_priority_s,
+                remote_preference=remote_preference_s,
+                professional_summary=professional_summary_s,
             )
-            validate_profile_numerics(
-                preferred_hours_per_week=preferred_hours_per_week,
-                min_salary_fulltime=min_salary_fulltime,
-                min_salary_parttime=min_salary_parttime,
-            )
+            validate_profile_numerics(min_salary_fulltime=min_salary_fulltime, target_salary=target_salary)
             resume_email = resume_email_s
-            work_life_balance_priority = work_life_balance_priority_s
-            career_growth_priority = career_growth_priority_s
-            tech_stack_priority = tech_stack_priority_s
-            diversity_inclusion_priority = diversity_inclusion_priority_s
-            purpose_culture_priority = purpose_culture_priority_s
-            location_flexibility_priority = location_flexibility_priority_s
             resume_education = sanitize_value(resume_education)
             resume_work_experience = sanitize_value(resume_work_experience)
             resume_skills = sanitize_value(resume_skills) if resume_skills is not None else None
-            resume_certifications = sanitize_value(resume_certifications)
         except ValueError as e:
             logger.warning("VOICE AGENT: Profile validation failed: %s", e)
             return {"status": "error", "message": str(e)}
@@ -874,25 +817,18 @@ class Assistant(Agent):
             "target_location": target_location,
             "current_role": current_role,
             "min_salary_fulltime": min_salary_fulltime,
-            "min_salary_parttime": min_salary_parttime,
-            "preferred_hours_per_week": preferred_hours_per_week,
+            "target_salary": target_salary if target_salary else None,
             "availability_to_start": availability_to_start,
             "visa_sponsorship_required": visa_sponsorship_required,
             "working_language_pref": working_language_pref,
-            "work_life_balance_priority": self.convert_priority_text_to_int(work_life_balance_priority),
-            "career_growth_priority": self.convert_priority_text_to_int(career_growth_priority),
-            "tech_stack_priority": self.convert_priority_text_to_int(tech_stack_priority),
-            "diversity_inclusion_priority": self.convert_priority_text_to_int(diversity_inclusion_priority),
-            "purpose_culture_priority": self.convert_priority_text_to_int(purpose_culture_priority),
-            "location_flexibility_priority": self.convert_priority_text_to_int(location_flexibility_priority),
-            "communication_style": communication_style,
-            "teamwork_leadership": teamwork_leadership,
-            "adaptability_creativity": adaptability_creativity,
-            "personality_type": personality_type,
+            "career_priority": career_priority_s or None,
+            "remote_preference": remote_preference_s or None,
+            "professional_summary": professional_summary_s or None,
             "resume_education": resume_education,
             "resume_work_experience": resume_work_experience,
             "resume_skills": resume_skills,
-            "resume_certifications": resume_certifications,
+            "deal_breakers": deal_breakers if isinstance(deal_breakers, list) and len(deal_breakers) > 0 else None,
+            "quantified_achievements": quantified_achievements if isinstance(quantified_achievements, list) and len(quantified_achievements) > 0 else None,
         }
         if user_id:
             profile_data["user_id"] = user_id
