@@ -77,13 +77,32 @@ class Settings(BaseSettings):
     # Model Settings
     llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")  # Using full version for grounded search support
     temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))  # Read from env or default to 0.0 for deterministic extraction
+
+    # Story 9: LLM concurrency and timeout (tune per Gemini tier: free 5–10, pay 30–50, provisioned 100+)
+    @property
+    def llm_max_concurrent(self) -> int:
+        return int(os.getenv("LLM_MAX_CONCURRENT", "50"))
+
+    @property
+    def llm_timeout_seconds(self) -> float:
+        return float(os.getenv("LLM_TIMEOUT_SECONDS", "30"))
     
     # Session Settings
     session_timeout_minutes: int = 30
     
     # Database settings for checkpointing (relative to backend directory)
     database_url: Optional[str] = os.getenv("DATABASE_URL", "sqlite:///career_advisor.db")
-    
+
+    # Story 9: PostgreSQL checkpointer URL for production scale (same Supabase DB; use direct connection)
+    # Set POSTGRES_CHECKPOINT_URL to your Supabase Postgres URI (Settings → Database → Connection string, port 5432).
+    @property
+    def postgres_checkpoint_url(self) -> Optional[str]:
+        """Direct PostgreSQL URL for LangGraph checkpointer. Prefer POSTGRES_CHECKPOINT_URL; else DATABASE_URL if postgres."""
+        url = os.getenv("POSTGRES_CHECKPOINT_URL") or self.database_url
+        if url and (url.startswith("postgresql://") or url.startswith("postgres://")):
+            return url
+        return None
+
     # Company Validation Settings
     company_validation_enabled: bool = os.getenv("COMPANY_VALIDATION_ENABLED", "True").lower() == "true"
     validation_timeout_seconds: int = int(os.getenv("VALIDATION_TIMEOUT_SECONDS", "10"))

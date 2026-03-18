@@ -23,13 +23,40 @@ Verification Statement:
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Any, Optional, Literal, Set
+from typing import Dict, List, Any, Optional, Literal, Set, Tuple
+import asyncio
+import hashlib
+import json
 import logging
 import time
 
 from config.settings import settings
 
 logger = logging.getLogger(__name__)
+
+# Story 9: TTL cache for raw retrieval (key -> (CoreSearchRetrieval, timestamp))
+_search_cache: Dict[str, Tuple[Any, float]] = {}
+_CACHE_TTL_SECONDS = 300
+_CACHE_MAX_ENTRIES = 1000
+
+
+def _search_cache_key(
+    normalized_fields: Dict[str, Any],
+    normalized_keys: Dict[str, str],
+    limit: int,
+    mode: str,
+) -> str:
+    """Deterministic cache key from search-relevant inputs (no user profile)."""
+    try:
+        key_data = {
+            "nf": normalized_fields,
+            "nk": normalized_keys,
+            "limit": limit,
+            "mode": mode,
+        }
+        return hashlib.md5(json.dumps(key_data, sort_keys=True, default=str).encode()).hexdigest()
+    except (TypeError, ValueError):
+        return ""
 
 
 @dataclass
@@ -87,6 +114,9 @@ def _compute_tier_distribution(companies: List[Dict]) -> Dict[str, int]:
     return distribution
 
 
+_SEARCH_PIPELINE_TIMEOUT = 15.0
+
+
 async def execute_core_search(
     search_input: CoreSearchInput,
     mode: Literal["chat", "browse"],
@@ -99,6 +129,7 @@ async def execute_core_search(
 
     CRITICAL: This is the single source of truth for search + tiering.
     Both endpoints MUST use this function to ensure consistency.
+    Story 9: entire pipeline wrapped in 15s timeout; returns graceful error on timeout.
 
     Key Design Decisions:
     1. AVOID DOUBLE-NORMALIZATION: If search_input.normalized_fields is provided,
@@ -119,6 +150,31 @@ async def execute_core_search(
     Returns:
         CoreSearchResult with tiered companies
     """
+    try:
+        return await asyncio.wait_for(
+            _execute_core_search_impl(search_input, mode, user_profile, limit, thread_id),
+            timeout=_SEARCH_PIPELINE_TIMEOUT,
+        )
+    except asyncio.TimeoutError:
+        logger.error("[%s] Search pipeline timed out after %.0fs", thread_id, _SEARCH_PIPELINE_TIMEOUT)
+        return CoreSearchResult(
+            success=False,
+            companies=[],
+            tier_distribution={"A": 0, "B": 0, "C": 0},
+            normalized_fields=search_input.normalized_fields or search_input.raw_fields or {},
+            retrieval_metadata={"mode": mode, "timed_out": True},
+            error="Search took too long. Please try a more specific query.",
+        )
+
+
+async def _execute_core_search_impl(
+    search_input: CoreSearchInput,
+    mode: Literal["chat", "browse"],
+    user_profile: Optional[Dict] = None,
+    limit: int = 10,
+    thread_id: str = "unknown"
+) -> CoreSearchResult:
+    """Inner implementation; wrapped by execute_core_search with 15s timeout (Story 9)."""
     start_time = time.time()
     explicit_fields = search_input.explicit_fields or set()
 
@@ -298,18 +354,40 @@ async def execute_core_search(
                     logger.debug(f"[{thread_id}] STEP 2.6: No expansion for '{industry_input}'")
 
         # ============================================================
-        # STEP 3: Retrieve companies (shared logic)
-        # This uses the SAME multi-strategy cascade for both modes
+        # STEP 3: Retrieve companies (shared logic) + Story 9 cache & timeout
         # ============================================================
-        retrieval = await _search_companies_core(
-            normalized_fields=normalized_fields,
-            normalized_keys=normalized_keys,
-            profile=user_profile,
-            limit=limit * 2,  # Over-fetch for tiering
-            thread_id=thread_id,
-            mode=mode,
-            transferable_industry_names=transferable_industry_names,
-        )
+        cache_key = _search_cache_key(normalized_fields, normalized_keys, limit * 2, mode)
+        now = time.time()
+        retrieval = None
+        if cache_key:
+            if cache_key in _search_cache:
+                cached_val, cached_ts = _search_cache[cache_key]
+                if now - cached_ts < _CACHE_TTL_SECONDS:
+                    retrieval = cached_val
+                    logger.info(f"[{thread_id}] Search cache HIT: {cache_key[:8]}")
+        if retrieval is None:
+            try:
+                retrieval = await asyncio.wait_for(
+                    _search_companies_core(
+                        normalized_fields=normalized_fields,
+                        normalized_keys=normalized_keys,
+                        profile=user_profile,
+                        limit=limit * 2,
+                        thread_id=thread_id,
+                        mode=mode,
+                        transferable_industry_names=transferable_industry_names,
+                    ),
+                    timeout=10.0,
+                )
+            except asyncio.TimeoutError:
+                logger.error(f"[{thread_id}] Supabase search timed out after 10s")
+                retrieval = CoreSearchRetrieval(companies=[], hard_filter_fields=[], soft_preferences={})
+            if cache_key:
+                _search_cache[cache_key] = (retrieval, now)
+                if len(_search_cache) > _CACHE_MAX_ENTRIES:
+                    expired = [k for k, (_, t) in _search_cache.items() if now - t > _CACHE_TTL_SECONDS]
+                    for k in expired:
+                        del _search_cache[k]
 
         # Extract companies and metadata from retrieval
         companies = retrieval.companies

@@ -1,7 +1,7 @@
 # backend/tests/unit/test_rate_limit.py
 """
 Tests for rate limiting.
-- Global: 100 req/min per IP; 429 + Retry-After when exceeded.
+- Global: 5000 req/min per IP (Story 9); 429 + Retry-After when exceeded.
 - Exempt paths (e.g. /health) never get global limit.
 - Per-route: POST /chat/initialize 10/min → 429 on 11th.
 - 429 responses include Retry-After header.
@@ -42,18 +42,17 @@ async def test_exempt_paths_not_limited():
 
 @pytest.mark.asyncio
 async def test_global_rate_limit_returns_429_with_retry_after():
-    """Default GET limit (60/min) returns 429 with Retry-After on 61st request.
-    Global 100/min is tested via middleware logic; here we assert 429 + Retry-After.
-    """
+    """Default per-route limit (300/min) returns 429 with Retry-After after 300 requests (Story 9)."""
     from main import app
     transport = ASGITransport(app=app)
+    limit = 300  # default_limits=["300/minute"]
     async with _client_with_ip(transport, "192.168.100.2") as client:
-        for i in range(60):
+        for i in range(limit):
             r = await client.get("/apiv1/portfolio/field-mappings")
             assert r.status_code == 200, f"Request {i+1} got {r.status_code}"
         r = await client.get("/apiv1/portfolio/field-mappings")
         assert r.status_code == 429, (
-            "61st request should be 429 (default 60/min for GET), got %s" % r.status_code
+            "Request %s should be 429 (default %s/min), got %s" % (limit + 1, limit, r.status_code)
         )
         assert "retry-after" in [h.lower() for h in r.headers.keys()], (
             "429 response must include Retry-After header"
