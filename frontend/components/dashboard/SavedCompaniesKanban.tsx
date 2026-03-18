@@ -40,7 +40,7 @@ function ColumnShell({
         style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--color-accent-subtle)' }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <h2 className="text-[13px] font-semibold tracking-[-0.01em] truncate" style={{ color: 'var(--landing-text)' }}>
+          <h2 className="kanban-column-title truncate tracking-[-0.01em]" style={{ color: 'var(--landing-text)' }}>
             {title}
           </h2>
           {typeof count === 'number' && (
@@ -805,7 +805,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           <div className="h-full min-w-0 overflow-hidden px-16 md:px-12 py-3">
             <div className="flex h-full min-w-0 gap-3 overflow-x-auto overflow-y-hidden">
               {/* Prospects column */}
-              <div className="flex-1 min-w-[320px] max-w-[450px] h-full flex flex-col">
+              <div className="flex-[1_1_0%] min-w-[320px] h-full flex flex-col">
                 <ColumnShell
                   title="Prospects"
                   count={interestedCompanies.length}
@@ -813,7 +813,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                     interestedCompanies.length > 0 ? (
                       <button
                         onClick={openClearAllConfirm}
-                        className="text-[12px] font-medium hover:opacity-80 transition-opacity"
+                        className="text-[10px] font-medium hover:opacity-80 transition-opacity"
                         style={{ color: 'var(--landing-text-muted)' }}
                         title="Remove all"
                       >
@@ -842,8 +842,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 </ColumnShell>
               </div>
 
-              {/* Connect column */}
-              <div className="flex-1 min-w-[300px] max-w-[360px] h-full flex flex-col">
+              {/* Connect column - flex fills remaining width (no max-w), cards use full column */}
+              <div className="flex-[1_1_0%] min-w-[300px] h-full flex flex-col">
                 <ColumnShell
                   title="Connect"
                   count={networkingGuidance.length}
@@ -901,7 +901,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
               </div>
 
               {/* Engage column */}
-              <div className="flex-1 min-w-[320px] max-w-[400px] h-full flex flex-col">
+              <div className="flex-[1_1_0%] min-w-[320px] h-full flex flex-col">
                 <ColumnShell
                   title="Engage"
                   count={selectedContactForEmail ? 1 : 0}

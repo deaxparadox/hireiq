@@ -290,7 +290,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
   return (
     <div className="max-w-3xl space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)] rounded-lg p-4 border border-[var(--color-accent-light)]">
+      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)]]">
         <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">Resume</h3>
         <p className="text-sm text-[var(--color-text-secondary)]">This will be shown to companies to find you opportunities</p>
       </div>
