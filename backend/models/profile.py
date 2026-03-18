@@ -4,9 +4,10 @@ Enhanced profile models with comprehensive validation and metadata
 """
 
 from pydantic import BaseModel, Field, validator
-from typing import Dict, List, Optional, Any, Union
+from typing import Dict, List, Optional, Any, Union, Tuple
 from datetime import datetime
 from enum import Enum
+import json
 
 class ConversationPhase(Enum):
     """Conversation phases for better context understanding"""
@@ -296,6 +297,162 @@ class UserProfile(BaseModel):
         if self.professional_summary: filled_fields += 1
 
         return round(filled_fields / total_fields, 2)
+
+
+# =============================================================================
+# Story 7: Three-document logical split (Option A)
+# CandidateProfile = public (employer agents after consent)
+# SearchBrief = agent-facing (search/matching, never shared)
+# PrivateFactSheet = candidate-only (never shared)
+# =============================================================================
+
+
+class CandidateProfile(BaseModel):
+    """Public-facing profile — shared with employer agents after consent."""
+
+    professional_summary: Optional[str] = None
+    current_role: Optional[str] = None
+    resume_work_experience: Optional[List[Dict[str, Any]]] = None
+    resume_education: Optional[List[Dict[str, Any]]] = None
+    resume_skills: Optional[List[str]] = None
+    quantified_achievements: Optional[List[str]] = None
+    resume_full_name: Optional[str] = None
+    resume_email: Optional[str] = None
+    working_language_pref: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        """Export as dict for API/DB merge (only non-None keys)."""
+        return self.dict(exclude_none=True)
+
+
+class SearchBrief(BaseModel):
+    """Agent-facing brief — drives search and matching. Never shared with employers."""
+
+    target_role: Optional[str] = None
+    target_industry: Optional[str] = None
+    target_location: Optional[str] = None
+    target_company_type: Optional[str] = None
+    target_salary: Optional[int] = None
+    min_salary_fulltime: Optional[int] = None
+    remote_preference: Optional[str] = None
+    career_priority: Optional[str] = None
+    deal_breakers: Optional[List[str]] = None
+    visa_sponsorship_required: Optional[str] = None
+    availability_to_start: Optional[str] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.dict(exclude_none=True)
+
+
+class PrivateFactSheet(BaseModel):
+    """Candidate-only facts — never shared, not even with employer agent."""
+
+    other_applications: Optional[List[Dict[str, Any]]] = None
+    negotiation_notes: Optional[str] = None
+    urgency_level: Optional[str] = None
+    personal_context: Optional[str] = None
+    rejection_history: Optional[List[Dict[str, Any]]] = None
+
+    def to_dict(self) -> Dict[str, Any]:
+        return self.dict(exclude_none=True)
+
+
+# Field names per document (for split/merge and consumer slicing)
+CANDIDATE_PROFILE_KEYS = frozenset({
+    "professional_summary", "current_role", "resume_work_experience", "resume_education",
+    "resume_skills", "quantified_achievements", "resume_full_name", "resume_email",
+    "working_language_pref",
+})
+SEARCH_BRIEF_KEYS = frozenset({
+    "target_role", "target_industry", "target_location", "target_company_type",
+    "target_salary", "min_salary_fulltime", "remote_preference", "career_priority",
+    "deal_breakers", "visa_sponsorship_required", "availability_to_start",
+})
+PRIVATE_FACT_SHEET_KEYS = frozenset({
+    "other_applications", "negotiation_notes", "urgency_level", "personal_context",
+    "rejection_history",
+})
+
+# List fields that may be stored as strings (e.g. voice agent, legacy DB) — coerce to list for Pydantic
+_LIST_OF_DICT_KEYS = frozenset({
+    "resume_work_experience", "resume_education", "other_applications", "rejection_history",
+})
+_LIST_OF_STR_KEYS = frozenset({
+    "resume_skills", "quantified_achievements", "deal_breakers",
+})
+
+
+def _coerce_list_fields(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Coerce list-like profile fields that may be stored as strings (voice/legacy) so Pydantic accepts them."""
+    out = dict(profile)
+    for k in _LIST_OF_DICT_KEYS:
+        if k not in out or out[k] is None:
+            continue
+        v = out[k]
+        if isinstance(v, list):
+            continue
+        if isinstance(v, str):
+            v = v.strip()
+            if not v:
+                out[k] = []
+                continue
+            try:
+                parsed = json.loads(v)
+                out[k] = parsed if isinstance(parsed, list) else [parsed] if isinstance(parsed, dict) else []
+            except (json.JSONDecodeError, TypeError):
+                out[k] = [{"raw": v}]
+        else:
+            out[k] = []
+    for k in _LIST_OF_STR_KEYS:
+        if k not in out or out[k] is None:
+            continue
+        v = out[k]
+        if isinstance(v, list):
+            continue
+        if isinstance(v, str):
+            v = v.strip()
+            out[k] = [s.strip() for s in v.replace("\n", ",").split(",") if s.strip()] if v else []
+    return out
+
+
+def split_profile(full_profile: Dict[str, Any]) -> Tuple[CandidateProfile, SearchBrief, PrivateFactSheet]:
+    """Split a full user_profiles row into three documents (Story 7). Coerces list fields from string when needed."""
+    normalized = _coerce_list_fields(full_profile)
+    cp = CandidateProfile(**{k: normalized.get(k) for k in CANDIDATE_PROFILE_KEYS if k in normalized})
+    sb = SearchBrief(**{k: normalized.get(k) for k in SEARCH_BRIEF_KEYS if k in normalized})
+    pf = PrivateFactSheet(**{k: normalized.get(k) for k in PRIVATE_FACT_SHEET_KEYS if k in normalized})
+    return cp, sb, pf
+
+
+def merge_profile(
+    candidate: CandidateProfile,
+    brief: SearchBrief,
+    private: PrivateFactSheet,
+) -> Dict[str, Any]:
+    """Merge three documents back into a single dict for DB storage (Story 7)."""
+    out: Dict[str, Any] = {}
+    out.update(candidate.to_dict())
+    out.update(brief.to_dict())
+    out.update(private.to_dict())
+    return out
+
+
+def get_search_brief_from_profile(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Return only SearchBrief fields from a full profile (for search/tiering)."""
+    return {k: profile[k] for k in SEARCH_BRIEF_KEYS if k in profile and profile.get(k) is not None}
+
+
+def get_candidate_profile_from_profile(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Return only CandidateProfile fields (for public profile / outreach)."""
+    return {k: profile[k] for k in CANDIDATE_PROFILE_KEYS if k in profile and profile.get(k) is not None}
+
+
+def get_candidate_and_brief_from_profile(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Return CandidateProfile + SearchBrief (for persona). Never includes PrivateFactSheet."""
+    out = get_candidate_profile_from_profile(profile)
+    out.update(get_search_brief_from_profile(profile))
+    return out
+
 
 class SearchResults(BaseModel):
     """Search results with comprehensive metadata"""

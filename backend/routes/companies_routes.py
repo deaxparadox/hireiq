@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 
 from config.settings import settings
 from middleware.auth import get_current_user
+from models.profile import get_candidate_and_brief_from_profile
 from utils.db_auth import get_user_profile
 from utils.enrichment_cache import EnrichmentCache
 
@@ -391,6 +392,9 @@ async def browse_companies(
             except Exception as e:
                 logger.warning(f"   - Could not fetch user profile: {e}")
 
+        # Story 7: browse receives only Candidate + SearchBrief (never PrivateFactSheet)
+        profile_for_browse = get_candidate_and_brief_from_profile(user_profile or {}) if user_profile else None
+
         # Call BrowseService
         service = get_browse_service()
         result = await service.browse_companies(
@@ -398,7 +402,7 @@ async def browse_companies(
             sort=sort,
             industry=industry,
             search=search,
-            user_profile=user_profile,
+            user_profile=profile_for_browse,
             enrich=enrich,
             user_id=user_id,
             enrichment_cache=enrichment_cache

@@ -234,6 +234,13 @@ class DatabaseAuthManager:
                 'resume_education': profile_data.get('resume_education'),
                 'resume_work_experience': profile_data.get('resume_work_experience'),
                 'resume_skills': profile_data.get('resume_skills', []),
+
+                # Story 7: PrivateFactSheet (never shared with employers)
+                'other_applications': profile_data.get('other_applications'),
+                'negotiation_notes': profile_data.get('negotiation_notes'),
+                'urgency_level': profile_data.get('urgency_level'),
+                'personal_context': profile_data.get('personal_context'),
+                'rejection_history': profile_data.get('rejection_history'),
             }
             
             # NO MORE ENUM MAPPINGS - Users can type whatever they want!
@@ -256,6 +263,12 @@ class DatabaseAuthManager:
                         if isinstance(value, list):
                             clean_items = [str(item).strip() for item in value if item and str(item).strip()]
                             cleaned_profile_data[key] = clean_items if clean_items else None
+                        else:
+                            cleaned_profile_data[key] = None
+                    elif key in ('other_applications', 'rejection_history'):
+                        # Story 7: PrivateFactSheet JSONB (list of dicts or list of strings)
+                        if isinstance(value, list):
+                            cleaned_profile_data[key] = value if value else None
                         else:
                             cleaned_profile_data[key] = None
                     elif key in ('min_salary_fulltime', 'target_salary') and value is not None:
