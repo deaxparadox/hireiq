@@ -5,8 +5,10 @@ Enhanced profile models with comprehensive validation and metadata
 
 from pydantic import BaseModel, Field, validator
 from typing import Dict, List, Optional, Any, Union, Tuple
+from typing import Dict, List, Optional, Any, Union, Tuple
 from datetime import datetime
 from enum import Enum
+import json
 import json
 
 class ConversationPhase(Enum):

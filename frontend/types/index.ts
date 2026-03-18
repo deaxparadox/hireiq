@@ -114,6 +114,25 @@ export interface ProfileData {
   urgency_level?: string;
   personal_context?: string;
   rejection_history?: Array<Record<string, unknown>>;
+  resume_projects?: Array<{
+    id: string;
+    name: string;
+    description?: string;
+    technologies?: string;
+    url?: string;
+  }>;
+  resume_languages?: string[];
+  resume_achievements?: Array<{
+    id: string;
+    title: string;
+    description?: string;
+  }>;
+  resume_published_works?: Array<{
+    id: string;
+    title: string;
+    url?: string;
+  }>;
+  resume_interests?: string[];
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
