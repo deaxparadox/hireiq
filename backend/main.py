@@ -8,6 +8,8 @@ import importlib
 
 # Legacy: force reload to avoid circular import issues with graph/services.
 # Can be removed once circular dependencies are resolved (client feedback: document only, do not remove if it breaks).
+# Legacy: force reload to avoid circular import issues with graph/services.
+# Can be removed once circular dependencies are resolved (client feedback: document only, do not remove if it breaks).
 try:
     import graph.components.search.search_engine as search_legacy
     import graph.components.hybrid_routing.hybrid_routing as hybrid_routing_module
@@ -101,13 +103,6 @@ except ImportError:
 
 # Import authentication and database utilities (startup and chat still use some)
 from middleware.auth import AuthenticationMiddleware, get_current_user, is_authenticated
-from models.profile import (
-    split_profile,
-    merge_profile,
-    CandidateProfile,
-    SearchBrief,
-    PrivateFactSheet,
-)
 from utils.db_auth import (
     migrate_session_to_user,
     create_user_session,
