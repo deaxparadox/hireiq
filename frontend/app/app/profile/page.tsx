@@ -51,7 +51,8 @@ export default function ProfilePage() {
         currentProfile={currentProfile}
         onProfileUpdate={onProfileUpdate}
         userToken={session?.access_token ?? undefined}
-        startWithVoice={searchParams.get('view') === 'profile'}
+        // startWithVoice={searchParams.get('view') === 'profile'}
+        startWithVoice={true}
         embedInPage={true}
       />
     </div>

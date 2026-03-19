@@ -1,0 +1,112 @@
+"""
+Centralized audit logging for security events.
+Writes to audit_logs table when DB is available; otherwise keeps in-memory buffer.
+"""
+
+import logging
+from datetime import datetime
+from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
+
+# In-memory fallback when DB is unavailable (max 1000 events)
+_memory_log: List[Dict[str, Any]] = []
+_MEMORY_LOG_MAX = 1000
+
+
+def log_audit_event(
+    action: str,
+    actor_id: str,
+    actor_email: str,
+    target_type: str,
+    target_id: Optional[str] = None,
+    details: Optional[Dict[str, Any]] = None,
+    ip_address: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    """
+    Log an audit event. Tries DB (audit_logs table) first; falls back to in-memory.
+    """
+    event = {
+        "id": None,
+        "timestamp": datetime.utcnow().isoformat(),
+        "action": action,
+        "actor": {"id": actor_id, "email": actor_email},
+        "target": {"type": target_type, "id": target_id},
+        "details": details or {},
+        "ip_address": ip_address,
+    }
+    # Try DB insert
+    try:
+        from utils.db_auth import db_auth_manager
+        if db_auth_manager.supabase and db_auth_manager.is_available():
+            row = {
+                "action": action[:100],
+                "actor_id": str(actor_id) if actor_id else None,
+                "actor_email": (actor_email or "")[:255],
+                "target_type": (target_type or "")[:50],
+                "target_id": str(target_id)[:255] if target_id else None,
+                "details": details or {},
+                "ip_address": ip_address,
+            }
+            r = db_auth_manager.supabase.table("audit_logs").insert(row).execute()
+            if r.data and len(r.data) > 0:
+                event["id"] = r.data[0].get("id")
+                logger.info("AUDIT: %s by %s on %s", action, actor_email, target_type)
+                return event
+    except Exception as e:
+        logger.debug("Audit DB insert failed, using memory: %s", e)
+    # Fallback: in-memory
+    event["id"] = str(len(_memory_log) + 1)
+    _memory_log.insert(0, event)
+    if len(_memory_log) > _MEMORY_LOG_MAX:
+        _memory_log.pop()
+    logger.info("AUDIT: %s by %s on %s", action, actor_email, target_type)
+    return event
+
+
+def get_audit_events(
+    limit: int = 50,
+    offset: int = 0,
+    action_filter: Optional[str] = None,
+    actor_filter: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Return audit events: from DB if available and table exists, else from memory.
+    """
+    try:
+        from utils.db_auth import db_auth_manager
+        if db_auth_manager.supabase and db_auth_manager.is_available():
+            q = db_auth_manager.supabase.table("audit_logs").select("*", count="exact").order("created_at", desc=True)
+            if action_filter:
+                q = q.ilike("action", f"%{action_filter}%")
+            if actor_filter:
+                q = q.ilike("actor_email", f"%{actor_filter}%")
+            r = q.range(offset, offset + limit - 1).execute()
+            rows = r.data or []
+            total = getattr(r, "count", None) if r else None
+            if total is None:
+                total = len(rows)
+            # Normalize to same shape as in-memory (actor.email, etc.)
+            logs = []
+            for row in rows:
+                logs.append({
+                    "id": row.get("id"),
+                    "timestamp": (row.get("created_at") or "").replace("Z", "+00:00"),
+                    "action": row.get("action"),
+                    "actor": {"id": row.get("actor_id"), "email": row.get("actor_email")},
+                    "target": {"type": row.get("target_type"), "id": row.get("target_id")},
+                    "details": row.get("details") or {},
+                    "ip_address": row.get("ip_address"),
+                })
+            return {"logs": logs, "total": total or len(logs), "source": "database"}
+    except Exception as e:
+        logger.debug("Audit DB read failed, using memory: %s", e)
+    # In-memory
+    filtered = list(_memory_log)
+    if action_filter:
+        filtered = [e for e in filtered if action_filter.lower() in (e.get("action") or "").lower()]
+    if actor_filter:
+        filtered = [e for e in filtered if actor_filter.lower() in (e.get("actor", {}).get("email") or "").lower()]
+    total = len(filtered)
+    paginated = filtered[offset : offset + limit]
+    return {"logs": paginated, "total": total, "source": "memory"}
