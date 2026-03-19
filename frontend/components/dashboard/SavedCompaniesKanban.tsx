@@ -583,13 +583,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          job_id: job.id,
-          job_title: job.title,
-          company_name: company.company_data.name,
-          industry: company.company_data.industry,
-          search_context: company.search_context
-        })
+        body: JSON.stringify({ shortlisted_job_ids: [job.id] })
       });
 
       if (response.ok) {
@@ -630,14 +624,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          job_id: `speculative-${company.company_data.name}`,
-          job_title: 'General Networking',
-          company_name: company.company_data.name,
-          industry: company.company_data.industry,
-          search_context: company.search_context,
-          is_speculative: true
-        })
+        body: JSON.stringify({ shortlisted_job_ids: [] })
       });
 
       if (response.ok) {
