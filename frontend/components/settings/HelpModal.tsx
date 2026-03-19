@@ -12,6 +12,8 @@ interface HelpModalProps {
   onClose: () => void;
   embedInPage?: boolean;
   backRoute?: string;
+  /** When true, used inside UnifiedSettingsModal; only render content (no header). */
+  hideHeader?: boolean;
 }
 
 interface FAQItem {
@@ -63,7 +65,7 @@ const TABS: { key: HelpCategory; label: string; icon: typeof HelpCircle }[] = [
   { key: 'Privacy', label: 'Privacy', icon: Shield },
 ];
 
-const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, backRoute }) => {
+const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, backRoute, hideHeader }) => {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<HelpCategory>('all');
@@ -93,11 +95,12 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
 
   return (
     <div className={wrapperClass}>
-      <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center gap-4">
-          {embedInPage && (
-            <button
-              onClick={handleBack}
+      {!hideHeader && (
+        <div className="px-6 py-4 border-b border-gray-200 bg-white">
+          <div className="flex items-center gap-4">
+            {embedInPage && (
+              <button
+                onClick={handleBack}
               aria-label="Back"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
@@ -114,8 +117,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
               <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
             </button>
           )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Tab Navigation */}
       <div className="border-b border-gray-200 bg-white">

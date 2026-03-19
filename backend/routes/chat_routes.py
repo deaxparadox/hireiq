@@ -47,10 +47,11 @@ class InitializeRequest(BaseModel):
 # PROFILE SANITIZER AVAILABILITY CHECK
 # ============================================
 
+# Single source of truth: utils.profile_sanitizer (client feedback: avoid duplicate implementations)
 try:
-    from services.company_display_service import (
+    from utils.profile_sanitizer import (
         prepare_profile_for_frontend,
-        prepare_extracted_for_profile
+        prepare_extracted_for_profile,
     )
     PROFILE_SANITIZER_AVAILABLE = True
 except ImportError:

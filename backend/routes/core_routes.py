@@ -1,0 +1,135 @@
+# backend/routes/core_routes.py
+"""
+Core API endpoints: root, health, readiness.
+Extracted from main.py to slim main (client feedback refactor).
+"""
+
+import asyncio
+import logging
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+
+from config.settings import settings
+from middleware.rate_limit import limiter
+from utils.db_auth import is_database_available, db_auth_manager
+
+logger = logging.getLogger(__name__)
+
+# API version for responses (import from main to avoid drift, or define here as single source)
+API_VERSION = "6.1.0"
+
+router = APIRouter(tags=["core"])
+
+
+@router.get("/")
+@limiter.exempt
+def read_root():
+    """API root endpoint with comprehensive status"""
+    return {
+        "api": "Career Advisor API",
+        "message": "Enhanced Career Advisor API is running!",
+        "version": API_VERSION,
+        "status": "operational",
+        "features": {
+            "workflow": "enhanced-profile-management",
+            "extraction": settings.llm_model,
+            "search": "supabase-primary" if settings.supabase_key else "local-json",
+            "context": "multi-turn-persistent",
+            "memory": "checkpointed",
+            "authentication": "jwt-enabled",
+            "profile_management": "user-approved-suggestions"
+        },
+        "capabilities": [
+            "pending-profile-suggestions",
+            "cross-session-personalization",
+            "behavioral-analysis",
+            "confirmation-workflows",
+            "multi-faceted-profiles",
+            "user-controlled-updates"
+        ]
+    }
+
+
+@router.get("/health")
+@limiter.exempt
+def health_check():
+    """Liveness probe: returns 200 if process is alive. No dependency checks."""
+    return {"status": "ok", "version": API_VERSION}
+
+
+@router.get("/ready")
+@limiter.exempt
+async def ready_check():
+    """
+    Readiness probe: checks dependencies (Supabase, Gemini, LiveKit when configured).
+    Returns 503 if any critical dependency is down; 200 with checks summary otherwise.
+    """
+    checks = {}
+    all_ok = True
+
+    try:
+        if not is_database_available():
+            checks["supabase"] = "unreachable"
+            all_ok = False
+        else:
+            status = await asyncio.wait_for(
+                db_auth_manager.get_migration_status(),
+                timeout=5.0,
+            )
+            if isinstance(status, dict) and status.get("error"):
+                checks["supabase"] = status.get("error", "error")
+                all_ok = False
+            else:
+                checks["supabase"] = "ok"
+    except asyncio.TimeoutError:
+        checks["supabase"] = "timeout"
+        all_ok = False
+    except Exception as e:
+        checks["supabase"] = str(e)[:100]
+        all_ok = False
+
+    try:
+        if not (settings.google_api_key and settings.google_api_key.strip()):
+            checks["gemini"] = "not_configured"
+            all_ok = False
+        else:
+            import google.generativeai as genai
+            def _list_models():
+                genai.configure(api_key=settings.google_api_key)
+                list(genai.list_models())
+            await asyncio.wait_for(asyncio.to_thread(_list_models), timeout=3.0)
+            checks["gemini"] = "ok"
+    except asyncio.TimeoutError:
+        checks["gemini"] = "timeout"
+        all_ok = False
+    except Exception as e:
+        checks["gemini"] = str(e)[:100]
+        all_ok = False
+
+    livekit_url = (settings.LIVEKIT_URL or "").strip()
+    if not livekit_url:
+        checks["livekit"] = "skipped"
+    else:
+        try:
+            import httpx
+            url = livekit_url if livekit_url.startswith("http") else livekit_url.replace("wss://", "https://", 1).replace("ws://", "http://", 1)
+            async with httpx.AsyncClient() as client:
+                r = await asyncio.wait_for(client.get(url, timeout=2.0), timeout=2.5)
+            if r.status_code < 400:
+                checks["livekit"] = "ok"
+            else:
+                checks["livekit"] = f"status_{r.status_code}"
+                all_ok = False
+        except asyncio.TimeoutError:
+            checks["livekit"] = "timeout"
+            all_ok = False
+        except Exception as e:
+            checks["livekit"] = str(e)[:100]
+            all_ok = False
+
+    if all_ok:
+        return {"status": "ready", "checks": checks}
+    return JSONResponse(
+        status_code=503,
+        content={"status": "not_ready", "checks": checks},
+    )

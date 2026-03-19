@@ -1,13 +1,16 @@
 # backend/routes/admin_routes.py
 """
-Administrative endpoints for user management, audit logs, and system monitoring.
-Extracted from main.py for better separation of concerns.
+Administrative endpoints for user management, audit logs, system monitoring,
+metrics, and debug. Extracted from main.py for better separation of concerns.
 """
 
+from datetime import datetime
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from typing import Optional
+import json
 import logging
+import os
 
 from config.settings import settings
 from middleware.auth import get_current_user
@@ -470,4 +473,174 @@ async def test_db_connection():
             "error": str(e),
             "database_available": False,
             "traceback": traceback.format_exc()
+        }
+
+
+# ============================================
+# METRICS & DEBUG (moved from main.py for slimmer main)
+# ============================================
+
+@router.get("/metrics/search")
+def get_search_metrics_endpoint():
+    """Get search metrics for monitoring key-based vs label-based usage."""
+    from graph.components.search.metrics import get_search_metrics
+    metrics = get_search_metrics()
+    return metrics.get_summary()
+
+
+@router.post("/metrics/search/reset")
+def reset_search_metrics_endpoint():
+    """Reset search metrics counters. Requires debug mode."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+    from graph.components.search.metrics import reset_search_metrics
+    reset_search_metrics()
+    return {"status": "reset", "message": "Search metrics reset successfully"}
+
+
+@router.get("/metrics/fallback")
+def get_fallback_status():
+    """Get current fallback deprecation status and coverage metrics."""
+    from graph.components.search.fallback_config import (
+        get_fallback_config,
+        check_coverage_and_update_mode,
+        get_zero_result_stats,
+    )
+    from graph.components.search.metrics import get_search_metrics
+
+    config = get_fallback_config()
+    metrics = get_search_metrics()
+    summary = metrics.get_summary()
+    total = summary.get("total_searches", 0)
+    key_success = summary.get("key_based_success", 0)
+    key_coverage = (key_success / total * 100) if total > 0 else 0
+    skill_fill_rate = None
+    skill_fill_details = {"status": "unknown", "message": "Not yet measured"}
+    industry_coverage = key_coverage
+    location_coverage = key_coverage
+
+    try:
+        with open("ontologies/backfill_report.json", "r") as f:
+            backfill = json.load(f)
+        industry_coverage = backfill.get("industry", {}).get("resolved_pct", 0)
+        location_coverage = backfill.get("location", {}).get("resolved_pct", 0)
+        skills_data = backfill.get("skills", {})
+        skill_fill_details = {
+            "fully_resolved": skills_data.get("fully_resolved", 0),
+            "partial": skills_data.get("partial", 0),
+            "unresolved": skills_data.get("unresolved", 0),
+            "status": "from_backfill_report",
+        }
+    except Exception:
+        industry_coverage = key_coverage
+        location_coverage = key_coverage
+
+    try:
+        from supabase import create_client
+        supabase_url = os.getenv("SUPABASE_URL")
+        supabase_key = os.getenv("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+        if supabase_url and supabase_key:
+            client = create_client(supabase_url, supabase_key)
+            total_result = client.table("companies").select("id", count="exact").execute()
+            total_companies = total_result.count or 0
+            with_skills = client.table("companies").select("id", count="exact").not_.is_("skill_ids", "null").execute()
+            companies_with_skills = with_skills.count or 0
+            if total_companies > 0:
+                skill_fill_rate = round(companies_with_skills / total_companies * 100, 1)
+                skill_fill_details["db_fill_rate"] = skill_fill_rate
+                skill_fill_details["companies_with_skill_ids"] = companies_with_skills
+                skill_fill_details["total_companies"] = total_companies
+                skill_fill_details["status"] = "measured"
+    except Exception as e:
+        skill_fill_details["db_error"] = str(e)
+
+    skill_coverage = skill_fill_rate if skill_fill_rate is not None else 0
+    status = check_coverage_and_update_mode(
+        industry_coverage, location_coverage, skill_coverage
+    )
+    return {
+        "field_modes": dict(config.field_modes),
+        "global_mode": config.mode,
+        "coverage": status["coverage"],
+        "thresholds": status["thresholds"],
+        "per_field_status": status["per_field_status"],
+        "zero_result_counts": get_zero_result_stats(),
+        "skill_fill_rate": skill_fill_details,
+        "search_metrics": summary,
+    }
+
+
+@router.post("/metrics/fallback/mode/{mode}")
+def set_fallback_mode_endpoint(mode: str, field: str = None):
+    """Set fallback deprecation mode (global or per-field). Requires debug mode."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+    valid_modes = ["enabled", "warning", "soft_disabled", "hard_disabled"]
+    if mode not in valid_modes:
+        raise HTTPException(status_code=400, detail=f"Invalid mode. Must be one of: {valid_modes}")
+    valid_fields = ["industry", "location", "skill", None]
+    if field not in valid_fields:
+        raise HTTPException(status_code=400, detail=f"Invalid field. Must be one of: {[f for f in valid_fields if f]}")
+    from graph.components.search.fallback_config import set_fallback_mode, get_fallback_config
+    config = get_fallback_config()
+    if field:
+        old_mode = config.field_modes.get(field, config.mode)
+        set_fallback_mode(mode, field=field)
+        return {
+            "status": "updated",
+            "field": field,
+            "old_mode": old_mode,
+            "new_mode": mode,
+            "field_modes": dict(config.field_modes),
+            "message": f"Fallback mode for {field} changed from '{old_mode}' to '{mode}'"
+        }
+    old_mode = config.mode
+    set_fallback_mode(mode)
+    return {
+        "status": "updated",
+        "old_mode": old_mode,
+        "new_mode": mode,
+        "field_modes": dict(config.field_modes),
+        "message": f"Global fallback mode changed from '{old_mode}' to '{mode}'"
+    }
+
+
+@router.get("/debug/context/{thread_id}")
+async def debug_get_context(thread_id: str):
+    """Debug endpoint to get conversation context for testing. Requires debug mode."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+    try:
+        from graph.workflow.graph import get_enhanced_workflow
+        workflow = await get_enhanced_workflow()
+        checkpointer = workflow.checkpointer
+        if checkpointer:
+            config = {"configurable": {"thread_id": thread_id}}
+            state_snapshot = await checkpointer.aget(config)
+            if state_snapshot and state_snapshot.values:
+                state = state_snapshot.values
+                return {
+                    "thread_id": thread_id,
+                    "conversation_context": state.get("conversation_context", {}),
+                    "active_context": state.get("active_context", {}),
+                    "current_search": state.get("conversation_context", {}).get("current_search", {}),
+                    "shown_companies": state.get("conversation_context", {}).get("shown_companies", []),
+                    "turn_count": state.get("conversation_context", {}).get("turn_count", 0),
+                    "timestamp": datetime.utcnow().isoformat()
+                }
+        return {
+            "thread_id": thread_id,
+            "conversation_context": {},
+            "active_context": {},
+            "current_search": {},
+            "shown_companies": [],
+            "turn_count": 0,
+            "error": "No conversation state found for this thread",
+            "timestamp": datetime.utcnow().isoformat()
+        }
+    except Exception as e:
+        return {
+            "thread_id": thread_id,
+            "error": f"Failed to retrieve context: {str(e)}",
+            "timestamp": datetime.utcnow().isoformat()
         }

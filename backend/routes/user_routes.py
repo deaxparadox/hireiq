@@ -1,0 +1,323 @@
+# backend/routes/user_routes.py
+"""
+User profile, role, conversations, GDPR delete, and data-summary endpoints.
+Extracted from main.py to slim main and group user-related API (client feedback refactor).
+"""
+
+from fastapi import APIRouter, HTTPException, Request
+from typing import Optional
+import logging
+
+from config.settings import settings
+from middleware.auth import get_current_user
+from models.profile import (
+    split_profile,
+    merge_profile,
+    CandidateProfile,
+    SearchBrief,
+    PrivateFactSheet,
+)
+from utils.db_auth import (
+    sync_profile_to_database,
+    get_user_profile,
+    get_user_conversations,
+    is_database_available,
+    db_auth_manager,
+)
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(tags=["user"])
+
+
+@router.get("/user/profile")
+async def get_user_profile_endpoint(request: Request):
+    """Get current authenticated user's profile. Returns three documents (Story 7) + merged profile for backward compatibility."""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        logger.info(f"👤 GET_USER_PROFILE: {current_user.email}")
+        profile = await get_user_profile(current_user.id)
+        if profile:
+            logger.info(f"   - Profile found: {len(profile)} fields")
+            cp, sb, pf = split_profile(profile)
+            return {
+                "profile": profile,
+                "candidate_profile": cp.to_dict(),
+                "search_brief": sb.to_dict(),
+                "private_fact_sheet": pf.to_dict(),
+                "user_email": current_user.email,
+                "profile_exists": True,
+                "field_count": len(profile),
+            }
+        return {
+            "profile": {},
+            "candidate_profile": {},
+            "search_brief": {},
+            "private_fact_sheet": {},
+            "user_email": current_user.email,
+            "profile_exists": False,
+            "field_count": 0,
+        }
+    except Exception as e:
+        logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
+
+
+@router.get("/user/public-profile")
+async def get_public_profile_endpoint(request: Request):
+    """Return CandidateProfile only (for future employer agent / outreach). Story 7."""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        profile = await get_user_profile(current_user.id)
+        if not profile:
+            return {"candidate_profile": {}}
+        cp, _, _ = split_profile(profile)
+        return {"candidate_profile": cp.to_dict()}
+    except Exception as e:
+        logger.error(f"❌ GET_PUBLIC_PROFILE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get public profile")
+
+
+@router.put("/user/profile")
+async def update_user_profile_endpoint(request: Request):
+    """
+    Update authenticated user's profile in database.
+    Accepts either three documents (Story 7) or legacy profile_data.
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        body = await request.json()
+        session_id = body.get("session_id")
+        # Story 7: accept three-document payload
+        if body.get("candidate_profile") is not None or body.get("search_brief") is not None or body.get("private_fact_sheet") is not None:
+            cp = CandidateProfile(**(body.get("candidate_profile") or {}))
+            sb = SearchBrief(**(body.get("search_brief") or {}))
+            pf = PrivateFactSheet(**(body.get("private_fact_sheet") or {}))
+            profile_data = merge_profile(cp, sb, pf)
+            cleaned_profile = {k: v for k, v in profile_data.items() if v is not None}
+            logger.info(f"👤 UPDATE_USER_PROFILE (three-doc): {current_user.email}")
+        else:
+            profile_data = body.get("profile_data", {})
+            cleaned_profile = {}
+            for key, value in profile_data.items():
+                if key in ['skills', 'languages', 'certifications', 'portfolio_links', 'published_works', 'interests_hobbies']:
+                    if isinstance(value, str):
+                        cleaned_profile[key] = None if value.strip() in ['', 'None', 'null', 'undefined', 'none'] else [item.strip() for item in value.split(',') if item.strip()] or None
+                    elif isinstance(value, list):
+                        items = [str(item).strip() for item in value if item and str(item).strip() not in ['', 'None', 'null', 'undefined', 'none']]
+                        cleaned_profile[key] = items if items else None
+                    else:
+                        cleaned_profile[key] = None
+                elif key in ['work_preferences', 'target_company_type', 'remote_preference']:
+                    if value is not None and value != "" and value != []:
+                        cleaned_value = str(value).lower().strip()
+                        if key == 'work_preferences' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                            cleaned_profile[key] = cleaned_value
+                        elif key == 'remote_preference' and cleaned_value in ['remote', 'hybrid', 'onsite', 'flexible']:
+                            cleaned_profile[key] = cleaned_value
+                        elif key == 'target_company_type' and cleaned_value in ['startup', 'scaleup', 'mid-size', 'enterprise', 'public', 'private']:
+                            cleaned_profile[key] = cleaned_value
+                elif key == 'career_priority':
+                    if value is not None and value != "" and str(value).strip().lower() in ('growth', 'stability', 'balanced'):
+                        cleaned_profile[key] = str(value).strip().lower()
+                elif key == 'target_salary':
+                    if value is not None and value != "":
+                        try:
+                            v = int(value)
+                            if v >= 0:
+                                cleaned_profile[key] = v
+                        except (ValueError, TypeError):
+                            pass
+                else:
+                    if value is not None and value != "" and value != []:
+                        cleaned_profile[key] = value
+            logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
+        save_result = await sync_profile_to_database(current_user.id, current_user.email, cleaned_profile)
+        if save_result:
+            if session_id:
+                try:
+                    from graph.workflow.graph import get_enhanced_workflow
+                    workflow = await get_enhanced_workflow()
+                    config = {"configurable": {"thread_id": session_id}}
+                    current_state = await workflow.aget_state(config)
+                    if current_state and current_state.values:
+                        await workflow.aupdate_state(config, {**current_state.values, "profile": cleaned_profile})
+                except Exception as e:
+                    logger.warning(f"⚠️ Could not update conversation state: {e}")
+            return {"success": True, "message": "Profile updated successfully", "profile": cleaned_profile, "fields_updated": len(cleaned_profile)}
+        raise HTTPException(status_code=500, detail="Failed to save profile to database")
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ UPDATE_USER_PROFILE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
+
+
+@router.get("/user/role")
+async def get_user_role(request: Request):
+    """Get the current user's role from app_metadata."""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    try:
+        if not settings.supabase_service_key:
+            return {"role": "user", "source": "fallback"}
+        from supabase import create_client
+        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
+        if user_data.user:
+            role = user_data.user.app_metadata.get('role', 'user')
+            return {"role": role, "user_id": current_user.id, "source": "app_metadata"}
+        return {"role": "user", "source": "default"}
+    except Exception as e:
+        logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
+        return {"role": "user", "source": "error_fallback"}
+
+
+@router.get("/user/conversations")
+async def get_user_conversations_endpoint(request: Request, limit: int = 10):
+    """Get authenticated user's recent conversations"""
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        logger.info(f"📚 GET_USER_CONVERSATIONS: {current_user.email}")
+        logger.info(f"   - Limit: {limit}")
+
+        conversations = await get_user_conversations(current_user.id, limit)
+
+        logger.info(f"   - Found: {len(conversations)} conversations")
+
+        return {
+            "conversations": conversations,
+            "user_email": current_user.email,
+            "total": len(conversations),
+            "limit": limit
+        }
+
+    except Exception as e:
+        logger.error(f"❌ GET_USER_CONVERSATIONS FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get conversations: {str(e)}")
+
+
+@router.delete("/user/delete-all-data")
+async def delete_all_user_data(request: Request):
+    """
+    GDPR Compliance: Delete all user data
+    Removes: profile, conversations, interactions, behavior analytics
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        user_id = current_user.id
+        email = current_user.email
+
+        logger.info(f"🗑️ GDPR DELETE: Starting complete data deletion for {email}")
+
+        deletion_results = {}
+
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+
+        tables_to_delete = [
+            "user_profiles",
+            "conversation_sessions",
+            "interaction_logs",
+            "user_behavior_summary",
+            "user_industry_patterns"
+        ]
+
+        for table in tables_to_delete:
+            try:
+                result = db_auth_manager.supabase.table(table).delete().eq("user_id", user_id).execute()
+                deleted_count = len(result.data) if result.data else 0
+                deletion_results[table] = {
+                    "deleted": deleted_count,
+                    "success": True
+                }
+                logger.info(f"   - {table}: {deleted_count} records deleted")
+            except Exception as e:
+                deletion_results[table] = {
+                    "deleted": 0,
+                    "success": False,
+                    "error": str(e)
+                }
+                logger.error(f"   - {table}: deletion failed - {e}")
+
+        total_deleted = sum(r.get("deleted", 0) for r in deletion_results.values())
+        success_count = sum(1 for r in deletion_results.values() if r.get("success"))
+
+        logger.info(f"✅ GDPR DELETE: Completed for {email}")
+        logger.info(f"   - Tables processed: {len(tables_to_delete)}")
+        logger.info(f"   - Successful deletions: {success_count}")
+        logger.info(f"   - Total records deleted: {total_deleted}")
+
+        return {
+            "message": "User data deletion completed",
+            "user_email": email,
+            "deletion_results": deletion_results,
+            "summary": {
+                "tables_processed": len(tables_to_delete),
+                "successful_deletions": success_count,
+                "total_records_deleted": total_deleted,
+                "gdpr_compliant": success_count == len(tables_to_delete)
+            }
+        }
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"❌ GDPR DELETE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Data deletion failed: {str(e)}")
+
+
+@router.get("/user/data-summary")
+async def get_user_data_summary(request: Request):
+    """
+    Show user what data they have before deletion (GDPR transparency)
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        user_id = current_user.id
+
+        if not db_auth_manager.is_available():
+            raise HTTPException(status_code=500, detail="Database not available")
+
+        data_summary = {}
+        tables_to_check = [
+            "user_profiles",
+            "conversation_sessions",
+            "interaction_logs",
+            "user_behavior_summary",
+            "user_industry_patterns"
+        ]
+
+        for table in tables_to_check:
+            try:
+                result = db_auth_manager.supabase.table(table).select("*", count="exact").eq("user_id", user_id).execute()
+                data_summary[table] = result.count or 0
+            except Exception as e:
+                data_summary[table] = f"Error: {str(e)}"
+
+        return {
+            "user_email": current_user.email,
+            "data_summary": data_summary,
+            "total_records": sum(v for v in data_summary.values() if isinstance(v, int)),
+            "gdpr_note": "You can delete all this data using DELETE /user/delete-all-data"
+        }
+
+    except Exception as e:
+        logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")
