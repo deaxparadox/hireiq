@@ -10,6 +10,10 @@ import { debugLog } from '../../lib/debugLog';
 interface UpgradePlanModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** When true, used inside UnifiedSettingsModal; only render content (no header). */
+  hideHeader?: boolean;
+  /** When true, fill container instead of fixed overlay (e.g. inside UnifiedSettingsModal). */
+  embedInPage?: boolean;
 }
 
 type PlanCategory = 'personal' | 'teams';
@@ -118,15 +122,20 @@ const TABS: { key: PlanCategory; label: string; icon: typeof User }[] = [
   { key: 'teams', label: 'Teams', icon: Users },
 ];
 
-const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) => {
+const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hideHeader, embedInPage }) => {
   const [activeTab, setActiveTab] = useState<PlanCategory>('personal');
 
   const plans = activeTab === 'personal' ? PERSONAL_PLANS : TEAMS_PLANS;
 
   if (!isOpen) return null;
 
+  const wrapperClass = embedInPage
+    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-background)]'
+    : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]';
+
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]">
+    <div className={wrapperClass}>
+      {!hideHeader && (
       <div className="shrink-0 px-4 sm:px-6 py-5 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -146,6 +155,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose }) 
           </button>
         </div>
       </div>
+      )}
 
       {/* Tab Navigation */}
       <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)]">

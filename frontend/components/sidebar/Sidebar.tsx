@@ -25,7 +25,6 @@ import { useToast } from '../ui/Toast';
 import { API_URL } from '@/lib/config';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../ui/ConfirmModal';
-import UpgradePlanModal from '../settings/UpgradePlanModal';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -44,7 +43,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const profileButtonRef = useRef<HTMLAnchorElement>(null);
   const [userRole, setUserRole] = useState<string>('user');
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showDeleteDataConfirm, setShowDeleteDataConfirm] = useState(false);
 
   const { user, signOut, session } = useAuth();
@@ -188,16 +186,16 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         router.push('/app/settings');
         break;
       case 'language':
-        router.push('/app/language');
+        router.push('/app/settings?tab=language');
         break;
       case 'tasks':
-        router.push('/app/tasks');
+        router.push('/app/settings?tab=tasks');
         break;
       case 'help':
-        router.push('/app/help');
+        router.push('/app/settings?tab=help');
         break;
       case 'upgrade':
-        setShowUpgradeModal(true);
+        router.push('/app/settings?tab=upgrade');
         break;
       default:
         debugLog(`Unhandled action: ${action}`);
@@ -439,11 +437,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           <div className="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 w-2 h-2 bg-gray-900 rotate-45"></div>
         </div>
       )}
-
-      <UpgradePlanModal
-        isOpen={showUpgradeModal}
-        onClose={() => setShowUpgradeModal(false)}
-      />
 
       <ConfirmModal
         isOpen={showDeleteDataConfirm}

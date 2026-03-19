@@ -14,6 +14,8 @@ interface LanguageSelectorProps {
   anchorPosition?: { x: number; y: number };
   embedInPage?: boolean;
   backRoute?: string;
+  /** When true, used inside UnifiedSettingsModal; only render content (no header). */
+  hideHeader?: boolean;
 }
 
 interface Language {
@@ -48,7 +50,7 @@ const TABS: { key: RegionFilter; label: string }[] = [
   { key: 'asia', label: 'Asia' },
 ];
 
-const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, embedInPage, backRoute }) => {
+const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, embedInPage, backRoute, hideHeader }) => {
   const router = useRouter();
   const { settings, updateSettings } = useSettings();
   const [activeTab, setActiveTab] = useState<RegionFilter>('all');
@@ -85,19 +87,20 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
 
   return (
     <div className={wrapperClass}>
-      <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center gap-4">
-          {embedInPage && (
-            <button
-              onClick={handleBack}
-              aria-label="Back"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
-            </button>
-          )}
-          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Language</h2>
-          {!embedInPage && (
+      {!hideHeader && (
+        <div className="px-6 py-4 border-b border-gray-200 bg-white">
+          <div className="flex items-center gap-4">
+            {embedInPage && (
+              <button
+                onClick={handleBack}
+                aria-label="Back"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+              </button>
+            )}
+            <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Language</h2>
+            {!embedInPage && (
             <button
               onClick={onClose}
               aria-label="Close"
@@ -105,9 +108,10 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
             >
               <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
             </button>
-          )}
+            )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Tab Navigation */}
       <div className="border-b border-gray-200 bg-white">

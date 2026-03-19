@@ -446,90 +446,12 @@ class CompanyDisplayService:
 # Global service instance
 company_display_service = CompanyDisplayService()
 
-# ===================================================================
-# backend/utils/profile_sanitizer.py
-"""
-Profile sanitization utilities for frontend safety
-"""
+# Single source of truth: re-export from utils.profile_sanitizer (client feedback: no duplicate implementations)
+try:
+    from utils.profile_sanitizer import prepare_profile_for_frontend, prepare_extracted_for_profile
+except ImportError:
+    def prepare_profile_for_frontend(profile):  # type: ignore[misc]
+        return profile or {}
 
-from typing import Dict, Any, List
-from datetime import datetime
-
-def prepare_profile_for_frontend(profile: Dict[str, Any]) -> Dict[str, Any]:
-    """Sanitize profile data for frontend consumption"""
-    
-    if not profile:
-        return {}
-    
-    sanitized = {}
-    
-    # Safe fields to include
-    safe_fields = {
-        'name', 'current_role', 'career_goal', 'years_experience',
-        'skills', 'education', 'location', 'work_preferences',
-        'target_industry', 'target_company_type', 'company',
-        'profile_completeness', 'last_updated'
-    }
-    
-    for field, value in profile.items():
-        if field in safe_fields and value is not None:
-            # Handle different data types
-            if isinstance(value, set):
-                sanitized[field] = list(value)
-            elif isinstance(value, datetime):
-                sanitized[field] = value.isoformat()
-            elif isinstance(value, (str, int, float, bool, list)):
-                sanitized[field] = value
-            elif isinstance(value, dict):
-                sanitized[field] = _sanitize_nested_dict(value)
-    
-    return sanitized
-
-def prepare_extracted_for_profile(extracted: Dict[str, Any]) -> Dict[str, Any]:
-    """Sanitize extracted fields for frontend"""
-    
-    if not extracted:
-        return {}
-    
-    sanitized = {}
-    
-    # Safe extracted fields
-    safe_fields = {
-        'target_industry', 'location', 'target_company_type', 'company',
-        'current_role', 'career_goal', 'skills', 'years_experience',
-        'work_preferences', 'education'
-    }
-    
-    for field, value in extracted.items():
-        if field in safe_fields and value is not None:
-            if isinstance(value, (str, int, float, bool)):
-                sanitized[field] = value
-            elif isinstance(value, list):
-                # Clean list items
-                sanitized[field] = [item for item in value if isinstance(item, (str, int, float))]
-            elif isinstance(value, set):
-                sanitized[field] = list(value)
-
-    # FIX: Add company_type alias for frontend compatibility
-    # Frontend expects "company_type" but backend uses "target_company_type"
-    if 'target_company_type' in sanitized:
-        sanitized['company_type'] = sanitized['target_company_type']
-
-    return sanitized
-
-def _sanitize_nested_dict(data: Dict[str, Any]) -> Dict[str, Any]:
-    """Sanitize nested dictionary"""
-    
-    sanitized = {}
-    
-    for key, value in data.items():
-        if isinstance(value, (str, int, float, bool)):
-            sanitized[key] = value
-        elif isinstance(value, list):
-            sanitized[key] = [item for item in value if isinstance(item, (str, int, float))]
-        elif isinstance(value, set):
-            sanitized[key] = list(value)
-        elif isinstance(value, datetime):
-            sanitized[key] = value.isoformat()
-    
-    return sanitized
+    def prepare_extracted_for_profile(extracted):  # type: ignore[misc]
+        return extracted or {}

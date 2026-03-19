@@ -2,6 +2,10 @@
 
 import React, { createContext, useContext } from 'react';
 
+/**
+ * App shell context: shared state for the app layout (session, profile, new-chat, file upload).
+ * Provided by app/app/layout.tsx. Use useAppShell() only inside AppShellProvider.
+ */
 export interface AppShellContextValue {
   sessionId: string;
   setSessionId: (id: string) => void;

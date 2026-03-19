@@ -17,6 +17,8 @@ interface SettingsModalProps {
   userToken?: string;
   embedInPage?: boolean;
   backRoute?: string;
+  /** When true, used inside UnifiedSettingsModal; only render content (no header). */
+  hideHeader?: boolean;
 }
 
 type SettingsTab = 'notifications' | 'appearance' | 'privacy';
@@ -27,7 +29,7 @@ const TABS: { key: SettingsTab; label: string; icon: typeof Bell }[] = [
   { key: 'privacy', label: 'Privacy', icon: Shield },
 ];
 
-const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToken, embedInPage, backRoute }) => {
+const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToken, embedInPage, backRoute, hideHeader }) => {
   const router = useRouter();
   const { settings, updateSettings } = useSettings();
   const toast = useToast();
@@ -90,49 +92,53 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
 
   return (
     <div className={wrapperClass}>
-      <div className="px-6 py-4 border-b border-gray-200 bg-white">
-        <div className="flex items-center gap-4">
-          {embedInPage && (
-            <button
-              onClick={handleBack}
-              aria-label="Back"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
-            </button>
-          )}
-          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h2>
-          {!embedInPage && (
-            <button
-              onClick={onClose}
-              aria-label="Close"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-            </button>
-          )}
-        </div>
-      </div>
+      {!hideHeader && (
+        <>
+          <div className="px-6 py-4 border-b border-gray-200 bg-white">
+            <div className="flex items-center gap-4">
+              {embedInPage && (
+                <button
+                  onClick={handleBack}
+                  aria-label="Back"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                </button>
+              )}
+              <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h2>
+              {!embedInPage && (
+                <button
+                  onClick={onClose}
+                  aria-label="Close"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                >
+                  <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+                </button>
+              )}
+            </div>
+          </div>
 
-      {/* Tab Navigation */}
-      <div className="border-b border-gray-200 bg-white">
-        <nav className="flex px-6 gap-8">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
-                activeTab === tab.key
-                  ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                  : 'border-transparent text-gray-500 hover:text-gray-700'
-              }`}
-              onClick={() => setActiveTab(tab.key)}
-            >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-      </div>
+          {/* Tab Navigation */}
+          <div className="border-b border-gray-200 bg-white">
+            <nav className="flex px-6 gap-8">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.key}
+                  className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+                    activeTab === tab.key
+                      ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                  }`}
+                  onClick={() => setActiveTab(tab.key)}
+                >
+                  <tab.icon className="w-4 h-4" />
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </>
+      )}
 
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
