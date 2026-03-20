@@ -310,44 +310,15 @@ class UserProfile(BaseModel):
 class CandidateProfile(BaseModel):
     """Public-facing profile — shared with employer agents after consent."""
 
-    professional_summary: Optional[str] = Field(None, max_length=5000)
-    current_role: Optional[str] = Field(None, max_length=200)
+    professional_summary: Optional[str] = None
+    current_role: Optional[str] = None
     resume_work_experience: Optional[List[Dict[str, Any]]] = None
     resume_education: Optional[List[Dict[str, Any]]] = None
     resume_skills: Optional[List[str]] = None
     quantified_achievements: Optional[List[str]] = None
-    resume_full_name: Optional[str] = Field(None, max_length=100)
-    resume_email: Optional[str] = Field(None, max_length=255)
-    working_language_pref: Optional[str] = Field(None, max_length=500)
-
-    @validator("resume_email")
-    def validate_resume_email(cls, v):
-        if v is None or not v or not str(v).strip():
-            return v
-        s = str(v).strip()
-        if "@" not in s or len(s) > 255:
-            raise ValueError("Invalid email")
-        return s
-
-    @validator("resume_work_experience", "resume_education")
-    def validate_list_of_dicts(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        if len(v) > 50:
-            raise ValueError("List too long")
-        return v
-
-    @validator("resume_skills", "quantified_achievements")
-    def validate_list_of_strs(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        if len(v) > 200:
-            raise ValueError("List too long")
-        return [str(x).strip() for x in v if x is not None and str(x).strip()][:200]
+    resume_full_name: Optional[str] = None
+    resume_email: Optional[str] = None
+    working_language_pref: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Export as dict for API/DB merge (only non-None keys)."""
@@ -357,60 +328,17 @@ class CandidateProfile(BaseModel):
 class SearchBrief(BaseModel):
     """Agent-facing brief — drives search and matching. Never shared with employers."""
 
-    target_role: Optional[str] = Field(None, max_length=200)
-    target_industry: Optional[str] = Field(None, max_length=200)
-    target_location: Optional[str] = Field(None, max_length=200)
-    target_company_type: Optional[str] = Field(None, max_length=200)
-    target_salary: Optional[int] = Field(None, ge=0, le=10_000_000)
-    min_salary_fulltime: Optional[int] = Field(None, ge=0, le=10_000_000)
-    remote_preference: Optional[str] = Field(None, max_length=20)
-    career_priority: Optional[str] = Field(None, max_length=20)
+    target_role: Optional[str] = None
+    target_industry: Optional[str] = None
+    target_location: Optional[str] = None
+    target_company_type: Optional[str] = None
+    target_salary: Optional[int] = None
+    min_salary_fulltime: Optional[int] = None
+    remote_preference: Optional[str] = None
+    career_priority: Optional[str] = None
     deal_breakers: Optional[List[str]] = None
-    visa_sponsorship_required: Optional[str] = Field(None, max_length=10)
-    availability_to_start: Optional[str] = Field(None, max_length=20)
-
-    @validator("remote_preference")
-    def validate_remote_preference(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("remote", "hybrid", "onsite", "flexible")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
-
-    @validator("career_priority")
-    def validate_career_priority(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("growth", "stability", "balanced")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
-
-    @validator("visa_sponsorship_required")
-    def validate_visa(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        if str(v).strip().lower() not in ("yes", "no"):
-            raise ValueError("Must be 'yes' or 'no'")
-        return str(v).strip().lower()
-
-    @validator("availability_to_start")
-    def validate_availability_brief(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("immediately", "2_weeks", "1_month", "2_months", "3_months")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
-
-    @validator("deal_breakers")
-    def validate_deal_breakers(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        return [str(x).strip() for x in v if x is not None and str(x).strip()][:50]
+    visa_sponsorship_required: Optional[str] = None
+    availability_to_start: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return self.dict(exclude_none=True)
@@ -420,20 +348,10 @@ class PrivateFactSheet(BaseModel):
     """Candidate-only facts — never shared, not even with employer agent."""
 
     other_applications: Optional[List[Dict[str, Any]]] = None
-    negotiation_notes: Optional[str] = Field(None, max_length=5000)
-    urgency_level: Optional[str] = Field(None, max_length=100)
-    personal_context: Optional[str] = Field(None, max_length=5000)
+    negotiation_notes: Optional[str] = None
+    urgency_level: Optional[str] = None
+    personal_context: Optional[str] = None
     rejection_history: Optional[List[Dict[str, Any]]] = None
-
-    @validator("other_applications", "rejection_history")
-    def validate_list_of_dicts_private(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        if len(v) > 100:
-            raise ValueError("List too long")
-        return v
 
     def to_dict(self) -> Dict[str, Any]:
         return self.dict(exclude_none=True)

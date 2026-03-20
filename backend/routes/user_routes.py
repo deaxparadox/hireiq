@@ -233,9 +233,7 @@ async def delete_all_user_data(request: Request):
             "conversation_sessions",
             "interaction_logs",
             "user_behavior_summary",
-            "user_industry_patterns",
-            "saved_companies",
-            "shortlisted_jobs",
+            "user_industry_patterns"
         ]
 
         for table in tables_to_delete:
@@ -257,20 +255,6 @@ async def delete_all_user_data(request: Request):
 
         total_deleted = sum(r.get("deleted", 0) for r in deletion_results.values())
         success_count = sum(1 for r in deletion_results.values() if r.get("success"))
-
-        try:
-            from utils.audit_log import log_audit_event
-            log_audit_event(
-                action="GDPR_DELETE",
-                actor_id=user_id,
-                actor_email=email,
-                target_type="user",
-                target_id=user_id,
-                details={"tables": tables_to_delete, "total_deleted": total_deleted, "success_count": success_count},
-                ip_address=request.client.host if request.client else None,
-            )
-        except Exception as audit_err:
-            logger.warning("Audit log GDPR_DELETE failed: %s", audit_err)
 
         logger.info(f"✅ GDPR DELETE: Completed for {email}")
         logger.info(f"   - Tables processed: {len(tables_to_delete)}")
@@ -317,9 +301,7 @@ async def get_user_data_summary(request: Request):
             "conversation_sessions",
             "interaction_logs",
             "user_behavior_summary",
-            "user_industry_patterns",
-            "saved_companies",
-            "shortlisted_jobs",
+            "user_industry_patterns"
         ]
 
         for table in tables_to_check:

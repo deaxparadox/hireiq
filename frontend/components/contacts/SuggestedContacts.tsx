@@ -75,10 +75,6 @@ export default function SuggestedContacts({
   const fetchContacts = async () => {
     setLoading(true);
     setError(null);
-    if (!companyId && !companyName) {
-      setLoading(false);
-      return;
-    }
 
     try {
       // Build query parameters

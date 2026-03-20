@@ -232,23 +232,6 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
             user = await jwt_validator.validate_token(token)
             if user:
                 logger.info("Authenticated request: %s -> %s", user.email, request.url.path)
-                # Audit auth for state-changing or admin paths (avoid logging every GET)
-                method = request.method.upper()
-                path = request.url.path or ""
-                if method != "GET" or "/admin/" in path or "/user/" in path:
-                    try:
-                        from utils.audit_log import log_audit_event
-                        log_audit_event(
-                            action="AUTH_SUCCESS",
-                            actor_id=user.id,
-                            actor_email=user.email,
-                            target_type="api",
-                            target_id=None,
-                            details={"path": path, "method": method},
-                            ip_address=request.client.host if request.client else None,
-                        )
-                    except Exception:
-                        pass
             else:
                 logger.warning("Invalid token for request: %s", request.url.path)
 
