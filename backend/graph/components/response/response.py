@@ -694,7 +694,7 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         
         # User profile for personalization
         "user_profile": profile,
-        "user_name": profile.get("name"),
+        "user_name": profile.get("resume_full_name"),
         "user_role": profile.get("current_role"),
         "user_goal": profile.get("target_role"),  # Using target_role instead of deprecated career_goal
         "user_experience": profile.get("years_experience"),

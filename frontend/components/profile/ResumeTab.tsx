@@ -6,7 +6,6 @@ import {
   PlusIcon,
   TrashIcon,
   DocumentArrowUpIcon,
-  LinkIcon,
 } from '@heroicons/react/24/outline';
 
 // Types for resume data structures
@@ -29,26 +28,6 @@ interface WorkExperience {
   city: string;
   country: string;
   description: string;
-}
-
-interface Project {
-  id: string;
-  name: string;
-  description: string;
-  technologies: string;
-  url: string;
-}
-
-interface Achievement {
-  id: string;
-  title: string;
-  description: string;
-}
-
-interface PublishedWork {
-  id: string;
-  title: string;
-  url: string;
 }
 
 interface ResumeTabProps {
@@ -106,20 +85,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     const qa = profileData.quantified_achievements;
     return Array.isArray(qa) ? qa : (typeof qa === 'string' && qa ? [qa] : []);
   };
-  const getProjects = (): Project[] => {
-    const projects = asArray(profileData.resume_projects);
-    return projects.map((p: any) => ({ ...p, id: p.id || generateId() }));
-  };
-  const getLanguages = (): string[] => asArray(profileData.resume_languages) as string[];
-  const getAchievements = (): Achievement[] => {
-    const achievements = asArray(profileData.resume_achievements);
-    return achievements.map((a: any) => ({ ...a, id: a.id || generateId() }));
-  };
-  const getPublishedWorks = (): PublishedWork[] => {
-    const works = asArray(profileData.resume_published_works);
-    return works.map((w: any) => ({ ...w, id: w.id || generateId() }));
-  };
-  const getInterests = (): string[] => safeArray(profileData.resume_interests);
 
   // Education handlers
   const addEducation = () => {
@@ -205,81 +170,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
   };
 
   // Project handlers
-  const addProject = () => {
-    const newProject: Project = {
-      id: generateId(),
-      name: '',
-      description: '',
-      technologies: '',
-      url: '',
-    };
-    onFieldChange('resume_projects', [...getProjects(), newProject]);
-  };
-
-  const updateProject = (id: string, field: keyof Project, value: string) => {
-    const updated = getProjects().map(proj =>
-      proj.id === id ? { ...proj, [field]: value } : proj
-    );
-    onFieldChange('resume_projects', updated);
-  };
-
-  const removeProject = (id: string) => {
-    onFieldChange('resume_projects', getProjects().filter(proj => proj.id !== id));
-  };
-
-  // Languages handlers
-  const handleLanguagesChange = (value: string) => {
-    const languages = value.split(',').map(s => s.trim()).filter(s => s);
-    onFieldChange('resume_languages', languages);
-  };
-
-  // Achievement handlers
-  const addAchievement = () => {
-    const newAchievement: Achievement = {
-      id: generateId(),
-      title: '',
-      description: '',
-    };
-    onFieldChange('resume_achievements', [...getAchievements(), newAchievement]);
-  };
-
-  const updateAchievement = (id: string, field: keyof Achievement, value: string) => {
-    const updated = getAchievements().map(ach =>
-      ach.id === id ? { ...ach, [field]: value } : ach
-    );
-    onFieldChange('resume_achievements', updated);
-  };
-
-  const removeAchievement = (id: string) => {
-    onFieldChange('resume_achievements', getAchievements().filter(ach => ach.id !== id));
-  };
-
-  // Published Works handlers
-  const addPublishedWork = () => {
-    const newWork: PublishedWork = {
-      id: generateId(),
-      title: '',
-      url: '',
-    };
-    onFieldChange('resume_published_works', [...getPublishedWorks(), newWork]);
-  };
-
-  const updatePublishedWork = (id: string, field: keyof PublishedWork, value: string) => {
-    const updated = getPublishedWorks().map(work =>
-      work.id === id ? { ...work, [field]: value } : work
-    );
-    onFieldChange('resume_published_works', updated);
-  };
-
-  const removePublishedWork = (id: string) => {
-    onFieldChange('resume_published_works', getPublishedWorks().filter(work => work.id !== id));
-  };
-
-  // Interests handlers
-  const handleInterestsChange = (value: string) => {
-    const interests = value.split(',').map(s => s.trim()).filter(s => s);
-    onFieldChange('resume_interests', interests);
-  };
 
   // Common input styles
   const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-[var(--color-border)] focus:border-[var(--color-accent)] focus:outline-none";
