@@ -297,18 +297,19 @@ class ConversationState(TypedDict):
     # Search context - canonical search parameters (SearchContext dataclass serialized)
     # Written by: context_memory node, read by: search, routing, response nodes
     search_context: Optional[Dict[str, Any]]
+    query_rewrite_metadata: Optional[Dict[str, Any]]
 
     # Workflow step tracking - used by search, enrichment, post_search_context nodes
-    workflow_step: Optional[str]  # e.g., "search_complete", "enrichment_complete", etc.
+    
 
     # Search completion flag - used by search node and routing decisions
-    search_completed: bool
+    
 
     # Post-search context completion - used by post_search_context and enrichment nodes
-    post_search_context_completed: bool
+    
 
     # Enrichment completion flag - used by enrichment and feedback nodes
-    enrichment_completed: bool
+    
 
     # Action inference results - used by action_inference node and routing
     action_inference_result: Optional[Dict[str, Any]]
