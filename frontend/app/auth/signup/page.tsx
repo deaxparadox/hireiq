@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 /**
  * Redirect to landing page with signup modal.
  * Login/signup are now shown as modals over the landing page (/?auth=signup).
  */
-export default function SignupPage() {
+function SignupPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get('returnUrl') || '/app';
@@ -21,5 +21,12 @@ export default function SignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)]">
       <div className="auth-spinner w-8 h-8" aria-hidden />
     </div>
+  );
+}
+export default function SignUpPageWrapper() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+      <SignupPage />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import UnifiedSettingsModal from '@/components/settings/UnifiedSettingsModal';
 import type { SettingsTabKey } from '@/components/settings/UnifiedSettingsModal';
@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 
 const VALID_TABS: SettingsTabKey[] = ['settings', 'help', 'tasks', 'language', 'upgrade'];
 
-export default function SettingsPage() {
+function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { session } = useAuth();
@@ -28,5 +28,13 @@ export default function SettingsPage() {
         backRoute="/app/chat"
       />
     </div>
+  );
+}
+
+export default function SettingsPageWrapper() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+      <SettingsPage />
+    </Suspense>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProfileModal from '@/components/profile/ProfileModal';
 import { useAppShell } from '@/contexts/AppShellContext';
@@ -8,7 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { API_URL } from '@/lib/config';
 import type { ProfileData } from '@/types';
 
-export default function ProfilePage() {
+function ProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setProfile, sessionId } = useAppShell();
@@ -58,3 +58,10 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+export default function ProfilePageWrapper() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+      <ProfilePage />
+    </Suspense> )
+};

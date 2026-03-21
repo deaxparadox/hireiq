@@ -1,13 +1,13 @@
 'use client';
 
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Sidebar from '@/components/sidebar/Sidebar';
 import { useAuth } from '@/hooks/useAuth';
 import { AppShellProvider } from '@/contexts/AppShellContext';
 import { Menu, X } from 'lucide-react';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
@@ -138,5 +138,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </AppShellProvider>
+  );
+}
+
+export default function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+      <AppLayout>{children}</AppLayout>
+    </Suspense>
   );
 }
