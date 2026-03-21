@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import LoginModal from '@/components/auth/LoginModal';
@@ -13,7 +13,7 @@ interface LandingLayoutProps {
   currentPage?: LandingCurrentPage;
 }
 
-export default function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
+function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const authMode = searchParams.get('auth'); // 'login' | 'signup'
@@ -139,5 +139,13 @@ export default function LandingLayout({ children, currentPage = 'home' }: Landin
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function LandingLayoutWrapper({ children, currentPage }: LandingLayoutProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+      <LandingLayout currentPage={currentPage}>{children}</LandingLayout>
+    </Suspense>
   );
 }
