@@ -374,7 +374,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-empty">
         <DocumentTextIcon className="portfolio-empty-icon" />
-        <h3 className="portfolio-empty-title">Complete your profile to generate your persona</h3>
+        <h2 className="portfolio-empty-title">Complete your profile to generate your persona</h2>
         <p className="portfolio-empty-text">
           You have filled <strong>{filledFieldCount} fields</strong>
         </p>
@@ -389,7 +389,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-empty">
         <SparklesIcon className="portfolio-empty-icon" />
-        <h3 className="portfolio-empty-title">Generate Your Career Persona</h3>
+        <h2 className="portfolio-empty-title">Generate Your Career Persona</h2>
         <p className="portfolio-empty-text">
           You have filled <strong>{filledFieldCount} fields</strong> — ready to create your persona!
         </p>

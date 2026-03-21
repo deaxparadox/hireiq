@@ -61,9 +61,9 @@ export default function InlineJobCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
             <Briefcase className="w-3.5 h-3.5 text-[var(--color-accent)] flex-shrink-0" />
-            <h5 className="font-medium text-sm text-gray-900 truncate">
+            <p className="font-medium text-sm text-gray-900 truncate">
               {job.title}
-            </h5>
+            </p>
           </div>
 
           {/* Location & Salary */}

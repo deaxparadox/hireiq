@@ -105,7 +105,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                   <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
                 </button>
               )}
-              <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h2>
+              <h1 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Settings</h1>
               {!embedInPage && (
                 <button
                   onClick={onClose}
@@ -144,11 +144,11 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {activeTab === 'notifications' && 'Notification Preferences'}
             {activeTab === 'appearance' && 'Appearance Settings'}
             {activeTab === 'privacy' && 'Privacy & Data'}
-          </h3>
+          </h2>
           <p className="text-sm text-gray-500 leading-relaxed">
             {activeTab === 'notifications' && 'Control how and when you receive notifications about job matches and updates.'}
             {activeTab === 'appearance' && 'Customize how the application looks and feels.'}
@@ -291,7 +291,7 @@ interface SettingToggleProps {
 const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, checked, onChange }) => (
   <div className="flex items-center justify-between p-6 rounded-xl border border-gray-200 bg-white">
     <div>
-      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+      <p className="text-sm font-semibold text-gray-900">{title}</p>
       <p className="text-sm text-gray-500 mt-0.5">{description}</p>
     </div>
     <button

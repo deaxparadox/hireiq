@@ -75,9 +75,9 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
               <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
             </button>
           )}
-          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h1 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {TABS.find(t => t.key === activeTab)?.label ?? 'Settings'}
-          </h2>
+          </h1>
           {!embedInPage && (
             <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
               <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />

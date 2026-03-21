@@ -101,9 +101,9 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
         {/* Contact info */}
         <div className="flex-1 min-w-0">
           {/* Name */}
-          <h4 className="text-sm font-semibold text-gray-900 truncate">
+          <p className="text-sm font-semibold text-gray-900 truncate">
             {contact.full_name}
-          </h4>
+          </p>
 
           {/* Title */}
           {contact.current_title && (

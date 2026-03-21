@@ -107,7 +107,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
               <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
             </button>
           )}
-          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Help Center</h2>
+          <h1 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Help Center</h1>
           {!embedInPage && (
             <button
               onClick={onClose}
@@ -145,9 +145,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             Find Answers
-          </h3>
+          </h2>
           <p className="text-sm text-gray-500 leading-relaxed mb-6">
             Search our help center or browse by category to find what you need.
           </p>
@@ -165,9 +165,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
           </div>
 
           {/* Quick Links */}
-          <h4 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+          <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
             Quick Links
-          </h4>
+          </p>
           <div className="space-y-2">
             {[
               { icon: BookOpen, label: 'Guides' },

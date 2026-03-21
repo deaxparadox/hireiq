@@ -282,7 +282,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Reminders</h3>
+        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Reminders</h2>
         <button
           onClick={openCreateModal}
           className="flex items-center gap-2 px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors text-sm font-medium"
@@ -311,9 +311,9 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           <div className="w-14 h-14 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center mb-4">
             <Bell className="w-7 h-7 text-[var(--color-accent)]" />
           </div>
-          <h4 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
             No reminders yet
-          </h4>
+          </h3>
           <p className="text-sm text-[var(--color-text-muted)] max-w-xs mb-5">
             Set reminders to follow up with recruiters, prepare for interviews, and never miss a deadline.
           </p>
@@ -329,10 +329,10 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           {/* Overdue Section */}
           {overdueReminders.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-red-600 mb-2 flex items-center gap-2">
+              <h3 className="text-sm font-medium text-red-600 mb-2 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4" />
                 Overdue ({overdueReminders.length})
-              </h4>
+              </h3>
               <div className="space-y-2">
                 {overdueReminders.map((reminder) => (
                   <ReminderCard
@@ -356,10 +356,10 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           {/* Upcoming Section */}
           {upcomingReminders.length > 0 && (
             <div>
-              <h4 className="text-sm font-medium text-gray-600 mb-2 flex items-center gap-2">
+              <h3 className="text-sm font-medium text-gray-600 mb-2 flex items-center gap-2">
                 <Clock className="w-4 h-4" />
                 Upcoming ({upcomingReminders.length})
-              </h4>
+              </h3>
               <div className="space-y-2">
                 {upcomingReminders.map((reminder) => (
                   <ReminderCard
@@ -387,9 +387,9 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[200]">
           <div className="bg-white rounded-xl w-full max-w-md mx-4 shadow-xl">
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">
+              <h2 className="text-lg font-semibold text-gray-900">
                 {editingReminder ? 'Edit Reminder' : 'New Reminder'}
-              </h3>
+              </h2>
               <button
                 onClick={() => {
                   setShowCreateModal(false);

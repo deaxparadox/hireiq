@@ -316,7 +316,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Power Skills Assessment</h3>
+          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Power Skills Assessment</h2>
           <span className="text-sm text-[var(--color-text-muted)]">
             Question {currentQuestion + 1} of {totalQuestions}
           </span>

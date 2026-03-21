@@ -284,7 +284,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           <Target className="w-5 h-5" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
-          <h2 className="section-header-title">Matches</h2>
+          <h1 className="section-header-title">Matches</h1>
           <p className="section-header-subtitle">Companies that match your profile and goals.</p>
         </div>
         {!embedInPage && (

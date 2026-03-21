@@ -169,12 +169,12 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
             </head>
             <body>
               <div class="header">
-                <h2>Sources & References</h2>
+                <h1>Sources & References</h1>
                 <p>Message ID: ${messageId}</p>
               </div>
               
               <div class="placeholder">
-                <h3>⚠️ Feature in Development</h3>
+                <h2>⚠️ Feature in Development</h2>
                 <p>The sources feature is being developed and will include:</p>
                 <ul>
                   <li><strong>Company Database</strong> - References to our company data sources</li>

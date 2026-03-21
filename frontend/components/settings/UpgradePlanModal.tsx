@@ -139,9 +139,9 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
       <div className="shrink-0 px-4 sm:px-6 py-5 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
               Select Your Plan
-            </h2>
+            </h1>
             <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 max-w-xl">
               Choose the plan that fits your goals. Upgrade anytime.
             </p>
@@ -181,9 +181,9 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
       {/* Main Content */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         <div className="shrink-0 w-full lg:w-72 p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] bg-[var(--color-card)]">
-          <h3 className="text-base font-semibold text-[var(--color-text-primary)] mb-1.5" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h2 className="text-base font-semibold text-[var(--color-text-primary)] mb-1.5" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {activeTab === 'personal' ? 'Personal Plans' : 'Team Plans'}
-          </h3>
+          </h2>
           <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">
             {activeTab === 'personal'
               ? 'Unlock your career potential with personalized coaching and unlimited searches.'
@@ -193,7 +193,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
           <div className="p-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] shadow-sm mb-5">
             <div className="flex items-center gap-2 mb-2">
               <Gift className="w-4 h-4 text-[var(--color-accent)]" />
-              <h4 className="text-sm font-semibold text-[var(--color-text-primary)]">Free Tier</h4>
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Free Tier</h3>
             </div>
             <p className="text-sm text-[var(--color-text-secondary)]">
               50 searches per month included. Upgrade for unlimited searches and personal career help.
@@ -222,9 +222,9 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                 >
                   <div className="flex-1 p-5 sm:p-6">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <h3 className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                      <p className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
                         {plan.name}
-                      </h3>
+                      </p>
                       {plan.popular && (
                         <span className="shrink-0 px-2.5 py-1 text-xs font-semibold text-[var(--color-accent)] bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-full">
                           Popular

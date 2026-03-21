@@ -132,7 +132,7 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
                 <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
               </button>
             )}
-          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Your Tasks</h2>
+          <h1 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>Your Tasks</h1>
           {!embedInPage && (
             <button
               onClick={onClose}
@@ -170,9 +170,9 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
         <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h2 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             Track Your Progress
-          </h3>
+          </h2>
           <p className="text-sm text-gray-500 leading-relaxed mb-6">
             Complete these tasks to optimize your job search and get better recommendations.
           </p>
@@ -229,9 +229,9 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
                     </button>
 
                     <div className="flex-1 min-w-0">
-                      <h3 className={`text-sm font-semibold ${task.completed ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
+                      <p className={`text-sm font-semibold ${task.completed ? 'text-gray-400 line-through' : 'text-gray-900'}`}>
                         {task.title}
-                      </h3>
+                      </p>
                       <p className={`text-sm mt-1 ${task.completed ? 'text-gray-400' : 'text-gray-500'}`}>
                         {task.description}
                       </p>

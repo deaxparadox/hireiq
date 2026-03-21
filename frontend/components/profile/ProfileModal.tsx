@@ -449,9 +449,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!section) return null;
     return (
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
           {section.title}
-        </h3>
+        </h2>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
         <div className="grid gap-5">
           {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
@@ -476,9 +476,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <UserCircle className="w-5 h-5" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
-          <h2 className="section-header-title">
+          <h1 className="section-header-title">
             {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
-          </h2>
+          </h1>
           <p className="section-header-subtitle">
             {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
           </p>

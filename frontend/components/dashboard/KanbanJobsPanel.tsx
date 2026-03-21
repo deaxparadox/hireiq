@@ -98,9 +98,9 @@ export default function KanbanJobsPanel({
                     {/* Job Header */}
                     <div className="flex items-start justify-between mb-3">
                       <div className="flex-1 mr-2">
-                        <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">
+                        <p className="font-bold text-gray-900 text-sm mb-1 leading-tight">
                           {job.title}
-                        </h4>
+                        </p>
                         <p className="text-xs text-gray-500 font-medium">
                           {job.company}
                         </p>
@@ -250,7 +250,7 @@ export default function KanbanJobsPanel({
           <div className="pt-20">
             <div className="text-center text-gray-500">
               <div className="text-4xl mb-4">👔</div>
-              <h4 className="font-bold text-gray-900 text-sm mb-1 leading-tight">Select a Company</h4>
+              <p className="font-bold text-gray-900 text-sm mb-1 leading-tight">Select a Company</p>
               <p className="text-xs text-gray-500 font-medium">Click "View Jobs" on any company to see available positions</p>
             </div>
           </div>

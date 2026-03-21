@@ -127,9 +127,9 @@ export default function OpportunityDetailsSection({
                     </p>
                   </div>
 
-                  <h4 className="text-base font-semibold text-gray-900 mb-2 leading-snug">
+                  <p className="text-base font-semibold text-gray-900 mb-2 leading-snug">
                     {cleanJobTitle(company.featured_job.title)}
-                  </h4>
+                  </p>
 
                   {company.featured_job.salary && (
                     <p className="text-sm text-gray-600 mb-3">
@@ -155,10 +155,10 @@ export default function OpportunityDetailsSection({
               {/* Company info */}
               {company.funding_stage && (
                 <div className="p-4 rounded-xl bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)]">
-                  <h4 className="text-sm font-semibold text-[var(--color-accent)] mb-3 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                  <h3 className="text-sm font-semibold text-[var(--color-accent)] mb-3 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-card)' }}>
                     <span className="text-[var(--color-accent)]">✨</span>
                     Company info
-                  </h4>
+                  </h3>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm text-[var(--color-accent)]">
                       <span>💰</span>

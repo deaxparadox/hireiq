@@ -203,9 +203,9 @@ Best regards`;
                   <div className="p-4 border-b" style={{ borderColor: 'var(--color-border)' }}>
                     <div className="flex items-start justify-between">
                       <div className="flex-1 mr-2">
-                        <h4 className="font-semibold text-sm mb-1" style={{ color: 'var(--color-text-primary)' }}>
+                        <p className="font-semibold text-sm mb-1" style={{ color: 'var(--color-text-primary)' }}>
                           {guidance.job_title}
-                        </h4>
+                        </p>
                         <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
                           {guidance.company} · {guidance.industry}
                         </p>
@@ -347,7 +347,7 @@ Best regards`;
               <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: '#f5f5f5' }}>
                 <Users className="w-7 h-7" style={{ color: '#1a1a1a' }} />
               </div>
-              <h4 className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Connect</h4>
+              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Connect</p>
               <p className="text-sm max-w-xs" style={{ color: 'var(--color-text-muted)' }}>
                 Use <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>Connect first</span> on a job or <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>Connect anyway</span> on a company to see guidance here.
               </p>

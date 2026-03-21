@@ -269,7 +269,7 @@ function AuditLogsPage() {
         {!loading && logs.length === 0 && (
           <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
             <ScrollText className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-900 mb-2">No Audit Logs</h3>
+            <p className="text-lg font-medium text-gray-900 mb-2">No Audit Logs</p>
             <p className="text-gray-500">
               {totalLogs === 0
                 ? 'No admin actions have been logged yet. Actions like role changes will appear here.'

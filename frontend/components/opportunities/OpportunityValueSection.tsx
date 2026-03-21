@@ -55,7 +55,7 @@ export default function OpportunityValueSection({
       {showMatchReasonsProminent && whyYouFit && (
         <div className={`border-t border-gray-100 ${compact ? 'pt-2' : 'pt-3'}`}>
           {!hideValueHeadings && (
-            <h4
+            <h5
               style={{ fontFamily: 'var(--font-family-card)' }}
               className={`mb-1.5 flex items-center gap-1.5 font-bold text-gray-900 ${
                 compact ? 'text-xs' : 'text-sm'
@@ -63,7 +63,7 @@ export default function OpportunityValueSection({
             >
               <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
               Why you match
-            </h4>
+            </h5>
           )}
           <p
             className={`text-gray-700 leading-snug ${
@@ -83,7 +83,7 @@ export default function OpportunityValueSection({
           } ${compact && (showMatchReasonsProminent && whyYouFit) ? '!mt-2' : ''}`}
         >
           {!hideValueHeadings && (
-            <h4
+            <h5
               style={{ fontFamily: 'var(--font-family-card)' }}
               className={`mb-1.5 flex items-center gap-1.5 font-bold text-gray-900 ${
                 compact ? 'text-xs' : 'text-sm'
@@ -91,7 +91,7 @@ export default function OpportunityValueSection({
             >
               <FileText className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
               Description
-            </h4>
+            </h5>
           )}
           <p
             className={`text-gray-600 ${
@@ -114,13 +114,13 @@ export default function OpportunityValueSection({
       {/* Why you'd fit — only when expanded (standard mode, not prominent) */}
       {!showMatchReasonsProminent && isExpanded && whyYouFit && (
         <div className="pt-3 border-t border-gray-100 mt-3">
-          <h4
+          <h5
             style={{ fontFamily: 'var(--font-family-card)' }}
             className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
           >
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
             Why you'd fit
-          </h4>
+          </h5>
           <p className="text-sm text-gray-700 leading-relaxed">
             {whyYouFit}
           </p>
@@ -131,13 +131,13 @@ export default function OpportunityValueSection({
       {/* Shown when expanded and graph enrich is enabled */}
       {shouldShowGraphEnrich && isExpanded && whyThisWorks && (
         <div className="pt-3 border-t border-gray-100 mt-3">
-          <h4
+          <h5
             style={{ fontFamily: 'var(--font-family-card)' }}
             className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
           >
             <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
             Why this works
-          </h4>
+          </h5>
           <p className="text-sm text-gray-700 leading-relaxed">
             {whyThisWorks}
           </p>
@@ -147,13 +147,13 @@ export default function OpportunityValueSection({
       {/* How to position yourself — only when expanded */}
       {isExpanded && positioningAdvice && positioningAdvice.length > 0 && (
         <div className="pt-3 border-t border-gray-100 mt-3">
-          <h4
+          <h5
             style={{ fontFamily: 'var(--font-family-card)' }}
             className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-1.5"
           >
             <Target className="w-3.5 h-3.5 text-amber-600" />
             How to position yourself
-          </h4>
+          </h5>
           <div className="space-y-2">
             {positioningAdvice.slice(0, 3).map((advice, index) => (
               <div key={index} className="flex gap-2.5">

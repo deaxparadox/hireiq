@@ -281,7 +281,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
     <div className="space-y-4">
       {/* Header with Filter */}
       <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)]">Activity Timeline</h3>
+        <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Activity Timeline</h2>
 
         <div className="relative">
           <button
@@ -340,9 +340,9 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           <div className="w-14 h-14 rounded-full bg-[var(--color-accent-light)] flex items-center justify-center mb-4">
             <Activity className="w-7 h-7 text-[var(--color-accent)]" />
           </div>
-          <h4 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
             No activities yet
-          </h4>
+          </h3>
           <p className="text-sm text-[var(--color-text-muted)] max-w-xs">
             Your timeline will fill up as you save companies, send emails, and track applications.
           </p>

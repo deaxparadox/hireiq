@@ -187,14 +187,14 @@ export default function OpportunityCardHeader({
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Name and meta - compact */}
-        <h3
+        <p
           style={{ fontFamily: 'var(--font-family-card)' }}
           className={`font-bold text-gray-900 truncate leading-tight mb-0.5 ${
             compact ? 'text-[15px]' : 'text-lg'
           }`}
         >
           {opportunity.name}
-        </h3>
+        </p>
 
         {/* Meta row - industry and location stacked for better readability */}
         <div

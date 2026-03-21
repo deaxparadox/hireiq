@@ -166,7 +166,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
           <Activity className="w-5 h-5" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
-          <h2 className="section-header-title">Tracking</h2>
+          <h1 className="section-header-title">Tracking</h1>
           <p className="section-header-subtitle">Activities, reminders & progress</p>
         </div>
         {!embedInPage && (
@@ -208,7 +208,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 <Activity className="w-7 h-7" style={{ color: 'var(--color-accent)' }} />
               </div>
               <div>
-                <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Track your job search</h3>
+                <h2 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Track your job search</h2>
                 <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
                   Sign up to track activities, set reminders, and see progress across saved companies.
                 </p>
@@ -311,7 +311,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Status Breakdown - keep status colors (green/blue/amber/red) */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
-                    <h3 className="text-base font-semibold mb-3" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Pipeline status</h3>
+                    <h2 className="text-base font-semibold mb-3" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Pipeline status</h2>
                     <div className="flex flex-wrap gap-3">
                       {Object.entries(summary.companies_by_status).map(([status, count]) => (
                         <div
@@ -336,7 +336,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Recent activity</h3>
+                      <h2 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Recent activity</h2>
                       <button
                         onClick={() => setActiveTab('activities')}
                         className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
@@ -378,7 +378,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                   <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
                     <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Upcoming reminders</h3>
+                      <h2 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Upcoming reminders</h2>
                       <button
                         onClick={() => setActiveTab('reminders')}
                         className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"

@@ -712,7 +712,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           <BookmarkCheck className="w-5 h-5" strokeWidth={1.5} aria-hidden />
         </div>
         <div className="section-header-text">
-          <h2 className="section-header-title">Shortlist</h2>
+          <h1 className="section-header-title">Shortlist</h1>
           <p className="section-header-subtitle">
             <span className="tabular-nums">{filteredCompanies.length} of {companies.length}</span> companies
           </p>

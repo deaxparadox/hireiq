@@ -142,7 +142,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     return (
       <div className="w-full min-h-[280px] flex flex-col items-center justify-center px-4 py-12" style={themeBg}>
         <Loader2 className="w-12 h-12 animate-spin" style={themeText} />
-        <h3 className="mt-4 text-xl font-semibold" style={themeText}>Connecting...</h3>
+        <p className="mt-4 text-xl font-semibold" style={themeText}>Connecting...</p>
         <p className="mt-1 text-sm" style={themeTextMuted}>Setting up your call with Akira</p>
       </div>
     );
