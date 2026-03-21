@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send, AlertCircle } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
+import { getAuthHeaders } from '@/lib/authHeaders';
 
 interface EmailDraftPanelProps {
   /** When true, renders without its own card chrome (used inside the 3-column pipeline view). */
@@ -128,8 +129,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     try {
       const response = await fetch(`${apiBase}/api/engage/email-draft`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           tier: company.tier,
           contact: {
@@ -249,7 +249,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       const apiBase = API_URL;
       try {
         const response = await fetch(`${apiBase}/api/emails/status`, {
-          credentials: 'include',
+          headers: getAuthHeaders(),
         });
         if (response.ok) {
           const data = await response.json();
@@ -277,8 +277,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     try {
       const response = await fetch(`${apiBase}/api/emails/send`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
+        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           to_email: contact.email,
           subject: subject,

@@ -21,6 +21,8 @@ export default function OpportunityValueSection({
   showGraphEnrich,
   showMatchReasonsProminent = false,
   whyThisWorks,
+  compact = false,
+  hideValueHeadings = false,
 }: OpportunityValueSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -51,15 +53,23 @@ export default function OpportunityValueSection({
 
       {/* Why you match — shown FIRST when prominent mode (Matches view) */}
       {showMatchReasonsProminent && whyYouFit && (
-        <div className="pt-3 border-t border-gray-100">
-          <h4
-            style={{ fontFamily: 'var(--font-family-card)' }}
-            className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
+        <div className={`border-t border-gray-100 ${compact ? 'pt-2' : 'pt-3'}`}>
+          {!hideValueHeadings && (
+            <h4
+              style={{ fontFamily: 'var(--font-family-card)' }}
+              className={`mb-1.5 flex items-center gap-1.5 font-bold text-gray-900 ${
+                compact ? 'text-xs' : 'text-sm'
+              }`}
+            >
+              <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
+              Why you match
+            </h4>
+          )}
+          <p
+            className={`text-gray-700 leading-snug ${
+              compact ? 'line-clamp-2 text-xs' : 'text-sm leading-relaxed'
+            }`}
           >
-            <Target className={`w-3.5 h-3.5 ${colors.iconColor}`} />
-            Why you match
-          </h4>
-          <p className="text-sm text-gray-700 leading-relaxed">
             {whyYouFit}
           </p>
         </div>
@@ -67,15 +77,35 @@ export default function OpportunityValueSection({
 
       {/* Description — always visible, truncated when collapsed */}
       {description && (
-        <div className={`pt-3 ${(showMatchReasonsProminent && whyYouFit) ? 'border-t border-gray-100 mt-3' : 'border-t border-gray-100'}`}>
-          <h4
-            style={{ fontFamily: 'var(--font-family-card)' }}
-            className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
+        <div
+          className={`${compact ? 'pt-2' : 'pt-3'} ${
+            (showMatchReasonsProminent && whyYouFit) ? 'border-t border-gray-100 mt-3' : 'border-t border-gray-100'
+          } ${compact && (showMatchReasonsProminent && whyYouFit) ? '!mt-2' : ''}`}
+        >
+          {!hideValueHeadings && (
+            <h4
+              style={{ fontFamily: 'var(--font-family-card)' }}
+              className={`mb-1.5 flex items-center gap-1.5 font-bold text-gray-900 ${
+                compact ? 'text-xs' : 'text-sm'
+              }`}
+            >
+              <FileText className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
+              Description
+            </h4>
+          )}
+          <p
+            className={`text-gray-600 ${
+              compact
+                ? `text-xs leading-snug ${
+                    !isExpanded
+                      ? showMatchReasonsProminent && whyYouFit
+                        ? 'line-clamp-1'
+                        : 'line-clamp-2'
+                      : ''
+                  }`
+                : `text-sm leading-relaxed ${!isExpanded ? 'line-clamp-2' : ''}`
+            }`}
           >
-            <FileText className="w-3.5 h-3.5 text-gray-400" />
-            Description
-          </h4>
-          <p className={`text-sm text-gray-600 leading-relaxed ${!isExpanded ? 'line-clamp-2' : ''}`}>
             {description}
           </p>
         </div>

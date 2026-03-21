@@ -14,6 +14,7 @@ export default function OpportunityDetailsSection({
   isExpanded,
   onToggle,
   showGraphEnrich,
+  compact = false,
 }: OpportunityDetailsSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -65,34 +66,43 @@ export default function OpportunityDetailsSection({
   };
 
   return (
-    <div className="pt-2.5 border-t border-gray-100">
+    <div className={`border-t border-gray-100 ${compact ? 'pt-1.5' : 'pt-2.5'}`}>
       {/* Toggle button - accent purple, card font */}
       <button
         onClick={(e) => {
           e.stopPropagation();
           onToggle();
         }}
-        className="w-full flex items-center justify-between py-2.5 text-sm font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors group"
+        className={`w-full flex items-center justify-between font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors group ${
+          compact ? 'py-1.5 text-xs' : 'py-2.5 text-sm'
+        }`}
       >
         <span
           style={{ fontFamily: 'var(--font-family-card)' }}
           className="flex items-center gap-2"
         >
-          {isExpanded
-            ? 'Show less'
-            : 'Show company details'
-          }
+          {compact
+            ? isExpanded
+              ? 'Less'
+              : 'Details'
+            : isExpanded
+              ? 'Show less'
+              : 'Show company details'}
         </span>
         {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors" />
+          <ChevronUp className={`text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors ${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}`} />
         ) : (
-          <ChevronDown className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors" />
+          <ChevronDown className={`text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors ${compact ? 'h-3.5 w-3.5' : 'h-4 w-4'}`} />
         )}
       </button>
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
+        <div
+          className={`animate-in fade-in slide-in-from-top-1 duration-200 ${
+            compact ? 'mt-2 space-y-2' : 'mt-4 space-y-4'
+          }`}
+        >
           {/* Similar roles (graph enrich) - P→I→P adjacent roles */}
           {shouldShowGraphEnrich && isCompany && company?.career_intelligence?.career_paths &&
            company.career_intelligence.career_paths.length > 0 && (

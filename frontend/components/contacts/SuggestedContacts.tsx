@@ -9,6 +9,7 @@ import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lu
 import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
+import { getAuthHeaders } from '@/lib/authHeaders';
 
 // LinkedIn Boolean search from the API
 interface LinkedInSearch {
@@ -117,10 +118,7 @@ export default function SuggestedContacts({
 
       const response = await fetch(endpoint, {
         method: 'GET',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: getAuthHeaders(),
       });
 
       if (!response.ok) {
@@ -236,12 +234,15 @@ export default function SuggestedContacts({
           </div>
         )}
 
-        {/* Error state with LinkedIn fallback searches */}
+        {/* Empty / error: show API message when present; LinkedIn fallbacks when provided */}
         {!loading && error && contacts.length === 0 && (
           <div className="text-center py-6">
             <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-sm text-gray-500 mb-4">
-              No cached contacts available
+            <p className="text-sm text-gray-600 mb-1">
+              {error}
+            </p>
+            <p className="text-xs text-gray-400 mb-4">
+              You can refresh above or use LinkedIn search below when available.
             </p>
 
             {/* FIX #6: Show multiple targeted LinkedIn searches */}
@@ -263,6 +264,20 @@ export default function SuggestedContacts({
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* Success but zero contacts (no error) — e.g. API returned empty list */}
+        {!loading && !error && contacts.length === 0 && (
+          <div className="text-center py-6 text-sm text-gray-500">
+            <p>No contacts returned for this company yet.</p>
+            <button
+              type="button"
+              onClick={fetchContacts}
+              className="mt-3 text-xs font-medium text-[var(--color-accent)] hover:underline"
+            >
+              Try again
+            </button>
           </div>
         )}
 

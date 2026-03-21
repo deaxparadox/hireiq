@@ -2,9 +2,10 @@
     "name": "frontend",
     "version": "0.1.0",
     "private": true,
+    "type": "module",
     "scripts": {
-        "dev": "next dev --turbopack --port 3123",
-        "build": "NODE_OPTIONS='--max-old-space-size=4096' next build",
+        "dev": "next dev --turbopack",
+        "build": "next build",
         "start": "next start",
         "lint": "next lint",
         "test": "jest"
@@ -36,9 +37,5 @@
         "tailwindcss": "^4",
         "ts-jest": "^29.4.6",
         "typescript": "^5"
-    },
-    "optionalDependencies": {
-        "@tailwindcss/oxide-win32-x64-msvc": "^4.2.1",
-        "lightningcss-win32-x64-msvc": "^1.31.1"
     }
 }

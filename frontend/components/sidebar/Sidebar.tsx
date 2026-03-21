@@ -227,7 +227,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             style={{ backgroundColor: '#1a1a1a' }}
             aria-label="Go to home"
           >
-            <span className="font-bold text-xl" style={{ color: '#ffffff' }}>T</span>
+            <span className="font-semibold text-xl" style={{ color: '#ffffff' }}>T</span>
           </Link>
         </div>
 

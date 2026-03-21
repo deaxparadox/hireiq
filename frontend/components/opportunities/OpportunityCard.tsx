@@ -38,6 +38,10 @@ export default function OpportunityCard({
   contactedAt,
   appliedAt,
   onStatusChange,
+  compact = false,
+  tierViewJobsDisabled = false,
+  jobsTierBlockedMessage,
+  hideValueHeadings = false,
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -166,7 +170,7 @@ export default function OpportunityCard({
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className="relative rounded-2xl p-[2px] overflow-hidden cursor-pointer transition-shadow duration-500 group"
+      className="relative h-full min-h-0 flex flex-col rounded-2xl p-[2px] overflow-hidden cursor-pointer transition-shadow duration-500 group"
       style={{
         boxShadow: glowVisible
           ? `0 8px 40px ${colorScheme.glowShadow}, 0 2px 8px rgba(0,0,0,0.06)`
@@ -193,7 +197,11 @@ export default function OpportunityCard({
       />
 
       {/* Inner white card — all card content lives here */}
-      <div className="relative z-10 bg-white rounded-[14px] overflow-hidden p-5 space-y-3">
+      <div
+        className={`relative z-10 flex h-full min-h-0 flex-col overflow-hidden rounded-[14px] bg-white ${
+          compact ? 'gap-1 p-2.5' : 'gap-3 p-5'
+        }`}
+      >
 
         {/* Header - includes status dropdown for saved companies */}
         <OpportunityCardHeader
@@ -204,6 +212,7 @@ export default function OpportunityCard({
           showGraphEnrich={showGraphEnrich}
           companyStatus={companyStatus}
           onStatusChange={onStatusChange}
+          compact={compact}
         />
 
         {/* Value Section */}
@@ -218,6 +227,8 @@ export default function OpportunityCard({
           showGraphEnrich={showGraphEnrich}
           showMatchReasonsProminent={showMatchReasonsProminent}
           whyThisWorks={whyThisWorks}
+          compact={compact}
+          hideValueHeadings={hideValueHeadings}
         />
 
         {/* Collapsible Details */}
@@ -226,6 +237,7 @@ export default function OpportunityCard({
           isExpanded={isExpanded}
           onToggle={() => setIsExpanded(!isExpanded)}
           showGraphEnrich={showGraphEnrich}
+          compact={compact}
         />
 
         {/* Dates + Website Row (Kanban only) */}
@@ -287,6 +299,9 @@ export default function OpportunityCard({
             onApplyTrack={onApplyTrack}
             onConnectAnyway={onConnectAnyway}
             onSaveForAlerts={onSaveForAlerts}
+            tierViewJobsDisabled={tierViewJobsDisabled}
+            jobsTierBlockedMessage={jobsTierBlockedMessage}
+            compact={compact}
           />
         )}
       </div>

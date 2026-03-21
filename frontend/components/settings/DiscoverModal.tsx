@@ -4,7 +4,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Building2, Loader2, Compass } from 'lucide-react';
+import { X, Building2, Loader2, Target } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -281,7 +281,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     <div className={wrapperClass}>
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
-          <Compass className="w-5 h-5" strokeWidth={1.5} />
+          <Target className="w-5 h-5" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
           <h2 className="section-header-title">Matches</h2>
@@ -310,7 +310,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       <div className="flex-1 overflow-hidden">
         {/* Anonymous users: Show empty state ONLY */}
         {!session?.access_token && (
-          <div className="h-full flex items-center justify-center p-8" style={{ backgroundColor: 'var(--color-background)' }}>
+          <div className="h-full flex items-center justify-center p-6 md:p-12" style={{ backgroundColor: 'var(--color-background)' }}>
             <MatchesEmptyState
               onSignUp={() => onNavigateToAuth?.()}
               onExplore={() => {
@@ -324,9 +324,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         {/* Authenticated users: Show curated matches directly */}
         {session?.access_token && (
           <div className="h-full flex flex-col" style={{ backgroundColor: 'var(--color-background)' }}>
-            {/* Companies Grid */}
-            <div className="flex-1 overflow-y-auto px-6 py-5">
-              <div className="max-w-5xl mx-auto">
+            {/* Companies Grid — horizontal inset matches Shortlist (SavedCompaniesKanban); full width, no max-w so cards align with pipeline pages */}
+            <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
+              <div className="w-full min-w-0">
                 {/* Onboarding Banner - shows for first-time users */}
                 <MatchesOnboarding
                   onExplore={() => {
@@ -343,9 +343,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                       Personalizing matches...
                     </div>
                     {/* Skeleton grid - 8 skeletons for curated feel */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                       {Array.from({ length: 8 }).map((_, i) => (
-                        <OpportunityCardSkeleton key={i} />
+                        <OpportunityCardSkeleton key={i} compact />
                       ))}
                     </div>
                   </div>
@@ -369,12 +369,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
                     {companies.map((company, index) => {
                       const companyId = company.company_id || company.id || company.name;
                       return (
                         <OpportunityCard
                           key={company.id || company.company_id || `${company.name}-${index}`}
+                          compact
                           opportunity={{
                             ...company,
                             type: 'company',

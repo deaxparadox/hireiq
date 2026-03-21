@@ -20,6 +20,11 @@ export interface OpportunityJobsSectionProps {
   // Fallback CTAs when no jobs found
   onConnectAnyway?: () => void;
   onSaveForAlerts?: () => void;
+  /** Tier C / jobs disabled: show compact Jobs panel with CTAs only (no expand). */
+  tierViewJobsDisabled?: boolean;
+  /** Explainer when tierViewJobsDisabled */
+  jobsTierBlockedMessage?: string;
+  compact?: boolean;
 }
 
 export default function OpportunityJobsSection({
@@ -34,8 +39,68 @@ export default function OpportunityJobsSection({
   onApplyTrack,
   onConnectAnyway,
   onSaveForAlerts,
+  tierViewJobsDisabled = false,
+  jobsTierBlockedMessage,
+  compact = false,
 }: OpportunityJobsSectionProps) {
   const jobCount = jobs.length;
+
+  const blockedHint =
+    jobsTierBlockedMessage ?? 'No matching roles for your profile right now.';
+
+  // Tier C / jobs disabled: one border, no nested card or “Jobs” heading
+  if (tierViewJobsDisabled) {
+    return (
+      <div
+        className={`border-t border-gray-100 ${compact ? 'mt-1.5 pt-2' : 'mt-2 pt-2.5'}`}
+        aria-label={`${companyName}: ${blockedHint}`}
+      >
+        <p
+          className={`mb-2.5 leading-snug text-gray-500 ${compact ? 'text-[10px]' : 'text-[11px]'}`}
+        >
+          {blockedHint}
+        </p>
+        <div className="grid grid-cols-2 gap-1.5">
+          {onConnectAnyway && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onConnectAnyway();
+              }}
+              className={`flex min-h-0 items-center justify-center gap-1 rounded-md font-medium text-white transition-opacity hover:opacity-90 ${
+                compact ? 'px-2 py-1.5 text-[10px]' : 'px-2 py-2 text-xs'
+              }`}
+              style={{ backgroundColor: 'var(--color-accent)' }}
+            >
+              <Users className="h-3 w-3 shrink-0 opacity-90" aria-hidden />
+              <span className="min-w-0 text-center leading-tight">Connect anyway</span>
+            </button>
+          )}
+          {onSaveForAlerts && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSaveForAlerts();
+              }}
+              className={`flex min-h-0 items-center justify-center gap-1 rounded-md border font-medium transition-colors ${
+                compact ? 'px-2 py-1.5 text-[10px]' : 'px-2 py-2 text-xs'
+              }`}
+              style={{
+                borderColor: 'var(--landing-border)',
+                color: 'var(--landing-text)',
+                backgroundColor: 'var(--color-card)',
+              }}
+            >
+              <Bell className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+              <span className="min-w-0 text-center leading-tight">Save for alerts</span>
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   // Handle toggle click - fetch jobs if not already loaded
   const handleToggle = (e: React.MouseEvent) => {
@@ -50,15 +115,15 @@ export default function OpportunityJobsSection({
   };
 
   return (
-    <div className="border-t border-gray-100 pt-3 mt-3">
+    <div className={`border-t border-gray-100 ${compact ? 'mt-1.5 pt-2' : 'mt-3 pt-3'}`}>
       {/* Jobs Header - Always visible */}
       <button
         onClick={handleToggle}
-        className="w-full flex items-center justify-between text-left group"
+        className="group flex w-full items-center justify-between text-left"
       >
         <div className="flex items-center gap-2">
           <Briefcase className="w-4 h-4 text-[var(--color-accent)]" />
-          <span className="text-sm font-medium text-gray-700">
+          <span className={`font-medium text-gray-700 ${compact ? 'text-xs' : 'text-sm'}`}>
             {jobCount > 0 ? (
               <>
                 {jobCount} matching job{jobCount !== 1 ? 's' : ''}

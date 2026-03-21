@@ -1,8 +1,8 @@
 // frontend/components/dashboard/SavedCompaniesKanban.tsx
-// Parent component - GTM Pipeline with 2-panel layout: MY COMPANIES + CONNECT & ENGAGE
+// Parent component — Prospects (left) + stacked Connect / Email detail (right)
 
 import React, { useState, useEffect } from 'react';
-import { Search, X, Building2 } from 'lucide-react';
+import { Search, X, Building2, BookmarkCheck, ChevronLeft, PanelLeftClose } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -17,8 +17,8 @@ import { API_URL } from '@/lib/config';
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
-// Column shell keeps the “kanban-like” structure consistent across panels.
-function ColumnShell({
+// Toolbar + scroll — visible headings removed (sr-only for a11y); no visible scrollbar
+function KanbanPanel({
   title,
   count,
   action,
@@ -29,37 +29,16 @@ function ColumnShell({
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const label =
+    typeof count === 'number' ? `${title}, ${count} items` : title;
   return (
-    <section
-      className="flex-1 flex flex-col min-h-0 rounded-2xl border bg-white"
-      style={{ borderColor: 'var(--landing-border)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}
-    >
-      {/* Sticky header */}
-      <div
-        className="shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 border-b rounded-t-2xl"
-        style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--color-accent-subtle)' }}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <h2 className="kanban-column-title truncate tracking-[-0.01em]" style={{ color: 'var(--landing-text)' }}>
-            {title}
-          </h2>
-          {typeof count === 'number' && (
-            <span
-              className="shrink-0 text-[11px] tabular-nums px-1.5 py-0.5 rounded-full font-medium"
-              style={{ backgroundColor: 'var(--color-accent-light)', color: 'var(--landing-text-muted)' }}
-            >
-              {count}
-            </span>
-          )}
-        </div>
-        {action}
-      </div>
-
-      {/* Scrollable content area */}
-      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-3">
-        {children}
-      </div>
-    </section>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <p className="sr-only">{label}</p>
+      {action ? (
+        <div className="flex shrink-0 justify-end pb-1.5">{action}</div>
+      ) : null}
+      <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto py-0">{children}</div>
+    </div>
   );
 }
 
@@ -709,6 +688,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
   // Previously filtered to only 'interested', now showing all for pipeline tracking
   const interestedCompanies = filteredCompanies;
 
+  // Right panel (Connect / Email) only after user selects a prospect — initial view is prospects-only grid
+  const detailOpen = Boolean(currentNetworkingContext || selectedContactForEmail);
+
   useEffect(() => {
     if (isOpen) {
       fetchSavedCompanies();
@@ -727,7 +709,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     <div className={wrapperClass} style={pageBg}>
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
-          <Building2 className="w-5 h-5" strokeWidth={1.5} />
+          <BookmarkCheck className="w-5 h-5" strokeWidth={1.5} aria-hidden />
         </div>
         <div className="section-header-text">
           <h2 className="section-header-title">Shortlist</h2>
@@ -789,11 +771,21 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
             </div>
           </div>
         ) : (
-          <div className="h-full min-w-0 overflow-hidden px-16 md:px-12 py-3">
-            <div className="flex h-full min-w-0 gap-3 overflow-x-auto overflow-y-hidden">
-              {/* Prospects column */}
-              <div className="flex-[1_1_0%] min-w-[320px] h-full flex flex-col">
-                <ColumnShell
+          <div className="h-full min-w-0 overflow-hidden px-4 py-3 sm:px-8 md:px-12">
+            <div
+              className={`scrollbar-none flex h-full min-w-0 flex-col overflow-y-auto lg:overflow-hidden ${
+                detailOpen ? 'gap-0 lg:flex-row lg:gap-0' : 'gap-0'
+              }`}
+            >
+              {/* Prospects — full width until a card is selected; then shares row with detail */}
+              <div
+                className={`flex min-h-0 flex-col ${
+                  detailOpen
+                    ? 'min-h-[220px] lg:min-h-0 lg:flex-[1_1_46%] lg:min-w-0 lg:pr-5'
+                    : 'h-full w-full min-h-0 flex-1'
+                }`}
+              >
+                <KanbanPanel
                   title="Prospects"
                   count={interestedCompanies.length}
                   action={
@@ -825,84 +817,52 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                     onConnectAnyway={handleConnectAnyway}
                     onSaveForAlerts={handleSaveForAlerts}
                     onStatusChange={handleStatusChange}
+                    openConnectOnCardClick={true}
+                    selectedCompanyId={currentNetworkingContext?.company?.id ?? null}
+                    splitWithDetail={detailOpen}
                   />
-                </ColumnShell>
+                </KanbanPanel>
               </div>
 
-              {/* Connect column - flex fills remaining width (no max-w), cards use full column */}
-              <div className="flex-[1_1_0%] min-w-[300px] h-full flex flex-col">
-                <ColumnShell
-                  title="Connect"
-                  count={networkingGuidance.length}
-                  action={
-                    networkingGuidance.length > 0 ? (
-                      <button
-                        onClick={clearNetworkingGuidance}
-                        className="text-[12px] font-medium hover:opacity-80 transition-opacity"
-                        style={{ color: 'var(--landing-text-muted)' }}
-                        title="Clear"
-                      >
-                        Clear
-                      </button>
-                    ) : null
+              {/* Right stack: Connect → Email — separated by vertical rule on lg+ */}
+              {detailOpen && (
+              <div
+                className="flex min-h-[280px] min-w-0 flex-[1_1_54%] flex-col border-t pt-4 lg:min-h-0 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0"
+                style={{ borderColor: 'var(--landing-border)' }}
+              >
+                <KanbanPanel
+                  title={selectedContactForEmail ? 'Email' : 'Connect'}
+                  count={
+                    selectedContactForEmail
+                      ? 1
+                      : currentNetworkingContext
+                        ? networkingGuidance.length
+                        : undefined
                   }
-                >
-                  <KanbanNetworkingPanel
-                    hideHeader={true}
-                    networkingGuidance={networkingGuidance}
-                    connectEngageLoading={connectEngageLoading}
-                    connectEngageError={connectEngageError}
-                    expandedTips={expandedTips}
-                    shortlistedJobsCount={currentNetworkingContext ? 1 : 0}
-                    currentContext={currentNetworkingContext}
-                    onToggleTips={toggleTips}
-                    onRemove={removeNetworkingGuidance}
-                    onClearAll={clearNetworkingGuidance}
-                    onGenerate={() => {
-                      if (currentNetworkingContext?.company) {
-                        if (currentNetworkingContext.job) {
-                          fetchNetworkingGuidanceForJob(
-                            currentNetworkingContext.company,
-                            currentNetworkingContext.job
-                          );
-                        } else {
-                          fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
-                        }
-                      }
-                    }}
-                    onRetry={() => {
-                      if (currentNetworkingContext?.company) {
-                        if (currentNetworkingContext.job) {
-                          fetchNetworkingGuidanceForJob(
-                            currentNetworkingContext.company,
-                            currentNetworkingContext.job
-                          );
-                        } else {
-                          fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
-                        }
-                      }
-                    }}
-                    onDraftEmail={handleDraftEmail}
-                  />
-                </ColumnShell>
-              </div>
-
-              {/* Engage column */}
-              <div className="flex-[1_1_0%] min-w-[320px] h-full flex flex-col">
-                <ColumnShell
-                  title="Engage"
-                  count={selectedContactForEmail ? 1 : 0}
                   action={
                     selectedContactForEmail ? (
                       <button
+                        type="button"
                         onClick={handleCloseEmailDraft}
-                        className="text-[12px] font-medium hover:opacity-80 transition-opacity"
+                        className="flex items-center gap-1 text-[12px] font-medium hover:opacity-80 transition-opacity"
                         style={{ color: 'var(--landing-text-muted)' }}
-                        title="Close"
+                        title="Back to Connect"
                       >
+                        <ChevronLeft className="h-4 w-4" strokeWidth={2} aria-hidden />
+                        Back
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={clearNetworkingGuidance}
+                        className="flex items-center gap-1 text-[12px] font-medium hover:opacity-80 transition-opacity"
+                        style={{ color: 'var(--landing-text-muted)' }}
+                        title="Close Connect and return to prospects"
+                      >
+                        <PanelLeftClose className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
                         Close
                       </button>
-                    ) : null
+                    )
                   }
                 >
                   {selectedContactForEmail && currentNetworkingContext?.company ? (
@@ -923,7 +883,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                         industry: currentNetworkingContext.company.company_data.industry,
                         location: currentNetworkingContext.company.company_data.location,
                         tier: currentNetworkingContext.company.company_data.tier || 'B',
-                        // match_reasons are user-centric; they still work as lightweight signals for now
                         signals: currentNetworkingContext.company.company_data.match_reasons || [],
                       }}
                       job={currentNetworkingContext.job ? {
@@ -932,18 +891,48 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                         description: currentNetworkingContext.job.description,
                       } : undefined}
                     />
-                  ) : (
-                    <div className="rounded-xl border p-4" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--color-accent-subtle)' }}>
-                      <p className="text-[13px] font-medium" style={{ color: 'var(--landing-text)' }}>
-                        Draft outreach in one click
-                      </p>
-                      <p className="text-[13px] mt-1 leading-relaxed" style={{ color: 'var(--landing-text-muted)' }}>
-                        Pick a company in <span style={{ color: 'var(--landing-text)' }}>Prospects</span>, then choose a contact in <span style={{ color: 'var(--landing-text)' }}>Connect</span> to generate a tailored email.
-                      </p>
-                    </div>
-                  )}
-                </ColumnShell>
+                  ) : currentNetworkingContext ? (
+                    <KanbanNetworkingPanel
+                      hideHeader={true}
+                      networkingGuidance={networkingGuidance}
+                      connectEngageLoading={connectEngageLoading}
+                      connectEngageError={connectEngageError}
+                      expandedTips={expandedTips}
+                      shortlistedJobsCount={currentNetworkingContext ? 1 : 0}
+                      currentContext={currentNetworkingContext}
+                      onToggleTips={toggleTips}
+                      onRemove={removeNetworkingGuidance}
+                      onClearAll={clearNetworkingGuidance}
+                      onGenerate={() => {
+                        if (currentNetworkingContext?.company) {
+                          if (currentNetworkingContext.job) {
+                            fetchNetworkingGuidanceForJob(
+                              currentNetworkingContext.company,
+                              currentNetworkingContext.job
+                            );
+                          } else {
+                            fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
+                          }
+                        }
+                      }}
+                      onRetry={() => {
+                        if (currentNetworkingContext?.company) {
+                          if (currentNetworkingContext.job) {
+                            fetchNetworkingGuidanceForJob(
+                              currentNetworkingContext.company,
+                              currentNetworkingContext.job
+                            );
+                          } else {
+                            fetchSpeculativeNetworkingGuidance(currentNetworkingContext.company);
+                          }
+                        }
+                      }}
+                      onDraftEmail={handleDraftEmail}
+                    />
+                  ) : null}
+                </KanbanPanel>
               </div>
+              )}
             </div>
           </div>
         )}

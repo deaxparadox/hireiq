@@ -2,7 +2,7 @@
 // MY COMPANIES panel - uses shared OpportunityCard for unified design across contexts
 
 import React from 'react';
-import { Heart, Users, Bell } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import { mapSavedCompanyToOpportunity, type SavedCompany } from '../opportunities/mappers';
 import { isViewJobsDisabled } from '../opportunities/TierBadge';
@@ -51,6 +51,12 @@ interface KanbanCompanyListProps {
   onSaveForAlerts: (company: SavedCompany) => void;
   // Phase 1 Tracking: Status change callback
   onStatusChange?: (companyId: string, newStatus: CompanyStatus) => void;
+  /** When true, clicking the card opens Connect (first job if any, else Connect anyway). */
+  openConnectOnCardClick?: boolean;
+  /** Highlights the card that has the Connect panel open. */
+  selectedCompanyId?: string | null;
+  /** When true, prospect column is narrow (split with Connect) — use fewer, wider columns. */
+  splitWithDetail?: boolean;
 }
 
 export default function KanbanCompanyList({
@@ -69,6 +75,9 @@ export default function KanbanCompanyList({
   onConnectAnyway,
   onSaveForAlerts,
   onStatusChange,
+  openConnectOnCardClick = false,
+  selectedCompanyId = null,
+  splitWithDetail = false,
 }: KanbanCompanyListProps) {
   // Determine if a company can show jobs
   // TIER INVARIANT: Tier A (role matches) and Tier B (skills matches) show jobs.
@@ -99,8 +108,12 @@ export default function KanbanCompanyList({
         </div>
       )}
 
-      {/* Parent column owns scrolling for a consistent kanban feel */}
-      <div className="space-y-3">
+      {/* Fewer columns when split with Connect (half-width); full width uses denser grid */}
+      <div
+        className={`grid items-stretch gap-3 sm:gap-4 ${
+          splitWithDetail ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+        }`}
+      >
           {companies.map(company => {
             const companyName = company.company_data.name;
             const showJobs = canShowJobs(company);
@@ -121,8 +134,17 @@ export default function KanbanCompanyList({
             // Map SavedCompany to Opportunity format
             const opportunity = mapSavedCompanyToOpportunity(company);
 
+            const isSelected = selectedCompanyId != null && selectedCompanyId === company.id;
+
             return (
-              <div key={company.id} className="relative">
+              <div
+                key={company.id}
+                className={`relative flex h-full min-h-0 flex-col rounded-2xl transition-shadow ${
+                  isSelected
+                    ? 'ring-2 ring-sky-500/45 ring-offset-2 ring-offset-[var(--landing-bg)]'
+                    : ''
+                }`}
+              >
                 {/* Delete button positioned in top-right corner */}
                 <button
                   onClick={(e) => {
@@ -140,12 +162,25 @@ export default function KanbanCompanyList({
                 <OpportunityCard
                   opportunity={opportunity}
                   isSaved={true}
+                  compact={true}
+                  hideValueHeadings={true}
                   onCardClick={() => {
-                    // Clicking card in kanban doesn't navigate away
+                    if (openConnectOnCardClick) {
+                      if (showJobs && jobs.length > 0) {
+                        onConnectFirst(company, jobs[0]);
+                      } else {
+                        onConnectAnyway(company);
+                      }
+                    }
                   }}
-                  // Kanban-specific features
-                  showJobsSection={showJobs}
-                  showSavedDate={true}
+                  showJobsSection={true}
+                  tierViewJobsDisabled={!showJobs}
+                  jobsTierBlockedMessage={
+                    company.company_data.tier === 'C'
+                      ? 'No matching jobs for your profile'
+                      : 'Jobs unavailable'
+                  }
+                  showSavedDate={false}
                   savedDate={company.saved_at}
                   jobs={jobs}
                   jobsLoading={isLoadingJobs}
@@ -164,39 +199,12 @@ export default function KanbanCompanyList({
                   appliedAt={company.applied_at}
                   onStatusChange={onStatusChange ? (newStatus) => onStatusChange(company.id, newStatus) : undefined}
                 />
-
-                {/* Tier C fallback - minimal, keep actions clear */}
-                {!showJobs && (
-                  <div className="mt-2 p-3 rounded-lg border" style={{ backgroundColor: 'var(--color-accent-subtle)', borderColor: 'var(--color-border)' }}>
-                    <p className="text-xs mb-3" style={{ color: 'var(--color-text-muted)' }}>
-                      {company.company_data.tier === 'C' ? 'No matching jobs for your profile' : 'Jobs unavailable'}
-                    </p>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => onConnectAnyway(company)}
-                        className="flex-1 text-xs px-3 py-2 rounded-md font-medium flex items-center justify-center gap-1 transition-colors"
-                        style={{ backgroundColor: 'var(--color-accent-light)', color: 'var(--color-accent)' }}
-                      >
-                        <Users className="w-3.5 h-3.5" />
-                        Connect anyway
-                      </button>
-                      <button
-                        onClick={() => onSaveForAlerts(company)}
-                        className="flex-1 text-xs px-3 py-2 rounded-md font-medium flex items-center justify-center gap-1 border transition-colors"
-                        style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
-                      >
-                        <Bell className="w-3.5 h-3.5" />
-                        Save for alerts
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             );
           })}
 
           {companies.length === 0 && (
-            <div className="text-center py-12" style={{ color: 'var(--landing-text-muted)' }}>
+            <div className="col-span-full text-center py-12" style={{ color: 'var(--landing-text-muted)' }}>
               <Heart className="w-10 h-10 mx-auto mb-3 opacity-50" strokeWidth={1.2} />
               <p className="text-[14px] font-medium" style={{ color: 'var(--landing-text)' }}>Your shortlist is empty</p>
               <p className="text-[14px] mt-1 max-w-[260px] mx-auto leading-relaxed">

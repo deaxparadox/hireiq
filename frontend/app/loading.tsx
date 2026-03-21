@@ -14,8 +14,8 @@ export default function Loading() {
       <div className="max-w-lg w-full flex flex-col items-center justify-center text-center">
         <LoadingSpinner size="lg" text="" />
         <p
-          className="mt-6 text-sm uppercase tracking-widest"
-          style={{ color: "var(--color-text-muted)", letterSpacing: "0.12em" }}
+          className="mt-6 text-sm uppercase"
+          style={{ color: "var(--color-text-muted)" }}
         >
           Loading
         </p>

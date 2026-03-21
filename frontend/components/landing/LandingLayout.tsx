@@ -43,7 +43,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       >
         <Link
           href="/"
-          className="text-[28px] font-semibold no-underline tracking-[-0.01em]"
+          className="text-[28px] font-semibold no-underline"
           style={{ color: 'var(--landing-text)' }}
         >
           Trajectry
