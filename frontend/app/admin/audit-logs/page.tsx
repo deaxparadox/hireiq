@@ -20,6 +20,8 @@ import {
   Globe
 } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
+import { Suspense } from 'react';
+
 
 interface AuditLog {
   id: string;
@@ -37,7 +39,7 @@ interface AuditLog {
   ip_address: string | null;
 }
 
-export default function AuditLogsPage() {
+function AuditLogsPage() {
   const router = useRouter();
   const { session, loading: authLoading } = useAuth();
   const [logs, setLogs] = useState<AuditLog[]>([]);
@@ -371,5 +373,21 @@ export default function AuditLogsPage() {
         )}
       </main>
     </div>
+  );
+}
+
+
+export default function AuditLogsPageWrapper() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="flex items-center gap-3">
+          <RefreshCw className="w-5 h-5 animate-spin text-amber-600" />
+          <span className="text-gray-500">Loading...</span>
+        </div>
+      </div>
+    }>
+      <AuditLogsPage />
+    </Suspense>
   );
 }
