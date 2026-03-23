@@ -22,6 +22,10 @@ CRITICAL INVARIANTS:
 3. No Score Can Fix a Semantic Lie: Skills-only matches NEVER become Tier A
 4. Tier Labels Are Honest: "3 jobs for QA Engineers" not "3 matching jobs"
 
+NOTE (Sprint 2b): target_company_type, visa_sponsorship_required, and remote_preference
+have no matching company/job columns after Sprint 2b drops them. Use these as LLM 
+reranking context only (Story 16), not as database WHERE filters. See PRIORITIZATION.md.
+
 Created: 2024-12-24
 Consolidated: 2026-01-14 (became single tiering engine)
 Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scoring)

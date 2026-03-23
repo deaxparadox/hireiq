@@ -210,7 +210,6 @@ class ConversationState(TypedDict):
     # Context tracking
     conversation_context: Dict[str, Any]
     conversation_phase: ConversationPhase
-    reference_resolution: Dict[str, Any]  # For "show me more" type queries
     
     # Search results
     query_results: Dict[str, Any]

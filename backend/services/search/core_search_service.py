@@ -20,6 +20,10 @@ Architecture (2025-01-05):
 Verification Statement:
 > Both /chat and /browse call execute_core_search() → search_companies_supabase_core() →
 > same scoring modules → same compute_tier_with_job_matching() → same final sort.
+
+NOTE (Sprint 2b): target_company_type, visa_sponsorship_required, and remote_preference
+have no matching company/job columns after Sprint 2b drops them. Use these as LLM 
+reranking context only (Story 16), not as database WHERE filters. See PRIORITIZATION.md.
 """
 
 from dataclasses import dataclass, field
