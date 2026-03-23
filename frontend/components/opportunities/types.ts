@@ -202,6 +202,8 @@ export interface OpportunityCardProps {
   compact?: boolean;
   /** Shortlist: hide value-section headings (see OpportunityValueSection). */
   hideValueHeadings?: boolean;
+  /** Highlights the card when selected in a list or detail view. */
+  isSelected?: boolean;
 }
 
 export interface OpportunityCardHeaderProps {

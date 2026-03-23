@@ -49,26 +49,30 @@ export default function OpportunityValueSection({
   };
 
   return (
-    <div className="space-y-0">
-
+    <div className="space-y-4">
       {/* Why you match — shown FIRST when prominent mode (Matches view) */}
       {showMatchReasonsProminent && whyYouFit && (
-        <div className={`border-t border-gray-100 ${compact ? 'pt-2' : 'pt-3'}`}>
+        <div 
+          className={`rounded-xl border transition-all duration-300 ${
+            compact ? 'p-2.5 bg-emerald-50/30 border-emerald-100/50' : 'p-4 bg-emerald-50/50 border-emerald-100'
+          }`}
+        >
           {!hideValueHeadings && (
-            <h5
-              style={{ fontFamily: 'var(--font-family-card)' }}
-              className={`mb-1.5 flex items-center gap-1.5 font-bold text-gray-900 ${
-                compact ? 'text-xs' : 'text-sm'
-              }`}
-            >
+            <div className={`flex items-center gap-1.5 mb-1.5 opacity-80 ${compact ? 'mb-1' : 'mb-2'}`}>
               <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
-              Why you match
-            </h5>
+              <span 
+                className={`font-bold uppercase tracking-wider text-gray-500 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                style={{ fontFamily: 'var(--font-family-card)' }}
+              >
+                Why you match
+              </span>
+            </div>
           )}
           <p
-            className={`text-gray-700 leading-snug ${
-              compact ? 'line-clamp-2 text-xs' : 'text-sm leading-relaxed'
+            className={`text-gray-800 font-medium leading-relaxed ${
+              compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
             }`}
+            style={{ fontFamily: 'var(--font-family-card)' }}
           >
             {whyYouFit}
           </p>
@@ -77,34 +81,31 @@ export default function OpportunityValueSection({
 
       {/* Description — always visible, truncated when collapsed */}
       {description && (
-        <div
-          className={`${compact ? 'pt-2' : 'pt-3'} ${
-            (showMatchReasonsProminent && whyYouFit) ? 'border-t border-gray-100 mt-3' : 'border-t border-gray-100'
-          } ${compact && (showMatchReasonsProminent && whyYouFit) ? '!mt-2' : ''}`}
-        >
+        <div className={compact ? 'px-0.5' : 'px-1'}>
           {!hideValueHeadings && (
-            <h5
-              style={{ fontFamily: 'var(--font-family-card)' }}
-              className={`mb-1.5 flex items-center gap-1.5 font-bold text-gray-900 ${
-                compact ? 'text-xs' : 'text-sm'
-              }`}
-            >
+            <div className={`flex items-center gap-1.5 opacity-60 ${compact ? 'mb-1' : 'mb-1.5'}`}>
               <FileText className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
-              Description
-            </h5>
+              <span 
+                className={`font-bold uppercase tracking-wider text-gray-600 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                style={{ fontFamily: 'var(--font-family-card)' }}
+              >
+                Description
+              </span>
+            </div>
           )}
           <p
-            className={`text-gray-600 ${
+            className={`text-gray-600 leading-relaxed ${
               compact
-                ? `text-xs leading-snug ${
+                ? `text-[12px] ${
                     !isExpanded
                       ? showMatchReasonsProminent && whyYouFit
                         ? 'line-clamp-1'
                         : 'line-clamp-2'
                       : ''
                   }`
-                : `text-sm leading-relaxed ${!isExpanded ? 'line-clamp-2' : ''}`
+                : `text-[13px] ${!isExpanded ? 'line-clamp-3' : ''}`
             }`}
+            style={{ fontFamily: 'var(--font-family-card)' }}
           >
             {description}
           </p>
@@ -113,32 +114,41 @@ export default function OpportunityValueSection({
 
       {/* Why you'd fit — only when expanded (standard mode, not prominent) */}
       {!showMatchReasonsProminent && isExpanded && whyYouFit && (
-        <div className="pt-3 border-t border-gray-100 mt-3">
-          <h5
-            style={{ fontFamily: 'var(--font-family-card)' }}
-            className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
-          >
+        <div className={`pt-3 border-t border-gray-100 ${compact ? 'mt-3' : 'mt-4'}`}>
+          <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
-            Why you'd fit
-          </h5>
-          <p className="text-sm text-gray-700 leading-relaxed">
+            <span 
+              className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
+              style={{ fontFamily: 'var(--font-family-card)' }}
+            >
+              Why you'd fit
+            </span>
+          </div>
+          <p 
+            className="text-[13px] text-gray-700 leading-relaxed"
+            style={{ fontFamily: 'var(--font-family-card)' }}
+          >
             {whyYouFit}
           </p>
         </div>
       )}
 
       {/* Why this works — graph-based education path explanation (Week 3: E→P→I) */}
-      {/* Shown when expanded and graph enrich is enabled */}
       {shouldShowGraphEnrich && isExpanded && whyThisWorks && (
-        <div className="pt-3 border-t border-gray-100 mt-3">
-          <h5
-            style={{ fontFamily: 'var(--font-family-card)' }}
-            className="text-sm font-bold text-gray-900 mb-1.5 flex items-center gap-1.5"
-          >
+        <div className="pt-3 border-t border-gray-100 mt-4">
+          <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
-            Why this works
-          </h5>
-          <p className="text-sm text-gray-700 leading-relaxed">
+            <span 
+              className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
+              style={{ fontFamily: 'var(--font-family-card)' }}
+            >
+              Why this works
+            </span>
+          </div>
+          <p 
+            className="text-[13px] text-gray-700 leading-relaxed"
+            style={{ fontFamily: 'var(--font-family-card)' }}
+          >
             {whyThisWorks}
           </p>
         </div>
@@ -146,21 +156,26 @@ export default function OpportunityValueSection({
 
       {/* How to position yourself — only when expanded */}
       {isExpanded && positioningAdvice && positioningAdvice.length > 0 && (
-        <div className="pt-3 border-t border-gray-100 mt-3">
-          <h5
-            style={{ fontFamily: 'var(--font-family-card)' }}
-            className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-1.5"
-          >
+        <div className="pt-3 border-t border-gray-100 mt-4">
+          <div className="flex items-center gap-1.5 mb-3 opacity-80">
             <Target className="w-3.5 h-3.5 text-amber-600" />
-            How to position yourself
-          </h5>
-          <div className="space-y-2">
+            <span 
+              className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
+              style={{ fontFamily: 'var(--font-family-card)' }}
+            >
+              Strategic Advice
+            </span>
+          </div>
+          <div className="space-y-3">
             {positioningAdvice.slice(0, 3).map((advice, index) => (
-              <div key={index} className="flex gap-2.5">
-                <span className="flex-shrink-0 w-5 h-5 rounded-full bg-gray-100 flex items-center justify-center text-xs font-semibold text-gray-600 mt-0.5">
+              <div key={index} className="flex gap-3">
+                <span className="flex-shrink-0 w-5 h-5 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-500 mt-0.5 shadow-sm">
                   {index + 1}
                 </span>
-                <p className="flex-1 text-sm text-gray-700 leading-relaxed">
+                <p 
+                  className="flex-1 text-[12px] text-gray-700 leading-relaxed"
+                  style={{ fontFamily: 'var(--font-family-card)' }}
+                >
                   {cleanAdvice(advice)}
                 </p>
               </div>

@@ -751,10 +751,40 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
       {/* 2-Panel Layout - landing padding, no extra borders */}
       <div className="flex-1 overflow-hidden min-h-0" style={{ backgroundColor: 'var(--landing-bg)' }}>
         {loading ? (
-          <div className="flex items-center justify-center h-full">
-            <div className="text-center">
-              <p className="text-[14px] font-medium" style={{ color: 'var(--landing-text)' }}>Loading your shortlist</p>
-              <p className="text-[14px] mt-1" style={{ color: 'var(--landing-text-muted)' }}>Fetching saved companies…</p>
+          <div className="flex-1 flex items-center justify-center min-h-[400px] animate-fade-in">
+            <div className="flex flex-col items-center gap-6 text-center">
+              {/* Animated Rotating Graphic */}
+              <div className="relative">
+                {/* Outer rotating ring */}
+                <div className="absolute inset-x-[-12px] inset-y-[-12px] rounded-full border-2 border-transparent border-t-[var(--color-accent)] border-r-[var(--color-accent)]/20 animate-spin duration-[2000ms]" />
+                {/* Core Icon Box */}
+                <div className="relative w-22 h-22 rounded-full bg-white border border-[var(--color-border)] shadow-xl flex items-center justify-center overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-accent)]/10 to-transparent" />
+                  <BookmarkCheck className="w-11 h-11 text-[var(--color-accent)]" strokeWidth={1.5} />
+                  {/* Inner spinning accent */}
+                  <div className="absolute inset-0 border-2 border-transparent border-b-[var(--color-accent)]/40 rounded-full animate-spin duration-[3000ms]" />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold" style={{ color: 'var(--landing-text)', fontFamily: 'var(--font-family-card)' }}>
+                  Loading your shortlist
+                </h3>
+                <p className="text-sm max-w-[240px] leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
+                  Fetching saved companies and preparing your career pipeline...
+                </p>
+              </div>
+              
+              {/* Minimal Progress indicator */}
+              <div className="flex gap-1.5">
+                {[0, 1, 2].map(i => (
+                  <div 
+                    key={i} 
+                    className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce" 
+                    style={{ animationDelay: `${i * 150}ms` }}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         ) : error ? (

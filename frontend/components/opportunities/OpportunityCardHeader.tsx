@@ -118,13 +118,14 @@ export default function OpportunityCardHeader({
 
       // Company type
       if (company.company_type) {
+        const companyType = company.company_type.charAt(0).toUpperCase() + company.company_type.slice(1);
         tags.push(
           <span
             key="type"
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-50 text-gray-700 text-xs font-medium border border-gray-200"
             style={{ fontFamily: 'var(--font-family-card)' }}
           >
-            {company.company_type}
+            {companyType}
           </span>
         );
       }
@@ -273,7 +274,7 @@ export default function OpportunityCardHeader({
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 p-2 rounded-lg transition-all duration-200
+              flex-shrink-0 p-2 rounded-lg transition-all duration-200 cursor-pointer
               ${isSaving
                 ? 'bg-gray-100 text-gray-400 cursor-wait'
                 : isSaved

@@ -205,13 +205,26 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
   const profileCompletion = calculateProfileCompletion(databaseProfile);
   const isAdmin = userRole === 'admin';
 
+  const getNavIndex = () => {
+    switch (activeNav) {
+      case 'discover': return 0;
+      case 'home': return 1;
+      case 'saved': return 2;
+      case 'tracking': return 3;
+      case 'profile': return 4;
+      default: return 1;
+    }
+  };
+  const activeIndex = getNavIndex();
+  const ITEM_HEIGHT = 64;
+
   // Shared nav item: same width, padding, min-height, icon + label for consistency
   const navItemBase =
-    'w-full min-h-[56px] py-3 px-2 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border';
+    'w-full h-16 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
-    `${navItemBase} ${active ? 'border-[var(--landing-cta-bg)]' : 'border-transparent hover:bg-black/5'}`;
+    `${navItemBase} border-transparent hover:bg-black/5`;
   const navItemStyle = (active: boolean) =>
-    active ? { color: 'var(--landing-text)', backgroundColor: 'var(--color-border-light)' } : { color: 'var(--landing-text-muted)' };
+    active ? { color: 'var(--landing-text)' } : { color: 'var(--landing-text-muted)' };
   const navIconClass = 'w-6 h-6 shrink-0';
   const navLabelClass = 'text-[13px] font-medium leading-none text-center';
 
@@ -220,7 +233,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       {/* Fixed Icon Sidebar - same theme as landing / single-page */}
       <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
         {/* Logo - clickable, navigates to app home (Explore) */}
-        <div className="py-6 flex justify-center">
+        <div className="py-5 flex justify-center">
           <Link
             href="/"
             className="w-10 h-10 rounded-xl flex items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
@@ -232,7 +245,18 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         </div>
 
         {/* Main Navigation - vertical stack, consistent padding and icons */}
-        <nav className="flex-1 flex flex-col w-full pt-2" aria-label="Main navigation">
+        <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
+          {/* Animated active background indicator */}
+          <div 
+            className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0"
+            style={{ 
+              transform: `translateY(${activeIndex * ITEM_HEIGHT}px)`,
+              transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+              backgroundColor: 'var(--color-border-light)',
+              borderColor: 'var(--landing-cta-bg)'
+            }}
+          />
+
           <Link
             href="/app/matches"
             className={navItemClass(activeNav === 'discover')}

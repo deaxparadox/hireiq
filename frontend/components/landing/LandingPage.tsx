@@ -74,7 +74,7 @@ export default function LandingPage() {
         <div className="hidden lg:flex flex-1 items-end justify-end min-h-0 pr-4 pb-0" style={{ height: '90%' }}>
           <div className="relative h-full w-full max-w-2xl">
             <Image
-              src="/PixVerse_Image_Effect_prompt_Minimalist_editor-removebg-preview.png"
+              src="/Dots&Lines.jpeg"
               alt="Career intelligence: from your inputs to structured opportunities"
               fill
               className="object-contain object-right-bottom"

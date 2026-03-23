@@ -4,7 +4,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Building2, Loader2, Target } from 'lucide-react';
+import { X, Building2, Sparkles, Target } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -337,13 +337,33 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Loading State with Skeleton */}
                 {loading && (
-                  <div className="space-y-4">
-                    <div className="text-center text-sm mb-4 flex items-center justify-center gap-2" style={{ color: 'var(--color-text-muted)' }}>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Personalizing matches...
+                  <div className="space-y-8 animate-fade-in">
+                    <div className="flex flex-col items-center justify-center pt-8 pb-4">
+                      {/* Animated Rotating Graphic */}
+                      <div className="relative mb-8">
+                        {/* Outer rotating ring */}
+                        <div className="absolute inset-x-[-10px] inset-y-[-10px] rounded-full border-2 border-transparent border-t-[var(--color-accent)] border-r-[var(--color-accent)]/20 animate-spin duration-[2000ms]" />
+                        {/* Core Icon Box */}
+                        <div className="relative w-20 h-20 rounded-full bg-white border border-[var(--color-border)] shadow-xl flex items-center justify-center overflow-hidden">
+                          <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-accent)]/10 to-transparent" />
+                          <Sparkles className="w-10 h-10 text-[var(--color-accent)]" strokeWidth={1.5} />
+                          {/* Inner spinning accent */}
+                          <div className="absolute inset-0 border-2 border-transparent border-b-[var(--color-accent)]/40 rounded-full animate-spin duration-[3000ms] transition-all" />
+                        </div>
+                      </div>
+                      
+                      <div className="text-center space-y-1.5">
+                        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest" style={{ fontFamily: 'var(--font-family-card)' }}>
+                          Personalizing matches
+                        </h3>
+                        <p className="text-[12px] text-gray-400 font-medium italic" style={{ fontFamily: 'var(--font-family-card)' }}>
+                          Our AI is curating the best targets for your profile...
+                        </p>
+                      </div>
                     </div>
+
                     {/* Skeleton grid - 8 skeletons for curated feel */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch opacity-60 transition-opacity">
                       {Array.from({ length: 8 }).map((_, i) => (
                         <OpportunityCardSkeleton key={i} compact />
                       ))}
@@ -405,11 +425,25 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                   </div>
                 )}
 
-                {/* Results count */}
+                {/* Results count - Premium Badge Design */}
                 {!loading && companies.length > 0 && (
-                  <div className="mt-6 text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                    Showing {companies.length} matches
-                    <span className="ml-1" style={{ color: 'var(--color-text-primary)' }}>· Personalized for you</span>
+                  <div className="mt-8 flex justify-center">
+                    <div 
+                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border bg-gray-50/50 shadow-sm transition-all hover:bg-gray-50"
+                      style={{ 
+                        borderColor: 'var(--color-border-light)',
+                        fontFamily: 'var(--font-family-card)'
+                      }}
+                    >
+                      <span className="text-sm font-semibold text-gray-700">
+                        {companies.length} Matches Found
+                      </span>
+                      <div className="w-px h-3 bg-gray-200"></div>
+                      <div className="flex items-center gap-1.5 text-[var(--color-accent)] font-bold text-xs uppercase tracking-tight">
+                        <span className="text-[14px]">✨</span>
+                        <span>Personalized for you</span>
+                      </div>
+                    </div>
                   </div>
                 )}
               </div>

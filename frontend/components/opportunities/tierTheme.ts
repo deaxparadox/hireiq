@@ -60,23 +60,23 @@ const TIER_B: TierColorScheme = {
 const TIER_C: TierColorScheme = {
   // Blue-purple theme - unverified/LLM-generated
   cardBorder: 'border-slate-200',
-  glowGradient: 'from-blue-400 via-indigo-500 to-purple-500',
-  glowShadow: 'rgba(99, 102, 241, 0.15)',
+  glowGradient: 'from-indigo-500 via-violet-600 to-purple-600',
+  glowShadow: 'rgba(79, 70, 229, 0.18)',
   glowStaticOpacity: 0.06,
-  glowHoverOpacity: 0.14,
+  glowHoverOpacity: 0.16,
   sectionText: 'text-gray-700',
   iconColor: 'text-gray-500',
   adviceText: 'text-gray-600',
-  badgeAccent: 'text-blue-600',
+  badgeAccent: 'text-indigo-600',
 };
 
 const DEFAULT_THEME: TierColorScheme = {
   // Indigo/purple theme - fallback when tier is unknown
   cardBorder: 'border-indigo-200',
-  glowGradient: 'from-indigo-400 via-purple-500 to-violet-500',
-  glowShadow: 'rgba(99, 102, 241, 0.12)',
+  glowGradient: 'from-indigo-500 via-violet-600 to-purple-600',
+  glowShadow: 'rgba(79, 70, 229, 0.15)',
   glowStaticOpacity: 0.06,
-  glowHoverOpacity: 0.14,
+  glowHoverOpacity: 0.16,
   sectionText: 'text-gray-700',
   iconColor: 'text-gray-500',
   adviceText: 'text-gray-600',

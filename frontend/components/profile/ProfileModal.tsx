@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { UserCircle, Lock } from 'lucide-react';
+import { UserCircle, Lock, Mic } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -492,10 +492,39 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
       {isCheckingProfile ? (
         <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
-          <div className="flex flex-col items-center gap-5 animate-fade-in rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-10 py-8 shadow-[var(--shadow-md)]">
-            <div className="auth-spinner w-8 h-8" />
-            <p className="text-sm text-[var(--color-text-secondary)]">Checking your profile...</p>
-            <p className="text-xs text-[var(--color-text-muted)]">This may take a moment</p>
+          <div className="flex flex-col items-center gap-6 animate-fade-in text-center">
+            {/* Animated Rotating Graphic */}
+            <div className="relative">
+              {/* Outer rotating ring */}
+              <div className="absolute inset-x-[-12px] inset-y-[-12px] rounded-full border-2 border-transparent border-t-[var(--color-accent)] border-r-[var(--color-accent)]/20 animate-spin duration-[2000ms]" />
+              {/* Core Icon Box */}
+              <div className="relative w-22 h-22 rounded-full bg-white border border-[var(--color-border)] shadow-xl flex items-center justify-center overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-accent)]/10 to-transparent" />
+                <UserCircle className="w-11 h-11 text-[var(--color-accent)]" strokeWidth={1.5} />
+                {/* Inner spinning accent */}
+                <div className="absolute inset-0 border-2 border-transparent border-b-[var(--color-accent)]/40 rounded-full animate-spin duration-[3000ms]" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                Checking your career profile
+              </h3>
+              <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
+                Syncing data and preparing your personalized experience...
+              </p>
+            </div>
+            
+            {/* Minimal Progress indicator */}
+            <div className="flex gap-1.5">
+              {[0, 1, 2].map(i => (
+                <div 
+                  key={i} 
+                  className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce" 
+                  style={{ animationDelay: `${i * 150}ms` }}
+                />
+              ))}
+            </div>
           </div>
         </div>
       ) : isVoiceView ? (
@@ -506,43 +535,55 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       ) : (
         <>
-          {startWithVoice && (
-            <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-[var(--color-border)] bg-[var(--color-accent-subtle)] flex items-center justify-between gap-4 flex-wrap">
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                You can also complete your profile by talking to Akira.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowFormView(false)}
-                className="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-accent)] text-[var(--color-text-inverse)] hover:bg-[var(--color-accent-hover)] transition-colors"
-              >
-                Start voice interview
-              </button>
-            </div>
-          )}
           <div className="shrink-0 border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
-            <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto scrollbar-thin py-1" aria-label="Profile sections">
-              {TABS.map((tab) => (
+            <div className="flex items-center justify-between px-6 relative">
+              <nav className="flex gap-6 overflow-x-auto scrollbar-none" role="tablist">
+                {TABS.map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`shrink-0 py-4 text-sm font-medium transition-all duration-200 inline-flex items-center gap-2 border-b-2 cursor-pointer ${
+                      activeTab === tab.key
+                        ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
+                        : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:border-[var(--color-border)]'
+                    }`}
+                  >
+                    {tab.private && <Lock className="w-3.5 h-3.5" aria-hidden />}
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Voice Interview Button with Tooltip */}
+              <div className="relative group shrink-0 py-1.5">
                 <button
-                  key={tab.key}
                   type="button"
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 inline-flex items-center gap-1.5 ${
-                    activeTab === tab.key
-                      ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
-                      : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'
-                  }`}
+                  onClick={() => setShowFormView(false)}
+                  className="px-4 py-2 rounded-xl text-[13px] font-bold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm flex items-center gap-2 active:scale-95 cursor-pointer"
+                  style={{ fontFamily: 'var(--font-family-card)' }}
                 >
-                  {tab.private && <Lock className="w-3.5 h-3.5" aria-hidden />}
-                  {tab.label}
+                  <Mic className="w-4 h-4" />
+                  <span className="hidden sm:inline">Start Voice Interview</span>
+                  <span className="sm:hidden text-[11px]">Talk to Akira</span>
                 </button>
-              ))}
-            </nav>
+
+                {/* Tooltip */}
+                <div className="absolute top-full right-0 mt-3 w-56 px-4 py-3 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 shadow-2xl translate-y-2 group-hover:translate-y-0">
+                  <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
+                  <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+                    You can also complete your profile by talking to Akira.
+                  </p>
+                  {/* Arrow */}
+                  <div className="absolute -top-1.5 right-8 w-3 h-3 bg-white border-t border-l border-[var(--color-border)] rotate-45 rounded-sm" />
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
-            <div className="max-w-3xl mx-auto animate-fade-in">
+            <div className="max-w-3xl mx-auto animate-fade-in pb-24">
               {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
               {activeTab === 'essential' && renderFormSection('essential')}
               {activeTab === 'preferences' && renderFormSection('preferences')}
@@ -562,27 +603,27 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     sessionId={sessionId}
                     userToken={userToken}
                     manualTrigger={true}
-                    onCacheClear={portfolioCacheClearRef as unknown as () => void}
+                    onCacheClear={portfolioCacheClearRef as any}
                   />
                 </div>
               )}
             </div>
-          </div>
 
-          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
-            <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-end gap-3">
+            {/* Floating Action Buttons */}
+            <div className="fixed bottom-6 right-8 flex items-center gap-3 z-[60] p-2 rounded-[22px] animate-fade-in-up">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-secondary)] font-medium text-sm hover:bg-[var(--color-border-light)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-colors"
+                className="px-5 py-2.5 rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider"
+                style={{ fontFamily: 'var(--font-family-card)' }}
               >
                 Close
               </button>
               <button
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm hover:opacity-90 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
+                className="px-6 py-2.5 rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px]"
+                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">

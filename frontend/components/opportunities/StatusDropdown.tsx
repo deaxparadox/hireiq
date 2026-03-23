@@ -145,7 +145,7 @@ export default function StatusDropdown({
       </button>
 
       {isOpen && (
-        <div role="listbox" aria-label="Status options" className="absolute z-50 mt-1 w-36 py-1 rounded-lg border shadow-sm" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+        <div role="listbox" aria-label="Status options" className="absolute z-[100] mt-1 w-33 py-1 rounded-lg border shadow-lg" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
             const isSelected = s === status;

@@ -81,6 +81,17 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+
+  // Landing page prompt cycling
+  const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
+
+  useEffect(() => {
+    if (hasMessages) return;
+    const interval = setInterval(() => {
+      setCurrentPromptIndex((prev) => (prev + 1) % EXAMPLE_PROMPTS.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [hasMessages]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch user's saved companies - extracted to allow re-syncing on errors
@@ -423,7 +434,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
               <h1 className="landing-heading-explore">
-                What would you like to explore?
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-primary)] via-gray-700 to-gray-500">
+                  What would you like to explore?
+                </span>
               </h1>
             </div>
 
@@ -443,9 +456,32 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 }
               />
 
-              {/* Centered hint text - fades out during transition */}
+              {/* Enhanced Cycling Hint Section */}
               <div className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}>
-                Try: &ldquo;I&rsquo;m a frontend developer interested in fintech startups&rdquo; or &ldquo;Show me companies in Amsterdam&rdquo;
+                <div className="flex items-center">
+                  <span className="landing-hint-try italic">Try</span>
+                  <div className="relative min-h-[20px] min-w-[480px] text-left ml-2">
+                    
+                    {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
+                      <div
+                        key={idx}
+                        className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+                          currentPromptIndex === idx 
+                            ? 'opacity-100 translate-y-0' 
+                            : 'opacity-0 translate-y-2'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setInputValue(prompt)}
+                          className="text-[13px] text-[var(--color-text-muted)] italic font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          &ldquo;{prompt}&rdquo;
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -509,5 +545,24 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     </div>
   );
 };
+
+// Example prompts for the landing page 'Try' section
+const EXAMPLE_PROMPTS = [
+  "I'm a frontend developer looking for remote jobs",
+  "Show me software engineering jobs in Bangalore",
+  "Find product manager roles in top tech companies",
+  "What are the latest job openings at startups?",
+  "Help me find entry-level data analyst jobs",
+  "Show me companies hiring for AI/ML roles",
+  "Find senior developer jobs with high salary packages",
+  "What jobs match my profile and experience?",
+  "Show me remote jobs with good work-life balance",
+  "Find jobs in fintech companies hiring now",
+  "What are the top companies hiring in my location?",
+  "Help me prepare for a software engineering interview",
+  "Show me internships for computer science students",
+  "Find jobs that match my resume skills",
+  "What are the fastest-growing companies hiring right now?"
+];
 
 export default ChatInterface;

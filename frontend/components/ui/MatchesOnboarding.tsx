@@ -25,32 +25,62 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
   if (dismissed) return null;
 
   return (
-    <div className="bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)] rounded-xl p-4 mb-6">
-      <div className="flex items-start justify-between">
-        <div className="flex gap-3">
-          <Lightbulb className="w-5 h-5 text-[var(--color-accent)] mt-0.5" />
+    <div 
+      className="relative overflow-hidden rounded-2xl p-5 mb-8 border transition-all duration-300 shadow-sm hover:shadow-md"
+      style={{ 
+        background: 'linear-gradient(135deg, var(--color-accent-subtle) 0%, rgba(255, 255, 255, 0.9) 100%)',
+        borderColor: 'var(--color-accent-light)',
+      }}
+    >
+      {/* Decorative background element */}
+      <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-[var(--color-accent-light)] rounded-full blur-3xl opacity-20 pointer-events-none" />
+      
+      <div className="flex items-start justify-between relative z-10">
+        <div className="flex gap-4">
+          <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-xl bg-white shadow-sm border border-[var(--color-accent-light)] flex items-center justify-center">
+            <Lightbulb className="w-4 h-4 text-[var(--color-accent)]" />
+          </div>
+          
           <div>
-            <h3 className="font-semibold text-[var(--color-text-primary)] mb-1">Your Top Matches</h3>
-            <p className="text-sm text-[var(--color-accent)] mb-3">
-              We picked these 8 companies based on your profile.
+            <h3 
+              className="font-bold text-gray-900 mb-1 text-[17px] tracking-tight"
+              style={{ fontFamily: 'var(--font-family-card)' }}
+            >
+              Your Top Matches
+            </h3>
+            <p className="text-sm text-gray-600 mb-4 leading-relaxed">
+              We've identified these companies as elite fits for your profile and career goals.
             </p>
-            <ul className="text-sm text-[var(--color-accent)] space-y-1">
-              <li>Save = Add to your pipeline</li>
-              <li>Click card = Visit company website</li>
-              <li>
-                Want more options?{' '}
-                <button onClick={onExplore} className="underline font-medium">
-                  Try Explore
-                </button>
-              </li>
-            </ul>
+            
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 mb-4">
+              <div className="flex items-center gap-2 text-[13px] text-gray-600">
+                <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] opacity-60" />
+                <span>Save cards to your pipeline</span>
+              </div>
+              <div className="flex items-center gap-2 text-[13px] text-gray-600">
+                <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] opacity-60" />
+                <span>Click to visit company website</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1 border-t border-[var(--color-accent-light)] border-opacity-30">
+              <span className="text-[13px] text-gray-500 italic">Want more options?</span>
+              <button 
+                onClick={onExplore} 
+                className="text-[13px] font-semibold text-[var(--color-accent)] hover:underline flex items-center gap-1"
+              >
+                Try Discover Explore
+              </button>
+            </div>
           </div>
         </div>
+        
         <button
           onClick={handleDismiss}
-          className="p-1 hover:bg-[var(--color-accent-light)] rounded transition-colors"
+          className="p-1.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-gray-400 hover:text-gray-600 border border-transparent hover:border-gray-100"
+          aria-label="Dismiss guide"
         >
-          <X className="w-4 h-4 text-[var(--color-text-muted)]" />
+          <X className="w-4 h-4" />
         </button>
       </div>
     </div>

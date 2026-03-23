@@ -137,69 +137,48 @@ export default function KanbanCompanyList({
             const isSelected = selectedCompanyId != null && selectedCompanyId === company.id;
 
             return (
-              <div
+              <OpportunityCard
                 key={company.id}
-                className={`relative flex h-full min-h-0 flex-col rounded-2xl transition-shadow ${
-                  isSelected
-                    ? 'ring-2 ring-sky-500/45 ring-offset-2 ring-offset-[var(--landing-bg)]'
-                    : ''
-                }`}
-              >
-                {/* Delete button positioned in top-right corner */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteCompany(company.id);
-                  }}
-                  aria-label="Remove company"
-                  className="absolute top-3 right-3 z-10 text-xs text-red-600 hover:text-red-700 px-2 py-1 rounded hover:bg-red-50 bg-white/80"
-                  title="Remove from list"
-                >
-                  ✕
-                </button>
-
-                {/* Use shared OpportunityCard with kanban-specific props */}
-                <OpportunityCard
-                  opportunity={opportunity}
-                  isSaved={true}
-                  compact={true}
-                  hideValueHeadings={true}
-                  onCardClick={() => {
-                    if (openConnectOnCardClick) {
-                      if (showJobs && jobs.length > 0) {
-                        onConnectFirst(company, jobs[0]);
-                      } else {
-                        onConnectAnyway(company);
-                      }
+                opportunity={opportunity}
+                isSaved={true}
+                isSelected={isSelected}
+                compact={true}
+                hideValueHeadings={true}
+                onCardClick={() => {
+                  if (openConnectOnCardClick) {
+                    if (showJobs && jobs.length > 0) {
+                      onConnectFirst(company, jobs[0]);
+                    } else {
+                      onConnectAnyway(company);
                     }
-                  }}
-                  showJobsSection={true}
-                  tierViewJobsDisabled={!showJobs}
-                  jobsTierBlockedMessage={
-                    company.company_data.tier === 'C'
-                      ? 'No matching jobs for your profile'
-                      : 'Jobs unavailable'
                   }
-                  showSavedDate={false}
-                  savedDate={company.saved_at}
-                  jobs={jobs}
-                  jobsLoading={isLoadingJobs}
-                  appliedJobs={appliedJobs}
-                  isJobsExpanded={isJobsExpanded}
-                  onFetchJobs={() => onFetchJobs(company)}
-                  onToggleJobs={() => onToggleJobs(companyName)}
-                  onConnectFirst={(job) => onConnectFirst(company, job)}
-                  onApplyTrack={(job) => onApplyTrack(company, job)}
-                  onConnectAnyway={() => onConnectAnyway(company)}
-                  onSaveForAlerts={() => onSaveForAlerts(company)}
-                  onDelete={() => onDeleteCompany(company.id)}
-                  // Phase 1 Tracking: Status dropdown + date badges
-                  companyStatus={company.status}
-                  contactedAt={company.contacted_at}
-                  appliedAt={company.applied_at}
-                  onStatusChange={onStatusChange ? (newStatus) => onStatusChange(company.id, newStatus) : undefined}
-                />
-              </div>
+                }}
+                showJobsSection={true}
+                tierViewJobsDisabled={!showJobs}
+                jobsTierBlockedMessage={
+                  company.company_data.tier === 'C'
+                    ? 'No matching jobs for your profile'
+                    : 'Jobs unavailable'
+                }
+                showSavedDate={false}
+                savedDate={company.saved_at}
+                jobs={jobs}
+                jobsLoading={isLoadingJobs}
+                appliedJobs={appliedJobs}
+                isJobsExpanded={isJobsExpanded}
+                onFetchJobs={() => onFetchJobs(company)}
+                onToggleJobs={() => onToggleJobs(companyName)}
+                onConnectFirst={(job) => onConnectFirst(company, job)}
+                onApplyTrack={(job) => onApplyTrack(company, job)}
+                onConnectAnyway={() => onConnectAnyway(company)}
+                onSaveForAlerts={() => onSaveForAlerts(company)}
+                onDelete={() => onDeleteCompany(company.id)}
+                // Phase 1 Tracking: Status dropdown + date badges
+                companyStatus={company.status}
+                contactedAt={company.contacted_at}
+                appliedAt={company.applied_at}
+                onStatusChange={onStatusChange ? (newStatus) => onStatusChange(company.id, newStatus) : undefined}
+              />
             );
           })}
 
