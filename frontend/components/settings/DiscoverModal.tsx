@@ -13,6 +13,7 @@ import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
 import MatchesOnboarding from '../ui/MatchesOnboarding';
 import SignupNudgeModal from '../ui/SignupNudgeModal';
+import { Spinner } from '../ui/ios-spinner';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import { API_URL } from '@/lib/config';
@@ -58,6 +59,26 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   }, []);
   const { session } = useAuth();
   const toast = useToast();
+
+  // Loading steps for "less minimal" aesthetic
+  const [loadingStep, setLoadingStep] = useState(0);
+  const LOADING_STEPS = [
+    "Analyzing your career profile...",
+    "Searching target industries...",
+    "Ranking 2,000+ companies...",
+    "Curating your personalized inbox..."
+  ];
+
+  useEffect(() => {
+    if (loading) {
+      const interval = setInterval(() => {
+        setLoadingStep(prev => (prev + 1) % LOADING_STEPS.length);
+      }, 2000);
+      return () => clearInterval(interval);
+    } else {
+      setLoadingStep(0);
+    }
+  }, [loading]);
 
   // Fetch user's saved companies - extracted to allow re-syncing on errors
   const fetchSavedCompanies = useCallback(async () => {
@@ -339,25 +360,29 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {loading && (
                   <div className="space-y-8 animate-fade-in">
                     <div className="flex flex-col items-center justify-center pt-8 pb-4">
-                      {/* Animated Rotating Graphic */}
-                      <div className="relative mb-8">
-                        {/* Outer rotating ring */}
-                        <div className="absolute inset-x-[-10px] inset-y-[-10px] rounded-full border-2 border-transparent border-t-[var(--color-accent)] border-r-[var(--color-accent)]/20 animate-spin duration-[2000ms]" />
-                        {/* Core Icon Box */}
-                        <div className="relative w-20 h-20 rounded-full bg-white border border-[var(--color-border)] shadow-xl flex items-center justify-center overflow-hidden">
-                          <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-accent)]/10 to-transparent" />
-                          <Sparkles className="w-10 h-10 text-[var(--color-accent)]" strokeWidth={1.5} />
-                          {/* Inner spinning accent */}
-                          <div className="absolute inset-0 border-2 border-transparent border-b-[var(--color-accent)]/40 rounded-full animate-spin duration-[3000ms] transition-all" />
-                        </div>
+                      {/* New Minimal Circular Loader (iOS Style) */}
+                      <div className="relative mb-8 flex justify-center">
+                        <Spinner size="xl" className="text-[var(--color-accent)]" />
                       </div>
                       
-                      <div className="text-center space-y-1.5">
+                      <div className="text-center space-y-3 max-w-xs mx-auto">
                         <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest" style={{ fontFamily: 'var(--font-family-card)' }}>
                           Personalizing matches
                         </h3>
-                        <p className="text-[12px] text-gray-400 font-medium italic" style={{ fontFamily: 'var(--font-family-card)' }}>
-                          Our AI is curating the best targets for your profile...
+                        
+                        {/* Progress Bar Container */}
+                        <div className="w-full bg-gray-100 h-1 rounded-full overflow-hidden relative">
+                          <div 
+                            className="absolute top-0 left-0 h-full bg-[var(--color-accent)] transition-all duration-700 ease-out rounded-full"
+                            style={{ width: `${((loadingStep + 1) / LOADING_STEPS.length) * 100}%` }}
+                          />
+                        </div>
+
+                        <p className="text-[13px] text-[var(--color-accent)] font-semibold animate-pulse" style={{ fontFamily: 'var(--font-family-card)' }}>
+                          {LOADING_STEPS[loadingStep]}
+                        </p>
+                        <p className="text-[11px] text-gray-400 font-medium italic mt-1 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+                          Our AI is curating the best targets for your profile based on your targets & experience...
                         </p>
                       </div>
                     </div>

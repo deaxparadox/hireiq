@@ -80,9 +80,9 @@ export default function OpportunityDetailsSection({
             e.stopPropagation();
             onToggle();
           }}
-          className={`relative flex items-center gap-1 px-3 py-1 rounded-full border border-gray-200 bg-white 
+          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-gray-200 bg-white 
     shadow-sm hover:shadow transition-all duration-200 group z-10
-    ${compact ? 'text-[10px] px-2 py-0.5' : 'text-xs'}`}
+    ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
           style={{ fontFamily: 'var(--font-family-card)', letterSpacing: '0.04em' }}
         >
           <span className="font-medium text-gray-600 group-hover:text-[var(--color-accent)] transition-colors cursor-pointer">

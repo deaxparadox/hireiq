@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
   MessageSquare,
   Target,
-  BookmarkCheck,
   Activity,
   UserCircle,
   User,
@@ -281,7 +280,17 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             className={navItemClass(activeNav === 'saved')}
             style={navItemStyle(activeNav === 'saved')}
           >
-            <BookmarkCheck className={navIconClass} strokeWidth={1.5} aria-hidden />
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              fill="none" 
+              viewBox="0 0 24 24" 
+              strokeWidth={1.5} 
+              stroke="currentColor" 
+              className={navIconClass}
+              aria-hidden
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+            </svg>
             <span className={navLabelClass}>Shortlist</span>
           </Link>
 
@@ -316,7 +325,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
           <div className="relative">
             <button
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              className="w-10 h-10 rounded-full flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
+              className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
               style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
             >
               {user ? (
@@ -406,15 +415,15 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
                 {/* Settings & Options */}
                 <div className="py-1">
-                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <Settings className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Settings
                   </button>
-                  <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                  <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Language
                   </button>
-                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Tasks
                   </button>
@@ -424,11 +433,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
                 {/* Help & Upgrade */}
                 <div className="py-1">
-                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <HelpCircle className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Get help
                   </button>
-                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <Sparkles className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Upgrade plan
                   </button>

@@ -51,10 +51,7 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
       </div>
 
       {/* CTA Card - minimal theme */}
-      <div className="rounded-2xl p-8 text-center" style={{ backgroundColor: 'var(--color-card)', border: '1px solid var(--color-border)' }}>
-        <div className="w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: 'var(--color-accent-light)' }}>
-          <Sparkles className="w-7 h-7" style={{ color: 'var(--color-accent)' }} />
-        </div>
+      <div className="rounded-2xl p-8 text-center">
         <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>
           Get personalized company matches
         </h3>
@@ -64,42 +61,24 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onSignUp}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 font-medium rounded-xl transition-colors"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-5 py-2.5 font-medium rounded-xl transition-colors"
             style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
           >
             <User className="w-4 h-4" />
-            Sign up — free
+            Sign up
           </button>
           <button
             onClick={onExplore}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 font-medium rounded-xl transition-colors border"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-5 py-2.5 font-medium rounded-xl transition-colors border"
             style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
           >
             <MessageSquare className="w-4 h-4" />
-            Explore with chatbot
+            Explore
           </button>
         </div>
         <p className="text-xs mt-4" style={{ color: 'var(--color-text-muted)' }}>
           No credit card · 2 min setup
         </p>
-      </div>
-
-      <div className="mt-8 text-center">
-        <p className="text-sm mb-3" style={{ color: 'var(--color-text-muted)' }}>
-          Or try asking:
-        </p>
-        <div className="flex flex-wrap gap-2 justify-center">
-          {["Show me fintech startups", "AI companies in Amsterdam", "Remote-friendly scaleups"].map((query) => (
-            <button
-              key={query}
-              onClick={onExplore}
-              className="px-3 py-1.5 text-sm rounded-full transition-colors"
-              style={{ backgroundColor: 'var(--color-border-light)', color: 'var(--color-text-secondary)' }}
-            >
-              {query}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );

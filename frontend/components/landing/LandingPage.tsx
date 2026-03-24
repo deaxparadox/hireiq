@@ -13,7 +13,7 @@ export default function LandingPage() {
           className="flex flex-col justify-center shrink-0 pr-4 mt-20 gap-4"
           style={{
             paddingLeft: 'var(--landing-pad)',
-            width: 'clamp(420px, 58%, 860px)',
+            width: 'clamp(380px, 48%, 800px)',
           }}
         >
           <h1
@@ -25,8 +25,8 @@ export default function LandingPage() {
               marginBottom: '1rem',
             }}
           >
-           Never apply <br />
-           to a random job again
+            Never apply <br />
+            to a random job again
           </h1>
 
           <p
@@ -38,7 +38,7 @@ export default function LandingPage() {
               maxWidth: '820px',
             }}
           >
-            Trajectry is an AI agent that understands you and the labor market. 
+            Trajectry is an AI agent that understands you and the labor market.
             It will target the right‑fit companies and the people who can hire you.
           </p>
 
@@ -71,14 +71,20 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="hidden lg:flex flex-1 items-end justify-end min-h-0 pr-4 pb-0" style={{ height: '90%' }}>
-          <div className="relative h-full w-full max-w-2xl">
+        <div className="hidden lg:flex flex-1 items-end justify-end min-h-0 pr-10 pt-4 pb-0" style={{ height: '90%' }}>
+          <div
+            className="relative h-full w-full max-w-4xl scale-110 origin-right-bottom"
+            style={{
+              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 100%)',
+              maskImage: 'linear-gradient(to right, transparent 0%, black 20%, black 100%)'
+            }}
+          >
             <Image
-              src="/Dots&Lines.jpeg"
+              src="/Untitled.png"
               alt="Career intelligence: from your inputs to structured opportunities"
               fill
-              className="object-contain object-right-bottom"
-              sizes="50vw"
+              className="object-contain object-right-bottom mix-blend-multiply opacity-90"
+              sizes="40vw"
             />
           </div>
         </div>

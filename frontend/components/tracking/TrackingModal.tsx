@@ -18,10 +18,14 @@ import {
   Briefcase,
   ChevronRight,
   Calendar,
-  RefreshCw
+  RefreshCw,
+  Sparkles,
+  User,
+  MessageSquare
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { debugError } from '../../lib/debugLog';
+import { debugLog, debugError } from '../../lib/debugLog';
+import { Spinner } from '../ui/ios-spinner';
 import { API_URL } from '@/lib/config';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
@@ -202,49 +206,50 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       <div className="flex-1 overflow-y-auto bg-[var(--color-background)]" role="tabpanel">
         {/* Anonymous user empty state */}
         {!session?.access_token ? (
-          <div className="flex items-center justify-center h-full p-8">
-            <div className="flex flex-col items-center gap-5 text-center max-w-md">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)' }}>
-                <Activity className="w-7 h-7" style={{ color: 'var(--color-accent)' }} />
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Track your job search</h2>
-                <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                  Sign up to track activities, set reminders, and see progress across saved companies.
+          <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+            <div className="w-full max-w-lg animate-fade-in-up">
+              <div 
+                className="rounded-2xl p-8 text-center" 
+              >
+                <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--landing-text)', fontFamily: 'var(--font-family-card)' }}>
+                  Track your job search
+                </h3>
+                
+                <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
+                  Sign up to track activities, set reminders, and see progress from initial outreach to the final offer.
                 </p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => { onClose(); onNavigateToAuth?.(); }}
-                  className="px-5 py-2.5 rounded-lg font-medium transition-colors"
-                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
-                >
-                  Sign up — free
-                </button>
-                <button
-                  onClick={() => { onClose(); onNewChat?.(); }}
-                  className="px-5 py-2.5 rounded-lg font-medium border transition-colors"
-                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
-                >
-                  Explore first
-                </button>
+                
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    onClick={() => { onClose(); onNavigateToAuth?.(); }}
+                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-[var(--color-accent)]/10"
+                    style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+                  >
+                    <User className="w-4 h-4" />
+                    Sign up
+                  </button>
+                  <button
+                    onClick={() => { onClose(); onNewChat?.(); }}
+                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all border hover:bg-black/5 active:scale-95"
+                    style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    Explore
+                  </button>
+                </div>
+                
+                <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
+                  No credit card · 2 min setup
+                </p>
               </div>
             </div>
           </div>
         ) : loading ? (
           <div className="flex-1 flex items-center justify-center min-h-[400px] animate-fade-in">
             <div className="flex flex-col items-center gap-6 text-center">
-              {/* Animated Rotating Graphic */}
-              <div className="relative">
-                {/* Outer rotating ring */}
-                <div className="absolute inset-x-[-12px] inset-y-[-12px] rounded-full border-2 border-transparent border-t-[var(--color-accent)] border-r-[var(--color-accent)]/20 animate-spin duration-[2000ms]" />
-                {/* Core Icon Box */}
-                <div className="relative w-22 h-22 rounded-full bg-white border border-[var(--color-border)] shadow-xl flex items-center justify-center overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-accent)]/10 to-transparent" />
-                  <Activity className="w-11 h-11 text-[var(--color-accent)]" strokeWidth={1.5} />
-                  {/* Inner spinning accent */}
-                  <div className="absolute inset-0 border-2 border-transparent border-b-[var(--color-accent)]/40 rounded-full animate-spin duration-[3000ms]" />
-                </div>
+              {/* iOS Spinner Array */}
+              <div className="relative mt-2 mb-4 flex justify-center">
+                <Spinner size="xl" className="text-[var(--color-accent)]" />
               </div>
 
               <div className="space-y-2">

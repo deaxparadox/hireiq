@@ -5,12 +5,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { UserCircle, Lock, Mic } from 'lucide-react';
+import { UserCircle, Lock, Mic, Sparkles, User, MessageSquare } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
+import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
-import { debugError, debugLog } from '../../lib/debugLog';
+import { debugLog, debugError } from '../../lib/debugLog';
+import { Spinner } from '../ui/ios-spinner';
 import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
@@ -77,7 +79,7 @@ const PROFILE_FIELDS = {
     title: "Career & deal-breakers",
     description: "What matters most and what to avoid",
     fields: [
-      { key: 'career_priority', label: 'Career priority', type: 'select', required: false, hint: 'What matters most in your next role', options: [
+      { key: 'career_priority', label: 'Career priority', type: 'select', ui_type: 'segmented', required: false, hint: 'What matters most in your next role', options: [
         { value: '', label: 'Select...' },
         { value: 'growth', label: 'Growth (learning, advancement)' },
         { value: 'stability', label: 'Stability (security, predictability)' },
@@ -105,6 +107,70 @@ const PROFILE_FIELDS = {
       { key: 'other_applications', label: 'Other companies you\'re considering', type: 'tags', required: false, placeholder: 'Company names or "in talks with 2"', hint: 'Helps avoid duplicate outreach' },
     ]
   }
+};
+
+// Custom Tags Input Component
+const TagsInput = ({ 
+  id, 
+  value, 
+  onChange, 
+  placeholder,
+  className = ''
+}: { 
+  id: string, 
+  value: string[], 
+  onChange: (v: string[]) => void, 
+  placeholder?: string,
+  className?: string
+}) => {
+  const [inputValue, setInputValue] = useState('');
+  
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = inputValue.trim();
+      if (val && !value.includes(val)) {
+        onChange([...value, val]);
+      }
+      setInputValue('');
+    } else if (e.key === 'Backspace' && !inputValue && value.length > 0) {
+      onChange(value.slice(0, -1));
+    }
+  };
+  
+  const removeTag = (indexToRemove: number) => {
+    onChange(value.filter((_, i) => i !== indexToRemove));
+  };
+  
+  return (
+    <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40 transition-colors min-h-[46px] ${className}`}>
+      {value.map((tag, index) => (
+        <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full text-[13px] font-semibold tracking-wide">
+          {tag}
+          <button type="button" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors">
+            <XMarkIcon className="w-3.5 h-3.5" />
+          </button>
+        </span>
+      ))}
+      <input
+        id={id}
+        type="text"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={() => {
+           if (inputValue.trim()) {
+             if (!value.includes(inputValue.trim())) {
+               onChange([...value, inputValue.trim()]);
+             }
+             setInputValue('');
+           }
+        }}
+        placeholder={value.length === 0 ? placeholder : ''}
+        className="flex-1 min-w-[120px] bg-transparent outline-none text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] text-[14px]"
+      />
+    </div>
+  );
 };
 
 type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
@@ -318,6 +384,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   };
 
+  // Handle next tab
+  const handleNext = () => {
+    const currentIndex = TABS.findIndex(tab => tab.key === activeTab);
+    if (currentIndex < TABS.length - 1) {
+      setActiveTab(TABS[currentIndex + 1].key);
+      // Scroll to top of the content area
+      const modalContent = document.querySelector('.flex-1.overflow-auto');
+      if (modalContent) modalContent.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      onClose();
+    }
+  };
+
   // Assessment completion - no longer writing to profile (soft skills removed from schema)
   const handleAssessmentComplete = () => {
     setShowAssessment(false);
@@ -327,9 +406,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   // Render a single form field (header, text, number, currency, select, rating)
   const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
+    const isFullWidth = field.type === 'header' || field.type === 'textarea' || field.type === 'tags' || field.type === 'rating';
+    const colClass = isFullWidth ? 'col-span-1 sm:col-span-2' : '';
+
     if (field.type === 'header') {
       return (
-        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-6 first:mt-0 mb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)] text-base' : ''}`}>
+        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-4 first:mt-0 mb-[-8px] border-b border-[var(--color-border)] pb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)] text-base' : ''} ${colClass}`}>
           {field.label}
         </h3>
       );
@@ -344,7 +426,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'rating') {
       const numValue = typeof value === 'number' ? value : Number(value) || 3;
       return (
-        <div key={field.key} className="space-y-2">
+        <div key={field.key} className={`space-y-2 ${colClass}`}>
           <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}</label>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -363,8 +445,41 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       );
     }
     if (field.type === 'select') {
+      if ((field as any).ui_type === 'segmented') {
+        const selectedValue = String(value ?? '');
+        return (
+          <div key={field.key} className={`space-y-2 ${colClass}`}>
+            <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(field.options || []).filter(o => o.value).map((o) => {
+                const isSelected = selectedValue === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    onClick={() => handleFieldChange(field.key, o.value)}
+                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 ${
+                      isSelected 
+                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30' 
+                        : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)] text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    <span>{o.label.split(' (')[0]}</span>
+                    {o.label.includes('(') && (
+                      <span className={`text-[11px] font-normal ${isSelected ? 'text-[var(--color-accent)]/80' : 'text-[var(--color-text-muted)]'}`}>
+                        ({o.label.split(' (')[1]}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {field.hint && <p className="text-xs text-[var(--color-text-muted)] mt-1">{field.hint}</p>}
+          </div>
+        );
+      }
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
           <select {...common} value={String(value ?? '')} className={common.className + ' cursor-pointer'}>
             <option value="">Select...</option>
@@ -379,18 +494,25 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'number' || field.type === 'currency') {
       const numVal = value !== undefined && value !== null && value !== '' ? value : '';
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
-          <div className="flex items-center gap-2 flex-wrap">
-            <input
-              id={field.key}
-              type="number"
-              placeholder={field.placeholder}
-              className={common.className}
-              value={numVal}
-              onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
-            />
-            {field.suffix && <span className="text-sm text-[var(--color-text-muted)]">{field.suffix}</span>}
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 min-w-0">
+              {field.type === 'currency' && (
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] font-medium">
+                  $
+                </span>
+              )}
+              <input
+                id={field.key}
+                type="number"
+                placeholder={field.placeholder}
+                className={`${common.className} ${field.type === 'currency' ? 'pl-8' : ''}`}
+                value={numVal}
+                onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
+              />
+            </div>
+            {field.suffix && <span className="text-sm font-medium text-[var(--color-text-secondary)] shrink-0">{field.suffix}</span>}
           </div>
           {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
         </div>
@@ -399,7 +521,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'textarea') {
       const textVal = value ?? '';
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
           <textarea
             id={field.key}
@@ -415,28 +537,21 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
     if (field.type === 'tags') {
       const arr = Array.isArray(value) ? value : (typeof value === 'string' && value ? value.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean) : []);
-      const str = arr.join(', ');
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
-          <input
+          <TagsInput
             id={field.key}
-            type="text"
-            value={str}
-            onChange={(e) => {
-              const s = e.target.value;
-              const next = s ? s.split(/[\n,]+/).map((x: string) => x.trim()).filter(Boolean) : [];
-              handleFieldChange(field.key, next);
-            }}
+            value={arr}
+            onChange={(next) => handleFieldChange(field.key, next)}
             placeholder={field.placeholder}
-            className={common.className}
           />
           {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
         </div>
       );
     }
     return (
-      <div key={field.key} className="space-y-1.5">
+      <div key={field.key} className={`space-y-1.5 ${colClass}`}>
         <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
         <input {...common} type="text" placeholder={field.placeholder} />
         {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
@@ -449,11 +564,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!section) return null;
     return (
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <h2 className="text-[12px] font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
           {section.title}
         </h2>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
           {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
         </div>
       </div>
@@ -490,20 +605,51 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
       </header>
 
-      {isCheckingProfile ? (
+      {!userToken ? (
+        <div className="flex-1 flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="w-full max-w-lg animate-fade-in-up">
+            <div 
+              className="rounded-2xl p-8 text-center" 
+            >
+              <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--landing-text)', fontFamily: 'var(--font-family-card)' }}>
+                View your career profile
+              </h3>
+              
+              <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
+                Sign up to save your resume, skills, and preferences to get better company matches and progress tracking.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/?auth=signup'; }}
+                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-[var(--color-accent)]/10"
+                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+                >
+                  <User className="w-4 h-4" />
+                  Sign up
+                </button>
+                <button
+                  onClick={() => { onClose(); window.location.href = '/app/chat'; }}
+                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all border hover:bg-black/5 active:scale-95"
+                  style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Explore
+                </button>
+              </div>
+              
+              <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
+                No credit card · 2 min setup
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : isCheckingProfile ? (
         <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
           <div className="flex flex-col items-center gap-6 animate-fade-in text-center">
-            {/* Animated Rotating Graphic */}
-            <div className="relative">
-              {/* Outer rotating ring */}
-              <div className="absolute inset-x-[-12px] inset-y-[-12px] rounded-full border-2 border-transparent border-t-[var(--color-accent)] border-r-[var(--color-accent)]/20 animate-spin duration-[2000ms]" />
-              {/* Core Icon Box */}
-              <div className="relative w-22 h-22 rounded-full bg-white border border-[var(--color-border)] shadow-xl flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--color-accent)]/10 to-transparent" />
-                <UserCircle className="w-11 h-11 text-[var(--color-accent)]" strokeWidth={1.5} />
-                {/* Inner spinning accent */}
-                <div className="absolute inset-0 border-2 border-transparent border-b-[var(--color-accent)]/40 rounded-full animate-spin duration-[3000ms]" />
-              </div>
+            {/* iOS Spinner Array */}
+            <div className="relative mt-2 mb-4 flex justify-center">
+              <Spinner size="xl" className="text-[var(--color-accent)]" />
             </div>
 
             <div className="space-y-2">
@@ -583,8 +729,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
-            <div className="max-w-3xl mx-auto animate-fade-in pb-24">
-              {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
+            <div className="max-w-full mx-auto animate-fade-in pb-24">
+              {activeTab === 'resume' && (
+                <div className="max-w-3xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
+                  
+                  <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />
+                </div>
+              )}
               {activeTab === 'essential' && renderFormSection('essential')}
               {activeTab === 'preferences' && renderFormSection('preferences')}
               {activeTab === 'private' && (
@@ -613,26 +764,27 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="fixed bottom-6 right-8 flex items-center gap-3 z-[60] p-2 rounded-[22px] animate-fade-in-up">
               <button
                 type="button"
-                onClick={onClose}
-                className="px-5 py-2.5 rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider"
-                style={{ fontFamily: 'var(--font-family-card)' }}
-              >
-                Close
-              </button>
-              <button
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-6 py-2.5 rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px]"
-                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
+                className="px-5 py-2.5 rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[100px]"
+                style={{ fontFamily: 'var(--font-family-card)' }}
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">
-                    <span className="auth-spinner w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden />
-                    Saving...
+                    <span className="auth-spinner w-4 h-4 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" aria-hidden />
+                    Saving
                   </span>
                 ) : (
-                  'Save profile'
+                  'Save'
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="px-6 py-2.5 rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px]"
+                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
+              >
+                {TABS.findIndex(tab => tab.key === activeTab) === TABS.length - 1 ? 'Finish' : 'Next'}
               </button>
             </div>
           </div>

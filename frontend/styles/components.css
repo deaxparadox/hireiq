@@ -127,7 +127,7 @@ section + section {
   justify-content: center;
   gap: 0.625rem;
   color: var(--color-text-muted);
-  font-size: 0.8125rem;
+  font-size: 1rem;
   text-align: center;
   margin-top: 1rem;
   line-height: 1.4;
@@ -140,7 +140,7 @@ section + section {
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-size: 0.6rem;
-  font-style: italic;
+  margin-top: 0.2rem;
   color: #0284c7; /* Sky 700 */
   background: rgba(186, 230, 253, 0.15); /* Sky 200 at 15% */
   padding: 0.125rem 0.5rem;

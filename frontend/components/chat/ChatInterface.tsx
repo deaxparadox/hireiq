@@ -459,7 +459,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               {/* Enhanced Cycling Hint Section */}
               <div className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}>
                 <div className="flex items-center">
-                  <span className="landing-hint-try italic">Try</span>
+                  <span className="landing-hint-try">Try</span>
                   <div className="relative min-h-[20px] min-w-[480px] text-left ml-2">
                     
                     {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
@@ -474,7 +474,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                         <button
                           type="button"
                           onClick={() => setInputValue(prompt)}
-                          className="text-[13px] text-[var(--color-text-muted)] italic font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
+                          className="text-[15px] text-[var(--color-text-muted)] font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
                         >
                           &ldquo;{prompt}&rdquo;
                         </button>
@@ -483,39 +483,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   </div>
                 </div>
               </div>
-            </div>
-
-            {/* Quick action chips - fade out during transition */}
-            <div className={`landing-quick-actions ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              {[
-                { label: 'Companies hiring in AI', icon: Search },
-                { label: 'Fintech startups in NYC', icon: Building2 },
-                { label: 'Show me companies in Amsterdam', icon: Sparkles },
-              ].map((chip, i) => (
-                <button
-                  key={chip.label}
-                  className="landing-chip"
-                  style={{ animationDelay: `${200 + i * 80}ms` }}
-                  onClick={() => {
-                    setInputValue(chip.label);
-                    setTimeout(() => {
-                      sendMessage(chip.label);
-                      setInputValue('');
-                      if (!hasMessages && !isTransitioning) {
-                        setIsTransitioning(true);
-                        setTimeout(() => {
-                          setHasMessages(true);
-                          setIsTransitioning(false);
-                        }, 400);
-                      }
-                    }, 50);
-                  }}
-                  disabled={!sessionId || isTransitioning}
-                >
-                  <chip.icon className="landing-chip-icon" />
-                  {chip.label}
-                </button>
-              ))}
             </div>
           </div>
         </div>
