@@ -478,25 +478,18 @@ async def _search_supabase_multi_strategy(
 
         # ═══════════════════════════════════════════════════════════════
         # STAGE 3: UNIFIED RANKING
-        # Sort by: active_job_count DESC, overall_score DESC, employee_count DESC
-        # This ensures companies with more jobs are prioritized
-        #
-        # HISTORY (commit 83d8d07): Originally used "total_jobs" which was NEVER SET,
-        # causing all companies to sort by overall_score only. Fixed to use "active_job_count"
-        # which is the actual database field. At 83d8d07, text_search.py had no ORDER BY
-        # and only retrieved 50 companies, so Eleven Labs appeared by chance (arbitrary
-        # Postgres row order). With database growth (357+ AI companies), explicit ordering
-        # by active_job_count became necessary to ensure relevant companies are retrieved.
+        # Sprint 2b uses jobs-first retrieval; dropped company columns like
+        # active_job_count/employee_count are no longer reliable rank inputs.
+        # Rank by computed match score and deterministic name tie-break.
         # ═══════════════════════════════════════════════════════════════
         unique_companies.sort(key=lambda c: (
-            -(c.get("active_job_count") or 0),
             -c.get("overall_score", 0),
-            -(c.get("employee_count") or 0)
+            str(c.get("name", "")).lower()
         ))
 
         # Log top 3 by score
         top_3 = unique_companies[:3]
-        top_3_info = [(c.get("name", "?"), f"{c.get('overall_score', 0):.2f}", c.get("active_job_count", 0)) for c in top_3]
+        top_3_info = [(c.get("name", "?"), f"{c.get('overall_score', 0):.2f}") for c in top_3]
         logger.info(f"🏆 [{thread_id}] Top 3 by score: {top_3_info}")
 
         # Return top `limit` results
@@ -615,12 +608,6 @@ async def _execute_multi_strategy_search_simplified(
                 
                 for company in db_companies:
                     company["source"] = "db"
-                    
-                    if not company.get("industry") and company.get("industries"):
-                        industries_array = company.get("industries", [])
-                        if industries_array and len(industries_array) > 0:
-                            company["industry"] = industries_array[0]
-                            logger.debug(f"[{thread_id}] Converted industries to industry for {company.get('name')}: {company['industry']}")
 
                 search_results["companies"] = db_companies
                 search_results["source"] = "supabase"
@@ -775,9 +762,9 @@ async def _execute_multi_strategy_search_simplified(
 
             # Extract preference filters for LLM prompt constraints
             preference_filters = {
-                "visa_sponsorship": filters.get("visa_sponsorship"),
+                "visa_support_required": filters.get("visa_support_required"),
                 "min_salary": filters.get("min_salary"),
-                "working_language": filters.get("working_language")
+                "work_language": filters.get("work_language")
             }
 
             llm_companies = await _llm_generate_companies(
@@ -1413,21 +1400,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
             # Companies found via text search should NOT be excluded just because
             # their industries array doesn't contain the expected term
             def matches_industry(company):
-                company_industries = company.get("industries", [])
-                if isinstance(company_industries, str):
-                    company_industries = [company_industries]
-                company_industries_lower = {(ind or "").lower() for ind in company_industries}
-
-                # Check 1: Match in industries array (field match)
-                field_match = any(
-                    expected in ind_lower
-                    for expected in expected_tokens
-                    for ind_lower in company_industries_lower
-                )
-                if field_match:
-                    return True
-
-                # Check 2: Match in description (text search match - provenance)
+                # Check 1: Match in description (text search match - provenance)
                 # This preserves companies found via text search
                 description = (company.get("description") or "").lower()
                 name = (company.get("name") or "").lower()
@@ -1482,15 +1455,9 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
         
         logger.info(f"[{thread_id}] ✅ Search validation temporarily disabled - companies should flow through now")
 
-        # STAGE:FINAL - Log final results with industries
+        # STAGE:FINAL - Log final results for observability
         final_companies = processed_results.get("companies", [])
-        final_industries = set()
-        for c in final_companies:
-            inds = c.get("industries", [])
-            if isinstance(inds, str):
-                inds = [inds]
-            final_industries.update(inds)
-        logger.info(f"[{request_id}] STAGE:FINAL total={len(final_companies)} industries={final_industries}")
+        logger.info(f"[{request_id}] STAGE:FINAL total={len(final_companies)}")
 
         return state
         

@@ -1,0 +1,300 @@
+"""
+Ontology Runtime Translator (Sprint 2b Story 3)
+
+Bridges ontology concepts (industry/profession keys) to PredictLeads-native
+search fields (jobs.categories, jobs.onet_family) at runtime.
+
+Important:
+- This module does NOT write derived fields to the database.
+- It translates concepts at query/ranking time only.
+"""
+
+from __future__ import annotations
+
+from typing import Dict, List, Optional, Set
+import logging
+
+logger = logging.getLogger(__name__)
+
+
+# Canonical PredictLeads job categories we currently target in runtime queries.
+PL_CATEGORIES: Set[str] = {
+    "software_development",
+    "engineering",
+    "it",
+    "data_science",
+    "finance",
+    "accounting",
+    "healthcare",
+    "medical",
+    "marketing",
+    "advertising",
+    "education",
+    "training",
+    "manufacturing",
+    "production",
+    "retail",
+    "sales",
+    "media",
+    "entertainment",
+    "legal",
+    "real_estate",
+    "hospitality",
+    "food_service",
+    "transportation",
+    "logistics",
+    "energy",
+    "utilities",
+    "construction",
+    "agriculture",
+}
+
+
+# Ontology industry key -> PredictLeads categories
+# Note: This map is intentionally explicit for common keys; unknown keys fall back
+# using token heuristics and safe defaults.
+INDUSTRY_TO_CATEGORIES: Dict[str, List[str]] = {
+    "information_technology": ["software_development", "engineering", "it", "data_science"],
+    "software": ["software_development", "engineering", "it"],
+    "technology": ["software_development", "engineering", "it"],
+    "finance_insurance": ["finance", "accounting"],
+    "banking": ["finance", "accounting"],
+    "fintech": ["finance", "software_development"],
+    "healthcare": ["healthcare", "medical"],
+    "biotechnology": ["medical", "healthcare"],
+    "pharmaceuticals": ["medical", "healthcare"],
+    "marketing_advertising": ["marketing", "advertising"],
+    "education": ["education", "training"],
+    "manufacturing": ["manufacturing", "production"],
+    "retail_wholesale": ["retail", "sales"],
+    "media_entertainment": ["media", "entertainment"],
+    "legal": ["legal"],
+    "real_estate": ["real_estate"],
+    "hospitality_tourism": ["hospitality", "food_service"],
+    "transportation_logistics": ["transportation", "logistics"],
+    "energy_utilities": ["energy", "utilities"],
+    "construction": ["construction"],
+    "agriculture": ["agriculture"],
+    "telecommunications": ["it", "engineering"],
+    "ecommerce": ["retail", "sales", "software_development"],
+    "automotive": ["manufacturing", "engineering"],
+    "aerospace_defense": ["engineering", "manufacturing"],
+    "government_public_sector": ["legal", "administration"],
+    "nonprofit": ["education", "training"],
+}
+
+
+# Reverse map (category -> ontology industry key) used by graph ranking runtime
+CATEGORY_TO_INDUSTRY: Dict[str, str] = {
+    "software_development": "information_technology",
+    "engineering": "information_technology",
+    "it": "information_technology",
+    "data_science": "information_technology",
+    "finance": "finance_insurance",
+    "accounting": "finance_insurance",
+    "healthcare": "healthcare",
+    "medical": "healthcare",
+    "marketing": "marketing_advertising",
+    "advertising": "marketing_advertising",
+    "education": "education",
+    "training": "education",
+    "manufacturing": "manufacturing",
+    "production": "manufacturing",
+    "retail": "retail_wholesale",
+    "sales": "retail_wholesale",
+    "media": "media_entertainment",
+    "entertainment": "media_entertainment",
+    "legal": "legal",
+    "real_estate": "real_estate",
+    "hospitality": "hospitality_tourism",
+    "food_service": "hospitality_tourism",
+    "transportation": "transportation_logistics",
+    "logistics": "transportation_logistics",
+    "energy": "energy_utilities",
+    "utilities": "energy_utilities",
+    "construction": "construction",
+    "agriculture": "agriculture",
+}
+
+
+# Ontology profession key -> O*NET family prefixes (used with jobs.onet_family)
+PROFESSION_TO_ONET: Dict[str, List[str]] = {
+    "software_developers": ["15-1252", "15-1253", "15-1254"],
+    "data_scientists": ["15-2051"],
+    "data_analysts": ["15-2051", "15-1211"],
+    "financial_analysts": ["13-2051"],
+    "accountants": ["13-2011"],
+    "marketing_managers": ["11-2021"],
+    "sales_representatives": ["41-4011", "41-3091"],
+    "product_managers": ["11-2021", "15-1299"],
+    "project_managers": ["11-1021", "13-1082"],
+    "ux_designers": ["15-1255", "27-1024"],
+    "nurses": ["29-1141"],
+    "physicians": ["29-1210", "29-1220"],
+    "mechanical_engineers": ["17-2141"],
+    "civil_engineers": ["17-2051"],
+    "electrical_engineers": ["17-2071"],
+    "lawyers": ["23-1011"],
+    "teachers": ["25-2021", "25-2031", "25-3099"],
+}
+
+
+# Reverse map for role explainability
+ONET_TO_PROFESSION: Dict[str, str] = {
+    "15-1252": "software_developers",
+    "15-1253": "software_developers",
+    "15-1254": "software_developers",
+    "15-2051": "data_scientists",
+    "13-2051": "financial_analysts",
+    "13-2011": "accountants",
+    "11-2021": "marketing_managers",
+    "41-4011": "sales_representatives",
+    "41-3091": "sales_representatives",
+    "29-1141": "nurses",
+    "23-1011": "lawyers",
+}
+
+
+def _norm_key(value: Optional[str]) -> str:
+    """Normalize ontology keys for map lookups."""
+    return (value or "").strip().lower().replace(" ", "_")
+
+
+def _dedupe_keep_order(items: List[str]) -> List[str]:
+    seen: Set[str] = set()
+    out: List[str] = []
+    for item in items:
+        if item not in seen:
+            seen.add(item)
+            out.append(item)
+    return out
+
+
+def _industry_fallback(industry_key: str) -> List[str]:
+    """
+    Best-effort fallback for unknown industries.
+    Keeps search functional even when ontology introduces new keys.
+    """
+    key = _norm_key(industry_key)
+
+    token_map = {
+        "tech": ["software_development", "engineering", "it"],
+        "software": ["software_development", "it"],
+        "data": ["data_science", "it"],
+        "finance": ["finance", "accounting"],
+        "bank": ["finance", "accounting"],
+        "health": ["healthcare", "medical"],
+        "medical": ["medical", "healthcare"],
+        "market": ["marketing", "advertising"],
+        "educat": ["education", "training"],
+        "manufact": ["manufacturing", "production"],
+        "retail": ["retail", "sales"],
+        "media": ["media", "entertainment"],
+        "legal": ["legal"],
+        "real_estate": ["real_estate"],
+        "hospital": ["hospitality", "food_service"],
+        "logistic": ["transportation", "logistics"],
+        "energy": ["energy", "utilities"],
+        "construct": ["construction"],
+        "agric": ["agriculture"],
+    }
+
+    categories: List[str] = []
+    for token, mapped in token_map.items():
+        if token in key:
+            categories.extend(mapped)
+
+    if categories:
+        return _dedupe_keep_order([c for c in categories if c in PL_CATEGORIES])
+
+    # Safe default keeps search broad but not empty.
+    logger.debug("Ontology translator fallback used for industry_key=%s", industry_key)
+    return ["software_development", "engineering", "it"]
+
+
+def translate_industry_to_categories(industry_key: str) -> List[str]:
+    """
+    Translate ontology industry key -> PredictLeads category list for jobs query.
+
+    Example:
+      information_technology -> ['software_development', 'engineering', 'it', ...]
+    """
+    key = _norm_key(industry_key)
+    mapped = INDUSTRY_TO_CATEGORIES.get(key)
+    if mapped:
+        return _dedupe_keep_order([c for c in mapped if c in PL_CATEGORIES])
+    return _industry_fallback(key)
+
+
+def translate_categories_to_industry(categories: List[str]) -> str:
+    """
+    Reverse translate PredictLeads categories -> ontology industry key.
+    Used by graph ranking runtime enrichment.
+    """
+    if not categories:
+        return "information_technology"
+
+    # Majority vote by mapped industry
+    counts: Dict[str, int] = {}
+    for raw in categories:
+        cat = _norm_key(raw)
+        industry = CATEGORY_TO_INDUSTRY.get(cat)
+        if industry:
+            counts[industry] = counts.get(industry, 0) + 1
+
+    if counts:
+        return max(counts.items(), key=lambda kv: kv[1])[0]
+
+    # Fallback when categories are unknown/new
+    return "information_technology"
+
+
+def _profession_fallback(profession_key: str) -> List[str]:
+    key = _norm_key(profession_key)
+    if any(t in key for t in ("software", "developer", "engineer")):
+        return ["15-1252", "15-1253", "15-1254"]
+    if "data" in key:
+        return ["15-2051"]
+    if any(t in key for t in ("finance", "account")):
+        return ["13-2051", "13-2011"]
+    if "marketing" in key:
+        return ["11-2021"]
+    return []
+
+
+def translate_profession_to_onet(profession_key: str) -> List[str]:
+    """
+    Translate ontology profession key -> O*NET family prefixes for jobs.onet_family.
+    """
+    key = _norm_key(profession_key)
+    mapped = PROFESSION_TO_ONET.get(key)
+    if mapped:
+        return _dedupe_keep_order(mapped)
+    return _profession_fallback(key)
+
+
+def translate_onet_to_profession(onet_code: str) -> str:
+    """
+    Reverse translate O*NET code/family -> ontology profession key.
+
+    Accepts:
+      - 15-1252.00
+      - 15-1252
+    """
+    raw = (onet_code or "").strip()
+    if not raw:
+        return "software_developers"
+
+    family = raw.split(".")[0]
+    if family in ONET_TO_PROFESSION:
+        return ONET_TO_PROFESSION[family]
+
+    # Prefix heuristic for unknown variants
+    if family.startswith("15-12"):
+        return "software_developers"
+    if family.startswith("15-20"):
+        return "data_scientists"
+    if family.startswith("13-20"):
+        return "financial_analysts"
+    return "software_developers"
+
