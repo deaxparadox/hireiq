@@ -11,7 +11,7 @@ import { trackEvent } from '@/lib/analytics';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { Spinner } from '../ui/ios-spinner';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -368,8 +368,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center layout-background">
-        <LoadingSpinner />
+      <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
+        <Spinner size="xl" className="text-[var(--color-accent)]" />
+        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest" style={{ fontFamily: 'var(--font-family-card)' }}>
+          Loading
+        </p>
       </div>
     );
   }
