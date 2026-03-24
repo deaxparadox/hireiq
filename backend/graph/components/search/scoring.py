@@ -29,7 +29,7 @@ from graph.components.search.utils import (
     build_semantic_query,
     SEMANTIC_SIMILARITY_WEIGHT,
 )
-from core.field_coverage import DYNAMIC_FIELDS, get_boost_weight
+from core.field_coverage import DYNAMIC_FIELDS
 from services.enrichment.explainability_service import get_explainability_engine
 
 logger = logging.getLogger(__name__)
@@ -252,12 +252,8 @@ def _calculate_sparse_field_bonuses(
     explicit_fields: Optional[Dict[str, bool]] = None
 ) -> Dict[str, float]:
     """
-    Calculate bonuses for sparse/dynamic fields using data-aware boost weights.
-
-    For fields in DYNAMIC_FIELDS (work_env_type, visa_sponsorship, tech_stack):
-    - If company has matching value, apply boost from get_boost_weight()
-    - Higher boost for explicitly mentioned sparse fields (0.25 max)
-    - This ensures "remote" or "visa" queries prioritize matching companies
+    Story 6: dropped company sparse fields were removed from schema.
+    Keep compatibility by returning zero sparse-field bonuses.
 
     Args:
         company: Company data dict
@@ -268,91 +264,7 @@ def _calculate_sparse_field_bonuses(
     Returns:
         Dict with individual field bonuses and total
     """
-    bonuses = {
-        "work_env_type_boost": 0.0,
-        "visa_sponsorship_boost": 0.0,
-        "tech_stack_boost": 0.0,
-        "sparse_field_total": 0.0
-    }
-
-    explicit = explicit_fields or {}
-    norm_keys = normalized_keys or {}
-
-    # ═══════════════════════════════════════════════════════════════
-    # 1. Work Environment Type (remote/hybrid/onsite)
-    # ═══════════════════════════════════════════════════════════════
-    company_work_env = safe_lower(company.get("work_env_type", ""))
-    user_work_pref = safe_lower(
-        profile.get("work_preference", "") or
-        profile.get("preferred_work_env", "") or
-        norm_keys.get("work_env_type", "") or
-        norm_keys.get("work_preference", "")
-    )
-
-    if company_work_env and user_work_pref:
-        # Check for match (exact or partial like "remote" in "remote-first")
-        if user_work_pref in company_work_env or company_work_env in user_work_pref:
-            is_explicit = explicit.get("work_env_type") or explicit.get("work_preference", False)
-            boost = get_boost_weight("work_env_type", is_explicit=is_explicit)
-            bonuses["work_env_type_boost"] = boost
-            logger.info(f"Applied sparse field boost: work_env_type +{boost:.2f} (explicit={is_explicit}, match='{user_work_pref}' in '{company_work_env}')")
-
-    # ═══════════════════════════════════════════════════════════════
-    # 2. Visa Sponsorship
-    # ═══════════════════════════════════════════════════════════════
-    company_visa = company.get("visa_sponsorship")
-    user_needs_visa = (
-        profile.get("needs_visa_sponsorship") or
-        profile.get("visa_required") or
-        norm_keys.get("visa_sponsorship") or
-        norm_keys.get("needs_visa")
-    )
-
-    # Normalize to boolean/truthy check
-    if user_needs_visa:
-        # User wants visa sponsorship - boost companies that offer it
-        if company_visa and str(company_visa).lower() in ("true", "yes", "1", "available"):
-            is_explicit = explicit.get("visa_sponsorship") or explicit.get("needs_visa", False)
-            boost = get_boost_weight("visa_sponsorship", is_explicit=is_explicit)
-            bonuses["visa_sponsorship_boost"] = boost
-            logger.info(f"Applied sparse field boost: visa_sponsorship +{boost:.2f} (explicit={is_explicit})")
-
-    # ═══════════════════════════════════════════════════════════════
-    # 3. Tech Stack
-    # ═══════════════════════════════════════════════════════════════
-    company_tech = company.get("tech_stack", [])
-    if isinstance(company_tech, str):
-        company_tech = [t.strip().lower() for t in company_tech.split(",") if t.strip()]
-    elif isinstance(company_tech, list):
-        company_tech = [safe_lower(t) for t in company_tech]
-    else:
-        company_tech = []
-
-    user_tech = norm_keys.get("tech_stack") or profile.get("skills", "")
-    if isinstance(user_tech, str):
-        user_tech = [t.strip().lower() for t in user_tech.split(",") if t.strip()]
-    elif isinstance(user_tech, list):
-        user_tech = [safe_lower(t) for t in user_tech]
-    else:
-        user_tech = []
-
-    if company_tech and user_tech:
-        # Check for tech stack overlap
-        overlap = set(company_tech) & set(user_tech)
-        if overlap:
-            is_explicit = explicit.get("tech_stack") or explicit.get("skills", False)
-            boost = get_boost_weight("tech_stack", is_explicit=is_explicit)
-            bonuses["tech_stack_boost"] = boost
-            logger.info(f"Applied sparse field boost: tech_stack +{boost:.2f} (explicit={is_explicit}, overlap={list(overlap)[:3]})")
-
-    # Calculate total
-    bonuses["sparse_field_total"] = (
-        bonuses["work_env_type_boost"] +
-        bonuses["visa_sponsorship_boost"] +
-        bonuses["tech_stack_boost"]
-    )
-
-    return bonuses
+    return {"sparse_field_total": 0.0}
 
 
 # ============================================
@@ -537,7 +449,7 @@ def _calculate_key_based_bonus(
     """
     bonuses = {
         "industry_key_bonus": 0.0,
-        "location_key_bonus": 0.0,
+        "location_bonus": 0.0,
         "career_level_key_bonus": 0.0,
         "profession_keys_bonus": 0.0,
         "language_keys_bonus": 0.0,
@@ -723,7 +635,7 @@ def _calculate_key_based_bonus(
     # Calculate total (base bonuses + explicit boosts)
     bonuses["total"] = (
         bonuses["industry_key_bonus"] +
-        bonuses["location_key_bonus"] +
+        bonuses["location_bonus"] +
         bonuses["career_level_key_bonus"] +
         bonuses["profession_keys_bonus"] +
         bonuses["language_keys_bonus"] +
@@ -757,7 +669,7 @@ def calculate_simple_score(
 
     TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.72):
     - industry_key match:      +0.20 base (+0.10 explicit boost = 0.30 max)
-    - location_key match:      +0.12 base (+0.06 explicit boost = 0.18 max)
+    - location match:          +0.12 base (+0.06 explicit boost = 0.18 max)
     - career_level_key match:  +0.10 base (+0.05 explicit boost = 0.15 max)
     - profession_keys overlap: +0.08 base (+0.04 explicit boost = 0.12 max)
     - language_keys overlap:   +0.06 base (+0.03 explicit boost = 0.09 max)
@@ -802,15 +714,15 @@ def calculate_simple_score(
     score += location_score
     score_breakdown["location_match"] = location_score
 
-    # 3. Tech stack overlap (+0.15)
+    # 3. Skill/category overlap (+0.15)
     tech_score = _calculate_tech_overlap(company, profile)
     score += tech_score
-    score_breakdown["tech_stack_overlap"] = tech_score
+    score_breakdown["skill_overlap"] = tech_score
 
-    # 4. Review scores (+0.10)
+    # 4. Legacy quality signal (+0.10 max, currently neutral)
     review_score = _calculate_review_bonus(company)
     score += review_score
-    score_breakdown["review_scores"] = review_score
+    score_breakdown["quality_signal"] = review_score
 
     # 5. Work environment match (+0.10)
     work_env_score = _calculate_work_env_match(company, profile)
@@ -853,8 +765,7 @@ def calculate_simple_score(
     # ============================================
     # SPARSE FIELD BONUSES (DYNAMIC_FIELDS)
     # ============================================
-    # Uses get_boost_weight() for data-aware boosting of sparse fields
-    # (work_env_type, visa_sponsorship, tech_stack)
+    # Story 6: sparse company-column boosts were removed with schema cleanup.
     sparse_field_bonuses = _calculate_sparse_field_bonuses(
         company, profile, normalized_keys, explicit_fields
     )
@@ -873,7 +784,7 @@ def calculate_simple_score(
         ]
 
         if valid_keywords:
-            company_text = f"{company.get('description', '')} {' '.join(company.get('tech_stack', []) or [])} {' '.join(company.get('skills', []) or [])}".lower()
+            company_text = f"{company.get('description', '')} {' '.join(company.get('skills', []) or [])} {' '.join(company.get('categories', []) or [])}".lower()
             keyword_matches = sum(1 for kw in valid_keywords if kw.lower() in company_text)
             if keyword_matches > 0:
                 refinement_bonus = min(0.15, keyword_matches * 0.05)  # Cap at 0.15
@@ -980,8 +891,8 @@ def _calculate_location_match(company: Dict, profile: Dict) -> float:
 
 
 def _calculate_tech_overlap(company: Dict, profile: Dict) -> float:
-    """Calculate tech stack overlap score (max 0.15)"""
-    company_tech = company.get("tech_stack", [])
+    """Calculate skill/category overlap score (max 0.15)."""
+    company_tech = company.get("skills", []) or company.get("categories", [])
     user_skills = profile.get("skills", "")
 
     if not company_tech:
@@ -1015,38 +926,13 @@ def _calculate_tech_overlap(company: Dict, profile: Dict) -> float:
 
 
 def _calculate_review_bonus(company: Dict) -> float:
-    """Calculate bonus from review scores (max 0.10)"""
-    review_scores = company.get("review_scores", {})
-
-    if not review_scores or not isinstance(review_scores, dict):
-        return 0.0
-
-    # Try to get overall rating
-    overall = review_scores.get("overall", review_scores.get("overall_rating"))
-
-    if overall:
-        try:
-            rating = float(overall)
-            # Scale: 4.0+ = 0.10, 3.5+ = 0.07, 3.0+ = 0.03
-            if rating >= 4.0:
-                return 0.10
-            elif rating >= 3.5:
-                return 0.07
-            elif rating >= 3.0:
-                return 0.03
-        except (ValueError, TypeError):
-            pass
-
-    # Fallback: if there are any review scores, give small bonus
-    if review_scores:
-        return 0.03
-
+    """Story 6: review-score column removed from schema."""
     return 0.0
 
 
 def _calculate_work_env_match(company: Dict, profile: Dict) -> float:
     """Calculate work environment match score (max 0.10)"""
-    work_env = safe_lower(company.get("work_env_type", ""))
+    work_env = safe_lower(company.get("remote_work_policy", ""))
     work_preference = safe_lower(profile.get("work_preference", "") or profile.get("preferred_work_env", ""))
 
     if not work_env:
@@ -1068,30 +954,7 @@ def _calculate_work_env_match(company: Dict, profile: Dict) -> float:
 
 
 def _calculate_maturity_bonus(company: Dict) -> float:
-    """Calculate bonus based on company maturity (max 0.05)"""
-    founded = company.get("founded")
-
-    if not founded:
-        return 0.0
-
-    try:
-        founded_year = int(founded)
-        current_year = datetime.now().year
-        age = current_year - founded_year
-
-        # Established companies (10+ years) - stable
-        if age >= 10:
-            return 0.05
-        # Growing companies (5-10 years)
-        elif age >= 5:
-            return 0.03
-        # Young companies (2-5 years)
-        elif age >= 2:
-            return 0.02
-
-    except (ValueError, TypeError):
-        pass
-
+    """Story 6: maturity bonus removed (legacy age field dropped)."""
     return 0.0
 
 
@@ -1159,7 +1022,7 @@ def generate_comprehensive_explanation(
         primary_reasons.append("Strong industry alignment")
     if dimension_scores.get("location_match", 0) > 0.1:
         primary_reasons.append("Location matches your preference")
-    if dimension_scores.get("tech_stack_overlap", 0) > 0.1:
+    if dimension_scores.get("skill_overlap", 0) > 0.1:
         primary_reasons.append("Tech stack matches your skills")
     if dimension_scores.get("work_env_match", 0) > 0.05:
         primary_reasons.append("Work environment fits your preference")

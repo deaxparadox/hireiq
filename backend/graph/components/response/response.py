@@ -963,7 +963,8 @@ def _extract_user_preferences(context: Dict[str, Any]) -> List[str]:
         preferences.append("remote work")
 
     # Visa sponsorship
-    if profile.get("needs_visa") or profile.get("visa_required"):
+    # Story 6: align visa preference key with profile schema.
+    if profile.get("needs_visa") or profile.get("visa_sponsorship_required"):
         preferences.append("visa sponsorship")
 
     # Company size preference

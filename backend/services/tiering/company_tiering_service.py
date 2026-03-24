@@ -1163,7 +1163,8 @@ class CompanyTieringService:
             target_industry = search_context.get("target_industry") or search_context.get("industry")
 
         if user_profile:
-            visa_required = visa_required or user_profile.get("visa_required")
+            # Story 6: profile field is visa_sponsorship_required.
+            visa_required = visa_required or user_profile.get("visa_sponsorship_required")
             career_level = career_level or user_profile.get("career_level")
             work_env = work_env or user_profile.get("remote_preference")
             raw_target_salary = user_profile.get("target_salary")

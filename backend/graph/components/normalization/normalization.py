@@ -260,7 +260,7 @@ def validate_industry_candidate(term: str, thread_id: str) -> dict:
 def compute_anchor_locks(
     current_message: str,
     previous_industry_key: str | None,
-    previous_location_key: str | None,
+    previous_location_anchor: str | None,
     extracted_industry: str | None,
     extracted_location: str | None
 ) -> dict:
@@ -279,12 +279,12 @@ def compute_anchor_locks(
         "blocked_industry": None,
         "blocked_location": None,
         "previous_industry_key": previous_industry_key,
-        "previous_location_key": previous_location_key
+        "previous_location_anchor": previous_location_anchor
     }
 
     # Check for explicit switch signals
     industry_switch = has_explicit_industry_switch(current_message) if previous_industry_key else False
-    location_switch = has_explicit_location_switch(current_message) if previous_location_key else False
+    location_switch = has_explicit_location_switch(current_message) if previous_location_anchor else False
 
     # Industry anchor logic
     if previous_industry_key:
@@ -295,7 +295,7 @@ def compute_anchor_locks(
             result["blocked_industry"] = extracted_industry
 
     # Location anchor logic
-    if previous_location_key:
+    if previous_location_anchor:
         if location_switch:
             result["intent"] = "switch_anchor"
         else:
@@ -303,7 +303,7 @@ def compute_anchor_locks(
             result["blocked_location"] = extracted_location
 
     # Determine final intent
-    if previous_industry_key or previous_location_key:
+    if previous_industry_key or previous_location_anchor:
         if result["intent"] != "switch_anchor":
             result["intent"] = "refine_search"
 
@@ -312,9 +312,9 @@ def compute_anchor_locks(
 
 def check_new_search_post_normalization(
     previous_industry_key: str | None,
-    previous_location_key: str | None,
+    previous_location_anchor: str | None,
     new_industry_key: str | None,
-    new_location_key: str | None
+    new_location_anchor: str | None
 ) -> bool:
     """
     Check if this is a new search AFTER ontology normalization.
@@ -326,14 +326,14 @@ def check_new_search_post_normalization(
 
     This prevents raw strings like "remote" or "DACH" from triggering new_search.
     """
-    if not (previous_industry_key and previous_location_key):
+    if not (previous_industry_key and previous_location_anchor):
         return False
 
-    if not (new_industry_key and new_location_key):
+    if not (new_industry_key and new_location_anchor):
         return False
 
     industry_changed = new_industry_key != previous_industry_key
-    location_changed = new_location_key != previous_location_key
+    location_changed = new_location_anchor != previous_location_anchor
 
     return industry_changed and location_changed
 
@@ -532,9 +532,9 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # Location anchor
         previous_anchor_location = sticky_context_snapshot.get("location")
         # Story 4: location key anchors removed from normalized_keys.
-        previous_anchor_location_key = None
+        previous_anchor_location_anchor = None
 
-        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}' (key={previous_anchor_industry_key}), location='{previous_anchor_location}' (key={previous_anchor_location_key})")
+        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}' (key={previous_anchor_industry_key}), location='{previous_anchor_location}' (anchor={previous_anchor_location_anchor})")
 
         # ============================================================================
         # PHASE 1 HARDENING: Initialize AnchorManager (single decision point)
@@ -605,7 +605,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         anchor_locks = compute_anchor_locks(
             current_message=state.get("current_message", ""),
             previous_industry_key=previous_anchor_industry_key,
-            previous_location_key=None,
+            previous_location_anchor=None,
             extracted_industry=extracted_industry,
             extracted_location=extracted_location
         )
@@ -1203,12 +1203,12 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # This only fires when both keys are valid AND actually different.
         # ============================================================================
         new_industry_key = normalized_keys.get("target_industry")
-        new_location_key = None
+        new_location_anchor = None
 
         # Use AnchorManager for consistent new_search detection
         is_new_search = anchor_manager.detect_new_search(
             new_industry_key=new_industry_key,
-            new_location_key=new_location_key
+            new_location_anchor=new_location_anchor
         )
 
         if is_new_search:

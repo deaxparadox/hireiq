@@ -150,7 +150,8 @@ class AnchorManager:
         # Previous ontology keys
         prev_norm_keys = previous_anchors.get("normalized_keys", {})
         self.previous_industry_key = prev_norm_keys.get("target_industry") or previous_keys.get("target_industry")
-        self.previous_location_key = prev_norm_keys.get("location") or previous_keys.get("location")
+        # Story 6: location is value-only anchor; keep legacy slot name-free.
+        self.previous_location_anchor = prev_norm_keys.get("location") or previous_keys.get("location")
 
         # Explicit field tracking from extraction
         self.explicit_fields = explicit_fields or {}
@@ -169,7 +170,7 @@ class AnchorManager:
         logger.info(
             f"[{thread_id}] AnchorManager initialized: "
             f"industry='{self.previous_industry}' (key={self.previous_industry_key}), "
-            f"location='{self.previous_location}' (key={self.previous_location_key}), "
+            f"location='{self.previous_location}' (anchor={self.previous_location_anchor}), "
             f"turn_type='{self.turn_type}', switched_fields={self.switched_fields}"
         )
 
@@ -209,7 +210,7 @@ class AnchorManager:
         """
         previous_key = (
             self.previous_industry_key if field == "target_industry"
-            else self.previous_location_key
+            else self.previous_location_anchor
         )
 
         if not previous_key:
@@ -270,7 +271,7 @@ class AnchorManager:
         )
         previous_key = (
             self.previous_industry_key if field == "target_industry"
-            else self.previous_location_key
+            else self.previous_location_anchor
         )
 
         audit_trail.append(f"Previous: value='{previous_value}', key='{previous_key}'")
@@ -412,7 +413,7 @@ class AnchorManager:
     def detect_new_search(
         self,
         new_industry_key: Optional[str],
-        new_location_key: Optional[str]
+        new_location_anchor: Optional[str]
     ) -> bool:
         """
         Detect if both anchors changed - indicates completely new search.
@@ -425,16 +426,16 @@ class AnchorManager:
         This is a special case that unlocks both anchors.
         """
         # Must have both previous anchors
-        if not (self.previous_industry_key and self.previous_location_key):
+        if not (self.previous_industry_key and self.previous_location_anchor):
             return False
 
         # Must have both new keys
-        if not (new_industry_key and new_location_key):
+        if not (new_industry_key and new_location_anchor):
             return False
 
         # Both must have changed
         industry_changed = new_industry_key != self.previous_industry_key
-        location_changed = new_location_key != self.previous_location_key
+        location_changed = new_location_anchor != self.previous_location_anchor
 
         is_new_search = industry_changed and location_changed
 
@@ -442,7 +443,7 @@ class AnchorManager:
             logger.info(
                 f"[{self.thread_id}] NEW SEARCH DETECTED: "
                 f"industry {self.previous_industry_key} → {new_industry_key}, "
-                f"location {self.previous_location_key} → {new_location_key}"
+                f"location {self.previous_location_anchor} → {new_location_anchor}"
             )
 
         return is_new_search

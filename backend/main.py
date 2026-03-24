@@ -140,7 +140,6 @@ except Exception as e:
 
 # Initialize enrichment cache for browse endpoint (24-hour TTL)
 from utils.enrichment_cache import EnrichmentCache
-from utils.company_size import employee_count_to_size_category
 from services.enrichment.company_enrichment_service import CompanyEnrichmentService
 
 enrichment_cache = EnrichmentCache(ttl_hours=24)

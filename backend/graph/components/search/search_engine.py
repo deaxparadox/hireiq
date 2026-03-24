@@ -479,7 +479,7 @@ async def _search_supabase_multi_strategy(
         # ═══════════════════════════════════════════════════════════════
         # STAGE 3: UNIFIED RANKING
         # Sprint 2b uses jobs-first retrieval; dropped company columns like
-        # active_job_count/employee_count are no longer reliable rank inputs.
+        # Legacy company-table volume fields are no longer reliable rank inputs.
         # Rank by computed match score and deterministic name tie-break.
         # ═══════════════════════════════════════════════════════════════
         unique_companies.sort(key=lambda c: (
@@ -665,8 +665,6 @@ async def _execute_multi_strategy_search_simplified(
             filters = params.get("filters", {})
             industry = filters.get("industry", "Technology")
             raw_location = filters.get("location")
-            company_type_param = filters.get("company_type")
-            
             location_for_llm = raw_location
             ontology_cities = None
             
@@ -690,7 +688,7 @@ async def _execute_multi_strategy_search_simplified(
                     except Exception as e:
                         logger.warning(f"[{thread_id}] ⚠️ Could not access location ontology: {e}")
             
-            logger.info(f"[{thread_id}] 🔍 LLM supplementation params: industry={industry}, location={location_for_llm}, ontology_cities={len(ontology_cities) if ontology_cities else 0}, company_type={company_type_param}")
+            logger.info(f"[{thread_id}] 🔍 LLM supplementation params: industry={industry}, location={location_for_llm}, ontology_cities={len(ontology_cities) if ontology_cities else 0}")
             logger.info(f"[{thread_id}] 🔍 Full search filters: {filters}")
             
             combined_exclusions = list(exclusions)
@@ -770,7 +768,6 @@ async def _execute_multi_strategy_search_simplified(
             llm_companies = await _llm_generate_companies(
                 industry=industry,
                 location=location_for_llm,
-                company_type=company_type_param,
                 limit=needed_count,
                 exclusions=combined_exclusions,
                 user_profile=user_profile,
@@ -783,9 +780,6 @@ async def _execute_multi_strategy_search_simplified(
             
             if llm_companies:
                 llm_companies = _apply_exclusions(llm_companies, combined_exclusions, thread_id)
-                
-                if company_type_param:
-                    llm_companies = _filter_companies_by_type(llm_companies, company_type_param, thread_id)
                 
                 for llm_company in llm_companies:
                     if not llm_company.get("source"):
@@ -875,30 +869,7 @@ async def _post_process_search_results(
 
     logger.info(f"[{thread_id}] After validation: {len(companies)} companies")
 
-    # STEP 1.5: Normalize missing fields (especially for LLM-generated companies)
-    # STRUCTURAL FIX (2024-12-14): Ensure consistent data across DB and LLM sources
-    for company in companies:
-        # Normalize visa_sponsorship - LLM may omit this
-        if not company.get("visa_sponsorship"):
-            company["visa_sponsorship"] = "unknown"
-
-        # Normalize other commonly missing fields
-        if not company.get("remote_work_policy"):
-            company["remote_work_policy"] = company.get("work_env_type", "unknown")
-
-        if not company.get("employee_count") and company.get("size"):
-            # Try to parse size string to employee_count
-            size = company.get("size", "")
-            if isinstance(size, str):
-                size_lower = size.lower()
-                if "startup" in size_lower or "small" in size_lower:
-                    company["employee_count"] = 50
-                elif "medium" in size_lower:
-                    company["employee_count"] = 500
-                elif "large" in size_lower or "enterprise" in size_lower:
-                    company["employee_count"] = 5000
-
-    logger.info(f"[{thread_id}] Normalized missing fields for {len(companies)} companies")
+    logger.info(f"[{thread_id}] Normalized source metadata for {len(companies)} companies")
 
     # STEP 2: Intent filtering (ChatGPT/Claude-inspired post-retrieval verification)
     # This filters out companies that USE a technology vs PRODUCE it
