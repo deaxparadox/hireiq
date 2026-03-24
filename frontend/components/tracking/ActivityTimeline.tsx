@@ -17,7 +17,8 @@ import {
   FileText,
   Calendar,
   Filter,
-  ChevronDown
+  ChevronDown,
+  AlertCircle
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
