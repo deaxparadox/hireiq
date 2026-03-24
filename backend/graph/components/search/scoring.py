@@ -633,32 +633,11 @@ def _calculate_key_based_bonus(
             )
 
     # ═══════════════════════════════════════════════════════════════
-    # 2. Location match (+0.12 base × provenance multiplier)
-    # Location is typically hard-filtered, so most matches are "field"
-    # But provenance still applies for consistency
+    # 2. Location match
+    # Story 4: location key was removed from normalized_keys.
+    # Keep location as a value-based filter signal only; no key bonus here.
     # ═══════════════════════════════════════════════════════════════
-    location_key = normalized_keys.get("location")
-    location_provenance = get_match_provenance(
-        company.get("location_key"),
-        location_key
-    )
-    bonuses["location_provenance"] = location_provenance
-
-    if location_provenance:
-        base_bonus = 0.12
-        provenance_mult = PROVENANCE_BONUS.get(location_provenance, 0.0)
-        bonuses["location_key_bonus"] = base_bonus * provenance_mult
-        logger.debug(
-            f"Key bonus: location {location_provenance} match "
-            f"(query={location_key}, company={company.get('location_key')}) "
-            f"+{bonuses['location_key_bonus']:.2f}"
-        )
-        if is_explicit("location"):
-            bonuses["location_explicit_boost"] = 0.06 * provenance_mult
-            logger.debug(
-                f"EXPLICIT BOOST: location +{bonuses['location_explicit_boost']:.2f} "
-                f"(total {bonuses['location_key_bonus'] + bonuses['location_explicit_boost']:.2f})"
-            )
+    bonuses["location_provenance"] = None
 
     # ═══════════════════════════════════════════════════════════════
     # 3. Career level match (+0.10 base × provenance multiplier)

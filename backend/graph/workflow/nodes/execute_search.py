@@ -123,7 +123,9 @@ async def execute_search_node(
         # /chat path uses pre-normalized fields from extract_and_normalize node
         # ======================================================================
         normalized_fields = state.get("normalized_fields", {})
-        normalized_keys = state.get("normalized_keys", {})
+        normalized_keys = dict(state.get("normalized_keys", {}) or {})
+        # Story 4: location keys are no longer part of search contract.
+        normalized_keys.pop("location", None)
         profile = state.get("profile", {})
         # Story 7: search/tiering receive only Candidate + SearchBrief (never PrivateFactSheet)
         profile_for_search = get_candidate_and_brief_from_profile(profile)

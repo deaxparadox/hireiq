@@ -205,11 +205,9 @@ class ResponseService:
                 enriched = []
                 for company in companies:
                     enriched_company = company.copy()
-                    # Ensure industry field for UI
-                    if not enriched_company.get("industry") and enriched_company.get("industries"):
-                        industries_array = enriched_company.get("industries", [])
-                        if industries_array:
-                            enriched_company["industry"] = industries_array[0]
+                    # Ensure a fallback industry label for UI
+                    if not enriched_company.get("industry"):
+                        enriched_company["industry"] = "Various"
                     # Add placeholder match reasons
                     enriched_company["match_reasons"] = ["Good match based on your search criteria"]
                     enriched_company["positioning_advice"] = []
@@ -239,11 +237,9 @@ class ResponseService:
                 company_name = company.get("name", "Unknown")
 
                 try:
-                    # Ensure consistent industry field
-                    if not enriched_company.get("industry") and enriched_company.get("industries"):
-                        industries_array = enriched_company.get("industries", [])
-                        if industries_array:
-                            enriched_company["industry"] = industries_array[0]
+                    # Ensure consistent runtime industry fallback
+                    if not enriched_company.get("industry"):
+                        enriched_company["industry"] = "Various"
 
                     # Generate match reasons (LLM call)
                     match_reasons = await self._generate_match_reasons(company, comprehensive_context)
@@ -324,10 +320,8 @@ class ResponseService:
             fallback_enriched = []
             for company in companies:
                 company_copy = company.copy()
-                if not company_copy.get("industry") and company_copy.get("industries"):
-                    industries_array = company_copy.get("industries", [])
-                    if industries_array:
-                        company_copy["industry"] = industries_array[0]
+                if not company_copy.get("industry"):
+                    company_copy["industry"] = "Various"
                 company_copy["match_reasons"] = ["Matches your search criteria"]
                 company_copy["positioning_advice"] = []
                 fallback_enriched.append(company_copy)
@@ -371,20 +365,15 @@ class ResponseService:
         search_params = user_context.get("search_params", {})
         filters = search_params.get("filters", {})
 
-        # Get industry
-        industry = company.get("industry")
-        if not industry:
-            industries_list = company.get("industries", [])
-            industry = industries_list[0] if industries_list else ""
+        # Runtime industry label (may be synthesized upstream)
+        industry = company.get("industry") or "Various"
 
         company_info = {
             "name": company_name,
             "description": (company.get("description") or "")[:300],
             "industry": industry,
             "location": company.get("location", ""),
-            "company_type": company.get("company_type", ""),
-            "tech_stack": (company.get("tech_stack") or [])[:8],
-            "size": company.get("size", ""),
+            "company_stage": company.get("company_stage", ""),
         }
 
         # Build user profile with fallback
@@ -438,7 +427,7 @@ Return EXACTLY ONE sentence, 20-30 words, NO emojis."""
 
 COMPANY: {company_info['name']}
 What they do: {company_info['description'] if company_info['description'] else f"{company_info['industry']} company"}
-Location: {company_info['location']} | Type: {company_info['company_type']} | Size: {company_info['size']}
+Location: {company_info['location']} | Stage: {company_info['company_stage']}
 
 CANDIDATE:
 Current role: {candidate_role}
@@ -514,13 +503,13 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
             if filter_location in company_location:
                 score += 0.3
 
-        # Company type match (20% weight)
-        if filters.get("company_type") and company.get("company_type"):
-            if filters["company_type"] == company["company_type"]:
+        # Company stage preference match (20% weight)
+        if filters.get("company_stage") and company.get("company_stage"):
+            if filters["company_stage"] == company["company_stage"]:
                 score += 0.2
 
-        # Profile alignment (10% weight)
-        if profile and profile.get("years_experience") and company.get("experience_range"):
+        # Profile alignment (10% weight) - lightweight signal.
+        if profile and (profile.get("current_role") or profile.get("target_role")):
             score += 0.1
 
         return min(score, 1.0)
@@ -533,10 +522,10 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
         """Generate actionable insights about the company. Stateless helper."""
         insights = []
 
-        # Growth stage insight
-        if company.get("company_type") == "startup":
+        # Stage insight
+        if company.get("company_stage") == "startup":
             insights.append("Early-stage company with high growth potential")
-        elif company.get("company_type") == "scaleup":
+        elif company.get("company_stage") == "scaleup":
             insights.append("Scaling company with established product-market fit")
 
         # Industry insights
@@ -785,11 +774,11 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
         if current_search:
             has_industry = bool(current_search.get("industry"))
             has_location = bool(current_search.get("location"))
-            has_company_type = bool(current_search.get("company_type"))
+            has_stage_pref = bool(current_search.get("target_company_type") or current_search.get("company_stage"))
 
             if has_industry and has_location:
                 return 2
-            elif has_industry or has_location or has_company_type:
+            elif has_industry or has_location or has_stage_pref:
                 return 3
 
         return default_count

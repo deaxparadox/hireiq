@@ -521,11 +521,7 @@ def get_or_recover_active_context(state: Dict[str, Any], thread_id: str = "unkno
         new_context["sticky_context"]["location"] = normalized_fields["location"]
         logger.info(f"[{thread_id}] RECOVERED location anchor: '{normalized_fields['location']}'")
 
-    if normalized_keys.get("location"):
-        if "normalized_keys" not in new_context["sticky_context"]:
-            new_context["sticky_context"]["normalized_keys"] = {}
-        new_context["sticky_context"]["normalized_keys"]["location"] = normalized_keys["location"]
-        logger.info(f"[{thread_id}] RECOVERED location key: '{normalized_keys['location']}'")
+    # Story 4: location key recovery removed (location is value-only anchor).
 
     return new_context
 
