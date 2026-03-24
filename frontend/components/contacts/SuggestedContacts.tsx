@@ -43,8 +43,6 @@ interface SuggestedContactsProps {
   // FIX #5: User location for external recruiter locality
   userLocation?: string;
   industry?: string;
-  // Tier C startup detection - determines founder vs dept_head contacts
-  employeeCount?: number;
   isStartup?: boolean;  // Explicit override
   className?: string;
   // Email draft callback
@@ -61,7 +59,6 @@ export default function SuggestedContacts({
   targetFunction,
   userLocation,
   industry,
-  employeeCount,
   isStartup,
   className = '',
   onDraftEmail,
@@ -98,13 +95,10 @@ export default function SuggestedContacts({
       if (companyName) params.append('company_name', companyName);
       if (companyDomain) params.append('company_domain', companyDomain);
 
-      // Tier C startup detection - determines founder vs dept_head contacts
+      // Tier C startup detection - use explicit startup signal.
       if (tier === 'C') {
         if (isStartup !== undefined) {
           params.append('is_startup', String(isStartup));
-        }
-        if (employeeCount !== undefined) {
-          params.append('employee_count', String(employeeCount));
         }
       }
 
@@ -160,7 +154,7 @@ export default function SuggestedContacts({
       fetchContacts();
     }
     // Re-fetch if tier or startup status changes (affects contact types returned)
-  }, [companyName, companyId, companyDomain, tier, isStartup, employeeCount]);
+  }, [companyName, companyId, companyDomain, tier, isStartup]);
 
   // Open a LinkedIn search in new tab
   const handleLinkedInSearch = (url: string) => {

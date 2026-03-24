@@ -9,12 +9,17 @@ export interface InlineJob {
   title: string;
   description: string;
   company: string;
-  requirements?: string;
+  categories?: string[];
+  seniority?: string;
+  onet_occupation?: string;
   location?: string;
+  location_data?: Array<{ city?: string; country?: string; region?: string }>;
   source_url?: string;
   application_url?: string;
   relevance_reason?: string;
   salary?: string;
+  salary_min_usd?: number;
+  salary_max_usd?: number;
   posted_at?: string;      // ISO date - when job was originally posted
   last_seen_at?: string;   // ISO date - when PredictLeads last verified job is open
 }
@@ -40,7 +45,21 @@ export default function InlineJobCard({
 }: InlineJobCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const hasDetails = job.description || job.requirements || job.relevance_reason;
+  const hasDetails = job.description || (job.categories && job.categories.length > 0) || job.relevance_reason;
+
+  // Story 5: prefer structured location_data over legacy location text.
+  const displayLocation = (() => {
+    const first = job.location_data?.[0];
+    const parts = [first?.city, first?.country].filter(Boolean);
+    if (parts.length) return parts.join(', ');
+    return job.location;
+  })();
+
+  const displaySalary = job.salary || (
+    typeof job.salary_min_usd === 'number' || typeof job.salary_max_usd === 'number'
+      ? `$${job.salary_min_usd?.toLocaleString() || 0} - $${job.salary_max_usd?.toLocaleString() || 0}`
+      : undefined
+  );
 
   // Calculate job age in days based on when it was originally posted
   const getJobAgeDays = (): number | null => {

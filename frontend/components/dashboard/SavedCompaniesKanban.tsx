@@ -50,14 +50,15 @@ interface SavedCompany {
   company_data: {
     id?: string;
     name: string;
-    industry: string;
+    industry?: string;
     location?: string;
-    company_type?: string;
-    size?: string;
+    location_data?: Array<{ city?: string; country?: string; region?: string }>;
+    categories?: string[];
     description?: string;
     website?: string;
     domain?: string;
-    employee_count?: string;
+    open_job_count?: number;
+    salary_range?: string;
     match_reasons?: string[];
     positioning_advice?: string[];
     relevance_score?: number;
@@ -690,18 +691,19 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
   // Filter companies based on search and industry
   const filteredCompanies = companies.filter(company => {
+    const industry = company.company_data.industry || 'Various';
     const matchesSearch = !searchQuery ||
       company.company_data.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      company.company_data.industry.toLowerCase().includes(searchQuery.toLowerCase());
+      industry.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesIndustry = selectedIndustry === 'all' ||
-      company.company_data.industry === selectedIndustry;
+      industry === selectedIndustry;
 
     return matchesSearch && matchesIndustry;
   });
 
   // Get unique industries for filter
-  const industries = [...new Set(companies.map(c => c.company_data.industry))];
+  const industries = [...new Set(companies.map(c => c.company_data.industry || 'Various'))];
 
   // Get all companies for the company list (Phase 1: show all statuses with dropdown)
   // Previously filtered to only 'interested', now showing all for pipeline tracking

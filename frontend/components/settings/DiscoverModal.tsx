@@ -19,6 +19,7 @@ import { requireAuth } from '../../lib/authGuard';
 import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
 import type { Company } from '../../types';
+import { deriveIndustryDisplay } from '../opportunities/industryTranslator';
 
 /**
  * DiscoverModal - Curated inbox of top company matches
@@ -168,12 +169,15 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         const saveData = {
           company_data: {
             name: company.name,
-            industry: company.industry,
+            // Story 5: industry may be absent in runtime response.
+            industry: deriveIndustryDisplay(company.industry, company.categories),
             location: company.location,
-            company_type: company.company_type,
-            size: company.size,
+            location_data: company.location_data || [],
+            categories: company.categories || [],
             description: company.description,
             website: company.website,
+            open_job_count: company.open_job_count,
+            salary_range: company.salary_range,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
             // Tier fields - badge color and label

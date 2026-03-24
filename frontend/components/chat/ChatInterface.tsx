@@ -294,13 +294,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           company_data: {
             // Basic company info
             name: company.name,
-            industry: company.industry,
+            // Story 5: industry may be runtime-derived; keep null-safe fallback.
+            industry: deriveIndustryDisplay(company.industry, company.categories),
             location: company.location,
-            company_type: company.company_type,
-            size: company.size,
+            location_data: company.location_data || [],
+            categories: company.categories || [],
             description: company.description,
             website: company.website,
-            employee_count: company.employee_count,
+            open_job_count: company.open_job_count,
+            salary_range: company.salary_range,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
             relevance_score: company.relevance_score,
@@ -329,7 +331,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           },
           status: 'interested',
           source: (company.source === 'llm' || company.source === 'llm_generated') ? 'llm' : 'db',
-          company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : company.id
+          company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : (company.company_id || company.id)
         };
 
         const response = await fetch(`${API_URL}/api/companies/save`, {
