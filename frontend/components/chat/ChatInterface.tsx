@@ -460,30 +460,31 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               />
 
               {/* Enhanced Cycling Hint Section */}
-              <div className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}>
-                <div className="flex items-center">
-                  <span className="landing-hint-try">Try</span>
-                  <div className="relative min-h-[20px] min-w-[480px] text-left ml-2">
-                    
-                    {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
-                      <div
-                        key={idx}
-                        className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-                          currentPromptIndex === idx 
-                            ? 'opacity-100 translate-y-0' 
-                            : 'opacity-0 translate-y-2'
-                        }`}
+              <div 
+                className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}
+                style={{ marginTop: '2rem' }}
+              >
+                <div className="flex items-center justify-center relative min-h-[28px] w-full">
+                  {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
+                    <div
+                      key={idx}
+                      className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
+                        currentPromptIndex === idx 
+                          ? 'opacity-100 translate-y-0 pointer-events-auto' 
+                          : 'opacity-0 translate-y-2 pointer-events-none'
+                      }`}
+                    >
+                      <span className="landing-hint-try mr-2.5">Try</span>
+                      <button
+                        type="button"
+                        onClick={() => setInputValue(prompt)}
+                        className="text-[16px] text-gray-700 font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
+                        style={{ color: 'var(--landing-text)' }}
                       >
-                        <button
-                          type="button"
-                          onClick={() => setInputValue(prompt)}
-                          className="text-[15px] text-[var(--color-text-muted)] font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
-                        >
-                          &ldquo;{prompt}&rdquo;
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+                        &ldquo;{prompt}&rdquo;
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

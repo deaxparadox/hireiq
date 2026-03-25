@@ -52,7 +52,7 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
 
       {/* CTA Card - minimal theme */}
       <div className="rounded-2xl p-8 text-center">
-        <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>
+        <h3 className="landing-heading-explore mb-3">
           Get personalized company matches
         </h3>
         <p className="text-sm mb-6 max-w-md mx-auto" style={{ color: 'var(--color-text-muted)' }}>

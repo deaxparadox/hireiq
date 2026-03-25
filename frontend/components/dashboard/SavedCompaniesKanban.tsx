@@ -743,32 +743,38 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         <div className="section-header-text">
           <h1 className="section-header-title">Shortlist</h1>
           <p className="section-header-subtitle">
-            <span className="tabular-nums">{filteredCompanies.length} of {companies.length}</span> companies
+            {session?.access_token
+              ? <><span className="tabular-nums">{filteredCompanies.length} of {companies.length}</span> companies</>
+              : 'Save, track & manage your target companies'}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--landing-text-muted)' }} />
-            <input
-              type="text"
-              placeholder="Search..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus:outline-none bg-white"
-              style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
-            />
-          </div>
-          <select
-            value={selectedIndustry}
-            onChange={(e) => setSelectedIndustry(e.target.value)}
-            className="rounded-full border px-3 py-1.5 text-[13px] focus:outline-none bg-white"
-            style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
-          >
-            <option value="all">All industries</option>
-            {industries.map(industry => (
-              <option key={industry} value={industry}>{industry}</option>
-            ))}
-          </select>
+          {session?.access_token && (
+            <>
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--landing-text-muted)' }} />
+                <input
+                  type="text"
+                  placeholder="Search..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus:outline-none bg-white"
+                  style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
+                />
+              </div>
+              <select
+                value={selectedIndustry}
+                onChange={(e) => setSelectedIndustry(e.target.value)}
+                className="rounded-full border px-3 py-1.5 text-[13px] focus:outline-none bg-white"
+                style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+              >
+                <option value="all">All industries</option>
+                {industries.map(industry => (
+                  <option key={industry} value={industry}>{industry}</option>
+                ))}
+              </select>
+            </>
+          )}
           {!embedInPage && (
             <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
               <X className="w-5 h-5" strokeWidth={1.5} />
@@ -810,11 +816,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           </div>
         ) : !session?.access_token ? (
           <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
-            <div className="w-full max-w-lg animate-fade-in-up">
+            <div className="w-full max-w-2xl animate-fade-in-up">
               <div
                 className="rounded-2xl p-8 text-center"
               >
-                <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--landing-text)', fontFamily: 'var(--font-family-card)' }}>
+                <h3 className="landing-heading-explore mb-3">
                   Build your dream career pipeline
                 </h3>
 

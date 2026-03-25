@@ -152,7 +152,7 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
           {TABS.map((tab) => (
             <button
               key={tab.key}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+              className={`py-4 text-sm cursor-pointer font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
                   ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -169,8 +169,8 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
-        <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)]" style={{ backgroundColor: 'var(--color-card)' }}>
+          <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             Track Your Progress
           </h2>
           <p className="text-sm text-gray-500 leading-relaxed mb-6">
@@ -198,7 +198,7 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
         </div>
 
         {/* Right Content Area */}
-        <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
+        <div className="flex-1 overflow-y-auto p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="max-w-2xl space-y-3">
             {filteredTasks.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-gray-500">
@@ -219,7 +219,7 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
                   <div className="flex items-start gap-4">
                     <button
                       onClick={() => toggleTask(task.id)}
-                      className="mt-0.5 flex-shrink-0"
+                      className="mt-0.5 flex-shrink-0 cursor-pointer"
                     >
                       {task.completed ? (
                         <CheckCircle2 className="w-6 h-6 text-green-500" />
@@ -241,7 +241,6 @@ const TasksModal: React.FC<TasksModalProps> = ({ isOpen, onClose, embedInPage, b
                       <span className={`px-2.5 py-1 text-xs font-medium rounded-full border ${getPriorityStyles(task.priority)}`}>
                         {task.priority}
                       </span>
-                      <ChevronRight className="w-5 h-5 text-gray-300" />
                     </div>
                   </div>
                 </div>

@@ -381,7 +381,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                 {user && (
                   <>
                     <div className="py-1">
-                      <button onClick={() => handleAdminAction('delete-my-data')} className="w-full px-4 py-2 text-sm text-left hover:bg-red-50 flex items-center gap-3 text-red-600">
+                      <button onClick={() => handleAdminAction('delete-my-data')} className="w-full px-4 py-2 text-sm cursor-pointer text-left hover:bg-red-50 flex items-center gap-3 text-red-600">
                         <Trash2 className="w-4 h-4" />
                         Delete My Data
                       </button>
@@ -394,17 +394,17 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                 <div className="py-1">
                   {!user ? (
                     <>
-                      <Link href="/?auth=login" className="w-full px-4 py-2 text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                      <Link href="/?auth=login" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
                         <LogIn className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
                         Log in
                       </Link>
-                      <Link href="/?auth=signup" className="w-full px-4 py-2 text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                      <Link href="/?auth=signup" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
                         <User className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
                         Sign up
                       </Link>
                     </>
                   ) : (
-                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 cursor-pointer py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
                       <LogOut className="w-4 h-4 text-[var(--color-text-muted)]" />
                       Log out
                     </button>

@@ -119,7 +119,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
           {TABS.map((tab) => (
             <button
               key={tab.key}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+              className={`py-4 text-sm cursor-pointer font-medium border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
                   ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -135,8 +135,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
-        <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)]" style={{ backgroundColor: 'var(--color-card)' }}>
+          <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             Select Language
           </h2>
           <p className="text-sm text-gray-500 leading-relaxed mb-6">
@@ -171,7 +171,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
         </div>
 
         {/* Right Content Area */}
-        <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
+        <div className="flex-1 overflow-y-auto p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="max-w-2xl">
             {filteredLanguages.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-gray-500">
@@ -185,7 +185,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
                   <button
                     key={lang.code}
                     onClick={() => handleSelectLanguage(lang.code)}
-                    className={`flex items-center gap-4 p-4 rounded-xl border transition-all text-left ${
+                    className={`flex items-center gap-4 p-4 rounded-xl border transition-all text-left cursor-pointer ${
                       settings.language === lang.code
                         ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
                         : 'border-gray-200 bg-white hover:border-gray-300'

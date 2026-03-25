@@ -124,7 +124,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               {TABS.map((tab) => (
                 <button
                   key={tab.key}
-                  className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+                  className={`py-4 text-sm cursor-pointer font-medium border-b-2 transition-colors flex items-center gap-2 ${
                     activeTab === tab.key
                       ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                       : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -143,13 +143,13 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       {/* Main Content */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar */}
-        <div className="w-72 flex-shrink-0 p-8 border-r border-gray-200 bg-white">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)]" style={{ backgroundColor: 'var(--color-card)' }}>
+          <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {activeTab === 'notifications' && 'Notification Preferences'}
             {activeTab === 'appearance' && 'Appearance Settings'}
             {activeTab === 'privacy' && 'Privacy & Data'}
           </h2>
-          <p className="text-sm text-gray-500 leading-relaxed">
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
             {activeTab === 'notifications' && 'Control how and when you receive notifications about job matches and updates.'}
             {activeTab === 'appearance' && 'Customize how the application looks and feels.'}
             {activeTab === 'privacy' && 'Manage your profile visibility and data preferences.'}
@@ -157,7 +157,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
         </div>
 
         {/* Right Content Area */}
-        <div className="flex-1 overflow-y-auto p-8 bg-gray-50">
+        <div className="flex-1 overflow-y-auto p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="max-w-2xl space-y-4">
             {/* Notifications Tab */}
             {activeTab === 'notifications' && (
@@ -298,7 +298,7 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative w-12 h-7 rounded-full transition-colors ${
+      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer ${
         checked ? 'bg-[var(--color-accent)]' : 'bg-gray-200'
       }`}
     >

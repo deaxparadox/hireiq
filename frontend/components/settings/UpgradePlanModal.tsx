@@ -130,11 +130,13 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
   if (!isOpen) return null;
 
   const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-background)]'
-    : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]';
+    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
+    : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-white';
+    
+  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
 
   return (
-    <div className={wrapperClass}>
+    <div className={wrapperClass} style={pageBg}>
       {!hideHeader && (
       <div className="shrink-0 px-4 sm:px-6 py-5 border-b border-[var(--color-border)] bg-[var(--color-card)] shadow-sm">
         <div className="flex items-start justify-between gap-4">
@@ -208,7 +210,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
           </p>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-[var(--color-background)]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="max-w-3xl mx-auto">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
               {plans.map((plan) => (

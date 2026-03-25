@@ -607,11 +607,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
       {!userToken ? (
         <div className="flex-1 flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
-          <div className="w-full max-w-lg animate-fade-in-up">
+          <div className="w-full max-w-2xl animate-fade-in-up">
             <div 
               className="rounded-2xl p-8 text-center" 
             >
-              <h3 className="text-xl font-bold mb-3" style={{ color: 'var(--landing-text)', fontFamily: 'var(--font-family-card)' }}>
+              <h3 className="landing-heading-explore mb-3">
                 View your career profile
               </h3>
               

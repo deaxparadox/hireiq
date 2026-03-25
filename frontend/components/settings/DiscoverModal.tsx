@@ -295,11 +295,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   if (!isOpen) return null;
 
   const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
+    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
     : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
 
+  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
+
   return (
-    <div className={wrapperClass}>
+    <div className={wrapperClass} style={pageBg}>
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
           <Target className="w-5 h-5" strokeWidth={1.5} />
@@ -331,7 +333,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       <div className="flex-1 overflow-hidden">
         {/* Anonymous users: Show empty state ONLY */}
         {!session?.access_token && (
-          <div className="h-full flex items-center justify-center p-6 md:p-12" style={{ backgroundColor: 'var(--color-background)' }}>
+          <div className="h-full flex items-center justify-center p-6 md:p-12" style={{ backgroundColor: 'var(--landing-bg)' }}>
             <MatchesEmptyState
               onSignUp={() => onNavigateToAuth?.()}
               onExplore={() => {
@@ -344,7 +346,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
         {/* Authenticated users: Show curated matches directly */}
         {session?.access_token && (
-          <div className="h-full flex flex-col" style={{ backgroundColor: 'var(--color-background)' }}>
+          <div className="h-full flex flex-col" style={{ backgroundColor: 'var(--landing-bg)' }}>
             {/* Companies Grid — horizontal inset matches Shortlist (SavedCompaniesKanban); full width, no max-w so cards align with pipeline pages */}
             <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
               <div className="w-full min-w-0">
