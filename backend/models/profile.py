@@ -92,115 +92,39 @@ class NormalizationResult(BaseModel):
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 class CompanyInfo(BaseModel):
-    """Enhanced company information model with Supabase enriched fields"""
+    """Company model aligned to Sprint 2b PredictLeads schema + runtime enrichments."""
 
     # ========================================================================
     # CORE FIELDS (Original Schema)
     # ========================================================================
     name: str = Field(..., min_length=1, description="Company name")
 
-    # MIGRATION NOTE: 'industry' is kept for backward compatibility
-    # Supabase has 'industries' (ARRAY), we'll handle both
+    # Runtime-computed display fields
     industry: Optional[str] = Field(None, description="Primary industry (legacy field)")
-    industries: Optional[List[str]] = Field(default_factory=list, description="Industries (Supabase enriched)")
+    categories: Optional[List[str]] = Field(default_factory=list, description="Runtime categories from jobs")
+    open_job_count: Optional[int] = Field(default=0, description="Runtime open jobs count")
+    salary_range: Optional[str] = Field(None, description="Runtime summarized salary range from jobs")
 
     location: Optional[str] = Field(None, description="Company location")
-    company_type: Optional[str] = Field(None, description="Company type (private/public)")
-    size: Optional[str] = Field(None, description="Company size (derived from employee_count)")
+    location_data: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Structured locations")
+    company_name_full: Optional[str] = Field(None, description="Full legal/company name")
+    description_short: Optional[str] = Field(None, description="Short description")
+    ticker: Optional[str] = Field(None, description="Ticker symbol")
+    language: Optional[str] = Field(None, description="Primary company language")
     description: Optional[str] = Field(None, description="Company description")
     website: Optional[str] = Field(None, description="Company website")
-    founded: Optional[int] = Field(None, description="Year founded")
-
-    # MIGRATION NOTE: 'employees' changed from string to integer in Supabase
-    employees: Optional[str] = Field(None, description="Employee count (legacy string)")
-    employee_count: Optional[int] = Field(None, description="Employee count (Supabase enriched)")
-
-    # ========================================================================
-    # CATEGORY 1: WORK ENVIRONMENT & CULTURE (5 fields - simplified)
-    # Removed phantom fields: flexibility, engineering_culture, employee_benefits
-    # Renamed: relocation_support → visa_sponsorship
-    # ========================================================================
-    work_env_type: Optional[str] = Field(None, description="Remote/Hybrid/Onsite")
-    working_language: Optional[List[str]] = Field(default_factory=list, description="Working languages")
-    culture_keywords: Optional[List[str]] = Field(default_factory=list, description="Culture descriptors")
-    perks: Optional[List[str]] = Field(default_factory=list, description="Company perks")
-    visa_sponsorship: Optional[str] = Field(None, description="Visa sponsorship and relocation support")
-
-    # ========================================================================
-    # CATEGORY 2: COMPENSATION (1 field - simplified)
-    # Removed phantom fields: compensation_competitiveness_score
-    # ========================================================================
-    salary_ranges: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Salary data by role (JSONB)")
-
-    # ========================================================================
-    # CATEGORY 3: COMPANY HEALTH & STABILITY (3 fields - simplified)
-    # Removed phantom fields: hiring_trends, layoff_risk_score, headcount_growth_rate
-    # Renamed: revenue_growth_rate → revenue_band
-    # ========================================================================
-    funding_status: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Funding rounds (JSONB)")
-    recent_layoffs: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Layoff history (JSONB)")
-    revenue_band: Optional[str] = Field(None, description="Revenue band/category")
-
-    # ========================================================================
-    # CATEGORY 4: HIRING INTELLIGENCE (1 field - simplified)
-    # Removed phantom fields: posting_frequency_30d, hiring_urgency_indicators,
-    #   recent_job_postings, hiring_intent_score, hiring_process
-    # ========================================================================
-    active_job_count: Optional[int] = Field(None, description="Current job openings")
-
-    # ========================================================================
-    # CATEGORY 5: REVIEWS & REPUTATION (1 field - simplified)
-    # Removed phantom fields: overall_sentiment, unique_value_props
-    # ========================================================================
-    review_scores: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Review ratings (JSONB)")
-
-    # ========================================================================
-    # CATEGORY 6: TECH & SKILLS (2 fields - simplified)
-    # Removed phantom fields: skills_fingerprint
-    # ========================================================================
-    tech_stack: Optional[List[str]] = Field(default_factory=list, description="Technologies used")
-    required_skills: List[str] = Field(default_factory=list, description="Required skills")
-
-    # ========================================================================
-    # CATEGORY 7: DIVERSITY & INCLUSION (1 field)
-    # ========================================================================
-    diversity_inclusion: Optional[Dict[str, Any]] = Field(default_factory=dict, description="D&I metrics (JSONB)")
-
-    # ========================================================================
-    # CATEGORY 8: METADATA & ASSETS (4 fields - simplified)
-    # Removed phantom fields: market_position, competitor_intel
-    # ========================================================================
-    confidence_scores: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Data quality scores (JSONB)")
-    data_sources: Optional[Dict[str, Any]] = Field(default_factory=dict, description="Source tracking (JSONB)")
-    logo_url: Optional[str] = Field(None, description="Company logo URL")
-    career_page_urls: Optional[List[str]] = Field(default_factory=list, description="Career site links")
-
-    # ========================================================================
-    # CATEGORY 9: NORMALIZED KEY COLUMNS (Ontology-backed canonical keys)
-    # Used for two-stage search: industry_key as hard filter, others for scoring
-    # ========================================================================
-    industry_key: Optional[str] = Field(None, description="Canonical industry key from ontology")
-    location_key: Optional[str] = Field(None, description="Canonical location/region key from ontology")
-    career_level_key: Optional[str] = Field(None, description="Career level key (e.g., senior, lead, manager)")
-    profession_keys: Optional[List[str]] = Field(default_factory=list, description="Profession/role keys from ontology")
-    language_keys: Optional[List[str]] = Field(default_factory=list, description="Working language keys")
-    skill_ids: Optional[List[str]] = Field(default_factory=list, description="Skill IDs from ontology")
 
     # Timestamps
     created_at: Optional[datetime] = Field(None, description="Record creation timestamp")
     updated_at: Optional[datetime] = Field(None, description="Last update timestamp")
 
-    # ========================================================================
-    # LEGACY FIELDS (Keep for backward compatibility)
-    # ========================================================================
-    gics_code: Optional[str] = None
-    product_or_technology_area: Optional[str] = None
-
-    # ========================================================================
-    # MATCHING METADATA (Generated by bot, not from Supabase)
-    # ========================================================================
+    # Runtime matching metadata (generated by backend, not raw Supabase columns)
     relevance_score: Optional[float] = Field(default=0.0, ge=0.0, le=1.0)
+    tier: Optional[str] = Field(None, description="Tier A/B/C")
+    graph_score: Optional[float] = Field(None, description="Graph ranking score")
+    graph_why: Optional[str] = Field(None, description="Graph ranking explanation")
     match_reasons: List[str] = Field(default_factory=list)
+    positioning_advice: List[str] = Field(default_factory=list)
     insights: List[str] = Field(default_factory=list)
     search_strategy: Optional[str] = None
     strategy_weight: Optional[float] = None
@@ -297,244 +221,6 @@ class UserProfile(BaseModel):
         if self.professional_summary: filled_fields += 1
 
         return round(filled_fields / total_fields, 2)
-
-
-# =============================================================================
-# Story 7: Three-document logical split (Option A)
-# CandidateProfile = public (employer agents after consent)
-# SearchBrief = agent-facing (search/matching, never shared)
-# PrivateFactSheet = candidate-only (never shared)
-# =============================================================================
-
-
-class CandidateProfile(BaseModel):
-    """Public-facing profile — shared with employer agents after consent."""
-
-    professional_summary: Optional[str] = Field(None, max_length=5000)
-    current_role: Optional[str] = Field(None, max_length=200)
-    resume_work_experience: Optional[List[Dict[str, Any]]] = None
-    resume_education: Optional[List[Dict[str, Any]]] = None
-    resume_skills: Optional[List[str]] = None
-    quantified_achievements: Optional[List[str]] = None
-    resume_full_name: Optional[str] = Field(None, max_length=100)
-    resume_email: Optional[str] = Field(None, max_length=255)
-    working_language_pref: Optional[str] = Field(None, max_length=500)
-
-    @validator("resume_email")
-    def validate_resume_email(cls, v):
-        if v is None or not v or not str(v).strip():
-            return v
-        s = str(v).strip()
-        if "@" not in s or len(s) > 255:
-            raise ValueError("Invalid email")
-        return s
-
-    @validator("resume_work_experience", "resume_education")
-    def validate_list_of_dicts(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        if len(v) > 50:
-            raise ValueError("List too long")
-        return v
-
-    @validator("resume_skills", "quantified_achievements")
-    def validate_list_of_strs(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        if len(v) > 200:
-            raise ValueError("List too long")
-        return [str(x).strip() for x in v if x is not None and str(x).strip()][:200]
-
-    def to_dict(self) -> Dict[str, Any]:
-        """Export as dict for API/DB merge (only non-None keys)."""
-        return self.dict(exclude_none=True)
-
-
-class SearchBrief(BaseModel):
-    """Agent-facing brief — drives search and matching. Never shared with employers."""
-
-    target_role: Optional[str] = Field(None, max_length=200)
-    target_industry: Optional[str] = Field(None, max_length=200)
-    target_location: Optional[str] = Field(None, max_length=200)
-    target_company_type: Optional[str] = Field(None, max_length=200)
-    target_salary: Optional[int] = Field(None, ge=0, le=10_000_000)
-    min_salary_fulltime: Optional[int] = Field(None, ge=0, le=10_000_000)
-    remote_preference: Optional[str] = Field(None, max_length=20)
-    career_priority: Optional[str] = Field(None, max_length=20)
-    deal_breakers: Optional[List[str]] = None
-    visa_sponsorship_required: Optional[str] = Field(None, max_length=10)
-    availability_to_start: Optional[str] = Field(None, max_length=20)
-
-    @validator("remote_preference")
-    def validate_remote_preference(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("remote", "hybrid", "onsite", "flexible")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
-
-    @validator("career_priority")
-    def validate_career_priority(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("growth", "stability", "balanced")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
-
-    @validator("visa_sponsorship_required")
-    def validate_visa(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        if str(v).strip().lower() not in ("yes", "no"):
-            raise ValueError("Must be 'yes' or 'no'")
-        return str(v).strip().lower()
-
-    @validator("availability_to_start")
-    def validate_availability_brief(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("immediately", "2_weeks", "1_month", "2_months", "3_months")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
-
-    @validator("deal_breakers")
-    def validate_deal_breakers(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        return [str(x).strip() for x in v if x is not None and str(x).strip()][:50]
-
-    def to_dict(self) -> Dict[str, Any]:
-        return self.dict(exclude_none=True)
-
-
-class PrivateFactSheet(BaseModel):
-    """Candidate-only facts — never shared, not even with employer agent."""
-
-    other_applications: Optional[List[Dict[str, Any]]] = None
-    negotiation_notes: Optional[str] = Field(None, max_length=5000)
-    urgency_level: Optional[str] = Field(None, max_length=100)
-    personal_context: Optional[str] = Field(None, max_length=5000)
-    rejection_history: Optional[List[Dict[str, Any]]] = None
-
-    @validator("other_applications", "rejection_history")
-    def validate_list_of_dicts_private(cls, v):
-        if v is None:
-            return v
-        if not isinstance(v, list):
-            raise ValueError("Must be a list")
-        if len(v) > 100:
-            raise ValueError("List too long")
-        return v
-
-    def to_dict(self) -> Dict[str, Any]:
-        return self.dict(exclude_none=True)
-
-
-# Field names per document (for split/merge and consumer slicing)
-CANDIDATE_PROFILE_KEYS = frozenset({
-    "professional_summary", "current_role", "resume_work_experience", "resume_education",
-    "resume_skills", "quantified_achievements", "resume_full_name", "resume_email",
-    "working_language_pref",
-})
-SEARCH_BRIEF_KEYS = frozenset({
-    "target_role", "target_industry", "target_location", "target_company_type",
-    "target_salary", "min_salary_fulltime", "remote_preference", "career_priority",
-    "deal_breakers", "visa_sponsorship_required", "availability_to_start",
-})
-PRIVATE_FACT_SHEET_KEYS = frozenset({
-    "other_applications", "negotiation_notes", "urgency_level", "personal_context",
-    "rejection_history",
-})
-
-# List fields that may be stored as strings (e.g. voice agent, legacy DB) — coerce to list for Pydantic
-_LIST_OF_DICT_KEYS = frozenset({
-    "resume_work_experience", "resume_education", "other_applications", "rejection_history",
-})
-_LIST_OF_STR_KEYS = frozenset({
-    "resume_skills", "quantified_achievements", "deal_breakers",
-})
-
-
-def _coerce_list_fields(profile: Dict[str, Any]) -> Dict[str, Any]:
-    """Coerce list-like profile fields that may be stored as strings (voice/legacy) so Pydantic accepts them."""
-    out = dict(profile)
-    for k in _LIST_OF_DICT_KEYS:
-        if k not in out or out[k] is None:
-            continue
-        v = out[k]
-        if isinstance(v, list):
-            continue
-        if isinstance(v, str):
-            v = v.strip()
-            if not v:
-                out[k] = []
-                continue
-            try:
-                parsed = json.loads(v)
-                out[k] = parsed if isinstance(parsed, list) else [parsed] if isinstance(parsed, dict) else []
-            except (json.JSONDecodeError, TypeError):
-                out[k] = [{"raw": v}]
-        else:
-            out[k] = []
-    for k in _LIST_OF_STR_KEYS:
-        if k not in out or out[k] is None:
-            continue
-        v = out[k]
-        if isinstance(v, list):
-            continue
-        if isinstance(v, str):
-            v = v.strip()
-            out[k] = [s.strip() for s in v.replace("\n", ",").split(",") if s.strip()] if v else []
-    return out
-
-
-def split_profile(full_profile: Dict[str, Any]) -> Tuple[CandidateProfile, SearchBrief, PrivateFactSheet]:
-    """Split a full user_profiles row into three documents (Story 7). Coerces list fields from string when needed."""
-    normalized = _coerce_list_fields(full_profile)
-    cp = CandidateProfile(**{k: normalized.get(k) for k in CANDIDATE_PROFILE_KEYS if k in normalized})
-    sb = SearchBrief(**{k: normalized.get(k) for k in SEARCH_BRIEF_KEYS if k in normalized})
-    pf = PrivateFactSheet(**{k: normalized.get(k) for k in PRIVATE_FACT_SHEET_KEYS if k in normalized})
-    return cp, sb, pf
-
-
-def merge_profile(
-    candidate: CandidateProfile,
-    brief: SearchBrief,
-    private: PrivateFactSheet,
-) -> Dict[str, Any]:
-    """Merge three documents back into a single dict for DB storage (Story 7)."""
-    out: Dict[str, Any] = {}
-    out.update(candidate.to_dict())
-    out.update(brief.to_dict())
-    out.update(private.to_dict())
-    return out
-
-
-def get_search_brief_from_profile(profile: Dict[str, Any]) -> Dict[str, Any]:
-    """Return only SearchBrief fields from a full profile (for search/tiering)."""
-    return {k: profile[k] for k in SEARCH_BRIEF_KEYS if k in profile and profile.get(k) is not None}
-
-
-def get_candidate_profile_from_profile(profile: Dict[str, Any]) -> Dict[str, Any]:
-    """Return only CandidateProfile fields (for public profile / outreach)."""
-    return {k: profile[k] for k in CANDIDATE_PROFILE_KEYS if k in profile and profile.get(k) is not None}
-
-
-def get_candidate_and_brief_from_profile(profile: Dict[str, Any]) -> Dict[str, Any]:
-    """Return CandidateProfile + SearchBrief (for persona). Never includes PrivateFactSheet."""
-    out = get_candidate_profile_from_profile(profile)
-    out.update(get_search_brief_from_profile(profile))
-    return out
-
 
 
 # =============================================================================

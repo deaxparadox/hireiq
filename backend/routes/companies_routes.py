@@ -543,20 +543,18 @@ async def get_profile_matches(request: Request, limit: int = 10):
             else:
                 logger.info(f"⚠️ MATCHES: No industry_key for '{target_industry}', will use label fallback")
 
-        # Normalize location → location_key
+        # Story 4: location key removed from normalized_keys contract.
         if target_location:
             normalized_location, location_meta = ontology_cache.normalize_term(target_location, "location")
-            location_key = location_meta.get("key")
-            normalized_keys["location"] = location_key
             normalization_metadata["location"] = {
                 "original": target_location,
                 "normalized": normalized_location,
-                "key": location_key,
+                "key": location_meta.get("key"),
                 "confidence": location_meta.get("confidence", 0.5),
                 "method": location_meta.get("method", "passthrough"),
             }
-            if location_key:
-                logger.info(f"🔑 MATCHES: Normalized '{target_location}' → key='{location_key}'")
+            if location_meta.get("key"):
+                logger.info(f"🔑 MATCHES: Normalized '{target_location}' (value normalized; key not stored)")
 
         # Normalize target_role → profession key (canonical name for scoring alignment)
         if target_role:

@@ -17,10 +17,16 @@ function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): Inlin
   return {
     id: job.id,
     title: job.title,
-    description: '', // Not stored in matching_jobs (fetched separately if needed)
+    description: job.description || '',
     company: companyName,
-    requirements: job.required_skills?.join(', '),
+    categories: job.categories,
+    seniority: job.seniority,
+    onet_occupation: job.onet_occupation,
     location: job.location,
+    location_data: job.location_data,
+    salary: job.salary,
+    salary_min_usd: job.salary_min_usd,
+    salary_max_usd: job.salary_max_usd,
     relevance_reason: job.relevance_reason,
     posted_at: job.posted_at,         // When job was originally posted
     last_seen_at: job.last_seen_at,   // When PredictLeads last verified

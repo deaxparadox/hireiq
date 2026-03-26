@@ -3,7 +3,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, ChevronUp, Mail, Phone, Linkedin, Globe, ArrowRight, Users } from 'lucide-react';
+import { ChevronDown, ChevronUp, ArrowRight, Users } from 'lucide-react';
 import type { OpportunityDetailsSectionProps, Company } from './types';
 
 // Environment variable fallback for graph enrich UI elements
@@ -18,7 +18,8 @@ export default function OpportunityDetailsSection({
 }: OpportunityDetailsSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
-  const isCompany = 'industry' in opportunity;
+  // Story 5: industry is optional; detect company by type first.
+  const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
 
   // Check if there's any content to show in expanded section

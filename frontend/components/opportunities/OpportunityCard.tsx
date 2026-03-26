@@ -60,7 +60,8 @@ export default function OpportunityCard({
   };
 
   // Determine card type and get tier-based color scheme
-  const isCompany = 'industry' in opportunity;
+  // Story 5: industry can be omitted; use type fallback for company detection.
+  const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
   const tier = isCompany ? (opportunity as Company).tier : undefined;
   const colorScheme = getTierColorScheme(tier);
 

@@ -18,6 +18,47 @@ export type {
 import type { Company } from '../components/opportunities/types';
 
 /**
+ * Story 5: canonical company payload shape used in panel/save flows.
+ * Matches Sprint 2b runtime schema expectations on frontend.
+ */
+export interface CompanyData {
+  id?: string;
+  company_id?: string;
+  name: string;
+  industry?: string;
+  categories?: string[];
+  description?: string;
+  description_short?: string;
+  website?: string;
+  location?: string;
+  location_data?: Array<{ city?: string; country?: string; region?: string }>;
+  open_job_count?: number;
+  salary_range?: string;
+  ticker?: string;
+}
+
+/**
+ * Story 5: canonical job payload shape used by inline job displays.
+ */
+export interface JobData {
+  id: string;
+  company_id?: string;
+  title: string;
+  seniority?: string;
+  categories?: string[];
+  onet_occupation?: string;
+  description?: string;
+  location?: string;
+  location_data?: Array<{ city?: string; country?: string; region?: string }>;
+  salary?: string;
+  salary_min_usd?: number;
+  salary_max_usd?: number;
+  source_url?: string;
+  posted_at?: string;
+  last_seen_at?: string;
+}
+
+/**
  * Message interface - represents a single chat message
  * Used in useChat.ts and MessageBubble.tsx
  */

@@ -3,11 +3,12 @@
 'use client';
 
 import React from 'react';
-import { Building2, Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
+import { Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
 import IndustryFitBadge, { type IndustryFitBadgeInput } from './IndustryFitBadge';
 import StatusDropdown from './StatusDropdown';
+import { deriveIndustryDisplay } from './industryTranslator';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
@@ -24,7 +25,8 @@ export default function OpportunityCardHeader({
 }: OpportunityCardHeaderProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
-  const isCompany = 'industry' in opportunity;
+  // Story 5: industry is optional; detect company by type first.
+  const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
 
   const handleSave = async (e: React.MouseEvent) => {
@@ -37,6 +39,15 @@ export default function OpportunityCardHeader({
 
   const getCompanyInitial = () => {
     return opportunity.name.charAt(0).toUpperCase();
+  };
+
+  // Story 5: render location from structured location_data first, then fallback.
+  const getDisplayLocation = (): string | undefined => {
+    if (!company) return undefined;
+    const first = company.location_data?.[0];
+    const parts = [first?.city, first?.country].filter(Boolean);
+    if (parts.length) return parts.join(', ');
+    return company.location;
   };
 
   // Get hiring status badge based on tier - uses shared TierBadge helper
@@ -72,9 +83,8 @@ export default function OpportunityCardHeader({
       return <TierBadge key="tier-badge" input={tierInput} size="xs" />;
     }
 
-    // TODO: Remove this legacy fallback once all companies have tier fields
-    // This is a temporary safety net for companies without tiering data
-    if (company.active_job_count && company.active_job_count > 0) {
+    // Story 5: open_job_count is the runtime job-count field from new schema.
+    if (company.open_job_count && company.open_job_count > 0) {
       return (
         <span
           key="hiring"
@@ -82,7 +92,7 @@ export default function OpportunityCardHeader({
           style={{ fontFamily: 'var(--font-family-card)' }}
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          Hiring · {company.active_job_count}
+          Hiring · {company.open_job_count}
         </span>
       );
     }
@@ -139,25 +149,17 @@ export default function OpportunityCardHeader({
     const badges: React.ReactElement[] = [];
 
     if (isCompany && company) {
-      // Work setup badge (Hybrid/Remote/On-site/Flexible) - data-driven
-      if (company.work_env_type) {
-        const workStyle = company.work_env_type === 'hybrid' ? '🏡 Hybrid'
-                        : company.work_env_type === 'remote' ? '🌍 Remote'
-                        : company.work_env_type === 'onsite' ? '🏢 On-site'
-                        : company.work_env_type === 'flexible' ? '🔄 Flexible'
-                        : null;
-
-        if (workStyle) {
-          badges.push(
-            <span
-              key="workstyle"
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
-              style={{ fontFamily: 'var(--font-family-card)' }}
-            >
-              {workStyle}
-            </span>
-          );
-        }
+      // Story 5: surface salary_range runtime field in lifestyle row.
+      if (company.salary_range) {
+        badges.push(
+          <span
+            key="salary-range"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
+            style={{ fontFamily: 'var(--font-family-card)' }}
+          >
+            {company.salary_range}
+          </span>
+        );
       }
 
     }
@@ -207,12 +209,12 @@ export default function OpportunityCardHeader({
             <>
               <span className="inline-flex items-center gap-1">
                 <Briefcase className="w-3 h-3 text-gray-400 flex-shrink-0" />
-                <span className="truncate">{company.industry}</span>
+                <span className="truncate">{deriveIndustryDisplay(company.industry, company.categories)}</span>
               </span>
-              {company.location && (
+              {getDisplayLocation() && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-gray-400 flex-shrink-0" />
-                  <span className="truncate">{company.location}</span>
+                  <span className="truncate">{getDisplayLocation()}</span>
                 </span>
               )}
             </>

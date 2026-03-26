@@ -275,14 +275,14 @@ def _determine_inline_display_count(
     if current_search:
         has_industry = bool(current_search.get("industry"))
         has_location = bool(current_search.get("location"))
-        has_company_type = bool(current_search.get("company_type"))
+        has_stage_pref = bool(current_search.get("target_company_type"))
 
         # More specific search (industry + location) → 2 companies
         # Less specific (just industry or location) → 3 companies
         if has_industry and has_location:
             logger.info(f"📊 Inline count = 2 (specific search with industry + location)")
             return 2
-        elif has_industry or has_location or has_company_type:
+        elif has_industry or has_location or has_stage_pref:
             logger.info(f"📊 Inline count = 3 (broad search)")
             return 3
 
@@ -308,8 +308,7 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     # FIELD DEFINITIONS: Identity (never overwrite) vs Enrichment (can overlay)
     # ==========================================================================
     DB_IDENTITY_FIELDS = {"id", "company_id", "source", "name", "website", "location",
-                          "industries", "industry", "description", "company_type",
-                          "size", "employee_count", "founded", "active_job_count"}
+                          "industry", "description", "ticker", "language", "location_data"}
 
     ENRICHMENT_FIELDS = {"match_reasons", "positioning_advice", "career_intelligence",
                          "skill_match_score", "industry_fit_score", "overall_career_score",
@@ -865,21 +864,19 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
 
 def _analyze_market_context(companies: List[Dict]) -> Dict[str, Any]:
     """Analyze hiring market from company data to provide market intelligence"""
-    # FIX: Use `or 0` to handle both missing keys AND explicit None values
-    total_jobs = sum((c.get("active_job_count") or 0) for c in companies)
-
-    # Calculate hiring activity based on active_job_count (real field)
-    # NOTE: Removed phantom field hiring_intent_score
-    job_counts = [(c.get("active_job_count") or 0) for c in companies]
-    avg_job_count = statistics.mean(job_counts) if job_counts else 0
+    # Sprint 2b: active job counts moved to jobs table; estimate activity from
+    # available company-level signals.
+    total_jobs = 0
+    job_counts: List[int] = []
+    avg_job_count = 0
 
     # FIX: Use `or {}` for career_intelligence to handle None, then `or 0.5` for score
     skill_scores = [(c.get("career_intelligence") or {}).get("overall_match_score") or 0.5
                     for c in companies]
     avg_skill_match = statistics.mean(skill_scores) if skill_scores else 0.5
 
-    # Company type distribution
-    company_types = Counter(c.get("company_type", "company") for c in companies)
+    # Sprint 2b: company_type dropped; use industry distribution instead.
+    company_types = Counter(c.get("industry", "company") for c in companies)
 
     # Market sentiment based on job count (replaced phantom hiring_intent_score)
     if avg_job_count > 50:
@@ -966,7 +963,8 @@ def _extract_user_preferences(context: Dict[str, Any]) -> List[str]:
         preferences.append("remote work")
 
     # Visa sponsorship
-    if profile.get("needs_visa") or profile.get("visa_required"):
+    # Story 6: align visa preference key with profile schema.
+    if profile.get("needs_visa") or profile.get("visa_sponsorship_required"):
         preferences.append("visa sponsorship")
 
     # Company size preference
@@ -984,7 +982,7 @@ def _extract_user_preferences(context: Dict[str, Any]) -> List[str]:
     if search_context.get("remote_friendly"):
         if "remote work" not in preferences:
             preferences.append("remote work")
-    if search_context.get("visa_sponsorship"):
+    if search_context.get("visa_support_required"):
         if "visa sponsorship" not in preferences:
             preferences.append("visa sponsorship")
 
@@ -1441,7 +1439,7 @@ AVAILABLE COMPANY DATA:
 - Name: {company_details.get('name', 'N/A')}
 - Industry: {company_details.get('industry', 'N/A')}
 - Location: {company_details.get('location', 'N/A')}
-- Company Type: {company_details.get('company_type', 'N/A')}
+- Company Stage Preference: {company_details.get('target_company_type', 'N/A')}
 - Size: {company_details.get('size', 'N/A')}
 - Description: {company_details.get('description', 'N/A')}
 - Website: {company_details.get('website', 'N/A')}"""

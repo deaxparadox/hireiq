@@ -78,10 +78,11 @@ def _build_browse_explicitness(
         "location": ("location", "target_location"),
         "role": ("target_role", "target_role"),
         "skills": ("skills", "skills"),
-        "visa": ("visa_sponsorship", "visa_required"),
+        # Story 6: align profile key name with persisted schema.
+        "visa": ("visa_sponsorship", "visa_sponsorship_required"),
         "career_level": ("career_level", "career_level"),
         "languages": ("languages", "working_languages"),
-        "work_arrangement": ("work_env_type", "work_env_type"),
+        "work_arrangement": ("work_arrangement", "remote_preference"),
         "search": ("search_query", None),  # No profile fallback for search
     }
 
@@ -322,26 +323,12 @@ class BrowseService:
         sort: str
     ) -> List[Dict[str, Any]]:
         """Transform companies to frontend-friendly format."""
-        from main import employee_count_to_size_category
 
         transformed = []
         for idx, c in enumerate(companies):
             # Preserve company_id from core_search_service, fallback to id
             company_id = c.get("company_id") or c.get("id")
             match_score = company_scores.get(company_id, 0) if company_scores else None
-
-            # Extract funding info
-            funding_status = c.get("funding_status") or {}
-            funding_type = funding_status.get("type") if isinstance(funding_status, dict) else None
-
-            # Extract salary summary
-            salary_ranges = c.get("salary_ranges") or {}
-            salary_summary = None
-            if isinstance(salary_ranges, dict) and salary_ranges:
-                first_role = next(iter(salary_ranges.values()), {})
-                if isinstance(first_role, dict) and first_role.get("min") and first_role.get("max"):
-                    currency = first_role.get("currency", "USD")
-                    salary_summary = f"{currency} {first_role['min']//1000}k-{first_role['max']//1000}k"
 
             # Preserve tier information from unified tiering
             tier = c.get("tier", "C")
@@ -351,19 +338,14 @@ class BrowseService:
                 "id": company_id,
                 "company_id": company_id,  # Required for frontend save button
                 "name": c.get("name"),
-                "industry": c.get("industries", [None])[0] if c.get("industries") else None,
-                "location": c.get("location") or (c.get("locations", [None])[0] if c.get("locations") else None),
+                "industry": c.get("industry"),
+                "categories": c.get("categories", []),
+                "location": c.get("location"),
+                "location_data": c.get("location_data", []),
                 "description": c.get("description"),
                 "website": c.get("website"),
-                "size": employee_count_to_size_category(c.get("employee_count")),
-                "company_type": c.get("company_type"),
-                "tech_stack": (c.get("tech_stack") or [])[:5],
-                "perks": (c.get("perks") or [])[:4],
-                "funding_type": funding_type,
-                "salary_summary": salary_summary,
-                "work_env_type": c.get("work_env_type"),
-                "active_job_count": c.get("active_job_count"),
-                "review_scores": c.get("review_scores"),
+                "open_job_count": c.get("open_job_count", 0),
+                "salary_range": c.get("salary_range"),
                 "is_trending": sort == 'trending' and idx < 3,
                 "is_new": sort == 'newest' and idx < 5,
                 "match_score": match_score,
@@ -373,7 +355,7 @@ class BrowseService:
                 "has_matching_jobs": c.get("has_matching_jobs", tier == "A"),
                 "matching_job_count": c.get("matching_job_count", 0),  # DEPRECATED
                 "matching_jobs": c.get("matching_jobs", []),
-                "has_open_jobs": c.get("has_open_jobs", c.get("active_job_count", 0) > 0),  # Required for TierBadge
+                "has_open_jobs": c.get("has_open_jobs", c.get("open_job_count", 0) > 0),  # Required for TierBadge
                 # Eligibility class job counts (GPT 5.2 - PREFERRED over matching_job_count)
                 "role_match_job_count": c.get("role_match_job_count", 0),
                 "skills_match_job_count": c.get("skills_match_job_count", 0),
@@ -386,13 +368,6 @@ class BrowseService:
                 "industry_fit_score": c.get("industry_fit_score"),
                 "overall_career_score": c.get("overall_career_score"),
                 "key_insights": c.get("key_insights"),
-                # Key columns
-                "industry_key": c.get("industry_key"),
-                "location_key": c.get("location_key"),
-                "career_level_key": c.get("career_level_key"),
-                "profession_keys": c.get("profession_keys"),
-                "language_keys": c.get("language_keys"),
-                "skill_ids": c.get("skill_ids"),
                 # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
                 "graph_score": c.get("graph_score"),
                 "graph_why": c.get("graph_why"),

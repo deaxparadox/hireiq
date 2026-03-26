@@ -22,6 +22,10 @@ CRITICAL INVARIANTS:
 3. No Score Can Fix a Semantic Lie: Skills-only matches NEVER become Tier A
 4. Tier Labels Are Honest: "3 jobs for QA Engineers" not "3 matching jobs"
 
+NOTE (Sprint 2b): target_company_type, visa_sponsorship_required, and remote_preference
+have no matching company/job columns after Sprint 2b drops them. Use these as LLM 
+reranking context only (Story 16), not as database WHERE filters. See PRIORITIZATION.md.
+
 Created: 2024-12-24
 Consolidated: 2026-01-14 (became single tiering engine)
 Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scoring)
@@ -36,7 +40,6 @@ from services.search.job_matching_service import (
     compute_job_relevance_reason,
     _match_role_with_ontology,  # Shared role matching logic (ontology-based)
 )
-from utils.company_size import employee_count_to_size_category
 
 logger = logging.getLogger(__name__)
 
@@ -247,7 +250,7 @@ def is_skills_match(
     - Threshold: score >= min_overlap (default: 2.0)
 
     Args:
-        job: Job dict with required_skills or tech_stack
+        job: Job dict with descriptive text fields
         user_skills: User's skills list
         min_overlap: Minimum skill score required (default: 2)
 
@@ -258,7 +261,7 @@ def is_skills_match(
         return False
 
     # Get job's required skills
-    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    job_skills = []
     if not job_skills:
         return False
 
@@ -284,9 +287,7 @@ def classify_job(
     3. Otherwise → CLASS NONE (not shown)
 
     Args:
-        job: Job dict with title, required_skills, etc.
-              WARNING: required_skills contains PredictLeads Keywords (tags),
-              not ontology-mapped skills. Treat as approximate matching only.
+        job: Job dict with title/description fields.
         target_role: User's target role (can be None)
         user_skills: User's skills list
         thread_id: For logging
@@ -302,7 +303,7 @@ def classify_job(
 
     # Priority 2: Skills match (no role) → Tier B
     # Use adjacency-aware matching
-    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    job_skills = []
     if job_skills and user_skills:
         match_result = compute_skill_match_score(user_skills, job_skills)
         if match_result["score"] >= 2:
@@ -328,7 +329,7 @@ def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str
 
     SKILL ADJACENCY (2026-01-15): Now includes adjacent matches.
     """
-    job_skills = job.get("required_skills") or job.get("tech_stack") or []
+    job_skills = []
     if not job_skills or not user_skills:
         return []
 
@@ -493,6 +494,9 @@ class TieredCompany(TypedDict, total=False):
     website: Optional[str]
     location: Optional[str]
     industries: Optional[List[str]]
+    categories: Optional[List[str]]
+    open_job_count: Optional[int]
+    salary_range: Optional[str]
     description: Optional[str]
 
     # Tier fields (REQUIRED)
@@ -519,15 +523,11 @@ class TieredCompany(TypedDict, total=False):
 
     # Pass-through fields (preserved from input)
     industry: Optional[str]
-    company_type: Optional[str]
-    size: Optional[str]
-    employee_count: Optional[str]
-    founded: Optional[int]
-    tech_stack: Optional[List[str]]
-    perks: Optional[List[str]]
-    work_env_type: Optional[str]
-    active_job_count: Optional[int]
-    review_scores: Optional[Dict[str, Any]]
+    location_data: Optional[List[Dict[str, Any]]]
+    company_name_full: Optional[str]
+    description_short: Optional[str]
+    ticker: Optional[str]
+    language: Optional[str]
     match_reasons: Optional[List[str]]
     positioning_advice: Optional[List[str]]
     career_intelligence: Optional[Dict[str, Any]]
@@ -536,14 +536,6 @@ class TieredCompany(TypedDict, total=False):
     # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
     graph_score: Optional[float]  # Employment share weight (e.g., 0.25 = 25%)
     graph_why: Optional[str]  # Human-readable explanation
-
-    # Normalized key columns (ontology-backed canonical keys for two-stage search)
-    industry_key: Optional[str]
-    location_key: Optional[str]
-    career_level_key: Optional[str]
-    profession_keys: Optional[List[str]]
-    language_keys: Optional[List[str]]
-    skill_ids: Optional[List[str]]
 
 
 # Fallback message from job_matching_service when no specific match is found
@@ -624,8 +616,8 @@ class CompanyTieringService:
             "career_level": matching_context.get("career_level") or filters.get("career_level"),
             "skills": matching_context.get("skills") or filters.get("skills"),
             "location": matching_context.get("location") or filters.get("location"),
-            "visa_sponsorship": matching_context.get("visa_sponsorship") or filters.get("visa_sponsorship"),
-            "work_env_type": matching_context.get("work_env_type") or filters.get("work_env_type"),
+            "visa_support_required": matching_context.get("visa_support_required") or filters.get("visa_support_required"),
+            "work_arrangement": matching_context.get("work_arrangement") or filters.get("work_arrangement"),
             "languages": matching_context.get("languages") or filters.get("languages"),
             "origin": origin
         }
@@ -691,7 +683,8 @@ class CompanyTieringService:
         company_by_id = {(c.get("id") or c.get("company_id")): c for c in verified_companies if (c.get("id") or c.get("company_id"))}
         for cid, company_jobs in jobs_by_company.items():
             company = company_by_id.get(cid) or {}
-            size_cat = employee_count_to_size_category(company.get("employee_count")) or company.get("size")
+            # Sprint 2b: employee_count-based sizing removed from canonical company schema.
+            size_cat = company.get("company_stage") or company.get("target_company_type") or company.get("size")
             for job in company_jobs:
                 if size_cat and "company_size" not in job:
                     job["company_size"] = size_cat
@@ -872,7 +865,7 @@ class CompanyTieringService:
                         industry_to_opportunity[item.industry_name] = score
 
                     def assign_opportunity(c: Dict) -> None:
-                        key = c.get("industry_key") or c.get("industry") or (c.get("industries") or [None])[0]
+                        key = c.get("industry") or (c.get("industries") or [None])[0]
                         score = industry_to_opportunity.get(key, 3) if key else 3
                         c["opportunity_score"] = score
                         if key and key in industry_to_opportunity:
@@ -974,11 +967,10 @@ class CompanyTieringService:
             MAX_JOBS_PER_COMPANY = 100
 
             # SIGNAL QUALITY NOTE:
-            # - required_skills: Contains PredictLeads Keywords (tags), NOT parsed job skills
-            # - language: Job-specific language requirement (may be NULL, fallback to company.working_language)
+            # - language: Job-specific language requirement
             # - salary_min/max: Available for future salary filtering
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, required_skills, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, source_url'
+                'id, company_id, title, description, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).limit(MAX_TOTAL_JOBS).execute()
@@ -1141,7 +1133,7 @@ class CompanyTieringService:
 
         if search_context:
             target_role = search_context.get("target_role") or search_context.get("profession")
-            user_skills = search_context.get("skills") or search_context.get("skill_ids") or []
+            user_skills = search_context.get("skills") or []
             user_location = search_context.get("location")
             if not user_location and search_context.get("filters"):
                 user_location = search_context["filters"].get("location")
@@ -1165,15 +1157,16 @@ class CompanyTieringService:
         target_salary: Optional[int] = None
 
         if search_context:
-            visa_required = search_context.get("visa_sponsorship") or search_context.get("visa")
+            visa_required = search_context.get("visa_support_required") or search_context.get("visa")
             career_level = search_context.get("career_level")
-            work_env = search_context.get("work_env_type") or search_context.get("work_arrangement")
+            work_env = search_context.get("work_arrangement")
             target_industry = search_context.get("target_industry") or search_context.get("industry")
 
         if user_profile:
-            visa_required = visa_required or user_profile.get("visa_required")
+            # Story 6: profile field is visa_sponsorship_required.
+            visa_required = visa_required or user_profile.get("visa_sponsorship_required")
             career_level = career_level or user_profile.get("career_level")
-            work_env = work_env or user_profile.get("work_env_type") or user_profile.get("remote_preference")
+            work_env = work_env or user_profile.get("remote_preference")
             raw_target_salary = user_profile.get("target_salary")
             if raw_target_salary is not None and raw_target_salary != "":
                 try:
@@ -1230,9 +1223,9 @@ class CompanyTieringService:
                 exclude = False
 
                 # Visa: MUST if explicit
-                if ("visa_sponsorship" in explicit_fields or "visa" in explicit_fields) and visa_required:
-                    if not job.get("visa_sponsorship"):
-                        exclude = True
+                if ("visa_support_required" in explicit_fields or "visa" in explicit_fields) and visa_required:
+                    # No deterministic job-level visa field in Sprint 2b schema.
+                    pass
 
                 # Career level: MUST if explicit
                 if not exclude and "career_level" in explicit_fields and career_level:
@@ -1241,7 +1234,7 @@ class CompanyTieringService:
                         exclude = True
 
                 # Work arrangement: MUST if explicit
-                if not exclude and ("work_env_type" in explicit_fields or "work_arrangement" in explicit_fields) and work_env:
+                if not exclude and "work_arrangement" in explicit_fields and work_env:
                     job_arrangement = str(job.get("work_arrangement", "")).lower()
                     work_env_lower = str(work_env).lower()
                     if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
@@ -1438,27 +1431,18 @@ class CompanyTieringService:
 
             # Pass-through fields
             "industry": company.get("industry") or (industries[0] if industries else None),
-            "company_type": company.get("company_type"),
-            "size": employee_count_to_size_category(company.get("employee_count")),
-            "employee_count": company.get("employee_count"),
-            "founded": company.get("founded"),
-            "tech_stack": company.get("tech_stack"),
-            "perks": company.get("perks"),
-            "work_env_type": company.get("work_env_type"),
-            "active_job_count": company.get("active_job_count"),
-            "review_scores": company.get("review_scores"),
+            "categories": company.get("categories"),
+            "open_job_count": company.get("open_job_count"),
+            "salary_range": company.get("salary_range"),
+            "location_data": company.get("location_data"),
+            "company_name_full": company.get("company_name_full"),
+            "description_short": company.get("description_short"),
+            "ticker": company.get("ticker"),
+            "language": company.get("language"),
             "match_reasons": company.get("match_reasons"),
             "positioning_advice": company.get("positioning_advice"),
             "career_intelligence": company.get("career_intelligence"),
             "relevance_score": company.get("relevance_score"),
-
-            # Normalized key columns (ontology-backed, used for two-stage search scoring)
-            "industry_key": company.get("industry_key"),
-            "location_key": company.get("location_key"),
-            "career_level_key": company.get("career_level_key"),
-            "profession_keys": company.get("profession_keys"),
-            "language_keys": company.get("language_keys"),
-            "skill_ids": company.get("skill_ids"),
 
             # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
             "graph_score": company.get("graph_score"),

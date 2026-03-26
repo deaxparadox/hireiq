@@ -20,6 +20,10 @@ Architecture (2025-01-05):
 Verification Statement:
 > Both /chat and /browse call execute_core_search() → search_companies_supabase_core() →
 > same scoring modules → same compute_tier_with_job_matching() → same final sort.
+
+NOTE (Sprint 2b): target_company_type, visa_sponsorship_required, and remote_preference
+have no matching company/job columns after Sprint 2b drops them. Use these as LLM 
+reranking context only (Story 16), not as database WHERE filters. See PRIORITIZATION.md.
 """
 
 from dataclasses import dataclass, field
@@ -437,10 +441,14 @@ async def _execute_core_search_impl(
                         logger.info(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
 
             if profession_key:
-                # DEBUG: Log profession_key and first company's industry_key
+                # DEBUG: Log profession_key and first company's graph inputs
                 print(f"[GRAPH_DEBUG] profession_key='{profession_key}'")
                 if companies:
-                    print(f"[GRAPH_DEBUG] First company: {companies[0].get('name')}, industry_key='{companies[0].get('industry_key')}'")
+                    print(
+                        f"[GRAPH_DEBUG] First company: {companies[0].get('name')}, "
+                        f"categories='{companies[0].get('categories')}', "
+                        f"location_data='{companies[0].get('location_data')}'"
+                    )
 
                 ranking_result = apply_graph_ranking(
                     companies=companies,
@@ -605,8 +613,8 @@ async def _search_companies_core(
     Core company retrieval - used by both /chat and /browse.
 
     This is the SHARED multi-strategy search cascade:
-    1. Exact match on industry_key
-    2. Fuzzy match on industry labels
+    1. Exact match on runtime-translated jobs categories / O*NET
+    2. Fuzzy match on translated categories
     3. Semantic search (if pgvector available)
     4. LLM grounded search (fallback - skipped for browse mode)
 

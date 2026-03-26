@@ -270,13 +270,8 @@ def compute_job_relevance_reason(
         Personalized relevance reason string
     """
     job_title = job.get("title", "") or ""
-    # P3 FIX: Use actual column names from jobs table
-    # The jobs table has 'required_skills' (list) not 'requirements' (text)
-    job_required_skills = job.get("required_skills", []) or []
-    if isinstance(job_required_skills, list):
-        job_requirements_text = " ".join(str(s) for s in job_required_skills)
-    else:
-        job_requirements_text = str(job_required_skills)
+    # Sprint 2b: derive text from title/description/seniority only.
+    job_requirements_text = str(job.get("description", "") or "")
     job_seniority = job.get("seniority", "") or ""
 
     # Combine job text for matching (prioritize title > skills > seniority)
@@ -313,7 +308,7 @@ def compute_job_relevance_reason(
                 matched_str = ", ".join(title_matches[:2])
                 return f"Matches your search: {matched_str}"
 
-            # Then try required_skills
+            # Then try description text
             req_matches = find_keyword_matches(keywords, job_requirements_text)
             if req_matches:
                 matched_str = ", ".join(req_matches[:2])
@@ -629,19 +624,18 @@ def filter_jobs_by_tier_constraints(
         matches = True
 
         # Visa constraint
-        if "visa" in constraints or "visa_sponsorship" in constraints:
-            visa_constraint = constraints.get("visa", constraints.get("visa_sponsorship", {}))
+        if "visa" in constraints or "visa_support_required" in constraints:
+            visa_constraint = constraints.get("visa", constraints.get("visa_support_required", {}))
             required_value = visa_constraint.get("value")
             if required_value:
-                # User wants visa sponsorship
-                if not job.get("visa_sponsorship"):
-                    matches = False
+                # Sprint 2b: visa signal handled as soft preference, not hard job filter.
+                pass
 
         # Career level constraint
         if "career_level" in constraints:
             required_level = constraints["career_level"].get("value")
             if required_level:
-                job_level = str(job.get("career_level", "")).lower()
+                job_level = str(job.get("seniority", "")).lower()
                 required_level_lower = str(required_level).lower()
                 if required_level_lower not in job_level and job_level not in required_level_lower:
                     matches = False
@@ -672,7 +666,7 @@ def filter_jobs_by_tier_constraints(
             if required_skills:
                 if isinstance(required_skills, str):
                     required_skills = [required_skills]
-                job_skills = job.get("required_skills", []) or job.get("tech_stack", []) or []
+                job_skills = []
                 job_skills_lower = [str(s).lower() for s in job_skills if s]
                 required_skills_lower = [str(s).lower() for s in required_skills if s]
                 # At least one skill must match
@@ -685,7 +679,8 @@ def filter_jobs_by_tier_constraints(
             if required_langs:
                 if isinstance(required_langs, str):
                     required_langs = [required_langs]
-                job_langs = job.get("working_languages", []) or []
+                job_lang = job.get("language")
+                job_langs = [job_lang] if job_lang else []
                 job_langs_lower = [str(l).lower() for l in job_langs if l]
                 required_langs_lower = [str(l).lower() for l in required_langs if l]
                 if not any(rl in jl or jl in rl for rl in required_langs_lower for jl in job_langs_lower):
@@ -771,13 +766,13 @@ def _score_jobs_by_context(
     # Role-level criteria (existing)
     target_role = query_context.get("target_role") or query_context.get("profession")
     career_level = query_context.get("career_level")
-    user_skills = query_context.get("skills") or query_context.get("skill_ids") or []
+    user_skills = query_context.get("skills") or []
 
     # Company-level criteria that affect job relevance (NEW)
     target_industry = query_context.get("target_industry") or query_context.get("industry")
-    user_languages = query_context.get("languages") or query_context.get("working_language") or []
-    visa_required = query_context.get("visa_sponsorship") or query_context.get("visa")
-    work_env = query_context.get("work_env_type") or query_context.get("work_arrangement")
+    user_languages = query_context.get("languages") or query_context.get("work_language") or []
+    visa_required = query_context.get("visa_support_required") or query_context.get("visa")
+    work_env = query_context.get("work_arrangement")
 
     # Location constraint (CRITICAL FIX: was being ignored entirely)
     user_location = query_context.get("location")
@@ -823,22 +818,20 @@ def _score_jobs_by_context(
             exclude_reason = None
 
             # Visa: MUST if explicit
-            if ("visa_sponsorship" in explicit_fields or "visa" in explicit_fields) and visa_required:
-                if not job.get("visa_sponsorship"):
-                    exclude = True
-                    exclude_reason = "no visa sponsorship"
-                    excluded_count["visa"] += 1
+            if ("visa_support_required" in explicit_fields or "visa" in explicit_fields) and visa_required:
+                # Sprint 2b: no deterministic visa field in jobs schema; keep as soft signal.
+                pass
 
             # Career level: MUST if explicit
             if not exclude and "career_level" in explicit_fields and career_level:
-                job_level = job.get("seniority_level") or job.get("career_level")
+                job_level = job.get("seniority")
                 if not _is_level_compatible(career_level, job_level):
                     exclude = True
                     exclude_reason = f"level incompatible ({job_level} vs {career_level})"
                     excluded_count["career_level"] += 1
 
             # Work arrangement: MUST if explicit
-            if not exclude and ("work_env_type" in explicit_fields or "work_arrangement" in explicit_fields) and work_env:
+            if not exclude and "work_arrangement" in explicit_fields and work_env:
                 job_arrangement = str(job.get("work_arrangement", "")).lower()
                 work_env_lower = str(work_env).lower()
                 if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
@@ -947,12 +940,12 @@ def _score_jobs_by_context(
 
         # 2. Career level compatibility (1 point)
         if career_level:
-            if _is_level_compatible(career_level, job.get("seniority_level") or job.get("career_level")):
+            if _is_level_compatible(career_level, job.get("seniority")):
                 score += 1
                 reasons.append("level match")
 
         # 3. Skills overlap (2 points for 2+, 1 for 1)
-        job_skills = job.get("tech_stack", []) or job.get("required_skills", []) or []
+        job_skills = []
         job_skills_set = set(str(s).lower() for s in job_skills if s)
 
         if user_skills_set and job_skills_set:
@@ -965,7 +958,8 @@ def _score_jobs_by_context(
                 reasons.append("1 skill match")
 
         # 4. Language match - NOW 2 POINTS when explicit (upgraded from 1)
-        job_languages = job.get("working_languages", []) or []
+        job_lang = job.get("language")
+        job_languages = [job_lang] if job_lang else []
         job_languages_set = set(str(l).lower() for l in job_languages if l)
 
         if user_languages_set and job_languages_set:
@@ -975,10 +969,9 @@ def _score_jobs_by_context(
                 reasons.append("language match")
 
         # 5. Visa sponsorship - NOW 2 POINTS when explicit (upgraded from 1)
-        if visa_required and job.get("visa_sponsorship"):
-            # 2 points if visa was explicit focus, 1 point otherwise
-            score += 2 if is_visa_focused else 1
-            reasons.append("visa sponsorship")
+        if visa_required:
+            # Sprint 2b: keep soft signal when visa is requested.
+            score += 1 if is_visa_focused else 0
 
         # 6. Work environment match - NEW (2 points when explicit)
         if work_env:

@@ -194,7 +194,7 @@ class FilterService:
         Looks for:
         - Location: "in Amsterdam", "in Germany", "based in Europe"
         - Industry: "in fintech", "in healthcare", "tech companies"
-        - Company type: "startups", "enterprises", "remote"
+        - Work mode intent: "remote", "hybrid" (soft signal only post-Sprint 2b)
         """
         criteria = {}
         current_message_lower = (current_message or "").lower()
@@ -230,11 +230,8 @@ class FilterService:
         if re.search(r'\b(remote|hybrid|work\s+from\s+home|wfh)\b', current_message_lower):
             criteria["work_type"] = "remote"
 
-        # Check for company type filter
-        if re.search(r'\b(startup|startups)\b', current_message_lower):
-            criteria["company_type"] = "startup"
-        elif re.search(r'\b(enterprise|enterprises|large|big)\b', current_message_lower):
-            criteria["company_type"] = "enterprise"
+        # NOTE (Sprint 2b): company_type column is dropped from companies table.
+        # We intentionally do not extract a hard company_type filter here.
 
         return criteria
 
@@ -278,15 +275,6 @@ class FilterService:
                 if self._matches_work_type(c, work_type_filter)
             ]
             logger.debug(f"[{thread_id}] After work_type filter ({work_type_filter}): {len(filtered)} companies")
-
-        # Apply company type filter
-        if "company_type" in criteria:
-            company_type_filter = criteria["company_type"].lower()
-            filtered = [
-                c for c in filtered
-                if self._matches_company_type(c, company_type_filter)
-            ]
-            logger.debug(f"[{thread_id}] After company_type filter ({company_type_filter}): {len(filtered)} companies")
 
         return filtered
 
@@ -339,26 +327,6 @@ class FilterService:
                 return True
 
         return False
-
-    def _matches_company_type(self, company: Dict, company_type_filter: str) -> bool:
-        """Check if company matches company type filter (startup, enterprise, etc.)."""
-        type_fields = ["company_type", "type", "stage", "size"]
-
-        for field in type_fields:
-            value = str(company.get(field, "")).lower()
-            if company_type_filter in value:
-                return True
-
-        # Infer from employee count if available
-        employee_count = company.get("employee_count", 0)
-        if isinstance(employee_count, int):
-            if company_type_filter == "startup" and employee_count < 100:
-                return True
-            elif company_type_filter == "enterprise" and employee_count > 1000:
-                return True
-
-        return False
-
 
 # =============================================================================
 # SINGLETON INSTANCE

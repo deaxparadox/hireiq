@@ -66,7 +66,7 @@ async def llm_generate_companies(
         primary_filter_type = "industry"
     elif company_type:
         search_term = company_type
-        primary_filter_type = "company_type"
+        primary_filter_type = "company_stage"
     else:
         search_term = "companies"
         primary_filter_type = "fallback"
@@ -139,22 +139,22 @@ Return JSON array with:
 - location (must match {location if location else 'any location'})
 - industry (should be "{search_term}" or closely related)
 - description (1-2 sentences about what they do - should clearly show {search_term} is their PRIMARY business)
-- company_type (REQUIRED: one of "startup", "scaleup", "enterprise", "public", "private" - company stage/size)
+- company_stage (REQUIRED: one of "startup", "scaleup", "enterprise", "public", "private")
 - business_type (optional: one of "producer", "platform", "service_provider" - business model)
 
 CRITICAL: Only return companies where {search_term} is their PRIMARY business identity."""
 
-    # Add company_type constraint if secondary filter
+    # Add company stage constraint if secondary filter
     if company_type and company_type != search_term:
         prompt += f"""
 
-COMPANY TYPE FILTER (STRICT):
+COMPANY STAGE FILTER (STRICT):
 - All companies MUST be "{company_type}" type
-- The "company_type" field in the JSON output MUST be "{company_type}"
+- The "company_stage" field in the JSON output MUST be "{company_type}"
 - Do NOT include companies of other types
 
 The companies MUST be in the {search_term} industry AND be of type {company_type}."""
-        logger.info(f"[{thread_id}] Added strict company_type constraint to prompt: {company_type}")
+        logger.info(f"[{thread_id}] Added strict stage constraint to prompt: {company_type}")
 
     # ═══════════════════════════════════════════════════════════════
     # USER PREFERENCE CONSTRAINTS
@@ -163,8 +163,8 @@ The companies MUST be in the {search_term} industry AND be of type {company_type
     if preference_filters:
         preference_constraints = []
 
-        if preference_filters.get("visa_sponsorship"):
-            visa_required = preference_filters["visa_sponsorship"]
+        if preference_filters.get("visa_support_required"):
+            visa_required = preference_filters["visa_support_required"]
             visa_needs_support = visa_required in ["yes", "required", True, "true", "1", 1]
             if visa_needs_support:
                 preference_constraints.append("- MUST offer visa sponsorship or relocation support for international hires")
@@ -177,8 +177,8 @@ The companies MUST be in the {search_term} industry AND be of type {company_type
                 preference_constraints.append(f"- MUST offer minimum salary of €{formatted_salary} or equivalent (USD/GBP)")
                 logger.info(f"[{thread_id}] Added min_salary constraint to LLM prompt: €{formatted_salary}")
 
-        if preference_filters.get("working_language"):
-            lang = preference_filters["working_language"]
+        if preference_filters.get("work_language"):
+            lang = preference_filters["work_language"]
             if lang and isinstance(lang, str):
                 lang_clean = lang.strip().title()
                 preference_constraints.append(f"- MUST operate in {lang_clean} as a working language")
@@ -315,19 +315,14 @@ def validate_llm_company_data_types(company: Dict[str, Any], thread_id: str) -> 
         logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid size type: {type(size_field)} (expected str)")
         return False
 
-    employee_count = company.get("employee_count")
-    if employee_count is not None and not isinstance(employee_count, (int, float)):
-        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid employee_count type: {type(employee_count)} (expected number)")
-        return False
-
     location_field = company.get("location")
     if location_field is not None and not isinstance(location_field, str):
         logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid location type: {type(location_field)} (expected str)")
         return False
 
-    company_type_field = company.get("company_type")
-    if company_type_field is not None and not isinstance(company_type_field, str):
-        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid company_type type: {type(company_type_field)} (expected str)")
+    company_stage_field = company.get("company_stage")
+    if company_stage_field is not None and not isinstance(company_stage_field, str):
+        logger.warning(f"[{thread_id}] ❌ Company '{company_name}' has invalid company_stage type: {type(company_stage_field)} (expected str)")
         return False
 
     logger.debug(f"[{thread_id}] ✅ Company '{company_name}' passed data type validation")

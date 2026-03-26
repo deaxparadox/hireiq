@@ -89,7 +89,6 @@ interface TransferableIndustries {
 }
 
 interface MarketViewItem {
-  industry_key: string;
   industry_name: string;
   demand_weight: number;
   demand_level: string;

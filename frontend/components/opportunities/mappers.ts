@@ -2,6 +2,7 @@
 // Utility functions for mapping between different company data formats
 
 import type { Company, Opportunity, CompanyStatus } from './types';
+import { deriveIndustryDisplay } from './industryTranslator';
 
 /**
  * SavedCompany interface matching the backend response for saved companies.
@@ -13,14 +14,13 @@ export interface SavedCompany {
   company_data: {
     id?: string;
     name: string;
-    industry: string;
+    industry?: string;
     location?: string;
-    company_type?: string;
-    size?: string;
+    location_data?: Array<{ city?: string; country?: string; region?: string }>;
+    categories?: string[];
     description?: string;
     website?: string;
     domain?: string;
-    employee_count?: string;
     match_reasons?: string[];
     positioning_advice?: string[];
     relevance_score?: number;
@@ -87,15 +87,15 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
     id: savedCompany.company_id || data.id || savedCompany.id,
     name: data.name,
     type: 'company',
-    industry: data.industry,
+    // Story 5: backend may omit runtime industry; UI handles fallback.
+    industry: deriveIndustryDisplay(data.industry, data.categories),
 
     // Optional fields mapped from company_data
     description: data.description,
     website: data.website,
     location: data.location,
-    company_type: data.company_type,
-    size: data.size,
-    employee_count: data.employee_count,
+    location_data: data.location_data,
+    categories: data.categories,
     relevance_score: data.relevance_score,
 
     // Legacy fields (match_reasons → whyYouFit is handled by OpportunityCard)

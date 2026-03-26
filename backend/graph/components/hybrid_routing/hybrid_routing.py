@@ -759,7 +759,8 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
     # Compute effective keys: current-turn keys take precedence, fall back to sticky
     effective_keys = {
         "target_industry": normalized_keys.get("target_industry") or sticky_context.get("normalized_keys", {}).get("target_industry"),
-        "location": normalized_keys.get("location") or sticky_context.get("normalized_keys", {}).get("location"),
+        # Story 4: location is value-based; no location key from normalized_keys.
+        "location": normalized_fields.get("location") or sticky_context.get("location"),
     }
 
     # Also check normalized_fields for display values (fallback for legacy code)

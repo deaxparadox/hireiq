@@ -2,21 +2,21 @@
 """
 Fuzzy Match Strategy
 
-Fuzzy string matching with industry variations for broader recall.
-Uses LLM to generate industry variations when key-based search fails.
+Broader recall strategy using LLM-generated industry variations, then mapping
+those terms to PredictLeads categories through runtime translator.
 
 MOVED FROM legacy.py - Phase 4 refactor
 """
 
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Set
 from supabase import Client
 import json
 import logging
 
 from core.llm import llm
-from graph.components.search.utils import (
-    get_ontology_fallback_terms,
-    build_text_fallback_conditions,
+from services.search.ontology_translator import (
+    translate_industry_to_categories,
+    translate_profession_to_onet,
 )
 
 logger = logging.getLogger(__name__)
@@ -31,125 +31,65 @@ async def supabase_fuzzy_match(
     offset: int,
     thread_id: str
 ) -> List[Dict]:
-    """Fuzzy match with industry variations"""
-
-    # ═══════════════════════════════════════════════════════════════
-    # PHASE 1: KEY-BASED RETRIEVAL (industry_key ONLY as hard filter)
-    # Other keys are used for SCORING in Stage 2, not for filtering.
-    # ═══════════════════════════════════════════════════════════════
+    """Fuzzy match using variation -> category translation and jobs-backed retrieval."""
     normalized_keys = filters.get("_normalized_keys", {})
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-
-    if industry_key:
-        try:
-            key_query = client.table("companies").select("*")
-
-            # HARD FILTER: Only industry_key
-            key_query = key_query.eq("industry_key", industry_key)
-
-            if filters.get("company_type"):
-                key_query = key_query.eq("company_type", filters["company_type"])
-
-            # Fetch more candidates for scoring pool
-            retrieval_limit = min(limit * 3, 50)
-            key_query = key_query.range(offset, offset + retrieval_limit - 1)
-            key_result = key_query.execute()
-            key_companies = key_result.data or []
-
-            if key_companies:
-                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: {len(key_companies)} candidates for industry_key={industry_key}")
-                return key_companies
-            else:
-                logger.info(f"🔑 [{thread_id}] FUZZY KEY-BASED RETRIEVAL: 0 results for industry_key={industry_key}, trying ontology text fallback")
-
-            # ═══════════════════════════════════════════════════════════════
-            # PHASE 1.5: ONTOLOGY TEXT FALLBACK (same as exact_match)
-            # Key match returned 0 → DROP industry_key filter, keep location scope
-            # ═══════════════════════════════════════════════════════════════
-            ontology_terms = get_ontology_fallback_terms(industry_key)
-
-            if ontology_terms:
-                text_query = client.table("companies").select("*")
-
-                # KEEP location scope
-                location_key = normalized_keys.get("location")
-                if location_key:
-                    text_query = text_query.eq("location_key", location_key)
-                elif filters.get("location"):
-                    text_query = text_query.ilike("location", f"%{filters['location']}%")
-
-                # Build OR conditions for ontology terms
-                text_conditions = build_text_fallback_conditions(ontology_terms, thread_id)
-
-                if text_conditions:
-                    combined_conditions = ",".join(text_conditions)
-                    text_query = text_query.or_(combined_conditions)
-
-                    if filters.get("company_type"):
-                        text_query = text_query.eq("company_type", filters["company_type"])
-
-                    text_query = text_query.range(offset, offset + retrieval_limit - 1)
-                    text_result = text_query.execute()
-                    text_companies = text_result.data or []
-
-                    if text_companies:
-                        logger.info(f"📋 [{thread_id}] FUZZY ONTOLOGY FALLBACK: {len(text_companies)} companies found")
-                        return text_companies
-                    else:
-                        logger.info(f"📋 [{thread_id}] FUZZY ONTOLOGY FALLBACK: 0 results, falling back to label search")
-
-        except Exception as e:
-            logger.warning(f"⚠️ [{thread_id}] Fuzzy key-based retrieval failed: {e}, falling back to label search")
-
-    # ═══════════════════════════════════════════════════════════════
-    # PHASE 2: LABEL-BASED FUZZY QUERY (Final Fallback)
-    # ═══════════════════════════════════════════════════════════════
-    companies = []
-
-    # Support both single industry and multiple industries (cross-industry search)
-    industry_terms = []
-    if filters.get("industries"):
-        # Multiple industries from cross-industry enrichment
-        industry_terms = filters["industries"]
-        logger.info(f"🔍 [{thread_id}] Cross-industry fuzzy search: {len(industry_terms)} industries")
-    elif filters.get("industry"):
-        # Single industry (backward compatibility)
-        industry_terms = [filters["industry"]]
-        logger.info(f"🔍 [{thread_id}] Single industry fuzzy search: {filters['industry']}")
-
-    if not industry_terms:
-        return []
+    role_key = normalized_keys.get("target_role") if normalized_keys else None
+    location = (
+        filters.get("target_location")
+        or filters.get("location")
+        or normalized_keys.get("target_location")
+        or ""
+    ).strip()
 
     try:
-        # Process each industry term
-        for industry_term in industry_terms:
-            variations = await get_industry_variations(industry_term)
-            logger.info(f"🔍 [{thread_id}] Fuzzy match with {len(variations)} variations for '{industry_term}'")
+        base_industry = industry_key or filters.get("industry") or filters.get("target_industry")
+        if not base_industry:
+            return []
 
-            for variation in variations[:3]:
-                try:
-                    query = client.table("companies").select("*")
-                    # REMOVED: product_or_technology_area column doesn't exist, using only industries and description
-                    query = query.or_(f"industries.cs.{{{variation}}},description.ilike.%{variation}%")
+        variations = await get_industry_variations(base_industry)
+        candidate_categories: Set[str] = set()
+        for term in [base_industry, *variations[:5]]:
+            for cat in translate_industry_to_categories(term):
+                candidate_categories.add(cat)
 
-                    if filters.get("location"):
-                        query = query.ilike("location", f"%{filters['location']}%")
+        onet_families = translate_profession_to_onet(role_key) if role_key else []
+        retrieval_limit = min(limit * 3, 80)
 
-                    query = query.range(offset, offset + limit - 1)
+        jobs_q = client.table("jobs").select("company_id").eq("status", "open")
+        if candidate_categories:
+            jobs_q = jobs_q.overlaps("categories", list(candidate_categories))
+        if onet_families:
+            jobs_q = jobs_q.in_("onet_family", onet_families)
+        if location:
+            jobs_q = jobs_q.or_(
+                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
+                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
+                f"location.ilike.%{location}%"
+            )
 
-                    result = query.execute()
-                    variation_companies = result.data or []
-                    companies.extend(variation_companies)
+        jobs_res = jobs_q.limit(retrieval_limit * 4).execute()
+        company_ids: Set[str] = {
+            row.get("company_id") for row in (jobs_res.data or []) if row.get("company_id")
+        }
+        if not company_ids:
+            return []
 
-                    logger.info(f"   Industry '{industry_term}' variation '{variation}': {len(variation_companies)} companies")
-
-                except Exception as e:
-                    logger.warning(f"⚠️ [{thread_id}] Industry '{industry_term}' variation '{variation}' failed: {e}")
-
+        company_q = client.table("companies").select("*").in_("id", list(company_ids))
+        if location:
+            company_q = company_q.or_(
+                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
+                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
+                f"location.ilike.%{location}%"
+            )
+        company_q = company_q.range(offset, offset + retrieval_limit - 1)
+        result = company_q.execute()
+        companies = result.data or []
+        logger.info("✅ [%s] Fuzzy match returned %s companies", thread_id, len(companies))
+        return companies
     except Exception as e:
         logger.error(f"❌ [{thread_id}] Fuzzy match failed: {e}")
-
-    return companies
+        return []
 
 
 async def get_industry_variations(industry: str) -> List[str]:

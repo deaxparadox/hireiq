@@ -1,0 +1,312 @@
+flowchart TD
+    %% ============================================
+    %% LANDING PAGE
+    %% ============================================
+    landing["Landing Page"]
+    explore_btn["Explore"]
+    personalize_btn["Personalize"]
+
+    landing --> explore_btn
+    landing --> personalize_btn
+
+    %% ============================================
+    %% PATH 1: EXPLORE (NO LOGIN)
+    %% ============================================
+    chatbot_anon["Chatbot (no login)"]
+    query_anon["Type queries - get basic results"]
+    view_only["View only - cannot save, shortlist, or track"]
+    nudge{"Want to save? Sign up"}
+
+    explore_btn --> chatbot_anon
+    chatbot_anon --> query_anon
+    query_anon --> view_only
+    view_only --> nudge
+    nudge -->|No| query_anon
+    nudge -->|Yes| step1
+
+    %% ============================================
+    %% PATH 2: PERSONALIZE (SEQUENTIAL FLOW)
+    %% ============================================
+    step1["Step 1 - Sign Up"]
+    step2["Step 2 - Upload CV"]
+    cv_what["Extracts skills, experience, education, achievements"]
+    step3["Step 3 - Voice Session with Akira 4-5 min"]
+    voice_what["Collects target role, salary, deal-breakers, location"]
+    step4["Step 4 - Profile Built (visible in sidebar)"]
+    step5["Step 5 - Matches Shown"]
+
+    personalize_btn --> step1
+    step1 --> step2
+    step2 --> cv_what
+    cv_what -->|"Akira knows CV, asks only preferences"| step3
+    step3 --> voice_what
+    voice_what --> step4
+    step4 --> trial_start
+
+    %% ============================================
+    %% SUBSCRIPTION LAYER
+    %% ============================================
+    trial_start["Trial Starts (14 days free)"]
+    trial_active["Full Agent Mode"]
+    trial_ending{"Trial ending?"}
+    subscribe["Subscribe €19.99/mo"]
+    paused["Paused (read-only, same as Explore)"]
+    resubscribe["Resubscribe"]
+
+    trial_start --> trial_active
+    trial_active --> step5
+    trial_active --> trial_ending
+    trial_ending -->|"Day 10-13 nudge"| trial_active
+    trial_ending -->|"Trial expired"| subscribe
+    subscribe -->|"Pays"| trial_active
+    subscribe -->|"Not now"| paused
+    paused -->|"Ready to restart"| resubscribe
+    resubscribe --> trial_active
+
+    %% ============================================
+    %% MATCHES SHOWN
+    %% ============================================
+    apply_now["Apply Now"]
+    get_on_radar["Get on Radar"]
+    apply_now_desc["Companies with open roles - scored 0-100"]
+    get_on_radar_desc["Right industry, no open role yet"]
+    chatbot_auth["Chatbot (logged in - personalized results)"]
+    save["Save Companies"]
+
+    step5 --> apply_now
+    step5 --> get_on_radar
+    apply_now --> apply_now_desc
+    get_on_radar --> get_on_radar_desc
+    apply_now -->|"Explore more"| chatbot_auth
+    get_on_radar -->|"Explore more"| chatbot_auth
+    apply_now -->|Save| save
+    get_on_radar -->|Save| save
+    chatbot_auth -->|Save| save
+
+    %% ============================================
+    %% SHORTLIST
+    %% ============================================
+    save --> prospects
+
+    subgraph shortlist["Shortlist"]
+        prospects["Prospects - all saved companies"]
+
+        %% --- SIGNAL INTELLIGENCE LAYER (Sprint 3f) ---
+        signal_engine["Signal Engine - polls hiring signals per company"]
+        surge_score["Hiring Surge Score (A-F grade per company)"]
+        briefing["Akira Daily Briefing - top 3-5 actions today"]
+
+        prospects -->|"Signals polled for each saved company"| signal_engine
+        signal_engine -->|"Baseline vs. current (Bombora method)"| surge_score
+        surge_score -->|"Prioritized by grade + relevance"| briefing
+        briefing -->|"Act Now (A/B grade)"| has_jobs
+        surge_score -->|"Re-rank shortlist daily"| prospects
+
+        has_jobs{"Company has matching jobs?"}
+        choose{"Two options per job"}
+        apply_track["Apply and Track"]
+        applied_ext["Opens external job page"]
+        connect["Connect - find contacts at the company"]
+        connect_detail["Suggested contacts, email lookup"]
+        engage["Engage - send first email with profile attached"]
+        connect_anyway["Connect Anyway - general networking"]
+
+        prospects -->|"Status = Interested (default)"| interested
+        prospects --> has_jobs
+        has_jobs -->|"Yes"| choose
+        has_jobs -->|"No"| connect_anyway
+        choose -->|"Apply and Track"| apply_track
+        choose -->|"Connect First"| connect
+        apply_track --> applied_ext
+        applied_ext --> status_applied
+        connect --> connect_detail
+        connect_detail -->|"Status set to Contacted"| contacted
+        connect_detail -->|"Draft email to contact"| engage
+        connect_anyway -->|"Find contacts"| connect_detail
+
+        subgraph tracker["Status Tracker"]
+            interested["Interested"]
+            contacted["Contacted"]
+            status_applied["Applied"]
+            screening["HR Screening"]
+            interviewing["Interviewing"]
+            tracker_offer["Offer"]
+            negotiating["Negotiating"]
+            accepted["Accepted"]
+            rejected["Rejected"]
+            withdrawn["Withdrawn"]
+
+            interested --> contacted
+            interested --> status_applied
+            contacted --> status_applied
+            status_applied --> screening
+            screening --> interviewing
+            interviewing --> tracker_offer
+            tracker_offer --> negotiating
+            negotiating --> accepted
+            screening --> rejected
+            interviewing --> rejected
+            tracker_offer --> rejected
+            interested --> withdrawn
+            contacted --> withdrawn
+            status_applied --> withdrawn
+        end
+    end
+
+    %% ============================================
+    %% PATH A: DIRECT APPLICATION SEQUENCE
+    %% ============================================
+    app_confirm["Application confirmation received"]
+    app_wait["Wait 5-7 days"]
+    app_response{"Response received?"}
+    app_followup1["Follow up on application (1st)"]
+    app_wait2["Wait 5-7 days"]
+    app_response2{"Response now?"}
+    app_followup2["Follow up on application (2nd - final)"]
+    app_wait3["Wait 5-7 days"]
+    app_response3{"Response now?"}
+    app_dead["No response - move on"]
+
+    applied_ext --> app_confirm
+    app_confirm --> app_wait
+    app_wait --> app_response
+    app_response -->|"No response"| app_followup1
+    app_followup1 --> app_wait2
+    app_wait2 --> app_response2
+    app_response2 -->|"Still no response"| app_followup2
+    app_followup2 --> app_wait3
+    app_wait3 --> app_response3
+    app_response3 -->|No| app_dead
+    app_dead -->|"Back to matches"| step5
+
+    %% --- Response received: HR screening ---
+    hr_screen["HR Screening Call"]
+    hr_thankyou["Send thank-you email"]
+
+    app_response -->|Yes| hr_screen
+    app_response2 -->|Yes| hr_screen
+    app_response3 -->|Yes| hr_screen
+    hr_screen --> hr_thankyou
+
+    %% --- Interview Round 1 ---
+    round1["Interview Round 1"]
+    r1_thankyou["Send thank-you email"]
+    r1_wait["Wait 5-7 days"]
+    round1_result{"Passed?"}
+
+    hr_thankyou --> round1
+    round1 --> r1_thankyou
+    r1_thankyou --> r1_wait
+    r1_wait --> round1_result
+    round1_result -->|"Rejected - back to matches"| step5
+
+    %% --- Interview Round 2 ---
+    round2["Interview Round 2"]
+    r2_thankyou["Send thank-you email"]
+    r2_wait["Wait 5-7 days"]
+    round2_result{"Passed?"}
+
+    round1_result -->|"Yes - next round"| round2
+    round2 --> r2_thankyou
+    r2_thankyou --> r2_wait
+    r2_wait --> round2_result
+    round2_result -->|"Rejected - back to matches"| step5
+
+    %% --- Interview Round 3 (if needed) ---
+    round3_needed{"Round 3 needed?"}
+    round3["Interview Round 3"]
+    r3_thankyou["Send thank-you email"]
+    round3_result{"Passed?"}
+
+    round2_result -->|Yes| round3_needed
+    round3_needed -->|Yes| round3
+    round3 --> r3_thankyou
+    r3_thankyou --> round3_result
+    round3_result -->|"Rejected - back to matches"| step5
+
+    %% ============================================
+    %% OFFER / NEGOTIATE / HIRE (shared by both paths)
+    %% ============================================
+    offer_received["Offer Received"]
+    review_terms["Review Terms & Conditions"]
+    negotiate["Negotiate (salary, benefits, start date)"]
+    contract["Contract / Offer Letter"]
+    accept_decline{"Accept or Decline?"}
+    hired(("HIRED"))
+    review["Verified Reviews (30, 60, 90 days)"]
+    grow["Grow - matching improves over time"]
+
+    round3_needed -->|"No - offer directly"| offer_received
+    round3_result -->|"Yes - offer"| offer_received
+    offer_received --> review_terms
+    review_terms --> negotiate
+    negotiate --> contract
+    contract --> accept_decline
+    accept_decline -->|"Declined - back to matches"| step5
+    accept_decline -->|Accepted| hired
+    hired --> review
+    review --> grow
+    grow -->|"Next opportunity"| step5
+
+    %% ============================================
+    %% PATH B: EMAIL OUTREACH SEQUENCE
+    %% ============================================
+    wait["Wait 3-5 days"]
+    replied{"Did hiring manager reply?"}
+    followup["Send follow-up email (different angle)"]
+    wait2["Wait 5 more days"]
+    replied2{"Reply now?"}
+
+    engage --> wait
+    wait --> replied
+    replied -->|"No reply"| followup
+    followup --> wait2
+    wait2 --> replied2
+
+    %% --- Escalate to peer ---
+    peer["Email a peer in the department to forward CV"]
+    peer_wait["Wait 3-5 days"]
+    peer_replied{"Peer replied?"}
+    peer_followup["Send peer follow-up email"]
+    peer_wait2["Wait 5 days"]
+    peer_replied2{"Peer reply now?"}
+
+    replied2 -->|"Still no reply"| peer
+    peer --> peer_wait
+    peer_wait --> peer_replied
+    peer_replied -->|"No reply"| peer_followup
+    peer_followup --> peer_wait2
+    peer_wait2 --> peer_replied2
+
+    %% --- Dead end: breakup and move on ---
+    breakup["Breakup email - close the loop gracefully"]
+    dead["Move on to next company"]
+
+    peer_replied2 -->|No| breakup
+    breakup --> dead
+    dead -->|"Back to matches"| step5
+
+    %% --- Hiring manager replies: engage loop ---
+    reply["Craft reply and continue conversation"]
+    track_email["Track this email thread"]
+
+    replied -->|Yes| reply
+    replied2 -->|Yes| reply
+    reply --> track_email
+    track_email -->|"Wait for next reply"| replied
+    reply -->|"Conversation leads to interview"| hr_screen
+
+    %% --- Peer replies: thank and wait for HR ---
+    peer_thank["Thank peer in reply"]
+    hr_email_wait["Wait for HR / hiring manager email"]
+    hr_email_received{"Email from HR?"}
+
+    peer_replied -->|Yes| peer_thank
+    peer_replied2 -->|Yes| peer_thank
+    peer_thank --> hr_email_wait
+    hr_email_wait --> hr_email_received
+    hr_email_received -->|"Yes - enters interview flow"| hr_screen
+    hr_email_received -->|"No after 2 weeks"| breakup
+
+    %% --- Tracker to interview flow ---
+    interviewing -->|"Interview scheduled"| round1

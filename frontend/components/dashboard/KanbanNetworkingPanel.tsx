@@ -24,7 +24,7 @@ interface SavedCompany {
   company_id?: string;
   company_data: {
     name: string;
-    industry: string;
+    industry?: string;
     location?: string;
     tier?: 'A' | 'B' | 'C';
     [key: string]: any;
@@ -161,12 +161,10 @@ Best regards`;
                 // FIX #4: Job context for Tier A precision
                 jobId={currentContext.job?.id}
                 targetRole={currentContext.job?.title}
-                targetFunction={targetFunction || currentContext.company.company_data.industry}
+                targetFunction={targetFunction || currentContext.company.company_data.industry || 'General'}
                 // FIX #5: User location for external recruiter locality
                 userLocation={userLocation}
-                industry={currentContext.company.company_data.industry}
-                // Tier C startup detection - pass employee count if available
-                employeeCount={currentContext.company.company_data.employee_count}
+                industry={currentContext.company.company_data.industry || 'Various'}
                 isStartup={currentContext.company.company_data.is_startup}
                 // Email draft callback
                 onDraftEmail={onDraftEmail}

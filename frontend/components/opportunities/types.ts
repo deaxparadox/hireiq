@@ -9,9 +9,15 @@ export interface MatchingJob {
   id: string;
   company_id?: string;
   title: string;
-  required_skills?: string[];
   seniority?: string;
   location?: string;
+  location_data?: Array<{ city?: string; country?: string; region?: string }>;
+  categories?: string[];
+  onet_occupation?: string;
+  salary?: string;
+  salary_min_usd?: number;
+  salary_max_usd?: number;
+  description?: string;
   status?: string;
   posted_at?: string;      // When job was originally posted
   last_seen_at?: string;   // When PredictLeads last verified job is open
@@ -33,15 +39,15 @@ export interface BaseOpportunity {
 
 export interface Company extends Omit<BaseOpportunity, 'type'> {
   type?: 'company'; // Make optional for backwards compat
-  industry: string;
-  company_type?: string;
-  size?: string;
-  employee_count?: string;
+  // Story 5: industry is runtime-derived and can be absent.
+  industry?: string;
+  categories?: string[];
+  location_data?: Array<{ city?: string; country?: string; region?: string }>;
   match_reasons?: string[];    // Legacy - map to whyYouFit
   positioning_advice?: string[]; // Legacy - map to positioningAdvice
-  active_job_count?: number;
+  open_job_count?: number;
   is_hiring?: boolean;
-  funding_stage?: string;
+  salary_range?: string;
   source?: 'db' | 'llm' | string;
   relevance_score?: number;
   // Tier fields (from company_tiering_service)
@@ -57,12 +63,6 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   // Career Intelligence Matching fields (GPT 5.2)
   role_match_job_count?: number;    // Jobs matching user's target ROLE (Tier A)
   skills_match_job_count?: number;  // Jobs using user's SKILLS (Tier B)
-  // Work environment & culture fields
-  work_env_type?: 'hybrid' | 'remote' | 'onsite' | 'flexible';
-  culture_keywords?: string[];
-  tech_stack?: string[];
-  working_language?: string[];
-  visa_sponsorship?: string;  // Renamed from relocation_support
   featured_job?: {
     title: string;
     description: string;
@@ -94,14 +94,7 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   // Discover/browse fields
   is_trending?: boolean;
   is_new?: boolean;
-  perks?: string[];
-  funding_type?: string;
   salary_summary?: string;
-  review_scores?: {
-    glassdoor?: number;
-    blind?: number;
-    builtin?: number;
-  };
   career_intelligence?: {
     skill_gaps?: string[];
     career_paths?: string[];

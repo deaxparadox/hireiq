@@ -133,35 +133,15 @@ def _extract_filter_criteria(state: ConversationState, thread_id: str) -> Dict[s
     - Industry: "in fintech", "in healthcare", "tech companies"
     - Company type: "startups", "enterprises", "remote"
 
-    Phase 2: Uses normalized_keys for key-first location lookup when available.
+    Story 4: location filtering is value-based (no location key lookup).
     """
     criteria = {}
 
     current_message = state.get("current_message", "").lower()
     extracted_fields = state.get("extracted_fields", {})
     normalized_fields = state.get("normalized_fields", {})
-    normalized_keys = state.get("normalized_keys", {})
-
-    # PHASE 2: Key-first location lookup
-    # Check normalized_keys first for reliable DB-label matching
-    location_key = normalized_keys.get("location")
-    if location_key:
-        from core.ontology_cache import get_ontology_cache
-        cache = get_ontology_cache()
-        db_labels = cache.get_db_label_terms(location_key, "location", limit=15)
-        if db_labels:
-            # Store DB labels for exact matching in _matches_location
-            criteria["location_db_labels"] = db_labels
-            # Also store the canonical for display purposes
-            criteria["location"] = normalized_fields.get("location") or extracted_fields.get("location") or location_key
-            logger.info(f"[{thread_id}] 🔑 PHASE2: Location key '{location_key}' → {len(db_labels)} DB labels")
-        else:
-            # Key found but no DB labels - fallback to string
-            if extracted_fields.get("location") or normalized_fields.get("location"):
-                criteria["location"] = normalized_fields.get("location") or extracted_fields.get("location")
-                logger.debug(f"[{thread_id}] Location key '{location_key}' has no DB labels, using string: {criteria['location']}")
-    # Fallback: Use string-based location (backward compatible)
-    elif extracted_fields.get("location") or normalized_fields.get("location"):
+    # Story 4: use string-based location matching only.
+    if extracted_fields.get("location") or normalized_fields.get("location"):
         criteria["location"] = normalized_fields.get("location") or extracted_fields.get("location")
         logger.debug(f"[{thread_id}] Filter location from extraction: {criteria['location']}")
 

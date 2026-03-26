@@ -73,7 +73,6 @@ class CompanyDisplayService:
         industries_array = company.get("industries") or []
         industry = company.get("industry", "") or (industries_array[0] if industries_array else "")
         location = company.get("location", "")
-        company_type = company.get("company_type", "")
         description = company.get("description", "")
 
         # Start with company name
@@ -85,56 +84,18 @@ class CompanyDisplayService:
             details.append(industry)
         if location:
             details.append(location)
-        if company_type:
-            details.append(f"{company_type} company")
-
-        # NEW: Add work environment type (enriched field)
-        work_env = company.get("work_env_type", "")
-        if work_env:
-            details.append(work_env)
-
         if details:
             company_text += f" - {' | '.join(details)}"
-
-        # Add hiring status using active_job_count (real data)
-        active_jobs = company.get("active_job_count", 0)
-        if active_jobs and active_jobs > 0:
-            company_text += f"\n   🔥 **Actively Hiring** ({active_jobs} open positions)"
 
         # Add description if available and requested
         if config.show_descriptions and description:
             truncated_desc = self._truncate_text(description, config.max_description_length)
             company_text += f"\n   {truncated_desc}"
 
-        # NEW: Add key enriched highlights
+        # Add lightweight highlights that are available in PredictLeads schema.
         enriched_highlights = []
-
-        # Work-life balance indicators - use work_env_type
-        work_env = company.get("work_env_type", "").lower()
-        if "remote" in work_env or "hybrid" in work_env:
-            enriched_highlights.append("⚖️ Flexible work")
-
-        # Company growth - use active_job_count as growth signal
-        active_jobs = company.get("active_job_count", 0)
-        if active_jobs and active_jobs > 10:
-            enriched_highlights.append(f"📈 Actively hiring ({active_jobs} openings)")
-
-        # Review scores
-        review_scores = company.get("review_scores", {})
-        if review_scores and isinstance(review_scores, dict):
-            overall_rating = review_scores.get("overall", review_scores.get("overall_rating"))
-            if overall_rating:
-                try:
-                    rating = float(overall_rating)
-                    if rating >= 4.0:
-                        enriched_highlights.append(f"⭐ Highly rated ({rating:.1f}/5)")
-                except:
-                    pass
-
-        # Diversity & Inclusion
-        di_metrics = company.get("diversity_inclusion", {})
-        if di_metrics and isinstance(di_metrics, dict) and di_metrics:
-            enriched_highlights.append("🌈 D&I focused")
+        if company.get("website"):
+            enriched_highlights.append("🌐 Verified website")
 
         if enriched_highlights:
             company_text += f"\n   {' • '.join(enriched_highlights[:3])}"
@@ -197,9 +158,6 @@ class CompanyDisplayService:
         
         if company.get("location"):
             info_items.append(f"**Location:** {company['location']}")
-        
-        if company.get("company_type"):
-            info_items.append(f"**Type:** {company['company_type'].title()}")
         
         if company.get("size"):
             info_items.append(f"**Size:** {company['size']}")
@@ -313,17 +271,8 @@ class CompanyDisplayService:
         if company.get("location"):
             details += f"**Location:** {company['location']}\n"
 
-        if company.get("company_type"):
-            details += f"**Company Type:** {company['company_type'].title()}\n"
-
-        # NEW: Work environment (enriched)
-        if company.get("work_env_type"):
-            details += f"**Work Environment:** {company['work_env_type']}\n"
-
         if company.get("size"):
             details += f"**Company Size:** {company['size']}\n"
-        elif company.get("employee_count"):
-            details += f"**Employees:** {company['employee_count']:,}\n"
 
         if company.get("website"):
             details += f"**Website:** {company['website']}\n"
@@ -332,72 +281,6 @@ class CompanyDisplayService:
         if company.get("description"):
             details += f"\n**About {name}:**\n{company['description']}\n"
 
-        # Hiring status (using real data)
-        active_jobs = company.get("active_job_count", 0)
-        if active_jobs and active_jobs > 0:
-            details += f"\n## 🔥 Hiring Now\n"
-            details += f"**Open Positions:** {active_jobs}\n"
-
-        # Compensation (using real data - salary_ranges)
-        salary_ranges = company.get("salary_ranges", {})
-        if salary_ranges and isinstance(salary_ranges, dict) and salary_ranges:
-            details += f"\n## 💰 Compensation\n"
-            for role, range_data in list(salary_ranges.items())[:3]:
-                details += f"**{role}:** {range_data}\n"
-
-        # NEW: Work-Life Balance (enriched)
-        work_env = company.get("work_env_type", "")
-        perks = company.get("perks", [])
-        if work_env or perks:
-            details += f"\n## ⚖️ Work-Life Balance\n"
-            if work_env:
-                details += f"**Work Environment:** {work_env}\n"
-            if perks and len(perks) > 0:
-                details += f"**Perks:** {', '.join(perks[:5])}\n"
-
-        # NEW: Company Health (enriched)
-        funding = company.get("funding_status", {})
-        revenue_band = company.get("revenue_band", "")
-        if funding or revenue_band:
-            details += f"\n## 📊 Company Health\n"
-            if funding and isinstance(funding, dict):
-                stage = funding.get("stage", "")
-                if stage:
-                    details += f"**Funding Stage:** {stage}\n"
-            if revenue_band:
-                details += f"**Revenue:** {revenue_band}\n"
-
-        # NEW: Tech Stack (enriched)
-        # Ensure null values become empty arrays to prevent errors
-        tech_stack = company.get("tech_stack") or []
-        if tech_stack:
-            details += f"\n## 💻 Technology\n"
-            if tech_stack and len(tech_stack) > 0:
-                # Convert to strings to handle any non-string values safely
-                details += f"**Tech Stack:** {', '.join(str(t) for t in tech_stack[:8])}\n"
-
-        # Technology/Product area - REMOVED: product_or_technology_area doesn't exist in Supabase
-        # Using tech_stack instead (already handled above)
-
-        # Skills
-        required_skills = company.get("required_skills") or []
-        if required_skills and isinstance(required_skills, list) and len(required_skills) > 0:
-            # Convert to strings to handle any non-string values safely
-            details += f"\n**Key Skills:** {', '.join(str(s) for s in required_skills[:8])}\n"
-
-        # Reviews (using real data - review_scores)
-        review_scores = company.get("review_scores", {})
-        if review_scores and isinstance(review_scores, dict):
-            details += f"\n## ⭐ Reviews\n"
-            for category, score in list(review_scores.items())[:5]:
-                details += f"**{category.replace('_', ' ').title()}:** {score}\n"
-
-        # NEW: Diversity & Inclusion (enriched)
-        di_metrics = company.get("diversity_inclusion", {})
-        if di_metrics and isinstance(di_metrics, dict) and di_metrics:
-            details += f"\n## 🌈 Diversity & Inclusion\n"
-            for metric, value in list(di_metrics.items())[:4]:
-                details += f"**{metric.replace('_', ' ').title()}:** {value}\n"
 
         # Match information
         match_reasons = company.get("match_reasons", [])
@@ -434,8 +317,8 @@ class CompanyDisplayService:
         if filters.get("location"):
             criteria.append(f"in **{filters['location']}**")
         
-        if filters.get("company_type"):
-            criteria.append(f"**{filters['company_type']}** companies")
+        if filters.get("company_stage"):
+            criteria.append(f"**{filters['company_stage']}** companies")
         
         if criteria:
             criteria_text = " ".join(criteria)

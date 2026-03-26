@@ -260,7 +260,7 @@ def validate_industry_candidate(term: str, thread_id: str) -> dict:
 def compute_anchor_locks(
     current_message: str,
     previous_industry_key: str | None,
-    previous_location_key: str | None,
+    previous_location_anchor: str | None,
     extracted_industry: str | None,
     extracted_location: str | None
 ) -> dict:
@@ -279,12 +279,12 @@ def compute_anchor_locks(
         "blocked_industry": None,
         "blocked_location": None,
         "previous_industry_key": previous_industry_key,
-        "previous_location_key": previous_location_key
+        "previous_location_anchor": previous_location_anchor
     }
 
     # Check for explicit switch signals
     industry_switch = has_explicit_industry_switch(current_message) if previous_industry_key else False
-    location_switch = has_explicit_location_switch(current_message) if previous_location_key else False
+    location_switch = has_explicit_location_switch(current_message) if previous_location_anchor else False
 
     # Industry anchor logic
     if previous_industry_key:
@@ -295,7 +295,7 @@ def compute_anchor_locks(
             result["blocked_industry"] = extracted_industry
 
     # Location anchor logic
-    if previous_location_key:
+    if previous_location_anchor:
         if location_switch:
             result["intent"] = "switch_anchor"
         else:
@@ -303,7 +303,7 @@ def compute_anchor_locks(
             result["blocked_location"] = extracted_location
 
     # Determine final intent
-    if previous_industry_key or previous_location_key:
+    if previous_industry_key or previous_location_anchor:
         if result["intent"] != "switch_anchor":
             result["intent"] = "refine_search"
 
@@ -312,9 +312,9 @@ def compute_anchor_locks(
 
 def check_new_search_post_normalization(
     previous_industry_key: str | None,
-    previous_location_key: str | None,
+    previous_location_anchor: str | None,
     new_industry_key: str | None,
-    new_location_key: str | None
+    new_location_anchor: str | None
 ) -> bool:
     """
     Check if this is a new search AFTER ontology normalization.
@@ -326,14 +326,14 @@ def check_new_search_post_normalization(
 
     This prevents raw strings like "remote" or "DACH" from triggering new_search.
     """
-    if not (previous_industry_key and previous_location_key):
+    if not (previous_industry_key and previous_location_anchor):
         return False
 
-    if not (new_industry_key and new_location_key):
+    if not (new_industry_key and new_location_anchor):
         return False
 
     industry_changed = new_industry_key != previous_industry_key
-    location_changed = new_location_key != previous_location_key
+    location_changed = new_location_anchor != previous_location_anchor
 
     return industry_changed and location_changed
 
@@ -531,11 +531,10 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
 
         # Location anchor
         previous_anchor_location = sticky_context_snapshot.get("location")
-        previous_anchor_location_key = sticky_normalized_keys.get("location")
-        if not previous_anchor_location_key:
-            previous_anchor_location_key = (state.get("normalized_keys") or {}).get("location")
+        # Story 4: location key anchors removed from normalized_keys.
+        previous_anchor_location_anchor = None
 
-        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}' (key={previous_anchor_industry_key}), location='{previous_anchor_location}' (key={previous_anchor_location_key})")
+        logger.info(f"[{thread_id}] 🔒 ANCHOR SNAPSHOT: industry='{previous_anchor_industry}' (key={previous_anchor_industry_key}), location='{previous_anchor_location}' (anchor={previous_anchor_location_anchor})")
 
         # ============================================================================
         # PHASE 1 HARDENING: Initialize AnchorManager (single decision point)
@@ -606,7 +605,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         anchor_locks = compute_anchor_locks(
             current_message=state.get("current_message", ""),
             previous_industry_key=previous_anchor_industry_key,
-            previous_location_key=previous_anchor_location_key,
+            previous_location_anchor=None,
             extracted_industry=extracted_industry,
             extracted_location=extracted_location
         )
@@ -797,8 +796,10 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # CRITICAL: Store None keys for traceability (don't filter them out)
         normalized_keys = {}
         for field_name, result in normalization_metadata["field_results"].items():
-            # Store key even if None - preserves visibility of failed mappings
-            normalized_keys[field_name] = result.get("normalized_key")
+            # Story 4: keep only industry/profession keys; no location key in normalized_keys.
+            if field_name != "location":
+                # Store key even if None - preserves visibility of failed mappings
+                normalized_keys[field_name] = result.get("normalized_key")
 
         # ALIGNMENT FIX: Also set "profession" key for scoring.py compatibility
         # scoring.py looks for normalized_keys.get("profession"), but extraction uses
@@ -837,7 +838,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         location_decision = anchor_manager.should_update_anchor(
             field="location",
             new_value=normalization_results.get("location"),
-            new_key=normalized_keys.get("location"),
+            new_key=None,
             confidence=location_confidence,
             message=current_message,
             is_ontology_hit=is_location_ontology_hit
@@ -1140,21 +1141,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                             normalized_keys["target_industry"] = industry_key
                             logger.info(f"[{thread_id}] Phase 4: Synced inherited industry → key='{industry_key}'")
 
-                if "location" in inherited_field and normalization_results.get("location"):
-                    # P0 FIX: Handle location as either string or list
-                    # Location can be inherited as a list (e.g., ['San Francisco, CA', 'San Jose, CA'])
-                    # normalize_term expects a string, so extract first element if list
-                    location_value = normalization_results["location"]
-                    if isinstance(location_value, list):
-                        location_value = location_value[0] if location_value else None
-                    if location_value:
-                        _, location_meta = ontology_cache.normalize_term(
-                            location_value, "location"
-                        )
-                        location_key = location_meta.get("key")
-                        if location_key:
-                            normalized_keys["location"] = location_key
-                            logger.info(f"[{thread_id}] Phase 4: Synced inherited location → key='{location_key}'")
+                # Story 4: location key sync removed.
 
         # STEP 2: Inherit keys directly from previous state when extraction didn't mention them
         # This catches cases where extraction returned None for a field the user didn't mention
@@ -1165,7 +1152,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                 if isinstance(item, dict):
                     extracted_field_names.add(item.get("field"))
 
-        anchor_keys = ["target_industry", "location"]
+        anchor_keys = ["target_industry"]
         for key in anchor_keys:
             current_key = normalized_keys.get(key)
             previous_key = previous_normalized_keys.get(key)
@@ -1216,12 +1203,12 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # This only fires when both keys are valid AND actually different.
         # ============================================================================
         new_industry_key = normalized_keys.get("target_industry")
-        new_location_key = normalized_keys.get("location")
+        new_location_anchor = None
 
         # Use AnchorManager for consistent new_search detection
         is_new_search = anchor_manager.detect_new_search(
             new_industry_key=new_industry_key,
-            new_location_key=new_location_key
+            new_location_anchor=new_location_anchor
         )
 
         if is_new_search:
@@ -1254,19 +1241,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
             normalization_results["target_industry"] = previous_anchor_industry
             logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (industry, legacy): key='{previous_anchor_industry_key}'")
 
-        # Location anchor enforcement
-        location_decision = anchor_decisions.get("location", {})
-        if location_decision.get("state") == "locked" and location_decision.get("final_key"):
-            normalized_keys["location"] = location_decision["final_key"]
-            normalization_results["location"] = location_decision["final_value"]
-            logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (location): key='{location_decision['final_key']}' [{location_decision.get('reason', 'locked')}]")
-        elif anchor_locks.get("location_locked") and previous_anchor_location_key:
-            # Fallback to legacy anchor_locks during transition
-            normalized_keys["location"] = previous_anchor_location_key
-            normalization_results["location"] = previous_anchor_location
-            logger.info(f"[{thread_id}] 🔐 ANCHOR ENFORCED (location, legacy): key='{previous_anchor_location_key}'")
+        # Story 4: location key enforcement removed (location is value-only anchor).
 
         # Update state with final normalized_keys
+        # Story 4 invariant: normalized_keys must not carry location key.
+        normalized_keys.pop("location", None)
         state["normalized_keys"] = normalized_keys
 
         # ============================================================================
@@ -1276,6 +1255,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         sticky_context = active_context.get("sticky_context", {}) or {}
 
         # Store normalized_keys for next turn's anchor gating
+        normalized_keys.pop("location", None)
         sticky_context["normalized_keys"] = normalized_keys
 
         # Update sticky_context with GATED values
