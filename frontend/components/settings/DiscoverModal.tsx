@@ -350,14 +350,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
             {/* Companies Grid — horizontal inset matches Shortlist (SavedCompaniesKanban); full width, no max-w so cards align with pipeline pages */}
             <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
               <div className="w-full min-w-0">
-                {/* Onboarding Banner - shows for first-time users */}
-                <MatchesOnboarding
-                  onExplore={() => {
-                    onClose();
-                    onNewChat();
-                  }}
-                />
-
                 {/* Loading State with Skeleton */}
                 {loading && (
                   <div className="space-y-8 animate-fade-in">
@@ -390,7 +382,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                     </div>
 
                     {/* Skeleton grid - 8 skeletons for curated feel */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch opacity-60 transition-opacity">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start opacity-60 transition-opacity">
                       {Array.from({ length: 8 }).map((_, i) => (
                         <OpportunityCardSkeleton key={i} compact />
                       ))}
@@ -416,7 +408,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                     {companies.map((company, index) => {
                       const companyId = company.company_id || company.id || company.name;
                       return (

@@ -439,7 +439,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       {/* ─── Block 1: Headline & Pitch ───────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
-        <h2 className="text-xl font-semibold text-[var(--color-text)] mb-2">{persona.headline}</h2>
+        <h3 className="text-xl font-semibold text-[var(--color-text)] mb-2">{persona.headline}</h3>
         <p className="text-[var(--color-text-secondary)] text-base leading-relaxed mb-4">{persona.pitch}</p>
 
         {persona.ai_verified && (
@@ -504,7 +504,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                   <p className="text-sm text-amber-700 mb-2">{interview_profile.growth_edge.diagnosis}</p>
                   <div className="flex items-start gap-2 bg-amber-100 rounded-md p-2">
                     <LightBulbIcon className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
-                    <p className="text-sm text-amber-800">{interview_profile.growth_edge.tip}</p>
+                    <p className="text-xs text-amber-800">{interview_profile.growth_edge.tip}</p>
                   </div>
                 </div>
               </div>

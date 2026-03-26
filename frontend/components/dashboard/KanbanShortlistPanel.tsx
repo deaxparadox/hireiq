@@ -53,7 +53,7 @@ export default function KanbanShortlistPanel({
             {shortlistedJobs.length > 0 && (
               <button
                 onClick={onClearAll}
-                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50 transition-colors"
+                className="text-xs cursor-pointer text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50 transition-colors"
                 title="Clear all shortlisted jobs"
               >
                 Clear All

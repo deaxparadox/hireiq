@@ -238,7 +238,7 @@ export default function OpportunityCardHeader({
           <StatusDropdown
             status={companyStatus}
             onChange={onStatusChange}
-            size="sm"
+            size="xs"
           />
         </div>
       )}

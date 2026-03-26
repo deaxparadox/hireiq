@@ -65,12 +65,12 @@ export default function OpportunityJobsSection({
           </span>
         </div>
         <p
-          className={`mb-4 leading-relaxed text-gray-500 font-medium italic ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+          className={`mb-2 leading-relaxed text-gray-500 font-medium italic ${compact ? 'text-[11px]' : 'text-[12px]'}`}
           style={{ fontFamily: 'var(--font-family-card)' }}
         >
           {blockedHint}
         </p>
-        <div className="grid grid-cols-2 gap-2 mt-auto">
+        <div className="grid grid-cols-2 gap-2">
           {onConnectAnyway && (
             <button
               type="button"
@@ -78,7 +78,7 @@ export default function OpportunityJobsSection({
                 e.stopPropagation();
                 onConnectAnyway();
               }}
-              className={`flex min-h-0 items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 ${
+              className={`flex min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 ${
                 compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
               }`}
               style={{ backgroundColor: 'var(--color-accent)', fontFamily: 'var(--font-family-card)' }}
@@ -94,7 +94,7 @@ export default function OpportunityJobsSection({
                 e.stopPropagation();
                 onSaveForAlerts();
               }}
-              className={`flex min-h-0 items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-gray-50 active:scale-95 ${
+              className={`flex min-h-0 cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-gray-50 active:scale-95 ${
                 compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
               }`}
               style={{
@@ -191,7 +191,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className="text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
                     >
                       <Users className="w-3 h-3" />
                       Connect Anyway
@@ -203,7 +203,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className="text-xs bg-gray-100 text-gray-700 px-3 py-1.5 rounded-md hover:bg-gray-200 transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer bg-gray-100 text-gray-700 px-3 py-1.5 rounded-md hover:bg-gray-200 transition-colors font-medium flex items-center gap-1"
                     >
                       <Bell className="w-3 h-3" />
                       Alert Me

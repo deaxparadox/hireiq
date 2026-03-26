@@ -564,9 +564,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!section) return null;
     return (
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
-        <h2 className="text-[12px] font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <h3 className="text-[12px] font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
           {section.title}
-        </h2>
+        </h3>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
           {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}

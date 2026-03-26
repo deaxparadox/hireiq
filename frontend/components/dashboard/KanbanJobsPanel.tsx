@@ -56,7 +56,7 @@ export default function KanbanJobsPanel({
             {expandedJobsCompany && parsedJobs.length > 0 && (
               <button
                 onClick={onClear}
-                className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
+                className="text-xs cursor-pointer text-red-600 hover:text-red-700 px-2 py-1 border border-red-300 rounded hover:bg-red-50"
                 title="Clear all jobs"
               >
                 Clear All

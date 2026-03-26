@@ -94,7 +94,7 @@ export default function OpportunityValueSection({
             </div>
           )}
           <p
-            className={`text-gray-600 leading-relaxed ${
+            className={`text-gray-600 leading-relaxed overflow-hidden ${
               compact
                 ? `text-[12px] ${
                     !isExpanded
@@ -105,7 +105,12 @@ export default function OpportunityValueSection({
                   }`
                 : `text-[13px] ${!isExpanded ? 'line-clamp-3' : ''}`
             }`}
-            style={{ fontFamily: 'var(--font-family-card)' }}
+            style={{ 
+              fontFamily: 'var(--font-family-card)',
+              display: !isExpanded ? '-webkit-box' : 'block',
+              WebkitLineClamp: !isExpanded ? (compact ? (showMatchReasonsProminent && whyYouFit ? 1 : 2) : 3) : 'none',
+              WebkitBoxOrient: 'vertical'
+            }}
           >
             {description}
           </p>
