@@ -122,8 +122,8 @@ export default function StatusDropdown({
   const sizeClasses = size === 'xs'
     ? 'text-[8px] px-1.5 py-0.5'
     : size === 'sm'
-    ? 'text-xs px-2 py-1'
-    : 'text-sm px-3 py-1.5';
+      ? 'text-xs px-2 py-1'
+      : 'text-sm px-3 py-1.5';
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -157,7 +157,7 @@ export default function StatusDropdown({
                 role="option"
                 aria-selected={isSelected}
                 onClick={(e) => { e.stopPropagation(); handleSelect(s); }}
-                className={`w-full px-2.5 py-1.5 text-left text-[8px] flex items-center justify-between transition-colors cursor-pointer hover:bg-[var(--color-border-light)] ${isSelected ? 'font-medium' : ''}`}
+                className={`w-full px-2.5 py-2 text-left text-[8px] flex items-center justify-between transition-colors cursor-pointer hover:bg-[var(--color-border-light)] ${isSelected ? 'font-medium' : ''}`}
                 style={{ color: 'var(--color-text-primary)' }}
               >
                 <span className="flex items-center gap-2">

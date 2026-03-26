@@ -195,6 +195,10 @@ section + section {
   transition: opacity 300ms ease-out, transform 300ms ease-out;
 }
 
+.empty-state-heading {
+  font-size: 20px !important;
+}
+
 /* ========== LANDING ORBS ========== */
 .landing-orbs {
   position: absolute;

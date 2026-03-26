@@ -175,19 +175,19 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
   const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-[var(--color-border)] focus:border-[var(--color-accent)] focus:outline-none";
   const labelClass = "block text-sm font-medium text-[var(--color-text-secondary)] mb-1";
   const sectionClass = "mb-8";
-  const sectionTitleClass = "text-lg font-semibold text-[var(--color-text-primary)] mb-4";
+  const sectionTitleClass = "section-header-title mb-4";
 
   return (
     <div className="max-w-3xl space-y-8">
       {/* Header */}
       <div className="">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">Resume</h3>
+        <h3 className="section-header-title mb-1">Resume</h3>
         <p className="text-sm text-[var(--color-text-secondary)]">This will be shown to companies to find you opportunities</p>
       </div>
 
       {/* Contact Information */}
       <div className={sectionClass}>
-        <h3 className={sectionTitleClass}>Contact Information</h3>
+        <h3 className="section-header-title mb-1">Contact Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>Full Name *</label>

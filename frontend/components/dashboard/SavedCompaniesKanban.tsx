@@ -820,7 +820,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
               <div
                 className="rounded-2xl p-8 text-center"
               >
-                <h3 className="landing-heading-explore mb-3">
+                <h3 className="landing-heading-explore empty-state-heading mb-3">
                   Build your dream career pipeline
                 </h3>
 

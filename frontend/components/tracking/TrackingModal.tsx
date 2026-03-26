@@ -211,7 +211,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               <div 
                 className="rounded-2xl p-8 text-center" 
               >
-                <h3 className="landing-heading-explore mb-3">
+                <h3 className="landing-heading-explore empty-state-heading mb-3">
                   Track your job search
                 </h3>
                 

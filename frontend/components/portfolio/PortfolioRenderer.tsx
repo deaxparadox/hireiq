@@ -439,7 +439,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       {/* ─── Block 1: Headline & Pitch ───────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
-        <h3 className="text-xl font-semibold text-[var(--color-text)] mb-2">{persona.headline}</h3>
+        <h3 className="section-header-title mb-1">{persona.headline}</h3>
         <p className="text-[var(--color-text-secondary)] text-base leading-relaxed mb-4">{persona.pitch}</p>
 
         {persona.ai_verified && (
@@ -455,7 +455,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       {/* ─── Block 2: Interview Profile ──────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
-        <h3 className="text-lg font-semibold text-[var(--color-text)] mb-4 flex items-center gap-2">
+        <h3 className="section-header-title mb-1 flex items-center gap-2">
           <SparklesIcon className="w-5 h-5 text-[var(--color-accent)]" />
           Interview Profile
         </h3>
@@ -539,7 +539,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       {/* ─── Block 3: Career Intelligence ────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
-        <h3 className="text-lg font-semibold text-[var(--color-text)] mb-4 flex items-center gap-2">
+        <h3 className="section-header-title mb-1 flex items-center gap-2">
           <ArrowTrendingUpIcon className="w-5 h-5 text-[var(--color-accent)]" />
           Career Intelligence
         </h3>

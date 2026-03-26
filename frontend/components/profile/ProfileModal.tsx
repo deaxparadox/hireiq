@@ -5,7 +5,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { UserCircle, Lock, Mic, Sparkles, User, MessageSquare } from 'lucide-react';
+import { UserCircle, Lock, Mic, Sparkles, User, MessageSquare, Target, SlidersHorizontal, FileText } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
@@ -53,25 +53,31 @@ const PROFILE_FIELDS = {
       { key: 'min_salary_fulltime', label: 'Min full-time salary', type: 'currency', suffix: '/ year' },
       { key: 'target_salary', label: 'Target salary', type: 'currency', suffix: '/ year', hint: 'What you aim for (min is your floor)' },
       { key: 'availability_header', label: 'Availability', type: 'header' },
-      { key: 'availability_to_start', label: 'When can you start?', type: 'select', required: true, options: [
-        { value: 'immediately', label: 'Immediately' },
-        { value: '2_weeks', label: '2 weeks' },
-        { value: '1_month', label: '1 month' },
-        { value: '2_months', label: '2 months' },
-        { value: '3_months', label: '3+ months' }
-      ]},
-      { key: 'remote_preference', label: 'Remote preference', type: 'select', required: false, options: [
-        { value: '', label: 'Select...' },
-        { value: 'remote', label: 'Remote' },
-        { value: 'hybrid', label: 'Hybrid' },
-        { value: 'onsite', label: 'On-site' },
-        { value: 'flexible', label: 'Flexible' }
-      ]},
+      {
+        key: 'availability_to_start', label: 'When can you start?', type: 'select', required: true, options: [
+          { value: 'immediately', label: 'Immediately' },
+          { value: '2_weeks', label: '2 weeks' },
+          { value: '1_month', label: '1 month' },
+          { value: '2_months', label: '2 months' },
+          { value: '3_months', label: '3+ months' }
+        ]
+      },
+      {
+        key: 'remote_preference', label: 'Remote preference', type: 'select', required: false, options: [
+          { value: '', label: 'Select...' },
+          { value: 'remote', label: 'Remote' },
+          { value: 'hybrid', label: 'Hybrid' },
+          { value: 'onsite', label: 'On-site' },
+          { value: 'flexible', label: 'Flexible' }
+        ]
+      },
       { key: 'requirements_header', label: 'Requirements', type: 'header' },
-      { key: 'visa_sponsorship_required', label: 'Visa Sponsorship', type: 'select', required: false, options: [
-        { value: 'yes', label: 'Yes' },
-        { value: 'no', label: 'No' }
-      ]},
+      {
+        key: 'visa_sponsorship_required', label: 'Visa Sponsorship', type: 'select', required: false, options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' }
+        ]
+      },
       { key: 'working_language_pref', label: 'Working Languages', type: 'text', required: false, placeholder: 'e.g., English, German' }
     ]
   },
@@ -79,12 +85,14 @@ const PROFILE_FIELDS = {
     title: "Career & deal-breakers",
     description: "What matters most and what to avoid",
     fields: [
-      { key: 'career_priority', label: 'Career priority', type: 'select', ui_type: 'segmented', required: false, hint: 'What matters most in your next role', options: [
-        { value: '', label: 'Select...' },
-        { value: 'growth', label: 'Growth (learning, advancement)' },
-        { value: 'stability', label: 'Stability (security, predictability)' },
-        { value: 'balanced', label: 'Balanced' }
-      ]},
+      {
+        key: 'career_priority', label: 'Career priority', type: 'select', ui_type: 'segmented', required: false, hint: 'What matters most in your next role', options: [
+          { value: '', label: 'Select...' },
+          { value: 'growth', label: 'Growth (learning, advancement)' },
+          { value: 'stability', label: 'Stability (security, predictability)' },
+          { value: 'balanced', label: 'Balanced' }
+        ]
+      },
       { key: 'deal_breakers_header', label: 'Deal-breakers', type: 'header', hint: 'e.g. no fully onsite, no tobacco companies' },
       { key: 'deal_breakers', label: 'Deal-breakers', type: 'tags', required: false, placeholder: 'Add one per line or comma-separated' },
       { key: 'professional_summary', label: 'Professional summary', type: 'textarea', required: false, placeholder: 'Short narrative for outreach (can be AI-generated in Persona tab)' }
@@ -110,21 +118,21 @@ const PROFILE_FIELDS = {
 };
 
 // Custom Tags Input Component
-const TagsInput = ({ 
-  id, 
-  value, 
-  onChange, 
+const TagsInput = ({
+  id,
+  value,
+  onChange,
   placeholder,
   className = ''
-}: { 
-  id: string, 
-  value: string[], 
-  onChange: (v: string[]) => void, 
+}: {
+  id: string,
+  value: string[],
+  onChange: (v: string[]) => void,
   placeholder?: string,
   className?: string
 }) => {
   const [inputValue, setInputValue] = useState('');
-  
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' || e.key === ',') {
       e.preventDefault();
@@ -137,11 +145,11 @@ const TagsInput = ({
       onChange(value.slice(0, -1));
     }
   };
-  
+
   const removeTag = (indexToRemove: number) => {
     onChange(value.filter((_, i) => i !== indexToRemove));
   };
-  
+
   return (
     <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40 transition-colors min-h-[46px] ${className}`}>
       {value.map((tag, index) => (
@@ -159,12 +167,12 @@ const TagsInput = ({
         onChange={(e) => setInputValue(e.target.value)}
         onKeyDown={handleKeyDown}
         onBlur={() => {
-           if (inputValue.trim()) {
-             if (!value.includes(inputValue.trim())) {
-               onChange([...value, inputValue.trim()]);
-             }
-             setInputValue('');
-           }
+          if (inputValue.trim()) {
+            if (!value.includes(inputValue.trim())) {
+              onChange([...value, inputValue.trim()]);
+            }
+            setInputValue('');
+          }
         }}
         placeholder={value.length === 0 ? placeholder : ''}
         className="flex-1 min-w-[120px] bg-transparent outline-none text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] text-[14px]"
@@ -175,12 +183,12 @@ const TagsInput = ({
 
 type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
 
-const TABS: { key: TabKey; label: string; private?: boolean }[] = [
-  { key: 'essential', label: 'Goal' },
-  { key: 'preferences', label: 'Preferences' },
-  { key: 'resume', label: 'Resume' },
-  { key: 'persona', label: 'Your Persona' },
-  { key: 'private', label: 'Private notes', private: true },
+const TABS: { key: TabKey; label: string; icon: any; private?: boolean }[] = [
+  { key: 'essential', label: 'Goal', icon: Target },
+  { key: 'preferences', label: 'Preferences', icon: SlidersHorizontal },
+  { key: 'resume', label: 'Resume', icon: FileText },
+  { key: 'persona', label: 'Your Persona', icon: Sparkles },
+  { key: 'private', label: 'Private notes', icon: Lock, private: true },
 ];
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -321,7 +329,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone]);
-  
+
 
   // Handle field change - strings, numbers, arrays (career_priority is string)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -411,7 +419,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     if (field.type === 'header') {
       return (
-        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-4 first:mt-0 mb-[-8px] border-b border-[var(--color-border)] pb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)] text-base' : ''} ${colClass}`}>
+        <h3 key={field.key} className={`section-header-title mt-4 first:mt-0 mb-[-8px] border-b border-[var(--color-border)] pb-2 ${field.bold ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'} ${colClass}`}>
           {field.label}
         </h3>
       );
@@ -458,11 +466,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     key={o.value}
                     type="button"
                     onClick={() => handleFieldChange(field.key, o.value)}
-                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 ${
-                      isSelected 
-                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30' 
+                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 ${isSelected
+                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30'
                         : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)] text-[var(--color-text-primary)]'
-                    }`}
+                      }`}
                   >
                     <span>{o.label.split(' (')[0]}</span>
                     {o.label.includes('(') && (
@@ -564,7 +571,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!section) return null;
     return (
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
-        <h3 className="text-[12px] font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <h3 className="section-header-title mb-1">
           {section.title}
         </h3>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
@@ -608,17 +615,17 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       {!userToken ? (
         <div className="flex-1 flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="w-full max-w-2xl animate-fade-in-up">
-            <div 
-              className="rounded-2xl p-8 text-center" 
+            <div
+              className="rounded-2xl p-8 text-center"
             >
-              <h3 className="landing-heading-explore mb-3">
+              <h3 className="landing-heading-explore empty-state-heading mb-3">
                 View your career profile
               </h3>
-              
+
               <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
                 Sign up to save your resume, skills, and preferences to get better company matches and progress tracking.
               </p>
-              
+
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <button
                   onClick={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/?auth=signup'; }}
@@ -637,7 +644,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   Explore
                 </button>
               </div>
-              
+
               <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
                 No credit card · 2 min setup
               </p>
@@ -660,13 +667,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 Syncing data and preparing your personalized experience...
               </p>
             </div>
-            
+
             {/* Minimal Progress indicator */}
             <div className="flex gap-1.5">
               {[0, 1, 2].map(i => (
-                <div 
-                  key={i} 
-                  className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce" 
+                <div
+                  key={i}
+                  className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce"
                   style={{ animationDelay: `${i * 150}ms` }}
                 />
               ))}
@@ -676,7 +683,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       ) : isVoiceView ? (
         <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-background)]">
           <div className="w-full max-w-2xl animate-fade-in">
-            <AkiraOnboarding onClose={() => {}} />
+            <AkiraOnboarding onClose={() => { }} />
           </div>
         </div>
       ) : (
@@ -689,13 +696,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     key={tab.key}
                     type="button"
                     onClick={() => setActiveTab(tab.key)}
-                    className={`shrink-0 py-4 text-sm font-medium transition-all duration-200 inline-flex items-center gap-2 border-b-2 cursor-pointer ${
-                      activeTab === tab.key
+                    className={`shrink-0 py-4 text-sm font-medium transition-all duration-200 inline-flex items-center gap-2 border-b-2 cursor-pointer ${activeTab === tab.key
                         ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                         : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:border-[var(--color-border)]'
-                    }`}
+                      }`}
                   >
-                    {tab.private && <Lock className="w-3.5 h-3.5" aria-hidden />}
+                    <tab.icon className="w-3.5 h-3.5" aria-hidden />
                     {tab.label}
                   </button>
                 ))}
@@ -732,7 +738,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="max-w-full mx-auto animate-fade-in pb-24">
               {activeTab === 'resume' && (
                 <div className="max-w-3xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
-                  
+
                   <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />
                 </div>
               )}
