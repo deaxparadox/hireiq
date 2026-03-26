@@ -175,19 +175,19 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
   const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-[var(--color-border)] focus:border-[var(--color-accent)] focus:outline-none";
   const labelClass = "block text-sm font-medium text-[var(--color-text-secondary)] mb-1";
   const sectionClass = "mb-8";
-  const sectionTitleClass = "text-lg font-semibold text-[var(--color-text-primary)] mb-4";
+  const sectionTitleClass = "section-header-title mb-4";
 
   return (
     <div className="max-w-3xl space-y-8">
       {/* Header */}
-      <div className="bg-gradient-to-r from-[var(--color-accent-subtle)] to-[var(--color-accent-subtle)]]">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1">Resume</h3>
+      <div className="">
+        <h3 className="section-header-title mb-1">Resume</h3>
         <p className="text-sm text-[var(--color-text-secondary)]">This will be shown to companies to find you opportunities</p>
       </div>
 
       {/* Contact Information */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Contact Information</h4>
+        <h3 className="section-header-title mb-1">Contact Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>Full Name *</label>
@@ -234,7 +234,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
 
       {/* Resume Upload */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Resume File</h4>
+        <h3 className={sectionTitleClass}>Resume File</h3>
         <div className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center hover:border-[var(--color-accent-light)] transition-colors">
           <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" />
           <p className="text-sm text-[var(--color-text-secondary)] mb-2">
@@ -268,7 +268,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
 
       {/* Current Role */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Current Role</h4>
+        <h3 className={sectionTitleClass}>Current Role</h3>
         <div>
           <label className={labelClass}>
             Current Job Title
@@ -286,7 +286,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
 
       {/* Education */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Education</h4>
+        <h3 className={sectionTitleClass}>Education</h3>
         <div className="space-y-4">
           {getEducation().map((edu) => (
             <div key={edu.id} className="bg-[var(--color-background)] rounded-lg p-4 border border-[var(--color-border)]">
@@ -392,7 +392,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
 
       {/* Work Experience */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Work Experience</h4>
+        <h3 className={sectionTitleClass}>Work Experience</h3>
         <div className="space-y-4">
           {getWorkExperience().map((work) => (
             <div key={work.id} className="bg-[var(--color-background)] rounded-lg p-4 border border-[var(--color-border)]">
@@ -497,7 +497,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
 
       {/* Quantified achievements */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Quantified achievements</h4>
+        <h3 className={sectionTitleClass}>Quantified achievements</h3>
         <p className="text-sm text-[var(--color-text-secondary)] mb-3">e.g. &quot;17% YoY revenue increase&quot;, &quot;scaled to 2M users&quot;</p>
         <div className="space-y-3">
           {getQuantifiedAchievements().map((item, index) => (
@@ -530,7 +530,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
 
       {/* Skills */}
       <div className={sectionClass}>
-        <h4 className={sectionTitleClass}>Skills</h4>
+        <h3 className={sectionTitleClass}>Skills</h3>
         <div>
           <label className={labelClass}>Enter skills separated by commas</label>
           <input

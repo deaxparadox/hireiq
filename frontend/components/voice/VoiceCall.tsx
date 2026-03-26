@@ -90,9 +90,9 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
               <div className="absolute inset-0 w-24 h-24 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 opacity-20 animate-ping" />
             </div>
             <div className="text-center">
-              <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
+              <p className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
                 Connecting...
-              </h3>
+              </p>
               <p className="text-gray-600 dark:text-gray-400">
                 Setting up your call with Akira
               </p>
@@ -125,9 +125,9 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
 
             {/* Title and description */}
             <div className="text-center space-y-3">
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'var(--font-family-serif)' }}>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white" style={{ fontFamily: 'var(--font-family-serif)' }}>
                 Ready to Connect
-              </h2>
+              </h1>
               <p className="text-lg text-gray-600 dark:text-gray-400 max-w-md">
                 Start a conversation with Akira, your AI career advisor. 
                 We'll help you complete your profile through a natural conversation.

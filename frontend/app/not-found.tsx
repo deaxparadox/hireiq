@@ -17,15 +17,14 @@ export default function NotFound() {
           style={{
             color: "var(--color-accent)",
             fontFamily: "var(--font-family-serif)",
-            letterSpacing: "var(--tracking-tight)",
             lineHeight: 1,
           }}
         >
           404
         </p>
         <p
-          className="text-sm uppercase tracking-widest mb-6"
-          style={{ color: "var(--color-text-muted)", letterSpacing: "0.12em" }}
+          className="text-sm uppercase mb-6"
+          style={{ color: "var(--color-text-muted)" }}
         >
           Page not found
         </p>
@@ -34,7 +33,6 @@ export default function NotFound() {
           style={{
             color: "var(--color-text-primary)",
             fontFamily: "var(--font-family-serif)",
-            letterSpacing: "var(--tracking-tight)",
             lineHeight: 1.25,
           }}
         >

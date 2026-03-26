@@ -59,42 +59,53 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
   if (!isOpen) return null;
 
   const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
+    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
     : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
 
+  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
+
   return (
-    <div className={wrapperClass}>
-      <div className="px-6 py-4 border-b border-gray-200 bg-white shrink-0">
-        <div className="flex items-center gap-4">
-          {embedInPage && (
+    <div className={wrapperClass} style={pageBg}>
+      {/* Standardized Section Header */}
+      <header className="section-header border-b">
+        <div className="section-header-icon" aria-hidden>
+          {embedInPage ? (
             <button
               onClick={handleBack}
               aria-label="Back"
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-1 hover:bg-black/5 rounded-md transition-colors"
             >
-              <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+              <ArrowLeft className="w-4 h-4 text-[var(--color-text-secondary)]" />
             </button>
-          )}
-          <h2 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>
-            {TABS.find(t => t.key === activeTab)?.label ?? 'Settings'}
-          </h2>
-          {!embedInPage && (
-            <button onClick={onClose} aria-label="Close" className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
-              <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
-            </button>
+          ) : (
+            <Settings className="w-5 h-5 text-[var(--color-text-secondary)]" />
           )}
         </div>
-      </div>
+        <div className="section-header-text">
+          <h1 className="section-header-title">
+            {TABS.find(t => t.key === activeTab)?.label ?? 'Settings'}
+          </h1>
+          <p className="section-header-subtitle">
+            Manage your account and preferences
+          </p>
+        </div>
+        {!embedInPage && (
+          <button onClick={onClose} aria-label="Close" className="section-header-close">
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </header>
 
-      <nav className="flex px-6 gap-6 border-b border-gray-200 bg-white shrink-0" aria-label="Settings sections">
+      {/* Tabs Nav */}
+      <nav className="flex px-6 gap-6 border-b border-[var(--color-border)] shrink-0" style={{ backgroundColor: 'var(--color-card)' }} aria-label="Settings sections">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
-            className={`py-3 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+            className={`py-3 text-sm font-medium cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
               activeTab === tab.key
                 ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
             }`}
             onClick={() => setActiveTab(tab.key)}
           >

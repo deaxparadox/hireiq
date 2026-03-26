@@ -20,6 +20,7 @@ export default function OpportunityCardHeader({
   showGraphEnrich,
   companyStatus,
   onStatusChange,
+  compact = false,
 }: OpportunityCardHeaderProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -117,13 +118,14 @@ export default function OpportunityCardHeader({
 
       // Company type
       if (company.company_type) {
+        const companyType = company.company_type.charAt(0).toUpperCase() + company.company_type.slice(1);
         tags.push(
           <span
             key="type"
             className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-50 text-gray-700 text-xs font-medium border border-gray-200"
             style={{ fontFamily: 'var(--font-family-card)' }}
           >
-            {company.company_type}
+            {companyType}
           </span>
         );
       }
@@ -164,33 +166,43 @@ export default function OpportunityCardHeader({
   };
 
   return (
-    <div className="flex items-start gap-3">
+    <div className={`flex items-start ${compact ? 'gap-2' : 'gap-3'}`}>
       {/* Avatar/Icon */}
-      <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center">
+      <div
+        className={`flex-shrink-0 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center ${
+          compact ? 'w-9 h-9' : 'w-10 h-10'
+        }`}
+      >
         {isCompany ? (
           <span
             style={{ fontFamily: 'var(--font-family-card)' }}
-            className="text-lg font-bold text-gray-500"
+            className={`font-bold text-gray-500 ${compact ? 'text-base' : 'text-lg'}`}
           >
             {getCompanyInitial()}
           </span>
         ) : (
-          <Users className="w-5 h-5 text-emerald-600" />
+          <Users className={`text-emerald-600 ${compact ? 'w-4 h-4' : 'w-5 h-5'}`} />
         )}
       </div>
 
       {/* Content */}
       <div className="flex-1 min-w-0">
         {/* Name and meta - compact */}
-        <h3
+        <p
           style={{ fontFamily: 'var(--font-family-card)' }}
-          className="text-lg font-bold text-gray-900 truncate leading-tight mb-0.5"
+          className={`font-bold text-gray-900 truncate leading-tight mb-0.5 ${
+            compact ? 'text-[15px]' : 'text-lg'
+          }`}
         >
           {opportunity.name}
-        </h3>
+        </p>
 
         {/* Meta row - industry and location stacked for better readability */}
-        <div className="flex flex-col gap-0.5 text-xs text-gray-600 mb-1.5">
+        <div
+          className={`flex flex-col gap-0.5 text-gray-600 mb-1.5 ${
+            compact ? 'text-[11px]' : 'text-xs'
+          }`}
+        >
           {isCompany && company ? (
             <>
               <span className="inline-flex items-center gap-1">
@@ -208,12 +220,12 @@ export default function OpportunityCardHeader({
         </div>
 
         {/* Industry/focus tags - close to title */}
-        <div className="flex flex-wrap items-center gap-1.5 mb-2">
-          {getIndustryTags()}
+        <div className={`flex flex-wrap items-center gap-1.5 ${compact ? 'mb-1' : 'mb-2'}`}>
+          {compact ? getIndustryTags().slice(0, 2) : getIndustryTags()}
         </div>
 
         {/* Work-style & lifestyle badges */}
-        {isCompany && (
+        {isCompany && !compact && (
           <div className="flex flex-wrap items-center gap-1.5">
             {getLifestyleBadges()}
           </div>
@@ -226,7 +238,7 @@ export default function OpportunityCardHeader({
           <StatusDropdown
             status={companyStatus}
             onChange={onStatusChange}
-            size="sm"
+            size="xs"
           />
         </div>
       )}
@@ -262,7 +274,7 @@ export default function OpportunityCardHeader({
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 p-2 rounded-lg transition-all duration-200
+              flex-shrink-0 p-2 rounded-lg transition-all duration-200 cursor-pointer
               ${isSaving
                 ? 'bg-gray-100 text-gray-400 cursor-wait'
                 : isSaved

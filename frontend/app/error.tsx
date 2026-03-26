@@ -35,8 +35,8 @@ export default function Error({ error, reset }: ErrorProps) {
           <AlertTriangle className="w-6 h-6" />
         </span>
         <p
-          className="text-sm uppercase tracking-widest mb-3"
-          style={{ color: "var(--color-text-muted)", letterSpacing: "0.12em" }}
+          className="text-sm uppercase mb-3"
+          style={{ color: "var(--color-text-muted)" }}
         >
           Error
         </p>
@@ -45,8 +45,7 @@ export default function Error({ error, reset }: ErrorProps) {
           style={{
             color: "var(--color-text-primary)",
             fontFamily: "var(--font-family-serif)",
-            letterSpacing: "var(--tracking-tight)",
-            lineHeight: 1.15,
+            lineHeight: 1.25,
           }}
         >
           Something went wrong

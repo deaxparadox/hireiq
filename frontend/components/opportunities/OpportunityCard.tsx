@@ -4,6 +4,7 @@
 
 import React, { useState, useRef, useCallback } from 'react';
 import { ExternalLink, Calendar, Briefcase } from 'lucide-react';
+import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
@@ -38,22 +39,25 @@ export default function OpportunityCard({
   contactedAt,
   appliedAt,
   onStatusChange,
+  compact = false,
+  tierViewJobsDisabled = false,
+  jobsTierBlockedMessage,
+  hideValueHeadings = false,
+  isSelected = false,
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [glowVisible, setGlowVisible] = useState(false);
-  const [glowPosition, setGlowPosition] = useState({ x: 0, y: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Mouse-tracking for glow effect
-  const handleMouseMove = useCallback((e: React.MouseEvent) => {
-    if (!cardRef.current) return;
-    const bounds = cardRef.current.getBoundingClientRect();
-    setGlowPosition({
-      x: e.clientX - bounds.left,
-      y: e.clientY - bounds.top,
-    });
-  }, []);
+  // Spotlight mouse tracking with motion values (high performance)
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const handleMouseMove = ({ currentTarget, clientX, clientY }: React.MouseEvent) => {
+    const { left, top } = currentTarget.getBoundingClientRect();
+    mouseX.set(clientX - left);
+    mouseY.set(clientY - top);
+  };
 
   // Determine card type and get tier-based color scheme
   const isCompany = 'industry' in opportunity;
@@ -159,41 +163,58 @@ export default function OpportunityCard({
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setGlowVisible(true)}
-      onMouseLeave={() => setGlowVisible(false)}
       onClick={handleCardClick}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className="relative rounded-2xl p-[2px] overflow-hidden cursor-pointer transition-shadow duration-500 group"
+      className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 ${
+        isSelected ? 'ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
+      } ${!isExpanded ? (compact ? 'h-[340px]' : 'h-[440px]') : 'h-auto z-30'}`}
       style={{
-        boxShadow: glowVisible
-          ? `0 8px 40px ${colorScheme.glowShadow}, 0 2px 8px rgba(0,0,0,0.06)`
-          : '0 1px 3px rgba(0,0,0,0.04), 0 6px 24px rgba(0,0,0,0.06)',
+        backgroundColor: 'var(--color-border-light)', // Subtle base border
       }}
     >
-      {/* Animated gradient blob — follows mouse cursor (desktop only) */}
-      <div
-        className={`pointer-events-none absolute z-0 transition-opacity duration-500 blur-2xl bg-gradient-to-r ${colorScheme.glowGradient} hidden md:block`}
+      {/* 
+        Spotlight Gradient Border 
+        - Only visible on hover
+        - Follows mouse with a radial mask 
+        - Uses the darker, richer tier colors
+      */}
+      <motion.div
+        className={`absolute inset-0 z-0 rounded-2xl bg-gradient-to-br ${colorScheme.glowGradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
         style={{
-          width: 280,
-          height: 280,
-          top: glowPosition.y - 140,
-          left: glowPosition.x - 140,
-          opacity: glowVisible ? 0.6 : 0,
-          borderRadius: '50%',
+          maskImage: useMotionTemplate`radial-gradient(120px circle at ${mouseX}px ${mouseY}px, black 0%, transparent 100%)`,
+          WebkitMaskImage: useMotionTemplate`radial-gradient(120px circle at ${mouseX}px ${mouseY}px, black 0%, transparent 100%)`,
         }}
       />
 
-      {/* Static gradient border — always subtly visible, intensifies on hover */}
+      {/* Static Subtle Border Overlay - provides a very faint baseline color */}
       <div
-        className={`absolute inset-0 z-0 rounded-2xl bg-gradient-to-br ${colorScheme.glowGradient} transition-opacity duration-500`}
-        style={{ opacity: glowVisible ? colorScheme.glowHoverOpacity : colorScheme.glowStaticOpacity }}
+        className={`absolute inset-0 z-0 rounded-2xl bg-gradient-to-br ${colorScheme.glowGradient} opacity-[0.04]`}
       />
 
+      {/* Internal Delete Button - SaaS Grade */}
+      {onDelete && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          aria-label="Remove company"
+          className="absolute top-3 right-3 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-gray-400 opacity-0 shadow-sm transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100"
+          title="Remove from list"
+        >
+          <span className="text-[14px] leading-none">✕</span>
+        </button>
+      )}
+
       {/* Inner white card — all card content lives here */}
-      <div className="relative z-10 bg-white rounded-[14px] overflow-hidden p-5 space-y-3">
+      <div
+        className={`relative z-10 flex min-h-0 flex-col rounded-[14px] bg-white ${
+          compact ? 'gap-1 p-2.5' : 'gap-3 p-5'
+        }`}
+      >
 
         {/* Header - includes status dropdown for saved companies */}
         <OpportunityCardHeader
@@ -204,6 +225,7 @@ export default function OpportunityCard({
           showGraphEnrich={showGraphEnrich}
           companyStatus={companyStatus}
           onStatusChange={onStatusChange}
+          compact={compact}
         />
 
         {/* Value Section */}
@@ -218,6 +240,8 @@ export default function OpportunityCard({
           showGraphEnrich={showGraphEnrich}
           showMatchReasonsProminent={showMatchReasonsProminent}
           whyThisWorks={whyThisWorks}
+          compact={compact}
+          hideValueHeadings={hideValueHeadings}
         />
 
         {/* Collapsible Details */}
@@ -226,35 +250,59 @@ export default function OpportunityCard({
           isExpanded={isExpanded}
           onToggle={() => setIsExpanded(!isExpanded)}
           showGraphEnrich={showGraphEnrich}
+          compact={compact}
         />
 
-        {/* Dates + Website Row (Kanban only) */}
+        {/* Dates + Website Row (Kanban only) - Sticks to bottom */}
         {showSavedDate && (
-          <div className="pt-2 border-t space-y-2" style={{ borderColor: 'var(--color-border-light)' }}>
-            {/* Activity badges row - shows contacted/applied dates */}
+          <div 
+            className={`border-t border-dotted mt-auto space-y-3 ${compact ? 'pt-3' : 'pt-4'}`} 
+            style={{ borderColor: 'var(--color-border-light)' }}
+          >
+            {/* Activity badges row - shows contacted/applied dates with Kickers */}
             {(contactedAt || appliedAt) && companyStatus && companyStatus !== 'interested' && (
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center gap-3 flex-wrap">
                 {contactedAt && (
-                  <div className="flex items-center gap-1 text-xs text-violet-600 bg-violet-50 px-2 py-0.5 rounded">
-                    <span>📧</span>
-                    <span>Contacted {new Date(contactedAt).toLocaleDateString()}</span>
+                  <div className="flex flex-col">
+                    <span 
+                      className="font-bold uppercase tracking-wider text-[10px] text-violet-400 mb-0.5"
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      Contacted
+                    </span>
+                    <span 
+                      className="text-[12px] text-violet-700 font-semibold"
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      {new Date(contactedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
                   </div>
                 )}
                 {appliedAt && (
-                  <div className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
-                    <Briefcase className="w-3 h-3" />
-                    <span>Applied {new Date(appliedAt).toLocaleDateString()}</span>
+                  <div className="flex flex-col border-l border-gray-100 pl-3">
+                    <span 
+                      className="font-bold uppercase tracking-wider text-[10px] text-blue-400 mb-0.5"
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      Applied
+                    </span>
+                    <span 
+                      className="text-[12px] text-blue-700 font-semibold"
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      {new Date(appliedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </span>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Saved Date + Website Row */}
-            <div className="flex items-center justify-between text-xs text-gray-500">
-              <div className="flex items-center gap-1.5">
+            {/* Saved Date + Website Row - Elegant Footer */}
+            <div className={`flex items-center justify-between opacity-80 ${compact ? 'text-[10px]' : 'text-[12px]'}`}>
+              <div className="flex items-center gap-1.5 text-gray-400 font-medium">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>
-                  Saved {savedDate ? new Date(savedDate).toLocaleDateString() : 'recently'}
+                <span style={{ fontFamily: 'var(--font-family-card)' }}>
+                  {savedDate ? `Added ${new Date(savedDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Added recently'}
                 </span>
               </div>
               {opportunity.website && (
@@ -263,10 +311,11 @@ export default function OpportunityCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-1 text-blue-600 hover:text-blue-700 hover:underline"
+                  className="flex items-center gap-1.5 text-blue-500 hover:text-blue-600 font-bold transition-colors group/link"
+                  style={{ fontFamily: 'var(--font-family-card)' }}
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  Website
+                  <span className="group-hover/link:underline underline-offset-2">Visit Website</span>
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>
@@ -287,6 +336,9 @@ export default function OpportunityCard({
             onApplyTrack={onApplyTrack}
             onConnectAnyway={onConnectAnyway}
             onSaveForAlerts={onSaveForAlerts}
+            tierViewJobsDisabled={tierViewJobsDisabled}
+            jobsTierBlockedMessage={jobsTierBlockedMessage}
+            compact={compact}
           />
         )}
       </div>

@@ -81,7 +81,7 @@ interface StatusDropdownProps {
   status: CompanyStatus;
   onChange: (newStatus: CompanyStatus) => void;
   disabled?: boolean;
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
 }
 
 export default function StatusDropdown({
@@ -119,9 +119,11 @@ export default function StatusDropdown({
     setIsOpen(false);
   };
 
-  const sizeClasses = size === 'sm'
-    ? 'text-xs px-2 py-1'
-    : 'text-sm px-3 py-1.5';
+  const sizeClasses = size === 'xs'
+    ? 'text-[8px] px-1.5 py-0.5'
+    : size === 'sm'
+      ? 'text-xs px-2 py-1'
+      : 'text-sm px-3 py-1.5';
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -145,7 +147,7 @@ export default function StatusDropdown({
       </button>
 
       {isOpen && (
-        <div role="listbox" aria-label="Status options" className="absolute z-50 mt-1 w-36 py-1 rounded-lg border shadow-sm" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+        <div role="listbox" aria-label="Status options" className="absolute z-[500] mt-1 w-32 py-1 rounded-lg border shadow-lg" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
             const isSelected = s === status;
@@ -155,14 +157,14 @@ export default function StatusDropdown({
                 role="option"
                 aria-selected={isSelected}
                 onClick={(e) => { e.stopPropagation(); handleSelect(s); }}
-                className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition-colors hover:bg-[var(--color-border-light)] ${isSelected ? 'font-medium' : ''}`}
+                className={`w-full px-2.5 py-2 text-left text-[8px] flex items-center justify-between transition-colors cursor-pointer hover:bg-[var(--color-border-light)] ${isSelected ? 'font-medium' : ''}`}
                 style={{ color: 'var(--color-text-primary)' }}
               >
                 <span className="flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full border ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
+                  <span className={`w-1.5 h-1.5 rounded-full border ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
                   <span className={statusConfig.color}>{statusConfig.label}</span>
                 </span>
-                {isSelected && <Check className="w-3 h-3" style={{ color: 'var(--color-accent)' }} />}
+                {isSelected && <Check className="w-2.5 h-2.5" style={{ color: 'var(--color-accent)' }} />}
               </button>
             );
           })}

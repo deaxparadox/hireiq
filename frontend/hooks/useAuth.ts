@@ -14,6 +14,8 @@ interface AuthState {
 interface AuthActions {
   signUp: (email: string, password: string) => Promise<{ error?: AuthError }>
   signIn: (email: string, password: string) => Promise<{ error?: AuthError }>
+  resetPassword: (email: string) => Promise<{ error?: AuthError }>
+  updatePassword: (password: string) => Promise<{ error?: AuthError }>
   signOut: () => Promise<{ error?: AuthError }>
   clearError: () => void
 }
@@ -118,6 +120,56 @@ export const useAuth = (): UseAuthReturn => {
     }
   }
 
+  const resetPassword = async (email: string) => {
+    try {
+      setLoading(true)
+      setError(null)
+      const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
+      const redirectTo = `${baseUrl}/?auth=update-password`
+
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo,
+      })
+
+      if (error) {
+        setError(error.message)
+        return { error }
+      }
+
+      return {}
+    } catch (err) {
+      const errorMessage = 'An unexpected error occurred during password reset request'
+      setError(errorMessage)
+      return { error: { message: errorMessage } as AuthError }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const updatePassword = async (password: string) => {
+    try {
+      setLoading(true)
+      setError(null)
+
+      const { error } = await supabase.auth.updateUser({
+        password,
+      })
+
+      if (error) {
+        setError(error.message)
+        return { error }
+      }
+
+      return {}
+    } catch (err) {
+      const errorMessage = 'An unexpected error occurred during password update'
+      setError(errorMessage)
+      return { error: { message: errorMessage } as AuthError }
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const signOut = async () => {
     try {
       setLoading(true)
@@ -151,6 +203,8 @@ export const useAuth = (): UseAuthReturn => {
     error,
     signUp,
     signIn,
+    resetPassword,
+    updatePassword,
     signOut,
     clearError
   }

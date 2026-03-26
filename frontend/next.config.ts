@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
 
 const nextConfig: NextConfig = {
+  // Enable standalone build output
+  output: "standalone",
   // Move the dev indicator to top-right so it doesn't block the sidebar
   devIndicators: {
     position: "top-right",

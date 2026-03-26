@@ -11,9 +11,10 @@ interface LoginModalProps {
   onClose: () => void;
   returnUrl?: string;
   onSwitchToSignup?: () => void;
+  onSwitchToForgotPassword?: () => void;
 }
 
-export default function LoginModal({ isOpen, onClose, returnUrl = '/app', onSwitchToSignup }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, returnUrl = '/app', onSwitchToSignup, onSwitchToForgotPassword }: LoginModalProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -113,9 +114,20 @@ export default function LoginModal({ isOpen, onClose, returnUrl = '/app', onSwit
             </div>
 
             <div className="auth-form-group">
-              <label htmlFor="login-password" className="auth-label">
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-password" className="auth-label">
+                  Password
+                </label>
+                {onSwitchToForgotPassword && (
+                  <button
+                    type="button"
+                    onClick={onSwitchToForgotPassword}
+                    className="text-[13px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] transition-colors cursor-pointer"
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
               <input
                 id="login-password"
                 type="password"

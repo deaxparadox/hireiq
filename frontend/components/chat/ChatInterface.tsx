@@ -11,7 +11,7 @@ import { trackEvent } from '@/lib/analytics';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
-import LoadingSpinner from '../ui/LoadingSpinner';
+import { Spinner } from '../ui/ios-spinner';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -81,6 +81,17 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+
+  // Landing page prompt cycling
+  const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
+
+  useEffect(() => {
+    if (hasMessages) return;
+    const interval = setInterval(() => {
+      setCurrentPromptIndex((prev) => (prev + 1) % EXAMPLE_PROMPTS.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [hasMessages]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Fetch user's saved companies - extracted to allow re-syncing on errors
@@ -357,8 +368,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex-1 flex items-center justify-center layout-background">
-        <LoadingSpinner />
+      <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
+        <Spinner size="xl" className="text-[var(--color-accent)]" />
+        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest" style={{ fontFamily: 'var(--font-family-card)' }}>
+          Loading
+        </p>
       </div>
     );
   }
@@ -423,7 +437,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
               <h1 className="landing-heading-explore">
-                What would you like to explore?
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-primary)] via-gray-700 to-gray-500">
+                  What would you like to explore?
+                </span>
               </h1>
             </div>
 
@@ -443,43 +459,34 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 }
               />
 
-              {/* Centered hint text - fades out during transition */}
-              <div className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}>
-                Try: &ldquo;I&rsquo;m a frontend developer interested in fintech startups&rdquo; or &ldquo;Show me companies in Amsterdam&rdquo;
+              {/* Enhanced Cycling Hint Section */}
+              <div 
+                className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}
+                style={{ marginTop: '2rem' }}
+              >
+                <div className="flex items-center justify-center relative min-h-[28px] w-full">
+                  {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
+                    <div
+                      key={idx}
+                      className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
+                        currentPromptIndex === idx 
+                          ? 'opacity-100 translate-y-0 pointer-events-auto' 
+                          : 'opacity-0 translate-y-2 pointer-events-none'
+                      }`}
+                    >
+                      <span className="landing-hint-try mr-2.5">Try</span>
+                      <button
+                        type="button"
+                        onClick={() => setInputValue(prompt)}
+                        className="text-[16px] text-gray-700 font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
+                        style={{ color: 'var(--landing-text)' }}
+                      >
+                        &ldquo;{prompt}&rdquo;
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-
-            {/* Quick action chips - fade out during transition */}
-            <div className={`landing-quick-actions ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              {[
-                { label: 'Companies hiring in AI', icon: Search },
-                { label: 'Fintech startups in NYC', icon: Building2 },
-                { label: 'Show me companies in Amsterdam', icon: Sparkles },
-              ].map((chip, i) => (
-                <button
-                  key={chip.label}
-                  className="landing-chip"
-                  style={{ animationDelay: `${200 + i * 80}ms` }}
-                  onClick={() => {
-                    setInputValue(chip.label);
-                    setTimeout(() => {
-                      sendMessage(chip.label);
-                      setInputValue('');
-                      if (!hasMessages && !isTransitioning) {
-                        setIsTransitioning(true);
-                        setTimeout(() => {
-                          setHasMessages(true);
-                          setIsTransitioning(false);
-                        }, 400);
-                      }
-                    }, 50);
-                  }}
-                  disabled={!sessionId || isTransitioning}
-                >
-                  <chip.icon className="landing-chip-icon" />
-                  {chip.label}
-                </button>
-              ))}
             </div>
           </div>
         </div>
@@ -509,5 +516,24 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     </div>
   );
 };
+
+// Example prompts for the landing page 'Try' section
+const EXAMPLE_PROMPTS = [
+  "I'm a frontend developer looking for remote jobs",
+  "Show me software engineering jobs in Bangalore",
+  "Find product manager roles in top tech companies",
+  "What are the latest job openings at startups?",
+  "Help me find entry-level data analyst jobs",
+  "Show me companies hiring for AI/ML roles",
+  "Find senior developer jobs with high salary packages",
+  "What jobs match my profile and experience?",
+  "Show me remote jobs with good work-life balance",
+  "Find jobs in fintech companies hiring now",
+  "What are the top companies hiring in my location?",
+  "Help me prepare for a software engineering interview",
+  "Show me internships for computer science students",
+  "Find jobs that match my resume skills",
+  "What are the fastest-growing companies hiring right now?"
+];
 
 export default ChatInterface;

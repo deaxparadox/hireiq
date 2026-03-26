@@ -188,12 +188,22 @@ export interface OpportunityCardProps {
   onConnectAnyway?: () => void;   // Connect Anyway for Tier B/C
   onSaveForAlerts?: () => void;   // Save for Job Alerts for Tier B/C
   onDelete?: () => void;          // Delete/remove callback for kanban
+  /** When true, jobs list is hidden (Tier C / jobs disabled); show CTAs inside jobs panel. */
+  tierViewJobsDisabled?: boolean;
+  /** Explainer under Jobs header when tierViewJobsDisabled */
+  jobsTierBlockedMessage?: string;
 
   // Phase 1 Tracking: Status dropdown and applied date
   companyStatus?: CompanyStatus;  // Current status of saved company
   contactedAt?: string;           // ISO date when marked as contacted
   appliedAt?: string;             // ISO date when marked as applied
   onStatusChange?: (newStatus: CompanyStatus) => void;  // Status change callback
+  /** Denser padding/typography for grid tiles (Matches, Shortlist grid). */
+  compact?: boolean;
+  /** Shortlist: hide value-section headings (see OpportunityValueSection). */
+  hideValueHeadings?: boolean;
+  /** Highlights the card when selected in a list or detail view. */
+  isSelected?: boolean;
 }
 
 export interface OpportunityCardHeaderProps {
@@ -205,6 +215,7 @@ export interface OpportunityCardHeaderProps {
   // Phase 1 Tracking: Status dropdown in header (always visible)
   companyStatus?: CompanyStatus;
   onStatusChange?: (newStatus: CompanyStatus) => void;
+  compact?: boolean;
 }
 
 export interface OpportunityValueSectionProps {
@@ -220,6 +231,9 @@ export interface OpportunityValueSectionProps {
   showMatchReasonsProminent?: boolean;  // Show "Why you match" first and always visible (Matches view)
   // Week 3: Graph-based "Why this works" explanation (E→P→I path)
   whyThisWorks?: string;
+  compact?: boolean;
+  /** Shortlist grid: omit “Why you match” / “Description” headings; body copy only. */
+  hideValueHeadings?: boolean;
 }
 
 export interface OpportunityDetailsSectionProps {
@@ -227,4 +241,5 @@ export interface OpportunityDetailsSectionProps {
   isExpanded: boolean;
   onToggle: () => void;
   showGraphEnrich?: boolean;  // Server-driven feature flag
+  compact?: boolean;
 }

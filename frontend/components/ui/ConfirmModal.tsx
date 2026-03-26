@@ -60,12 +60,12 @@ export function ConfirmModal({
       />
       <div className="relative bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-200 dark:border-gray-700 max-w-md w-full p-5">
         <div className="flex justify-between items-start gap-3">
-          <h2
+          <h4
             id="confirm-modal-title"
-            className="text-lg font-semibold text-gray-900 dark:text-gray-100"
+            className="text-md font-semibold text-gray-900 dark:text-gray-100"
           >
             {title}
-          </h2>
+          </h4>
           <button
             type="button"
             onClick={onClose}

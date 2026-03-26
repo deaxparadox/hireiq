@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import LoginModal from '@/components/auth/LoginModal';
 import SignupModal from '@/components/auth/SignupModal';
+import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
+import UpdatePasswordModal from '@/components/auth/UpdatePasswordModal';
 
 export type LandingCurrentPage = 'home' | 'about';
 
@@ -22,6 +24,12 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
   const closeAuthModal = () => router.push('/');
   const openLogin = () => router.push(returnUrl !== '/app' ? `/?auth=login&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=login');
   const openSignup = () => router.push(returnUrl !== '/app' ? `/?auth=signup&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=signup');
+  const openForgotPassword = () => router.push(returnUrl !== '/app' ? `/?auth=forgot-password&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=forgot-password');
+
+  const handlePasswordResetSuccess = () => {
+    // Redirect to login after successful password update
+    router.push('/?auth=login');
+  };
 
   return (
     <div
@@ -43,7 +51,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       >
         <Link
           href="/"
-          className="text-[28px] font-semibold no-underline tracking-[-0.01em]"
+          className="text-[28px] font-semibold no-underline"
           style={{ color: 'var(--landing-text)' }}
         >
           Trajectry
@@ -89,12 +97,23 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
         onClose={closeAuthModal}
         returnUrl={returnUrl}
         onSwitchToSignup={openSignup}
+        onSwitchToForgotPassword={openForgotPassword}
       />
       <SignupModal
         isOpen={authMode === 'signup'}
         onClose={closeAuthModal}
         returnUrl={returnUrl}
         onSwitchToLogin={openLogin}
+      />
+      <ForgotPasswordModal
+        isOpen={authMode === 'forgot-password'}
+        onClose={closeAuthModal}
+        onBackToLogin={openLogin}
+      />
+      <UpdatePasswordModal
+        isOpen={authMode === 'update-password'}
+        onClose={closeAuthModal}
+        onSuccess={handlePasswordResetSuccess}
       />
 
       <footer

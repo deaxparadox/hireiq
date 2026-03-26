@@ -130,9 +130,9 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
           </div>
 
           {/* Title & Description */}
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
             {title}
-          </h3>
+          </h2>
           <p className="text-gray-500 mb-6">
             {description}
           </p>

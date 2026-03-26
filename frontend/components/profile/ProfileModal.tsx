@@ -5,12 +5,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { UserCircle, Lock } from 'lucide-react';
+import { UserCircle, Lock, Mic, Sparkles, User, MessageSquare, Target, SlidersHorizontal, FileText } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
+import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
-import { debugError, debugLog } from '../../lib/debugLog';
+import { debugLog, debugError } from '../../lib/debugLog';
+import { Spinner } from '../ui/ios-spinner';
 import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
@@ -51,25 +53,31 @@ const PROFILE_FIELDS = {
       { key: 'min_salary_fulltime', label: 'Min full-time salary', type: 'currency', suffix: '/ year' },
       { key: 'target_salary', label: 'Target salary', type: 'currency', suffix: '/ year', hint: 'What you aim for (min is your floor)' },
       { key: 'availability_header', label: 'Availability', type: 'header' },
-      { key: 'availability_to_start', label: 'When can you start?', type: 'select', required: true, options: [
-        { value: 'immediately', label: 'Immediately' },
-        { value: '2_weeks', label: '2 weeks' },
-        { value: '1_month', label: '1 month' },
-        { value: '2_months', label: '2 months' },
-        { value: '3_months', label: '3+ months' }
-      ]},
-      { key: 'remote_preference', label: 'Remote preference', type: 'select', required: false, options: [
-        { value: '', label: 'Select...' },
-        { value: 'remote', label: 'Remote' },
-        { value: 'hybrid', label: 'Hybrid' },
-        { value: 'onsite', label: 'On-site' },
-        { value: 'flexible', label: 'Flexible' }
-      ]},
+      {
+        key: 'availability_to_start', label: 'When can you start?', type: 'select', required: true, options: [
+          { value: 'immediately', label: 'Immediately' },
+          { value: '2_weeks', label: '2 weeks' },
+          { value: '1_month', label: '1 month' },
+          { value: '2_months', label: '2 months' },
+          { value: '3_months', label: '3+ months' }
+        ]
+      },
+      {
+        key: 'remote_preference', label: 'Remote preference', type: 'select', required: false, options: [
+          { value: '', label: 'Select...' },
+          { value: 'remote', label: 'Remote' },
+          { value: 'hybrid', label: 'Hybrid' },
+          { value: 'onsite', label: 'On-site' },
+          { value: 'flexible', label: 'Flexible' }
+        ]
+      },
       { key: 'requirements_header', label: 'Requirements', type: 'header' },
-      { key: 'visa_sponsorship_required', label: 'Visa Sponsorship', type: 'select', required: false, options: [
-        { value: 'yes', label: 'Yes' },
-        { value: 'no', label: 'No' }
-      ]},
+      {
+        key: 'visa_sponsorship_required', label: 'Visa Sponsorship', type: 'select', required: false, options: [
+          { value: 'yes', label: 'Yes' },
+          { value: 'no', label: 'No' }
+        ]
+      },
       { key: 'working_language_pref', label: 'Working Languages', type: 'text', required: false, placeholder: 'e.g., English, German' }
     ]
   },
@@ -77,12 +85,14 @@ const PROFILE_FIELDS = {
     title: "Career & deal-breakers",
     description: "What matters most and what to avoid",
     fields: [
-      { key: 'career_priority', label: 'Career priority', type: 'select', required: false, hint: 'What matters most in your next role', options: [
-        { value: '', label: 'Select...' },
-        { value: 'growth', label: 'Growth (learning, advancement)' },
-        { value: 'stability', label: 'Stability (security, predictability)' },
-        { value: 'balanced', label: 'Balanced' }
-      ]},
+      {
+        key: 'career_priority', label: 'Career priority', type: 'select', ui_type: 'segmented', required: false, hint: 'What matters most in your next role', options: [
+          { value: '', label: 'Select...' },
+          { value: 'growth', label: 'Growth (learning, advancement)' },
+          { value: 'stability', label: 'Stability (security, predictability)' },
+          { value: 'balanced', label: 'Balanced' }
+        ]
+      },
       { key: 'deal_breakers_header', label: 'Deal-breakers', type: 'header', hint: 'e.g. no fully onsite, no tobacco companies' },
       { key: 'deal_breakers', label: 'Deal-breakers', type: 'tags', required: false, placeholder: 'Add one per line or comma-separated' },
       { key: 'professional_summary', label: 'Professional summary', type: 'textarea', required: false, placeholder: 'Short narrative for outreach (can be AI-generated in Persona tab)' }
@@ -107,14 +117,78 @@ const PROFILE_FIELDS = {
   }
 };
 
+// Custom Tags Input Component
+const TagsInput = ({
+  id,
+  value,
+  onChange,
+  placeholder,
+  className = ''
+}: {
+  id: string,
+  value: string[],
+  onChange: (v: string[]) => void,
+  placeholder?: string,
+  className?: string
+}) => {
+  const [inputValue, setInputValue] = useState('');
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' || e.key === ',') {
+      e.preventDefault();
+      const val = inputValue.trim();
+      if (val && !value.includes(val)) {
+        onChange([...value, val]);
+      }
+      setInputValue('');
+    } else if (e.key === 'Backspace' && !inputValue && value.length > 0) {
+      onChange(value.slice(0, -1));
+    }
+  };
+
+  const removeTag = (indexToRemove: number) => {
+    onChange(value.filter((_, i) => i !== indexToRemove));
+  };
+
+  return (
+    <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40 transition-colors min-h-[46px] ${className}`}>
+      {value.map((tag, index) => (
+        <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full text-[13px] font-semibold tracking-wide">
+          {tag}
+          <button type="button" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors">
+            <XMarkIcon className="w-3.5 h-3.5" />
+          </button>
+        </span>
+      ))}
+      <input
+        id={id}
+        type="text"
+        value={inputValue}
+        onChange={(e) => setInputValue(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={() => {
+          if (inputValue.trim()) {
+            if (!value.includes(inputValue.trim())) {
+              onChange([...value, inputValue.trim()]);
+            }
+            setInputValue('');
+          }
+        }}
+        placeholder={value.length === 0 ? placeholder : ''}
+        className="flex-1 min-w-[120px] bg-transparent outline-none text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] text-[14px]"
+      />
+    </div>
+  );
+};
+
 type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
 
-const TABS: { key: TabKey; label: string; private?: boolean }[] = [
-  { key: 'essential', label: 'Goal' },
-  { key: 'preferences', label: 'Preferences' },
-  { key: 'resume', label: 'Resume' },
-  { key: 'persona', label: 'Your Persona' },
-  { key: 'private', label: 'Private notes', private: true },
+const TABS: { key: TabKey; label: string; icon: any; private?: boolean }[] = [
+  { key: 'essential', label: 'Goal', icon: Target },
+  { key: 'preferences', label: 'Preferences', icon: SlidersHorizontal },
+  { key: 'resume', label: 'Resume', icon: FileText },
+  { key: 'persona', label: 'Your Persona', icon: Sparkles },
+  { key: 'private', label: 'Private notes', icon: Lock, private: true },
 ];
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
@@ -255,7 +329,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone]);
-  
+
 
   // Handle field change - strings, numbers, arrays (career_priority is string)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -318,6 +392,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   };
 
+  // Handle next tab
+  const handleNext = () => {
+    const currentIndex = TABS.findIndex(tab => tab.key === activeTab);
+    if (currentIndex < TABS.length - 1) {
+      setActiveTab(TABS[currentIndex + 1].key);
+      // Scroll to top of the content area
+      const modalContent = document.querySelector('.flex-1.overflow-auto');
+      if (modalContent) modalContent.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      onClose();
+    }
+  };
+
   // Assessment completion - no longer writing to profile (soft skills removed from schema)
   const handleAssessmentComplete = () => {
     setShowAssessment(false);
@@ -327,9 +414,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   // Render a single form field (header, text, number, currency, select, rating)
   const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
+    const isFullWidth = field.type === 'header' || field.type === 'textarea' || field.type === 'tags' || field.type === 'rating';
+    const colClass = isFullWidth ? 'col-span-1 sm:col-span-2' : '';
+
     if (field.type === 'header') {
       return (
-        <h3 key={field.key} className={`text-sm font-medium text-[var(--color-text-secondary)] mt-6 first:mt-0 mb-2 ${field.bold ? 'font-semibold text-[var(--color-text-primary)] text-base' : ''}`}>
+        <h3 key={field.key} className={`section-header-title mt-4 first:mt-0 mb-[-8px] border-b border-[var(--color-border)] pb-2 ${field.bold ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'} ${colClass}`}>
           {field.label}
         </h3>
       );
@@ -344,7 +434,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'rating') {
       const numValue = typeof value === 'number' ? value : Number(value) || 3;
       return (
-        <div key={field.key} className="space-y-2">
+        <div key={field.key} className={`space-y-2 ${colClass}`}>
           <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}</label>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -363,8 +453,40 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       );
     }
     if (field.type === 'select') {
+      if ((field as any).ui_type === 'segmented') {
+        const selectedValue = String(value ?? '');
+        return (
+          <div key={field.key} className={`space-y-2 ${colClass}`}>
+            <label className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(field.options || []).filter(o => o.value).map((o) => {
+                const isSelected = selectedValue === o.value;
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    onClick={() => handleFieldChange(field.key, o.value)}
+                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 ${isSelected
+                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/30'
+                        : 'border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)] text-[var(--color-text-primary)]'
+                      }`}
+                  >
+                    <span>{o.label.split(' (')[0]}</span>
+                    {o.label.includes('(') && (
+                      <span className={`text-[11px] font-normal ${isSelected ? 'text-[var(--color-accent)]/80' : 'text-[var(--color-text-muted)]'}`}>
+                        ({o.label.split(' (')[1]}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {field.hint && <p className="text-xs text-[var(--color-text-muted)] mt-1">{field.hint}</p>}
+          </div>
+        );
+      }
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
           <select {...common} value={String(value ?? '')} className={common.className + ' cursor-pointer'}>
             <option value="">Select...</option>
@@ -379,18 +501,25 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'number' || field.type === 'currency') {
       const numVal = value !== undefined && value !== null && value !== '' ? value : '';
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
-          <div className="flex items-center gap-2 flex-wrap">
-            <input
-              id={field.key}
-              type="number"
-              placeholder={field.placeholder}
-              className={common.className}
-              value={numVal}
-              onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
-            />
-            {field.suffix && <span className="text-sm text-[var(--color-text-muted)]">{field.suffix}</span>}
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 min-w-0">
+              {field.type === 'currency' && (
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] font-medium">
+                  $
+                </span>
+              )}
+              <input
+                id={field.key}
+                type="number"
+                placeholder={field.placeholder}
+                className={`${common.className} ${field.type === 'currency' ? 'pl-8' : ''}`}
+                value={numVal}
+                onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
+              />
+            </div>
+            {field.suffix && <span className="text-sm font-medium text-[var(--color-text-secondary)] shrink-0">{field.suffix}</span>}
           </div>
           {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
         </div>
@@ -399,7 +528,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (field.type === 'textarea') {
       const textVal = value ?? '';
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
           <textarea
             id={field.key}
@@ -415,28 +544,21 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
     if (field.type === 'tags') {
       const arr = Array.isArray(value) ? value : (typeof value === 'string' && value ? value.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean) : []);
-      const str = arr.join(', ');
       return (
-        <div key={field.key} className="space-y-1.5">
+        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
           <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
-          <input
+          <TagsInput
             id={field.key}
-            type="text"
-            value={str}
-            onChange={(e) => {
-              const s = e.target.value;
-              const next = s ? s.split(/[\n,]+/).map((x: string) => x.trim()).filter(Boolean) : [];
-              handleFieldChange(field.key, next);
-            }}
+            value={arr}
+            onChange={(next) => handleFieldChange(field.key, next)}
             placeholder={field.placeholder}
-            className={common.className}
           />
           {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
         </div>
       );
     }
     return (
-      <div key={field.key} className="space-y-1.5">
+      <div key={field.key} className={`space-y-1.5 ${colClass}`}>
         <label htmlFor={field.key} className="block text-sm font-medium text-[var(--color-text-secondary)]">{field.label}{field.required ? ' *' : ''}</label>
         <input {...common} type="text" placeholder={field.placeholder} />
         {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
@@ -449,11 +571,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!section) return null;
     return (
       <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
-        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] mb-1" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <h3 className="section-header-title mb-1">
           {section.title}
         </h3>
         <p className="text-sm text-[var(--color-text-secondary)] mb-5">{section.description}</p>
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
           {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
         </div>
       </div>
@@ -476,9 +598,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <UserCircle className="w-5 h-5" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
-          <h2 className="section-header-title">
+          <h1 className="section-header-title">
             {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
-          </h2>
+          </h1>
           <p className="section-header-subtitle">
             {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
           </p>
@@ -490,60 +612,136 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         )}
       </header>
 
-      {isCheckingProfile ? (
+      {!userToken ? (
+        <div className="flex-1 flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="w-full max-w-2xl animate-fade-in-up">
+            <div
+              className="rounded-2xl p-8 text-center"
+            >
+              <h3 className="landing-heading-explore empty-state-heading mb-3">
+                View your career profile
+              </h3>
+
+              <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
+                Sign up to save your resume, skills, and preferences to get better company matches and progress tracking.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <button
+                  onClick={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/?auth=signup'; }}
+                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-[var(--color-accent)]/10"
+                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+                >
+                  <User className="w-4 h-4" />
+                  Sign up
+                </button>
+                <button
+                  onClick={() => { onClose(); window.location.href = '/app/chat'; }}
+                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all border hover:bg-black/5 active:scale-95"
+                  style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                >
+                  <MessageSquare className="w-4 h-4" />
+                  Explore
+                </button>
+              </div>
+
+              <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
+                No credit card · 2 min setup
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : isCheckingProfile ? (
         <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
-          <div className="flex flex-col items-center gap-5 animate-fade-in rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] px-10 py-8 shadow-[var(--shadow-md)]">
-            <div className="auth-spinner w-8 h-8" />
-            <p className="text-sm text-[var(--color-text-secondary)]">Checking your profile...</p>
-            <p className="text-xs text-[var(--color-text-muted)]">This may take a moment</p>
+          <div className="flex flex-col items-center gap-6 animate-fade-in text-center">
+            {/* iOS Spinner Array */}
+            <div className="relative mt-2 mb-4 flex justify-center">
+              <Spinner size="xl" className="text-[var(--color-accent)]" />
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                Checking your career profile
+              </h3>
+              <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
+                Syncing data and preparing your personalized experience...
+              </p>
+            </div>
+
+            {/* Minimal Progress indicator */}
+            <div className="flex gap-1.5">
+              {[0, 1, 2].map(i => (
+                <div
+                  key={i}
+                  className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce"
+                  style={{ animationDelay: `${i * 150}ms` }}
+                />
+              ))}
+            </div>
           </div>
         </div>
       ) : isVoiceView ? (
         <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-background)]">
           <div className="w-full max-w-2xl animate-fade-in">
-            <AkiraOnboarding onClose={() => {}} />
+            <AkiraOnboarding onClose={() => { }} />
           </div>
         </div>
       ) : (
         <>
-          {startWithVoice && (
-            <div className="shrink-0 px-4 sm:px-6 py-3 border-b border-[var(--color-border)] bg-[var(--color-accent-subtle)] flex items-center justify-between gap-4 flex-wrap">
-              <p className="text-sm text-[var(--color-text-secondary)]">
-                You can also complete your profile by talking to Akira.
-              </p>
-              <button
-                type="button"
-                onClick={() => setShowFormView(false)}
-                className="px-4 py-2 rounded-xl text-sm font-medium bg-[var(--color-accent)] text-[var(--color-text-inverse)] hover:bg-[var(--color-accent-hover)] transition-colors"
-              >
-                Start voice interview
-              </button>
-            </div>
-          )}
           <div className="shrink-0 border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
-            <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto scrollbar-thin py-1" aria-label="Profile sections">
-              {TABS.map((tab) => (
+            <div className="flex items-center justify-between px-6 relative">
+              <nav className="flex gap-6 overflow-x-auto scrollbar-none" role="tablist">
+                {TABS.map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`shrink-0 py-4 text-sm font-medium transition-all duration-200 inline-flex items-center gap-2 border-b-2 cursor-pointer ${activeTab === tab.key
+                        ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
+                        : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:border-[var(--color-border)]'
+                      }`}
+                  >
+                    <tab.icon className="w-3.5 h-3.5" aria-hidden />
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+
+              {/* Voice Interview Button with Tooltip */}
+              <div className="relative group shrink-0 py-1.5">
                 <button
-                  key={tab.key}
                   type="button"
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`shrink-0 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-200 inline-flex items-center gap-1.5 ${
-                    activeTab === tab.key
-                      ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
-                      : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/60'
-                  }`}
+                  onClick={() => setShowFormView(false)}
+                  className="px-4 py-2 rounded-xl text-[13px] font-bold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm flex items-center gap-2 active:scale-95 cursor-pointer"
+                  style={{ fontFamily: 'var(--font-family-card)' }}
                 >
-                  {tab.private && <Lock className="w-3.5 h-3.5" aria-hidden />}
-                  {tab.label}
+                  <Mic className="w-4 h-4" />
+                  <span className="hidden sm:inline">Start Voice Interview</span>
+                  <span className="sm:hidden text-[11px]">Talk to Akira</span>
                 </button>
-              ))}
-            </nav>
+
+                {/* Tooltip */}
+                <div className="absolute top-full right-0 mt-3 w-56 px-4 py-3 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 shadow-2xl translate-y-2 group-hover:translate-y-0">
+                  <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
+                  <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+                    You can also complete your profile by talking to Akira.
+                  </p>
+                  {/* Arrow */}
+                  <div className="absolute -top-1.5 right-8 w-3 h-3 bg-white border-t border-l border-[var(--color-border)] rotate-45 rounded-sm" />
+                </div>
+              </div>
+            </div>
           </div>
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
-            <div className="max-w-3xl mx-auto animate-fade-in">
-              {activeTab === 'resume' && <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />}
+            <div className="max-w-full mx-auto animate-fade-in pb-24">
+              {activeTab === 'resume' && (
+                <div className="max-w-3xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
+
+                  <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />
+                </div>
+              )}
               {activeTab === 'essential' && renderFormSection('essential')}
               {activeTab === 'preferences' && renderFormSection('preferences')}
               {activeTab === 'private' && (
@@ -562,36 +760,37 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     sessionId={sessionId}
                     userToken={userToken}
                     manualTrigger={true}
-                    onCacheClear={portfolioCacheClearRef as unknown as () => void}
+                    onCacheClear={portfolioCacheClearRef as any}
                   />
                 </div>
               )}
             </div>
-          </div>
 
-          <div className="shrink-0 px-4 sm:px-6 py-3 sm:py-4 border-t border-[var(--color-border)] bg-[var(--color-card)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
-            <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-end gap-3">
+            {/* Floating Action Buttons */}
+            <div className="fixed bottom-6 right-8 flex items-center gap-3 z-[60] p-2 rounded-[22px] animate-fade-in-up">
               <button
                 type="button"
-                onClick={onClose}
-                className="px-4 py-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] text-[var(--color-text-secondary)] font-medium text-sm hover:bg-[var(--color-border-light)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 transition-colors"
-              >
-                Close
-              </button>
-              <button
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-6 py-2.5 rounded-xl font-semibold text-sm shadow-sm hover:opacity-90 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
-                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
+                className="px-5 py-2.5 rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[100px]"
+                style={{ fontFamily: 'var(--font-family-card)' }}
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">
-                    <span className="auth-spinner w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" aria-hidden />
-                    Saving...
+                    <span className="auth-spinner w-4 h-4 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" aria-hidden />
+                    Saving
                   </span>
                 ) : (
-                  'Save profile'
+                  'Save'
                 )}
+              </button>
+              <button
+                type="button"
+                onClick={handleNext}
+                className="px-6 py-2.5 rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px]"
+                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
+              >
+                {TABS.findIndex(tab => tab.key === activeTab) === TABS.length - 1 ? 'Finish' : 'Next'}
               </button>
             </div>
           </div>

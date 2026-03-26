@@ -14,6 +14,7 @@ export default function OpportunityDetailsSection({
   isExpanded,
   onToggle,
   showGraphEnrich,
+  compact = false,
 }: OpportunityDetailsSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -28,8 +29,8 @@ export default function OpportunityDetailsSection({
 
   const hasContent = isCompany
     ? (company?.featured_job || company?.funding_stage ||
-       (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
-       hasWhyYouFit || hasPositioningAdvice)
+      (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
+      hasWhyYouFit || hasPositioningAdvice)
     : false;
 
   if (!hasContent) {
@@ -49,9 +50,9 @@ export default function OpportunityDetailsSection({
       const parts = cleaned.split(' - ');
       const lastPart = parts[parts.length - 1].toLowerCase();
       if (lastPart.includes('careers') || lastPart.includes('jobs') ||
-          lastPart.includes('.com') || lastPart.includes('.org') ||
-          lastPart.includes('.io') || lastPart.includes('employment') ||
-          lastPart.includes('myworkday')) {
+        lastPart.includes('.com') || lastPart.includes('.org') ||
+        lastPart.includes('.io') || lastPart.includes('employment') ||
+        lastPart.includes('myworkday')) {
         return parts[0].trim();
       }
     }
@@ -65,64 +66,93 @@ export default function OpportunityDetailsSection({
   };
 
   return (
-    <div className="pt-2.5 border-t border-gray-100">
-      {/* Toggle button - accent purple, card font */}
-      <button
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggle();
-        }}
-        className="w-full flex items-center justify-between py-2.5 text-sm font-medium text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors group"
-      >
-        <span
-          style={{ fontFamily: 'var(--font-family-card)' }}
-          className="flex items-center gap-2"
+    <div className={`transition-all duration-300 ${compact ? 'pt-1 pb-1' : 'pt-2 pb-2'}`}>
+      {/* Centered Pill Toggle Button - SaaS Grade */}
+      <div className="relative flex items-center justify-center">
+        {/* Divider line */}
+        <div className="absolute inset-0 flex items-center" aria-hidden="true">
+          <div className="w-full border-t border-gray-200"></div>
+        </div>
+
+        {/* Button */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle();
+          }}
+          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-gray-200 bg-white 
+    shadow-sm hover:shadow transition-all duration-200 group z-10
+    ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
+          style={{ fontFamily: 'var(--font-family-card)', letterSpacing: '0.04em' }}
         >
-          {isExpanded
-            ? 'Show less'
-            : 'Show company details'
-          }
-        </span>
-        {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-[var(--color-accent)] group-hover:text-[var(--color-accent-hover)] transition-colors" />
-        )}
-      </button>
+          <span className="font-medium text-gray-600 group-hover:text-[var(--color-accent)] transition-colors cursor-pointer">
+            {isExpanded ? 'Less' : 'View Insights'}
+          </span>
+
+          <ChevronDown
+            className={`transition-all duration-200 text-gray-400 group-hover:text-[var(--color-accent)]
+      ${isExpanded ? 'rotate-180' : ''}
+      ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
+            strokeWidth={2}
+          />
+        </button>
+      </div>
 
       {/* Expanded content */}
       {isExpanded && (
-        <div className="mt-4 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
+        <div
+          className={`animate-in fade-in slide-in-from-top-1 duration-300 ${compact ? 'mt-4 pb-1 space-y-4' : 'mt-5 pb-2 space-y-6'
+            }`}
+        >
           {/* Similar roles (graph enrich) - P→I→P adjacent roles */}
           {shouldShowGraphEnrich && isCompany && company?.career_intelligence?.career_paths &&
-           company.career_intelligence.career_paths.length > 0 && (
-            <div className="flex items-start gap-2 text-xs text-gray-600">
-              <Users className="w-3.5 h-3.5 text-gray-400 mt-0.5 flex-shrink-0" />
-              <div>
-                <span className="font-medium text-gray-700">Similar roles: </span>
-                <span>{company.career_intelligence.career_paths.slice(0, 3).join(', ')}</span>
+            company.career_intelligence.career_paths.length > 0 && (
+              <div className={compact ? 'px-0.5' : 'px-1'}>
+                <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
+                  <Users className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
+                  <span
+                    className={`font-bold uppercase tracking-wider text-gray-500 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                    style={{ fontFamily: 'var(--font-family-card)' }}
+                  >
+                    Similar roles
+                  </span>
+                </div>
+                <p
+                  className={`text-gray-600 leading-relaxed ${compact ? 'text-[11px]' : 'text-[13px]'}`}
+                  style={{ fontFamily: 'var(--font-family-card)' }}
+                >
+                  {company.career_intelligence.career_paths.slice(0, 3).join(', ')}
+                </p>
               </div>
-            </div>
-          )}
+            )}
 
           {/* Company-specific content */}
           {isCompany && company && (
             <>
-              {/* Featured job */}
+              {/* Featured job - Spotlight Design */}
               {company.featured_job && (
-                <div className="p-4 bg-gray-50/70 rounded-xl border border-gray-200">
-                  <div className="flex items-start justify-between mb-2">
-                    <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide" style={{ fontFamily: 'var(--font-family-card)' }}>
-                      Role for you
-                    </p>
+                <div
+                  className={`rounded-xl border border-gray-100 transition-all duration-300 shadow-sm ${compact ? 'p-3 bg-gray-50/50' : 'p-4 bg-gray-50/30'
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5 mb-2.5 opacity-60">
+                    <span
+                      className={`font-bold uppercase tracking-wider text-gray-500 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      Spotlight Role
+                    </span>
                   </div>
 
-                  <h4 className="text-base font-semibold text-gray-900 mb-2 leading-snug">
+                  <p
+                    className={`font-bold text-gray-900 mb-1 leading-snug tracking-tight ${compact ? 'text-[14px]' : 'text-[15px]'}`}
+                    style={{ fontFamily: 'var(--font-family-card)' }}
+                  >
                     {cleanJobTitle(company.featured_job.title)}
-                  </h4>
+                  </p>
 
                   {company.featured_job.salary && (
-                    <p className="text-sm text-gray-600 mb-3">
+                    <p className={`text-gray-600 mb-3 ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
                       {company.featured_job.salary}
                     </p>
                   )}
@@ -133,27 +163,39 @@ export default function OpportunityDetailsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
+                      className="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--color-accent)] hover:underline"
                     >
-                      <span>View role & apply</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <span>Apply directly</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                   )}
                 </div>
               )}
 
-              {/* Company info */}
+              {/* Company info - Modernized block */}
               {company.funding_stage && (
-                <div className="p-4 rounded-xl bg-[var(--color-accent-subtle)] border border-[var(--color-accent-light)]">
-                  <h4 className="text-sm font-semibold text-[var(--color-accent)] mb-3 flex items-center gap-2" style={{ fontFamily: 'var(--font-family-card)' }}>
-                    <span className="text-[var(--color-accent)]">✨</span>
-                    Company info
-                  </h4>
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 text-sm text-[var(--color-accent)]">
-                      <span>💰</span>
-                      <span>{company.funding_stage}</span>
+                <div
+                  className={`rounded-xl border transition-all duration-300 ${compact ? 'p-3 bg-[var(--color-accent-subtle)]/50 border-[var(--color-accent-light)]/50' : 'p-4 bg-[var(--color-accent-subtle)] border-[var(--color-accent-light)]'
+                    }`}
+                >
+                  <div className="flex items-center gap-1.5 mb-2.5 opacity-80">
+                    <span
+                      className={`font-bold uppercase tracking-wider text-[var(--color-accent)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      Company Profile
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center text-[var(--color-accent)]">
+                      <span className="text-sm">💰</span>
                     </div>
+                    <span
+                      className={`font-semibold text-[var(--color-accent)] ${compact ? 'text-[11px]' : 'text-[13px]'}`}
+                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    >
+                      {company.funding_stage}
+                    </span>
                   </div>
                 </div>
               )}

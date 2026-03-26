@@ -18,10 +18,14 @@ import {
   Briefcase,
   ChevronRight,
   Calendar,
-  RefreshCw
+  RefreshCw,
+  Sparkles,
+  User,
+  MessageSquare
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
-import { debugError } from '../../lib/debugLog';
+import { debugLog, debugError } from '../../lib/debugLog';
+import { Spinner } from '../ui/ios-spinner';
 import { API_URL } from '@/lib/config';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
@@ -166,7 +170,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
           <Activity className="w-5 h-5" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
-          <h2 className="section-header-title">Tracking</h2>
+          <h1 className="section-header-title">Tracking</h1>
           <p className="section-header-subtitle">Activities, reminders & progress</p>
         </div>
         {!embedInPage && (
@@ -184,7 +188,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               key={tab.key}
               role="tab"
               aria-selected={activeTab === tab.key}
-              className={`py-4 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
+              className={`py-4 text-sm font-medium cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
                 activeTab === tab.key
                   ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
                   : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:border-[var(--color-border)]'
@@ -202,40 +206,71 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       <div className="flex-1 overflow-y-auto bg-[var(--color-background)]" role="tabpanel">
         {/* Anonymous user empty state */}
         {!session?.access_token ? (
-          <div className="flex items-center justify-center h-full p-8">
-            <div className="flex flex-col items-center gap-5 text-center max-w-md">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-light)' }}>
-                <Activity className="w-7 h-7" style={{ color: 'var(--color-accent)' }} />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Track your job search</h3>
-                <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
-                  Sign up to track activities, set reminders, and see progress across saved companies.
+          <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+            <div className="w-full max-w-2xl animate-fade-in-up">
+              <div 
+                className="rounded-2xl p-8 text-center" 
+              >
+                <h3 className="landing-heading-explore empty-state-heading mb-3">
+                  Track your job search
+                </h3>
+                
+                <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
+                  Sign up to track activities, set reminders, and see progress from initial outreach to the final offer.
                 </p>
-              </div>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => { onClose(); onNavigateToAuth?.(); }}
-                  className="px-5 py-2.5 rounded-lg font-medium transition-colors"
-                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
-                >
-                  Sign up — free
-                </button>
-                <button
-                  onClick={() => { onClose(); onNewChat?.(); }}
-                  className="px-5 py-2.5 rounded-lg font-medium border transition-colors"
-                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
-                >
-                  Explore first
-                </button>
+                
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button
+                    onClick={() => { onClose(); onNavigateToAuth?.(); }}
+                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-[var(--color-accent)]/10"
+                    style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+                  >
+                    <User className="w-4 h-4" />
+                    Sign up
+                  </button>
+                  <button
+                    onClick={() => { onClose(); onNewChat?.(); }}
+                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all border hover:bg-black/5 active:scale-95"
+                    style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    Explore
+                  </button>
+                </div>
+                
+                <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
+                  No credit card · 2 min setup
+                </p>
               </div>
             </div>
           </div>
         ) : loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-8 h-8 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin"></div>
-              <p className="text-sm text-[var(--color-text-muted)]">Loading tracking data...</p>
+          <div className="flex-1 flex items-center justify-center min-h-[400px] animate-fade-in">
+            <div className="flex flex-col items-center gap-6 text-center">
+              {/* iOS Spinner Array */}
+              <div className="relative mt-2 mb-4 flex justify-center">
+                <Spinner size="xl" className="text-[var(--color-accent)]" />
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                  Loading tracking data
+                </h3>
+                <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
+                  Fetching your activities, reminders and career progress...
+                </p>
+              </div>
+              
+              {/* Minimal Progress indicator */}
+              <div className="flex gap-1.5">
+                {[0, 1, 2].map(i => (
+                  <div 
+                    key={i} 
+                    className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce" 
+                    style={{ animationDelay: `${i * 150}ms` }}
+                  />
+                ))}
+              </div>
             </div>
           </div>
         ) : error ? (
@@ -308,24 +343,42 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
                 </div>
 
-                {/* Status Breakdown - keep status colors (green/blue/amber/red) */}
+                {/* Status Breakdown - Premium Pill Design */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
-                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
-                    <h3 className="text-base font-semibold mb-3" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Pipeline status</h3>
-                    <div className="flex flex-wrap gap-3">
+                  <div className="rounded-xl p-5 border shadow-sm" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center gap-1.5 mb-4 opacity-70">
+                      <LayoutDashboard className="h-3.5 w-3.5 text-gray-400" />
+                      <span 
+                        className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
+                        style={{ fontFamily: 'var(--font-family-card)' }}
+                      >
+                        Pipeline status
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap gap-2.5">
                       {Object.entries(summary.companies_by_status).map(([status, count]) => (
                         <div
                           key={status}
-                          className={`px-4 py-2 rounded-lg text-sm font-medium ${
-                            status === 'interested' ? 'bg-gray-100 text-gray-700' :
-                            status === 'applied' ? 'bg-blue-100 text-blue-700' :
-                            status === 'interviewing' ? 'bg-amber-100 text-amber-700' :
-                            status === 'offer' ? 'bg-green-100 text-green-700' :
-                            status === 'rejected' ? 'bg-red-100 text-red-700' :
-                            'bg-gray-100 text-gray-700'
+                          className={`px-3 py-1.5 rounded-full text-[12px] font-bold border transition-all hover:shadow-sm flex items-center gap-2 ${
+                            status === 'interested' ? 'bg-gray-50 text-gray-600 border-gray-200' :
+                            status === 'applied' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                            status === 'interviewing' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+                            status === 'offer' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+                            status === 'rejected' ? 'bg-red-50 text-red-700 border-red-200' :
+                            'bg-gray-50 text-gray-600 border-gray-200'
                           }`}
+                          style={{ fontFamily: 'var(--font-family-card)' }}
                         >
-                          {status.charAt(0).toUpperCase() + status.slice(1)}: {count}
+                          <span className={`w-1.5 h-1.5 rounded-full ${
+                            status === 'interested' ? 'bg-gray-400' :
+                            status === 'applied' ? 'bg-blue-500' :
+                            status === 'interviewing' ? 'bg-amber-500' :
+                            status === 'offer' ? 'bg-emerald-500' :
+                            status === 'rejected' ? 'bg-red-500' :
+                            'bg-gray-400'
+                          }`} />
+                          <span className="uppercase tracking-tight">{status}</span>
+                          <span className="opacity-50 font-medium ml-1">{count}</span>
                         </div>
                       ))}
                     </div>
@@ -334,40 +387,54 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                 {/* Two Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Recent activity</h3>
+                  {/* Recent Activity */}
+                  <div className="rounded-xl p-5 border shadow-sm" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center gap-1.5 opacity-70">
+                        <Activity className="h-3.5 w-3.5 text-gray-400" />
+                        <span 
+                          className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
+                          style={{ fontFamily: 'var(--font-family-card)' }}
+                        >
+                          Recent activity
+                        </span>
+                      </div>
                       <button
                         onClick={() => setActiveTab('activities')}
-                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
+                        className="text-[12px] font-bold uppercase tracking-wider cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
+                        style={{ fontFamily: 'var(--font-family-card)' }}
                       >
-                        View all <ChevronRight className="w-4 h-4" />
+                        View all <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
                     {summary.recent_activities.length === 0 ? (
-                      <div className="text-center py-6" style={{ color: 'var(--color-text-muted)' }}>
-                        <Activity className="w-9 h-9 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">No activities yet</p>
-                        <p className="text-xs mt-0.5">Save companies to see activity here.</p>
+                      <div className="text-center py-10" style={{ color: 'var(--color-text-muted)' }}>
+                        <Activity className="w-8 h-8 mx-auto mb-3 opacity-30" />
+                        <p className="text-sm font-medium">No activities recorded yet</p>
+                        <p className="text-xs opacity-60 mt-1">Save or update companies to see them here.</p>
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         {summary.recent_activities.slice(0, 5).map((activity) => {
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
-                            <div key={activity.id} className="flex items-start gap-3 p-2.5 rounded-lg transition-colors hover:bg-[var(--color-border-light)]">
-                              <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style={{ backgroundColor: 'var(--color-background)' }}>
-                                <Icon className="w-4 h-4" style={{ color: 'var(--color-text-secondary)' }} />
+                            <div key={activity.id} className="flex items-center gap-4 p-3 rounded-lg transition-all hover:bg-[var(--color-border-light)] group cursor-default">
+                              <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 bg-gray-50 border border-gray-100 group-hover:border-[var(--color-accent-subtle)] transition-colors">
+                                <Icon className="w-4 h-4 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-[var(--color-text-primary)]">
+                                <p className="text-[13px] font-bold text-[var(--color-text-primary)] leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>
                                   {formatActivityType(activity.activity_type)}
                                 </p>
                                 {activity.company_name && (
-                                  <p className="text-sm text-[var(--color-text-muted)] truncate">{activity.company_name}</p>
+                                  <p className="text-[11px] font-medium text-[var(--color-text-muted)] uppercase tracking-tight mt-0.5">{activity.company_name}</p>
                                 )}
-                                <p className="text-xs text-[var(--color-text-muted)]">{formatRelativeTime(activity.created_at)}</p>
+                              </div>
+                              <div className="text-right">
+                                <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                  {formatRelativeTime(activity.created_at)}
+                                </p>
                               </div>
                             </div>
                           );
@@ -376,53 +443,70 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     )}
                   </div>
 
-                  <div className="rounded-xl p-4 border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
-                    <div className="flex items-center justify-between mb-3">
-                      <h3 className="text-base font-semibold" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--color-text-primary)' }}>Upcoming reminders</h3>
+                  {/* Upcoming Reminders */}
+                  <div className="rounded-xl p-5 border shadow-sm" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+                    <div className="flex items-center justify-between mb-5">
+                      <div className="flex items-center gap-1.5 opacity-70">
+                        <Bell className="h-3.5 w-3.5 text-gray-400" />
+                        <span 
+                          className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
+                          style={{ fontFamily: 'var(--font-family-card)' }}
+                        >
+                          Reminders
+                        </span>
+                      </div>
                       <button
                         onClick={() => setActiveTab('reminders')}
-                        className="text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
+                        className="text-[12px] font-bold uppercase tracking-wider cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
+                        style={{ fontFamily: 'var(--font-family-card)' }}
                       >
-                        View all <ChevronRight className="w-4 h-4" />
+                        Manager <ChevronRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
                     {summary.upcoming_reminders.length === 0 ? (
-                      <div className="text-center py-6" style={{ color: 'var(--color-text-muted)' }}>
-                        <Bell className="w-9 h-9 mx-auto mb-2 opacity-50" />
-                        <p className="text-sm">No reminders</p>
-                        <p className="text-xs mt-0.5">Create one to stay on track.</p>
+                      <div className="text-center py-10" style={{ color: 'var(--color-text-muted)' }}>
+                        <Bell className="w-8 h-8 mx-auto mb-3 opacity-30" />
+                        <p className="text-sm font-medium">Clear for now</p>
+                        <p className="text-xs opacity-60 mt-1">Check back later or add a reminder manualy.</p>
                       </div>
                     ) : (
                       <div className="space-y-3">
                         {summary.upcoming_reminders.map((reminder) => (
                           <div
                             key={reminder.id}
-                            className={`p-2.5 rounded-lg border transition-colors ${
-                              reminder.is_overdue ? 'border-red-200 bg-red-50' : 'hover:bg-[var(--color-border-light)]'
+                            className={`p-3.5 rounded-xl border transition-all ${
+                              reminder.is_overdue ? 'border-red-100 bg-red-50/50' : 'bg-white hover:bg-gray-50 border-gray-100'
                             }`}
-                            style={!reminder.is_overdue ? { borderColor: 'var(--color-border)' } : undefined}
                           >
-                            <div className="flex items-start gap-3">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                                reminder.is_overdue ? 'bg-red-100' : 'bg-amber-100'
+                            <div className="flex items-start gap-3.5">
+                              <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
+                                reminder.is_overdue ? 'bg-red-100' : 'bg-amber-100 shadow-inner'
                               }`}>
                                 {reminder.is_overdue ? (
-                                  <AlertCircle className="w-4 h-4 text-red-600" />
+                                  <AlertCircle className="w-5 h-5 text-red-600" />
                                 ) : (
-                                  <Clock className="w-4 h-4 text-amber-600" />
+                                  <Clock className="w-5 h-5 text-amber-600" />
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-sm font-medium text-[var(--color-text-primary)]">{reminder.title}</p>
-                                {reminder.company_name && (
-                                  <p className="text-sm text-[var(--color-text-muted)]">{reminder.company_name}</p>
-                                )}
-                                <p className={`text-xs ${reminder.is_overdue ? 'text-red-600 font-medium' : 'text-[var(--color-text-muted)]'}`}>
-                                  <Calendar className="w-3 h-3 inline mr-1" />
-                                  {new Date(reminder.due_at).toLocaleDateString()}
-                                  {reminder.is_overdue && ' - Overdue'}
+                                <p className="text-[14px] font-bold text-[var(--color-text-primary)] leading-snug" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                  {reminder.title}
                                 </p>
+                                {reminder.company_name && (
+                                  <p className="text-[12px] font-semibold text-[var(--color-text-muted)] mt-0.5" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                    {reminder.company_name}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-2 mt-2">
+                                  <p className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                                    reminder.is_overdue ? 'bg-red-200 text-red-700' : 'bg-gray-100 text-gray-500'
+                                  }`}>
+                                    <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />
+                                    {new Date(reminder.due_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                                    {reminder.is_overdue && ' • Overdue'}
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           </div>
