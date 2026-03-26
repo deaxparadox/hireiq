@@ -38,12 +38,23 @@ class CompanyDict(TypedDict, total=False):
     """Type definition for a company dictionary"""
     name: str
     industry: str
-    industries: List[str]
+    categories: List[str]
     location: str
+    location_data: List[Dict[str, Any]]
     description: str
     website: str
-    employee_count: int
-    founded: int
+    # Story 7 (Sprint 2c): align to source-agnostic schema (PredictLeads returns founded year as string).
+    founded_year: str
+    employees_min: int
+    employees_max: int
+    logo_url: str
+    social_url: str
+    specialties: List[str]
+    company_type: str
+    funding_stage: str
+    funding_amount: str
+    naics6_codes: List[str]
+    revenue_range: str
     source: str  # "db" or "llm"
     tier: str  # "A", "B", "C"
     relevance_score: float

@@ -100,7 +100,7 @@ class CompanyInfo(BaseModel):
     name: str = Field(..., min_length=1, description="Company name")
 
     # Runtime-computed display fields
-    industry: Optional[str] = Field(None, description="Primary industry (legacy field)")
+    industry: Optional[str] = Field(None, description="Primary industry label")
     categories: Optional[List[str]] = Field(default_factory=list, description="Runtime categories from jobs")
     open_job_count: Optional[int] = Field(default=0, description="Runtime open jobs count")
     salary_range: Optional[str] = Field(None, description="Runtime summarized salary range from jobs")
@@ -113,6 +113,31 @@ class CompanyInfo(BaseModel):
     language: Optional[str] = Field(None, description="Primary company language")
     description: Optional[str] = Field(None, description="Company description")
     website: Optional[str] = Field(None, description="Company website")
+
+    # ========================================================================
+    # Story 7 (Sprint 2c): Extended PredictLeads-backed company fields
+    # Why: ensure new Supabase columns flow through API → frontend safely.
+    # ========================================================================
+    # Company size
+    employees_min: Optional[int] = Field(None, description="Minimum employee count")
+    employees_max: Optional[int] = Field(None, description="Maximum employee count")
+
+    # Company identity (source-agnostic names; no provider prefixes)
+    logo_url: Optional[str] = Field(None, description="Company logo image URL")
+    social_url: Optional[str] = Field(None, description="Social profile URL (e.g. LinkedIn)")
+    specialties: Optional[List[str]] = Field(None, description="Company specialty keywords")
+    founded_year: Optional[str] = Field(None, description="Year company was founded (string from source)")
+    company_type: Optional[str] = Field(None, description="Privately Held, Public, etc.")
+
+    # Funding
+    funding_stage: Optional[str] = Field(None, description="Last funding round stage, e.g. 'Seed'")
+    funding_amount: Optional[str] = Field(None, description="Last funding amount raised")
+
+    # Industry classification
+    naics6_codes: Optional[List[str]] = Field(None, description="NAICS 6-digit codes")
+
+    # Revenue
+    revenue_range: Optional[str] = Field(None, description="Revenue range")
 
     # Timestamps
     created_at: Optional[datetime] = Field(None, description="Record creation timestamp")

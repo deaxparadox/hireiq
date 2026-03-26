@@ -53,7 +53,8 @@ class TestViewJobsDBOnly:
             "id": "test-uuid",
             "name": "Test Company",
             "website": "https://test.com",
-            "career_page_urls": ["https://test.com/careers"]
+            # Story 7 (Sprint 2c): companies schema uses `social_url`; career page is derived from website.
+            "social_url": "https://www.linkedin.com/company/test-company/"
         }
 
         mock_jobs = [

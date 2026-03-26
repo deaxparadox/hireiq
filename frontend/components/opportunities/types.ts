@@ -23,6 +23,11 @@ export interface MatchingJob {
   last_seen_at?: string;   // When PredictLeads last verified job is open
   relevance_reason?: string;  // Why this job matches the user
   source_url?: string;     // LinkedIn/external URL to apply
+  // Story 7 (Sprint 2c): extended job fields
+  tags?: string[];
+  recruiter_name?: string;
+  recruiter_title?: string;
+  recruiter_contact?: string;
 }
 
 export interface BaseOpportunity {
@@ -41,6 +46,18 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   type?: 'company'; // Make optional for backwards compat
   // Story 5: industry is runtime-derived and can be absent.
   industry?: string;
+  // Story 7 (Sprint 2c): extended company fields from Supabase schema
+  employees_min?: number;
+  employees_max?: number;
+  logo_url?: string;
+  social_url?: string;
+  specialties?: string[];
+  founded_year?: string;
+  company_type?: string;
+  funding_stage?: string;
+  funding_amount?: string;
+  naics6_codes?: string[];
+  revenue_range?: string;
   categories?: string[];
   location_data?: Array<{ city?: string; country?: string; region?: string }>;
   match_reasons?: string[];    // Legacy - map to whyYouFit
