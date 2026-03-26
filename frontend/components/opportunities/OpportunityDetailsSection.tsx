@@ -29,7 +29,7 @@ export default function OpportunityDetailsSection({
   const hasPositioningAdvice = opportunity.positioningAdvice?.length || (isCompany && company?.positioning_advice?.length);
 
   const hasContent = isCompany
-    ? (company?.featured_job || company?.funding_stage ||
+    ? (company?.featured_job ||
       (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
       hasWhyYouFit || hasPositioningAdvice)
     : false;
@@ -170,34 +170,6 @@ export default function OpportunityDetailsSection({
                       <ArrowRight className="w-3.5 h-3.5" />
                     </a>
                   )}
-                </div>
-              )}
-
-              {/* Company info - Modernized block */}
-              {company.funding_stage && (
-                <div
-                  className={`rounded-xl border transition-all duration-300 ${compact ? 'p-3 bg-[var(--color-accent-subtle)]/50 border-[var(--color-accent-light)]/50' : 'p-4 bg-[var(--color-accent-subtle)] border-[var(--color-accent-light)]'
-                    }`}
-                >
-                  <div className="flex items-center gap-1.5 mb-2.5 opacity-80">
-                    <span
-                      className={`font-bold uppercase tracking-wider text-[var(--color-accent)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
-                      style={{ fontFamily: 'var(--font-family-card)' }}
-                    >
-                      Company Profile
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-white shadow-sm flex items-center justify-center text-[var(--color-accent)]">
-                      <span className="text-sm">💰</span>
-                    </div>
-                    <span
-                      className={`font-semibold text-[var(--color-accent)] ${compact ? 'text-[11px]' : 'text-[13px]'}`}
-                      style={{ fontFamily: 'var(--font-family-card)' }}
-                    >
-                      {company.funding_stage}
-                    </span>
-                  </div>
                 </div>
               )}
             </>

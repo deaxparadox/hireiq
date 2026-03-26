@@ -127,21 +127,7 @@ export default function OpportunityCardHeader({
         );
       }
 
-      // Company type
-      if (company.company_type) {
-        const companyType = company.company_type.charAt(0).toUpperCase() + company.company_type.slice(1);
-        tags.push(
-          <span
-            key="type"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-50 text-gray-700 text-xs font-medium border border-gray-200"
-            style={{ fontFamily: 'var(--font-family-card)' }}
-          >
-            {companyType}
-          </span>
-        );
-      }
     }
-
     return tags;
   };
 
