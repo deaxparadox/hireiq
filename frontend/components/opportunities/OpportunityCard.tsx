@@ -174,7 +174,7 @@ export default function OpportunityCard({
       aria-label={`View ${opportunity.name} - Company`}
       className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 ${
         isSelected ? 'ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
-      } ${!isExpanded ? (compact ? 'h-[340px]' : 'h-[440px]') : 'h-auto z-30'}`}
+      } ${!isExpanded ? (compact ? 'min-h-[340px] h-full' : 'min-h-[440px] h-full') : 'h-auto z-30'}`}
       style={{
         backgroundColor: 'var(--color-border-light)', // Subtle base border
       }}
@@ -215,7 +215,7 @@ export default function OpportunityCard({
 
       {/* Inner white card — all card content lives here */}
       <div
-        className={`relative z-10 flex min-h-0 flex-col rounded-[14px] bg-white ${
+        className={`relative z-10 flex flex-1 min-h-0 flex-col rounded-[14px] bg-white ${
           compact ? 'gap-1 p-2.5' : 'gap-3 p-5'
         }`}
       >

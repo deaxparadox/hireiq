@@ -6,7 +6,7 @@ import UnifiedSettingsModal from '@/components/settings/UnifiedSettingsModal';
 import type { SettingsTabKey } from '@/components/settings/UnifiedSettingsModal';
 import { useAuth } from '@/hooks/useAuth';
 
-const VALID_TABS: SettingsTabKey[] = ['settings', 'help', 'tasks', 'language', 'upgrade'];
+const VALID_TABS: SettingsTabKey[] = ['settings', 'help', 'language', 'upgrade'];
 
 function SettingsPage() {
   const router = useRouter();

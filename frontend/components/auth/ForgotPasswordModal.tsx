@@ -1,9 +1,7 @@
-'use client';
-
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
-import { XMarkIcon, ChevronLeftIcon } from '@heroicons/react/24/outline';
+import { X, ChevronLeft, Mail, ShieldCheck, Sparkles } from 'lucide-react';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -19,12 +17,14 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email) return;
+
     setIsSubmitting(true);
     clearError();
 
     try {
-      const { error } = await resetPassword(email);
-      if (!error) {
+      const { error: resetErr } = await resetPassword(email);
+      if (!resetErr) {
         setIsSent(true);
       }
     } catch (err) {
@@ -37,119 +37,113 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="forgot-password-title">
-      {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-black/40 backdrop-blur-sm" 
+    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 transition-all" role="dialog" aria-modal="true">
+      {/* Backdrop with premium blur */}
+      <div
+        className="absolute inset-0 bg-[#0c0c0c]/60 backdrop-blur-[8px] animate-in fade-in duration-300"
         onClick={onClose}
-        aria-hidden 
+        aria-hidden
       />
 
-      <div className="relative z-10 w-full auth-card-wrap animate-modalFadeIn">
-        <div className="auth-card relative">
-          {/* Close button */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-4 right-4 p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-primary)] transition-colors"
-            aria-label="Close"
-          >
-            <XMarkIcon className="w-5 h-5" />
-          </button>
-
-          {/* Back button */}
-          {onBackToLogin && !isSent && (
-            <button
-              type="button"
-              onClick={onBackToLogin}
-              className="absolute top-4 left-4 p-2 rounded-lg text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)] hover:text-[var(--color-text-primary)] transition-colors flex items-center gap-1 text-sm font-medium"
-            >
-              <ChevronLeftIcon className="w-4 h-4" />
-              <span>Back</span>
-            </button>
-          )}
-
-          <div className="auth-header pt-4">
-            <h2 id="forgot-password-title" className="auth-title">
-              {isSent ? 'Check your email' : 'Reset password'}
-            </h2>
-            <p className="auth-subtitle">
-              {isSent 
-                ? `We've sent a password reset link to ${email}` 
-                : 'Enter your email address and we\'ll send you a link to reset your password'}
-            </p>
-          </div>
-
-          {error && (
-            <div className="auth-error" role="alert">
-              {error}
-            </div>
-          )}
-
-          {!isSent ? (
-            <form onSubmit={handleSubmit} className="auth-form">
-              <div className="auth-form-group">
-                <label htmlFor="reset-email" className="auth-label">
-                  Email address
-                </label>
-                <input
-                  id="reset-email"
-                  type="email"
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="auth-input"
-                  required
-                />
-              </div>
-
+      <div className="relative z-10 w-full max-w-[420px] transform transition-all animate-modalFadeIn">
+        <div className="bg-white rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 overflow-hidden">
+          <div className="p-8">
+            {onBackToLogin && !isSent && (
               <button
-                type="submit"
-                disabled={!email || isSubmitting}
-                className="auth-button"
+                type="button"
+                onClick={onBackToLogin}
+                className="flex items-center cursor-pointer gap-1.5 text-gray-400 hover:text-gray-900 transition-colors text-sm font-semibold group mb-6"
               >
-                {isSubmitting ? (
-                  <>
-                    <span className="auth-spinner" aria-hidden />
-                    Sending link...
-                  </>
-                ) : (
-                  'Send reset link'
-                )}
+                <ChevronLeft className="w-4 h-4  transition-transform group-hover:-translate-x-0.5" />
+                <span>Back to sign in</span>
               </button>
-            </form>
-          ) : (
-            <div className="mt-6 flex flex-col gap-3">
+            )}
+
+            <div className="mb-8 flex items-start justify-between">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                  {isSent ? 'Check your inbox' : 'Reset password'}
+                </h2>
+                <p className="text-[15px] text-gray-500 leading-relaxed font-medium">
+                  {isSent
+                    ? `We've sent a secure reset link to ${email}. Please check your spam folder too.`
+                    : 'Enter your email address and we\'ll send you a secure link to reset your password.'}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="auth-button"
+                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 transition-all shrink-0"
+                aria-label="Close"
               >
-                Done
+                <X className="w-5 h-5" />
               </button>
-              <p className="text-center text-sm text-[var(--color-text-secondary)]">
-                Didn&apos;t receive an email?{' '}
-                <button 
-                  onClick={() => { setIsSent(false); clearError(); }} 
-                  className="auth-link bg-none border-none cursor-pointer p-0 font-inherit"
-                >
-                  Try again
-                </button>
-              </p>
             </div>
-          )}
 
-          {!isSent && (
-            <div className="auth-links">
-              <p className="auth-links-text">
-                Remember your password?{' '}
-                <button type="button" onClick={onBackToLogin} className="auth-link bg-none border-none cursor-pointer p-0 font-inherit">
-                  Sign in
+            {error && (
+              <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-medium animate-in slide-in-from-top-2">
+                {error}
+              </div>
+            )}
+
+            {!isSent ? (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-2">
+                  <label htmlFor="reset-email" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                    Email address
+                  </label>
+                  <div className="relative group">
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-[var(--color-accent)]" />
+                    <input
+                      id="reset-email"
+                      type="email"
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                      required
+                      autoFocus
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!email || isSubmitting}
+                  className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
+                >
+                  {isSubmitting ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span>Send reset link</span>
+                      <Sparkles className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </>
+                  )}
                 </button>
-              </p>
-            </div>
-          )}
+              </form>
+            ) : (
+              <div className="space-y-4">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] transition-all shadow-md"
+                >
+                  Return to app
+                </button>
+                <div className="text-center pt-2">
+                  <span className="text-sm text-gray-400 font-medium">Didn't get the email? </span>
+                  <button
+                    onClick={() => { setIsSent(false); clearError(); }}
+                    className="text-sm font-bold text-[var(--color-accent)] hover:underline underline-offset-4 decoration-2"
+                  >
+                    Try another address
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

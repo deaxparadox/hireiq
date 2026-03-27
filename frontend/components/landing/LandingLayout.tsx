@@ -7,6 +7,7 @@ import LoginModal from '@/components/auth/LoginModal';
 import SignupModal from '@/components/auth/SignupModal';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 import UpdatePasswordModal from '@/components/auth/UpdatePasswordModal';
+import { useAuth } from '@/hooks/useAuth';
 
 export type LandingCurrentPage = 'home' | 'about';
 
@@ -18,6 +19,7 @@ interface LandingLayoutProps {
 function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { user } = useAuth();
   const authMode = searchParams.get('auth'); // 'login' | 'signup'
   const returnUrl = searchParams.get('returnUrl') || '/app';
 
@@ -67,16 +69,28 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               Our story
             </Link>
           )}
-          <Link href="/?auth=login" className="text-[14px] no-underline leading-none font-medium" style={{ color: 'var(--landing-text)' }}>
-            Sign in
-          </Link>
-          <Link
-            href="/app"
-            className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
-            style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
-          >
-            Get started
-          </Link>
+          {!user ? (
+            <>
+              <Link href="/?auth=login" className="text-[14px] no-underline leading-none font-medium" style={{ color: 'var(--landing-text)' }}>
+                Sign in
+              </Link>
+              <Link
+                href="/app"
+                className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
+                style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
+              >
+                Get started
+              </Link>
+            </>
+          ) : (
+            <Link
+              href="/app"
+              className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
+              style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
+            >
+              Go to app
+            </Link>
+          )}
         </div>
 
         <div className="flex md:hidden items-center">
@@ -85,7 +99,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
             className="px-4 py-2 rounded-full text-[14px] font-medium no-underline"
             style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
           >
-            Get started
+            {user ? 'Go to app' : 'Get started'}
           </Link>
         </div>
       </header>
@@ -132,16 +146,16 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
             backgroundColor: 'transparent',
           }}
         >
-          <Link href="#help" className="no-underline text-inherit">Help</Link>
-          <Link href="#status" className="no-underline text-inherit">Status</Link>
-          <Link href="/about" className="no-underline text-inherit">About</Link>
-          <Link href="#careers" className="no-underline text-inherit">Careers</Link>
-          <Link href="#press" className="no-underline text-inherit">Press</Link>
-          <Link href="#blog" className="no-underline text-inherit">Blog</Link>
-          <Link href="#privacy" className="no-underline text-inherit">Privacy</Link>
-          <Link href="#rules" className="no-underline text-inherit">Rules</Link>
-          <Link href="#terms" className="no-underline text-inherit">Terms</Link>
-          <Link href="#tts" className="no-underline text-inherit">Text to speech</Link>
+          <Link href="#help" className="no-underline text-inherit hover:text-white transition-colors">Help</Link>
+          <Link href="#status" className="no-underline text-inherit hover:text-white transition-colors">Status</Link>
+          <Link href="/about" className="no-underline text-inherit hover:text-white transition-colors">About</Link>
+          <Link href="#careers" className="no-underline text-inherit hover:text-white transition-colors">Careers</Link>
+          <Link href="#press" className="no-underline text-inherit hover:text-white transition-colors">Press</Link>
+          <Link href="#blog" className="no-underline text-inherit hover:text-white transition-colors">Blog</Link>
+          <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
+          <Link href="#rules" className="no-underline text-inherit hover:text-white transition-colors">Rules</Link>
+          <Link href="#terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
+          <Link href="#tts" className="no-underline text-inherit hover:text-white transition-colors">Text to speech</Link>
         </div>
         <div
           className="flex min-[900px]:hidden w-full h-full items-center justify-end gap-x-3.5 text-[13px] font-normal"
@@ -151,10 +165,10 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
             color: 'var(--landing-cta-text)',
           }}
         >
-          <Link href="/about" className="no-underline text-inherit">About</Link>
-          <Link href="#help" className="no-underline text-inherit">Help</Link>
-          <Link href="#terms" className="no-underline text-inherit">Terms</Link>
-          <Link href="#privacy" className="no-underline text-inherit">Privacy</Link>
+          <Link href="/about" className="no-underline text-inherit hover:text-white transition-colors">About</Link>
+          <Link href="#help" className="no-underline text-inherit hover:text-white transition-colors">Help</Link>
+          <Link href="#terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
+          <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
         </div>
       </footer>
     </div>

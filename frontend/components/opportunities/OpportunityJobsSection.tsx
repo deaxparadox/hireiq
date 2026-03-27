@@ -65,7 +65,7 @@ export default function OpportunityJobsSection({
           </span>
         </div>
         <p
-          className={`mb-2 leading-relaxed text-gray-500 font-medium italic ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+          className={`mb-2 leading-relaxed text-gray-500 font-medium italic ${compact ? 'text-[11px] min-h-[40px]' : 'text-[12px] min-h-[44px]'}`}
           style={{ fontFamily: 'var(--font-family-card)' }}
         >
           {blockedHint}

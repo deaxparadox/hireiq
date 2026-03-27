@@ -187,9 +187,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       case 'language':
         router.push('/app/settings?tab=language');
         break;
-      case 'tasks':
-        router.push('/app/settings?tab=tasks');
-        break;
       case 'help':
         router.push('/app/settings?tab=help');
         break;
@@ -422,10 +419,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                   <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Language
-                  </button>
-                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                    <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
-                    Tasks
                   </button>
                 </div>
 

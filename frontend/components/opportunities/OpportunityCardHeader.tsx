@@ -175,7 +175,7 @@ export default function OpportunityCardHeader({
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-w-0">
+      <div className={`flex-1 min-w-0 ${compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
         {/* Name and meta - compact */}
         <p
           style={{ fontFamily: 'var(--font-family-card)' }}
