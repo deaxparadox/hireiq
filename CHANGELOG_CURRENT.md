@@ -55,6 +55,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - stop-on-reply guard.
 - Wired unsubscribe router in `backend/main.py` and added new settings/env values (`SECRET_KEY`, `BACKEND_URL`) plus `itsdangerous` dependency.
 
+#### Sprint 3 Story 13 (reduced): rejection reason capture (2026-03-27)
+- Added `database/015_rejection_reason_capture.sql` to store rejection context on `saved_companies` (`rejection_reason`, `rejection_reason_detail`, `rejected_at`).
+- Updated `PATCH /api/companies/saved/{company_id}/status` in `backend/routes/companies_routes.py` to persist rejection details when status becomes `rejected` or `withdrawn`.
+- Updated `frontend/components/dashboard/SavedCompaniesKanban.tsx` to prompt for a rejection reason when moving a company to `rejected`/`withdrawn`, and send it in the status PATCH + activity metadata.
+
 #### Auth: Allow CORS preflight (OPTIONS) without authentication (2025-02-26)
 - **Issue**: New users starting onboarding saw 401 on `/user/profile`, `/user/role`, `/livekit/token` and CORS errors in the browser. Browsers send a preflight OPTIONS request without the `Authorization` header; the auth layer was rejecting it with 401, so the real request with the token was never sent.
 - **Fix**: In `backend/middleware/auth.py`, `AuthenticationMiddleware.dispatch` now skips auth for `request.method == "OPTIONS"` and calls `call_next(request)` so the app/CORS can respond with 200 and CORS headers. The actual GET/POST with the Bearer token then succeeds.

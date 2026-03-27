@@ -92,6 +92,9 @@ interface SavedCompany {
   application_notes?: string;
   follow_up_date?: string;
   last_activity_at?: string;
+  rejection_reason?: string;
+  rejection_reason_detail?: string;
+  rejected_at?: string;
 }
 
 interface SavedCompaniesKanbanProps {
@@ -415,6 +418,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     const oldStatus = company.status;
     debugLog(`📊 Status change: ${company.company_data.name} ${oldStatus} → ${newStatus}`);
 
+    // Story 13 (reduced): capture rejection reason on close-out statuses
+    let rejection_reason: string | undefined;
+    let rejection_reason_detail: string | undefined;
+    if (newStatus === 'rejected' || newStatus === 'withdrawn') {
+      const reason = window.prompt(
+        `Why are you marking "${company.company_data.name}" as ${newStatus}? (e.g. visa, remote, salary, role mismatch)`,
+        ''
+      );
+      if (reason && reason.trim()) {
+        rejection_reason = reason.trim().slice(0, 120);
+        rejection_reason_detail = reason.trim().slice(0, 500);
+      }
+    }
+
     // Optimistic UI update
     setCompanies(prev => prev.map(c =>
       c.id === companyId
@@ -427,6 +444,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           applied_at: newStatus === 'applied' && !c.applied_at
             ? new Date().toISOString()
             : c.applied_at,
+          rejection_reason: rejection_reason ?? c.rejection_reason,
+          rejection_reason_detail: rejection_reason_detail ?? c.rejection_reason_detail,
         }
         : c
     ));
@@ -439,7 +458,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ status: newStatus })
+        body: JSON.stringify({
+          status: newStatus,
+          rejection_reason,
+          rejection_reason_detail,
+        })
       });
 
       if (!response.ok) {
@@ -471,6 +494,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
             old_status: oldStatus,
             new_status: newStatus,
             company_name: company.company_data.name,
+            rejection_reason,
           }
         })
       });

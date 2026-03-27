@@ -759,6 +759,8 @@ async def update_company_status(company_id: str, request: Request):
         # Parse request body
         body = await request.json()
         new_status = body.get("status")
+        rejection_reason = body.get("rejection_reason")
+        rejection_reason_detail = body.get("rejection_reason_detail")
         
         if not new_status:
             raise HTTPException(status_code=400, detail="Status is required")
@@ -783,6 +785,19 @@ async def update_company_status(company_id: str, request: Request):
             'status_updated_at': datetime.utcnow().isoformat(),
             'last_activity_at': datetime.utcnow().isoformat(),
         }
+
+        # Story 13 (reduced): store rejection reason on close-out statuses
+        if new_status in ("rejected", "withdrawn"):
+            update_data["rejection_reason"] = rejection_reason
+            update_data["rejection_reason_detail"] = rejection_reason_detail
+            # Set rejected_at the first time we enter a close-out status (idempotent)
+            current = db_auth_manager.supabase.table('saved_companies')\
+                .select('rejected_at')\
+                .eq('id', company_id)\
+                .eq('user_id', user_id)\
+                .execute()
+            if current.data and not current.data[0].get('rejected_at'):
+                update_data["rejected_at"] = datetime.utcnow().isoformat()
 
         # Auto-set contacted_at when status changes to 'contacted' (if not already set)
         if new_status == 'contacted':
