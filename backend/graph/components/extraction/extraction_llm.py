@@ -635,7 +635,7 @@ async def repair_json_with_llm(malformed_content: str, error_message: str, threa
     Send malformed JSON back to LLM with repair instructions.
     Implements 'repair prompt' pattern for robust error handling.
     """
-    from core.llm import llm
+    from core.llm import llm_lite
 
     repair_prompt = f"""The following JSON response is malformed and needs to be fixed:
 
@@ -668,7 +668,7 @@ Please fix the JSON to be valid and parsable. The JSON must follow this exact sc
 Return ONLY the corrected JSON - no explanations or extra text."""
 
     try:
-        response = await llm.ainvoke(repair_prompt)
+        response = await llm_lite.ainvoke(repair_prompt)
         logger.info(f"[{thread_id}] JSON repair attempt completed")
         return response.content
     except Exception as e:
@@ -823,7 +823,7 @@ async def semantic_refinement_check(message: str, context: Dict[str, Any], extra
     Use LLM to understand refinement intent semantically.
     Goes beyond hardcoded patterns to understand user intent contextually.
     """
-    from core.llm import llm
+    from core.llm import llm_lite
 
     current_search = context.get("current_search", {})
     shown_companies = context.get("shown_companies", [])
@@ -854,7 +854,7 @@ NEW SEARCH indicators:
 Respond ONLY with JSON:
 {{"intent": "search_companies", "confidence": 0.0-1.0, "is_refinement": true/false, "reasoning": "brief explanation"}}"""
 
-        response = await llm.ainvoke(prompt)
+        response = await llm_lite.ainvoke(prompt)
         result = json.loads(response.content.strip())
 
         if current_search or shown_companies:

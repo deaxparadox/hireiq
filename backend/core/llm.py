@@ -19,6 +19,7 @@ genai.configure(api_key=settings.google_api_key)
 # where each test gets a new event loop (function-scoped).
 _llm_instance = None
 _structured_llm_instance = None
+_llm_lite_instance = None
 
 
 def get_llm():
@@ -48,11 +49,25 @@ def get_structured_llm():
     return _structured_llm_instance
 
 
+def get_llm_lite():
+    """Get or create the lite LLM instance (lazy initialization)."""
+    global _llm_lite_instance
+    if _llm_lite_instance is None:
+        _llm_lite_instance = ChatGoogleGenerativeAI(
+            model=settings.llm_lite_model,
+            temperature=0.0,
+            google_api_key=settings.google_api_key,
+            max_output_tokens=512,
+        )
+    return _llm_lite_instance
+
+
 def reset_llm_instances():
     """Reset LLM instances - useful for tests with different event loops."""
-    global _llm_instance, _structured_llm_instance
+    global _llm_instance, _structured_llm_instance, _llm_lite_instance
     _llm_instance = None
     _structured_llm_instance = None
+    _llm_lite_instance = None
 
 
 def _get_llm_semaphore():
@@ -66,8 +81,9 @@ def _get_llm_semaphore():
 class _LLMProxy:
     """Proxy that creates a fresh LLM instance on each use in tests."""
 
-    def __init__(self, is_structured=False):
+    def __init__(self, is_structured: bool = False, is_lite: bool = False):
         self._is_structured = is_structured
+        self._is_lite = is_lite
 
     def _get_instance(self):
         # Always create a fresh instance - safer for different event loops
@@ -79,6 +95,13 @@ class _LLMProxy:
                 max_output_tokens=1024,
                 top_p=0.8,
                 top_k=10,
+            )
+        elif self._is_lite:
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_lite_model,
+                temperature=0.0,
+                google_api_key=settings.google_api_key,
+                max_output_tokens=512,
             )
         else:
             return ChatGoogleGenerativeAI(
@@ -130,6 +153,7 @@ class _LLMProxy:
 # Use proxy instances for thread-safety and event loop compatibility
 llm = _LLMProxy(is_structured=False)
 structured_llm = _LLMProxy(is_structured=True)
+llm_lite = _LLMProxy(is_structured=False, is_lite=True)
 
 # ✅ GROUNDED SEARCH: Exact implementation from official Google documentation
 # Reference: https://ai.google.dev/gemini-api/docs/google-search
@@ -222,7 +246,7 @@ print(f"   - Model: {settings.llm_model}")
 
 # Export variables for use in endpoints
 __all__ = [
-    'llm', 'structured_llm',
+    'llm', 'llm_lite', 'structured_llm',
     'grounded_search_client', 'grounded_search_config', 'grounded_search_model',
     'use_new_client'
 ]

@@ -24,7 +24,7 @@ from tenacity import (
     before_sleep_log,
 )
 
-from core.llm import llm
+from core.llm import llm_lite
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +50,7 @@ async def _call_llm_with_retry(prompt: str) -> str:
 
     HARDENING: Retries on transient network errors.
     """
-    response = await llm.ainvoke(prompt)
+    response = await llm_lite.ainvoke(prompt)
     return response.content.strip()
 
 

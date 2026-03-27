@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Sprint 3 Story 20: Tiered LLM routing baseline (2026-03-27)
+- Added `llm_lite` in `backend/core/llm.py` using `settings.llm_lite_model` with deterministic settings (`temperature=0.0`, `max_output_tokens=512`) for simple tasks.
+- Added `llm_lite_model` setting in `backend/config/settings.py` with env override `LLM_LITE_MODEL` (default `gemini-3.1-flash-lite`).
+- Routed simple-task modules to `llm_lite`:
+  - `backend/graph/components/extraction/extraction_llm.py`
+  - `backend/graph/components/normalization/normalization_llm.py`
+  - `backend/services/conversation/turn_classification_service.py`
+  - `backend/graph/components/clarification/clarification.py`
+- Kept complex generation paths unchanged (`llm` / grounded search) per Story 20 scope.
+
 #### Auth: Allow CORS preflight (OPTIONS) without authentication (2025-02-26)
 - **Issue**: New users starting onboarding saw 401 on `/user/profile`, `/user/role`, `/livekit/token` and CORS errors in the browser. Browsers send a preflight OPTIONS request without the `Authorization` header; the auth layer was rejecting it with 401, so the real request with the token was never sent.
 - **Fix**: In `backend/middleware/auth.py`, `AuthenticationMiddleware.dispatch` now skips auth for `request.method == "OPTIONS"` and calls `call_next(request)` so the app/CORS can respond with 200 and CORS headers. The actual GET/POST with the Bearer token then succeeds.

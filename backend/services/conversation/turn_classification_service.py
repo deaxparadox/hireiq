@@ -802,7 +802,7 @@ async def llm_classify_turn(
     start_time = time.time()
 
     try:
-        from core.llm import structured_llm
+        from core.llm import llm_lite
 
         current_search = conversation_context.get("current_search", {})
         last_results = conversation_context.get("last_results_summary", "")
@@ -843,7 +843,7 @@ Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
 
         logger.info(f"[{thread_id}] LLM TURN CLASSIFIER: Calling for ambiguous case")
 
-        response = await structured_llm.ainvoke(prompt)
+        response = await llm_lite.ainvoke(prompt)
         response_text = response.content.strip().upper()
 
         if "NEW_SEARCH" in response_text:
