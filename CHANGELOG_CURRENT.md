@@ -36,6 +36,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `frontend/components/opportunities/types.ts`
   - `frontend/types/index.ts`
 
+#### Sprint 3 Story 12: outreach controls, blacklist, suppression, unsubscribe (2026-03-27)
+- Added `database/014_outreach_controls.sql` with new compliance and control tables:
+  - `company_blacklist`
+  - `suppression_list`
+  - `outreach_log`
+- Added token utility `backend/utils/tokens.py` using `itsdangerous` for signed unsubscribe links.
+- Added public unsubscribe route `backend/routes/unsubscribe_routes.py` at `GET /api/unsubscribe?token=...`, storing hashed emails in suppression list and marking matching contacts as unsubscribed.
+- Updated `backend/services/email/email_service.py` to:
+  - block sends to suppressed recipients (`suppression_list`)
+  - append unsubscribe footer link to outgoing HTML
+  - attach `List-Unsubscribe` header for deliverability/compliance.
+- Updated `backend/services/contacts/contact_service.py` to filter out suppressed emails before returning cached/provider contacts.
+- Updated `backend/services/search/core_search_service.py` to remove `company_blacklist` companies before tiering and action assignment.
+- Added `backend/services/outreach/outreach_limiter.py` and integrated checks in `backend/routes/email_routes.py` for:
+  - per-contact daily cap
+  - per-company weekly cap
+  - stop-on-reply guard.
+- Wired unsubscribe router in `backend/main.py` and added new settings/env values (`SECRET_KEY`, `BACKEND_URL`) plus `itsdangerous` dependency.
+
 #### Auth: Allow CORS preflight (OPTIONS) without authentication (2025-02-26)
 - **Issue**: New users starting onboarding saw 401 on `/user/profile`, `/user/role`, `/livekit/token` and CORS errors in the browser. Browsers send a preflight OPTIONS request without the `Authorization` header; the auth layer was rejecting it with 401, so the real request with the token was never sent.
 - **Fix**: In `backend/middleware/auth.py`, `AuthenticationMiddleware.dispatch` now skips auth for `request.method == "OPTIONS"` and calls `call_next(request)` so the app/CORS can respond with 200 and CORS headers. The actual GET/POST with the Bearer token then succeeds.

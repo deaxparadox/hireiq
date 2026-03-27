@@ -19,8 +19,10 @@ from pydantic import BaseModel, EmailStr
 
 from middleware.auth import get_current_user
 from services.email.email_service import email_service
+from services.outreach import OutreachLimiterService
 
 logger = logging.getLogger(__name__)
+outreach_limiter = OutreachLimiterService()
 
 # Initialize router
 router = APIRouter(prefix="/api/emails", tags=["emails"])
@@ -110,6 +112,15 @@ async def send_email(
         user_name = getattr(current_user, 'full_name', None) or current_user.email.split('@')[0]
 
         # Send email
+        if email_request.company_id:
+            can_send, blocked_reason = await outreach_limiter.can_send_outreach(
+                user_id=str(current_user.id),
+                company_id=email_request.company_id,
+                contact_id=email_request.contact_id,
+            )
+            if not can_send:
+                raise HTTPException(status_code=429, detail=blocked_reason or "Outreach temporarily blocked")
+
         result = await email_service.send_email(
             user_id=str(current_user.id),
             user_name=user_name,
@@ -126,6 +137,13 @@ async def send_email(
             raise HTTPException(status_code=500, detail=result.error)
 
         logger.info(f"   - Email sent successfully: {result.email_id}")
+        if email_request.company_id:
+            await outreach_limiter.log_outreach_attempt(
+                user_id=str(current_user.id),
+                company_id=email_request.company_id,
+                contact_id=email_request.contact_id,
+                channel="email",
+            )
 
         return SendEmailResponse(
             success=True,

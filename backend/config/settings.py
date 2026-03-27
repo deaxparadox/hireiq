@@ -47,6 +47,9 @@ else:
 
 
 class Settings(BaseSettings):
+    # Security
+    secret_key: str = os.getenv("SECRET_KEY", "dev-secret-change-me")
+
     # API Keys
     google_api_key: str = os.getenv("GOOGLE_API_KEY", "")
     
@@ -69,6 +72,7 @@ class Settings(BaseSettings):
     
     # Frontend URL for CORS
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
+    backend_url: str = os.getenv("BACKEND_URL", "http://localhost:8000")
 
     # Sentry (error tracking) - optional; disabled when DSN is empty
     sentry_dsn: Optional[str] = os.getenv("SENTRY_DSN_BACKEND", "")

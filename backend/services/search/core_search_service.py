@@ -475,6 +475,34 @@ async def _execute_core_search_impl(
             logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking disabled (feature flag)")
 
         # ============================================================
+        # STEP 3.7: Story 12 blacklist enforcement
+        # Exclude globally blacklisted companies before tiering/actions.
+        # ============================================================
+        blacklisted_company_ids: Set[str] = set()
+        try:
+            from graph.components.search.utils import get_supabase_client
+            supabase_client, _ = get_supabase_client()
+            if supabase_client:
+                blacklist_result = (
+                    supabase_client.table("company_blacklist")
+                    .select("company_id")
+                    .execute()
+                )
+                blacklisted_company_ids = {
+                    str(row.get("company_id"))
+                    for row in (blacklist_result.data or [])
+                    if row.get("company_id")
+                }
+                if blacklisted_company_ids:
+                    companies = [
+                        company
+                        for company in companies
+                        if str(company.get("id") or company.get("company_id")) not in blacklisted_company_ids
+                    ]
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Blacklist check failed; continuing without blocklist: {e}")
+
+        # ============================================================
         # STEP 4: Company Tiering
         #
         # SINGLE TIERING ENGINE: CompanyTieringService (2026-01-14)
@@ -615,6 +643,7 @@ async def _execute_core_search_impl(
                 "hard_filter_fields": hard_filter_fields,
                 "soft_preferences": soft_preferences,
                 "total_before_limit": len(tiered_companies),
+                "blacklist_excluded_count": len(blacklisted_company_ids),
                 "processing_time": elapsed_time,
                 "confidence_thresholds": {
                     "auto_draft": confidence_threshold_auto,

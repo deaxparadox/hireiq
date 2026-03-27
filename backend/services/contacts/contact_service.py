@@ -37,6 +37,7 @@ Usage:
 
 import logging
 import uuid
+import hashlib
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional, Tuple
@@ -265,6 +266,9 @@ class ContactService:
                 )
 
                 if cached_contacts:
+                    cached_contacts = await self._filter_suppressed_contacts(
+                        db_auth_manager.supabase, cached_contacts
+                    )
                     logger.info(
                         f"CONTACTS_CACHE_HIT company_id={company_id} "
                         f"name={company_name} tier={tier} count={len(cached_contacts)}"
@@ -320,6 +324,10 @@ class ContactService:
 
             # Check result status - NO exception catching!
             if result.status == ProviderStatus.OK and contacts:
+                if db_auth_manager.is_available():
+                    contacts = await self._filter_suppressed_contacts(
+                        db_auth_manager.supabase, contacts
+                    )
                 # Store in cache (non-blocking)
                 if db_auth_manager.is_available():
                     await self._store_contacts_to_cache(
@@ -372,6 +380,40 @@ class ContactService:
             reason=fallback_reason or "All providers unavailable",
             waterfall_tried=waterfall_tried,
         )
+
+    async def _filter_suppressed_contacts(self, supabase, contacts: List[Contact]) -> List[Contact]:
+        """Remove contacts whose email hash is present in suppression list."""
+        if not contacts:
+            return contacts
+        try:
+            email_to_hash = {}
+            for contact in contacts:
+                email = (contact.email or "").strip().lower()
+                if email:
+                    email_to_hash[email] = hashlib.sha256(email.encode("utf-8")).hexdigest()
+            if not email_to_hash:
+                return contacts
+
+            result = supabase.table("suppression_list").select("email_hash").in_(
+                "email_hash", list(email_to_hash.values())
+            ).execute()
+            suppressed_hashes = {row.get("email_hash") for row in (result.data or []) if row.get("email_hash")}
+            if not suppressed_hashes:
+                return contacts
+
+            filtered: List[Contact] = []
+            for contact in contacts:
+                email = (contact.email or "").strip().lower()
+                if not email:
+                    filtered.append(contact)
+                    continue
+                email_hash = email_to_hash.get(email)
+                if email_hash not in suppressed_hashes:
+                    filtered.append(contact)
+            return filtered
+        except Exception as e:
+            logger.warning(f"SUPPRESSION_FILTER_ERROR: {e}")
+            return contacts
 
     async def _fetch_from_provider(
         self,

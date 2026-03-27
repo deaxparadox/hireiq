@@ -53,6 +53,7 @@ from routes import (
     tracking_routes,
     email_routes,
     email_webhooks,
+    unsubscribe_routes,
     livekit_routes,
     user_routes,
     core_routes,
@@ -221,6 +222,7 @@ api_v1_router.include_router(engage_routes.router)
 api_v1_router.include_router(tracking_routes.router)
 api_v1_router.include_router(email_routes.router)
 api_v1_router.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
+api_v1_router.include_router(unsubscribe_routes.router)
 api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
 api_v1_router.include_router(user_routes.router)
 api_v1_router.include_router(core_routes.router)
@@ -463,7 +465,6 @@ if __name__ == "__main__":
         kwargs.setdefault("timeout_keep_alive", 30)
 
     print(f"\n{'🚀' * 60}")
-    workers = 1
     print(f"🚀 STARTING CAREER ADVISOR API (workers={workers})")
     print(f"🚀 User-Approved Profile Management Enabled")
     print(f"🚀 Running on: http://localhost:{port}")
