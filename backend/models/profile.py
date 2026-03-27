@@ -303,6 +303,20 @@ class CandidateProfile(BaseModel):
         return self.dict(exclude_none=True)
 
 
+def _normalize_career_priority_value(v: Any) -> Optional[str]:
+    """Map DB value to growth|stability|balanced; legacy/invalid values become None so profile load never 500s."""
+    if v is None:
+        return None
+    s = str(v).strip().lower()
+    if not s:
+        return None
+    allowed = ("growth", "stability", "balanced")
+    if s in allowed:
+        return s
+    # Legacy numeric strings (e.g. old career_growth_priority scale) — unknown codes treated as unset
+    return None
+
+
 class SearchBrief(BaseModel):
     """Agent-facing brief — drives search and matching. Never shared with employers."""
 
@@ -329,12 +343,7 @@ class SearchBrief(BaseModel):
 
     @validator("career_priority")
     def validate_career_priority(cls, v):
-        if v is None or not str(v).strip():
-            return v
-        allowed = ("growth", "stability", "balanced")
-        if str(v).strip().lower() not in allowed:
-            raise ValueError(f"Must be one of: {allowed}")
-        return str(v).strip().lower()
+        return _normalize_career_priority_value(v)
 
     @validator("visa_sponsorship_required")
     def validate_visa(cls, v):
@@ -394,6 +403,7 @@ CANDIDATE_PROFILE_KEYS = frozenset({
     "resume_skills", "quantified_achievements", "resume_full_name", "resume_email",
     "working_language_pref",
 })
+
 SEARCH_BRIEF_KEYS = frozenset({
     "target_role", "target_industry", "target_location", "target_company_type",
     "target_salary", "min_salary_fulltime", "remote_preference", "career_priority",
@@ -443,16 +453,19 @@ def _coerce_list_fields(profile: Dict[str, Any]) -> Dict[str, Any]:
         if isinstance(v, str):
             v = v.strip()
             out[k] = [s.strip() for s in v.replace("\n", ",").split(",") if s.strip()] if v else []
+    # Legacy DB values (e.g. career_priority "4" from old career_growth_priority scale)
+    if "career_priority" in out:
+        out["career_priority"] = _normalize_career_priority_value(out.get("career_priority"))
     return out
 
 
-def split_profile(full_profile: Dict[str, Any]) -> Tuple[CandidateProfile, SearchBrief, PrivateFactSheet]:
+def split_profile(full_profile: Dict[str, Any]) -> Tuple[CandidateProfile, SearchBrief, PrivateFactSheet, Dict[str, Any]]:
     """Split a full user_profiles row into three documents (Story 7). Coerces list fields from string when needed."""
     normalized = _coerce_list_fields(full_profile)
     cp = CandidateProfile(**{k: normalized.get(k) for k in CANDIDATE_PROFILE_KEYS if k in normalized})
     sb = SearchBrief(**{k: normalized.get(k) for k in SEARCH_BRIEF_KEYS if k in normalized})
     pf = PrivateFactSheet(**{k: normalized.get(k) for k in PRIVATE_FACT_SHEET_KEYS if k in normalized})
-    return cp, sb, pf
+    return cp, sb, pf, normalized
 
 
 def merge_profile(
