@@ -69,6 +69,8 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   relevance_score?: number;
   // Tier fields (from company_tiering_service)
   tier?: Tier;
+  composite_score?: number; // Story 11: 0-100 numeric score for threshold actions
+  agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
   tier_reason?: string;  // Human-readable tier reason (e.g., "3 jobs for QA Engineers")
   is_verified?: boolean;
   has_matching_jobs?: boolean;

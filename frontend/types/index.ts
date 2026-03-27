@@ -46,6 +46,8 @@ export interface CompanyData {
   funding_amount?: string;
   naics6_codes?: string[];
   revenue_range?: string;
+  composite_score?: number;
+  agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
 }
 
 /**
@@ -139,6 +141,9 @@ export interface ProfileData {
   deal_breakers?: string[];
   quantified_achievements?: string[];
   professional_summary?: string;
+  confidence_threshold_auto?: number | string;
+  confidence_threshold_show?: number | string;
+  confidence_threshold_watch?: number | string;
 
   // Resume
   current_role?: string;

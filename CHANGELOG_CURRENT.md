@@ -19,6 +19,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `backend/graph/components/clarification/clarification.py`
 - Kept complex generation paths unchanged (`llm` / grounded search) per Story 20 scope.
 
+#### Sprint 3 Story 11: confidence thresholds and recruiter-style gating (2026-03-27)
+- Added `composite_score` calculation in `backend/services/tiering/company_tiering_service.py` for each tiered company using tier base, graph score, skill overlap, location match, salary fit, and deal-breaker hard exclusion.
+- Extended job fetch fields in tiering (`categories`, `tags`, `salary_min_usd`, `salary_max_usd`) so composite scoring has Sprint 2c-compatible inputs.
+- Added SearchBrief threshold fields in `backend/models/profile.py`:
+  - `confidence_threshold_auto` (default 90)
+  - `confidence_threshold_show` (default 75)
+  - `confidence_threshold_watch` (default 60)
+  and wired them into `SEARCH_BRIEF_KEYS` + extraction validation.
+- Added threshold-based action assignment in `backend/services/search/core_search_service.py`:
+  - `auto_draft` / `recommend` / `watchlist` / `ignore`
+  - filtered out `ignore` companies from returned results.
+- Added defensive fallback in threshold evaluation: when `composite_score` is missing, derive it from tier defaults (`A=80`, `B=60`, `C=40`) so results do not collapse if tiering metadata is partial/unavailable.
+- Added action metadata to retrieval metadata (`confidence_thresholds`, `agent_action_counts`) for observability/debugging.
+- Updated frontend company typings with `composite_score` and `agent_action` in:
+  - `frontend/components/opportunities/types.ts`
+  - `frontend/types/index.ts`
+
 #### Auth: Allow CORS preflight (OPTIONS) without authentication (2025-02-26)
 - **Issue**: New users starting onboarding saw 401 on `/user/profile`, `/user/role`, `/livekit/token` and CORS errors in the browser. Browsers send a preflight OPTIONS request without the `Authorization` header; the auth layer was rejecting it with 401, so the real request with the token was never sent.
 - **Fix**: In `backend/middleware/auth.py`, `AuthenticationMiddleware.dispatch` now skips auth for `request.method == "OPTIONS"` and calls `call_next(request)` so the app/CORS can respond with 200 and CORS headers. The actual GET/POST with the Bearer token then succeeds.

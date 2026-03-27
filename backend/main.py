@@ -463,6 +463,7 @@ if __name__ == "__main__":
         kwargs.setdefault("timeout_keep_alive", 30)
 
     print(f"\n{'🚀' * 60}")
+    workers = 1
     print(f"🚀 STARTING CAREER ADVISOR API (workers={workers})")
     print(f"🚀 User-Approved Profile Management Enabled")
     print(f"🚀 Running on: http://localhost:{port}")

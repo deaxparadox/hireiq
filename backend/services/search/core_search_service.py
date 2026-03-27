@@ -526,6 +526,52 @@ async def _execute_core_search_impl(
             logger.warning(f"[{thread_id}] Tiering unavailable: {client_error}")
 
         # ============================================================
+        # STEP 4.5: Story 11 threshold actions (recruiter-style selectivity)
+        # Filter out low-confidence companies before sending to frontend.
+        # ============================================================
+        def _as_int(value: Any, default: int) -> int:
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return default
+
+        confidence_threshold_auto = _as_int(
+            query_context.get("confidence_threshold_auto") or profile.get("confidence_threshold_auto"),
+            90,
+        )
+        confidence_threshold_show = _as_int(
+            query_context.get("confidence_threshold_show") or profile.get("confidence_threshold_show"),
+            75,
+        )
+        confidence_threshold_watch = _as_int(
+            query_context.get("confidence_threshold_watch") or profile.get("confidence_threshold_watch"),
+            60,
+        )
+        # Keep thresholds ordered defensively to avoid accidental inversions.
+        confidence_threshold_auto = max(confidence_threshold_auto, confidence_threshold_show)
+        confidence_threshold_show = max(confidence_threshold_show, confidence_threshold_watch)
+
+        action_counts = {"auto_draft": 0, "recommend": 0, "watchlist": 0, "ignore": 0}
+        filtered_companies: List[Dict[str, Any]] = []
+        for company in tiered_companies:
+            tier_default = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
+            composite_score = _as_int(company.get("composite_score"), tier_default)
+            company["composite_score"] = composite_score
+            if composite_score >= confidence_threshold_auto:
+                action = "auto_draft"
+            elif composite_score >= confidence_threshold_show:
+                action = "recommend"
+            elif composite_score >= confidence_threshold_watch:
+                action = "watchlist"
+            else:
+                action = "ignore"
+            company["agent_action"] = action
+            action_counts[action] += 1
+            if action != "ignore":
+                filtered_companies.append(company)
+        tiered_companies = filtered_companies
+
+        # ============================================================
         # STEP 5: Mark origin and finalize
         # ============================================================
         for c in tiered_companies:
@@ -570,6 +616,12 @@ async def _execute_core_search_impl(
                 "soft_preferences": soft_preferences,
                 "total_before_limit": len(tiered_companies),
                 "processing_time": elapsed_time,
+                "confidence_thresholds": {
+                    "auto_draft": confidence_threshold_auto,
+                    "recommend": confidence_threshold_show,
+                    "watchlist": confidence_threshold_watch,
+                },
+                "agent_action_counts": action_counts,
                 # Graph ranking metadata (Week 1: Ontology-Powered Ranking)
                 "graph_ranking_applied": graph_ranking_applied,
                 # Story 5: transferable industries used for discovery (for response "why")

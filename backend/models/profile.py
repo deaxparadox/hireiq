@@ -331,6 +331,9 @@ class SearchBrief(BaseModel):
     deal_breakers: Optional[List[str]] = None
     visa_sponsorship_required: Optional[str] = Field(None, max_length=10)
     availability_to_start: Optional[str] = Field(None, max_length=20)
+    confidence_threshold_auto: Optional[int] = Field(default=90, ge=0, le=100)
+    confidence_threshold_show: Optional[int] = Field(default=75, ge=0, le=100)
+    confidence_threshold_watch: Optional[int] = Field(default=60, ge=0, le=100)
 
     @validator("remote_preference")
     def validate_remote_preference(cls, v):
@@ -408,6 +411,7 @@ SEARCH_BRIEF_KEYS = frozenset({
     "target_role", "target_industry", "target_location", "target_company_type",
     "target_salary", "min_salary_fulltime", "remote_preference", "career_priority",
     "deal_breakers", "visa_sponsorship_required", "availability_to_start",
+    "confidence_threshold_auto", "confidence_threshold_show", "confidence_threshold_watch",
 })
 PRIVATE_FACT_SHEET_KEYS = frozenset({
     "other_applications", "negotiation_notes", "urgency_level", "personal_context",
@@ -744,6 +748,9 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
         'working_language_pref': lambda x: isinstance(x, str) and len(x) > 0,
         'career_priority': lambda x: isinstance(x, str) and x in ['growth', 'stability', 'balanced'],
         'deal_breakers': lambda x: isinstance(x, list),
+        'confidence_threshold_auto': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
+        'confidence_threshold_show': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
+        'confidence_threshold_watch': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
         'quantified_achievements': lambda x: isinstance(x, list),
         'professional_summary': lambda x: isinstance(x, str) and len(x) > 0,
         # Resume

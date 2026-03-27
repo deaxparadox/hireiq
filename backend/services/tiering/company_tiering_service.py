@@ -501,6 +501,8 @@ class TieredCompany(TypedDict, total=False):
 
     # Tier fields (REQUIRED)
     tier: Literal["A", "B", "C"]
+    composite_score: Optional[int]  # Story 11: 0-100 score used for threshold actions
+    agent_action: Optional[Literal["auto_draft", "recommend", "watchlist", "ignore"]]
     tier_reason: Optional[str]  # Human-readable reason (e.g., "3 jobs for QA Engineers")
     is_verified: bool
     has_matching_jobs: bool
@@ -927,6 +929,14 @@ class CompanyTieringService:
         result.extend(tier_c_no_jobs)  # Verified companies with 0 jobs
         result.extend(tier_c_companies)  # Unverified (LLM) companies
 
+        # Story 11: Attach a numeric 0-100 composite score for threshold-based actions.
+        for tiered_company in result:
+            tiered_company["composite_score"] = self._compute_composite_score(
+                company=tiered_company,
+                search_context=search_context,
+                user_profile=user_profile or {},
+            )
+
         # Apply max_companies limit
         return result[:max_companies]
 
@@ -970,7 +980,7 @@ class CompanyTieringService:
             # - language: Job-specific language requirement
             # - salary_min/max: Available for future salary filtering
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, description, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, source_url'
+                'id, company_id, title, description, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, salary_min_usd, salary_max_usd, categories, tags, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).limit(MAX_TOTAL_JOBS).execute()
@@ -1453,6 +1463,133 @@ class CompanyTieringService:
         self._assert_tier_contract(tiered)
 
         return tiered
+
+    def _compute_composite_score(
+        self,
+        company: Dict[str, Any],
+        search_context: Dict[str, Any],
+        user_profile: Dict[str, Any],
+    ) -> int:
+        """
+        Story 11: compute a 0-100 score used by threshold actions.
+        Formula:
+        tier_base + graph_score + skill_overlap + location_match + salary_fit
+        If any deal-breaker triggers, return 0.
+        """
+        # Tier base gives coarse quality buckets.
+        tier_base = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
+        score = float(tier_base)
+
+        # Graph score contributes up to 10 points.
+        raw_graph = company.get("graph_score")
+        try:
+            graph_value = float(raw_graph) if raw_graph is not None else 0.0
+        except (TypeError, ValueError):
+            graph_value = 0.0
+        if graph_value > 0:
+            score += max(0.0, min(10.0, graph_value * 10.0 if graph_value <= 1.0 else graph_value))
+
+        # Skill overlap contributes up to 10 points, using job tags/categories + user resume_skills.
+        user_skills = (search_context.get("skills") or user_profile.get("resume_skills") or [])
+        user_skill_terms = {
+            str(s).strip().lower() for s in user_skills
+            if s is not None and str(s).strip()
+        }
+        skill_overlap_points = 0.0
+        if user_skill_terms:
+            job_terms: Set[str] = set()
+            jobs_by_class = company.get("jobs_by_class") or {}
+            jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
+            for job in jobs:
+                for tag in (job.get("tags") or []):
+                    t = str(tag).strip().lower()
+                    if t:
+                        job_terms.add(t)
+                for category in (job.get("categories") or []):
+                    c = str(category).strip().lower()
+                    if c:
+                        job_terms.add(c)
+                        job_terms.add(c.replace("_", " "))
+            category_terms = company.get("categories") or []
+            for category in category_terms:
+                c = str(category).strip().lower()
+                if c:
+                    job_terms.add(c)
+                    job_terms.add(c.replace("_", " "))
+            overlap = len(user_skill_terms.intersection(job_terms))
+            if overlap > 0:
+                skill_overlap_points = min(10.0, overlap * 2.5)
+                score += skill_overlap_points
+
+        # Location match contributes up to 10 points.
+        location_points = 0.0
+        target_location = (
+            search_context.get("location")
+            or search_context.get("target_location")
+            or user_profile.get("target_location")
+            or ""
+        )
+        target_location_l = str(target_location).strip().lower()
+        if target_location_l:
+            location_blobs: List[str] = []
+            if company.get("location"):
+                location_blobs.append(str(company.get("location")).lower())
+            for loc in (company.get("location_data") or []):
+                if isinstance(loc, dict):
+                    city = str(loc.get("city") or "").lower()
+                    country = str(loc.get("country") or "").lower()
+                    region = str(loc.get("region") or "").lower()
+                    location_blobs.append(" ".join([city, country, region]).strip())
+            merged_location = " ".join(location_blobs)
+            if "remote" in target_location_l and "remote" in merged_location:
+                location_points = 7.0
+            elif target_location_l and target_location_l in merged_location:
+                location_points = 10.0
+            else:
+                target_country = target_location_l.split(",")[-1].strip() if "," in target_location_l else ""
+                if target_country and target_country in merged_location:
+                    location_points = 5.0
+            score += location_points
+
+        # Salary fit contributes up to 10 points using jobs salary bands.
+        salary_points = 0.0
+        raw_min_salary = user_profile.get("min_salary_fulltime") or search_context.get("min_salary_fulltime")
+        try:
+            min_salary = int(raw_min_salary) if raw_min_salary not in (None, "") else None
+        except (TypeError, ValueError):
+            min_salary = None
+        if min_salary:
+            jobs_by_class = company.get("jobs_by_class") or {}
+            jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
+            best_max = None
+            for job in jobs:
+                raw_max = job.get("salary_max_usd") or job.get("salary_max")
+                try:
+                    val = int(raw_max) if raw_max not in (None, "") else None
+                except (TypeError, ValueError):
+                    val = None
+                if val is not None and (best_max is None or val > best_max):
+                    best_max = val
+            if best_max is not None:
+                salary_points = 10.0 if best_max >= min_salary else 0.0
+                score += salary_points
+
+        # Deal-breaker is a hard exclusion if triggered.
+        deal_breakers = user_profile.get("deal_breakers") or []
+        if deal_breakers:
+            company_blob = " ".join([
+                str(company.get("name") or "").lower(),
+                str(company.get("description") or "").lower(),
+                str(company.get("location") or "").lower(),
+                str(company.get("company_type") or "").lower(),
+                str(company.get("funding_stage") or "").lower(),
+            ])
+            for breaker in deal_breakers:
+                b = str(breaker).strip().lower()
+                if b and b in company_blob:
+                    return 0
+
+        return max(0, min(100, int(round(score))))
 
     def _assert_tier_contract(self, company: TieredCompany) -> None:
         """
