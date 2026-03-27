@@ -35,6 +35,17 @@ export interface CompanyData {
   open_job_count?: number;
   salary_range?: string;
   ticker?: string;
+  employees_min?: number;
+  employees_max?: number;
+  logo_url?: string;
+  social_url?: string;
+  specialties?: string[];
+  founded_year?: string;
+  company_type?: string;
+  funding_stage?: string;
+  funding_amount?: string;
+  naics6_codes?: string[];
+  revenue_range?: string;
 }
 
 /**
@@ -56,6 +67,10 @@ export interface JobData {
   source_url?: string;
   posted_at?: string;
   last_seen_at?: string;
+  tags?: string[];
+  recruiter_name?: string;
+  recruiter_title?: string;
+  recruiter_contact?: string;
 }
 
 /**

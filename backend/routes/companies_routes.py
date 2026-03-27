@@ -967,7 +967,9 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
 
         # Try exact match first
         try:
-            exact_result = db_auth_manager.supabase.table('companies').select('id, name, website, career_page_urls').eq('name', company_name).limit(1).execute()
+            # Story 7 (Sprint 2c): companies schema uses source-agnostic `social_url` (not `career_page_urls`).
+            # Why: align select list with Supabase columns to avoid runtime query failures.
+            exact_result = db_auth_manager.supabase.table('companies').select('id, name, website, social_url').eq('name', company_name).limit(1).execute()
             if exact_result.data and len(exact_result.data) > 0:
                 company_result = exact_result.data[0]
                 company_id = company_result['id']
@@ -978,7 +980,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         # Fallback to ilike if no exact match
         if not company_id:
             try:
-                ilike_result = db_auth_manager.supabase.table('companies').select('id, name, website, career_page_urls').ilike('name', f'%{company_name}%').limit(1).execute()
+                # Story 7 (Sprint 2c): select `social_url` instead of removed `career_page_urls`.
+                ilike_result = db_auth_manager.supabase.table('companies').select('id, name, website, social_url').ilike('name', f'%{company_name}%').limit(1).execute()
                 if ilike_result.data and len(ilike_result.data) > 0:
                     company_result = ilike_result.data[0]
                     company_id = company_result['id']
@@ -1008,8 +1011,11 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             # Include required_skills and seniority for job matching (compute_job_relevance_reason expects these)
             # source_url: LinkedIn/external URL for "Apply & Track" button
             # NOTE: Only select columns that exist in jobs table
+            # Story 7 (Sprint 2c): align with jobs schema (tags + recruiter_* added; no required_skills/source columns).
             jobs_result = db_auth_manager.supabase.table('jobs').select(
-                'id, company_id, title, description, required_skills, seniority, location, source_url, posted_at, last_seen_at, source, salary_min, salary_max'
+                'id, company_id, title, description, seniority, location, source_url, posted_at, last_seen_at, status, '
+                'salary_min, salary_max, salary_currency, salary_time_unit, salary_min_usd, salary_max_usd, '
+                'tags, recruiter_name, recruiter_title, recruiter_contact'
             ).eq('company_id', company_id).eq('status', 'open').gte('last_seen_at', cutoff_date).order('last_seen_at', desc=True).limit(20).execute()
 
             jobs = jobs_result.data if jobs_result.data else []
@@ -1059,23 +1065,31 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             formatted_jobs.append({
                 "title": job.get("title", ""),
                 "description": job.get("description", ""),
-                "requirements": ", ".join(job.get("required_skills", []) or []),  # Use required_skills as requirements
+                # Story 7 (Sprint 2c): jobs schema provides `tags` (skills/keywords) instead of required_skills.
+                "requirements": ", ".join(job.get("tags", []) or []),
                 "location": job.get("location", ""),
                 "source_url": job.get("source_url", ""),  # LinkedIn/external URL for Apply & Track
                 "posting_date": job.get("posted_at", job.get("last_seen_at", "")),
-                "source": job.get("source", "database"),
+                # Story 7: `source` column not in schema; keep response stable.
+                "source": "database",
                 "salary_min": job.get("salary_min"),
                 "salary_max": job.get("salary_max"),
+                "salary_currency": job.get("salary_currency"),
+                "salary_time_unit": job.get("salary_time_unit"),
+                "salary_min_usd": job.get("salary_min_usd"),
+                "salary_max_usd": job.get("salary_max_usd"),
+                "tags": job.get("tags"),
+                "recruiter_name": job.get("recruiter_name"),
+                "recruiter_title": job.get("recruiter_title"),
+                "recruiter_contact": job.get("recruiter_contact"),
                 "relevance_reason": relevance_reason
             })
 
         # Get career page URL from company data
         career_page = None
         if company_result:
-            career_urls = company_result.get("career_page_urls")
-            if career_urls:
-                career_page = career_urls[0] if isinstance(career_urls, list) else career_urls
-            elif company_result.get("website"):
+            # Story 7 (Sprint 2c): no `career_page_urls` column; derive from website for UX continuity.
+            if company_result.get("website"):
                 career_page = f"{company_result['website'].rstrip('/')}/careers"
 
         structured_jobs = {

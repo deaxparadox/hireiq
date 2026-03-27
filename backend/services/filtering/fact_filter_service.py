@@ -202,7 +202,7 @@ class FactFilterService:
                 source_url=job.get("source_url"),
                 posted_at=job.get("posted_at"),
                 last_seen_at=job.get("last_seen_at"),
-                required_skills=job.get("required_skills"),
+                tags=job.get("tags") or job.get("required_skills"),
                 # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
                 company_size=job.get("company_size"),
             )
@@ -257,7 +257,7 @@ class FactFilterService:
                 "source_url": getattr(job, "source_url", None),
                 "posted_at": getattr(job, "posted_at", None),
                 "last_seen_at": getattr(job, "last_seen_at", None),
-                "required_skills": getattr(job, "required_skills", None),
+                "tags": getattr(job, "tags", None),
             }
 
             # Add flag warnings if present

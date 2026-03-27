@@ -41,7 +41,7 @@ async def get_user_profile_endpoint(request: Request):
         profile = await get_user_profile(current_user.id)
         if profile:
             logger.info(f"   - Profile found: {len(profile)} fields")
-            cp, sb, pf = split_profile(profile)
+            cp, sb, pf, profile = split_profile(profile)
             return {
                 "profile": profile,
                 "candidate_profile": cp.to_dict(),
@@ -75,7 +75,7 @@ async def get_public_profile_endpoint(request: Request):
         profile = await get_user_profile(current_user.id)
         if not profile:
             return {"candidate_profile": {}}
-        cp, _, _ = split_profile(profile)
+        cp, _, _, _ = split_profile(profile)
         return {"candidate_profile": cp.to_dict()}
     except Exception as e:
         logger.error(f"❌ GET_PUBLIC_PROFILE FAILED: {str(e)}")

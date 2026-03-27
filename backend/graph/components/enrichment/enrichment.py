@@ -577,16 +577,19 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         industries_list = company.get("industries", [])
         industry = industries_list[0] if industries_list else ""
 
+    # Story 7 (Sprint 2c): use source-agnostic field names; keep fallback to legacy keys
+    # Why: new Supabase schema uses founded_year/specialties, while older callers may still send founded/tech_stack.
     company_info = {
         "name": company_name,
         "description": company.get("description", "")[:300],  # Extended description
         "industry": industry,
         "location": company.get("location", ""),
         "company_type": company.get("company_type", ""),
-        "tech_stack": company.get("tech_stack", [])[:8],  # More tech stack info
+        "specialties": (company.get("specialties") or company.get("tech_stack") or [])[:8],
         "size": company.get("size", ""),
-        "founded": company.get("founded", None),
-        "required_skills": company.get("required_skills", []),
+        "founded_year": company.get("founded_year", company.get("founded", None)),
+        # Story 7 (Sprint 2c): company-level skill keywords now live under specialties (company)
+        # and tags (job). Keep company signals schema-safe.
         # SCORING DATA: Include dimensional scores for specific, varied match reasons
         # FIX: Access dimensional scores from nested scoring_details object
         "dimension_scores": company.get("scoring_details", {}).get("dimension_scores", {}),

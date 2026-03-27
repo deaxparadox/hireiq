@@ -55,7 +55,8 @@ class Job:
     source_url: str | None = None  # LinkedIn/external URL for Apply & Track
     posted_at: str | None = None  # When job was originally posted
     last_seen_at: str | None = None  # When PredictLeads last verified job is open
-    required_skills: List[str] | None = None  # PredictLeads Keywords (tags)
+    # Story 7 (Sprint 2c): jobs schema uses `tags` for skill/tech keywords.
+    tags: List[str] | None = None
     # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
     company_size: str | None = None  # "startup" | "small" | "medium" | "enterprise" etc.
 
