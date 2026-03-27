@@ -60,6 +60,27 @@ async def ingest_and_prepare_node(
     try:
         logger.info(f"[{thread_id}] INGEST_AND_PREPARE: Starting")
 
+        # Story 14: load cross-session semantic facts + recent session summaries
+        uid = state.get("user_id")
+        if uid:
+            try:
+                from graph.store import get_user_memory
+
+                memory = await get_user_memory(uid)
+                if memory:
+                    state["user_fact_sheet"] = await memory.get_all_semantic()
+                    state["previous_sessions"] = await memory.get_recent_session_summaries(limit=3)
+                else:
+                    state["user_fact_sheet"] = {}
+                    state["previous_sessions"] = []
+            except Exception as mem_err:
+                logger.warning(f"[{thread_id}] Long-term memory load skipped: {mem_err}")
+                state["user_fact_sheet"] = {}
+                state["previous_sessions"] = []
+        else:
+            state["user_fact_sheet"] = {}
+            state["previous_sessions"] = []
+
         # Get user service
         user_service = get_user_service()
 

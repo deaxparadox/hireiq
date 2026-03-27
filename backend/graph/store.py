@@ -300,6 +300,38 @@ class LongTermMemory:
             logger.error(f"Failed to store episode: {e}")
             return False
 
+    async def get_recent_session_summaries(self, limit: int = 3) -> List[Dict[str, Any]]:
+        """
+        Return recent episodic entries tagged as session_summary (newest first).
+
+        Used at ingest to give the model short history from past threads.
+        """
+        if not self.store:
+            return []
+
+        try:
+            namespace = self.ns.episodic(self.user_id)
+            items = await self.store.alist(namespace)
+            session_rows: List[Dict[str, Any]] = []
+            for item in items:
+                data = (item.value or {}).get("data") or {}
+                if not isinstance(data, dict):
+                    continue
+                if data.get("type") != "session_summary":
+                    continue
+                sort_ts = (item.value or {}).get("timestamp", "")
+                row = dict(data)
+                row["_sort_ts"] = sort_ts
+                session_rows.append(row)
+            session_rows.sort(key=lambda x: x.get("_sort_ts", ""), reverse=True)
+            trimmed = session_rows[:limit]
+            for r in trimmed:
+                r.pop("_sort_ts", None)
+            return trimmed
+        except Exception as e:
+            logger.error(f"Failed to get session summaries: {e}")
+            return []
+
     async def get_recent_episodes(self, limit: int = 10) -> List[Dict[str, Any]]:
         """
         Get recent interaction episodes.
@@ -538,6 +570,147 @@ async def get_user_preference(user_id: str, key: str) -> Optional[Any]:
         result = await memory.get_semantic(f"preference_{key}")
         return result.get("value") if result else None
     return None
+
+
+def _is_persistable_normalized_value(value: Any) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, str) and not value.strip():
+        return False
+    if isinstance(value, (list, dict)) and len(value) == 0:
+        return False
+    return True
+
+
+async def persist_normalized_fields_semantic(
+    user_id: Optional[str],
+    normalized_fields: Optional[Dict[str, Any]],
+) -> None:
+    """Upsert canonical fields from this turn into semantic memory."""
+    if not user_id or not normalized_fields:
+        return
+    memory = await get_user_memory(user_id)
+    if not memory:
+        return
+    for field, value in normalized_fields.items():
+        if not _is_persistable_normalized_value(value):
+            continue
+        key = str(field)[:200]
+        try:
+            await memory.store_semantic(
+                key,
+                {
+                    "value": value,
+                    "source": "conversation",
+                    "updated_at": datetime.now().isoformat(),
+                },
+            )
+        except Exception as e:
+            logger.warning(f"Semantic persist failed for {key}: {e}")
+
+
+async def maybe_persist_session_summary_episode(
+    user_id: Optional[str],
+    thread_id: str,
+    messages: List[Any],
+    turn_count: int,
+) -> None:
+    """
+    Periodically compress thread history into episodic memory for cross-session recall.
+
+    Throttled: at least 4 messages, turn_count >= 4, and every 4th turn to limit LLM cost.
+    """
+    if not user_id or not thread_id or not messages:
+        return
+    if turn_count < 4 or turn_count % 4 != 0:
+        return
+    if len(messages) < 4:
+        return
+    memory = await get_user_memory(user_id)
+    if not memory:
+        return
+
+    from langchain_core.messages import BaseMessage, HumanMessage, AIMessage
+
+    lines: List[str] = []
+    for m in messages[-24:]:
+        if not isinstance(m, BaseMessage):
+            continue
+        content = getattr(m, "content", "") or ""
+        if not str(content).strip():
+            continue
+        if isinstance(m, HumanMessage):
+            role = "User"
+        elif isinstance(m, AIMessage):
+            role = "Assistant"
+        else:
+            role = m.__class__.__name__
+        lines.append(f"{role}: {str(content)[:1200]}")
+
+    transcript = "\n".join(lines)
+    if len(transcript) < 80:
+        return
+
+    try:
+        from core.llm import llm
+
+        summary_prompt = (
+            "Summarize this career advising conversation in 3-5 short bullet points.\n"
+            "Focus on: what the candidate wants, what was searched or explored, "
+            "decisions, and preference changes.\n\n"
+            f"Conversation:\n{transcript}\n\n"
+            "Bullets only, no preamble:"
+        )
+        result = await llm.ainvoke(summary_prompt)
+        summary_text = (getattr(result, "content", None) or str(result)).strip()
+        if not summary_text:
+            return
+        episode_id = f"session_{thread_id}_{turn_count}"
+        await memory.store_episode(
+            episode_id,
+            {
+                "type": "session_summary",
+                "summary": summary_text,
+                "thread_id": thread_id,
+                "message_count": len(messages),
+                "turn_count": turn_count,
+                "timestamp": datetime.now().isoformat(),
+            },
+        )
+        logger.info(f"Stored session summary episode {episode_id} for user {user_id[:8]}...")
+    except Exception as e:
+        logger.warning(f"Session summary persist skipped: {e}")
+
+
+async def sync_voice_profile_to_semantic_store(
+    user_id: Optional[str],
+    profile_data: Dict[str, Any],
+) -> None:
+    """Dual-write voice onboarding profile fields to LangGraph semantic memory (Story 14)."""
+    if not user_id or not profile_data:
+        return
+    memory = await get_user_memory(user_id)
+    if not memory:
+        return
+    skip = {"id", "user_id", "created_at", "updated_at"}
+    for key, value in profile_data.items():
+        if key in skip or value is None:
+            continue
+        if isinstance(value, str) and not value.strip():
+            continue
+        if isinstance(value, (list, dict)) and len(value) == 0:
+            continue
+        try:
+            await memory.store_semantic(
+                f"voice_{key}"[:200],
+                {
+                    "value": value,
+                    "source": "voice_session",
+                    "updated_at": datetime.now().isoformat(),
+                },
+            )
+        except Exception as e:
+            logger.warning(f"Voice semantic sync failed for {key}: {e}")
 
 
 async def log_search_episode(

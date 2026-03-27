@@ -555,6 +555,8 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
         pre_set_response_type: Optional[str] = None,
         routing_decision: Dict[str, Any] = None,
         reference_resolution: Dict[str, Any] = None,
+        user_fact_sheet: Optional[Dict[str, Any]] = None,
+        previous_sessions: Optional[List[Dict[str, Any]]] = None,
         thread_id: str = "unknown"
     ) -> ResponseGenerationResult:
         """
@@ -636,6 +638,8 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
                 "routing_decision": routing_decision or {},
                 "reference_resolution": reference_resolution or {},
                 "thread_id": thread_id,
+                "user_fact_sheet": user_fact_sheet or {},
+                "previous_sessions": previous_sessions or [],
             }
 
             # Gather response context

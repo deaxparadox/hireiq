@@ -713,7 +713,11 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         # Message context
         "current_message": state.get("current_message", ""),
         "thread_id": state.get("thread_id"),
-        "timestamp": datetime.now().isoformat()
+        "timestamp": datetime.now().isoformat(),
+
+        # Story 14: cross-session memory (LangGraph store)
+        "user_fact_sheet": state.get("user_fact_sheet") or {},
+        "previous_sessions": state.get("previous_sessions") or [],
     }
 
 def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
@@ -826,6 +830,33 @@ async def _generate_response_with_strategy(strategy: Dict[str, Any], context: Di
         "char_count": len(enhanced_response)
     }
 
+def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str:
+    """Prepend cross-session facts and episodic session summaries when present."""
+    import json
+
+    fs = context.get("user_fact_sheet") or {}
+    ps = context.get("previous_sessions") or []
+    if not fs and not ps:
+        return prompt
+    blocks = []
+    if fs:
+        try:
+            blocks.append(
+                "--- LONG-TERM MEMORY (facts from prior chats; stay consistent) ---\n"
+                + json.dumps(fs, default=str)[:6000]
+            )
+        except Exception:
+            blocks.append("--- LONG-TERM MEMORY ---\n" + str(fs)[:4000])
+    if ps:
+        try:
+            blocks.append(
+                "--- PREVIOUS SESSION SUMMARIES ---\n" + json.dumps(ps, default=str)[:4000]
+            )
+        except Exception:
+            blocks.append("--- PREVIOUS SESSION SUMMARIES ---\n" + str(ps)[:4000])
+    return "\n\n".join(blocks) + "\n\n" + prompt
+
+
 async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
     """Generate response using LLM with detailed prompt engineering"""
     
@@ -846,6 +877,8 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         prompt = _build_clarification_prompt(context)
     else:
         prompt = _build_general_prompt(strategy, context)
+
+    prompt = _inject_long_term_memory_prefix(context, prompt)
     
     logger.debug(f"[{thread_id}] Generated prompt for {strategy_name}: {len(prompt)} chars")
     

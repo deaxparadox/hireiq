@@ -895,6 +895,12 @@ class Assistant(Agent):
                 mask_email(resume_email),
                 _truncate_user_id(user_id),
             )
+            try:
+                from graph.store import sync_voice_profile_to_semantic_store
+
+                await sync_voice_profile_to_semantic_store(user_id, profile_data)
+            except Exception as sync_err:
+                logger.warning("VOICE AGENT: LangGraph semantic sync failed after update: %s", sync_err)
             return {"status": "success", "message": "User information updated successfully"}
         else:
             # Insert new profile only when we have authenticated user_id (Personalize flow)
@@ -917,6 +923,12 @@ class Assistant(Agent):
                 mask_email(resume_email),
                 _truncate_user_id(user_id),
             )
+            try:
+                from graph.store import sync_voice_profile_to_semantic_store
+
+                await sync_voice_profile_to_semantic_store(user_id, profile_data)
+            except Exception as sync_err:
+                logger.warning("VOICE AGENT: LangGraph semantic sync failed after insert: %s", sync_err)
             return {"status": "success", "message": "User information saved successfully"}
         
         

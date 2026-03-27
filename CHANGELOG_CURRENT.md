@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Sprint 3 Story 14: cross-session memory (LangGraph store) (2026-03-27)
+- Extended `ConversationState` with `user_fact_sheet` and `previous_sessions` (`backend/graph/state.py`).
+- `LongTermMemory`: `get_recent_session_summaries()`; helpers `persist_normalized_fields_semantic`, `maybe_persist_session_summary_episode`, `sync_voice_profile_to_semantic_store` in `backend/graph/store.py`.
+- `ingest_and_prepare` loads semantic facts + last 3 session-summary episodes; `generate_response` persists normalized fields and throttled episodic summaries; `ResponseService.generate_response` passes memory into prompt context.
+- `backend/graph/components/response/response.py`: `_gather_response_context` and `_inject_long_term_memory_prefix` for LLM prompts.
+- `backend/agents/voice_agent.py`: after successful Supabase profile save, dual-writes profile fields to the semantic store.
+
 #### Sprint 3 Story 20: Tiered LLM routing baseline (2026-03-27)
 - Added `llm_lite` in `backend/core/llm.py` using `settings.llm_lite_model` with deterministic settings (`temperature=0.0`, `max_output_tokens=512`) for simple tasks.
 - Added `llm_lite_model` setting in `backend/config/settings.py` with env override `LLM_LITE_MODEL` (default `gemini-3.1-flash-lite`).
