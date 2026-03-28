@@ -6,6 +6,7 @@ import { Users, MessageSquare, Linkedin, Mail, Copy, CheckCircle } from 'lucide-
 import type { InlineJob } from './InlineJobCard';
 import { debugError } from '../../lib/debugLog';
 import { SuggestedContacts, Contact } from '../contacts';
+import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 
 // Extract domain from website URL (e.g., "https://synthesia.io" -> "synthesia.io")
 function extractDomain(websiteUrl?: string): string | undefined {
@@ -26,7 +27,8 @@ interface SavedCompany {
     name: string;
     industry?: string;
     location?: string;
-    tier?: 'A' | 'B' | 'C';
+    match_quality?: 'role_match' | 'skills_match' | 'explore';
+    tier?: string;
     [key: string]: any;
   };
   [key: string]: any;
@@ -157,8 +159,7 @@ Best regards`;
                 companyName={currentContext.company.company_data.name}
                 companyId={currentContext.company.company_id}
                 companyDomain={extractDomain(currentContext.company.company_data.website)}
-                tier={currentContext.company.company_data.tier || 'B'}
-                // FIX #4: Job context for Tier A precision
+                matchQuality={matchQualityFromCompanyData(currentContext.company.company_data)}
                 jobId={currentContext.job?.id}
                 targetRole={currentContext.job?.title}
                 targetFunction={targetFunction || currentContext.company.company_data.industry || 'General'}

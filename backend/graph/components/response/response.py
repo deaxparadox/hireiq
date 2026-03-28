@@ -419,25 +419,34 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         companies_to_display = []
         logger.info(f"[{thread_id}] ⚠️ No companies available")
 
+    # Sprint 3b Story 1: Apply Now panel — only companies with matching open jobs (internal A/B).
+    if companies_to_display:
+        _n = len(companies_to_display)
+        companies_to_display = [c for c in companies_to_display if c.get("tier") in ("A", "B")]
+        if len(companies_to_display) != _n:
+            logger.info(
+                f"[{thread_id}] Apply Now panel filter: {len(companies_to_display)}/{_n} companies kept"
+            )
+
     # ==========================================================================
-    # TIER GUARDRAIL: Ensure every company has tier and tier_reason (2024-12-30)
-    # This is the last line of defense before panel_data is serialized to UI
+    # Match guardrail: tier + tier_reason + match_quality before UI serialization
     # ==========================================================================
     for company in companies_to_display:
         if "tier" not in company or not company.get("tier"):
-            # TIER INVARIANT: Without job matching data, we can't assign Tier A or B.
-            # Conservative: always assign Tier C when tier is missing.
-            # Tier A/B require confirmed job matches.
             has_id = bool(company.get("id") or company.get("company_id"))
-            company["tier"] = "C"  # Always C when unknown - can't claim A/B without job data
-            company["is_verified"] = has_id  # Mark verified if has company_id
-            company["tier_reason"] = "Tier not computed - fallback applied"
+            company["is_verified"] = has_id
+            company["tier_reason"] = company.get("tier_reason") or "Match details unavailable"
             logger.warning(
-                f"[{thread_id}] ⚠️ TIER GUARDRAIL: {company.get('name', 'Unknown')} "
-                f"missing tier, set to C (verified={has_id})"
+                f"[{thread_id}] ⚠️ MATCH GUARDRAIL: {company.get('name', 'Unknown')} "
+                f"missing internal tier after Apply Now filter (verified={has_id})"
             )
         if "tier_reason" not in company or not company.get("tier_reason"):
-            company["tier_reason"] = f"Tier {company.get('tier', 'C')} company"
+            company["tier_reason"] = "Open roles aligned with your search"
+        t = company.get("tier")
+        if t == "A" and not company.get("match_quality"):
+            company["match_quality"] = "role_match"
+        elif t == "B" and not company.get("match_quality"):
+            company["match_quality"] = "skills_match"
 
     # Story 5 Step 4: Surface "why" for companies from transferable industries
     # When search used KG transferable industries (no explicit target_industry), explain why
@@ -456,14 +465,13 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
                     f"{opportunity_phrase}."
                 )
 
-    # Log tier distribution for audit
     if companies_to_display:
-        tier_counts = {"A": 0, "B": 0, "C": 0}
-        for c in companies_to_display:
-            tier_counts[c.get("tier", "C")] += 1
+        from services.search.apply_now_contract import compute_apply_now_distribution
+
+        dist = compute_apply_now_distribution(companies_to_display)
         logger.info(
-            f"[{thread_id}] 📊 PANEL TIER AUDIT: A={tier_counts['A']}, "
-            f"B={tier_counts['B']}, C={tier_counts['C']}"
+            f"[{thread_id}] 📊 PANEL APPLY NOW AUDIT: role_match={dist['role_match']}, "
+            f"skills_match={dist['skills_match']}"
         )
 
     if companies_to_display:

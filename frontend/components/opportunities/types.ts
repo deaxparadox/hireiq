@@ -67,7 +67,9 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   salary_range?: string;
   source?: 'db' | 'llm' | string;
   relevance_score?: number;
-  // Tier fields (from company_tiering_service)
+  /** Sprint 3b Story 1: Apply Now (explore = networking / no strong job line-up). */
+  match_quality?: 'role_match' | 'skills_match' | 'explore';
+  /** Legacy internal eligibility class; may persist on saved companies from older sessions */
   tier?: Tier;
   composite_score?: number; // Story 11: 0-100 numeric score for threshold actions
   agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
@@ -234,7 +236,8 @@ export interface OpportunityValueSectionProps {
   description?: string;         // Company description (shown first)
   whyYouFit?: string;
   positioningAdvice?: string[];
-  tier?: Tier;                  // Tier for color scheme (from tierTheme.ts)
+  /** Color theme key: Apply Now match_quality or legacy tier letter */
+  tier?: Tier | 'role_match' | 'skills_match' | 'explore';
   isExpanded?: boolean;         // Controls visibility of "How to position" section
   // Graph enrich: industry fit explanation (e.g., "35% of Software Developers work in Information")
   industryFitExplanation?: string;

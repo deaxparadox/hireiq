@@ -10,6 +10,7 @@ import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { API_URL } from '@/lib/config';
 import { getAuthHeaders } from '@/lib/authHeaders';
+import type { MatchQualityPublic } from '@/lib/matchQuality';
 
 // LinkedIn Boolean search from the API
 interface LinkedInSearch {
@@ -35,7 +36,7 @@ interface SuggestedContactsProps {
   companyName: string;
   companyId?: string;  // FIX #3: Primary lookup key
   companyDomain?: string;  // More reliable for Apollo search
-  tier: 'A' | 'B' | 'C';
+  matchQuality: MatchQualityPublic;
   // FIX #4: Job context for Tier A precision
   jobId?: string;
   targetRole?: string;
@@ -53,7 +54,7 @@ export default function SuggestedContacts({
   companyName,
   companyId,
   companyDomain,
-  tier,
+  matchQuality,
   jobId,
   targetRole,
   targetFunction,
@@ -80,7 +81,7 @@ export default function SuggestedContacts({
 
     try {
       // Build query parameters
-      const params = new URLSearchParams({ tier });
+      const params = new URLSearchParams({ match_quality: matchQuality });
 
       // FIX #4: Add job context
       if (jobId) params.append('job_id', jobId);
@@ -95,8 +96,7 @@ export default function SuggestedContacts({
       if (companyName) params.append('company_name', companyName);
       if (companyDomain) params.append('company_domain', companyDomain);
 
-      // Tier C startup detection - use explicit startup signal.
-      if (tier === 'C') {
+      if (matchQuality === 'explore') {
         if (isStartup !== undefined) {
           params.append('is_startup', String(isStartup));
         }
@@ -140,7 +140,7 @@ export default function SuggestedContacts({
 
   // Fetch contacts on mount and when key props change
   useEffect(() => {
-    debugLog('🔄 SuggestedContacts useEffect triggered:', { companyId, companyName, companyDomain, tier });
+    debugLog('🔄 SuggestedContacts useEffect triggered:', { companyId, companyName, companyDomain, matchQuality });
 
     // CRITICAL: Clear previous contacts immediately when company changes
     // This prevents showing stale contacts from a different company
@@ -153,22 +153,20 @@ export default function SuggestedContacts({
       debugLog('📞 Fetching contacts for:', companyName, 'domain:', companyDomain);
       fetchContacts();
     }
-    // Re-fetch if tier or startup status changes (affects contact types returned)
-  }, [companyName, companyId, companyDomain, tier, isStartup]);
+  }, [companyName, companyId, companyDomain, matchQuality, isStartup]);
 
   // Open a LinkedIn search in new tab
   const handleLinkedInSearch = (url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
-  // Get tier-specific description
-  const getTierDescription = (): string => {
-    switch (tier) {
-      case 'A':
+  const getMatchQualityDescription = (): string => {
+    switch (matchQuality) {
+      case 'role_match':
         return 'Recruiters and hiring managers for your target role';
-      case 'B':
+      case 'skills_match':
         return 'Recruiters and potential peers in similar roles';
-      case 'C':
+      case 'explore':
         return 'Key decision makers to explore opportunities';
       default:
         return 'Suggested contacts';
@@ -214,7 +212,7 @@ export default function SuggestedContacts({
           </button>
         </div>
         <p className="text-xs text-gray-500 mt-1">
-          {getTierDescription()}
+          {getMatchQualityDescription()}
         </p>
       </div>
 

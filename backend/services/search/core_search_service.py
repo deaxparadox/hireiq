@@ -28,6 +28,8 @@ reranking context only (Story 16), not as database WHERE filters. See PRIORITIZA
 
 from dataclasses import dataclass, field
 from typing import Dict, List, Any, Optional, Literal, Set, Tuple
+
+from services.search.apply_now_contract import compute_apply_now_distribution
 import asyncio
 import hashlib
 import json
@@ -92,30 +94,21 @@ class CoreSearchResult:
     """
     Result contract for core search.
 
-    Contains companies with tier A/B/C, tier distribution, and metadata.
+    Sprint 3b Story 1: Apply Now only — companies are eligibility A/B internally
+    (tier field on dicts); HTTP layers strip `tier` and use apply_now_distribution.
 
     TRANSPARENCY (GPT 5.2): Includes profile_fallback_used and profile_fallback_fields
     so the UI can inform users when their profile is used for tier classification.
     """
     success: bool
     companies: List[Dict]
-    tier_distribution: Dict[str, int]
+    apply_now_distribution: Dict[str, int]
     normalized_fields: Dict[str, Any]
     retrieval_metadata: Dict[str, Any]
     error: Optional[str] = None
     # Transparency metadata (GPT 5.2)
     profile_fallback_used: bool = False
     profile_fallback_fields: List[str] = field(default_factory=list)
-
-
-def _compute_tier_distribution(companies: List[Dict]) -> Dict[str, int]:
-    """Compute tier distribution from companies list."""
-    distribution = {"A": 0, "B": 0, "C": 0}
-    for company in companies:
-        tier = company.get("tier", "C")
-        if tier in distribution:
-            distribution[tier] += 1
-    return distribution
 
 
 _SEARCH_PIPELINE_TIMEOUT = 15.0
@@ -164,7 +157,7 @@ async def execute_core_search(
         return CoreSearchResult(
             success=False,
             companies=[],
-            tier_distribution={"A": 0, "B": 0, "C": 0},
+            apply_now_distribution={"role_match": 0, "skills_match": 0},
             normalized_fields=search_input.normalized_fields or search_input.raw_fields or {},
             retrieval_metadata={"mode": mode, "timed_out": True},
             error="Search took too long. Please try a more specific query.",
@@ -553,6 +546,14 @@ async def _execute_core_search_impl(
                     c["tier_reason"] = "Tiering unavailable"
             logger.warning(f"[{thread_id}] Tiering unavailable: {client_error}")
 
+        # Sprint 3b Story 1: Apply Now list — keep only companies with ≥1 matching open job (A/B).
+        _pre_apply_now = len(tiered_companies)
+        tiered_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+        if _pre_apply_now != len(tiered_companies):
+            logger.info(
+                f"[{thread_id}] Apply Now filter: kept {len(tiered_companies)}/{_pre_apply_now} companies"
+            )
+
         # ============================================================
         # STEP 4.5: Story 11 threshold actions (recruiter-style selectivity)
         # Filter out low-confidence companies before sending to frontend.
@@ -625,17 +626,19 @@ async def _execute_core_search_impl(
         # Apply limit
         final_companies = tiered_companies[:limit]
 
-        # Compute tier distribution
-        tier_distribution = _compute_tier_distribution(final_companies)
+        apply_now_distribution = compute_apply_now_distribution(final_companies)
 
         elapsed_time = time.time() - start_time
         logger.info(f"[{thread_id}] Core search complete in {elapsed_time:.2f}s")
-        logger.info(f"[{thread_id}] Tier distribution: A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']}")
+        logger.info(
+            f"[{thread_id}] Apply Now distribution: role_match={apply_now_distribution['role_match']}, "
+            f"skills_match={apply_now_distribution['skills_match']}"
+        )
 
         return CoreSearchResult(
             success=True,
             companies=final_companies,
-            tier_distribution=tier_distribution,
+            apply_now_distribution=apply_now_distribution,
             normalized_fields=normalized_fields,
             retrieval_metadata={
                 "mode": mode,
@@ -666,7 +669,7 @@ async def _execute_core_search_impl(
         return CoreSearchResult(
             success=False,
             companies=[],
-            tier_distribution={"A": 0, "B": 0, "C": 0},
+            apply_now_distribution={"role_match": 0, "skills_match": 0},
             normalized_fields=search_input.normalized_fields or search_input.raw_fields or {},
             retrieval_metadata={"mode": mode, "error": str(e)},
             error=str(e)

@@ -28,7 +28,7 @@ Usage:
         user_profile={"skills": ["Python"], "target_industry": "Finance"},
         enrich=True
     )
-    # result.success, result.companies, result.tier_distribution, etc.
+    # result.success, result.companies, result.apply_now_distribution, etc.
 """
 
 from dataclasses import dataclass, field
@@ -115,8 +115,8 @@ class BrowseResult:
     companies: List[Dict[str, Any]] = field(default_factory=list)
     total: int = 0
 
-    # Tier distribution
-    tier_distribution: Dict[str, int] = field(default_factory=dict)
+    # Sprint 3b Story 1: role_match / skills_match counts (no Tier A/B/C in API)
+    apply_now_distribution: Dict[str, int] = field(default_factory=dict)
 
     # Metadata
     enriched: bool = False
@@ -233,11 +233,12 @@ class BrowseService:
                 return BrowseResult(success=False, error_id=result.error or "search_failed")
 
             tiered_companies = result.companies
-            tier_distribution = result.tier_distribution
+            apply_now_distribution = result.apply_now_distribution
 
             logger.info(
                 f"[{thread_id}] Core search returned {len(tiered_companies)} companies "
-                f"(A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']})"
+                f"(role_match={apply_now_distribution.get('role_match', 0)}, "
+                f"skills_match={apply_now_distribution.get('skills_match', 0)})"
             )
 
             # ============================================================
@@ -271,7 +272,7 @@ class BrowseService:
                 success=True,
                 companies=transformed_companies,
                 total=len(transformed_companies),
-                tier_distribution=tier_distribution,
+                apply_now_distribution=apply_now_distribution,
                 enriched=should_enrich,
                 normalized_term=normalized_term,
                 industry_key=industry_key,
@@ -330,9 +331,14 @@ class BrowseService:
             company_id = c.get("company_id") or c.get("id")
             match_score = company_scores.get(company_id, 0) if company_scores else None
 
-            # Preserve tier information from unified tiering
-            tier = c.get("tier", "C")
+            # Sprint 3b Story 1: public browse payload uses match_quality (no `tier` key)
+            tier_internal = c.get("tier", "C")
             tier_reason = c.get("tier_reason", "")
+            match_quality = c.get("match_quality")
+            if not match_quality and tier_internal == "A":
+                match_quality = "role_match"
+            elif not match_quality and tier_internal == "B":
+                match_quality = "skills_match"
 
             transformed.append({
                 "id": company_id,
@@ -349,10 +355,10 @@ class BrowseService:
                 "is_trending": sort == 'trending' and idx < 3,
                 "is_new": sort == 'newest' and idx < 5,
                 "match_score": match_score,
-                # Tiering fields (critical for consistency with /chat)
-                "tier": tier,
+                # Apply Now fields (aligned with /chat panel after sanitization)
+                "match_quality": match_quality,
                 "tier_reason": tier_reason,
-                "has_matching_jobs": c.get("has_matching_jobs", tier == "A"),
+                "has_matching_jobs": c.get("has_matching_jobs", tier_internal in ("A", "B")),
                 "matching_job_count": c.get("matching_job_count", 0),  # DEPRECATED
                 "matching_jobs": c.get("matching_jobs", []),
                 "has_open_jobs": c.get("has_open_jobs", c.get("open_job_count", 0) > 0),  # Required for TierBadge

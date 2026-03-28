@@ -7,6 +7,8 @@
 import React from 'react';
 
 export interface TierBadgeInput {
+  /** Sprint 3b Story 1: preferred over legacy tier letter */
+  match_quality?: 'role_match' | 'skills_match' | 'explore';
   tier?: 'A' | 'B' | 'C';
   is_verified?: boolean;
   has_matching_jobs?: boolean;
@@ -77,16 +79,17 @@ export function computeVerifiedStatus(input: TierBadgeInput): boolean {
  * Canonical tier badge logic - DO NOT DUPLICATE this logic elsewhere.
  * All surfaces (Chat, Matches, Kanban) must use this function.
  *
- * CAREER INTELLIGENCE MATCHING (GPT 5.2):
- * - Tier A: "Jobs For You" - shows role_match_job_count with honest label
- * - Tier B: "Jobs Using Your Skills" - shows skills_match_job_count
- * - Tier C: "Companies to Explore" - career intelligence/unverified
+ * Sprint 3b Story 1 (Apply Now):
+ * - role_match: strong role / O*NET-aligned open roles
+ * - skills_match: open roles using your skills (weaker role line-up)
+ * Legacy tier A/B/C still supported for saved Kanban data.
  *
  * KEY INVARIANT: DB companies (source='db' OR company_id present) should
  * NEVER display "Unverified". They should show job-related status instead.
  */
 export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
   const {
+    match_quality,
     tier,
     has_matching_jobs,
     matching_job_count,
@@ -99,43 +102,54 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
   // Compute verified status from provenance fields
   const isVerified = computeVerifiedStatus(input);
 
-  // Tier A: "Jobs For You" - Role matches (HONEST LABEL per GPT 5.2)
-  if (tier === 'A' && has_matching_jobs) {
-    // Prefer new role_match_job_count, fallback to matching_job_count
-    const count = role_match_job_count ?? matching_job_count ?? 0;
+  const isRoleApply =
+    match_quality === 'role_match' ||
+    (tier === 'A' && has_matching_jobs !== false);
+  const isSkillsApply = match_quality === 'skills_match' || tier === 'B';
+  const isExplore = match_quality === 'explore';
 
-    // Use SHORT label for badge, put tier_reason in tooltip for details
-    const label = `${count} role match${count !== 1 ? 'es' : ''}`;
+  // Apply Now — role match quality
+  if (isRoleApply) {
+    const count = role_match_job_count ?? matching_job_count ?? 0;
+    const label =
+      count > 0
+        ? `Apply now · ${count} role match${count !== 1 ? 'es' : ''}`
+        : 'Apply now · Role fit';
 
     return {
-      label: label,
+      label,
       bgClass: 'bg-emerald-50',
       textClass: 'text-emerald-700',
       borderClass: 'border-emerald-100',
-      tooltip: tier_reason || `${count} open position${count !== 1 ? 's' : ''} matching your target role`,
+      tooltip:
+        tier_reason ||
+        `${count} open position${count !== 1 ? 's' : ''} matching your target role`,
       showPulse: true,
     };
   }
 
-  // Tier B: "Jobs Using Your Skills" - Skills matches (HONEST LABEL per GPT 5.2)
-  // INVARIANT: Tier B = has skills-matching jobs (by definition). If no jobs → Tier C.
-  if (tier === 'B') {
+  // Apply Now — skills match quality
+  if (isSkillsApply) {
     const skillsCount = skills_match_job_count ?? 0;
-    // Use SHORT label for badge: "1 skill match", "2 skill matches"
-    const label = skillsCount > 0 ? `${skillsCount} skill match${skillsCount !== 1 ? 'es' : ''}` : 'Skill matches';
+    const label =
+      skillsCount > 0
+        ? `Apply now · ${skillsCount} skill match${skillsCount !== 1 ? 'es' : ''}`
+        : 'Apply now · Skills fit';
 
     return {
-      label: label,
+      label,
       bgClass: 'bg-amber-50',
       textClass: 'text-amber-700',
       borderClass: 'border-amber-100',
-      tooltip: tier_reason || 'Company has jobs using your skills, but not your target role',
+      tooltip:
+        tier_reason ||
+        'Open roles use your skills; role title may differ from your target role',
     };
   }
 
-  // Verified company without tier data: check if job matching actually ran
+  // Verified company without Apply Now / tier data: check if job matching actually ran
   // UI CONTRACT: Only show "No matching jobs" when we KNOW job matching ran and returned 0
-  if (isVerified && !tier) {
+  if (isVerified && !tier && !match_quality) {
     // Check for explicit job signals indicating job matching ran
     const jobMatchingRan = (
       has_matching_jobs !== undefined ||  // Explicit boolean from backend
@@ -165,9 +179,8 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
     };
   }
 
-  // Tier C: "Companies to Explore" - Career intelligence (GPT 5.2)
-  // Shows why this company is worth exploring even without direct job matches
-  if (tier === 'C') {
+  // Explore (public) / legacy Tier C — career intelligence, no Apply Now job line-up
+  if (isExplore || tier === 'C') {
     // Use tier_reason from backend if available (e.g., "Adjacent to EV Charging")
     const label = tier_reason || 'Company to explore';
 
@@ -213,13 +226,19 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
 export function isViewJobsDisabled(input: TierBadgeInput): boolean {
   const isVerified = computeVerifiedStatus(input);
 
-  // Tier C: No matching jobs - hide jobs section
-  // These companies have jobs but none match user's role OR skills
-  if (input.tier === 'C') {
+  if (
+    input.match_quality === 'role_match' ||
+    input.match_quality === 'skills_match' ||
+    input.tier === 'A' ||
+    input.tier === 'B'
+  ) {
+    return false;
+  }
+
+  if (input.match_quality === 'explore' || input.tier === 'C') {
     return true;
   }
 
-  // Unverified companies also don't show jobs
   return !isVerified;
 }
 

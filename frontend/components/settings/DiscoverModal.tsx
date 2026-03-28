@@ -8,7 +8,7 @@ import { X, Building2, Sparkles, Target } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
-import OpportunityCard from '../opportunities/OpportunityCard';
+import CompaniesPanel from '../companies/CompaniesPanel';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
 import MatchesOnboarding from '../ui/MatchesOnboarding';
@@ -95,8 +95,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       if (response.ok) {
         const data = await response.json();
         // Extract company IDs from saved companies
-        const ids = (data.saved_companies || []).map((c: any) =>
-          c.company_id || c.id || c.company_name || c.name
+        const list = data.companies || data.saved_companies || [];
+        const ids = list.map(
+          (c: any) => c.company_id || c.id || c.company_name || c.name
         );
         setSavedCompanyIds(ids);
         debugLog('📋 Loaded saved companies:', ids.length);
@@ -180,9 +181,15 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
             salary_range: company.salary_range,
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
-            // Tier fields - badge color and label
-            tier: company.tier,                         // 'A', 'B', or 'C'
-            tier_reason: company.tier_reason,           // Tooltip text
+            match_quality: company.match_quality,
+            tier:
+              company.tier ??
+              (company.match_quality === 'role_match'
+                ? 'A'
+                : company.match_quality === 'skills_match'
+                  ? 'B'
+                  : undefined),
+            tier_reason: company.tier_reason,
             is_verified: company.is_verified,
             has_matching_jobs: company.has_matching_jobs,
             matching_job_count: company.matching_job_count,
@@ -412,40 +419,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-                    {companies.map((company, index) => {
-                      const companyId = company.company_id || company.id || company.name;
-                      return (
-                        <OpportunityCard
-                          key={company.id || company.company_id || `${company.name}-${index}`}
-                          compact
-                          opportunity={{
-                            ...company,
-                            type: 'company',
-                            industry: company.industry || 'Unknown',
-                            // Map enrichment fields
-                            whyYouFit: company.match_reasons?.[0],
-                            positioningAdvice: company.positioning_advice,
-                          } as Company}
-                          onSave={handleSaveCompany}
-                          isSaved={savedCompanyIds.includes(companyId)}
-                          showMatchReasonsProminent={true}
-                          showGraphEnrich={showGraphEnrich}
-                          onCardClick={() => {
-                            if (company.website) {
-                              window.open(
-                                company.website.startsWith('http')
-                                  ? company.website
-                                  : `https://${company.website}`,
-                                '_blank',
-                                'noopener,noreferrer'
-                              );
-                            }
-                          }}
-                        />
-                      );
-                    })}
-                  </div>
+                  <CompaniesPanel
+                    companies={companies as Company[]}
+                    showMatchReasonsProminent
+                    showGraphEnrich={showGraphEnrich}
+                    compact
+                    savedCompanyIds={savedCompanyIds}
+                    onSave={handleSaveCompany}
+                  />
                 )}
 
                 {/* Results count - Premium Badge Design */}

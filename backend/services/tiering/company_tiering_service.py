@@ -33,7 +33,7 @@ Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scor
 
 import logging
 from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
-from datetime import datetime  # timedelta removed: 60-day filter disabled for parity
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 
 from services.search.job_matching_service import (
@@ -501,6 +501,8 @@ class TieredCompany(TypedDict, total=False):
 
     # Tier fields (REQUIRED)
     tier: Literal["A", "B", "C"]
+    # Sprint 3b Story 1: public match quality (no Tier letters in HTTP payloads)
+    match_quality: Optional[Literal["role_match", "skills_match"]]
     composite_score: Optional[int]  # Story 11: 0-100 score used for threshold actions
     agent_action: Optional[Literal["auto_draft", "recommend", "watchlist", "ignore"]]
     tier_reason: Optional[str]  # Human-readable reason (e.g., "3 jobs for QA Engineers")
@@ -1409,6 +1411,13 @@ class CompanyTieringService:
         role_match_count = len(jobs_by_class.get("A", [])) if jobs_by_class else 0
         skills_match_count = len(jobs_by_class.get("B", [])) if jobs_by_class else 0
 
+        # Sprint 3b Story 1: surface match quality for Apply Now (parallel to internal tier)
+        match_quality: Optional[str] = None
+        if tier == "A":
+            match_quality = "role_match"
+        elif tier == "B":
+            match_quality = "skills_match"
+
         # Build the tiered company
         tiered: TieredCompany = {
             # Core fields
@@ -1458,6 +1467,9 @@ class CompanyTieringService:
             "graph_score": company.get("graph_score"),
             "graph_why": company.get("graph_why"),
         }
+
+        if match_quality is not None:
+            tiered["match_quality"] = match_quality
 
         # CONTRACT ASSERTION: Verify tier fields in dev/test only
         self._assert_tier_contract(tiered)
@@ -1574,6 +1586,34 @@ class CompanyTieringService:
                 salary_points = 10.0 if best_max >= min_salary else 0.0
                 score += salary_points
 
+        # Sprint 3b Story 1: job freshness via first_seen_at / posted_at (runtime only)
+        freshness_points = 0.0
+        jobs_by_class_f = company.get("jobs_by_class") or {}
+        jobs_f = list(jobs_by_class_f.get("A", [])) + list(jobs_by_class_f.get("B", []))
+        now = datetime.now(timezone.utc)
+        for job in jobs_f[:8]:
+            raw_ts = job.get("first_seen_at") or job.get("posted_at") or job.get("last_seen_at")
+            if not raw_ts or not isinstance(raw_ts, str):
+                continue
+            try:
+                ts = raw_ts.replace("Z", "+00:00")
+                dt = datetime.fromisoformat(ts)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                age = now - dt
+                if age <= timedelta(days=2):
+                    freshness_points = max(freshness_points, 5.0)
+                elif age <= timedelta(days=7):
+                    freshness_points = max(freshness_points, 2.0)
+            except (ValueError, TypeError):
+                continue
+        score += freshness_points
+
+        # Growth signal: funded companies (Sprint 2c funding_stage on company row)
+        fs = str(company.get("funding_stage") or "").strip().lower()
+        if fs and fs not in ("unknown", "n/a", "none"):
+            score += min(3.0, 3.0)
+
         # Deal-breaker is a hard exclusion if triggered.
         deal_breakers = user_profile.get("deal_breakers") or []
         if deal_breakers:
@@ -1643,6 +1683,15 @@ class CompanyTieringService:
             # 3. Verified companies with jobs but NO matches (has_open_jobs=True, has_matching_jobs=False)
             if company.get("has_matching_jobs") is not False:
                 errors.append("Tier C must have has_matching_jobs=False")
+
+        # Sprint 3b Story 1: match_quality aligns with internal eligibility tier
+        mq = company.get("match_quality")
+        if tier == "A" and mq != "role_match":
+            errors.append("Tier A must set match_quality=role_match")
+        elif tier == "B" and mq != "skills_match":
+            errors.append("Tier B must set match_quality=skills_match")
+        elif tier == "C" and mq is not None:
+            errors.append("Tier C must not set match_quality")
 
         if errors:
             # Log minimal info: company_id + name + error list (no full payload/PII)

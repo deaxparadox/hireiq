@@ -12,6 +12,7 @@ import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
 import { Spinner } from '../ui/ios-spinner';
+import { deriveIndustryDisplay } from '../opportunities/industryTranslator';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -107,8 +108,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       if (response.ok) {
         const data = await response.json();
-        const ids = (data.saved_companies || []).map((c: any) =>
-          c.company_id || c.id || c.company_name || c.name
+        const list = data.companies || data.saved_companies || [];
+        const ids = list.map(
+          (c: any) => c.company_id || c.id || c.company_name || c.name
         );
         setSavedCompanyIds(ids);
       }
@@ -306,10 +308,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             match_reasons: company.match_reasons,
             positioning_advice: company.positioning_advice,
             relevance_score: company.relevance_score,
-            // Tier fields - CRITICAL for consistent badge display
-            // These determine the badge color and label in TierBadge.tsx
-            tier: company.tier,                         // 'A', 'B', or 'C'
-            tier_reason: company.tier_reason,           // e.g., "1 job using Python, Node.js" (shown in tooltip)
+            match_quality: company.match_quality,
+            tier:
+              company.tier ??
+              (company.match_quality === 'role_match'
+                ? 'A'
+                : company.match_quality === 'skills_match'
+                  ? 'B'
+                  : undefined),
+            tier_reason: company.tier_reason,
             is_verified: company.is_verified,
             has_matching_jobs: company.has_matching_jobs,
             matching_job_count: company.matching_job_count,

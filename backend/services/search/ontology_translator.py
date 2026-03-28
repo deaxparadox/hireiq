@@ -1,8 +1,11 @@
 """
-Ontology Runtime Translator (Sprint 2b Story 3)
+Ontology Runtime Translator (Sprint 2b Story 3; Sprint 3b Story 1 alignment)
 
 Bridges ontology concepts (industry/profession keys) to PredictLeads-native
-search fields (jobs.categories, jobs.onet_family) at runtime.
+search fields (jobs.categories, jobs.onet_code / jobs.onet_family) at runtime.
+
+Sprint 3b Story 1 (Apply Now): use ``translate_profession_to_onet`` and
+``translate_industry_to_categories`` when building open-job queries — no derived DB columns.
 
 Important:
 - This module does NOT write derived fields to the database.

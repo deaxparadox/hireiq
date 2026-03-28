@@ -15,6 +15,8 @@ import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
 import { Spinner } from '../ui/ios-spinner';
 import { API_URL } from '@/lib/config';
+import { matchQualityFromCompanyData } from '@/lib/matchQuality';
+import type { SavedCompany } from '../opportunities/mappers';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
@@ -42,59 +44,6 @@ function KanbanPanel({
       <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto py-0">{children}</div>
     </div>
   );
-}
-
-interface SavedCompany {
-  id: string;
-  company_id?: string;
-  company_data: {
-    id?: string;
-    name: string;
-    industry?: string;
-    location?: string;
-    location_data?: Array<{ city?: string; country?: string; region?: string }>;
-    categories?: string[];
-    description?: string;
-    website?: string;
-    domain?: string;
-    open_job_count?: number;
-    salary_range?: string;
-    match_reasons?: string[];
-    positioning_advice?: string[];
-    relevance_score?: number;
-    source?: string;
-    // Tier fields
-    tier?: 'A' | 'B' | 'C';
-    is_verified?: boolean;
-    has_matching_jobs?: boolean;
-    matching_job_count?: number;
-    has_open_jobs?: boolean;
-    origin?: 'chat' | 'matches';
-    is_startup?: boolean;
-  };
-  chat_id: string;
-  search_context: {
-    query: string;
-    intent: string;
-    origin?: 'chat' | 'matches';
-    filters?: any;
-  };
-  status: CompanyStatus;
-  previous_status?: CompanyStatus;
-  source: 'db' | 'llm';
-  saved_at: string;
-  status_updated_at: string;
-  // Phase 1 Tracking fields
-  contacted_at?: string;  // When user reached out to someone at this company
-  applied_at?: string;
-  application_source?: 'linkedin' | 'company_site' | 'referral' | 'indeed' | 'email' | 'other';
-  external_job_url?: string;
-  application_notes?: string;
-  follow_up_date?: string;
-  last_activity_at?: string;
-  rejection_reason?: string;
-  rejection_reason_detail?: string;
-  rejected_at?: string;
 }
 
 interface SavedCompaniesKanbanProps {
@@ -989,7 +938,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                           domain: currentNetworkingContext.company.company_data.domain,
                           industry: currentNetworkingContext.company.company_data.industry,
                           location: currentNetworkingContext.company.company_data.location,
-                          tier: currentNetworkingContext.company.company_data.tier || 'B',
+                          match_quality: matchQualityFromCompanyData(
+                            currentNetworkingContext.company.company_data
+                          ),
                           signals: currentNetworkingContext.company.company_data.match_reasons || [],
                         }}
                         job={currentNetworkingContext.job ? {

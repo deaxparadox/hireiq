@@ -165,16 +165,16 @@ async def execute_search_node(
             state["query_results"] = {
                 "companies": result.companies,
                 "success": True,
-                "tier_distribution": result.tier_distribution,
+                "apply_now_distribution": result.apply_now_distribution,
                 "retrieval_metadata": result.retrieval_metadata,
                 # Profile fallback transparency (GPT 5.2)
                 "profile_fallback_used": result.profile_fallback_used,
                 "profile_fallback_fields": result.profile_fallback_fields
             }
+            ad = result.apply_now_distribution
             logger.info(
                 f"[{thread_id}]   Search complete: {len(result.companies)} companies "
-                f"(A={result.tier_distribution['A']}, B={result.tier_distribution['B']}, "
-                f"C={result.tier_distribution['C']})"
+                f"(role_match={ad.get('role_match', 0)}, skills_match={ad.get('skills_match', 0)})"
             )
             if result.profile_fallback_used:
                 logger.info(f"[{thread_id}]   Profile fallback used for: {result.profile_fallback_fields}")
