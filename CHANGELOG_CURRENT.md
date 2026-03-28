@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Sprint 3c Story 2: Voice bot profile-aware session length (2026-03-28)
+- `backend/agents/database.py`: `get_user_profile(user_id)` for `user_profiles` lookup.
+- `backend/agents/voice_agent.py`: `CV_PREFILLED_NORTH_STAR` (resume on file, no `target_role` yet — preferences-focused, no name/work-history re-ask); expanded `RETURN_SESSION_NORTH_STAR` with `{target_role}` welcome-back copy; `_summarize_skills`, `_profile_has_cv_prefill`; `get_prompt()` branches new vs CV-prefill vs returning; `Assistant` stores `user_profile` and uses `get_prompt(user_profile)`; `my_agent` uses `fetch_user_profile_row` and passes profile into `Assistant` + `generate_reply`.
+
+#### Sprint 3c Story 1: Frontend CV upload flow (2026-03-28)
+- `ResumeTab.tsx`: `userToken` prop (with legacy `authToken` alias); upload states `idle` | `uploading` | `success` | `error` with spinner, `CheckCircleIcon`, `ExclamationTriangleIcon`; client-side PDF/DOCX + 5 MB checks.
+- On successful `POST /user/upload-resume`, parsed resume fields apply to the form via `onFieldChange` (education/work entries get stable `id`s; `skillsInput` synced). User edits then saves with existing `PUT /user/profile` (no auto-save).
+- `ProfileModal.tsx`: passes `userToken` to `ResumeTab`. Optional `apply-resume-merge` UI removed here; merge endpoint remains on the backend for other callers.
+
 #### Sprint 3 Story 15: Resume processing pipeline (GDPR-safe) (2026-03-28)
 - Local PII detection/redaction: `backend/utils/cv_pii.py` (regex + optional spaCy `en_core_web_sm`; GPE/LOC only in contact zones).
 - Text extraction + Gemini structural parse: `backend/services/resume_parser.py` (`structured_llm` from `core/llm`, no extra `genai.configure`).

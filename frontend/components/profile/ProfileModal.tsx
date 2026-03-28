@@ -742,24 +742,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   <ResumeTab
                     profileData={profileData}
                     onFieldChange={handleFieldChange}
-                    authToken={userToken}
-                    onResumeApplied={async () => {
-                      if (!userToken) return;
-                      lastProfileFetchAt.current = 0;
-                      try {
-                        const response = await fetch(`${API_URL}/user/profile`, {
-                          headers: { Authorization: `Bearer ${userToken}` },
-                        });
-                        if (!response.ok) return;
-                        const data = await response.json();
-                        const profile = data.profile || {};
-                        setProfileData({ ...profile });
-                        onProfileUpdate?.(profile);
-                        (portfolioCacheClearRef as { clearCache?: () => void }).clearCache?.();
-                      } catch (e) {
-                        debugError('Refetch profile after resume:', e);
-                      }
-                    }}
+                    userToken={userToken}
                   />
                 </div>
               )}

@@ -6,6 +6,9 @@ import {
   PlusIcon,
   TrashIcon,
   DocumentArrowUpIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  ArrowPathIcon,
 } from '@heroicons/react/24/outline';
 import { API_URL } from '@/lib/config';
 import { useToast } from '../ui/Toast';
@@ -37,8 +40,10 @@ interface ResumeTabProps {
   profileData: Record<string, any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onFieldChange: (key: string, value: any) => void;
+  /** Sprint 3c Story 1: Bearer token for upload-resume (same as ProfileModal `userToken`) */
+  userToken?: string | null;
+  /** @deprecated use userToken */
   authToken?: string | null;
-  onResumeApplied?: () => void | Promise<void>;
 }
 
 // Generate unique IDs
@@ -50,18 +55,44 @@ const yearOptions = ['Select year', ...Array.from({ length: 50 }, (_, i) => (cur
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
+type CvUploadStatus = 'idle' | 'uploading' | 'success' | 'error';
+
+function formatApiDetail(detail: unknown): string {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((x: { msg?: string }) => (typeof x?.msg === 'string' ? x.msg : JSON.stringify(x)))
+      .join('; ');
+  }
+  return 'Request failed';
+}
+
+/** Count populated resume buckets for Sprint 3c Story 1 success copy */
+function countParsedResumeFields(parsed: Record<string, unknown>): number {
+  let n = 0;
+  for (const k of ['resume_full_name', 'resume_email', 'current_role', 'working_language_pref']) {
+    const v = parsed[k];
+    if (v != null && String(v).trim()) n += 1;
+  }
+  for (const k of ['resume_education', 'resume_work_experience', 'resume_skills', 'quantified_achievements']) {
+    const v = parsed[k];
+    if (Array.isArray(v) && v.length > 0) n += 1;
+  }
+  return n;
+}
+
 const ResumeTab: React.FC<ResumeTabProps> = ({
   profileData,
   onFieldChange,
+  userToken,
   authToken,
-  onResumeApplied,
 }) => {
   const toast = useToast();
-  type UploadPhase = 'idle' | 'uploading' | 'parsing' | 'applying';
-  const [uploadPhase, setUploadPhase] = React.useState<UploadPhase>('idle');
-  const [uploadError, setUploadError] = React.useState<string | null>(null);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [reviewDraft, setReviewDraft] = React.useState<Record<string, any> | null>(null);
+  const bearerToken = (userToken ?? authToken)?.trim() ?? '';
+
+  const [uploadStatus, setUploadStatus] = React.useState<CvUploadStatus>('idle');
+  const [uploadMessage, setUploadMessage] = React.useState('');
+  const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
 
   // Local state for skills input to allow free typing with spaces
   const [skillsInput, setSkillsInput] = React.useState<string>('');
@@ -189,74 +220,121 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
+  /** Sprint 3c Story 1: push parsed CV into parent form (user reviews + Save with PUT) */
+  const applyParsedCvToForm = React.useCallback(
+    (parsed: Record<string, unknown>) => {
+      const p = parsed || {};
+      const str = (v: unknown) => (v == null ? '' : String(v).trim());
+
+      if (str(p.resume_full_name)) onFieldChange('resume_full_name', str(p.resume_full_name));
+      if (str(p.resume_email)) onFieldChange('resume_email', str(p.resume_email));
+      if (str(p.current_role)) onFieldChange('current_role', str(p.current_role));
+      if (str(p.working_language_pref))
+        onFieldChange('working_language_pref', str(p.working_language_pref));
+
+      const eduRaw = p.resume_education;
+      if (Array.isArray(eduRaw) && eduRaw.length > 0) {
+        const education = eduRaw.map((edu: Record<string, unknown>) => ({
+          id: String(edu.id || generateId()),
+          school: String(edu.school ?? ''),
+          degree: String(edu.degree ?? ''),
+          major: String(edu.major ?? ''),
+          startYear: String(edu.startYear ?? edu.start_year ?? ''),
+          endYear: String(edu.endYear ?? edu.end_year ?? ''),
+          gpa: String(edu.gpa ?? ''),
+        }));
+        onFieldChange('resume_education', education);
+      }
+
+      const workRaw = p.resume_work_experience;
+      if (Array.isArray(workRaw) && workRaw.length > 0) {
+        const work = workRaw.map((w: Record<string, unknown>) => ({
+          id: String(w.id || generateId()),
+          company: String(w.company ?? ''),
+          role: String(w.role ?? ''),
+          startYear: String(w.startYear ?? w.start_year ?? ''),
+          endYear: String(w.endYear ?? w.end_year ?? ''),
+          city: String(w.city ?? ''),
+          country: String(w.country ?? ''),
+          description: String(w.description ?? ''),
+        }));
+        onFieldChange('resume_work_experience', work);
+      }
+
+      const skillsRaw = p.resume_skills;
+      if (Array.isArray(skillsRaw) && skillsRaw.length > 0) {
+        const skills = skillsRaw.map((s: unknown) => String(s).trim()).filter(Boolean);
+        onFieldChange('resume_skills', skills);
+        setSkillsInput(skills.join(', '));
+        setSkillsInitialized(true);
+      }
+
+      const qaRaw = p.quantified_achievements;
+      if (Array.isArray(qaRaw) && qaRaw.length > 0) {
+        const qa = qaRaw.map((x: unknown) => String(x).trim()).filter(Boolean);
+        onFieldChange('quantified_achievements', qa);
+      }
+    },
+    [onFieldChange]
+  );
+
+  const resetCvUploadUi = () => {
+    setUploadStatus('idle');
+    setUploadMessage('');
+    setParsedFieldCount(0);
+  };
+
   const validateAndUpload = async (file: File) => {
-    setUploadError(null);
+    setUploadMessage('');
     const lower = file.name.toLowerCase();
     if (!lower.endsWith('.pdf') && !lower.endsWith('.docx')) {
-      setUploadError('Please upload a PDF or DOCX file.');
+      setUploadStatus('error');
+      setUploadMessage('Please upload a PDF or DOCX file.');
       return;
     }
     if (file.size > MAX_RESUME_BYTES) {
-      setUploadError('File must be 5 MB or smaller.');
+      setUploadStatus('error');
+      setUploadMessage('File must be 5 MB or smaller.');
       return;
     }
-    if (!authToken?.trim()) {
-      setUploadError('Sign in required to upload a resume.');
+    if (!bearerToken) {
+      setUploadStatus('error');
+      setUploadMessage('Sign in required to upload a resume.');
       return;
     }
-    setUploadPhase('uploading');
+
+    setUploadStatus('uploading');
     try {
       const fd = new FormData();
       fd.append('file', file);
-      setUploadPhase('parsing');
       const res = await fetch(`${API_URL}/user/upload-resume`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${authToken}` },
+        headers: { Authorization: `Bearer ${bearerToken}` },
         body: fd,
       });
-      const data = await res.json().catch(() => ({}));
+      const data = (await res.json().catch(() => ({}))) as {
+        detail?: unknown;
+        parsed_profile?: Record<string, unknown>;
+      };
       if (!res.ok) {
-        const msg = typeof data.detail === 'string' ? data.detail : 'Upload failed';
-        throw new Error(msg);
+        throw new Error(formatApiDetail(data.detail) || 'Upload failed');
       }
-      setReviewDraft(data.parsed_profile || {});
-      toast.success('Resume parsed', 'Review extracted fields below, then apply to your profile.');
+      const parsed = data.parsed_profile || {};
+      applyParsedCvToForm(parsed);
+      const n = countParsedResumeFields(parsed);
+      setParsedFieldCount(n);
+      setUploadStatus('success');
+      setUploadMessage(
+        n > 0
+          ? `Parsed ${n} field group${n === 1 ? '' : 's'} from your CV. Review and edit below, then save.`
+          : 'CV parsed; add or fix details below, then save.'
+      );
+      toast.success('CV parsed', 'Fields below were filled from your file. Save when ready.');
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Upload failed';
-      setUploadError(msg);
-      toast.error('Resume upload failed', msg);
-    } finally {
-      setUploadPhase('idle');
-    }
-  };
-
-  const handleApplyReview = async () => {
-    if (!reviewDraft || !authToken?.trim()) return;
-    setUploadPhase('applying');
-    setUploadError(null);
-    try {
-      const res = await fetch(`${API_URL}/user/apply-resume-merge`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`,
-        },
-        body: JSON.stringify({ candidate_profile: reviewDraft }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        const msg = typeof data.detail === 'string' ? data.detail : 'Could not save';
-        throw new Error(msg);
-      }
-      setReviewDraft(null);
-      toast.success('Profile updated', 'Resume data merged into your profile.');
-      await onResumeApplied?.();
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Apply failed';
-      setUploadError(msg);
-      toast.error('Apply failed', msg);
-    } finally {
-      setUploadPhase('idle');
+      setUploadStatus('error');
+      setUploadMessage(msg);
+      toast.error('CV upload failed', msg);
     }
   };
 
@@ -330,11 +408,12 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         </div>
       </div>
 
-      {/* Resume Upload — Story 15: GDPR-safe parse + review before merge */}
+      {/* Sprint 3c Story 1 + Story 15 backend: CV upload → form populate → user Save (PUT) */}
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>Resume file</h3>
         <p className="text-sm text-[var(--color-text-secondary)] mb-3">
-          PDF or DOCX, max 5 MB. Text is processed locally to remove contact details before AI extraction; nothing is stored until you confirm.
+          PDF or DOCX, max 5 MB. Contact details are processed on our servers before AI reads the text.
+          Nothing is stored until you click Save on your profile.
         </p>
         <div
           role="button"
@@ -347,158 +426,91 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             e.stopPropagation();
           }}
           onDrop={onDropZone}
-          className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center hover:border-[var(--color-accent-light)] transition-colors"
+          className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+            uploadStatus === 'success'
+              ? 'border-emerald-400/70 bg-emerald-50/40 dark:bg-emerald-950/20'
+              : uploadStatus === 'error'
+                ? 'border-red-300 dark:border-red-800 bg-red-50/30 dark:bg-red-950/10'
+                : 'border-[var(--color-border)] hover:border-[var(--color-accent-light)]'
+          }`}
         >
-          <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" />
-          <p className="text-sm text-[var(--color-text-secondary)] mb-2">
-            {uploadPhase === 'uploading' || uploadPhase === 'parsing'
-              ? uploadPhase === 'uploading'
-                ? 'Uploading…'
-                : 'Parsing resume (this may take a few seconds)…'
-              : uploadPhase === 'applying'
-                ? 'Saving merged profile…'
-                : 'Drag and drop your resume here, or choose a file'}
-          </p>
+          {uploadStatus === 'uploading' && (
+            <>
+              <ArrowPathIcon className="w-10 h-10 text-[var(--color-accent)] mx-auto mb-3 animate-spin" aria-hidden />
+              <p className="text-sm font-medium text-[var(--color-text-primary)] mb-1">Parsing your CV…</p>
+              <p className="text-xs text-[var(--color-text-secondary)]">This usually takes a few seconds</p>
+            </>
+          )}
+
+          {uploadStatus === 'success' && (
+            <>
+              <CheckCircleIcon className="w-10 h-10 text-emerald-600 dark:text-emerald-400 mx-auto mb-3" aria-hidden />
+              <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200 mb-1">
+                {parsedFieldCount > 0
+                  ? `Parsed ${parsedFieldCount} field group${parsedFieldCount === 1 ? '' : 's'} from your CV`
+                  : 'CV processed'}
+              </p>
+              <p className="text-xs text-[var(--color-text-secondary)] mb-4">{uploadMessage}</p>
+              <button
+                type="button"
+                onClick={() => resetCvUploadUi()}
+                className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+              >
+                Upload a different CV
+              </button>
+            </>
+          )}
+
+          {uploadStatus === 'error' && (
+            <>
+              <ExclamationTriangleIcon className="w-10 h-10 text-red-600 dark:text-red-400 mx-auto mb-3" aria-hidden />
+              <p className="text-sm font-medium text-red-800 dark:text-red-200 mb-1">Could not parse this file</p>
+              <p className="text-xs text-[var(--color-text-secondary)] mb-4">{uploadMessage}</p>
+              <button
+                type="button"
+                onClick={() => resetCvUploadUi()}
+                className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+              >
+                Try again
+              </button>
+            </>
+          )}
+
+          {uploadStatus === 'idle' && (
+            <>
+              <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" aria-hidden />
+              <p className="text-sm text-[var(--color-text-secondary)] mb-2">
+                Drag and drop your resume here, or choose a file
+              </p>
+            </>
+          )}
+
           <input
             ref={fileInputRef}
             type="file"
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="hidden"
             id="resume-upload"
+            disabled={uploadStatus === 'uploading'}
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) void validateAndUpload(file);
               e.target.value = '';
             }}
           />
-          <label
-            htmlFor="resume-upload"
-            className={`inline-block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-              authToken
-                ? 'bg-[var(--color-accent)] text-white cursor-pointer hover:bg-[var(--color-accent-hover)]'
-                : 'bg-[var(--color-border)] text-[var(--color-text-muted)] cursor-not-allowed'
-            }`}
-          >
-            Choose file
-          </label>
+          {uploadStatus === 'idle' && (
+            <label
+              htmlFor="resume-upload"
+              className={`inline-block mt-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                bearerToken
+                  ? 'bg-[var(--color-accent)] text-white cursor-pointer hover:bg-[var(--color-accent-hover)]'
+                  : 'bg-[var(--color-border)] text-[var(--color-text-muted)] cursor-not-allowed'
+              }`}
+            >
+              Choose file
+            </label>
+          )}
         </div>
-        {uploadError && (
-          <p className="mt-2 text-sm text-red-600 dark:text-red-400">{uploadError}</p>
-        )}
-
-        {reviewDraft && (
-          <div className="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 space-y-4">
-            <h4 className="font-semibold text-[var(--color-text-primary)]">Review before applying</h4>
-            <p className="text-xs text-[var(--color-text-secondary)]">
-              Edit anything that looks wrong. Applying uses merge rules: empty profile fields are filled; lists are updated when the resume has more entries. Search preferences are never changed from your resume.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label className={labelClass}>Full name (from resume)</label>
-                <input
-                  className={inputClass}
-                  value={reviewDraft.resume_full_name || ''}
-                  onChange={(e) =>
-                    setReviewDraft((d) => ({ ...(d ?? {}), resume_full_name: e.target.value }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Email (from resume)</label>
-                <input
-                  type="email"
-                  className={inputClass}
-                  value={reviewDraft.resume_email || ''}
-                  onChange={(e) =>
-                    setReviewDraft((d) => ({ ...(d ?? {}), resume_email: e.target.value }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Current role</label>
-                <input
-                  className={inputClass}
-                  value={reviewDraft.current_role || ''}
-                  onChange={(e) =>
-                    setReviewDraft((d) => ({ ...(d ?? {}), current_role: e.target.value }))
-                  }
-                />
-              </div>
-              <div>
-                <label className={labelClass}>Working languages</label>
-                <input
-                  className={inputClass}
-                  value={reviewDraft.working_language_pref || ''}
-                  onChange={(e) =>
-                    setReviewDraft((d) => ({ ...d!, working_language_pref: e.target.value }))
-                  }
-                />
-              </div>
-            </div>
-            <div>
-              <label className={labelClass}>Skills (comma-separated)</label>
-              <input
-                className={inputClass}
-                value={
-                  Array.isArray(reviewDraft.resume_skills)
-                    ? reviewDraft.resume_skills.join(', ')
-                    : ''
-                }
-                onChange={(e) =>
-                  setReviewDraft((d) => ({
-                    ...(d ?? {}),
-                    resume_skills: e.target.value
-                      .split(',')
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  }))
-                }
-              />
-            </div>
-            <div>
-              <label className={labelClass}>Achievements / certifications (one per line)</label>
-              <textarea
-                className={`${inputClass} min-h-[100px]`}
-                value={
-                  Array.isArray(reviewDraft.quantified_achievements)
-                    ? reviewDraft.quantified_achievements.join('\n')
-                    : ''
-                }
-                onChange={(e) =>
-                  setReviewDraft((d) => ({
-                    ...(d ?? {}),
-                    quantified_achievements: e.target.value
-                      .split('\n')
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  }))
-                }
-              />
-            </div>
-            <p className="text-xs text-[var(--color-text-secondary)]">
-              We also extracted {Array.isArray(reviewDraft.resume_education) ? reviewDraft.resume_education.length : 0}{' '}
-              education and {Array.isArray(reviewDraft.resume_work_experience) ? reviewDraft.resume_work_experience.length : 0}{' '}
-              work entries. After you apply, open those sections below to review or tweak the imported rows.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => void handleApplyReview()}
-                disabled={uploadPhase !== 'idle'}
-                className="px-4 py-2 rounded-lg bg-[var(--color-accent)] text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
-              >
-                Apply to profile
-              </button>
-              <button
-                type="button"
-                onClick={() => setReviewDraft(null)}
-                className="px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm"
-              >
-                Discard
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Current Role */}

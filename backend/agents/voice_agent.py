@@ -13,7 +13,7 @@ from livekit.plugins import (
     noise_cancellation,
 )
 from openai.types.beta.realtime.session import TurnDetection
-from database import supabase_client
+from database import supabase_client, get_user_profile as fetch_user_profile_row
 
 BASE_DIR = Path(__file__).resolve().parent
 # Ensure backend root is on path so utils can be imported when agent is run from agents/
@@ -112,20 +112,113 @@ CONVERSATION STRATEGY:
 
 RETURN_SESSION_NORTH_STAR = """
 --------------------------------------------------
-SESSION OBJECTIVE (returning candidate — your North Star for THIS session)
+SESSION OBJECTIVE (Returning user — your North Star)
 --------------------------------------------------
-The candidate already has a profile. Your goal is to UPDATE their search brief based on recent activity. Focus on:
-- Have they rejected any companies? Why? (capture rejection reasons)
-- Have their preferences changed? (salary, location, remote)
-- Any new deal-breakers?
-- Timeline changes (urgency)?
-Don't re-collect information you already have. Build on it.
+This candidate has been through onboarding before. Their profile on file includes target role,
+industry, salary expectations, and preferences.
+
+YOUR GOAL: Check in and update, not re-collect:
+- Has anything changed? New target role, different industry, updated salary?
+- Any recent interviews or rejections to factor in? (capture rejection reasons if they share)
+- Any deal-breakers that have changed?
+- Updated timeline / availability?
+
+CONVERSATION STRATEGY:
+- Open warmly: "Welcome back! Last time we were looking at {target_role} roles. Is that still the direction, or has anything shifted?"
+- Keep it SHORT (about 3–5 minutes) — only update what changed
+- If nothing changed, confirm and wrap up quickly
+- Do NOT restart full onboarding or ask for basics you already have on file
+"""
+
+CV_PREFILLED_NORTH_STAR = """
+--------------------------------------------------
+SESSION OBJECTIVE (CV already uploaded — your North Star)
+--------------------------------------------------
+The candidate uploaded a CV (or has resume data on file). You already have work history,
+education, and skills in the profile.
+
+WHAT YOU ALREADY KNOW (do NOT re-ask for these):
+- Current role (summary): {current_role}
+- Skills (summary): {skills_summary}
+- Work history, education, achievements — on file unless the candidate volunteers corrections
+
+YOUR GOAL: Fill what the CV does not tell you. Focus on preferences and intent.
+
+MUST-HAVE (collect all of these in this session):
+- target_role: what they WANT next (not what they have now)
+- target_industry: industry or sector
+- min_salary_fulltime and target_salary: annual expectations (floor and aim)
+- visa_sponsorship_required: yes or no
+- availability_to_start: when they can start
+
+SHOULD-HAVE:
+- target_location, target_company_type, remote_preference, career_priority, deal_breakers
+
+CONVERSATION STRATEGY:
+- Open by acknowledging their background: you've seen their CV — mention current role and a few skills briefly, then pivot to what's next
+- Do NOT ask for work history deep-dives, education timelines, or "list your skills" — you have them
+- Go straight to target role, industries, salary, location, deal-breakers
+- Ask explicitly if anything is a hard no (deal-breakers)
+- Aim for a focused, shorter session (about 4–5 minutes)
+- Skip any greeting that asks for their name as if unknown — you have identity on file unless they want to correct it
+
+CRITICAL: Do NOT say "Let's start with your name" or equivalent. Start with the CV acknowledgment and what's next for them.
 """
 
 
+def _summarize_skills(profile: Dict[str, Any]) -> str:
+    raw = profile.get("resume_skills")
+    items: list[str] = []
+    if isinstance(raw, list):
+        items = [str(x).strip() for x in raw if x is not None and str(x).strip()]
+    elif isinstance(raw, str) and raw.strip():
+        items = [s.strip() for s in raw.replace(chr(10), ",").split(",") if s.strip()]
+    if not items:
+        return "on file"
+    tail = "…" if len(items) > 12 else ""
+    return ", ".join(items[:12]) + tail
+
+
+def _profile_has_target_role(p: Optional[Dict[str, Any]]) -> bool:
+    return bool(p and str(p.get("target_role") or "").strip())
+
+
+def _profile_has_cv_prefill(p: Optional[Dict[str, Any]]) -> bool:
+    """True when resume-like data exists but we are not in returning-user mode."""
+    if not p or _profile_has_target_role(p):
+        return False
+    skills = p.get("resume_skills")
+    if isinstance(skills, list) and len(skills) > 0:
+        return True
+    if isinstance(skills, str) and skills.strip():
+        return True
+    work = p.get("resume_work_experience")
+    if isinstance(work, list) and len(work) > 0:
+        return True
+    if isinstance(work, str) and work.strip():
+        return True
+    edu = p.get("resume_education")
+    if isinstance(edu, list) and len(edu) > 0:
+        return True
+    if isinstance(edu, str) and edu.strip():
+        return True
+    return False
+
+
 def get_prompt(user_profile: Optional[Dict[str, Any]] = None) -> str:
-    is_returning = bool(user_profile and user_profile.get("target_role"))
-    north_star = RETURN_SESSION_NORTH_STAR if is_returning else FIRST_SESSION_NORTH_STAR
+    if not user_profile:
+        north_star = FIRST_SESSION_NORTH_STAR
+    elif _profile_has_target_role(user_profile):
+        tr = str(user_profile.get("target_role") or "your target").strip()
+        north_star = RETURN_SESSION_NORTH_STAR.format(target_role=tr)
+    elif _profile_has_cv_prefill(user_profile):
+        cr = str(user_profile.get("current_role") or "your field").strip()
+        north_star = CV_PREFILLED_NORTH_STAR.format(
+            current_role=cr,
+            skills_summary=_summarize_skills(user_profile),
+        )
+    else:
+        north_star = FIRST_SESSION_NORTH_STAR
 
     prompt = f"""
 You are an experienced professional recruiter with years of expertise in talent acquisition and career matching. 
@@ -723,10 +816,15 @@ _project_root = pathlib.Path(__file__).resolve().parent.parent.parent
 load_dotenv(_project_root / ".env")
 
 class Assistant(Agent):
-    def __init__(self, user_id: str | None = None) -> None:
-        super().__init__(instructions=get_prompt())
-        # Authenticated Supabase user_id from LiveKit participant identity (set by frontend)
+    def __init__(
+        self,
+        user_id: str | None = None,
+        user_profile: Optional[Dict[str, Any]] = None,
+    ) -> None:
+        # Sprint 3c Story 2: instructions match session type (new / CV-prefill / returning)
+        super().__init__(instructions=get_prompt(user_profile))
         self._user_id = user_id
+        self._user_profile = user_profile
     
     def convert_priority_text_to_int(self, priority_text: str) -> int:
         """
@@ -1056,15 +1154,10 @@ async def my_agent(ctx: agents.JobContext):
             logger.warning(
                 "VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)"
             )
-        # Story 8 Part B.3: Fetch existing profile for return-session North Star
-        existing_profile = None
-        if user_id:
-            try:
-                r = supabase_client.table("user_profiles").select("*").eq("user_id", user_id).execute()
-                if r.data and len(r.data) > 0:
-                    existing_profile = r.data[0]
-            except Exception as e:
-                logger.warning("VOICE AGENT: Could not fetch profile for return-session prompt: %s", e)
+        # Sprint 3c Story 2: profile drives prompt (new vs CV-prefill vs returning)
+        existing_profile = fetch_user_profile_row(user_id) if user_id else None
+        if user_id and existing_profile is None:
+            logger.debug("VOICE AGENT: No profile row yet for user_id=%s (full onboarding prompt)", _truncate_user_id(user_id))
         # Story 8 Part A: VAD tuning — reduce false triggers, avoid cutting first word, allow mid-sentence pauses
         session = AgentSession(
             llm=openai.realtime.RealtimeModel(
@@ -1082,7 +1175,7 @@ async def my_agent(ctx: agents.JobContext):
         )
         await session.start(
             room=ctx.room,
-            agent=Assistant(user_id=user_id),
+            agent=Assistant(user_id=user_id, user_profile=existing_profile),
             room_options=room_io.RoomOptions(
                 text_output=room_io.TextOutputOptions(sync_transcription=False),
                 audio_input=room_io.AudioInputOptions(
@@ -1091,7 +1184,7 @@ async def my_agent(ctx: agents.JobContext):
             ),
         )
         await session.generate_reply(
-            instructions=get_prompt(user_profile=existing_profile),
+            instructions=get_prompt(existing_profile),
             allow_interruptions=True,
         )
 
