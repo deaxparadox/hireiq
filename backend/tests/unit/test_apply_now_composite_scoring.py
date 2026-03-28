@@ -1,0 +1,104 @@
+"""Unit tests for Sprint 3b Story 2 Apply Now composite scoring."""
+
+from types import SimpleNamespace
+
+from services.tiering.apply_now_composite_scoring import (
+    compute_apply_now_composite_score,
+    _role_match_component_for_job,
+    _freshness_component,
+)
+
+
+def _mv_item(key: str, label: str) -> SimpleNamespace:
+    return SimpleNamespace(
+        industry_key=key,
+        industry_name=key,
+        opportunity_label=label,
+    )
+
+
+def test_insufficient_data_all_nulls_returns_zero():
+    company = {
+        "name": "Acme",
+        "tier": "A",
+        "has_matching_jobs": True,
+        "jobs_by_class": {"A": [], "B": []},
+    }
+    score, br = compute_apply_now_composite_score(
+        company,
+        {},
+        {},
+        None,
+        None,
+    )
+    assert score == 0
+    assert br.get("insufficient_data") is True
+
+
+def test_role_match_onet_exact():
+    job = {
+        "title": "Random",
+        "onet_code": "15-1252.00",
+        "categories": [],
+        "tags": [],
+    }
+    s = _role_match_component_for_job(
+        job,
+        "software_developers",
+        None,
+        set(),
+    )
+    assert s == 1.0
+
+
+def test_freshness_recent_job():
+    from datetime import datetime, timezone
+
+    now = datetime.now(timezone.utc)
+    iso = now.isoformat().replace("+00:00", "Z")
+    jobs = [{"first_seen_at": iso}]
+    fscore, fnull = _freshness_component(jobs)
+    assert fnull is False
+    assert fscore == 1.0
+
+
+def test_weighted_score_with_mock_market_view():
+    company = {
+        "name": "Beta Corp",
+        "tier": "A",
+        "has_matching_jobs": True,
+        "industry": "Technology",
+        "location": "Berlin, Germany",
+        "location_data": [{"city": "Berlin", "country": "Germany"}],
+        "jobs_by_class": {
+            "A": [
+                {
+                    "title": "Software Engineer",
+                    "onet_code": "15-1252.00",
+                    "categories": ["software_development", "engineering"],
+                    "tags": ["Python"],
+                    "first_seen_at": "2026-03-27T00:00:00Z",
+                    "location": "Berlin",
+                }
+            ],
+            "B": [],
+        },
+    }
+    mv = SimpleNamespace(
+        industries=[
+            _mv_item("information", "high_leverage"),
+        ]
+    )
+    search_context = {"target_location": "Berlin", "target_industry": "Technology"}
+    user_profile = {"resume_skills": ["Python"], "deal_breakers": []}
+    score, br = compute_apply_now_composite_score(
+        company,
+        search_context,
+        user_profile,
+        mv,
+        "software_developers",
+    )
+    assert br.get("insufficient_data") is False
+    assert 40 <= score <= 100
+    assert "role_match" in br
+    assert "market_opportunity" in br

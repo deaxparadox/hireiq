@@ -21,8 +21,10 @@ export interface MatchingJob {
   status?: string;
   posted_at?: string;      // When job was originally posted
   last_seen_at?: string;   // When PredictLeads last verified job is open
+  first_seen_at?: string;  // Listing freshness (Sprint 2c / composite scoring)
   relevance_reason?: string;  // Why this job matches the user
   source_url?: string;     // LinkedIn/external URL to apply
+  onet_code?: string;      // O*NET code (Sprint 3b Story 3 match line)
   // Story 7 (Sprint 2c): extended job fields
   tags?: string[];
   recruiter_name?: string;
@@ -72,6 +74,8 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   /** Legacy internal eligibility class; may persist on saved companies from older sessions */
   tier?: Tier;
   composite_score?: number; // Story 11: 0-100 numeric score for threshold actions
+  /** Sprint 3b Story 2 — weighted component breakdown (optional on API). */
+  score_breakdown?: Record<string, unknown> | null;
   agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
   tier_reason?: string;  // Human-readable tier reason (e.g., "3 jobs for QA Engineers")
   is_verified?: boolean;

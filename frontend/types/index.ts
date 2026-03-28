@@ -47,7 +47,9 @@ export interface CompanyData {
   naics6_codes?: string[];
   revenue_range?: string;
   composite_score?: number;
+  score_breakdown?: Record<string, unknown> | null;
   agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
+  match_quality?: 'role_match' | 'skills_match' | 'explore';
 }
 
 /**
@@ -69,6 +71,8 @@ export interface JobData {
   source_url?: string;
   posted_at?: string;
   last_seen_at?: string;
+  first_seen_at?: string;
+  onet_code?: string;
   tags?: string[];
   recruiter_name?: string;
   recruiter_title?: string;

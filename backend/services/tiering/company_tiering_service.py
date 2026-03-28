@@ -40,6 +40,7 @@ from services.search.job_matching_service import (
     compute_job_relevance_reason,
     _match_role_with_ontology,  # Shared role matching logic (ontology-based)
 )
+from services.tiering.apply_now_composite_scoring import compute_apply_now_composite_score
 
 logger = logging.getLogger(__name__)
 
@@ -504,6 +505,7 @@ class TieredCompany(TypedDict, total=False):
     # Sprint 3b Story 1: public match quality (no Tier letters in HTTP payloads)
     match_quality: Optional[Literal["role_match", "skills_match"]]
     composite_score: Optional[int]  # Story 11: 0-100 score used for threshold actions
+    score_breakdown: Optional[Dict[str, Any]]  # Sprint 3b Story 2 weighted components
     agent_action: Optional[Literal["auto_draft", "recommend", "watchlist", "ignore"]]
     tier_reason: Optional[str]  # Human-readable reason (e.g., "3 jobs for QA Engineers")
     is_verified: bool
@@ -527,6 +529,9 @@ class TieredCompany(TypedDict, total=False):
 
     # Pass-through fields (preserved from input)
     industry: Optional[str]
+    specialties: Optional[List[str]]
+    employees_min: Optional[int]
+    employees_max: Optional[int]
     location_data: Optional[List[Dict[str, Any]]]
     company_name_full: Optional[str]
     description_short: Optional[str]
@@ -842,6 +847,9 @@ class CompanyTieringService:
 
         # Story 5 Step 3: Market opportunity scoring within tiers
         # Sort by opportunity_score (sweet_spot first) then by overall_score
+        # Sprint 3b Story 2: reuse market_view + profession_key for Apply Now composite scoring.
+        story2_market_view = None
+        story2_profession_key = None
         target_role_for_market = search_context.get("target_role") or (user_profile.get("target_role") if user_profile else None)
         if target_role_for_market:
             try:
@@ -853,9 +861,11 @@ class CompanyTieringService:
                 profession_key = role_meta.get("key", target_role_for_market)
                 if not profession_key:
                     profession_key = str(target_role_for_market).lower().replace(" ", "_")
+                story2_profession_key = profession_key
                 market_view = portfolio_service._build_market_view(
                     target_role_for_market, profession_key, target_role_for_market
                 )
+                story2_market_view = market_view
                 if market_view and market_view.industries:
                     # Map: sweet_spot=6, high_leverage=5, niche=4, competitive=3, hot_crowded=2, tough=1
                     opportunity_score_map = {
@@ -931,13 +941,32 @@ class CompanyTieringService:
         result.extend(tier_c_no_jobs)  # Verified companies with 0 jobs
         result.extend(tier_c_companies)  # Unverified (LLM) companies
 
-        # Story 11: Attach a numeric 0-100 composite score for threshold-based actions.
+        # Story 11 + Sprint 3b Story 2: composite score (weighted formula for Apply Now A/B).
         for tiered_company in result:
-            tiered_company["composite_score"] = self._compute_composite_score(
-                company=tiered_company,
-                search_context=search_context,
-                user_profile=user_profile or {},
-            )
+            if tiered_company.get("tier") in ("A", "B") and tiered_company.get("has_matching_jobs"):
+                score, breakdown = compute_apply_now_composite_score(
+                    tiered_company,
+                    search_context,
+                    user_profile or {},
+                    story2_market_view,
+                    story2_profession_key,
+                )
+                tiered_company["composite_score"] = score
+                tiered_company["score_breakdown"] = breakdown
+            else:
+                tiered_company["composite_score"] = self._compute_composite_score_legacy(
+                    company=tiered_company,
+                    search_context=search_context,
+                    user_profile=user_profile or {},
+                )
+                tiered_company["score_breakdown"] = None
+
+        # Sprint 3b Story 2: sort Apply Now buckets by composite (desc) within tier order.
+        def _final_apply_now_sort_key(c: Dict[str, Any]) -> Tuple[int, int]:
+            tier_pri = {"A": 0, "B": 1, "C": 2}.get(str(c.get("tier", "C")), 2)
+            return tier_pri, -(int(c.get("composite_score") or 0))
+
+        result.sort(key=_final_apply_now_sort_key)
 
         # Apply max_companies limit
         return result[:max_companies]
@@ -981,8 +1010,12 @@ class CompanyTieringService:
             # SIGNAL QUALITY NOTE:
             # - language: Job-specific language requirement
             # - salary_min/max: Available for future salary filtering
+            # Sprint 3b Story 2: onet + first_seen_at + structured job locations for composite scoring.
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, description, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, salary_min_usd, salary_max_usd, categories, tags, source_url'
+                'id, company_id, title, description, seniority, location, location_data, status, '
+                'posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, '
+                'salary_min_usd, salary_max_usd, categories, tags, onet_code, onet_family, '
+                'onet_occupation, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).limit(MAX_TOTAL_JOBS).execute()
@@ -1451,6 +1484,9 @@ class CompanyTieringService:
             # Pass-through fields
             "industry": company.get("industry") or (industries[0] if industries else None),
             "categories": company.get("categories"),
+            "specialties": company.get("specialties"),
+            "employees_min": company.get("employees_min"),
+            "employees_max": company.get("employees_max"),
             "open_job_count": company.get("open_job_count"),
             "salary_range": company.get("salary_range"),
             "location_data": company.get("location_data"),
@@ -1476,14 +1512,15 @@ class CompanyTieringService:
 
         return tiered
 
-    def _compute_composite_score(
+    def _compute_composite_score_legacy(
         self,
         company: Dict[str, Any],
         search_context: Dict[str, Any],
         user_profile: Dict[str, Any],
     ) -> int:
         """
-        Story 11: compute a 0-100 score used by threshold actions.
+        Story 11 legacy additive score for Tier C / non-Apply-Now rows.
+        Apply Now (Tier A/B with matching jobs) uses Sprint 3b Story 2 weighted formula instead.
         Formula:
         tier_base + graph_score + skill_overlap + location_match + salary_fit
         If any deal-breaker triggers, return 0.

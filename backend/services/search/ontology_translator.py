@@ -301,3 +301,64 @@ def translate_onet_to_profession(onet_code: str) -> str:
         return "financial_analysts"
     return "software_developers"
 
+
+# Profession key -> PredictLeads job categories for category-alignment scoring (Sprint 3b Story 2).
+PROFESSION_TO_PL_CATEGORIES: Dict[str, List[str]] = {
+    "software_developers": ["software_development", "engineering", "it", "data_science"],
+    "data_scientists": ["data_science", "it", "software_development"],
+    "data_analysts": ["data_science", "it", "finance"],
+    "financial_analysts": ["finance", "accounting"],
+    "accountants": ["accounting", "finance"],
+    "marketing_managers": ["marketing", "advertising"],
+    "sales_representatives": ["sales", "retail"],
+    "product_managers": ["software_development", "marketing", "engineering"],
+    "project_managers": ["engineering", "construction", "it"],
+    "ux_designers": ["software_development", "media", "advertising"],
+    "nurses": ["healthcare", "medical"],
+    "physicians": ["medical", "healthcare"],
+    "mechanical_engineers": ["engineering", "manufacturing"],
+    "civil_engineers": ["engineering", "construction"],
+    "electrical_engineers": ["engineering", "manufacturing"],
+    "lawyers": ["legal"],
+    "teachers": ["education", "training"],
+}
+
+
+def translate_profession_to_pl_categories(profession_key: str) -> List[str]:
+    """
+    Map ontology profession key -> PredictLeads categories for overlap with jobs.categories.
+
+    Sprint 3b Story 2 (Apply Now composite): category_alignment uses this + target industry.
+    """
+    key = _norm_key(profession_key)
+    mapped = PROFESSION_TO_PL_CATEGORIES.get(key)
+    if mapped:
+        return _dedupe_keep_order([c for c in mapped if c in PL_CATEGORIES])
+    # Fallback: infer from O*NET families (same rough domain)
+    onet = translate_profession_to_onet(key)
+    if any(o.startswith("15-12") for o in onet):
+        return _dedupe_keep_order(["software_development", "engineering", "it"])
+    if any(o.startswith("15-20") for o in onet):
+        return _dedupe_keep_order(["data_science", "it"])
+    if any(o.startswith("13-20") or o.startswith("13-201") for o in onet):
+        return _dedupe_keep_order(["finance", "accounting"])
+    return _dedupe_keep_order(["software_development", "engineering", "it"])
+
+
+def translate_user_industry_phrase_to_categories(phrase: Optional[str]) -> List[str]:
+    """
+    Best-effort: user-facing industry string -> PL categories via ontology industry key.
+    """
+    if not phrase or not str(phrase).strip():
+        return []
+    try:
+        from core.ontology_cache import get_ontology_cache
+
+        cache = get_ontology_cache()
+        _, meta = cache.normalize_term(str(phrase).strip(), "industries")
+        key = meta.get("key") or _norm_key(str(phrase))
+        return translate_industry_to_categories(str(key))
+    except Exception:
+        logger.debug("Industry phrase→categories fallback for %r", phrase)
+        return translate_industry_to_categories(_norm_key(str(phrase)))
+

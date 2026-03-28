@@ -230,3 +230,27 @@ def sort_companies_by_graph_score(
             companies,
             key=lambda c: -c.get("graph_score", 0.0)
         )
+
+
+def industry_key_from_job_categories(categories: List[str], thread_id: str = "unknown") -> str:
+    """
+    Sprint 3b Story 2: derive ontology-style industry key from PredictLeads job categories.
+
+    Used by Apply Now composite (market opportunity) when company row lacks industry_key.
+    Delegates to ``services.search.ontology_translator.translate_categories_to_industry``.
+    """
+    if not categories:
+        return ""
+    try:
+        from services.search.ontology_translator import translate_categories_to_industry
+
+        return translate_categories_to_industry(
+            [str(c).strip().lower() for c in categories if c]
+        )
+    except Exception as e:
+        logger.debug(
+            "[%s] industry_key_from_job_categories failed: %s",
+            thread_id,
+            e,
+        )
+        return ""

@@ -554,6 +554,17 @@ async def _execute_core_search_impl(
                 f"[{thread_id}] Apply Now filter: kept {len(tiered_companies)}/{_pre_apply_now} companies"
             )
 
+        # Sprint 3b Story 2: minimum composite floor for Apply Now (weighted 0–100 score).
+        _pre_floor = len(tiered_companies)
+        tiered_companies = [
+            c for c in tiered_companies if int(c.get("composite_score") or 0) >= 40
+        ]
+        if _pre_floor != len(tiered_companies):
+            logger.info(
+                f"[{thread_id}] Apply Now composite floor (>=40): "
+                f"kept {len(tiered_companies)}/{_pre_floor} companies"
+            )
+
         # ============================================================
         # STEP 4.5: Story 11 threshold actions (recruiter-style selectivity)
         # Filter out low-confidence companies before sending to frontend.

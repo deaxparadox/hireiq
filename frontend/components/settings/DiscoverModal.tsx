@@ -44,13 +44,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
-  // Server-driven feature flags from browse API response
-  const [showGraphEnrich, setShowGraphEnrich] = useState<boolean | undefined>(undefined);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
   const [showNudgeModal, setShowNudgeModal] = useState(false);
   const [nudgeReason, setNudgeReason] = useState<NudgeReason>(NUDGE_REASONS.SAVE);
   const [nudgeCompanyName, setNudgeCompanyName] = useState<string | undefined>();
+  /** Sprint 3b Story 3: highlight job tags that match resume skills */
+  const [userSkills, setUserSkills] = useState<string[]>([]);
 
   // Helper to show nudge modal with reason and optional company context
   const showNudge = useCallback((reason: NudgeReason, companyName?: string) => {
@@ -113,6 +113,33 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       fetchSavedCompanies();
     }
   }, [isOpen, fetchSavedCompanies]);
+
+  // Load skills for Apply Now tag highlighting (Sprint 3b Story 3)
+  useEffect(() => {
+    if (!isOpen || !session?.access_token) {
+      setUserSkills([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/user/profile`, {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        const profile = data.profile || data;
+        const raw = profile?.resume_skills;
+        const list = Array.isArray(raw) ? raw.map((s: unknown) => String(s)) : [];
+        if (!cancelled) setUserSkills(list);
+      } catch {
+        if (!cancelled) setUserSkills([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, session?.access_token]);
 
   // Handle save/unsave company
   // Uses requireAuth helper for consistent auth gating across the app
@@ -270,10 +297,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         // - match_reasons: Why user fits this company
         // - positioning_advice: How to position yourself
         // - career_intelligence: Skill gaps, career paths
-        // - features.show_graph_enrich: Enable graph ranking UI (Week 1)
         setCompanies(data.companies || []);
-        // Store server-driven feature flags for UI rendering
-        setShowGraphEnrich(data.features?.show_graph_enrich);
       } else {
         setError('Companies browse feature coming soon');
         setCompanies([]);
@@ -421,9 +445,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <CompaniesPanel
                     companies={companies as Company[]}
-                    showMatchReasonsProminent
-                    showGraphEnrich={showGraphEnrich}
-                    compact
+                    userSkills={userSkills}
                     savedCompanyIds={savedCompanyIds}
                     onSave={handleSaveCompany}
                   />
