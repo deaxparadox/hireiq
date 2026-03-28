@@ -16,7 +16,10 @@ class PortfolioRequest(BaseModel):
 class PersonaBlock(BaseModel):
     """Top-level pitch block: headline + LLM pitch + credibility badge"""
     headline: str                          # e.g. "Operations Director → CTO in Deep Tech"
-    pitch: str                             # 2-3 sentence LLM-generated pitch
+    pitch: str                             # Sprint 3c Story 4: 4-6 sentence recruiter-style brief
+    skills_identity: Optional[str] = None  # 1-sentence skills archetype (ontology-derived, no LLM)
+    experience_level: Optional[str] = None  # Human-readable seniority line
+    experience_level_tag: Optional[str] = None  # Machine tag: early_career | mid_level | senior_ic | manager | director | vp | c_level
     ai_verified: bool                      # True if user has assessment data
     credibility_score: Optional[float] = None  # overall_credibility score, None if no assessment
     ai_verified_description: Optional[str] = None  # Explains what AI Verified means
