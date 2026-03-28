@@ -449,10 +449,14 @@ if __name__ == "__main__":
     import multiprocessing
 
     port = int(os.getenv("PORT", 8000))
-    # Story 9: multi-worker only when Postgres checkpointer is used (set POSTGRES_CHECKPOINT_URL)
+    # Story 9: multi-worker when Postgres checkpointer is used — but single worker in DEBUG dev
+    # (otherwise cpu_count()*2+1 spawns many processes and confuses local debugging).
     workers = 1
-    if os.getenv("POSTGRES_CHECKPOINT_URL"):
+    _debug = os.getenv("DEBUG", "").strip().lower() in ("true", "1", "yes")
+    if os.getenv("POSTGRES_CHECKPOINT_URL") and not _debug:
         workers = int(os.getenv("UVICORN_WORKERS", min(multiprocessing.cpu_count() * 2 + 1, 17)))
+    elif os.getenv("POSTGRES_CHECKPOINT_URL") and _debug:
+        workers = max(1, int(os.getenv("UVICORN_WORKERS", "1")))
 
     kwargs = {
         "app": "main:app" if workers > 1 else app,

@@ -241,8 +241,10 @@ class Settings(BaseSettings):
 # Create settings instance
 settings = Settings()
 
-# Sprint 3c Story 3: LangSmith receives full prompts — force off in production deployments
-if str(os.getenv("SENTRY_ENVIRONMENT", os.getenv("ENVIRONMENT", ""))).strip().lower() == "production":
+# LangSmith: keep tracing off in local dev (DEBUG) and production — prompts may contain profile context
+_debug_env = os.getenv("DEBUG", "").strip().lower() in ("true", "1", "yes")
+_prod_env = str(os.getenv("SENTRY_ENVIRONMENT", os.getenv("ENVIRONMENT", ""))).strip().lower() == "production"
+if _debug_env or _prod_env:
     os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
 # ---------------------------------------------------------------------------
