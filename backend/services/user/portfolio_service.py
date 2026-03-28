@@ -24,6 +24,7 @@ from models.portfolio_schemas import (
 )
 from core.llm import llm
 from config.dimension_templates import DIMENSION_TEMPLATES
+from utils.pii import prepare_profile_for_llm
 
 logger = logging.getLogger(__name__)
 
@@ -681,20 +682,18 @@ class PortfolioGeneratorService:
             except Exception as e:
                 logger.warning("Failed to build market_view: %s", e)
 
-        # 6. LLM pitch (1 call) — strip name from prompt to avoid it in pitch
-        #    Also generate market recommendation if market_view is available
+        # 6. LLM pitch (1 call) — Sprint 3c Story 3: summary from allowlisted profile only
         pitch = headline  # fallback
         try:
-            profile_summary = self._create_profile_summary(profile_data)
+            profile_summary = self._create_profile_summary(
+                prepare_profile_for_llm(profile_data)
+            )
             if len(profile_summary) >= 50:
-                # Remove name line to avoid it appearing in pitch
-                profile_summary_for_llm = re.sub(r'^Name:.*\n?', '', profile_summary, flags=re.MULTILINE)
-
                 prompt = (
                     "Write a 2-3 sentence professional pitch for this person. "
                     "Be specific, no fluff. Do not use first person. "
                     "Do not include the person's name.\n\n"
-                    f"Profile:\n{profile_summary_for_llm}\n\nPitch:"
+                    f"Profile:\n{profile_summary}\n\nPitch:"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
@@ -1162,8 +1161,10 @@ class PortfolioGeneratorService:
         if career_goal_parts:
             summary_parts.append(f"Career Goal - {' | '.join(career_goal_parts)}")
 
-        if profile_data.get("resume_full_name"):
-            summary_parts.append(f"Name: {profile_data['resume_full_name']}")
+        # Skip identity placeholders so LLM never sees a fake "name" line
+        _rn = profile_data.get("resume_full_name")
+        if _rn and _rn not in ("[CANDIDATE]", "[EMAIL]"):
+            summary_parts.append(f"Name: {_rn}")
         if profile_data.get("target_location"):
             summary_parts.append(f"Preferred Location: {profile_data['target_location']}")
         if profile_data.get("current_role"):

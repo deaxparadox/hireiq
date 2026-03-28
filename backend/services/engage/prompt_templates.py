@@ -183,9 +183,8 @@ def get_prompt(context: "DraftContext") -> str:
     # Pass all banned phrases so LLM knows to avoid them all
     banned_phrases_str = ", ".join(f'"{p}"' for p in BANNED_PHRASES)
 
-    # Use sensible fallbacks that still produce usable emails
-    # [Your name] prompts user to fill in, rather than sending "Job Seeker"
-    user_name = context.user.name if context.user.name else "[Your name]"
+    # Sprint 3c Story 3: never pass real name to the draft LLM (GDPR / third-party)
+    user_name = "[CANDIDATE]"
     user_current_role = context.user.current_role if context.user.current_role else "a professional in the field"
     contact_title = context.contact.title if context.contact.title else ""
 

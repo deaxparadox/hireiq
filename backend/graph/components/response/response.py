@@ -9,6 +9,11 @@ from core.llm import llm
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import log_workflow_summary
+from utils.pii import (
+    prepare_profile_for_llm,
+    sanitize_previous_sessions_for_llm,
+    sanitize_user_fact_sheet_for_llm,
+)
 from config.settings import Settings
 # NOTE: search_recruiters import removed - recruiters now come from parallel search in search node
 from typing import Dict, Any, List
@@ -834,8 +839,9 @@ def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str
     """Prepend cross-session facts and episodic session summaries when present."""
     import json
 
-    fs = context.get("user_fact_sheet") or {}
-    ps = context.get("previous_sessions") or []
+    # Sprint 3c Story 3: store blobs can contain voice-synced PII — sanitize before Gemini
+    fs = sanitize_user_fact_sheet_for_llm(context.get("user_fact_sheet") or {})
+    ps = sanitize_previous_sessions_for_llm(context.get("previous_sessions") or [])
     if not fs and not ps:
         return prompt
     blocks = []
@@ -1409,7 +1415,7 @@ def _build_acknowledge_info_prompt(context: Dict[str, Any]) -> str:
     prompt = f"""You are a career advisor. The user just shared some information about themselves. Acknowledge it warmly and guide them toward exploring opportunities.
 
 USER SHARED: "{user_message}"
-CURRENT PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+CURRENT PROFILE: {json.dumps(prepare_profile_for_llm(profile), indent=2) if profile else "No profile yet"}
 
 RESPONSE GUIDELINES:
 1. Acknowledge what they shared in a warm, personal way
@@ -1504,7 +1510,7 @@ FOCUS ON: Creative opportunities, arts-related roles, performance aspects, cultu
 
 USER'S REQUEST: "{user_message}"
 {company_context}
-USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+USER PROFILE: {json.dumps(prepare_profile_for_llm(profile), indent=2) if profile else "No profile yet"}
 {professional_context}
 
 PROVIDE CAREER-FOCUSED INFORMATION ABOUT THIS COMPANY:

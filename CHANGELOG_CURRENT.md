@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Sprint 3c Story 3: LLM profile sanitization + Sentry scrub (2026-03-28)
+- Added `prepare_profile_for_llm()`, `scrub_context_for_sentry()` in `backend/utils/pii.py` (allowlist + redact name/email + block visa/salary floor/private fact sheet fields).
+- Long-term memory in prompts: `sanitize_user_fact_sheet_for_llm()`, `sanitize_previous_sessions_for_llm()`, `redact_free_text_for_llm()`; `_inject_long_term_memory_prefix` uses them before `json.dumps` (`graph/components/response/response.py`).
+- Production: `config/settings.py` forces `LANGCHAIN_TRACING_V2=false` when `SENTRY_ENVIRONMENT` or `ENVIRONMENT` is `production`.
+- `workflow_monitor.py`: node execution payload logging moved to DEBUG to avoid INFO leaks.
+- Voice UI: consent checkbox required before `connect()` in `frontend/components/voice/AkiraOnboarding.tsx` and `VoiceCall.tsx`.
+- Unit tests: `backend/tests/unit/test_pii_prepare_profile.py`.
+- Wired sanitized profile into Gemini-bound prompts: `graph/components/response/response.py`, `graph/components/clarification/clarification.py`, `services/conversation/response_service.py`, `graph/components/extraction/extraction_context.py`.
+- Portfolio persona pitch uses `prepare_profile_for_llm()` before `_create_profile_summary()` (removed regex name strip).
+- Engage email draft prompts use `[CANDIDATE]` instead of real name (`services/engage/prompt_templates.py`).
+- Sentry: `before_send` scrub + scrubbed `career_advisor` scope context (`middleware/error_handler.py`); optional init enabled in `main.py` when `SENTRY_DSN_BACKEND` is set.
+- `.env.example`: default `LANGCHAIN_TRACING_V2=false` with production PII note.
+
 #### Sprint 3 Story 14: cross-session memory (LangGraph store) (2026-03-27)
 - Extended `ConversationState` with `user_fact_sheet` and `previous_sessions` (`backend/graph/state.py`).
 - `LongTermMemory`: `get_recent_session_summaries()`; helpers `persist_normalized_fields_semantic`, `maybe_persist_session_summary_episode`, `sync_voice_profile_to_semantic_store` in `backend/graph/store.py`.

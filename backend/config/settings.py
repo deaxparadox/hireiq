@@ -241,6 +241,10 @@ class Settings(BaseSettings):
 # Create settings instance
 settings = Settings()
 
+# Sprint 3c Story 3: LangSmith receives full prompts — force off in production deployments
+if str(os.getenv("SENTRY_ENVIRONMENT", os.getenv("ENVIRONMENT", ""))).strip().lower() == "production":
+    os.environ["LANGCHAIN_TRACING_V2"] = "false"
+
 # ---------------------------------------------------------------------------
 # Startup config validation: fail fast if required env vars are missing
 # ---------------------------------------------------------------------------
