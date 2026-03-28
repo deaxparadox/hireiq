@@ -18,8 +18,9 @@ Enrichment Fields Generated:
 """
 
 import asyncio
+import copy
 import logging
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from graph.components.enrichment.enrichment import _generate_match_reasons
 from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
@@ -101,6 +102,84 @@ class CompanyEnrichmentService:
     def __init__(self):
         """Initialize enrichment service"""
         self.logger = logging.getLogger(f"{__name__}.{self.__class__.__name__}")
+
+    @staticmethod
+    def get_basic_scores(
+        companies: List[Dict[str, Any]],
+        user_profile: Optional[Dict[str, Any]],
+    ) -> List[Dict[str, Any]]:
+        """
+        Sprint 3b Story 4: local browse signals only — no LLM.
+
+        Adds:
+        - match_percentage: 0–100 from composite_score / relevance_score fallback
+        - matching_skills: resume_skills ∩ job tags (matching_jobs)
+        """
+        user_skills: set = set()
+        if user_profile:
+            for s in user_profile.get("resume_skills") or []:
+                t = str(s).strip().lower()
+                if t:
+                    user_skills.add(t)
+
+        out: List[Dict[str, Any]] = []
+        for c in companies:
+            cc = copy.deepcopy(c)
+            raw = cc.get("composite_score")
+            if raw is None:
+                rs = cc.get("relevance_score")
+                if rs is not None:
+                    try:
+                        rv = float(rs)
+                        raw = int(round(rv * 100)) if rv <= 1.0 else int(round(rv))
+                    except (TypeError, ValueError):
+                        raw = None
+            try:
+                pct = int(raw) if raw is not None else 0
+            except (TypeError, ValueError):
+                pct = 0
+            cc["match_percentage"] = max(0, min(100, pct))
+
+            matched: List[str] = []
+            seen: set = set()
+            for job in cc.get("matching_jobs") or []:
+                for tag in job.get("tags") or []:
+                    tl = str(tag).strip().lower()
+                    if tl and tl in user_skills and tl not in seen:
+                        seen.add(tl)
+                        matched.append(str(tag).strip())
+                    if len(matched) >= 16:
+                        break
+                if len(matched) >= 16:
+                    break
+            cc["matching_skills"] = matched
+
+            # Drop LLM-heavy fields so browse payloads stay lean.
+            for k in ("match_reasons", "positioning_advice", "career_intelligence"):
+                cc.pop(k, None)
+            out.append(cc)
+        return out
+
+    async def get_full_enrichment(
+        self,
+        company: Dict[str, Any],
+        user_profile: Dict[str, Any],
+        target_role: Optional[str] = None,
+        user_id: Optional[str] = None,
+        cache: Optional[EnrichmentCache] = None,
+    ) -> Dict[str, Any]:
+        """
+        Sprint 3b Story 4: single-company LLM enrichment (on-demand / lazy browse).
+
+        Same prompts and pipeline as browse batch enrichment.
+        """
+        return await self._enrich_single_company(
+            company=company,
+            user_profile=user_profile,
+            target_role=target_role,
+            user_id=user_id,
+            cache=cache,
+        )
 
     async def enrich_companies_for_browse(
         self,
@@ -304,3 +383,70 @@ class CompanyEnrichmentService:
         except Exception as e:
             self.logger.error(f"❌ Enrichment failed for {company_name}: {e}")
             raise  # Re-raise for caller to handle gracefully
+
+
+def fetch_company_bundle_for_lazy_enrichment(company_id: str) -> Optional[Dict[str, Any]]:
+    """
+    Load one Supabase company row + open jobs for Story 4 on-demand enrichment.
+
+    Returns a dict shaped like a tiered company (matching_jobs, ids) or None.
+    """
+    from utils.db_auth import db_auth_manager
+
+    if not db_auth_manager.is_available():
+        logger.warning("LAZY_ENRICH: database not available")
+        return None
+
+    supabase = db_auth_manager.supabase
+    cid = str(company_id).strip()
+    try:
+        cr = supabase.table("companies").select("*").eq("id", cid).limit(1).execute()
+        if not cr.data:
+            return None
+        row = cr.data[0]
+        jr = (
+            supabase.table("jobs")
+            .select(
+                "id, company_id, title, description, seniority, location, location_data, status, "
+                "posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, "
+                "salary_min_usd, salary_max_usd, categories, tags, onet_code, onet_family, "
+                "onet_occupation, source_url"
+            )
+            .eq("company_id", cid)
+            .eq("status", "open")
+            .limit(100)
+            .execute()
+        )
+        jobs = jr.data if jr.data else []
+    except Exception as e:
+        logger.error("LAZY_ENRICH: fetch failed for %s: %s", cid, e)
+        return None
+
+    rid = row.get("id")
+    bundle: Dict[str, Any] = {
+        "id": rid,
+        "company_id": str(rid) if rid is not None else cid,
+        "name": row.get("name"),
+        "industry": row.get("industry"),
+        "description": row.get("description"),
+        "website": row.get("website"),
+        "location": row.get("location"),
+        "location_data": row.get("location_data") or [],
+        "categories": row.get("categories") or [],
+        "logo_url": row.get("logo_url"),
+        "specialties": row.get("specialties") or [],
+        "employees_min": row.get("employees_min"),
+        "employees_max": row.get("employees_max"),
+        "company_type": row.get("company_type"),
+        "founded_year": row.get("founded_year"),
+        "funding_stage": row.get("funding_stage"),
+        "open_job_count": row.get("open_job_count"),
+        "matching_jobs": jobs,
+        "matching_job_count": len(jobs),
+        "has_matching_jobs": len(jobs) > 0,
+        "has_open_jobs": len(jobs) > 0,
+        "is_verified": True,
+        "source": "db",
+        "jobs_by_class": {"A": jobs, "B": []},
+    }
+    return bundle

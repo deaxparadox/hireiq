@@ -26,7 +26,7 @@ Usage:
         industry="fintech",
         search=None,
         user_profile={"skills": ["Python"], "target_industry": "Finance"},
-        enrich=True
+        enrich=False
     )
     # result.success, result.companies, result.apply_now_distribution, etc.
 """
@@ -150,7 +150,7 @@ class BrowseService:
         industry: Optional[str] = None,
         search: Optional[str] = None,
         user_profile: Optional[Dict[str, Any]] = None,
-        enrich: bool = True,
+            enrich: bool = False,
         user_id: Optional[str] = None,
         enrichment_cache: Optional[Any] = None,
     ) -> BrowseResult:
@@ -175,7 +175,7 @@ class BrowseService:
             industry: Filter by industry category
             search: Search query for company name/description
             user_profile: User profile for personalized scoring
-            enrich: Whether to apply LLM enrichment
+            enrich: If True, run parallel LLM enrichment (legacy). Default False (Story 4 lazy browse).
             user_id: User ID for enrichment
             enrichment_cache: Optional cache for enrichment
 
@@ -242,15 +242,24 @@ class BrowseService:
             )
 
             # ============================================================
-            # STEP 3: Apply enrichment (browse-specific, optional)
+            # STEP 3: Enrichment — Sprint 3b Story 4 lazy browse default
+            # - enrich=True: legacy parallel LLM (expensive)
+            # - enrich=False: local match_percentage + matching_skills only (no LLM)
             # ============================================================
-            should_enrich = enrich and user_id and user_profile
-            if should_enrich and tiered_companies:
+            should_llm_enrich = enrich and user_id and user_profile
+            if should_llm_enrich and tiered_companies:
                 tiered_companies = await self._apply_enrichment(
                     companies=tiered_companies,
                     user_profile=user_profile,
                     user_id=user_id,
                     enrichment_cache=enrichment_cache
+                )
+            elif tiered_companies:
+                from services.enrichment.company_enrichment_service import CompanyEnrichmentService
+
+                tiered_companies = CompanyEnrichmentService.get_basic_scores(
+                    tiered_companies,
+                    user_profile if user_profile else None,
                 )
 
             # ============================================================
@@ -273,7 +282,7 @@ class BrowseService:
                 companies=transformed_companies,
                 total=len(transformed_companies),
                 apply_now_distribution=apply_now_distribution,
-                enriched=should_enrich,
+                enriched=should_llm_enrich,
                 normalized_term=normalized_term,
                 industry_key=industry_key,
                 retrieval_method="unified_core_search",
@@ -377,6 +386,20 @@ class BrowseService:
                 # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
                 "graph_score": c.get("graph_score"),
                 "graph_why": c.get("graph_why"),
+                # Sprint 3b Story 2 / 4 — scoring + lazy browse
+                "composite_score": c.get("composite_score"),
+                "score_breakdown": c.get("score_breakdown"),
+                "match_percentage": c.get("match_percentage"),
+                "matching_skills": c.get("matching_skills") or [],
+                # Sprint 2c display fields
+                "logo_url": c.get("logo_url"),
+                "company_type": c.get("company_type"),
+                "founded_year": c.get("founded_year"),
+                "specialties": c.get("specialties"),
+                "employees_min": c.get("employees_min"),
+                "employees_max": c.get("employees_max"),
+                "funding_stage": c.get("funding_stage"),
+                "social_url": c.get("social_url"),
             })
 
         return transformed

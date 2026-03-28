@@ -74,6 +74,10 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   /** Legacy internal eligibility class; may persist on saved companies from older sessions */
   tier?: Tier;
   composite_score?: number; // Story 11: 0-100 numeric score for threshold actions
+  /** Sprint 3b Story 4 — browse local match % (may mirror composite_score). */
+  match_percentage?: number;
+  /** Sprint 3b Story 4 — resume_skills ∩ job tags from browse basic scores. */
+  matching_skills?: string[];
   /** Sprint 3b Story 2 — weighted component breakdown (optional on API). */
   score_breakdown?: Record<string, unknown> | null;
   agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';

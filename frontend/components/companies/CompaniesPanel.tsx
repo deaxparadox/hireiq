@@ -13,6 +13,8 @@ export interface CompaniesPanelProps {
   companies: Company[];
   /** Highlight job tags that appear in this list (e.g. resume_skills). */
   userSkills?: string[];
+  /** Bearer token for lazy enrichment (Sprint 3b Story 4). */
+  accessToken?: string;
   /** When false, omit the “Apply now” section chrome (e.g. nested inside another heading). */
   showSectionHeader?: boolean;
   savedCompanyIds?: string[];
@@ -34,6 +36,7 @@ function sortByCompositeScore(companies: Company[]): Company[] {
 export default function CompaniesPanel({
   companies,
   userSkills,
+  accessToken,
   showSectionHeader = true,
   savedCompanyIds = [],
   onSave,
@@ -70,6 +73,7 @@ export default function CompaniesPanel({
               isSaved={savedCompanyIds.includes(String(companyId))}
               onSave={onSave}
               userSkillTerms={skillSet}
+              accessToken={accessToken}
             />
           );
         })}

@@ -47,6 +47,8 @@ export interface CompanyData {
   naics6_codes?: string[];
   revenue_range?: string;
   composite_score?: number;
+  match_percentage?: number;
+  matching_skills?: string[];
   score_breakdown?: Record<string, unknown> | null;
   agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
   match_quality?: 'role_match' | 'skills_match' | 'explore';

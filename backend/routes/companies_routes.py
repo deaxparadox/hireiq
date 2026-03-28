@@ -369,7 +369,7 @@ async def browse_companies(
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
     search: Optional[str] = None,
-    enrich: bool = True  # NEW: Enable/disable enrichment
+    enrich: bool = False  # Sprint 3b Story 4: default lazy (no LLM); set True for legacy batch enrich
 ):
     """
     Browse companies from the database (public endpoint for discovery)
@@ -382,7 +382,8 @@ async def browse_companies(
     - sort: Sort mode - 'best_match', 'trending', 'newest' (default 'best_match')
     - industry: Filter by industry category (e.g., 'technology', 'finance')
     - search: Search query to filter by company name or description
-    - enrich: Enable/disable LLM enrichment (default true)
+    - enrich: If True, run LLM enrichment for every row (legacy). Default False — use
+      GET /api/companies/{company_id}/enrichment on card expand (Story 4).
     """
     from services.user.browse_service import get_browse_service
 
@@ -471,6 +472,60 @@ async def browse_companies(
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Failed to browse companies: {str(e)}")
+
+
+@router.get("/api/companies/{company_id}/enrichment")
+async def get_company_lazy_enrichment(request: Request, company_id: str):
+    """
+    Sprint 3b Story 4: on-demand LLM enrichment for one company (lazy browse).
+
+    Requires authentication. Uses the same prompts as batch browse enrichment.
+    """
+    from services.enrichment.company_enrichment_service import (
+        CompanyEnrichmentService,
+        fetch_company_bundle_for_lazy_enrichment,
+    )
+
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required for enrichment")
+
+    cid = str(company_id).strip()
+    if not cid:
+        raise HTTPException(status_code=400, detail="Invalid company_id")
+
+    try:
+        user_profile = await get_user_profile(current_user.id)
+        if not user_profile:
+            raise HTTPException(status_code=404, detail="User profile not found")
+
+        profile_for_enrich = get_candidate_and_brief_from_profile(user_profile)
+
+        bundle = fetch_company_bundle_for_lazy_enrichment(cid)
+        if not bundle:
+            raise HTTPException(status_code=404, detail="Company not found")
+
+        service = CompanyEnrichmentService()
+        result = await service.get_full_enrichment(
+            company=bundle,
+            user_profile=profile_for_enrich,
+            target_role=profile_for_enrich.get("target_role"),
+            user_id=current_user.id,
+            cache=enrichment_cache,
+        )
+
+        return {
+            "success": True,
+            "company_id": cid,
+            "match_reasons": result.get("match_reasons"),
+            "positioning_advice": result.get("positioning_advice"),
+            "career_intelligence": result.get("career_intelligence"),
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("LAZY_ENRICH failed for %s: %s", company_id, e)
+        raise HTTPException(status_code=500, detail="Enrichment failed") from e
 
 
 @router.get("/api/companies/matches")

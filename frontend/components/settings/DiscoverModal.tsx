@@ -281,7 +281,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     setError(null);
 
     try {
-      const url = `${API_URL}/api/companies/browse?limit=8&enrich=true&sort=best_match`;
+      const url = `${API_URL}/api/companies/browse?limit=8&sort=best_match`;
 
       const response = await fetch(url, {
         method: 'GET',
@@ -446,6 +446,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                   <CompaniesPanel
                     companies={companies as Company[]}
                     userSkills={userSkills}
+                    accessToken={session?.access_token}
                     savedCompanyIds={savedCompanyIds}
                     onSave={handleSaveCompany}
                   />
