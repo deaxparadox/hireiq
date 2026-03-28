@@ -56,6 +56,7 @@ from routes import (
     unsubscribe_routes,
     livekit_routes,
     user_routes,
+    resume_routes,
     core_routes,
     schema_routes,
 )
@@ -228,6 +229,7 @@ api_v1_router.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
 api_v1_router.include_router(unsubscribe_routes.router)
 api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
 api_v1_router.include_router(user_routes.router)
+api_v1_router.include_router(resume_routes.router)
 api_v1_router.include_router(core_routes.router)
 api_v1_router.include_router(schema_routes.router)
 

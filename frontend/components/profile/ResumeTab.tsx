@@ -7,6 +7,8 @@ import {
   TrashIcon,
   DocumentArrowUpIcon,
 } from '@heroicons/react/24/outline';
+import { API_URL } from '@/lib/config';
+import { useToast } from '../ui/Toast';
 
 // Types for resume data structures
 interface Education {
@@ -35,6 +37,8 @@ interface ResumeTabProps {
   profileData: Record<string, any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onFieldChange: (key: string, value: any) => void;
+  authToken?: string | null;
+  onResumeApplied?: () => void | Promise<void>;
 }
 
 // Generate unique IDs
@@ -44,7 +48,21 @@ const generateId = () => Math.random().toString(36).substr(2, 9);
 const currentYear = new Date().getFullYear();
 const yearOptions = ['Select year', ...Array.from({ length: 50 }, (_, i) => (currentYear - i).toString()), 'Present'];
 
-const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => {
+const MAX_RESUME_BYTES = 5 * 1024 * 1024;
+
+const ResumeTab: React.FC<ResumeTabProps> = ({
+  profileData,
+  onFieldChange,
+  authToken,
+  onResumeApplied,
+}) => {
+  const toast = useToast();
+  type UploadPhase = 'idle' | 'uploading' | 'parsing' | 'applying';
+  const [uploadPhase, setUploadPhase] = React.useState<UploadPhase>('idle');
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [reviewDraft, setReviewDraft] = React.useState<Record<string, any> | null>(null);
+
   // Local state for skills input to allow free typing with spaces
   const [skillsInput, setSkillsInput] = React.useState<string>('');
   const [skillsInitialized, setSkillsInitialized] = React.useState(false);
@@ -169,6 +187,86 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
     return skillsInput.split(',').map(s => s.trim()).filter(s => s);
   };
 
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const validateAndUpload = async (file: File) => {
+    setUploadError(null);
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith('.pdf') && !lower.endsWith('.docx')) {
+      setUploadError('Please upload a PDF or DOCX file.');
+      return;
+    }
+    if (file.size > MAX_RESUME_BYTES) {
+      setUploadError('File must be 5 MB or smaller.');
+      return;
+    }
+    if (!authToken?.trim()) {
+      setUploadError('Sign in required to upload a resume.');
+      return;
+    }
+    setUploadPhase('uploading');
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      setUploadPhase('parsing');
+      const res = await fetch(`${API_URL}/user/upload-resume`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${authToken}` },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = typeof data.detail === 'string' ? data.detail : 'Upload failed';
+        throw new Error(msg);
+      }
+      setReviewDraft(data.parsed_profile || {});
+      toast.success('Resume parsed', 'Review extracted fields below, then apply to your profile.');
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Upload failed';
+      setUploadError(msg);
+      toast.error('Resume upload failed', msg);
+    } finally {
+      setUploadPhase('idle');
+    }
+  };
+
+  const handleApplyReview = async () => {
+    if (!reviewDraft || !authToken?.trim()) return;
+    setUploadPhase('applying');
+    setUploadError(null);
+    try {
+      const res = await fetch(`${API_URL}/user/apply-resume-merge`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ candidate_profile: reviewDraft }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg = typeof data.detail === 'string' ? data.detail : 'Could not save';
+        throw new Error(msg);
+      }
+      setReviewDraft(null);
+      toast.success('Profile updated', 'Resume data merged into your profile.');
+      await onResumeApplied?.();
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : 'Apply failed';
+      setUploadError(msg);
+      toast.error('Apply failed', msg);
+    } finally {
+      setUploadPhase('idle');
+    }
+  };
+
+  const onDropZone = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const f = e.dataTransfer.files?.[0];
+    if (f) void validateAndUpload(f);
+  };
+
   // Project handlers
 
   // Common input styles
@@ -232,38 +330,175 @@ const ResumeTab: React.FC<ResumeTabProps> = ({ profileData, onFieldChange }) => 
         </div>
       </div>
 
-      {/* Resume Upload */}
+      {/* Resume Upload — Story 15: GDPR-safe parse + review before merge */}
       <div className={sectionClass}>
-        <h3 className={sectionTitleClass}>Resume File</h3>
-        <div className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center hover:border-[var(--color-accent-light)] transition-colors">
+        <h3 className={sectionTitleClass}>Resume file</h3>
+        <p className="text-sm text-[var(--color-text-secondary)] mb-3">
+          PDF or DOCX, max 5 MB. Text is processed locally to remove contact details before AI extraction; nothing is stored until you confirm.
+        </p>
+        <div
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+          }}
+          onDrop={onDropZone}
+          className="border-2 border-dashed border-[var(--color-border)] rounded-lg p-6 text-center hover:border-[var(--color-accent-light)] transition-colors"
+        >
           <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" />
           <p className="text-sm text-[var(--color-text-secondary)] mb-2">
-            {profileData.resume_file_name ? (
-              <span className="text-[var(--color-accent)] font-medium">{profileData.resume_file_name}</span>
-            ) : (
-              'Upload your resume (PDF, DOC, DOCX)'
-            )}
+            {uploadPhase === 'uploading' || uploadPhase === 'parsing'
+              ? uploadPhase === 'uploading'
+                ? 'Uploading…'
+                : 'Parsing resume (this may take a few seconds)…'
+              : uploadPhase === 'applying'
+                ? 'Saving merged profile…'
+                : 'Drag and drop your resume here, or choose a file'}
           </p>
           <input
+            ref={fileInputRef}
             type="file"
-            accept=".pdf,.doc,.docx"
+            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="hidden"
             id="resume-upload"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file) {
-                onFieldChange('resume_file_name', file.name);
-                // Note: Actual file upload would need backend integration
-              }
+              if (file) void validateAndUpload(file);
+              e.target.value = '';
             }}
           />
           <label
             htmlFor="resume-upload"
-            className="inline-block px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors text-sm font-medium"
+            className={`inline-block px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              authToken
+                ? 'bg-[var(--color-accent)] text-white cursor-pointer hover:bg-[var(--color-accent-hover)]'
+                : 'bg-[var(--color-border)] text-[var(--color-text-muted)] cursor-not-allowed'
+            }`}
           >
-            Choose File
+            Choose file
           </label>
         </div>
+        {uploadError && (
+          <p className="mt-2 text-sm text-red-600 dark:text-red-400">{uploadError}</p>
+        )}
+
+        {reviewDraft && (
+          <div className="mt-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-4 space-y-4">
+            <h4 className="font-semibold text-[var(--color-text-primary)]">Review before applying</h4>
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              Edit anything that looks wrong. Applying uses merge rules: empty profile fields are filled; lists are updated when the resume has more entries. Search preferences are never changed from your resume.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className={labelClass}>Full name (from resume)</label>
+                <input
+                  className={inputClass}
+                  value={reviewDraft.resume_full_name || ''}
+                  onChange={(e) =>
+                    setReviewDraft((d) => ({ ...(d ?? {}), resume_full_name: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Email (from resume)</label>
+                <input
+                  type="email"
+                  className={inputClass}
+                  value={reviewDraft.resume_email || ''}
+                  onChange={(e) =>
+                    setReviewDraft((d) => ({ ...(d ?? {}), resume_email: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Current role</label>
+                <input
+                  className={inputClass}
+                  value={reviewDraft.current_role || ''}
+                  onChange={(e) =>
+                    setReviewDraft((d) => ({ ...(d ?? {}), current_role: e.target.value }))
+                  }
+                />
+              </div>
+              <div>
+                <label className={labelClass}>Working languages</label>
+                <input
+                  className={inputClass}
+                  value={reviewDraft.working_language_pref || ''}
+                  onChange={(e) =>
+                    setReviewDraft((d) => ({ ...d!, working_language_pref: e.target.value }))
+                  }
+                />
+              </div>
+            </div>
+            <div>
+              <label className={labelClass}>Skills (comma-separated)</label>
+              <input
+                className={inputClass}
+                value={
+                  Array.isArray(reviewDraft.resume_skills)
+                    ? reviewDraft.resume_skills.join(', ')
+                    : ''
+                }
+                onChange={(e) =>
+                  setReviewDraft((d) => ({
+                    ...(d ?? {}),
+                    resume_skills: e.target.value
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  }))
+                }
+              />
+            </div>
+            <div>
+              <label className={labelClass}>Achievements / certifications (one per line)</label>
+              <textarea
+                className={`${inputClass} min-h-[100px]`}
+                value={
+                  Array.isArray(reviewDraft.quantified_achievements)
+                    ? reviewDraft.quantified_achievements.join('\n')
+                    : ''
+                }
+                onChange={(e) =>
+                  setReviewDraft((d) => ({
+                    ...(d ?? {}),
+                    quantified_achievements: e.target.value
+                      .split('\n')
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  }))
+                }
+              />
+            </div>
+            <p className="text-xs text-[var(--color-text-secondary)]">
+              We also extracted {Array.isArray(reviewDraft.resume_education) ? reviewDraft.resume_education.length : 0}{' '}
+              education and {Array.isArray(reviewDraft.resume_work_experience) ? reviewDraft.resume_work_experience.length : 0}{' '}
+              work entries. After you apply, open those sections below to review or tweak the imported rows.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void handleApplyReview()}
+                disabled={uploadPhase !== 'idle'}
+                className="px-4 py-2 rounded-lg bg-[var(--color-accent)] text-white text-sm font-medium hover:opacity-90 disabled:opacity-50"
+              >
+                Apply to profile
+              </button>
+              <button
+                type="button"
+                onClick={() => setReviewDraft(null)}
+                className="px-4 py-2 rounded-lg border border-[var(--color-border)] text-sm"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Current Role */}

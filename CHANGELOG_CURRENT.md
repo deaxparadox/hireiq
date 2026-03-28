@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Sprint 3 Story 15: Resume processing pipeline (GDPR-safe) (2026-03-28)
+- Local PII detection/redaction: `backend/utils/cv_pii.py` (regex + optional spaCy `en_core_web_sm`; GPE/LOC only in contact zones).
+- Text extraction + Gemini structural parse: `backend/services/resume_parser.py` (`structured_llm` from `core/llm`, no extra `genai.configure`).
+- API: `POST /apiv1/user/upload-resume` (multipart PDF/DOCX, max 5 MB), `POST /apiv1/user/apply-resume-merge` (JSON `candidate_profile` after user review); router `routes/resume_routes.py`, registered in `main.py`.
+- Request size: `middleware/request_size.py` allows 6 MB `Content-Length` only for `/user/upload-resume`.
+- Merge rules: `merge_resume_candidate_fields` in `models/profile.py`; `apply_resume_merge_and_save` in `utils/db_auth.py`. SearchBrief fields are never taken from resume payload.
+- After merge: `services/saved_companies_refresh.py` re-runs `compute_company_tiers` for each saved row with a `company_id` and **writes** updated tier/scores/`matching_jobs` (trimmed) into `saved_companies.company_data`; then `resume_refresh.py` still runs a lightweight BrowseService warm.
+- Frontend: `ResumeTab.tsx` drag/drop + parse + review + apply; `ProfileModal.tsx` passes token and refetches profile after apply.
+- Dependencies: `PyPDF2`, `python-docx`, `spacy` in `requirements.txt` (run `python -m spacy download en_core_web_sm` where NER is needed).
+
 #### Sprint 3c Story 3: LLM profile sanitization + Sentry scrub (2026-03-28)
 - Added `prepare_profile_for_llm()`, `scrub_context_for_sentry()` in `backend/utils/pii.py` (allowlist + redact name/email + block visa/salary floor/private fact sheet fields).
 - Long-term memory in prompts: `sanitize_user_fact_sheet_for_llm()`, `sanitize_previous_sessions_for_llm()`, `redact_free_text_for_llm()`; `_inject_long_term_memory_prefix` uses them before `json.dumps` (`graph/components/response/response.py`).

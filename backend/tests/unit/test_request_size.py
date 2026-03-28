@@ -15,13 +15,13 @@ from starlette.responses import Response
 MAX_BODY_BYTES = 1_000_000
 
 
-def _make_request_with_content_length(content_length: int) -> Request:
+def _make_request_with_content_length(content_length: int, path: str = "/health") -> Request:
     """Build a Starlette Request with the given Content-Length header (for middleware tests)."""
     scope = {
         "type": "http",
         "method": "POST",
-        "path": "/health",
-        "raw_path": b"/health",
+        "path": path,
+        "raw_path": path.encode(),
         "headers": [[b"content-length", str(content_length).encode()]],
         "query_string": b"",
         "server": ("test", 80),
@@ -88,6 +88,29 @@ async def test_request_at_1mb_allowed():
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         r = await client.get("/health")
     assert r.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_resume_upload_path_allows_larger_body():
+    """Story 15: /apiv1/user/upload-resume may use Content-Length up to 6MB."""
+    from middleware.request_size import RequestSizeMiddleware, MAX_RESUME_UPLOAD_BYTES
+
+    async def call_next(request):
+        return Response(status_code=200)
+
+    class DummyApp:
+        pass
+
+    middleware = RequestSizeMiddleware(DummyApp())
+    req_ok = _make_request_with_content_length(
+        MAX_RESUME_UPLOAD_BYTES - 1, path="/apiv1/user/upload-resume"
+    )
+    assert (await middleware.dispatch(req_ok, call_next)).status_code == 200
+
+    req_big = _make_request_with_content_length(
+        MAX_RESUME_UPLOAD_BYTES + 1, path="/apiv1/user/upload-resume"
+    )
+    assert (await middleware.dispatch(req_big, call_next)).status_code == 413
 
 
 @pytest.mark.asyncio

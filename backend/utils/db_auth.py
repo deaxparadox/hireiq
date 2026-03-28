@@ -763,6 +763,25 @@ async def create_user_session(thread_id: str, user_id: str) -> bool:
     print(f"📝 MAIN->DB: create_user_session({thread_id}, {user_id})")
     return await db_auth_manager.create_user_session(thread_id, user_id)
 
+async def apply_resume_merge_and_save(
+    user_id: str,
+    email: str,
+    candidate_profile_patch: Dict[str, Any],
+) -> bool:
+    """
+    Sprint 3 Story 15: load stored profile, merge resume CandidateProfile fields only, persist.
+    SearchBrief / PrivateFactSheet are preserved from existing row.
+    """
+    from models.profile import merge_resume_candidate_fields, split_profile, merge_profile
+
+    existing = await get_user_profile(user_id) or {}
+    merged_flat = merge_resume_candidate_fields(existing, candidate_profile_patch or {})
+    cp, sb, pf, _ = split_profile(merged_flat)
+    full = merge_profile(cp, sb, pf)
+    cleaned = {k: v for k, v in full.items() if v is not None}
+    return await sync_profile_to_database(user_id, email, cleaned)
+
+
 async def sync_profile_to_database(user_id: str, email: str, profile_data: Dict[str, Any]) -> bool:
     """
     ENHANCED: Sync profile data to user_profiles table with all 27+ fields
