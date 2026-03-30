@@ -860,6 +860,7 @@ def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str
                 + json.dumps(fs, default=str)[:6000]
             )
         except Exception:
+            logger.exception("response._inject_long_term_memory_prefix: failed to serialize user_fact_sheet (using fallback string)")
             blocks.append("--- LONG-TERM MEMORY ---\n" + str(fs)[:4000])
     if ps:
         try:
@@ -867,6 +868,7 @@ def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str
                 "--- PREVIOUS SESSION SUMMARIES ---\n" + json.dumps(ps, default=str)[:4000]
             )
         except Exception:
+            logger.exception("response._inject_long_term_memory_prefix: failed to serialize previous_sessions (using fallback string)")
             blocks.append("--- PREVIOUS SESSION SUMMARIES ---\n" + str(ps)[:4000])
     return "\n\n".join(blocks) + "\n\n" + prompt
 

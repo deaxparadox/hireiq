@@ -1,4 +1,5 @@
 import os
+import logging
 import pathlib
 from typing import Any, Dict, Optional
 
@@ -13,6 +14,8 @@ url: str = os.getenv("SUPABASE_URL")
 key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY")
 supabase_client: Client = create_client(url, key)
 
+logger = logging.getLogger(__name__)
+
 
 def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
     """
@@ -25,4 +28,5 @@ def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
         result = supabase_client.table("user_profiles").select("*").eq("user_id", user_id).execute()
         return result.data[0] if result.data else None
     except Exception:
+        logger.exception("agents.database.get_user_profile failed for user_id=%r", user_id)
         return None

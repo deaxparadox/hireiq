@@ -452,7 +452,9 @@ def _skill_category_display(cache: Any, cat_key: str) -> str:
         if name:
             return str(name)
     except Exception:
-        pass
+        # This is a deterministic ontology lookup; log and fall back to a
+        # safe string transformation instead of swallowing errors silently.
+        logger.exception("portfolio_service: skill category lookup failed for %r", cat_key)
     return cat_key.replace("_", " ").title()
 
 
@@ -466,6 +468,8 @@ def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
 
         cache = get_ontology_cache()
     except Exception:
+        # Avoid breaking persona generation when ontology cache init fails.
+        logger.exception("portfolio_service: failed to load ontology cache for skills identity")
         cache = None
 
     if not cache:

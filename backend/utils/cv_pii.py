@@ -200,8 +200,10 @@ def redact_pii(text: str, pii: Optional[Dict[str, List[Span]]] = None) -> str:
     for _, start, end in data.get("urls", []):
         replacements.append((start, end, "[URL]"))
 
-    # Larger spans first so nested/overlapping PERSON vs email does not leave leakage
-    replacements.sort(key=lambda x: (-(x[1] - x[0]), -x[0]))
+    # IMPORTANT: Replace from right-to-left (descending start index).
+    # If we replace left-to-right, prior replacements shift string indices and
+    # later replacements may hit the wrong locations, leaving PII unredacted.
+    replacements.sort(key=lambda x: -x[0])
     out = text
     for s, e, ph in replacements:
         if s < 0 or e > len(out) or s >= e:
