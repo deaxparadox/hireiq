@@ -62,8 +62,11 @@ export default function OpportunityCard({
   // Determine card type and get tier-based color scheme
   // Story 5: industry can be omitted; use type fallback for company detection.
   const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
-  const tier = isCompany ? (opportunity as Company).tier : undefined;
-  const colorScheme = getTierColorScheme(tier);
+  const co = isCompany ? (opportunity as Company) : undefined;
+  const tierForTheme = co
+    ? co.match_quality || (co.tier === 'C' ? 'explore' : co.tier)
+    : undefined;
+  const colorScheme = getTierColorScheme(tierForTheme);
 
   // Extract "why you'd fit" from various sources
   const getWhyYouFit = (): string | undefined => {
@@ -234,7 +237,7 @@ export default function OpportunityCard({
           description={opportunity.description}
           whyYouFit={whyYouFit}
           positioningAdvice={positioningAdvice}
-          tier={tier}
+          tier={tierForTheme}
           isExpanded={isExpanded}
           industryFitExplanation={industryFitExplanation}
           industryFitShare={industryFitShare}

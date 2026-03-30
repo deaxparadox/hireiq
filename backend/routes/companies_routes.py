@@ -12,6 +12,7 @@ Contains 7 endpoints:
 - POST /api/companies/{company_name}/jobs - Get jobs for a company
 """
 
+import json
 import logging
 from datetime import datetime
 from typing import Any, Dict, Optional
@@ -76,8 +77,10 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         logger.info(f"   - Chat ID: {request.chat_id}")
         logger.info(f"   - Company ID: {request.company_id}")
         logger.info(f"   - Company Data Keys: {list(request.company_data.keys())}")
-        # Log tier info for tiering contract compliance
-        logger.info(f"   - Tier: {request.company_data.get('tier', 'N/A')}")
+        logger.info(
+            f"   - match_quality: {request.company_data.get('match_quality', 'N/A')} "
+            f"(internal tier not logged in API contract)"
+        )
         logger.info(f"   - Is Verified: {request.company_data.get('is_verified', 'N/A')}")
         logger.info(f"   - Has Matching Jobs: {request.company_data.get('has_matching_jobs', 'N/A')}")
         logger.info(f"   - Matching Job Count: {request.company_data.get('matching_job_count', 'N/A')}")
@@ -96,6 +99,13 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         if not company_name:
             raise HTTPException(status_code=400, detail="Company data must include 'name' field")
+
+        # Persist internal tier for DB/refresh jobs when client only sends public match_quality
+        from services.search.apply_now_contract import internal_tier_from_public_match_quality
+
+        mq = request.company_data.get("match_quality")
+        if mq and not request.company_data.get("tier"):
+            request.company_data["tier"] = internal_tier_from_public_match_quality(str(mq))
         
         # FIX: Handle database companies that have 'industries' array instead of 'industry' string
         if not company_industry and request.company_data.get('industries'):
@@ -316,30 +326,32 @@ async def get_saved_companies(request: Request, limit: int = 100):
             status = company.get('status', 'interested')
             status_counts[status] = status_counts.get(status, 0) + 1
 
-        # Count tier distribution from company_data (now includes backfilled)
-        tier_counts = {"A": 0, "B": 0, "C": 0}
-        for company in companies:
-            company_data = company.get('company_data', {})
-            tier = company_data.get('tier', 'C')
-            if tier in tier_counts:
-                tier_counts[tier] += 1
+        from services.search.apply_now_contract import (
+            compute_match_quality_breakdown_saved,
+            saved_company_row_for_public_api,
+            sort_key_public_match_quality,
+        )
 
-        logger.info(f"   - Status breakdown: {status_counts}")
-        logger.info(f"   - Tier breakdown: {tier_counts}")
+        # Sort by public match quality (role_match → skills_match → explore); stable within bucket
+        companies.sort(
+            key=lambda c: sort_key_public_match_quality(c.get("company_data") or {})
+        )
+        logger.info("   - Sorted by match_quality: role_match, skills_match, explore")
 
-        # Sort by tier (A first, then B, then C)
-        # Python's sort is stable, so saved_at DESC order from DB is preserved within each tier
-        tier_priority = {"A": 0, "B": 1, "C": 2}
-        companies.sort(key=lambda c: tier_priority.get(c.get('company_data', {}).get('tier', 'C'), 2))
-        logger.info(f"   - Sorted by tier: A first, then B, then C")
+        breakdown = compute_match_quality_breakdown_saved(
+            [c.get("company_data") or {} for c in companies]
+        )
+        logger.info(f"   - Match quality breakdown: {breakdown}")
+
+        public_rows = [saved_company_row_for_public_api(c) for c in companies]
 
         return {
             "success": True,
-            "companies": companies,
-            "total": len(companies),
+            "companies": public_rows,
+            "total": len(public_rows),
             "status_counts": status_counts,
-            "tier_counts": tier_counts,  # Tier distribution for dashboard
-            "user_email": current_user.email
+            "match_quality_breakdown": breakdown,
+            "user_email": current_user.email,
         }
         
     except HTTPException:
@@ -357,7 +369,7 @@ async def browse_companies(
     sort: Optional[str] = "best_match",
     industry: Optional[str] = None,
     search: Optional[str] = None,
-    enrich: bool = True  # NEW: Enable/disable enrichment
+    enrich: bool = False  # Sprint 3b Story 4: default lazy (no LLM); set True for legacy batch enrich
 ):
     """
     Browse companies from the database (public endpoint for discovery)
@@ -370,7 +382,8 @@ async def browse_companies(
     - sort: Sort mode - 'best_match', 'trending', 'newest' (default 'best_match')
     - industry: Filter by industry category (e.g., 'technology', 'finance')
     - search: Search query to filter by company name or description
-    - enrich: Enable/disable LLM enrichment (default true)
+    - enrich: If True, run LLM enrichment for every row (legacy). Default False — use
+      GET /api/companies/{company_id}/enrichment on card expand (Story 4).
     """
     from services.user.browse_service import get_browse_service
 
@@ -414,9 +427,12 @@ async def browse_companies(
         effective_industry = industry if industry is not None else result.normalized_term
 
         # Build response from service result
-        logger.info(f"   - Found: {result.total} companies (after filtering and tiering)")
-        logger.info(f"   - Tier distribution: A={result.tier_distribution.get('A', 0)}, "
-                   f"B={result.tier_distribution.get('B', 0)}, C={result.tier_distribution.get('C', 0)}")
+        logger.info(f"   - Found: {result.total} companies (after Apply Now filtering)")
+        ad = result.apply_now_distribution
+        logger.info(
+            f"   - Apply Now distribution: role_match={ad.get('role_match', 0)}, "
+            f"skills_match={ad.get('skills_match', 0)}"
+        )
 
         return {
             "success": True,
@@ -424,7 +440,7 @@ async def browse_companies(
             "companies": result.companies,
             "total": result.total,
             "enriched": result.enriched,
-            "tier_distribution": result.tier_distribution,
+            "apply_now_distribution": result.apply_now_distribution,
             "searchContext": {
                 "intent": "browse_companies",
                 "filters": {
@@ -458,6 +474,60 @@ async def browse_companies(
         raise HTTPException(status_code=500, detail=f"Failed to browse companies: {str(e)}")
 
 
+@router.get("/api/companies/{company_id}/enrichment")
+async def get_company_lazy_enrichment(request: Request, company_id: str):
+    """
+    Sprint 3b Story 4: on-demand LLM enrichment for one company (lazy browse).
+
+    Requires authentication. Uses the same prompts as batch browse enrichment.
+    """
+    from services.enrichment.company_enrichment_service import (
+        CompanyEnrichmentService,
+        fetch_company_bundle_for_lazy_enrichment,
+    )
+
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required for enrichment")
+
+    cid = str(company_id).strip()
+    if not cid:
+        raise HTTPException(status_code=400, detail="Invalid company_id")
+
+    try:
+        user_profile = await get_user_profile(current_user.id)
+        if not user_profile:
+            raise HTTPException(status_code=404, detail="User profile not found")
+
+        profile_for_enrich = get_candidate_and_brief_from_profile(user_profile)
+
+        bundle = fetch_company_bundle_for_lazy_enrichment(cid)
+        if not bundle:
+            raise HTTPException(status_code=404, detail="Company not found")
+
+        service = CompanyEnrichmentService()
+        result = await service.get_full_enrichment(
+            company=bundle,
+            user_profile=profile_for_enrich,
+            target_role=profile_for_enrich.get("target_role"),
+            user_id=current_user.id,
+            cache=enrichment_cache,
+        )
+
+        return {
+            "success": True,
+            "company_id": cid,
+            "match_reasons": result.get("match_reasons"),
+            "positioning_advice": result.get("positioning_advice"),
+            "career_intelligence": result.get("career_intelligence"),
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("LAZY_ENRICH failed for %s: %s", company_id, e)
+        raise HTTPException(status_code=500, detail="Enrichment failed") from e
+
+
 @router.get("/api/companies/matches")
 async def get_profile_matches(request: Request, limit: int = 10):
     """
@@ -474,7 +544,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
     Response includes:
     - enriched=true
     - request_id (UUID for debugging)
-    - tier_distribution (A/B counts, C only if DB has no matches)
+    - apply_now_distribution (role_match / skills_match counts)
     """
     import uuid as uuid_module
     request_id = str(uuid_module.uuid4())
@@ -668,30 +738,17 @@ async def get_profile_matches(request: Request, limit: int = 10):
             max_companies=limit * 2
         )
 
-        # Filter to Tier A/B (C only if no A/B matches)
-        tier_ab_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+        # Sprint 3b Story 1: Apply Now only — no Tier C fallback in profile matches
+        apply_now_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+        final_companies = apply_now_companies[:limit]
 
-        if not tier_ab_companies and tiered_companies:
-            # Fallback to C if no A/B matches (edge case)
-            tier_ab_companies = tiered_companies[:limit]
-            logger.warning(f"   - No Tier A/B companies, falling back to {len(tier_ab_companies)} Tier C")
-
-        # Limit results
-        final_companies = tier_ab_companies[:limit]
-
-        logger.info(f"   - After tiering: {len(final_companies)} companies (A/B preferred)")
+        logger.info(f"   - After Apply Now filter: {len(final_companies)} companies")
 
         # DEV ASSERTION: Prove DB-first for Matches
-        # If any Tier A/B companies exist, they MUST have company_id (DB-backed)
-        # Tier C fallback (no company_id) is only allowed when DB has no matches
         if final_companies and settings.debug:
-            tier_ab = [c for c in final_companies if c.get("tier") in ("A", "B")]
-            if tier_ab:
-                assert all(c.get("company_id") for c in tier_ab), \
-                    f"MATCHES CONTRACT VIOLATION: Tier A/B companies must have company_id"
-                logger.info(f"   - DB-first assertion passed: {len(tier_ab)} Tier A/B companies have company_id")
-            else:
-                logger.warning(f"   - DB empty for profile filters, using Tier C fallback")
+            assert all(c.get("company_id") for c in final_companies), \
+                "MATCHES CONTRACT VIOLATION: Apply Now companies must have company_id"
+            logger.info(f"   - DB-first assertion passed: {len(final_companies)} companies have company_id")
 
         # 7. APPLY ENRICHMENT (always on for authenticated users)
         from services.enrichment.company_enrichment_service import CompanyEnrichmentService
@@ -708,22 +765,22 @@ async def get_profile_matches(request: Request, limit: int = 10):
 
         logger.info(f"   - Enriched {len(enriched_companies)} companies")
 
-        # 8. BUILD RESPONSE
-        tier_a = sum(1 for c in enriched_companies if c.get("tier") == "A")
-        tier_b = sum(1 for c in enriched_companies if c.get("tier") == "B")
-        tier_c = sum(1 for c in enriched_companies if c.get("tier") == "C")
+        # 8. BUILD RESPONSE (public contract: no internal `tier` field)
+        from services.search.apply_now_contract import (
+            compute_apply_now_distribution,
+            sanitize_companies_for_public_api,
+        )
+
+        public_companies = sanitize_companies_for_public_api(enriched_companies)
+        apply_now_distribution = compute_apply_now_distribution(public_companies)
 
         response = {
             "success": True,
             "request_id": request_id,
-            "companies": enriched_companies,
-            "total": len(enriched_companies),
+            "companies": public_companies,
+            "total": len(public_companies),
             "enriched": True,
-            "tier_distribution": {
-                "A": tier_a,
-                "B": tier_b,
-                "C": tier_c,
-            },
+            "apply_now_distribution": apply_now_distribution,
             "profile_filters": {
                 "target_industry": target_industry,
                 "target_location": target_location,
@@ -759,6 +816,8 @@ async def update_company_status(company_id: str, request: Request):
         # Parse request body
         body = await request.json()
         new_status = body.get("status")
+        rejection_reason = body.get("rejection_reason")
+        rejection_reason_detail = body.get("rejection_reason_detail")
         
         if not new_status:
             raise HTTPException(status_code=400, detail="Status is required")
@@ -783,6 +842,19 @@ async def update_company_status(company_id: str, request: Request):
             'status_updated_at': datetime.utcnow().isoformat(),
             'last_activity_at': datetime.utcnow().isoformat(),
         }
+
+        # Story 13 (reduced): store rejection reason on close-out statuses
+        if new_status in ("rejected", "withdrawn"):
+            update_data["rejection_reason"] = rejection_reason
+            update_data["rejection_reason_detail"] = rejection_reason_detail
+            # Set rejected_at the first time we enter a close-out status (idempotent)
+            current = db_auth_manager.supabase.table('saved_companies')\
+                .select('rejected_at')\
+                .eq('id', company_id)\
+                .eq('user_id', user_id)\
+                .execute()
+            if current.data and not current.data[0].get('rejected_at'):
+                update_data["rejected_at"] = datetime.utcnow().isoformat()
 
         # Auto-set contacted_at when status changes to 'contacted' (if not already set)
         if new_status == 'contacted':

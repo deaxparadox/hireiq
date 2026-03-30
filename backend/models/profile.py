@@ -331,6 +331,9 @@ class SearchBrief(BaseModel):
     deal_breakers: Optional[List[str]] = None
     visa_sponsorship_required: Optional[str] = Field(None, max_length=10)
     availability_to_start: Optional[str] = Field(None, max_length=20)
+    confidence_threshold_auto: Optional[int] = Field(default=90, ge=0, le=100)
+    confidence_threshold_show: Optional[int] = Field(default=75, ge=0, le=100)
+    confidence_threshold_watch: Optional[int] = Field(default=60, ge=0, le=100)
 
     @validator("remote_preference")
     def validate_remote_preference(cls, v):
@@ -408,6 +411,7 @@ SEARCH_BRIEF_KEYS = frozenset({
     "target_role", "target_industry", "target_location", "target_company_type",
     "target_salary", "min_salary_fulltime", "remote_preference", "career_priority",
     "deal_breakers", "visa_sponsorship_required", "availability_to_start",
+    "confidence_threshold_auto", "confidence_threshold_show", "confidence_threshold_watch",
 })
 PRIVATE_FACT_SHEET_KEYS = frozenset({
     "other_applications", "negotiation_notes", "urgency_level", "personal_context",
@@ -495,6 +499,74 @@ def get_candidate_and_brief_from_profile(profile: Dict[str, Any]) -> Dict[str, A
     """Return CandidateProfile + SearchBrief (for persona). Never includes PrivateFactSheet."""
     out = get_candidate_profile_from_profile(profile)
     out.update(get_search_brief_from_profile(profile))
+    return out
+
+
+def merge_resume_candidate_fields(
+    existing_full_profile: Dict[str, Any],
+    resume_candidate: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Sprint 3 Story 15: merge resume-extracted CandidateProfile fields into stored profile.
+
+    Never writes SearchBrief or PrivateFactSheet keys from the resume payload.
+    Fills empty fields; for list fields prefers the longer / richer list.
+    """
+    out = dict(existing_full_profile or {})
+    if not resume_candidate:
+        return out
+
+    def _scalar_filled(v: Any) -> bool:
+        if v is None:
+            return False
+        if isinstance(v, str):
+            return bool(v.strip())
+        return True
+
+    def _listify(v: Any) -> List[Any]:
+        if v is None:
+            return []
+        if isinstance(v, list):
+            return v
+        return []
+
+    def _work_richness(items: List[Any]) -> int:
+        t = 0
+        for it in items:
+            if isinstance(it, dict):
+                t += len(str(it.get("description") or ""))
+                t += len(str(it.get("company") or ""))
+                t += len(str(it.get("role") or ""))
+        return t
+
+    incoming = {k: v for k, v in resume_candidate.items() if k in CANDIDATE_PROFILE_KEYS}
+
+    for key, new_val in incoming.items():
+        if new_val is None:
+            continue
+        old_val = out.get(key)
+
+        if key in ("resume_work_experience", "resume_education", "resume_skills", "quantified_achievements"):
+            old_l = _listify(old_val)
+            new_l = _listify(new_val)
+            if not new_l:
+                continue
+            if not old_l:
+                out[key] = new_l
+            elif len(new_l) > len(old_l):
+                out[key] = new_l
+            elif key == "resume_work_experience" and _work_richness(new_l) > _work_richness(old_l):
+                out[key] = new_l
+        elif key in ("resume_full_name", "resume_email"):
+            if isinstance(new_val, str) and new_val.strip():
+                out[key] = new_val.strip()
+        elif key in ("current_role", "working_language_pref"):
+            if _scalar_filled(new_val) and not _scalar_filled(old_val):
+                out[key] = str(new_val).strip() if isinstance(new_val, str) else new_val
+        elif key == "professional_summary":
+            if _scalar_filled(new_val) and not _scalar_filled(old_val):
+                out[key] = new_val
+
     return out
 
 
@@ -744,6 +816,9 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
         'working_language_pref': lambda x: isinstance(x, str) and len(x) > 0,
         'career_priority': lambda x: isinstance(x, str) and x in ['growth', 'stability', 'balanced'],
         'deal_breakers': lambda x: isinstance(x, list),
+        'confidence_threshold_auto': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
+        'confidence_threshold_show': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
+        'confidence_threshold_watch': lambda x: isinstance(x, (int, float)) and 0 <= int(x) <= 100,
         'quantified_achievements': lambda x: isinstance(x, list),
         'professional_summary': lambda x: isinstance(x, str) and len(x) > 0,
         # Resume

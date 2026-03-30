@@ -286,6 +286,10 @@ class ConversationState(TypedDict):
     user_id: Optional[str]
     authenticated: bool
 
+    # Cross-session memory (LangGraph store; Story 14)
+    user_fact_sheet: Optional[Dict[str, Any]]
+    previous_sessions: Optional[List[Dict[str, Any]]]
+
     # ============================================
     # WORKFLOW LIFECYCLE FIELDS
     # These fields were previously used but not declared,

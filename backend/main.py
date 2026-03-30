@@ -53,8 +53,10 @@ from routes import (
     tracking_routes,
     email_routes,
     email_webhooks,
+    unsubscribe_routes,
     livekit_routes,
     user_routes,
+    resume_routes,
     core_routes,
     schema_routes,
 )
@@ -62,20 +64,23 @@ from routes import (
 # Core imports
 from config.settings import settings
 
-# Sentry: single init at startup (no per-request/route config)
-# if getattr(settings, "sentry_dsn", "") and str(settings.sentry_dsn).strip():
-#     import sentry_sdk
-#     from sentry_sdk.integrations.fastapi import FastApiIntegration
-#     sentry_sdk.init(
-#         dsn=settings.sentry_dsn,
-#         environment=settings.sentry_environment,
-#         integrations=[FastApiIntegration()],
-#         traces_sample_rate=0.1,
-#         send_default_pii=False,
-#     )
-#     print("✅ Sentry initialized (backend)")
-# else:
-#     print("ℹ️ Sentry disabled (no SENTRY_DSN_BACKEND)")
+# Sentry: single init with PII scrubbing (Sprint 3c Story 3)
+if getattr(settings, "sentry_dsn", None) and str(settings.sentry_dsn).strip():
+    import sentry_sdk
+    from sentry_sdk.integrations.fastapi import FastApiIntegration
+    from middleware.error_handler import sentry_before_send
+
+    sentry_sdk.init(
+        dsn=settings.sentry_dsn,
+        environment=settings.sentry_environment,
+        integrations=[FastApiIntegration()],
+        traces_sample_rate=0.1,
+        send_default_pii=False,
+        before_send=sentry_before_send,
+    )
+    print("✅ Sentry initialized (backend, before_send PII scrub)")
+else:
+    print("ℹ️ Sentry disabled (no SENTRY_DSN_BACKEND)")
 
 # API version for liveness/readiness and root (single source of truth)
 API_VERSION = "6.1.0"
@@ -221,8 +226,10 @@ api_v1_router.include_router(engage_routes.router)
 api_v1_router.include_router(tracking_routes.router)
 api_v1_router.include_router(email_routes.router)
 api_v1_router.include_router(email_webhooks.router)  # Phase 2B: Resend webhooks
+api_v1_router.include_router(unsubscribe_routes.router)
 api_v1_router.include_router(livekit_routes.router)  # LiveKit token service
 api_v1_router.include_router(user_routes.router)
+api_v1_router.include_router(resume_routes.router)
 api_v1_router.include_router(core_routes.router)
 api_v1_router.include_router(schema_routes.router)
 
@@ -442,10 +449,14 @@ if __name__ == "__main__":
     import multiprocessing
 
     port = int(os.getenv("PORT", 8000))
-    # Story 9: multi-worker only when Postgres checkpointer is used (set POSTGRES_CHECKPOINT_URL)
+    # Story 9: multi-worker when Postgres checkpointer is used — but single worker in DEBUG dev
+    # (otherwise cpu_count()*2+1 spawns many processes and confuses local debugging).
     workers = 1
-    if os.getenv("POSTGRES_CHECKPOINT_URL"):
+    _debug = os.getenv("DEBUG", "").strip().lower() in ("true", "1", "yes")
+    if os.getenv("POSTGRES_CHECKPOINT_URL") and not _debug:
         workers = int(os.getenv("UVICORN_WORKERS", min(multiprocessing.cpu_count() * 2 + 1, 17)))
+    elif os.getenv("POSTGRES_CHECKPOINT_URL") and _debug:
+        workers = max(1, int(os.getenv("UVICORN_WORKERS", "1")))
 
     kwargs = {
         "app": "main:app" if workers > 1 else app,

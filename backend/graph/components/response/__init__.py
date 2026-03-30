@@ -62,41 +62,28 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
         query_results = state.get("query_results") or {}
         profile = state.get("profile") or {}
         current_message = state.get("current_message", "")
-        extracted_fields = state.get("extracted_fields") or {}
         normalized_fields = state.get("normalized_fields") or {}
         extraction_metadata = state.get("extraction_metadata") or {}
         conversation_context = state.get("conversation_context") or {}
         routing_decision = state.get("routing_decision") or {}
 
-        # Get conversation phase (handle enum)
-        conversation_phase = state.get("conversation_phase", ConversationPhase.GREETING)
-        phase_value = conversation_phase.value if hasattr(conversation_phase, 'value') else str(conversation_phase)
-
-        # Get search context as dict
-        search_ctx = get_search_context(state)
-        search_context_dict = {
-            "industry": search_ctx.industry,
-            "location": search_ctx.location,
-            "role": search_ctx.role,
-            "company_type": search_ctx.company_type,
-            "company_name": search_ctx.company_name,
-        }
-
         # Call stateless service
         service = get_response_service()
         result: ResponseGenerationResult = await service.generate_response(
             enriched_results=enriched_results,
-            query_results=query_results,
-            profile=profile,
-            current_message=current_message,
-            extracted_fields=extracted_fields,
-            normalized_fields=normalized_fields,
             extraction_metadata=extraction_metadata,
             conversation_context=conversation_context,
-            conversation_phase=phase_value,
+            normalized_fields=normalized_fields,
+            profile=profile,
+            current_message=current_message,
+            messages=state.get("messages", []) or [],
+            query_results=query_results,
+            user_greeting=state.get("user_greeting"),
             routing_decision=routing_decision,
-            search_context=search_context_dict,
-            thread_id=thread_id
+            reference_resolution=state.get("reference_resolution") or {},
+            user_fact_sheet=state.get("user_fact_sheet") or {},
+            previous_sessions=state.get("previous_sessions") or [],
+            thread_id=thread_id,
         )
 
         # Apply service result to state (state mutation happens in wrapper, not service)

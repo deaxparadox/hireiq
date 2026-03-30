@@ -37,6 +37,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     () => `${crypto.randomUUID()}`,
   );
   const [progress, setProgress] = useState(0);
+  const [voiceConsent, setVoiceConsent] = useState(false);
 
   // Ensure we have a room name once session is available
   useEffect(() => {
@@ -54,6 +55,10 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     if (isConnecting || isConnected) return;
     if (!session?.access_token) {
       toast.error("Sign in required", "Please sign in to start a voice call.");
+      return;
+    }
+    if (!voiceConsent) {
+      toast.error("Consent required", "Please confirm voice processing below before starting.");
       return;
     }
 
@@ -154,16 +159,30 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
       <div className="w-full min-h-[320px] flex flex-col items-center justify-center px-4 py-12" style={themeBg}>
         {/* Quote above */}
         <p
-          className="text-center max-w-lg mb-10 text-lg md:text-xl leading-relaxed"
+          className="text-center max-w-lg mb-6 text-lg md:text-xl leading-relaxed"
           style={{ ...themeTextMuted, fontFamily: "var(--font-family-serif)" }}
         >
           &ldquo;Tell me what you want — I&rsquo;ll match you with the right companies and roles.&rdquo;
         </p>
 
+        <label className="flex items-start gap-3 max-w-md mb-8 text-left text-sm cursor-pointer" style={themeTextMuted}>
+          <input
+            type="checkbox"
+            checked={voiceConsent}
+            onChange={(e) => setVoiceConsent(e.target.checked)}
+            className="mt-1 h-4 w-4 shrink-0 rounded border-gray-400"
+            aria-label="Consent to voice and transcript processing"
+          />
+          <span>
+            I agree that my voice and conversation may be processed by our AI providers (e.g. speech and language
+            models) to run this call and improve the service, as described in the privacy policy.
+          </span>
+        </label>
+
         {/* Single centered voice bot button */}
         <button
           onClick={handlePlayClick}
-          disabled={isConnecting}
+          disabled={isConnecting || !voiceConsent}
           className="rounded-full font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed w-20 h-20 flex-shrink-0"
           style={{
             backgroundColor: "var(--landing-cta-bg)",

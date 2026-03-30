@@ -16,6 +16,9 @@ logger = logging.getLogger(__name__)
 
 # 1MB global limit; reject before app reads body
 MAX_BODY_BYTES = 1_000_000
+# Sprint 3 Story 15: resume upload (5 MB file + multipart overhead)
+MAX_RESUME_UPLOAD_BYTES = 6 * 1024 * 1024
+RESUME_UPLOAD_PATH_SUFFIX = "/user/upload-resume"
 
 
 class RequestSizeMiddleware(BaseHTTPMiddleware):
@@ -29,12 +32,18 @@ class RequestSizeMiddleware(BaseHTTPMiddleware):
         if content_length is not None:
             try:
                 size = int(content_length)
-                if size > MAX_BODY_BYTES:
+                path = request.url.path
+                max_bytes = (
+                    MAX_RESUME_UPLOAD_BYTES
+                    if path.endswith(RESUME_UPLOAD_PATH_SUFFIX)
+                    else MAX_BODY_BYTES
+                )
+                if size > max_bytes:
                     logger.info(
                         "Request body too large: Content-Length=%s (max=%s), path=%s",
                         size,
-                        MAX_BODY_BYTES,
-                        request.url.path,
+                        max_bytes,
+                        path,
                     )
                     return JSONResponse(
                         status_code=413,

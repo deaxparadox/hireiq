@@ -32,6 +32,7 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
   const { session } = useAuth();
   const toast = useToast();
   const [roomName, setRoomName] = useState<string>(() => `${crypto.randomUUID()}`);
+  const [voiceConsent, setVoiceConsent] = useState(false);
 
   // Ensure we have a room name
   useEffect(() => {
@@ -44,6 +45,10 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
 
   const handleStartCall = async () => {
     if (isConnecting) return;
+    if (!voiceConsent) {
+      toast.error('Consent required', 'Please confirm voice processing below before starting.');
+      return;
+    }
 
     const uniqueRoom = generateUniqueRoomName();
     setRoomName(uniqueRoom);
@@ -142,7 +147,7 @@ export const VoiceCall: React.FC<VoiceCallProps> = ({ onClose }) => {
             {/* Start Call Button */}
             <button
               onClick={handleStartCall}
-              disabled={isConnecting}
+              disabled={isConnecting || !voiceConsent}
               className="group relative px-8 py-4 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transform transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
             >
               <span className="relative z-10 flex items-center gap-3">

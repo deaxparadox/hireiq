@@ -739,7 +739,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {activeTab === 'resume' && (
                 <div className="max-w-3xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
 
-                  <ResumeTab profileData={profileData} onFieldChange={handleFieldChange} />
+                  <ResumeTab
+                    profileData={profileData}
+                    onFieldChange={handleFieldChange}
+                    userToken={userToken}
+                  />
                 </div>
               )}
               {activeTab === 'essential' && renderFormSection('essential')}

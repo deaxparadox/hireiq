@@ -21,8 +21,10 @@ export interface MatchingJob {
   status?: string;
   posted_at?: string;      // When job was originally posted
   last_seen_at?: string;   // When PredictLeads last verified job is open
+  first_seen_at?: string;  // Listing freshness (Sprint 2c / composite scoring)
   relevance_reason?: string;  // Why this job matches the user
   source_url?: string;     // LinkedIn/external URL to apply
+  onet_code?: string;      // O*NET code (Sprint 3b Story 3 match line)
   // Story 7 (Sprint 2c): extended job fields
   tags?: string[];
   recruiter_name?: string;
@@ -67,8 +69,18 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   salary_range?: string;
   source?: 'db' | 'llm' | string;
   relevance_score?: number;
-  // Tier fields (from company_tiering_service)
+  /** Sprint 3b Story 1: Apply Now (explore = networking / no strong job line-up). */
+  match_quality?: 'role_match' | 'skills_match' | 'explore';
+  /** Legacy internal eligibility class; may persist on saved companies from older sessions */
   tier?: Tier;
+  composite_score?: number; // Story 11: 0-100 numeric score for threshold actions
+  /** Sprint 3b Story 4 — browse local match % (may mirror composite_score). */
+  match_percentage?: number;
+  /** Sprint 3b Story 4 — resume_skills ∩ job tags from browse basic scores. */
+  matching_skills?: string[];
+  /** Sprint 3b Story 2 — weighted component breakdown (optional on API). */
+  score_breakdown?: Record<string, unknown> | null;
+  agent_action?: 'auto_draft' | 'recommend' | 'watchlist' | 'ignore';
   tier_reason?: string;  // Human-readable tier reason (e.g., "3 jobs for QA Engineers")
   is_verified?: boolean;
   has_matching_jobs?: boolean;
@@ -232,7 +244,8 @@ export interface OpportunityValueSectionProps {
   description?: string;         // Company description (shown first)
   whyYouFit?: string;
   positioningAdvice?: string[];
-  tier?: Tier;                  // Tier for color scheme (from tierTheme.ts)
+  /** Color theme key: Apply Now match_quality or legacy tier letter */
+  tier?: Tier | 'role_match' | 'skills_match' | 'explore';
   isExpanded?: boolean;         // Controls visibility of "How to position" section
   // Graph enrich: industry fit explanation (e.g., "35% of Software Developers work in Information")
   industryFitExplanation?: string;

@@ -9,6 +9,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### Sprint 3b Story 1: Apply Now search results (2026-03-28)
+- **Backend:** `services/search/apply_now_contract.py` — public `match_quality` (`role_match` / `skills_match` / `explore` for networking/saved legacy), `apply_now_distribution`, sanitizers (`company_data_for_public_api`, `saved_company_row_for_public_api`), breakdown helpers (`compute_match_quality_breakdown_saved`, `sort_key_public_match_quality`). `models/apply_now.py` documents the public card shape. `company_tiering_service` sets `match_quality`, enforces `_assert_tier_contract`, and adds job **freshness** + small **funding_stage** signals to `composite_score`. `core_search_service` keeps only eligibility **A/B** after tiering (no explore-only cards in unified search), returns `apply_now_distribution` instead of `tier_distribution`. Browse + profile matches APIs use `apply_now_distribution`; matches endpoint drops Tier C fallback; profile matches strip internal `tier` from company objects.
+- **Saved / contacts / engage:** `GET /api/companies/saved` returns sanitized rows (no `tier` in `company_data`), sorted by public match quality, with `match_quality_breakdown`; `POST /api/companies/save` accepts `match_quality` and backfills internal `tier` when omitted. Contacts + LinkedIn helper + seed use query/body **`match_quality`** (mapped to internal tier for `ContactService`). Engage email draft request/response use **`match_quality`** the same way.
+- **Chat:** `chat_routes` sanitizes `panel_data.companies` before `ChatResponse`; debug payload uses `apply_now_stats` instead of A/B/C tier counts. `execute_search` stores `apply_now_distribution` in state. `graph/components/response/response.py` filters panel companies to A/B and logs Apply Now audit counts.
+- **Frontend:** `lib/matchQuality.ts`; canonical **`CompaniesPanel`** grid (DiscoverModal reuses it); `match_quality` on `Company` / saved-company mappers; `TierBadge` / `tierTheme` support **`explore`**; Apply Now copy (`Apply now · …`); contact and email-draft URLs use `match_quality=`. Save flows persist `match_quality` and backfill legacy `tier` for storage.
+
+#### Sprint 3c Story 2: Voice bot profile-aware session length (2026-03-28)
+- `backend/agents/database.py`: `get_user_profile(user_id)` for `user_profiles` lookup.
+- `backend/agents/voice_agent.py`: `CV_PREFILLED_NORTH_STAR` (resume on file, no `target_role` yet — preferences-focused, no name/work-history re-ask); expanded `RETURN_SESSION_NORTH_STAR` with `{target_role}` welcome-back copy; `_summarize_skills`, `_profile_has_cv_prefill`; `get_prompt()` branches new vs CV-prefill vs returning; `Assistant` stores `user_profile` and uses `get_prompt(user_profile)`; `my_agent` uses `fetch_user_profile_row` and passes profile into `Assistant` + `generate_reply`.
+
+#### Sprint 3c Story 1: Frontend CV upload flow (2026-03-28)
+- `ResumeTab.tsx`: `userToken` prop (with legacy `authToken` alias); upload states `idle` | `uploading` | `success` | `error` with spinner, `CheckCircleIcon`, `ExclamationTriangleIcon`; client-side PDF/DOCX + 5 MB checks.
+- On successful `POST /user/upload-resume`, parsed resume fields apply to the form via `onFieldChange` (education/work entries get stable `id`s; `skillsInput` synced). User edits then saves with existing `PUT /user/profile` (no auto-save).
+- `ProfileModal.tsx`: passes `userToken` to `ResumeTab`. Optional `apply-resume-merge` UI removed here; merge endpoint remains on the backend for other callers.
+
+#### Sprint 3 Story 15: Resume processing pipeline (GDPR-safe) (2026-03-28)
+- Local PII detection/redaction: `backend/utils/cv_pii.py` (regex + optional spaCy `en_core_web_sm`; GPE/LOC only in contact zones).
+- Text extraction + Gemini structural parse: `backend/services/resume_parser.py` (`structured_llm` from `core/llm`, no extra `genai.configure`).
+- API: `POST /apiv1/user/upload-resume` (multipart PDF/DOCX, max 5 MB), `POST /apiv1/user/apply-resume-merge` (JSON `candidate_profile` after user review); router `routes/resume_routes.py`, registered in `main.py`.
+- Request size: `middleware/request_size.py` allows 6 MB `Content-Length` only for `/user/upload-resume`.
+- Merge rules: `merge_resume_candidate_fields` in `models/profile.py`; `apply_resume_merge_and_save` in `utils/db_auth.py`. SearchBrief fields are never taken from resume payload.
+- After merge: `services/saved_companies_refresh.py` re-runs `compute_company_tiers` for each saved row with a `company_id` and **writes** updated tier/scores/`matching_jobs` (trimmed) into `saved_companies.company_data`; then `resume_refresh.py` still runs a lightweight BrowseService warm.
+- Frontend: `ResumeTab.tsx` drag/drop + parse + review + apply; `ProfileModal.tsx` passes token and refetches profile after apply.
+- Dependencies: `PyPDF2`, `python-docx`, `spacy` in `requirements.txt` (run `python -m spacy download en_core_web_sm` where NER is needed).
+
+#### Sprint 3c Story 3: LLM profile sanitization + Sentry scrub (2026-03-28)
+- Added `prepare_profile_for_llm()`, `scrub_context_for_sentry()` in `backend/utils/pii.py` (allowlist + redact name/email + block visa/salary floor/private fact sheet fields).
+- Long-term memory in prompts: `sanitize_user_fact_sheet_for_llm()`, `sanitize_previous_sessions_for_llm()`, `redact_free_text_for_llm()`; `_inject_long_term_memory_prefix` uses them before `json.dumps` (`graph/components/response/response.py`).
+- Production: `config/settings.py` forces `LANGCHAIN_TRACING_V2=false` when `SENTRY_ENVIRONMENT` or `ENVIRONMENT` is `production`.
+- `workflow_monitor.py`: node execution payload logging moved to DEBUG to avoid INFO leaks.
+- Voice UI: consent checkbox required before `connect()` in `frontend/components/voice/AkiraOnboarding.tsx` and `VoiceCall.tsx`.
+- Unit tests: `backend/tests/unit/test_pii_prepare_profile.py`.
+- Wired sanitized profile into Gemini-bound prompts: `graph/components/response/response.py`, `graph/components/clarification/clarification.py`, `services/conversation/response_service.py`, `graph/components/extraction/extraction_context.py`.
+- Portfolio persona pitch uses `prepare_profile_for_llm()` before `_create_profile_summary()` (removed regex name strip).
+- Engage email draft prompts use `[CANDIDATE]` instead of real name (`services/engage/prompt_templates.py`).
+- Sentry: `before_send` scrub + scrubbed `career_advisor` scope context (`middleware/error_handler.py`); optional init enabled in `main.py` when `SENTRY_DSN_BACKEND` is set.
+- `.env.example`: default `LANGCHAIN_TRACING_V2=false` with production PII note.
+
+#### Sprint 3 Story 14: cross-session memory (LangGraph store) (2026-03-27)
+- Extended `ConversationState` with `user_fact_sheet` and `previous_sessions` (`backend/graph/state.py`).
+- `LongTermMemory`: `get_recent_session_summaries()`; helpers `persist_normalized_fields_semantic`, `maybe_persist_session_summary_episode`, `sync_voice_profile_to_semantic_store` in `backend/graph/store.py`.
+- `ingest_and_prepare` loads semantic facts + last 3 session-summary episodes; `generate_response` persists normalized fields and throttled episodic summaries; `ResponseService.generate_response` passes memory into prompt context.
+- `backend/graph/components/response/response.py`: `_gather_response_context` and `_inject_long_term_memory_prefix` for LLM prompts.
+- `backend/agents/voice_agent.py`: after successful Supabase profile save, dual-writes profile fields to the semantic store.
+
+#### Sprint 3 Story 20: Tiered LLM routing baseline (2026-03-27)
+- Added `llm_lite` in `backend/core/llm.py` using `settings.llm_lite_model` with deterministic settings (`temperature=0.0`, `max_output_tokens=512`) for simple tasks.
+- Added `llm_lite_model` setting in `backend/config/settings.py` with env override `LLM_LITE_MODEL` (default `gemini-3.1-flash-lite`).
+- Routed simple-task modules to `llm_lite`:
+  - `backend/graph/components/extraction/extraction_llm.py`
+  - `backend/graph/components/normalization/normalization_llm.py`
+  - `backend/services/conversation/turn_classification_service.py`
+  - `backend/graph/components/clarification/clarification.py`
+- Kept complex generation paths unchanged (`llm` / grounded search) per Story 20 scope.
+
+#### Sprint 3 Story 11: confidence thresholds and recruiter-style gating (2026-03-27)
+- Added `composite_score` calculation in `backend/services/tiering/company_tiering_service.py` for each tiered company using tier base, graph score, skill overlap, location match, salary fit, and deal-breaker hard exclusion.
+- Extended job fetch fields in tiering (`categories`, `tags`, `salary_min_usd`, `salary_max_usd`) so composite scoring has Sprint 2c-compatible inputs.
+- Added SearchBrief threshold fields in `backend/models/profile.py`:
+  - `confidence_threshold_auto` (default 90)
+  - `confidence_threshold_show` (default 75)
+  - `confidence_threshold_watch` (default 60)
+  and wired them into `SEARCH_BRIEF_KEYS` + extraction validation.
+- Added threshold-based action assignment in `backend/services/search/core_search_service.py`:
+  - `auto_draft` / `recommend` / `watchlist` / `ignore`
+  - filtered out `ignore` companies from returned results.
+- Added defensive fallback in threshold evaluation: when `composite_score` is missing, derive it from tier defaults (`A=80`, `B=60`, `C=40`) so results do not collapse if tiering metadata is partial/unavailable.
+- Added action metadata to retrieval metadata (`confidence_thresholds`, `agent_action_counts`) for observability/debugging.
+- Updated frontend company typings with `composite_score` and `agent_action` in:
+  - `frontend/components/opportunities/types.ts`
+  - `frontend/types/index.ts`
+
+#### Sprint 3 Story 12: outreach controls, blacklist, suppression, unsubscribe (2026-03-27)
+- Added `database/014_outreach_controls.sql` with new compliance and control tables:
+  - `company_blacklist`
+  - `suppression_list`
+  - `outreach_log`
+- Added token utility `backend/utils/tokens.py` using `itsdangerous` for signed unsubscribe links.
+- Added public unsubscribe route `backend/routes/unsubscribe_routes.py` at `GET /api/unsubscribe?token=...`, storing hashed emails in suppression list and marking matching contacts as unsubscribed.
+- Updated `backend/services/email/email_service.py` to:
+  - block sends to suppressed recipients (`suppression_list`)
+  - append unsubscribe footer link to outgoing HTML
+  - attach `List-Unsubscribe` header for deliverability/compliance.
+- Updated `backend/services/contacts/contact_service.py` to filter out suppressed emails before returning cached/provider contacts.
+- Updated `backend/services/search/core_search_service.py` to remove `company_blacklist` companies before tiering and action assignment.
+- Added `backend/services/outreach/outreach_limiter.py` and integrated checks in `backend/routes/email_routes.py` for:
+  - per-contact daily cap
+  - per-company weekly cap
+  - stop-on-reply guard.
+- Wired unsubscribe router in `backend/main.py` and added new settings/env values (`SECRET_KEY`, `BACKEND_URL`) plus `itsdangerous` dependency.
+
+#### Sprint 3 Story 13 (reduced): rejection reason capture (2026-03-27)
+- Added `database/015_rejection_reason_capture.sql` to store rejection context on `saved_companies` (`rejection_reason`, `rejection_reason_detail`, `rejected_at`).
+- Updated `PATCH /api/companies/saved/{company_id}/status` in `backend/routes/companies_routes.py` to persist rejection details when status becomes `rejected` or `withdrawn`.
+- Updated `frontend/components/dashboard/SavedCompaniesKanban.tsx` to prompt for a rejection reason when moving a company to `rejected`/`withdrawn`, and send it in the status PATCH + activity metadata.
+
 #### Auth: Allow CORS preflight (OPTIONS) without authentication (2025-02-26)
 - **Issue**: New users starting onboarding saw 401 on `/user/profile`, `/user/role`, `/livekit/token` and CORS errors in the browser. Browsers send a preflight OPTIONS request without the `Authorization` header; the auth layer was rejecting it with 401, so the real request with the token was never sent.
 - **Fix**: In `backend/middleware/auth.py`, `AuthenticationMiddleware.dispatch` now skips auth for `request.method == "OPTIONS"` and calls `call_next(request)` so the app/CORS can respond with 200 and CORS headers. The actual GET/POST with the Bearer token then succeeds.

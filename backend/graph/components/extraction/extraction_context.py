@@ -18,6 +18,8 @@ import json
 import logging
 from typing import Dict, Any, List
 
+from utils.pii import prepare_profile_for_llm
+
 logger = logging.getLogger(__name__)
 
 
@@ -261,11 +263,18 @@ def build_extraction_context(messages: List, profile: Dict, context: Dict) -> st
     # USER PROFILE (for personalization)
     # ==========================================================================
     if profile:
-        # Extract relevant profile fields only
+        sanitized = prepare_profile_for_llm(profile)
         relevant_profile = {}
-        for key in ['current_role', 'target_role', 'skills', 'location', 'years_experience']:
-            if profile.get(key):
-                relevant_profile[key] = profile[key]
+        for key in (
+            "current_role",
+            "target_role",
+            "resume_skills",
+            "target_location",
+            "target_industry",
+            "years_experience",
+        ):
+            if sanitized.get(key):
+                relevant_profile[key] = sanitized[key]
         if relevant_profile:
             context_parts.append(f"USER PROFILE: {json.dumps(relevant_profile)}")
             context_parts.append("")

@@ -1,0 +1,472 @@
+"""
+Sprint 3b Story 2 — Apply Now composite ranking (0–100).
+
+Weighted components (each in [0, 1], NULL inputs default to 0.5 neutral):
+  market_opportunity 0.25, role_match 0.30, location_match 0.15,
+  category_alignment 0.15, freshness 0.15
+
+If 3+ components have no usable signal (null_components), score is forced to 0
+(insufficient data — caller should drop or treat as ignore).
+
+See DEVELOPER_SPRINT_PLAN_3b.txt Story 2 for the full contract.
+"""
+
+from __future__ import annotations
+
+import logging
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from services.search.ontology_translator import (
+    translate_categories_to_industry,
+    translate_profession_to_onet,
+    translate_profession_to_pl_categories,
+    translate_user_industry_phrase_to_categories,
+)
+from services.search.job_matching_service import _match_role_with_ontology
+
+logger = logging.getLogger(__name__)
+
+WEIGHT_MARKET = 0.25
+WEIGHT_ROLE = 0.30
+WEIGHT_LOCATION = 0.15
+WEIGHT_CATEGORY = 0.15
+WEIGHT_FRESHNESS = 0.15
+
+# portfolio / KG opportunity_label -> [0,1] market opportunity factor
+OPPORTUNITY_LABEL_SCORE: Dict[str, float] = {
+    "sweet_spot": 1.0,
+    "high_leverage": 1.0,
+    "niche": 0.8,  # emerging-like
+    "competitive": 0.5,
+    "hot_crowded": 0.5,
+    "tough": 0.3,
+}
+
+# Rough company-size bands vs target_company_type (Sprint 3b Story 2 size bonus)
+_SIZE_TYPE_BANDS: Dict[str, Tuple[int, int]] = {
+    "startup": (1, 80),
+    "scaleup": (50, 800),
+    "mid": (200, 5000),
+    "mid-sized": (200, 5000),
+    "large": (2000, 50000),
+    "enterprise": (5000, 500000),
+}
+
+
+def _norm_tokens(s: str) -> Set[str]:
+    return {t for t in str(s).lower().replace(",", " ").split() if len(t) > 1}
+
+
+def _onet_family(code: Optional[str]) -> str:
+    if not code:
+        return ""
+    return str(code).strip().split(".")[0].strip()
+
+
+def _market_score_from_label(label: Optional[str]) -> float:
+    if not label:
+        return 0.5
+    return OPPORTUNITY_LABEL_SCORE.get(str(label).strip().lower(), 0.5)
+
+
+def _industry_key_variants(key: str) -> Set[str]:
+    """KG industry keys (e.g. information) vs translator keys (information_technology)."""
+    k = str(key).strip().lower()
+    out = {k}
+    if k.endswith("_technology"):
+        out.add(k[: -len("_technology")])
+    if "_" in k:
+        out.add(k.split("_")[0])
+    return out
+
+
+def _lookup_market_opportunity(
+    dominant_industry_key: str,
+    market_view: Any,
+) -> Tuple[float, bool]:
+    """
+    Returns (score 0-1, is_null_component).
+    Null when we cannot map job categories to an industry or market_view missing.
+    """
+    if not dominant_industry_key:
+        return 0.5, True
+    if market_view is None or not getattr(market_view, "industries", None):
+        return 0.5, True
+    want = _industry_key_variants(dominant_industry_key)
+    for item in market_view.industries:
+        ik = str(item.industry_key or "").lower()
+        iname = str(item.industry_name or "").lower()
+        if ik in want or want.intersection(_industry_key_variants(ik)):
+            return _market_score_from_label(item.opportunity_label), False
+        if dominant_industry_key.lower() in iname or any(v in iname for v in want if len(v) > 4):
+            return _market_score_from_label(item.opportunity_label), False
+    return 0.5, False
+
+
+def _dominant_industry_from_jobs(matching_jobs: List[Dict[str, Any]]) -> str:
+    """Pick ontology industry key from job categories (majority vote)."""
+    all_cats: List[str] = []
+    for job in matching_jobs:
+        for c in job.get("categories") or []:
+            if c:
+                all_cats.append(str(c).strip().lower())
+    if not all_cats:
+        return ""
+    counts: Dict[str, int] = {}
+    for c in all_cats:
+        counts[c] = counts.get(c, 0) + 1
+    top_cat = max(counts.items(), key=lambda kv: kv[1])[0]
+    return translate_categories_to_industry([top_cat])
+
+
+def _role_match_component_for_job(
+    job: Dict[str, Any],
+    profession_key: Optional[str],
+    target_role: Optional[str],
+    user_skill_terms: Set[str],
+) -> float:
+    user_onet = translate_profession_to_onet(profession_key or "")
+    job_code = job.get("onet_code") or job.get("onet_occupation")
+    job_family = job.get("onet_family") or _onet_family(job_code)
+
+    best = 0.0
+    jf = _onet_family(str(job_family) if job_family else "")
+    jc = _onet_family(str(job_code) if job_code else "")
+
+    for prefix in user_onet:
+        p = _onet_family(prefix)
+        if jc and (jc == p or jc.startswith(p) or p.startswith(jc)):
+            best = max(best, 1.0)
+        elif jf and (jf == p or jf.startswith(p) or p.startswith(jf)):
+            best = max(best, 0.8)
+
+    job_cats = {str(c).strip().lower() for c in (job.get("categories") or []) if c}
+    user_cats = set(translate_profession_to_pl_categories(profession_key or "software_developers"))
+    if job_cats & user_cats:
+        best = max(best, 0.5)
+
+    if target_role and job.get("title"):
+        if _match_role_with_ontology(target_role, str(job.get("title")), "composite"):
+            best = max(best, 0.3)
+
+    tag_terms = {str(t).strip().lower() for t in (job.get("tags") or []) if t}
+    if user_skill_terms and tag_terms and user_skill_terms.intersection(tag_terms):
+        best = min(1.0, best + 0.1)
+
+    return best
+
+
+def _role_match_component(
+    matching_jobs: List[Dict[str, Any]],
+    profession_key: Optional[str],
+    target_role: Optional[str],
+    user_skill_terms: Set[str],
+) -> Tuple[float, bool]:
+    if not matching_jobs:
+        return 0.5, True
+    scores = [
+        _role_match_component_for_job(j, profession_key, target_role, user_skill_terms)
+        for j in matching_jobs
+    ]
+    return max(scores), False
+
+
+def _merge_location_blobs(company: Dict[str, Any], matching_jobs: List[Dict[str, Any]]) -> str:
+    parts: List[str] = []
+    if company.get("location"):
+        parts.append(str(company.get("location")).lower())
+    for loc in company.get("location_data") or []:
+        if isinstance(loc, dict):
+            parts.append(
+                " ".join(
+                    str(loc.get(k) or "")
+                    for k in ("city", "region", "country", "continent")
+                ).lower()
+            )
+    for job in matching_jobs:
+        if job.get("location"):
+            parts.append(str(job.get("location")).lower())
+        for loc in job.get("location_data") or []:
+            if isinstance(loc, dict):
+                parts.append(
+                    " ".join(
+                        str(loc.get(k) or "")
+                        for k in ("city", "region", "country", "continent")
+                    ).lower()
+                )
+    return " ".join(p for p in parts if p.strip())
+
+
+def _location_match_component(
+    company: Dict[str, Any],
+    matching_jobs: List[Dict[str, Any]],
+    target_location: str,
+    remote_preference: Optional[str],
+) -> Tuple[float, bool]:
+    blob = _merge_location_blobs(company, matching_jobs)
+    tl = str(target_location or "").strip().lower()
+    rp = str(remote_preference or "").strip().lower()
+
+    if not tl and not rp:
+        return 0.5, False  # neutral — "no preference" path
+
+    if "remote" in rp or (tl and "remote" in tl):
+        if "remote" in blob or not blob.strip():
+            return 0.5, False
+        return 0.5, False
+
+    if not tl:
+        return 0.5, False
+
+    if tl in blob:
+        return 1.0, False
+
+    tokens = _norm_tokens(tl)
+    if tokens and any(t in blob for t in tokens if len(t) > 3):
+        return 1.0, False
+
+    if "," in tl:
+        country = tl.split(",")[-1].strip()
+        if country and country in blob:
+            return 0.7, False
+
+    for continent in ("europe", "asia", "americas", "africa", "oceania"):
+        if continent in tl and continent in blob:
+            return 0.4, False
+
+    if blob.strip():
+        return 0.2, False
+    return 0.5, True
+
+
+def _category_alignment_component(
+    company: Dict[str, Any],
+    matching_jobs: List[Dict[str, Any]],
+    profession_key: Optional[str],
+    target_industry_phrase: Optional[str],
+    user_skill_terms: Set[str],
+) -> Tuple[float, bool]:
+    user_cats: Set[str] = set()
+    if profession_key:
+        user_cats.update(translate_profession_to_pl_categories(profession_key))
+    user_cats.update(translate_user_industry_phrase_to_categories(target_industry_phrase))
+
+    if not user_cats:
+        return 0.5, True
+
+    job_cats: Set[str] = set()
+    for job in matching_jobs:
+        for c in job.get("categories") or []:
+            job_cats.add(str(c).strip().lower())
+
+    overlap = len(user_cats.intersection(job_cats))
+    if overlap >= 3:
+        base = 1.0
+    elif overlap >= 1:
+        base = 0.6
+    else:
+        base = 0.0
+
+    ind = str(company.get("industry") or "").strip().lower()
+    tip = str(target_industry_phrase or "").strip().lower()
+    if ind and tip and (tip in ind or ind in tip):
+        base = min(1.0, base + 0.1)
+
+    specs = company.get("specialties") or []
+    if user_skill_terms and specs:
+        spec_l = {str(s).strip().lower() for s in specs if s}
+        if user_skill_terms.intersection(spec_l):
+            base = min(1.0, base + 0.1)
+
+    return base, False
+
+
+def _freshness_component(matching_jobs: List[Dict[str, Any]]) -> Tuple[float, bool]:
+    if not matching_jobs:
+        return 0.5, True
+    now = datetime.now(timezone.utc)
+    best = -1.0
+    any_ts = False
+    for job in matching_jobs:
+        raw_ts = job.get("first_seen_at") or job.get("posted_at") or job.get("last_seen_at")
+        if not raw_ts or not isinstance(raw_ts, str):
+            continue
+        any_ts = True
+        try:
+            ts = raw_ts.replace("Z", "+00:00")
+            dt = datetime.fromisoformat(ts)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            age = now - dt
+            if age <= timedelta(days=2):
+                best = max(best, 1.0)
+            elif age <= timedelta(days=7):
+                best = max(best, 0.7)
+            else:
+                best = max(best, 0.4)
+        except (ValueError, TypeError):
+            continue
+    if not any_ts:
+        return 0.5, True
+    if best < 0:
+        return 0.5, True
+    return best, False
+
+
+def _company_size_bonus_points(
+    company: Dict[str, Any],
+    target_company_type: Optional[str],
+) -> int:
+    if not target_company_type:
+        return 0
+    t = str(target_company_type).strip().lower()
+    band = None
+    for key, b in _SIZE_TYPE_BANDS.items():
+        if key in t:
+            band = b
+            break
+    if not band:
+        return 0
+    cmin = company.get("employees_min")
+    cmax = company.get("employees_max")
+    try:
+        emin = int(cmin) if cmin is not None else None
+        emax = int(cmax) if cmax is not None else None
+    except (TypeError, ValueError):
+        return 0
+    if emin is None and emax is None:
+        return 0
+    lo, hi = band
+    c_lo = emin if emin is not None else emax or 0
+    c_hi = emax if emax is not None else emin or c_lo
+    if c_hi < lo or c_lo > hi:
+        return 0
+    return 5
+
+
+def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
+    if not deal_breakers:
+        return False
+    blob = " ".join(
+        [
+            str(company.get("name") or "").lower(),
+            str(company.get("description") or "").lower(),
+            str(company.get("location") or "").lower(),
+            str(company.get("company_type") or "").lower(),
+            str(company.get("funding_stage") or "").lower(),
+        ]
+    )
+    for breaker in deal_breakers:
+        b = str(breaker).strip().lower()
+        if b and b in blob:
+            return True
+    return False
+
+
+def compute_apply_now_composite_score(
+    company: Dict[str, Any],
+    search_context: Dict[str, Any],
+    user_profile: Dict[str, Any],
+    market_view: Any,
+    profession_key: Optional[str],
+) -> Tuple[int, Dict[str, Any]]:
+    """
+    Compute Sprint 3b Story 2 composite score for a tiered Apply Now company (A/B).
+
+    Expects company to include jobs_by_class with matching jobs in A/B lists.
+    """
+    if _deal_breaker_hit(company, user_profile.get("deal_breakers") or []):
+        return 0, {"deal_breaker": True}
+
+    jobs_by_class = company.get("jobs_by_class") or {}
+    matching_jobs: List[Dict[str, Any]] = list(jobs_by_class.get("A", [])) + list(
+        jobs_by_class.get("B", [])
+    )
+
+    user_skills = search_context.get("skills") or user_profile.get("resume_skills") or []
+    user_skill_terms = {str(s).strip().lower() for s in user_skills if s}
+
+    target_role = search_context.get("target_role") or user_profile.get("target_role")
+    target_industry = search_context.get("target_industry") or user_profile.get(
+        "target_industry"
+    )
+    target_location = (
+        search_context.get("location")
+        or search_context.get("target_location")
+        or user_profile.get("target_location")
+        or ""
+    )
+    remote_preference = user_profile.get("remote_preference")
+
+    dom_industry = _dominant_industry_from_jobs(matching_jobs)
+    m_score, m_null = _lookup_market_opportunity(dom_industry, market_view)
+
+    r_score, r_null = _role_match_component(
+        matching_jobs, profession_key, target_role, user_skill_terms
+    )
+
+    l_score, l_null = _location_match_component(
+        company, matching_jobs, str(target_location), remote_preference
+    )
+
+    c_score, c_null = _category_alignment_component(
+        company, matching_jobs, profession_key, target_industry, user_skill_terms
+    )
+
+    f_score, f_null = _freshness_component(matching_jobs)
+
+    null_components = sum(1 for x in (m_null, r_null, l_null, c_null, f_null) if x)
+
+    components = {
+        "market_opportunity": m_score,
+        "role_match": r_score,
+        "location_match": l_score,
+        "category_alignment": c_score,
+        "freshness": f_score,
+    }
+
+    if null_components >= 3:
+        return 0, {
+            **components,
+            "null_components": null_components,
+            "insufficient_data": True,
+            "weights": {
+                "market": WEIGHT_MARKET,
+                "role": WEIGHT_ROLE,
+                "location": WEIGHT_LOCATION,
+                "category": WEIGHT_CATEGORY,
+                "freshness": WEIGHT_FRESHNESS,
+            },
+        }
+
+    raw = (
+        WEIGHT_MARKET * m_score
+        + WEIGHT_ROLE * r_score
+        + WEIGHT_LOCATION * l_score
+        + WEIGHT_CATEGORY * c_score
+        + WEIGHT_FRESHNESS * f_score
+    )
+    base_100 = int(round(max(0.0, min(1.0, raw)) * 100))
+
+    size_bonus = _company_size_bonus_points(
+        company, user_profile.get("target_company_type")
+    )
+    final = max(0, min(100, base_100 + size_bonus))
+
+    breakdown = {
+        **components,
+        "null_components": null_components,
+        "insufficient_data": False,
+        "size_bonus": size_bonus,
+        "raw_weighted_01": round(raw, 4),
+        "dominant_industry_key": dom_industry or None,
+        "weights": {
+            "market": WEIGHT_MARKET,
+            "role": WEIGHT_ROLE,
+            "location": WEIGHT_LOCATION,
+            "category": WEIGHT_CATEGORY,
+            "freshness": WEIGHT_FRESHNESS,
+        },
+    }
+    return final, breakdown

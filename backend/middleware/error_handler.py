@@ -15,6 +15,32 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 logger = logging.getLogger(__name__)
 
+from utils.pii import scrub_context_for_sentry
+
+
+def sentry_before_send(event: Dict[str, Any], hint: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """
+    Strip user/chat payloads from Sentry events (Sprint 3c Story 3).
+
+    Keeps stack traces and tags; redacts request bodies and known PII-bearing keys.
+    """
+    try:
+        req = event.get("request")
+        if isinstance(req, dict):
+            if req.get("data") is not None:
+                req["data"] = "[REDACTED]"
+            if req.get("cookies"):
+                req["cookies"] = "[REDACTED]"
+        extra = event.get("extra")
+        if isinstance(extra, dict):
+            for k in list(extra.keys()):
+                ks = str(k).lower()
+                if k in ("profile", "messages", "current_message", "body", "input_state") or "password" in ks:
+                    extra[k] = "[REDACTED]"
+    except Exception:
+        pass
+    return event
+
 
 def _report_to_sentry(error: Exception, error_id: str, node_name: Optional[str], thread_id: Optional[str], context: Optional[Dict[str, Any]]) -> None:
     """Report error to Sentry when SDK is initialized; no-op if Sentry is disabled."""
@@ -27,7 +53,7 @@ def _report_to_sentry(error: Exception, error_id: str, node_name: Optional[str],
             if thread_id:
                 scope.set_tag("thread_id", thread_id)
             if context:
-                scope.set_context("career_advisor", context)
+                scope.set_context("career_advisor", scrub_context_for_sentry(context))
         sentry_sdk.capture_exception(error)
     except Exception:  # never let Sentry reporting break the app
         pass

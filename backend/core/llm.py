@@ -19,6 +19,7 @@ genai.configure(api_key=settings.google_api_key)
 # where each test gets a new event loop (function-scoped).
 _llm_instance = None
 _structured_llm_instance = None
+_llm_lite_instance = None
 
 
 def get_llm():
@@ -48,11 +49,25 @@ def get_structured_llm():
     return _structured_llm_instance
 
 
+def get_llm_lite():
+    """Get or create the lite LLM instance (lazy initialization)."""
+    global _llm_lite_instance
+    if _llm_lite_instance is None:
+        _llm_lite_instance = ChatGoogleGenerativeAI(
+            model=settings.llm_lite_model,
+            temperature=0.0,
+            google_api_key=settings.google_api_key,
+            max_output_tokens=512,
+        )
+    return _llm_lite_instance
+
+
 def reset_llm_instances():
     """Reset LLM instances - useful for tests with different event loops."""
-    global _llm_instance, _structured_llm_instance
+    global _llm_instance, _structured_llm_instance, _llm_lite_instance
     _llm_instance = None
     _structured_llm_instance = None
+    _llm_lite_instance = None
 
 
 def _get_llm_semaphore():
@@ -66,8 +81,9 @@ def _get_llm_semaphore():
 class _LLMProxy:
     """Proxy that creates a fresh LLM instance on each use in tests."""
 
-    def __init__(self, is_structured=False):
+    def __init__(self, is_structured: bool = False, is_lite: bool = False):
         self._is_structured = is_structured
+        self._is_lite = is_lite
 
     def _get_instance(self):
         # Always create a fresh instance - safer for different event loops
@@ -79,6 +95,13 @@ class _LLMProxy:
                 max_output_tokens=1024,
                 top_p=0.8,
                 top_k=10,
+            )
+        elif self._is_lite:
+            return ChatGoogleGenerativeAI(
+                model=settings.llm_lite_model,
+                temperature=0.0,
+                google_api_key=settings.google_api_key,
+                max_output_tokens=512,
             )
         else:
             return ChatGoogleGenerativeAI(
@@ -130,10 +153,11 @@ class _LLMProxy:
 # Use proxy instances for thread-safety and event loop compatibility
 llm = _LLMProxy(is_structured=False)
 structured_llm = _LLMProxy(is_structured=True)
+llm_lite = _LLMProxy(is_structured=False, is_lite=True)
 
 # ✅ GROUNDED SEARCH: Exact implementation from official Google documentation
 # Reference: https://ai.google.dev/gemini-api/docs/google-search
-print("🔍 Implementing grounded search exactly as per Google documentation...")
+logger.info("Implementing grounded search exactly as per Google documentation...")
 
 try:
     # Try the newer google-genai package first (if installed)
@@ -160,45 +184,45 @@ try:
         grounded_search_model = None  # Not used with new client
         use_new_client = True
         
-        print("✅ Successfully configured grounded search using new google-genai package!")
-        print(f"   - Client initialized: {type(client)}")
-        print(f"   - Grounding tool configured: Google Search")
-        print(f"   - Model to use: {settings.llm_model}")
+        logger.info("Successfully configured grounded search using new google-genai package")
+        logger.debug("Client initialized: %s", type(client))
+        logger.debug("Grounding tool configured: Google Search")
+        logger.debug("Model to use: %s", settings.llm_model)
         
         # Test basic client functionality
-        print(f"🧪 Testing client availability...")
+        logger.debug("Testing client availability...")
         if hasattr(client, 'models'):
-            print(f"   - Client.models available: ✅")
+            logger.debug("Client.models available: ✅")
         else:
-            print(f"   - Client.models missing: ❌")
+            logger.debug("Client.models missing: ❌")
             
     except ImportError:
         # Fallback to google-generativeai package (older API)
-        print("⚠️  New google-genai package not found, using google-generativeai fallback")
+        logger.warning("New google-genai package not found, using google-generativeai fallback")
         # Use the existing genai import from line 3
         grounded_search_client = None
         grounded_search_config = None
         grounded_search_model = genai.GenerativeModel(settings.llm_model)
         use_new_client = False
         
-        print("✅ Using google-generativeai package for grounded search")
-        print(f"   - Model: {settings.llm_model}")
+        logger.info("Using google-generativeai package for grounded search")
+        logger.debug("Model: %s", settings.llm_model)
 
-except Exception as error:
-    print(f"❌ Error configuring grounded search: {error}")
-    print("⚠️  Falling back to basic google-generativeai without grounded search")
+except Exception:
+    logger.exception("Error configuring grounded search; falling back to basic google-generativeai")
     # Fallback to basic setup without grounded search
     grounded_search_client = None
     grounded_search_config = None
     grounded_search_model = genai.GenerativeModel(settings.llm_model) if 'genai' in globals() else None
     use_new_client = False
 
-except Exception as fallback_error:
-    print(f"❌ Grounded search configuration failed: {fallback_error}")
-    print(f"   This may be due to API permissions, billing, or package version issues")
+except Exception:
+    logger.exception(
+        "Grounded search configuration failed; this may be due to API permissions, billing, or package version issues"
+    )
 
     # Fallback: Use regular model without grounded search
-    print("🔄 Falling back to regular Gemini model without grounded search...")
+    logger.warning("Falling back to regular Gemini model without grounded search")
 
     try:
         from google.generativeai import GenerativeModel
@@ -207,22 +231,24 @@ except Exception as fallback_error:
         grounded_search_config = None
         use_new_client = False
 
-        print("✅ Fallback model configured successfully (no grounded search)")
-        print("⚠️  Note: Job search will use AI generation instead of real web search")
+        logger.info("Fallback model configured successfully (no grounded search)")
+        logger.warning("Note: Job search will use AI generation instead of real web search")
 
     except Exception as final_error:
-        print(f"❌ Even fallback model failed: {final_error}")
+        logger.exception("Even fallback model failed: %s", final_error)
         raise Exception(f"Cannot initialize any Gemini model: {final_error}")
 
-# Print final configuration
-print(f"🔧 Final grounded search configuration:")
-print(f"   - Using new client: {use_new_client}")
-print(f"   - Grounded search available: {grounded_search_client is not None}")
-print(f"   - Model: {settings.llm_model}")
+# Log final configuration
+logger.info(
+    "Final grounded search configuration: use_new_client=%s grounded_search_available=%s model=%s",
+    use_new_client,
+    grounded_search_client is not None,
+    settings.llm_model,
+)
 
 # Export variables for use in endpoints
 __all__ = [
-    'llm', 'structured_llm',
+    'llm', 'llm_lite', 'structured_llm',
     'grounded_search_client', 'grounded_search_config', 'grounded_search_model',
     'use_new_client'
 ]

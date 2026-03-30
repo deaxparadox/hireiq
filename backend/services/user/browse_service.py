@@ -26,9 +26,9 @@ Usage:
         industry="fintech",
         search=None,
         user_profile={"skills": ["Python"], "target_industry": "Finance"},
-        enrich=True
+        enrich=False
     )
-    # result.success, result.companies, result.tier_distribution, etc.
+    # result.success, result.companies, result.apply_now_distribution, etc.
 """
 
 from dataclasses import dataclass, field
@@ -115,8 +115,8 @@ class BrowseResult:
     companies: List[Dict[str, Any]] = field(default_factory=list)
     total: int = 0
 
-    # Tier distribution
-    tier_distribution: Dict[str, int] = field(default_factory=dict)
+    # Sprint 3b Story 1: role_match / skills_match counts (no Tier A/B/C in API)
+    apply_now_distribution: Dict[str, int] = field(default_factory=dict)
 
     # Metadata
     enriched: bool = False
@@ -150,7 +150,7 @@ class BrowseService:
         industry: Optional[str] = None,
         search: Optional[str] = None,
         user_profile: Optional[Dict[str, Any]] = None,
-        enrich: bool = True,
+            enrich: bool = False,
         user_id: Optional[str] = None,
         enrichment_cache: Optional[Any] = None,
     ) -> BrowseResult:
@@ -175,7 +175,7 @@ class BrowseService:
             industry: Filter by industry category
             search: Search query for company name/description
             user_profile: User profile for personalized scoring
-            enrich: Whether to apply LLM enrichment
+            enrich: If True, run parallel LLM enrichment (legacy). Default False (Story 4 lazy browse).
             user_id: User ID for enrichment
             enrichment_cache: Optional cache for enrichment
 
@@ -233,23 +233,33 @@ class BrowseService:
                 return BrowseResult(success=False, error_id=result.error or "search_failed")
 
             tiered_companies = result.companies
-            tier_distribution = result.tier_distribution
+            apply_now_distribution = result.apply_now_distribution
 
             logger.info(
                 f"[{thread_id}] Core search returned {len(tiered_companies)} companies "
-                f"(A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']})"
+                f"(role_match={apply_now_distribution.get('role_match', 0)}, "
+                f"skills_match={apply_now_distribution.get('skills_match', 0)})"
             )
 
             # ============================================================
-            # STEP 3: Apply enrichment (browse-specific, optional)
+            # STEP 3: Enrichment — Sprint 3b Story 4 lazy browse default
+            # - enrich=True: legacy parallel LLM (expensive)
+            # - enrich=False: local match_percentage + matching_skills only (no LLM)
             # ============================================================
-            should_enrich = enrich and user_id and user_profile
-            if should_enrich and tiered_companies:
+            should_llm_enrich = enrich and user_id and user_profile
+            if should_llm_enrich and tiered_companies:
                 tiered_companies = await self._apply_enrichment(
                     companies=tiered_companies,
                     user_profile=user_profile,
                     user_id=user_id,
                     enrichment_cache=enrichment_cache
+                )
+            elif tiered_companies:
+                from services.enrichment.company_enrichment_service import CompanyEnrichmentService
+
+                tiered_companies = CompanyEnrichmentService.get_basic_scores(
+                    tiered_companies,
+                    user_profile if user_profile else None,
                 )
 
             # ============================================================
@@ -271,8 +281,8 @@ class BrowseService:
                 success=True,
                 companies=transformed_companies,
                 total=len(transformed_companies),
-                tier_distribution=tier_distribution,
-                enriched=should_enrich,
+                apply_now_distribution=apply_now_distribution,
+                enriched=should_llm_enrich,
                 normalized_term=normalized_term,
                 industry_key=industry_key,
                 retrieval_method="unified_core_search",
@@ -330,9 +340,14 @@ class BrowseService:
             company_id = c.get("company_id") or c.get("id")
             match_score = company_scores.get(company_id, 0) if company_scores else None
 
-            # Preserve tier information from unified tiering
-            tier = c.get("tier", "C")
+            # Sprint 3b Story 1: public browse payload uses match_quality (no `tier` key)
+            tier_internal = c.get("tier", "C")
             tier_reason = c.get("tier_reason", "")
+            match_quality = c.get("match_quality")
+            if not match_quality and tier_internal == "A":
+                match_quality = "role_match"
+            elif not match_quality and tier_internal == "B":
+                match_quality = "skills_match"
 
             transformed.append({
                 "id": company_id,
@@ -349,10 +364,10 @@ class BrowseService:
                 "is_trending": sort == 'trending' and idx < 3,
                 "is_new": sort == 'newest' and idx < 5,
                 "match_score": match_score,
-                # Tiering fields (critical for consistency with /chat)
-                "tier": tier,
+                # Apply Now fields (aligned with /chat panel after sanitization)
+                "match_quality": match_quality,
                 "tier_reason": tier_reason,
-                "has_matching_jobs": c.get("has_matching_jobs", tier == "A"),
+                "has_matching_jobs": c.get("has_matching_jobs", tier_internal in ("A", "B")),
                 "matching_job_count": c.get("matching_job_count", 0),  # DEPRECATED
                 "matching_jobs": c.get("matching_jobs", []),
                 "has_open_jobs": c.get("has_open_jobs", c.get("open_job_count", 0) > 0),  # Required for TierBadge
@@ -371,6 +386,20 @@ class BrowseService:
                 # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
                 "graph_score": c.get("graph_score"),
                 "graph_why": c.get("graph_why"),
+                # Sprint 3b Story 2 / 4 — scoring + lazy browse
+                "composite_score": c.get("composite_score"),
+                "score_breakdown": c.get("score_breakdown"),
+                "match_percentage": c.get("match_percentage"),
+                "matching_skills": c.get("matching_skills") or [],
+                # Sprint 2c display fields
+                "logo_url": c.get("logo_url"),
+                "company_type": c.get("company_type"),
+                "founded_year": c.get("founded_year"),
+                "specialties": c.get("specialties"),
+                "employees_min": c.get("employees_min"),
+                "employees_max": c.get("employees_max"),
+                "funding_stage": c.get("funding_stage"),
+                "social_url": c.get("social_url"),
             })
 
         return transformed

@@ -36,6 +36,8 @@ from .exceptions import (
     EmailSendError,
     EmailStorageError,
 )
+from config.settings import settings
+from utils.tokens import generate_unsubscribe_token
 
 logger = logging.getLogger(__name__)
 
@@ -133,6 +135,40 @@ class EmailService:
             )
             return True, None  # On error, allow send
 
+    async def _is_contact_suppressed(
+        self,
+        to_email: str,
+    ) -> Tuple[bool, Optional[str]]:
+        """
+        Block sends to globally suppressed emails (unsubscribe/bounce abuse control).
+        """
+        db = self._get_db_manager()
+        if not db.is_available():
+            return False, None
+
+        email_hash = hashlib.sha256((to_email or "").strip().lower().encode("utf-8")).hexdigest()
+        try:
+            suppression = db.supabase.table("suppression_list").select("reason").eq("email_hash", email_hash).limit(1).execute()
+            if suppression.data:
+                reason = suppression.data[0].get("reason") or "suppressed"
+                return True, reason
+        except Exception as e:
+            logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": to_email})
+        return False, None
+
+    def _append_unsubscribe_footer(self, to_email: str, body_html: str) -> tuple[str, str]:
+        """
+        Add legal unsubscribe footer and RFC-compliant List-Unsubscribe header value.
+        """
+        token = generate_unsubscribe_token(to_email)
+        unsubscribe_url = f"{settings.backend_url.rstrip('/')}/apiv1/api/unsubscribe?token={token}"
+        footer = (
+            '<hr style="margin-top:24px;margin-bottom:12px;border:0;border-top:1px solid #e5e7eb;" />'
+            f'<p style="font-size:12px;color:#6b7280;">If you prefer not to receive future outreach, '
+            f'<a href="{unsubscribe_url}">unsubscribe here</a>.</p>'
+        )
+        return f"{body_html}{footer}", f"<{unsubscribe_url}>"
+
     async def send_email(
         self,
         user_id: str,
@@ -194,11 +230,19 @@ class EmailService:
                     error=f"Cannot send: email previously bounced ({reason})"
                 )
 
+        suppressed, suppression_reason = await self._is_contact_suppressed(to_email)
+        if suppressed:
+            return EmailResult(
+                success=False,
+                error=f"Cannot send: recipient suppressed ({suppression_reason})",
+            )
+
         # Generate email ID first
         email_id = str(uuid.uuid4())
 
         # From address (platform sends on behalf of user)
         from_email = f"{user_name} <noreply@{self.from_domain}>"
+        body_with_footer, list_unsubscribe_header = self._append_unsubscribe_footer(to_email, body_html)
 
         try:
             # Send via Resend
@@ -206,10 +250,11 @@ class EmailService:
                 "from": from_email,
                 "to": to_email,
                 "subject": subject,
-                "html": body_html,
+                "html": body_with_footer,
                 "reply_to": user_email,
                 "headers": {
                     CUSTOM_HEADER_EMAIL_ID: email_id,
+                    "List-Unsubscribe": list_unsubscribe_header,
                 }
             })
 
@@ -226,7 +271,7 @@ class EmailService:
                 company_id=company_id,
                 to_email=to_email,
                 subject=subject,
-                body_hash=hashlib.sha256(body_html.encode()).hexdigest(),
+                body_hash=hashlib.sha256(body_with_footer.encode()).hexdigest(),
                 external_id=external_id,
                 status=EmailStatus.SENT,
             )

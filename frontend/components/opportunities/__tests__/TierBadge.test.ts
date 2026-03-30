@@ -9,10 +9,10 @@ import {
 } from '../TierBadge';
 
 describe('getTierBadgeConfig', () => {
-  describe('Tier A - Verified with matching jobs', () => {
-    it('shows "Hiring · X matching" for Tier A companies', () => {
+  describe('Apply Now — role_match (and legacy Tier A)', () => {
+    it('shows Apply now label with role match count', () => {
       const input: TierBadgeInput = {
-        tier: 'A',
+        match_quality: 'role_match',
         is_verified: true,
         has_matching_jobs: true,
         matching_job_count: 5,
@@ -20,13 +20,13 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Hiring · 5 matching');
+      expect(config.label).toBe('Apply now · 5 role matches');
       expect(config.showPulse).toBe(true);
       expect(config.bgClass).toBe('bg-emerald-50');
       expect(config.textClass).toBe('text-emerald-700');
     });
 
-    it('handles singular matching job correctly', () => {
+    it('handles singular role match (legacy tier A)', () => {
       const input: TierBadgeInput = {
         tier: 'A',
         is_verified: true,
@@ -36,12 +36,11 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Hiring · 1 matching');
-      expect(config.tooltip).toBe('1 open position matching your profile');
+      expect(config.label).toBe('Apply now · 1 role match');
+      expect(config.tooltip).toBe('1 open position matching your target role');
     });
 
     it('handles zero matching_job_count with has_matching_jobs=true', () => {
-      // Edge case: has_matching_jobs is true but count is 0 (shouldn't happen but test defensive code)
       const input: TierBadgeInput = {
         tier: 'A',
         is_verified: true,
@@ -51,17 +50,17 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Hiring · 0 matching');
+      expect(config.label).toBe('Apply now · Role fit');
     });
   });
 
-  describe('Tier B - Skills-matching jobs (different role)', () => {
+  describe('Apply Now — skills_match (and legacy Tier B)', () => {
     /**
      * TIER INVARIANT: Tier B = has skills-matching jobs by definition.
      * If a company has no jobs, backend assigns Tier C, not B.
      * Tier B always shows amber color.
      */
-    it('shows skills-matching label with amber styling', () => {
+    it('shows Apply now skills label with amber styling', () => {
       const input: TierBadgeInput = {
         tier: 'B',
         is_verified: true,
@@ -71,13 +70,13 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('5 using your skills');
+      expect(config.label).toBe('Apply now · 5 skill matches');
       expect(config.showPulse).toBeUndefined();
       expect(config.bgClass).toBe('bg-amber-50');
       expect(config.textClass).toBe('text-amber-700');
     });
 
-    it('uses tier_reason from backend when available', () => {
+    it('uses tier_reason in tooltip when available', () => {
       const input: TierBadgeInput = {
         tier: 'B',
         is_verified: true,
@@ -87,13 +86,14 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('3 jobs using Python, React');
+      expect(config.label).toBe('Apply now · 3 skill matches');
+      expect(config.tooltip).toBe('3 jobs using Python, React');
       expect(config.bgClass).toBe('bg-amber-50');
     });
   });
 
-  describe('Tier C - Unverified prospect', () => {
-    it('shows "Unverified" for Tier C companies', () => {
+  describe('Tier C - explore / legacy', () => {
+    it('shows explore label for Tier C before unverified fallback', () => {
       const input: TierBadgeInput = {
         tier: 'C',
         is_verified: false,
@@ -103,10 +103,9 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Unverified');
-      expect(config.bgClass).toBe('bg-gray-50');
-      expect(config.textClass).toBe('text-gray-400');
-      expect(config.tooltip).toContain('not in our verified database');
+      expect(config.label).toBe('Company to explore');
+      expect(config.bgClass).toBe('bg-blue-50');
+      expect(config.textClass).toBe('text-blue-600');
     });
 
     it('shows "Unverified" when is_verified is false (regardless of tier)', () => {
@@ -189,6 +188,14 @@ describe('isViewJobsDisabled', () => {
     expect(isViewJobsDisabled(input)).toBe(false);
   });
 
+  it('returns false when match_quality is set (Apply Now)', () => {
+    const input: TierBadgeInput = {
+      match_quality: 'role_match',
+      company_id: 'x',
+    };
+    expect(isViewJobsDisabled(input)).toBe(false);
+  });
+
   it('returns false for Tier B companies (skills-matching jobs)', () => {
     /**
      * TIER INVARIANT: Tier B = has skills-matching jobs.
@@ -216,7 +223,7 @@ describe('Tier badge label consistency', () => {
   // These tests ensure the exact text labels match the product spec
   // and are consistent across all surfaces (Chat, Matches, Kanban)
 
-  it('Tier A label matches spec exactly', () => {
+  it('Role Apply Now label format', () => {
     const input: TierBadgeInput = {
       tier: 'A',
       has_matching_jobs: true,
@@ -224,8 +231,7 @@ describe('Tier badge label consistency', () => {
     };
     const config = getTierBadgeConfig(input);
 
-    // Format: "Hiring · X matching" - NOT "Hiring - 3 matching jobs" or variants
-    expect(config.label).toMatch(/^Hiring · \d+ matching$/);
+    expect(config.label).toMatch(/^Apply now · \d+ role matches$/);
   });
 
   it('Tier B label shows skills-matching jobs', () => {
@@ -239,7 +245,7 @@ describe('Tier badge label consistency', () => {
     };
     const config = getTierBadgeConfig(input);
 
-    expect(config.label).toBe('3 using your skills');
+    expect(config.label).toBe('Apply now · 3 skill matches');
     expect(config.bgClass).toBe('bg-amber-50');
   });
 
@@ -250,20 +256,18 @@ describe('Tier badge label consistency', () => {
     };
     const config = getTierBadgeConfig(input);
 
-    // Fallback when count is 0 or not provided
-    expect(config.label).toBe('Jobs using your skills');
+    expect(config.label).toBe('Apply now · Skills fit');
     expect(config.bgClass).toBe('bg-amber-50');
   });
 
-  it('Tier C label matches spec exactly', () => {
+  it('Tier C shows explore-style label', () => {
     const input: TierBadgeInput = {
       tier: 'C',
       is_verified: false,
     };
     const config = getTierBadgeConfig(input);
 
-    // Exact text - NOT "Not verified" or "Unknown"
-    expect(config.label).toBe('Unverified');
+    expect(config.label).toBe('Company to explore');
   });
 });
 
@@ -421,7 +425,7 @@ describe('Verification Contract - DB companies never show Unverified', () => {
       const config = getTierBadgeConfig(input);
 
       expect(config.label).not.toBe('Unverified');
-      expect(config.label).toBe('3 using your skills');
+      expect(config.label).toBe('Apply now · 3 skill matches');
       expect(config.bgClass).toBe('bg-amber-50');
     });
 
@@ -435,16 +439,14 @@ describe('Verification Contract - DB companies never show Unverified', () => {
       expect(config.label).toBe('Unverified');
     });
 
-    it('Tier C is always "Unverified" regardless of provenance', () => {
-      // Edge case: backend marked as Tier C but has DB provenance
-      // Trust the tier assignment - Tier C means unverified prospect
+    it('Tier C shows explore label even with DB provenance', () => {
       const input: TierBadgeInput = {
         tier: 'C',
-        source: 'db',  // Contradictory data
+        source: 'db',
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Unverified');
+      expect(config.label).toBe('Company to explore');
     });
   });
 

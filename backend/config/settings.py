@@ -47,6 +47,9 @@ else:
 
 
 class Settings(BaseSettings):
+    # Security
+    secret_key: str = os.getenv("SECRET_KEY", "dev-secret-change-me")
+
     # API Keys
     google_api_key: str = os.getenv("GOOGLE_API_KEY", "")
     
@@ -69,6 +72,7 @@ class Settings(BaseSettings):
     
     # Frontend URL for CORS
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
+    backend_url: str = os.getenv("BACKEND_URL", "http://localhost:8000")
 
     # Sentry (error tracking) - optional; disabled when DSN is empty
     sentry_dsn: Optional[str] = os.getenv("SENTRY_DSN_BACKEND", "")
@@ -76,6 +80,7 @@ class Settings(BaseSettings):
     
     # Model Settings
     llm_model: str = os.getenv("LLM_MODEL", "gemini-2.5-flash")  # Using full version for grounded search support
+    llm_lite_model: str = os.getenv("LLM_LITE_MODEL", "gemini-3.1-flash-lite")
     temperature: float = float(os.getenv("LLM_TEMPERATURE", "0.0"))  # Read from env or default to 0.0 for deterministic extraction
 
     # Story 9: LLM concurrency and timeout (tune per Gemini tier: free 5–10, pay 30–50, provisioned 100+)
@@ -235,6 +240,12 @@ class Settings(BaseSettings):
 
 # Create settings instance
 settings = Settings()
+
+# LangSmith: keep tracing off in local dev (DEBUG) and production — prompts may contain profile context
+_debug_env = os.getenv("DEBUG", "").strip().lower() in ("true", "1", "yes")
+_prod_env = str(os.getenv("SENTRY_ENVIRONMENT", os.getenv("ENVIRONMENT", ""))).strip().lower() == "production"
+if _debug_env or _prod_env:
+    os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
 # ---------------------------------------------------------------------------
 # Startup config validation: fail fast if required env vars are missing

@@ -37,6 +37,10 @@ function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): Inlin
 // Company status type (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
 
+function legacyTierLetter(t: string | undefined): 'A' | 'B' | 'C' | undefined {
+  return t === 'A' || t === 'B' || t === 'C' ? t : undefined;
+}
+
 interface KanbanCompanyListProps {
   /** When true, the parent renders the column header (keeps kanban columns consistent). */
   hideHeader?: boolean;
@@ -91,7 +95,8 @@ export default function KanbanCompanyList({
   const canShowJobs = (company: SavedCompany): boolean => {
     // Use the shared isViewJobsDisabled helper as single source of truth
     const disabled = isViewJobsDisabled({
-      tier: company.company_data.tier,
+      match_quality: company.company_data.match_quality,
+      tier: legacyTierLetter(company.company_data.tier),
       is_verified: company.company_data.is_verified,
       source: company.source,
       company_id: company.company_id,
@@ -162,7 +167,7 @@ export default function KanbanCompanyList({
                 showJobsSection={true}
                 tierViewJobsDisabled={!showJobs}
                 jobsTierBlockedMessage={
-                  company.company_data.tier === 'C'
+                  company.company_data.match_quality === 'explore'
                     ? 'No matching jobs for your profile'
                     : 'Jobs unavailable'
                 }

@@ -92,8 +92,12 @@ class WorkflowMonitor:
 
         # Log to console for immediate visibility
         logger.info(f"🎯 WORKFLOW_MONITOR [{thread_id}]: {node_name} -> {status}")
-        if data:
-            logger.info(f"   📊 Data: {json.dumps(data, indent=2)[:200]}...")
+        # Sprint 3c Story 3: node `data` may include profile or messages — avoid INFO leaks
+        if data and logger.isEnabledFor(logging.DEBUG):
+            logger.debug(
+                "   📊 Data: %s...",
+                json.dumps(data, indent=2, default=str)[:500],
+            )
 
         # Broadcast to subscribers if this is a user-visible step
         if node_name in USER_VISIBLE_STEPS and status == "started":

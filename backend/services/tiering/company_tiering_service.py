@@ -33,13 +33,14 @@ Career Intelligence Refactor: 2026-01-15 (eligibility classes replace point scor
 
 import logging
 from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
-from datetime import datetime  # timedelta removed: 60-day filter disabled for parity
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 
 from services.search.job_matching_service import (
     compute_job_relevance_reason,
     _match_role_with_ontology,  # Shared role matching logic (ontology-based)
 )
+from services.tiering.apply_now_composite_scoring import compute_apply_now_composite_score
 
 logger = logging.getLogger(__name__)
 
@@ -501,6 +502,11 @@ class TieredCompany(TypedDict, total=False):
 
     # Tier fields (REQUIRED)
     tier: Literal["A", "B", "C"]
+    # Sprint 3b Story 1: public match quality (no Tier letters in HTTP payloads)
+    match_quality: Optional[Literal["role_match", "skills_match"]]
+    composite_score: Optional[int]  # Story 11: 0-100 score used for threshold actions
+    score_breakdown: Optional[Dict[str, Any]]  # Sprint 3b Story 2 weighted components
+    agent_action: Optional[Literal["auto_draft", "recommend", "watchlist", "ignore"]]
     tier_reason: Optional[str]  # Human-readable reason (e.g., "3 jobs for QA Engineers")
     is_verified: bool
     has_matching_jobs: bool
@@ -523,6 +529,9 @@ class TieredCompany(TypedDict, total=False):
 
     # Pass-through fields (preserved from input)
     industry: Optional[str]
+    specialties: Optional[List[str]]
+    employees_min: Optional[int]
+    employees_max: Optional[int]
     location_data: Optional[List[Dict[str, Any]]]
     company_name_full: Optional[str]
     description_short: Optional[str]
@@ -838,6 +847,9 @@ class CompanyTieringService:
 
         # Story 5 Step 3: Market opportunity scoring within tiers
         # Sort by opportunity_score (sweet_spot first) then by overall_score
+        # Sprint 3b Story 2: reuse market_view + profession_key for Apply Now composite scoring.
+        story2_market_view = None
+        story2_profession_key = None
         target_role_for_market = search_context.get("target_role") or (user_profile.get("target_role") if user_profile else None)
         if target_role_for_market:
             try:
@@ -849,9 +861,11 @@ class CompanyTieringService:
                 profession_key = role_meta.get("key", target_role_for_market)
                 if not profession_key:
                     profession_key = str(target_role_for_market).lower().replace(" ", "_")
+                story2_profession_key = profession_key
                 market_view = portfolio_service._build_market_view(
                     target_role_for_market, profession_key, target_role_for_market
                 )
+                story2_market_view = market_view
                 if market_view and market_view.industries:
                     # Map: sweet_spot=6, high_leverage=5, niche=4, competitive=3, hot_crowded=2, tough=1
                     opportunity_score_map = {
@@ -927,6 +941,33 @@ class CompanyTieringService:
         result.extend(tier_c_no_jobs)  # Verified companies with 0 jobs
         result.extend(tier_c_companies)  # Unverified (LLM) companies
 
+        # Story 11 + Sprint 3b Story 2: composite score (weighted formula for Apply Now A/B).
+        for tiered_company in result:
+            if tiered_company.get("tier") in ("A", "B") and tiered_company.get("has_matching_jobs"):
+                score, breakdown = compute_apply_now_composite_score(
+                    tiered_company,
+                    search_context,
+                    user_profile or {},
+                    story2_market_view,
+                    story2_profession_key,
+                )
+                tiered_company["composite_score"] = score
+                tiered_company["score_breakdown"] = breakdown
+            else:
+                tiered_company["composite_score"] = self._compute_composite_score_legacy(
+                    company=tiered_company,
+                    search_context=search_context,
+                    user_profile=user_profile or {},
+                )
+                tiered_company["score_breakdown"] = None
+
+        # Sprint 3b Story 2: sort Apply Now buckets by composite (desc) within tier order.
+        def _final_apply_now_sort_key(c: Dict[str, Any]) -> Tuple[int, int]:
+            tier_pri = {"A": 0, "B": 1, "C": 2}.get(str(c.get("tier", "C")), 2)
+            return tier_pri, -(int(c.get("composite_score") or 0))
+
+        result.sort(key=_final_apply_now_sort_key)
+
         # Apply max_companies limit
         return result[:max_companies]
 
@@ -969,8 +1010,12 @@ class CompanyTieringService:
             # SIGNAL QUALITY NOTE:
             # - language: Job-specific language requirement
             # - salary_min/max: Available for future salary filtering
+            # Sprint 3b Story 2: onet + first_seen_at + structured job locations for composite scoring.
             result = self.supabase.table('jobs').select(
-                'id, company_id, title, description, seniority, location, status, posted_at, last_seen_at, language, salary_min, salary_max, source_url'
+                'id, company_id, title, description, seniority, location, location_data, status, '
+                'posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, '
+                'salary_min_usd, salary_max_usd, categories, tags, onet_code, onet_family, '
+                'onet_occupation, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
             ).limit(MAX_TOTAL_JOBS).execute()
@@ -1399,6 +1444,13 @@ class CompanyTieringService:
         role_match_count = len(jobs_by_class.get("A", [])) if jobs_by_class else 0
         skills_match_count = len(jobs_by_class.get("B", [])) if jobs_by_class else 0
 
+        # Sprint 3b Story 1: surface match quality for Apply Now (parallel to internal tier)
+        match_quality: Optional[str] = None
+        if tier == "A":
+            match_quality = "role_match"
+        elif tier == "B":
+            match_quality = "skills_match"
+
         # Build the tiered company
         tiered: TieredCompany = {
             # Core fields
@@ -1432,6 +1484,9 @@ class CompanyTieringService:
             # Pass-through fields
             "industry": company.get("industry") or (industries[0] if industries else None),
             "categories": company.get("categories"),
+            "specialties": company.get("specialties"),
+            "employees_min": company.get("employees_min"),
+            "employees_max": company.get("employees_max"),
             "open_job_count": company.get("open_job_count"),
             "salary_range": company.get("salary_range"),
             "location_data": company.get("location_data"),
@@ -1449,10 +1504,169 @@ class CompanyTieringService:
             "graph_why": company.get("graph_why"),
         }
 
+        if match_quality is not None:
+            tiered["match_quality"] = match_quality
+
         # CONTRACT ASSERTION: Verify tier fields in dev/test only
         self._assert_tier_contract(tiered)
 
         return tiered
+
+    def _compute_composite_score_legacy(
+        self,
+        company: Dict[str, Any],
+        search_context: Dict[str, Any],
+        user_profile: Dict[str, Any],
+    ) -> int:
+        """
+        Story 11 legacy additive score for Tier C / non-Apply-Now rows.
+        Apply Now (Tier A/B with matching jobs) uses Sprint 3b Story 2 weighted formula instead.
+        Formula:
+        tier_base + graph_score + skill_overlap + location_match + salary_fit
+        If any deal-breaker triggers, return 0.
+        """
+        # Tier base gives coarse quality buckets.
+        tier_base = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
+        score = float(tier_base)
+
+        # Graph score contributes up to 10 points.
+        raw_graph = company.get("graph_score")
+        try:
+            graph_value = float(raw_graph) if raw_graph is not None else 0.0
+        except (TypeError, ValueError):
+            graph_value = 0.0
+        if graph_value > 0:
+            score += max(0.0, min(10.0, graph_value * 10.0 if graph_value <= 1.0 else graph_value))
+
+        # Skill overlap contributes up to 10 points, using job tags/categories + user resume_skills.
+        user_skills = (search_context.get("skills") or user_profile.get("resume_skills") or [])
+        user_skill_terms = {
+            str(s).strip().lower() for s in user_skills
+            if s is not None and str(s).strip()
+        }
+        skill_overlap_points = 0.0
+        if user_skill_terms:
+            job_terms: Set[str] = set()
+            jobs_by_class = company.get("jobs_by_class") or {}
+            jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
+            for job in jobs:
+                for tag in (job.get("tags") or []):
+                    t = str(tag).strip().lower()
+                    if t:
+                        job_terms.add(t)
+                for category in (job.get("categories") or []):
+                    c = str(category).strip().lower()
+                    if c:
+                        job_terms.add(c)
+                        job_terms.add(c.replace("_", " "))
+            category_terms = company.get("categories") or []
+            for category in category_terms:
+                c = str(category).strip().lower()
+                if c:
+                    job_terms.add(c)
+                    job_terms.add(c.replace("_", " "))
+            overlap = len(user_skill_terms.intersection(job_terms))
+            if overlap > 0:
+                skill_overlap_points = min(10.0, overlap * 2.5)
+                score += skill_overlap_points
+
+        # Location match contributes up to 10 points.
+        location_points = 0.0
+        target_location = (
+            search_context.get("location")
+            or search_context.get("target_location")
+            or user_profile.get("target_location")
+            or ""
+        )
+        target_location_l = str(target_location).strip().lower()
+        if target_location_l:
+            location_blobs: List[str] = []
+            if company.get("location"):
+                location_blobs.append(str(company.get("location")).lower())
+            for loc in (company.get("location_data") or []):
+                if isinstance(loc, dict):
+                    city = str(loc.get("city") or "").lower()
+                    country = str(loc.get("country") or "").lower()
+                    region = str(loc.get("region") or "").lower()
+                    location_blobs.append(" ".join([city, country, region]).strip())
+            merged_location = " ".join(location_blobs)
+            if "remote" in target_location_l and "remote" in merged_location:
+                location_points = 7.0
+            elif target_location_l and target_location_l in merged_location:
+                location_points = 10.0
+            else:
+                target_country = target_location_l.split(",")[-1].strip() if "," in target_location_l else ""
+                if target_country and target_country in merged_location:
+                    location_points = 5.0
+            score += location_points
+
+        # Salary fit contributes up to 10 points using jobs salary bands.
+        salary_points = 0.0
+        raw_min_salary = user_profile.get("min_salary_fulltime") or search_context.get("min_salary_fulltime")
+        try:
+            min_salary = int(raw_min_salary) if raw_min_salary not in (None, "") else None
+        except (TypeError, ValueError):
+            min_salary = None
+        if min_salary:
+            jobs_by_class = company.get("jobs_by_class") or {}
+            jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
+            best_max = None
+            for job in jobs:
+                raw_max = job.get("salary_max_usd") or job.get("salary_max")
+                try:
+                    val = int(raw_max) if raw_max not in (None, "") else None
+                except (TypeError, ValueError):
+                    val = None
+                if val is not None and (best_max is None or val > best_max):
+                    best_max = val
+            if best_max is not None:
+                salary_points = 10.0 if best_max >= min_salary else 0.0
+                score += salary_points
+
+        # Sprint 3b Story 1: job freshness via first_seen_at / posted_at (runtime only)
+        freshness_points = 0.0
+        jobs_by_class_f = company.get("jobs_by_class") or {}
+        jobs_f = list(jobs_by_class_f.get("A", [])) + list(jobs_by_class_f.get("B", []))
+        now = datetime.now(timezone.utc)
+        for job in jobs_f[:8]:
+            raw_ts = job.get("first_seen_at") or job.get("posted_at") or job.get("last_seen_at")
+            if not raw_ts or not isinstance(raw_ts, str):
+                continue
+            try:
+                ts = raw_ts.replace("Z", "+00:00")
+                dt = datetime.fromisoformat(ts)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                age = now - dt
+                if age <= timedelta(days=2):
+                    freshness_points = max(freshness_points, 5.0)
+                elif age <= timedelta(days=7):
+                    freshness_points = max(freshness_points, 2.0)
+            except (ValueError, TypeError):
+                continue
+        score += freshness_points
+
+        # Growth signal: funded companies (Sprint 2c funding_stage on company row)
+        fs = str(company.get("funding_stage") or "").strip().lower()
+        if fs and fs not in ("unknown", "n/a", "none"):
+            score += min(3.0, 3.0)
+
+        # Deal-breaker is a hard exclusion if triggered.
+        deal_breakers = user_profile.get("deal_breakers") or []
+        if deal_breakers:
+            company_blob = " ".join([
+                str(company.get("name") or "").lower(),
+                str(company.get("description") or "").lower(),
+                str(company.get("location") or "").lower(),
+                str(company.get("company_type") or "").lower(),
+                str(company.get("funding_stage") or "").lower(),
+            ])
+            for breaker in deal_breakers:
+                b = str(breaker).strip().lower()
+                if b and b in company_blob:
+                    return 0
+
+        return max(0, min(100, int(round(score))))
 
     def _assert_tier_contract(self, company: TieredCompany) -> None:
         """
@@ -1506,6 +1720,15 @@ class CompanyTieringService:
             # 3. Verified companies with jobs but NO matches (has_open_jobs=True, has_matching_jobs=False)
             if company.get("has_matching_jobs") is not False:
                 errors.append("Tier C must have has_matching_jobs=False")
+
+        # Sprint 3b Story 1: match_quality aligns with internal eligibility tier
+        mq = company.get("match_quality")
+        if tier == "A" and mq != "role_match":
+            errors.append("Tier A must set match_quality=role_match")
+        elif tier == "B" and mq != "skills_match":
+            errors.append("Tier B must set match_quality=skills_match")
+        elif tier == "C" and mq is not None:
+            errors.append("Tier C must not set match_quality")
 
         if errors:
             # Log minimal info: company_id + name + error list (no full payload/PII)

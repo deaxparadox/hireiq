@@ -28,6 +28,8 @@ reranking context only (Story 16), not as database WHERE filters. See PRIORITIZA
 
 from dataclasses import dataclass, field
 from typing import Dict, List, Any, Optional, Literal, Set, Tuple
+
+from services.search.apply_now_contract import compute_apply_now_distribution
 import asyncio
 import hashlib
 import json
@@ -92,30 +94,21 @@ class CoreSearchResult:
     """
     Result contract for core search.
 
-    Contains companies with tier A/B/C, tier distribution, and metadata.
+    Sprint 3b Story 1: Apply Now only — companies are eligibility A/B internally
+    (tier field on dicts); HTTP layers strip `tier` and use apply_now_distribution.
 
     TRANSPARENCY (GPT 5.2): Includes profile_fallback_used and profile_fallback_fields
     so the UI can inform users when their profile is used for tier classification.
     """
     success: bool
     companies: List[Dict]
-    tier_distribution: Dict[str, int]
+    apply_now_distribution: Dict[str, int]
     normalized_fields: Dict[str, Any]
     retrieval_metadata: Dict[str, Any]
     error: Optional[str] = None
     # Transparency metadata (GPT 5.2)
     profile_fallback_used: bool = False
     profile_fallback_fields: List[str] = field(default_factory=list)
-
-
-def _compute_tier_distribution(companies: List[Dict]) -> Dict[str, int]:
-    """Compute tier distribution from companies list."""
-    distribution = {"A": 0, "B": 0, "C": 0}
-    for company in companies:
-        tier = company.get("tier", "C")
-        if tier in distribution:
-            distribution[tier] += 1
-    return distribution
 
 
 _SEARCH_PIPELINE_TIMEOUT = 15.0
@@ -164,7 +157,7 @@ async def execute_core_search(
         return CoreSearchResult(
             success=False,
             companies=[],
-            tier_distribution={"A": 0, "B": 0, "C": 0},
+            apply_now_distribution={"role_match": 0, "skills_match": 0},
             normalized_fields=search_input.normalized_fields or search_input.raw_fields or {},
             retrieval_metadata={"mode": mode, "timed_out": True},
             error="Search took too long. Please try a more specific query.",
@@ -475,6 +468,34 @@ async def _execute_core_search_impl(
             logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking disabled (feature flag)")
 
         # ============================================================
+        # STEP 3.7: Story 12 blacklist enforcement
+        # Exclude globally blacklisted companies before tiering/actions.
+        # ============================================================
+        blacklisted_company_ids: Set[str] = set()
+        try:
+            from graph.components.search.utils import get_supabase_client
+            supabase_client, _ = get_supabase_client()
+            if supabase_client:
+                blacklist_result = (
+                    supabase_client.table("company_blacklist")
+                    .select("company_id")
+                    .execute()
+                )
+                blacklisted_company_ids = {
+                    str(row.get("company_id"))
+                    for row in (blacklist_result.data or [])
+                    if row.get("company_id")
+                }
+                if blacklisted_company_ids:
+                    companies = [
+                        company
+                        for company in companies
+                        if str(company.get("id") or company.get("company_id")) not in blacklisted_company_ids
+                    ]
+        except Exception as e:
+            logger.warning(f"[{thread_id}] Blacklist check failed; continuing without blocklist: {e}")
+
+        # ============================================================
         # STEP 4: Company Tiering
         #
         # SINGLE TIERING ENGINE: CompanyTieringService (2026-01-14)
@@ -525,6 +546,71 @@ async def _execute_core_search_impl(
                     c["tier_reason"] = "Tiering unavailable"
             logger.warning(f"[{thread_id}] Tiering unavailable: {client_error}")
 
+        # Sprint 3b Story 1: Apply Now list — keep only companies with ≥1 matching open job (A/B).
+        _pre_apply_now = len(tiered_companies)
+        tiered_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+        if _pre_apply_now != len(tiered_companies):
+            logger.info(
+                f"[{thread_id}] Apply Now filter: kept {len(tiered_companies)}/{_pre_apply_now} companies"
+            )
+
+        # Sprint 3b Story 2: minimum composite floor for Apply Now (weighted 0–100 score).
+        _pre_floor = len(tiered_companies)
+        tiered_companies = [
+            c for c in tiered_companies if int(c.get("composite_score") or 0) >= 40
+        ]
+        if _pre_floor != len(tiered_companies):
+            logger.info(
+                f"[{thread_id}] Apply Now composite floor (>=40): "
+                f"kept {len(tiered_companies)}/{_pre_floor} companies"
+            )
+
+        # ============================================================
+        # STEP 4.5: Story 11 threshold actions (recruiter-style selectivity)
+        # Filter out low-confidence companies before sending to frontend.
+        # ============================================================
+        def _as_int(value: Any, default: int) -> int:
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return default
+
+        confidence_threshold_auto = _as_int(
+            query_context.get("confidence_threshold_auto") or profile.get("confidence_threshold_auto"),
+            90,
+        )
+        confidence_threshold_show = _as_int(
+            query_context.get("confidence_threshold_show") or profile.get("confidence_threshold_show"),
+            75,
+        )
+        confidence_threshold_watch = _as_int(
+            query_context.get("confidence_threshold_watch") or profile.get("confidence_threshold_watch"),
+            60,
+        )
+        # Keep thresholds ordered defensively to avoid accidental inversions.
+        confidence_threshold_auto = max(confidence_threshold_auto, confidence_threshold_show)
+        confidence_threshold_show = max(confidence_threshold_show, confidence_threshold_watch)
+
+        action_counts = {"auto_draft": 0, "recommend": 0, "watchlist": 0, "ignore": 0}
+        filtered_companies: List[Dict[str, Any]] = []
+        for company in tiered_companies:
+            tier_default = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
+            composite_score = _as_int(company.get("composite_score"), tier_default)
+            company["composite_score"] = composite_score
+            if composite_score >= confidence_threshold_auto:
+                action = "auto_draft"
+            elif composite_score >= confidence_threshold_show:
+                action = "recommend"
+            elif composite_score >= confidence_threshold_watch:
+                action = "watchlist"
+            else:
+                action = "ignore"
+            company["agent_action"] = action
+            action_counts[action] += 1
+            if action != "ignore":
+                filtered_companies.append(company)
+        tiered_companies = filtered_companies
+
         # ============================================================
         # STEP 5: Mark origin and finalize
         # ============================================================
@@ -551,17 +637,19 @@ async def _execute_core_search_impl(
         # Apply limit
         final_companies = tiered_companies[:limit]
 
-        # Compute tier distribution
-        tier_distribution = _compute_tier_distribution(final_companies)
+        apply_now_distribution = compute_apply_now_distribution(final_companies)
 
         elapsed_time = time.time() - start_time
         logger.info(f"[{thread_id}] Core search complete in {elapsed_time:.2f}s")
-        logger.info(f"[{thread_id}] Tier distribution: A={tier_distribution['A']}, B={tier_distribution['B']}, C={tier_distribution['C']}")
+        logger.info(
+            f"[{thread_id}] Apply Now distribution: role_match={apply_now_distribution['role_match']}, "
+            f"skills_match={apply_now_distribution['skills_match']}"
+        )
 
         return CoreSearchResult(
             success=True,
             companies=final_companies,
-            tier_distribution=tier_distribution,
+            apply_now_distribution=apply_now_distribution,
             normalized_fields=normalized_fields,
             retrieval_metadata={
                 "mode": mode,
@@ -569,7 +657,14 @@ async def _execute_core_search_impl(
                 "hard_filter_fields": hard_filter_fields,
                 "soft_preferences": soft_preferences,
                 "total_before_limit": len(tiered_companies),
+                "blacklist_excluded_count": len(blacklisted_company_ids),
                 "processing_time": elapsed_time,
+                "confidence_thresholds": {
+                    "auto_draft": confidence_threshold_auto,
+                    "recommend": confidence_threshold_show,
+                    "watchlist": confidence_threshold_watch,
+                },
+                "agent_action_counts": action_counts,
                 # Graph ranking metadata (Week 1: Ontology-Powered Ranking)
                 "graph_ranking_applied": graph_ranking_applied,
                 # Story 5: transferable industries used for discovery (for response "why")
@@ -585,7 +680,7 @@ async def _execute_core_search_impl(
         return CoreSearchResult(
             success=False,
             companies=[],
-            tier_distribution={"A": 0, "B": 0, "C": 0},
+            apply_now_distribution={"role_match": 0, "skills_match": 0},
             normalized_fields=search_input.normalized_fields or search_input.raw_fields or {},
             retrieval_metadata={"mode": mode, "error": str(e)},
             error=str(e)

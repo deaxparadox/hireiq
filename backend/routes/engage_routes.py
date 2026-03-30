@@ -16,6 +16,8 @@ from pydantic import BaseModel, Field
 
 from services.engage.email_draft_service import EmailDraftService
 from middleware.auth import get_current_user
+from models.apply_now import MatchQualityPublic
+from services.search.apply_now_contract import internal_tier_from_public_match_quality
 
 logger = logging.getLogger(__name__)
 
@@ -37,7 +39,7 @@ class ContactInput(BaseModel):
 
 
 class JobInput(BaseModel):
-    """Job context for Tier A/B emails."""
+    """Job context for role/skills Apply Now emails."""
     job_id: str = Field(..., description="Job identifier")
     job_title: str = Field(..., description="Job title")
     description: Optional[str] = Field(None, description="Job description")
@@ -58,16 +60,19 @@ class CompanyInput(BaseModel):
 
 class EmailDraftRequest(BaseModel):
     """Request body for email draft generation."""
-    tier: Literal["A", "B", "C"] = Field(..., description="Company tier")
+    match_quality: MatchQualityPublic = Field(
+        ...,
+        description="Apply Now: role_match, skills_match, or explore (networking)",
+    )
     contact: ContactInput = Field(..., description="Contact to email")
     company: CompanyInput = Field(..., description="Target company")
-    job: Optional[JobInput] = Field(None, description="Job context (for Tier A/B)")
+    job: Optional[JobInput] = Field(None, description="Job context when applying to a specific role")
     tone: Literal["direct", "warm"] = Field(default="warm", description="Email tone")
 
 
 class EmailDraftMetadata(BaseModel):
     """Metadata about the generated draft."""
-    tier: str
+    match_quality: MatchQualityPublic
     tone: str
     word_count: int
     used_signals: List[str]
@@ -99,10 +104,6 @@ async def generate_email_draft(
     - Job context (if available)
     - User's background
 
-    Tiers affect email content:
-    - Tier A/B: Job-specific outreach
-    - Tier C: Exploratory/networking email
-
     Returns subject line (max 60 chars) and body (70-120 words).
     """
     # Get current user for personalization
@@ -117,7 +118,9 @@ async def generate_email_draft(
             "skills": getattr(current_user, 'skills', []) or [],
         }
         user_email = getattr(current_user, 'email', 'unknown')
-        logger.info(f"EMAIL_DRAFT_REQUEST user={user_email} tier={request.tier}")
+        logger.info(
+            f"EMAIL_DRAFT_REQUEST user={user_email} match_quality={request.match_quality}"
+        )
     else:
         user_context = {
             "name": None,
@@ -125,13 +128,17 @@ async def generate_email_draft(
             "target_role": None,
             "skills": [],
         }
-        logger.info(f"EMAIL_DRAFT_REQUEST user=anonymous tier={request.tier}")
+        logger.info(
+            f"EMAIL_DRAFT_REQUEST user=anonymous match_quality={request.match_quality}"
+        )
 
     try:
         service = EmailDraftService()
 
+        internal_tier = internal_tier_from_public_match_quality(request.match_quality)
+
         result = await service.generate_draft(
-            tier=request.tier,
+            tier=internal_tier,
             contact=request.contact.model_dump(),
             company=request.company.model_dump(),
             user=user_context,
@@ -139,10 +146,17 @@ async def generate_email_draft(
             tone=request.tone,
         )
 
+        meta = dict(result["metadata"])
         return EmailDraftResponse(
             subject=result["subject"],
             body=result["body"],
-            metadata=EmailDraftMetadata(**result["metadata"]),
+            metadata=EmailDraftMetadata(
+                match_quality=request.match_quality,
+                tone=meta.get("tone", request.tone),
+                word_count=meta.get("word_count", 0),
+                used_signals=meta.get("used_signals", []),
+                fallback=meta.get("fallback", False),
+            ),
         )
 
     except ValueError as e:

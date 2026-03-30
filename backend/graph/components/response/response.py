@@ -9,6 +9,11 @@ from core.llm import llm
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.workflow_monitor import log_workflow_summary
+from utils.pii import (
+    prepare_profile_for_llm,
+    sanitize_previous_sessions_for_llm,
+    sanitize_user_fact_sheet_for_llm,
+)
 from config.settings import Settings
 # NOTE: search_recruiters import removed - recruiters now come from parallel search in search node
 from typing import Dict, Any, List
@@ -414,25 +419,34 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         companies_to_display = []
         logger.info(f"[{thread_id}] ⚠️ No companies available")
 
+    # Sprint 3b Story 1: Apply Now panel — only companies with matching open jobs (internal A/B).
+    if companies_to_display:
+        _n = len(companies_to_display)
+        companies_to_display = [c for c in companies_to_display if c.get("tier") in ("A", "B")]
+        if len(companies_to_display) != _n:
+            logger.info(
+                f"[{thread_id}] Apply Now panel filter: {len(companies_to_display)}/{_n} companies kept"
+            )
+
     # ==========================================================================
-    # TIER GUARDRAIL: Ensure every company has tier and tier_reason (2024-12-30)
-    # This is the last line of defense before panel_data is serialized to UI
+    # Match guardrail: tier + tier_reason + match_quality before UI serialization
     # ==========================================================================
     for company in companies_to_display:
         if "tier" not in company or not company.get("tier"):
-            # TIER INVARIANT: Without job matching data, we can't assign Tier A or B.
-            # Conservative: always assign Tier C when tier is missing.
-            # Tier A/B require confirmed job matches.
             has_id = bool(company.get("id") or company.get("company_id"))
-            company["tier"] = "C"  # Always C when unknown - can't claim A/B without job data
-            company["is_verified"] = has_id  # Mark verified if has company_id
-            company["tier_reason"] = "Tier not computed - fallback applied"
+            company["is_verified"] = has_id
+            company["tier_reason"] = company.get("tier_reason") or "Match details unavailable"
             logger.warning(
-                f"[{thread_id}] ⚠️ TIER GUARDRAIL: {company.get('name', 'Unknown')} "
-                f"missing tier, set to C (verified={has_id})"
+                f"[{thread_id}] ⚠️ MATCH GUARDRAIL: {company.get('name', 'Unknown')} "
+                f"missing internal tier after Apply Now filter (verified={has_id})"
             )
         if "tier_reason" not in company or not company.get("tier_reason"):
-            company["tier_reason"] = f"Tier {company.get('tier', 'C')} company"
+            company["tier_reason"] = "Open roles aligned with your search"
+        t = company.get("tier")
+        if t == "A" and not company.get("match_quality"):
+            company["match_quality"] = "role_match"
+        elif t == "B" and not company.get("match_quality"):
+            company["match_quality"] = "skills_match"
 
     # Story 5 Step 4: Surface "why" for companies from transferable industries
     # When search used KG transferable industries (no explicit target_industry), explain why
@@ -451,14 +465,13 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
                     f"{opportunity_phrase}."
                 )
 
-    # Log tier distribution for audit
     if companies_to_display:
-        tier_counts = {"A": 0, "B": 0, "C": 0}
-        for c in companies_to_display:
-            tier_counts[c.get("tier", "C")] += 1
+        from services.search.apply_now_contract import compute_apply_now_distribution
+
+        dist = compute_apply_now_distribution(companies_to_display)
         logger.info(
-            f"[{thread_id}] 📊 PANEL TIER AUDIT: A={tier_counts['A']}, "
-            f"B={tier_counts['B']}, C={tier_counts['C']}"
+            f"[{thread_id}] 📊 PANEL APPLY NOW AUDIT: role_match={dist['role_match']}, "
+            f"skills_match={dist['skills_match']}"
         )
 
     if companies_to_display:
@@ -713,7 +726,11 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         # Message context
         "current_message": state.get("current_message", ""),
         "thread_id": state.get("thread_id"),
-        "timestamp": datetime.now().isoformat()
+        "timestamp": datetime.now().isoformat(),
+
+        # Story 14: cross-session memory (LangGraph store)
+        "user_fact_sheet": state.get("user_fact_sheet") or {},
+        "previous_sessions": state.get("previous_sessions") or [],
     }
 
 def _determine_response_strategy(context: Dict[str, Any], thread_id: str) -> Dict[str, Any]:
@@ -826,6 +843,36 @@ async def _generate_response_with_strategy(strategy: Dict[str, Any], context: Di
         "char_count": len(enhanced_response)
     }
 
+def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str:
+    """Prepend cross-session facts and episodic session summaries when present."""
+    import json
+
+    # Sprint 3c Story 3: store blobs can contain voice-synced PII — sanitize before Gemini
+    fs = sanitize_user_fact_sheet_for_llm(context.get("user_fact_sheet") or {})
+    ps = sanitize_previous_sessions_for_llm(context.get("previous_sessions") or [])
+    if not fs and not ps:
+        return prompt
+    blocks = []
+    if fs:
+        try:
+            blocks.append(
+                "--- LONG-TERM MEMORY (facts from prior chats; stay consistent) ---\n"
+                + json.dumps(fs, default=str)[:6000]
+            )
+        except Exception:
+            logger.exception("response._inject_long_term_memory_prefix: failed to serialize user_fact_sheet (using fallback string)")
+            blocks.append("--- LONG-TERM MEMORY ---\n" + str(fs)[:4000])
+    if ps:
+        try:
+            blocks.append(
+                "--- PREVIOUS SESSION SUMMARIES ---\n" + json.dumps(ps, default=str)[:4000]
+            )
+        except Exception:
+            logger.exception("response._inject_long_term_memory_prefix: failed to serialize previous_sessions (using fallback string)")
+            blocks.append("--- PREVIOUS SESSION SUMMARIES ---\n" + str(ps)[:4000])
+    return "\n\n".join(blocks) + "\n\n" + prompt
+
+
 async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, Any], thread_id: str) -> str:
     """Generate response using LLM with detailed prompt engineering"""
     
@@ -846,6 +893,8 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         prompt = _build_clarification_prompt(context)
     else:
         prompt = _build_general_prompt(strategy, context)
+
+    prompt = _inject_long_term_memory_prefix(context, prompt)
     
     logger.debug(f"[{thread_id}] Generated prompt for {strategy_name}: {len(prompt)} chars")
     
@@ -1376,7 +1425,7 @@ def _build_acknowledge_info_prompt(context: Dict[str, Any]) -> str:
     prompt = f"""You are a career advisor. The user just shared some information about themselves. Acknowledge it warmly and guide them toward exploring opportunities.
 
 USER SHARED: "{user_message}"
-CURRENT PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+CURRENT PROFILE: {json.dumps(prepare_profile_for_llm(profile), indent=2) if profile else "No profile yet"}
 
 RESPONSE GUIDELINES:
 1. Acknowledge what they shared in a warm, personal way
@@ -1471,7 +1520,7 @@ FOCUS ON: Creative opportunities, arts-related roles, performance aspects, cultu
 
 USER'S REQUEST: "{user_message}"
 {company_context}
-USER PROFILE: {json.dumps(profile, indent=2) if profile else "No profile yet"}
+USER PROFILE: {json.dumps(prepare_profile_for_llm(profile), indent=2) if profile else "No profile yet"}
 {professional_context}
 
 PROVIDE CAREER-FOCUSED INFORMATION ABOUT THIS COMPANY:

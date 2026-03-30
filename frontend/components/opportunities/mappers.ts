@@ -21,12 +21,15 @@ export interface SavedCompany {
     description?: string;
     website?: string;
     domain?: string;
+    open_job_count?: number;
+    salary_range?: string;
     match_reasons?: string[];
     positioning_advice?: string[];
     relevance_score?: number;
     source?: string;
-    // Tier fields (from company_tiering_service)
-    tier?: 'A' | 'B' | 'C';
+    match_quality?: 'role_match' | 'skills_match' | 'explore';
+    /** Legacy storage field; public saved API may omit (use match_quality). */
+    tier?: string;
     tier_reason?: string;  // Human-readable tier reason
     is_verified?: boolean;
     has_matching_jobs?: boolean;
@@ -53,6 +56,9 @@ export interface SavedCompany {
   source: 'db' | 'llm';
   saved_at: string;
   status_updated_at: string;
+  rejection_reason?: string;
+  rejection_reason_detail?: string;
+  rejected_at?: string;
   // Phase 1 Tracking fields
   contacted_at?: string;  // When user reached out to someone at this company
   applied_at?: string;
@@ -102,8 +108,19 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
     match_reasons: data.match_reasons,
     positioning_advice: data.positioning_advice,
 
-    // Tier fields - critical for consistent badge display
-    tier: data.tier,
+    match_quality:
+      data.match_quality ||
+      (data.tier === 'A'
+        ? 'role_match'
+        : data.tier === 'B'
+          ? 'skills_match'
+          : data.tier === 'C'
+            ? 'explore'
+            : undefined),
+    tier:
+      data.tier === 'A' || data.tier === 'B' || data.tier === 'C'
+        ? data.tier
+        : undefined,
     tier_reason: data.tier_reason,
     is_verified: data.is_verified,
     has_matching_jobs: data.has_matching_jobs,

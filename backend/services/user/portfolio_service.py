@@ -3,6 +3,7 @@
 import logging
 import re
 import time
+from collections import Counter
 from typing import Dict, Any, List, Optional, Tuple
 
 from models.portfolio_schemas import (
@@ -24,6 +25,7 @@ from models.portfolio_schemas import (
 )
 from core.llm import llm
 from config.dimension_templates import DIMENSION_TEMPLATES
+from utils.pii import prepare_profile_for_llm
 
 logger = logging.getLogger(__name__)
 
@@ -240,6 +242,286 @@ DEMAND_ADJECTIVE: Dict[str, str] = {
     "moderate": "Growing",
     "low": "Limited",
 }
+
+# Sprint 3c Story 4 — seniority tags (machine) and recruiter-style labels (human)
+_EXPERIENCE_TAG_RANK: Dict[str, int] = {
+    "early_career": 1,
+    "mid_level": 2,
+    "senior_ic": 3,
+    "manager": 4,
+    "director": 5,
+    "vp": 6,
+    "c_level": 7,
+}
+
+_EXPERIENCE_TAG_HUMAN: Dict[str, str] = {
+    "early_career": "Early-career professional building core craft and delivery habits.",
+    "mid_level": "Mid-level practitioner who owns substantial scope independently.",
+    "senior_ic": "Senior individual contributor with deep execution ownership and technical judgment.",
+    "manager": "People-leading manager balancing team outcomes with hands-on technical context.",
+    "director": "Director-level leader accountable for multi-team or function-wide results.",
+    "vp": "VP-level executive shaping strategy and investment for a major function.",
+    "c_level": "C-suite leader accountable for company-wide direction and outcomes.",
+}
+
+# Narrative hints for work-experience descriptions (team / org scale)
+_TEAM_SIZE_RE = re.compile(
+    r"(?:team|org|organization|engineering group|group)\s+of\s+(\d+)\b|"
+    r"(\d+)\s*[-–]\s*person\s+(?:team|engineering\s+team)|"
+    r"led\s+(?:a\s+)?(?:team\s+of\s+)?(\d+)\b|"
+    r"managed\s+(?:a\s+)?(?:team\s+of\s+)?(\d+)\b",
+    re.IGNORECASE,
+)
+
+
+def _experience_tag_from_title(title: str) -> Optional[str]:
+    """Map a single job title to the coarsest seniority tag it implies."""
+    if not title or not str(title).strip():
+        return None
+    t = str(title).lower().strip()
+    if any(
+        k in t
+        for k in (
+            "chief executive",
+            "chief technology",
+            "chief information",
+            "chief product",
+            "chief financial",
+            "chief operating",
+            " cto",
+            " ceo",
+            " cfo",
+            " coo",
+            " cpdo",
+        )
+    ) or t.startswith("cto") or t.startswith("ceo"):
+        return "c_level"
+    if "vice president" in t or "vp," in t or t.startswith("vp ") or " svp" in t or " evp" in t:
+        return "vp"
+    if "director" in t and "director of photography" not in t:
+        return "director"
+    if any(
+        k in t
+        for k in (
+            " manager",
+            "manager,",
+            "head of ",
+            "people manager",
+            "engineering manager",
+            "product lead",
+            "team lead",
+        )
+    ) or t.endswith(" manager"):
+        if "product manager" in t and "group" not in t and "engineering" not in t:
+            return "mid_level"
+        return "manager"
+    if any(
+        k in t
+        for k in (
+            "senior ",
+            "staff ",
+            "principal ",
+            " distinguished ",
+            "lead engineer",
+            "tech lead",
+            "technical lead",
+            "architect",
+        )
+    ):
+        return "senior_ic"
+    if any(k in t for k in ("junior ", " intern", "graduate ", "entry level", "associate ", " apprentice")):
+        return "early_career"
+    if "engineer" in t or "developer" in t or "analyst" in t or "designer" in t or "consultant" in t:
+        return "mid_level"
+    return None
+
+
+def _parse_year(y: Any) -> Optional[int]:
+    if y is None:
+        return None
+    if isinstance(y, int):
+        return y if 1950 < y < 2100 else None
+    s = str(y).strip()
+    if not s or s.lower() in ("present", "current", "now"):
+        return None
+    m = re.search(r"(20\d{2}|19\d{2})", s)
+    if m:
+        try:
+            v = int(m.group(1))
+            return v if 1950 < v < 2100 else None
+        except ValueError:
+            return None
+    return None
+
+
+def _infer_years_from_work(work_exp: Any) -> Optional[float]:
+    """Approximate total years in work history from start/end years when present."""
+    if not work_exp or not isinstance(work_exp, list):
+        return None
+    total = 0.0
+    for entry in work_exp[:8]:
+        if not isinstance(entry, dict):
+            continue
+        sy = _parse_year(entry.get("startYear") or entry.get("start_year") or entry.get("from"))
+        ey = _parse_year(entry.get("endYear") or entry.get("end_year") or entry.get("to"))
+        if sy:
+            end_y = ey if ey else 2026
+            span = max(0.0, float(end_y - sy))
+            if span > 0:
+                total += min(span, 40.0)
+    return total if total > 0 else None
+
+
+def _tag_from_years(years: float) -> Optional[str]:
+    if years < 1.5:
+        return "early_career"
+    if years < 5:
+        return "mid_level"
+    if years < 10:
+        return "senior_ic"
+    return "senior_ic"
+
+
+def _max_tag(a: Optional[str], b: Optional[str]) -> Optional[str]:
+    if not a:
+        return b
+    if not b:
+        return a
+    ra = _EXPERIENCE_TAG_RANK.get(a, 0)
+    rb = _EXPERIENCE_TAG_RANK.get(b, 0)
+    return a if ra >= rb else b
+
+
+def _infer_experience_level(
+    profile_data: Dict[str, Any],
+    assessment_data: Optional[Dict[str, Any]] = None,
+) -> Tuple[Optional[str], Optional[str]]:
+    """Derive (human_readable, machine_tag) from titles, tenure, and light assessment signal. No LLM."""
+    tag: Optional[str] = None
+    work = profile_data.get("resume_work_experience")
+    if isinstance(work, list):
+        for entry in work:
+            if not isinstance(entry, dict):
+                continue
+            title = entry.get("title") or entry.get("role") or ""
+            tag = _max_tag(tag, _experience_tag_from_title(str(title)))
+
+    years_prof = profile_data.get("years_experience")
+    try:
+        if years_prof is not None and str(years_prof).strip():
+            ys = re.sub(r"[^\d.]", "", str(years_prof).replace(",", "."))
+            if ys:
+                yf = float(ys)
+                if yf > 0:
+                    tag = _max_tag(tag, _tag_from_years(yf))
+    except (TypeError, ValueError):
+        pass
+
+    inferred_years = _infer_years_from_work(work)
+    if inferred_years is not None:
+        tag = _max_tag(tag, _tag_from_years(inferred_years))
+
+    if assessment_data:
+        td = assessment_data.get("technical_depth")
+        ec = assessment_data.get("experience_consistency")
+        try:
+            td_f = float(td) if td is not None else None
+            ec_f = float(ec) if ec is not None else None
+        except (TypeError, ValueError):
+            td_f = ec_f = None
+        if (
+            tag == "mid_level"
+            and td_f is not None
+            and ec_f is not None
+            and td_f >= 0.78
+            and ec_f >= 0.72
+        ):
+            tag = "senior_ic"
+
+    if tag is None:
+        return None, None
+    human = _EXPERIENCE_TAG_HUMAN.get(tag)
+    return human, tag
+
+
+def _skill_category_display(cache: Any, cat_key: str) -> str:
+    """Friendly category label from ontology skills.json."""
+    try:
+        cat = cache.skills.get("categories", {}).get(cat_key, {})
+        name = cat.get("canonical_name")
+        if name:
+            return str(name)
+    except Exception:
+        # This is a deterministic ontology lookup; log and fall back to a
+        # safe string transformation instead of swallowing errors silently.
+        logger.exception("portfolio_service: skill category lookup failed for %r", cat_key)
+    return cat_key.replace("_", " ").title()
+
+
+def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
+    """One-sentence archetype from resume skills clustered via ontology. No LLM."""
+    skills = _sanitize_skills(profile_data.get("resume_skills"))
+    if not skills:
+        return None
+    try:
+        from core.ontology_cache import get_ontology_cache
+
+        cache = get_ontology_cache()
+    except Exception:
+        # Avoid breaking persona generation when ontology cache init fails.
+        logger.exception("portfolio_service: failed to load ontology cache for skills identity")
+        cache = None
+
+    if not cache:
+        sample = ", ".join(skills[:4])
+        return f"Hands-on professional with strengths across {sample}." if sample else None
+
+    cat_counts: Counter = Counter()
+    for s in skills:
+        hit = cache.lookup_term(str(s).strip(), "skill")
+        if hit and hit.get("category"):
+            cat_counts[str(hit["category"])] += 1
+
+    if not cat_counts:
+        sample = ", ".join(skills[:4])
+        return f"Hands-on professional with strengths across {sample}."
+
+    top = cat_counts.most_common(2)
+    first_k, first_n = top[0]
+    name0 = _skill_category_display(cache, first_k)
+    if len(top) < 2 or top[1][1] < 2:
+        return f"Primarily rooted in {name0}, with depth anchored in their core toolkit."
+    name1 = _skill_category_display(cache, top[1][0])
+    return f"{name0}-leaning professional with complementary strength in {name1}."
+
+
+def _collect_certification_snippets(profile_data: Dict[str, Any]) -> List[str]:
+    """Pull likely certification lines from quantified achievements."""
+    qa = profile_data.get("quantified_achievements")
+    if not qa or not isinstance(qa, list):
+        return []
+    out: List[str] = []
+    for a in qa:
+        s = str(a).strip()
+        if not s:
+            continue
+        low = s.lower()
+        if _is_certification(s) or any(
+            k in low
+            for k in (
+                "certified",
+                "certification",
+                " aws ",
+                "pmp",
+                "scrum master",
+                "cpa",
+                "cfa",
+            )
+        ):
+            out.append(s[:160])
+        if len(out) >= 5:
+            break
+    return out
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -638,6 +920,12 @@ class PortfolioGeneratorService:
             hints = ROLE_FAMILY_HINTS.get(role_family, ROLE_FAMILY_HINTS["default"])
             interview_profile_hints = [InterviewProfileHint(tip=tip) for tip in hints]
 
+        # Sprint 3c Story 4 — deterministic persona signals (no extra LLM calls)
+        skills_identity = _build_skills_identity(profile_data)
+        experience_level, experience_level_tag = _infer_experience_level(
+            profile_data, assessment_data
+        )
+
         # 4. Skill plan via GraphInsightsService
         skill_plan = await self._build_skill_plan(profile_data, target_role, target_industry)
 
@@ -681,20 +969,36 @@ class PortfolioGeneratorService:
             except Exception as e:
                 logger.warning("Failed to build market_view: %s", e)
 
-        # 6. LLM pitch (1 call) — strip name from prompt to avoid it in pitch
-        #    Also generate market recommendation if market_view is available
+        # 6. LLM pitch (1 call) — allowlisted profile + Story 4 recruiter brief
         pitch = headline  # fallback
         try:
-            profile_summary = self._create_profile_summary(profile_data)
-            if len(profile_summary) >= 50:
-                # Remove name line to avoid it appearing in pitch
-                profile_summary_for_llm = re.sub(r'^Name:.*\n?', '', profile_summary, flags=re.MULTILINE)
+            profile_summary = self._create_profile_summary(
+                prepare_profile_for_llm(profile_data)
+            )
+            augment: List[str] = []
+            if skills_identity:
+                augment.append(f"Skills identity (derived, use as flavor not a quote): {skills_identity}")
+            if experience_level and experience_level_tag:
+                augment.append(
+                    f"Estimated seniority (derived tag={experience_level_tag}): {experience_level}"
+                )
+            if interview_profile and interview_profile.strengths:
+                labs = ", ".join(s.label for s in interview_profile.strengths[:3])
+                augment.append(f"Validated interview strengths (AI conversation): {labs}")
+            if augment:
+                profile_summary = profile_summary + "\n\n" + "\n".join(augment)
 
+            if len(profile_summary) >= 50:
                 prompt = (
-                    "Write a 2-3 sentence professional pitch for this person. "
-                    "Be specific, no fluff. Do not use first person. "
-                    "Do not include the person's name.\n\n"
-                    f"Profile:\n{profile_summary_for_llm}\n\nPitch:"
+                    "Write a 4-6 sentence professional pitch in the voice of a strong recruiter "
+                    "briefing a hiring manager before an interview. "
+                    "Be specific and forward-looking; no generic filler. "
+                    "Weave technical and role skills into flowing sentences — never output a bare "
+                    "comma-separated skill list. "
+                    "Make clear what level they operate at and how their track record supports "
+                    "their stated target role. "
+                    "Do not use first person. Do not include the person's name or email.\n\n"
+                    f"Profile:\n{profile_summary}\n\nPitch:"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
@@ -725,6 +1029,9 @@ class PortfolioGeneratorService:
             persona=PersonaBlock(
                 headline=headline,
                 pitch=pitch,
+                skills_identity=skills_identity,
+                experience_level=experience_level,
+                experience_level_tag=experience_level_tag,
                 ai_verified=has_assessment,
                 credibility_score=credibility_score,
                 ai_verified_description=ai_verified_description,
@@ -1162,8 +1469,10 @@ class PortfolioGeneratorService:
         if career_goal_parts:
             summary_parts.append(f"Career Goal - {' | '.join(career_goal_parts)}")
 
-        if profile_data.get("resume_full_name"):
-            summary_parts.append(f"Name: {profile_data['resume_full_name']}")
+        # Skip identity placeholders so LLM never sees a fake "name" line
+        _rn = profile_data.get("resume_full_name")
+        if _rn and _rn not in ("[CANDIDATE]", "[EMAIL]"):
+            summary_parts.append(f"Name: {_rn}")
         if profile_data.get("target_location"):
             summary_parts.append(f"Preferred Location: {profile_data['target_location']}")
         if profile_data.get("current_role"):
@@ -1179,21 +1488,42 @@ class PortfolioGeneratorService:
         if profile_data.get("resume_work_experience"):
             work_exp = profile_data["resume_work_experience"]
             if isinstance(work_exp, list) and len(work_exp) > 0:
-                recent = work_exp[0] if work_exp else {}
-                if isinstance(recent, dict):
-                    role_parts = []
-                    if recent.get("title"):
-                        role_parts.append(recent["title"])
-                    if recent.get("company"):
-                        role_parts.append(f"at {recent['company']}")
-                    if role_parts:
-                        summary_parts.append(f"Current/Recent Role: {' '.join(role_parts)}")
+                lines: List[str] = []
+                for w in work_exp[:8]:
+                    if not isinstance(w, dict):
+                        continue
+                    bits: List[str] = []
+                    t = (w.get("title") or w.get("role") or "").strip()
+                    c = (w.get("company") or "").strip()
+                    if t and c:
+                        bits.append(f"{t} at {c}")
+                    elif t:
+                        bits.append(t)
+                    elif c:
+                        bits.append(c)
+                    sy = _parse_year(w.get("startYear") or w.get("start_year"))
+                    ey = _parse_year(w.get("endYear") or w.get("end_year"))
+                    if sy:
+                        ey_disp = ey if ey else "present"
+                        bits.append(f"({sy}–{ey_disp})")
+                    desc = (w.get("description") or "").strip()
+                    if desc and len(desc) < 400:
+                        m = _TEAM_SIZE_RE.search(desc)
+                        if m:
+                            for g in m.groups():
+                                if g:
+                                    bits.append(f"~{g}-person team context")
+                                    break
+                    if bits:
+                        lines.append(" ".join(bits))
+                if lines:
+                    summary_parts.append("Work history:\n- " + "\n- ".join(lines))
 
         if profile_data.get("resume_education"):
             education = profile_data["resume_education"]
             if isinstance(education, list) and len(education) > 0:
                 edu_parts = []
-                for edu in education[:2]:
+                for edu in education[:4]:
                     if isinstance(edu, dict):
                         if edu.get("degree"):
                             edu_parts.append(edu["degree"])
@@ -1201,6 +1531,10 @@ class PortfolioGeneratorService:
                             edu_parts.append(edu["field"])
                 if edu_parts:
                     summary_parts.append(f"Education: {', '.join(edu_parts)}")
+
+        certs = _collect_certification_snippets(profile_data)
+        if certs:
+            summary_parts.append("Certifications / credentials: " + "; ".join(certs))
 
         if profile_data.get("quantified_achievements"):
             qa = profile_data["quantified_achievements"]

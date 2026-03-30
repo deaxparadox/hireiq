@@ -4,11 +4,13 @@ Enhanced clarification with intelligent question generation and context-aware am
 """
 
 from graph.state import ConversationState
-from core.llm import llm
+from core.llm import llm_lite
 from core.metrics import track_node_execution
 from core.routing_config import CLARIFICATION_CONFIDENCE_MIN
 from middleware.error_handler import get_error_handler
+from utils.pii import prepare_profile_for_llm
 from typing import Dict
+import json
 import logging
 from datetime import datetime
 
@@ -190,7 +192,11 @@ def _generate_new_search_prompt() -> str:
 async def _generate_search_criteria_clarification(context: Dict, profile: Dict, thread_id: str) -> str:
     """Generate search criteria clarification using LLM"""
     
-    profile_context = json.dumps(profile, indent=2) if profile else "No profile information yet"
+    profile_context = (
+        json.dumps(prepare_profile_for_llm(profile), indent=2)
+        if profile
+        else "No profile information yet"
+    )
     
     prompt = f"""Generate a helpful clarification question for a user who wants to search for companies but hasn't provided enough criteria.
 
@@ -210,7 +216,7 @@ Generate a question that:
 Keep it conversational and action-oriented."""
 
     try:
-        response = await llm.ainvoke(prompt)
+        response = await llm_lite.ainvoke(prompt)
         return response.content.strip()
     except:
         return (
@@ -245,7 +251,7 @@ I'm not sure what they want to do. Generate a helpful response that:
 Keep it friendly and helpful."""
 
     try:
-        response = await llm.ainvoke(prompt)
+        response = await llm_lite.ainvoke(prompt)
         return response.content.strip()
     except:
         return (

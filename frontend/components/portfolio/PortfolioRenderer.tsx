@@ -22,6 +22,10 @@ import '../../styles/Portfolio.css';
 interface PersonaBlock {
   headline: string;
   pitch: string;
+  /** Sprint 3c Story 4 — one-sentence skills archetype from ontology */
+  skills_identity?: string | null;
+  experience_level?: string | null;
+  experience_level_tag?: string | null;
   ai_verified: boolean;
   credibility_score: number | null;
   ai_verified_description?: string | null;
@@ -148,6 +152,17 @@ const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
   hot_crowded: "Hot & crowded",
   competitive: "Competitive",
   tough: "Tough market",
+};
+
+/** Sprint 3c Story 4 — compact badge copy for experience_level_tag */
+const EXPERIENCE_TAG_BADGE: Record<string, string> = {
+  early_career: "Early career",
+  mid_level: "Mid-level",
+  senior_ic: "Senior IC",
+  manager: "Manager",
+  director: "Director",
+  vp: "VP",
+  c_level: "C-suite",
 };
 
 // Profile fields list (post 012 schema - 20 fields)
@@ -438,7 +453,22 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       {/* ─── Block 1: Headline & Pitch ───────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
-        <h3 className="section-header-title mb-1">{persona.headline}</h3>
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          <h3 className="section-header-title mb-0">{persona.headline}</h3>
+          {persona.experience_level_tag && (
+            <span
+              className="text-xs font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full border bg-[var(--color-surface-elevated)] text-[var(--color-accent)] border-[var(--color-border)]"
+              title={persona.experience_level || undefined}
+            >
+              {EXPERIENCE_TAG_BADGE[persona.experience_level_tag] || persona.experience_level_tag.replace(/_/g, " ")}
+            </span>
+          )}
+        </div>
+        {persona.skills_identity && (
+          <p className="text-sm italic text-[var(--color-text-secondary)] mb-3 border-l-2 border-[var(--color-accent)] pl-3">
+            {persona.skills_identity}
+          </p>
+        )}
         <p className="text-[var(--color-text-secondary)] text-base leading-relaxed mb-4">{persona.pitch}</p>
 
         {persona.ai_verified && (

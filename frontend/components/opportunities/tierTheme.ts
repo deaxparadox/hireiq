@@ -84,17 +84,19 @@ const DEFAULT_THEME: TierColorScheme = {
 };
 
 /**
- * Get the complete color scheme for a tier.
+ * Get the complete color scheme for a card.
  *
- * @param tier - Company tier (A, B, C) or undefined
- * @returns Full color scheme for consistent styling
+ * Sprint 3b Story 1: prefers Apply Now `match_quality` over legacy A/B/C letters.
  */
-export function getTierColorScheme(tier?: Tier | string): TierColorScheme {
-  switch (tier) {
+export function getTierColorScheme(tierOrMatch?: Tier | string): TierColorScheme {
+  switch (tierOrMatch) {
+    case 'role_match':
     case 'A':
       return TIER_A;
+    case 'skills_match':
     case 'B':
       return TIER_B;
+    case 'explore':
     case 'C':
       return TIER_C;
     default:

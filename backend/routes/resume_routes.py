@@ -1,0 +1,116 @@
+# backend/routes/resume_routes.py
+"""Sprint 3 Story 15: GDPR-safe resume upload + merge-after-review."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any, Dict
+
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from pydantic import BaseModel, Field
+
+from middleware.auth import get_current_user
+from services.resume_parser import (
+    ALLOWED_EXTENSIONS,
+    MAX_FILE_SIZE_BYTES,
+    extract_text_from_docx,
+    extract_text_from_pdf,
+    parse_resume_with_gemini,
+)
+from services.resume_refresh import schedule_match_warm
+from utils.cv_pii import detect_pii, extract_contact_pii, redact_pii
+from utils.db_auth import apply_resume_merge_and_save, is_database_available
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(tags=["user"])
+
+
+class ApplyResumeMergeBody(BaseModel):
+    candidate_profile: Dict[str, Any] = Field(default_factory=dict)
+
+
+@router.post("/user/upload-resume")
+async def upload_resume(request: Request, file: UploadFile = File(...)):
+    """
+    Parse PDF/DOCX resume: local PII extract + redact, then Gemini structural extraction.
+    Does not persist; client reviews then calls /user/apply-resume-merge.
+    """
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    name = (file.filename or "").lower()
+    ext = name[name.rfind(".") :] if "." in name else ""
+    if ext not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid file type. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}",
+        )
+
+    raw_bytes = await file.read()
+    if len(raw_bytes) > MAX_FILE_SIZE_BYTES:
+        raise HTTPException(status_code=400, detail="File too large (max 5 MB)")
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Empty file")
+
+    try:
+        if ext == ".pdf":
+            raw_text = extract_text_from_pdf(raw_bytes)
+        else:
+            raw_text = extract_text_from_docx(raw_bytes)
+    except Exception as e:
+        logger.warning("resume upload: text extraction failed: %s", type(e).__name__)
+        raise HTTPException(status_code=422, detail="Could not read document text") from e
+
+    if not raw_text or not raw_text.strip():
+        raise HTTPException(status_code=422, detail="No text extracted from document")
+
+    # Do not log raw CV body
+    logger.info(
+        "resume upload: user=%s ext=%s bytes=%s text_len=%s",
+        getattr(user, "id", "?"),
+        ext,
+        len(raw_bytes),
+        len(raw_text),
+    )
+
+    pii = detect_pii(raw_text)
+    contact = extract_contact_pii(raw_text)
+    redacted = redact_pii(raw_text, pii)
+
+    ai_fields, confidence = await parse_resume_with_gemini(redacted)
+
+    parsed_profile: Dict[str, Any] = {
+        "resume_full_name": contact.get("resume_full_name"),
+        "resume_email": contact.get("resume_email"),
+        "current_role": ai_fields.get("current_role"),
+        "resume_education": ai_fields.get("resume_education") or [],
+        "resume_work_experience": ai_fields.get("resume_work_experience") or [],
+        "resume_skills": ai_fields.get("resume_skills") or [],
+        "quantified_achievements": ai_fields.get("quantified_achievements") or [],
+        "working_language_pref": ai_fields.get("working_language_pref"),
+    }
+
+    return {
+        "parsed_profile": parsed_profile,
+        "confidence": confidence,
+        "raw_text_length": len(raw_text),
+    }
+
+
+@router.post("/user/apply-resume-merge")
+async def apply_resume_merge(request: Request, body: ApplyResumeMergeBody):
+    """Persist reviewed candidate_profile fields using merge rules; warm matches in background."""
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    if not is_database_available():
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    ok = await apply_resume_merge_and_save(user.id, user.email, body.candidate_profile or {})
+    if not ok:
+        raise HTTPException(status_code=500, detail="Failed to save profile")
+
+    schedule_match_warm(user.id)
+    return {"success": True}

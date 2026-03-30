@@ -64,6 +64,7 @@ export default function OpportunityCardHeader({
     // - skills_match_job_count: Tier B badge shows "X skill matches"
     // ============================================================
     const tierInput: TierBadgeInput = {
+      match_quality: company.match_quality,
       tier: company.tier,
       is_verified: company.is_verified,
       has_matching_jobs: company.has_matching_jobs,

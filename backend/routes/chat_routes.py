@@ -638,6 +638,12 @@ async def chat(message: ChatMessage, request: Request):
         else:
             logger.info(f"📝 CHAT: Skipping session update (user not authenticated)")
 
+        # Sprint 3b Story 1: strip internal tier from companies in HTTP payload
+        from services.search.apply_now_contract import sanitize_panel_data_for_public_api
+
+        if panel_data:
+            panel_data = sanitize_panel_data_for_public_api(panel_data)
+
         # Create response with pending suggestions AND panel_data
         response = ChatResponse(
             message=response_content,  # REVERTED: Back to 'message' field for compatibility
@@ -652,12 +658,16 @@ async def chat(message: ChatMessage, request: Request):
 
         # Add debug information in debug mode
         if settings.debug:
-            # Calculate tier statistics for audit visibility
             companies_list = panel_data.get('companies', []) if panel_data else []
-            tier_stats = {"A": 0, "B": 0, "C": 0}
+            apply_now_stats = {"role_match": 0, "skills_match": 0, "other": 0}
             for c in companies_list:
-                tier = c.get("tier", "C")
-                tier_stats[tier] = tier_stats.get(tier, 0) + 1
+                mq = c.get("match_quality")
+                if mq == "role_match":
+                    apply_now_stats["role_match"] += 1
+                elif mq == "skills_match":
+                    apply_now_stats["skills_match"] += 1
+                else:
+                    apply_now_stats["other"] += 1
 
             response.raw_extraction = {
                 "intent": extraction_metadata.get("intent"),
@@ -669,10 +679,10 @@ async def chat(message: ChatMessage, request: Request):
                 "processing_successful": bool(response_content),
                 "has_panel_data": bool(panel_data),
                 "panel_companies_count": len(panel_data.get('companies', [])) if panel_data else 0,
-                # Audit fields: normalized_keys and tier stats for multi-turn persona audits
+                # Audit fields: normalized_keys and Apply Now stats for persona audits
                 "normalized_keys": result.get("normalized_keys", {}),
                 "normalized_fields": result.get("normalized_fields", {}),
-                "tier_stats": tier_stats,
+                "apply_now_stats": apply_now_stats,
                 "constraint_modifiers": result.get("normalization_metadata", {}).get("constraint_modifiers", {}),
                 # Flight recorder trace_id for linking to JSONL traces
                 "trace_id": result.get("_trace_id", thread_id),

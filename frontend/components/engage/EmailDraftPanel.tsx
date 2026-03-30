@@ -23,7 +23,7 @@ interface EmailDraftPanelProps {
     domain?: string;
     industry?: string;
     location?: string;
-    tier: 'A' | 'B' | 'C';
+    match_quality: 'role_match' | 'skills_match' | 'explore';
     signals?: string[];
   };
   job?: {
@@ -131,7 +131,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
         method: 'POST',
         headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
-          tier: company.tier,
+          match_quality: company.match_quality,
           contact: {
             name: contact.full_name,
             title: contact.current_title,

@@ -26,6 +26,8 @@ from pydantic import BaseModel, Field
 
 from config.settings import settings
 from services.contacts import ContactService, ContactsResponse, get_contact_service
+from models.apply_now import MatchQualityPublic
+from services.search.apply_now_contract import internal_tier_from_public_match_quality
 
 logger = logging.getLogger(__name__)
 
@@ -95,7 +97,7 @@ class SeedContactRequest(BaseModel):
     """Request to seed test contacts."""
     company_name: str
     company_id: Optional[str] = None
-    tier: Literal["A", "B", "C"]
+    match_quality: MatchQualityPublic
     contacts: List[Dict[str, Any]]
 
 
@@ -166,17 +168,19 @@ def _convert_to_api_response(
 @router.get("/api/companies/{company_id}/contacts", response_model=ContactsListResponse)
 async def get_company_contacts(
     company_id: str,
-    tier: Literal["A", "B", "C"] = Query(..., description="Company tier"),
-    job_id: Optional[str] = Query(None, description="Related job ID for Tier A precision (FIX #4)"),
+    match_quality: MatchQualityPublic = Query(
+        ...,
+        description="Apply Now: role_match, skills_match, or explore (networking)",
+    ),
+    job_id: Optional[str] = Query(None, description="Related job ID for role_match precision (FIX #4)"),
     target_role: Optional[str] = Query(None, description="User's target role (FIX #4)"),
     target_function: Optional[str] = Query(None, description="Target department: Engineering, Product, Data (FIX #4)"),
     user_location: Optional[str] = Query(None, description="User's location for external recruiter locality (FIX #5)"),
     company_name: Optional[str] = Query(None, description="Company name for display"),
     company_domain: Optional[str] = Query(None, description="Company domain for Apollo search"),
     industry: Optional[str] = Query(None, description="Industry for external recruiter search"),
-    # Tier C startup detection - at least one should be provided for Tier C
-    employee_count: Optional[int] = Query(None, description="Employee count for startup detection (Tier C)"),
-    is_startup: Optional[bool] = Query(None, description="Override: explicitly mark as startup (Tier C)"),
+    employee_count: Optional[int] = Query(None, description="Employee count for startup detection (explore)"),
+    is_startup: Optional[bool] = Query(None, description="Override: explicitly mark as startup (explore)"),
     # Phase 2: Job signal extraction
     job_title: Optional[str] = Query(None, description="Job title for signal extraction (Phase 2)"),
     job_description: Optional[str] = Query(None, description="Job description for signal extraction (Phase 2)"),
@@ -184,18 +188,10 @@ async def get_company_contacts(
     """
     Get contact suggestions for a company by UUID.
 
-    FIX #3: Uses company_id as primary lookup key.
-    FIX #4: Accepts job context for Tier A hiring manager precision.
-    FIX #5: Accepts user_location for external recruiter locality.
-
-    Contact types returned depend on tier:
-    - Tier A: 2 recruiters + 1 hiring manager
-    - Tier B: 1 recruiter + 1 peer
-    - Tier C (startup <200 employees): 1 founder + 1 external recruiter
-    - Tier C (established 200+ employees): 1 dept head + 1 external recruiter
-
-    For Tier C companies, pass employee_count or is_startup to get correct contact types.
-    Without these, defaults to established company contacts (dept_head + external_recruiter).
+    Contact mix depends on match_quality (no Tier letters in the API):
+    - role_match: recruiters + hiring manager
+    - skills_match: recruiter + peer
+    - explore: founder/dept head + external recruiter (pass employee_count / is_startup when relevant)
     """
     # Validate company_id is a valid UUID
     validate_uuid(company_id, "company_id")
@@ -204,24 +200,24 @@ async def get_company_contacts(
     if job_id:
         validate_uuid(job_id, "job_id")
 
+    internal_tier = internal_tier_from_public_match_quality(match_quality)
+
     logger.info(
-        f"CONTACTS_REQUEST company_id={company_id} tier={tier} "
+        f"CONTACTS_REQUEST company_id={company_id} match_quality={match_quality} "
         f"job_id={job_id} target_role={target_role}"
     )
 
-    # Validate Tier A has job context (warning, not error)
-    if tier == "A" and not job_id and not target_role:
+    if match_quality == "role_match" and not job_id and not target_role:
         logger.warning(
-            "Tier A request without job context - hiring manager precision may be reduced"
+            "role_match request without job context - hiring manager precision may be reduced"
         )
 
     try:
         service = get_contact_service()
 
-        # Build company_data for startup detection (Tier C)
-        # This allows the service to determine founder vs dept_head contacts
+        # Build company_data for startup detection (explore / internal C)
         company_data = None
-        if tier == "C":
+        if match_quality == "explore":
             company_data = {}
             if is_startup is not None:
                 # Explicit override takes precedence
@@ -260,7 +256,7 @@ async def get_company_contacts(
 
         response = await service.get_contacts_for_company(
             company_name=company_name or "Unknown Company",
-            tier=tier,
+            tier=internal_tier,
             company_id=company_id,
             company_domain=company_domain,
             company_data=company_data,  # Pass startup detection data
@@ -286,13 +282,15 @@ async def get_company_contacts(
 @router.get("/api/companies/by-name/{company_name}/contacts", response_model=ContactsListResponse)
 async def get_llm_company_contacts(
     company_name: str,
-    tier: Literal["A", "B", "C"] = Query("C", description="Company tier (default C for LLM companies)"),
+    match_quality: MatchQualityPublic = Query(
+        "explore",
+        description="Default explore for LLM-sourced companies",
+    ),
     user_location: Optional[str] = Query(None, description="User's location for external recruiter locality (FIX #5)"),
     target_role: Optional[str] = Query(None, description="User's target role"),
     target_function: Optional[str] = Query(None, description="Target department"),
     industry: Optional[str] = Query(None, description="Industry for external recruiter search"),
-    # Tier C startup detection
-    is_startup: Optional[bool] = Query(None, description="Is the company a startup (Tier C)"),
+    is_startup: Optional[bool] = Query(None, description="Is the company a startup (explore)"),
     # Phase 2: Job signal extraction
     job_id: Optional[str] = Query(None, description="Job ID for signal extraction (Phase 2)"),
     job_title: Optional[str] = Query(None, description="Job title for signal extraction (Phase 2)"),
@@ -301,22 +299,20 @@ async def get_llm_company_contacts(
     """
     Get contact suggestions for an LLM-generated company (no company_id).
 
-    FIX #3: Fallback endpoint for companies without UUID.
-    These are typically Tier C companies generated by LLM from job listings.
-
-    For Tier C, pass is_startup=true for startups (<200 employees) to get
-    founder contacts instead of dept_head contacts.
-
-    Returns cached contacts if available, or LinkedIn Boolean search fallback.
+    Default match_quality is explore. Pass is_startup for startup vs established contact mix.
     """
-    logger.info(f"CONTACTS_REQUEST_LLM_COMPANY company_name={company_name} tier={tier} is_startup={is_startup}")
+    internal_tier = internal_tier_from_public_match_quality(match_quality)
+
+    logger.info(
+        f"CONTACTS_REQUEST_LLM_COMPANY company_name={company_name} "
+        f"match_quality={match_quality} is_startup={is_startup}"
+    )
 
     try:
         service = get_contact_service()
 
-        # Build company_data for Tier C startup detection
         company_data = None
-        if tier == "C" and is_startup is not None:
+        if match_quality == "explore" and is_startup is not None:
             company_data = {"company_type": "startup" if is_startup else "established"}
 
         # Phase 2: Extract job signals if job description is provided
@@ -340,7 +336,7 @@ async def get_llm_company_contacts(
 
         response = await service.get_contacts_for_company(
             company_name=company_name,
-            tier=tier,
+            tier=internal_tier,
             company_id=None,  # No company_id for LLM companies
             company_data=company_data,
             target_role=target_role,
@@ -392,7 +388,7 @@ async def seed_contacts(
             company_name=seed_request.company_name,
             company_id=seed_request.company_id,
             contacts=seed_request.contacts,
-            tier=seed_request.tier,
+            tier=internal_tier_from_public_match_quality(seed_request.match_quality),
             source_provider="manual",
         )
 
@@ -413,8 +409,11 @@ async def seed_contacts(
 @router.get("/api/contacts/linkedin-search")
 async def get_linkedin_search_urls(
     company_name: str = Query(..., description="Company name"),
-    tier: Literal["A", "B", "C"] = Query(..., description="Company tier"),
-    is_startup: bool = Query(False, description="Is the company a startup"),
+    match_quality: MatchQualityPublic = Query(
+        ...,
+        description="Apply Now: role_match, skills_match, or explore",
+    ),
+    is_startup: bool = Query(False, description="Is the company a startup (explore)"),
     target_role: Optional[str] = Query(None, description="User's target role (FIX #4)"),
     target_function: Optional[str] = Query(None, description="Target department (FIX #4)"),
     user_location: Optional[str] = Query(None, description="User's location (FIX #5)"),
@@ -422,27 +421,14 @@ async def get_linkedin_search_urls(
 ):
     """
     Generate LinkedIn Boolean search URLs for a company.
-
-    Returns multiple targeted search URLs based on tier and contact types.
-
-    Args:
-        company_name: Company name
-        tier: Company tier
-        is_startup: Whether company is a startup (for Tier C)
-        target_role: User's target role (FIX #4)
-        target_function: Target department (FIX #4)
-        user_location: User's location (FIX #5)
-        industry: Industry for external recruiter search
-
-    Returns:
-        List of LinkedIn Boolean search URLs
     """
     from services.contacts import get_linkedin_fallback
 
     fallback = get_linkedin_fallback()
+    internal_tier = internal_tier_from_public_match_quality(match_quality)
 
     searches = fallback.get_searches_for_tier(
-        tier=tier,
+        tier=internal_tier,
         company_name=company_name,
         is_startup=is_startup,
         target_role=target_role,
@@ -453,7 +439,7 @@ async def get_linkedin_search_urls(
 
     return {
         "company_name": company_name,
-        "tier": tier,
+        "match_quality": match_quality,
         "linkedin_searches": [
             {
                 "contact_type": s.contact_type,

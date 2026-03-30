@@ -46,6 +46,8 @@ from datetime import datetime
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 import logging
 
+from utils.pii import prepare_profile_for_llm
+
 logger = logging.getLogger(__name__)
 
 # =============================================================================
@@ -555,6 +557,8 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
         pre_set_response_type: Optional[str] = None,
         routing_decision: Dict[str, Any] = None,
         reference_resolution: Dict[str, Any] = None,
+        user_fact_sheet: Optional[Dict[str, Any]] = None,
+        previous_sessions: Optional[List[Dict[str, Any]]] = None,
         thread_id: str = "unknown"
     ) -> ResponseGenerationResult:
         """
@@ -636,6 +640,8 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
                 "routing_decision": routing_decision or {},
                 "reference_resolution": reference_resolution or {},
                 "thread_id": thread_id,
+                "user_fact_sheet": user_fact_sheet or {},
+                "previous_sessions": previous_sessions or [],
             }
 
             # Gather response context
@@ -1350,7 +1356,11 @@ Just let me know what would be most helpful!"""
         from core.llm import llm
         import json
 
-        profile_context = json.dumps(profile, indent=2) if profile else "No profile information yet"
+        profile_context = (
+            json.dumps(prepare_profile_for_llm(profile), indent=2)
+            if profile
+            else "No profile information yet"
+        )
 
         prompt = f"""Generate a helpful clarification question for a user who wants to search for companies but hasn't provided enough criteria.
 

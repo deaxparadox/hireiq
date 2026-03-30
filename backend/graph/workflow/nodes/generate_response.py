@@ -119,6 +119,8 @@ async def generate_response_node(
             messages=state.get("messages", []),
             query_results=state.get("query_results", {}),
             user_greeting=state.get("user_greeting"),  # Pre-set greeting for initialization
+            user_fact_sheet=state.get("user_fact_sheet"),
+            previous_sessions=state.get("previous_sessions"),
             thread_id=thread_id
         )
         state["response"] = response_result.response
@@ -157,6 +159,33 @@ async def generate_response_node(
             normalization_metadata=state.get("normalization_metadata", {}),
             thread_id=thread_id
         )
+
+        # Story 14: persist normalized facts + episodic session summary (throttled)
+        try:
+            from graph.store import (
+                maybe_persist_session_summary_episode,
+                persist_normalized_fields_semantic,
+            )
+
+            ctx = state.get("conversation_context") or {}
+            turn_for_memory = int(state.get("turn_count") or ctx.get("turn_count") or 0)
+            msgs_for_summary = (
+                feedback_result.messages_updated
+                if getattr(feedback_result, "success", False) and feedback_result.messages_updated
+                else list(state.get("messages", []))
+            )
+            await persist_normalized_fields_semantic(
+                state.get("user_id"),
+                state.get("normalized_fields") or {},
+            )
+            await maybe_persist_session_summary_episode(
+                state.get("user_id"),
+                thread_id,
+                msgs_for_summary,
+                turn_for_memory,
+            )
+        except Exception as mem_err:
+            logger.warning(f"[{thread_id}] Long-term memory persist skipped: {mem_err}")
 
         # Track metrics
         if node_tracker:

@@ -697,14 +697,17 @@ async def update_state_with_results(
         from graph.components.turn_utils import classify_turn_with_fallback
 
         pending_clarifications = state.get("pending_clarifications", [])
-        shown_companies = conversation_context.get("shown_companies", [])
+        # Use top-level `shown_companies` if present; keep context-based fallback for older states.
+        shown_companies = state.get("shown_companies") or conversation_context.get("shown_companies", [])
+        # Merge in canonical conversation_context from state so `current_search` isn't lost across turns.
+        merged_context = {**(state.get("conversation_context") or {}), **(conversation_context or {})}
 
         # Use async version with LLM fallback for ambiguous cases
         turn_classification = await classify_turn_with_fallback(
             message=message,
             intent=results["intent"],
             extracted_fields=results["extracted_fields"],
-            conversation_context=conversation_context,
+            conversation_context=merged_context,
             pending_clarifications=pending_clarifications,
             shown_companies=shown_companies,
             thread_id=thread_id
