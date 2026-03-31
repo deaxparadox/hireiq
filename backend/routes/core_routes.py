@@ -54,8 +54,13 @@ def read_root():
 @router.get("/health")
 @limiter.exempt
 def health_check():
-    """Liveness probe: returns 200 if process is alive. No dependency checks."""
-    return {"status": "ok", "version": API_VERSION}
+    """Health probe: includes DB connectivity signal (TD1-4)."""
+    # TD1-4: Verify database connectivity at /health (non-throwing; keep 200 for monitoring).
+    return {
+        "status": "ok",
+        "version": API_VERSION,
+        "database_available": is_database_available(),
+    }
 
 
 @router.get("/ready")

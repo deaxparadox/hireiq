@@ -20,6 +20,36 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+# TD1-4: Share a single Supabase client (and underlying httpx AsyncClient) across backend operations.
+_shared_supabase_client: Optional[Client] = None
+_shared_supabase_init_error: Optional[str] = None
+
+
+def get_shared_supabase() -> tuple[Optional[Client], Optional[str]]:
+    """Get or create a shared Supabase client singleton for backend operations."""
+    global _shared_supabase_client, _shared_supabase_init_error
+    if _shared_supabase_client is not None or _shared_supabase_init_error is not None:
+        return _shared_supabase_client, _shared_supabase_init_error
+
+    try:
+        if settings.supabase_url and settings.backend_database_key:
+            opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
+            _shared_supabase_client = (
+                create_client(settings.supabase_url, settings.backend_database_key, options=opts)
+                if opts
+                else create_client(settings.supabase_url, settings.backend_database_key)
+            )
+            return _shared_supabase_client, None
+
+        _shared_supabase_init_error = "Supabase credentials not available"
+        return None, _shared_supabase_init_error
+    except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
+        # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
+        _shared_supabase_init_error = str(e)
+        logger.error("Failed to initialize shared Supabase client: %s", e)
+        return None, _shared_supabase_init_error
+
+
 # Priority rating mappings for career priorities (1-5 scale)
 # Frontend sends numbers, we convert to text before saving to database
 PRIORITY_LABELS = {
@@ -58,19 +88,15 @@ class DatabaseAuthManager:
             print(f"🔍 DEBUG DB: Supabase URL: {settings.supabase_url[:30]}..." if settings.supabase_url else "None")
             print(f"🔍 DEBUG DB: Supabase Key: {'✓ Set' if settings.backend_database_key else '✗ Missing'}")
             
-            if settings.supabase_url and settings.supabase_key:
-                # Story 9: ClientOptions timeout for scale; enable connection pooling in Supabase (port 6543)
-                opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
-                self.supabase = (
-                    create_client(settings.supabase_url, settings.backend_database_key, options=opts)
-                    if opts
-                    else create_client(settings.supabase_url, settings.backend_database_key)
-                )
+            # TD1-4: Use shared Supabase client singleton (prevents per-request AsyncClient creation).
+            client, err = get_shared_supabase()
+            if client:
+                self.supabase = client
                 print("✅ DB: Supabase client initialized for auth operations")
                 logger.info("Supabase client initialized for auth operations")
             else:
                 print("❌ DB: Supabase credentials not available - auth operations will be skipped")
-                logger.warning("Supabase credentials not available - auth operations will be skipped")
+                logger.warning("Supabase client unavailable - auth operations will be skipped: %s", err)
         except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
             # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
             print(f"❌ DB: Failed to initialize Supabase client: {e}")

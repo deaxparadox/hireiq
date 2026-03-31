@@ -242,7 +242,8 @@ app.include_router(api_v1_router)
 @limiter.exempt
 def root_health_check():
     """Liveness at root path for load balancers and unit tests."""
-    return {"status": "ok", "version": API_VERSION}
+    # TD1-4: Include DB connectivity signal without changing liveness semantics.
+    return {"status": "ok", "version": API_VERSION, "database_available": is_database_available()}
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
