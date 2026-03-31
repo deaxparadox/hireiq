@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuth } from './useAuth';
-import { API_URL } from '@/lib/config';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
+import { apiClient } from '@/lib/apiClient';
+import { API_URL } from '@/lib/config';
 import type {
   Message,
   PanelData,
@@ -84,18 +85,11 @@ export const useChat = () => {
     try {
       debugLog('Validating session:', threadId);
       
-      const response = await fetch(`${API_URL}/api/session/validate`, {
+      const result = await apiClient<{ valid: boolean }>('/api/session/validate', {
         method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({ thread_id: threadId })
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+        body: JSON.stringify({ thread_id: threadId }),
       });
-
-      if (!response.ok) {
-        debugWarn('Session validation request failed:', response.status);
-        return false;
-      }
-
-      const result = await response.json();
       debugLog('Session validation result:', result);
       
       return result.valid === true;
@@ -211,19 +205,11 @@ export const useChat = () => {
       }
       debugLog('Existing session from localStorage');
       
-      const response = await fetch(`${API_URL}/chat/initialize`, {
+      const data = await apiClient<any>('/chat/initialize', {
         method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          session_id: existingSessionId
-        })
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
+        body: JSON.stringify({ session_id: existingSessionId }),
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to initialize conversation');
-      }
-
-      const data = await response.json();
       debugLog('Initialization response');
       
       setIsReturningUser(data.is_returning);
@@ -364,22 +350,15 @@ export const useChat = () => {
 
     try {
       debugLog('Sending message');
-      const response = await fetch(`${API_URL}/chat`, {
+      const data = await apiClient<any>('/chat', {
         method: 'POST',
-        headers: getAuthHeaders(),
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
         body: JSON.stringify({
           content: userMessage.content,
           session_id: sessionId,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         }),
       });
-
-      if (!response.ok) {
-        const errorData = await response.text();
-        throw new Error(`Failed to send message: ${response.status} - ${errorData}`);
-      }
-
-      const data = await response.json();
       debugLog('Response from backend');
 
       // Create bot message with panel_data for inline display
@@ -455,17 +434,11 @@ export const useChat = () => {
         headers['Authorization'] = `Bearer ${session.access_token}`;
       }
 
-      const response = await fetch(`${API_URL}/chat/upload`, {
+      const data = await apiClient<any>('/chat/upload', {
         method: 'POST',
         headers,
         body: formData,
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to upload file');
-      }
-
-      const data = await response.json();
       debugLog('File upload response');
 
       const botMessage: Message = {

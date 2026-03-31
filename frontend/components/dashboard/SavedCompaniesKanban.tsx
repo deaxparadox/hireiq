@@ -14,9 +14,9 @@ import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
 import { Spinner } from '../ui/ios-spinner';
-import { API_URL } from '@/lib/config';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import type { SavedCompany } from '../opportunities/mappers';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
@@ -111,25 +111,15 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/api/companies/saved`, {
+      const data: any = await apiClient('/api/companies/saved', {
         method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        }
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setCompanies(data.companies || []);
-        debugLog('📊 Fetched saved companies:', data.companies?.length || 0);
-      } else {
-        const errorData = await response.json();
-        setError(errorData.detail || 'Failed to fetch saved companies');
-      }
+      setCompanies(data.companies || []);
+      debugLog('📊 Fetched saved companies:', data.companies?.length || 0);
     } catch (err) {
       debugError('Error fetching saved companies:', err);
-      setError('Failed to fetch saved companies');
+      setError(err instanceof ApiError ? err.message : 'Failed to fetch saved companies');
     } finally {
       setLoading(false);
     }
@@ -161,39 +151,31 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     }
 
     try {
-      const response = await fetch(`${API_URL}/api/companies/saved/remove`, {
+      await apiClient('/api/companies/saved/remove', {
         method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           company_name: company.company_data.name,
           chat_id: company.chat_id,
           source: company.source,
-          company_id: company.company_id
-        })
+          company_id: company.company_id,
+        }),
       });
 
-      if (response.ok) {
-        setCompanies(prev => prev.filter(c => c.id !== companyId));
-        // Clear jobs for this company
-        const companyName = company.company_data.name;
-        setCompanyJobs(prev => {
-          const newJobs = { ...prev };
-          delete newJobs[companyName];
-          return newJobs;
-        });
-        setExpandedJobsCompanies(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(companyName);
-          return newSet;
-        });
-        debugLog(`✅ Deleted company "${company.company_data.name}" from saved list`);
-      } else {
-        const errorData = await response.json();
-        debugError('Failed to delete company:', errorData.detail || 'Unknown error');
-      }
+      setCompanies(prev => prev.filter(c => c.id !== companyId));
+      // Clear jobs for this company
+      const companyName = company.company_data.name;
+      setCompanyJobs(prev => {
+        const newJobs = { ...prev };
+        delete newJobs[companyName];
+        return newJobs;
+      });
+      setExpandedJobsCompanies(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(companyName);
+        return newSet;
+      });
+      debugLog(`✅ Deleted company "${company.company_data.name}" from saved list`);
     } catch (err) {
       debugError('Error deleting company:', err);
     }
@@ -214,19 +196,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     setJobsLoading(companyName);
 
     try {
-      const response = await fetch(`${API_URL}/api/companies/${encodeURIComponent(companyName)}/jobs`, {
+      const data: any = await apiClient(`/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          search_context: searchContext
-        })
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ search_context: searchContext }),
       });
-
-      if (response.ok) {
-        const data = await response.json();
         let jobs: InlineJob[] = [];
 
         if (data.structured_jobs && data.structured_jobs.jobs) {
@@ -253,18 +227,15 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         }));
 
         debugLog(`✅ Loaded ${jobs.length} jobs for ${companyName}`);
-      } else {
-        if (response.status === 401) {
-          setError('Authentication failed. Please log out and log back in.');
-        } else if (response.status === 403) {
-          setError('Access denied. Please check your permissions.');
-        } else {
-          setError(`Failed to fetch jobs (Status: ${response.status})`);
-        }
-      }
     } catch (err) {
       debugError('Error fetching jobs:', err);
-      setError('Network error while fetching jobs. Please check your connection.');
+      if (err instanceof ApiError && err.status === 401) {
+        setError('Authentication failed. Please log out and log back in.');
+      } else if (err instanceof ApiError && err.status === 403) {
+        setError('Access denied. Please check your permissions.');
+      } else {
+        setError('Network error while fetching jobs. Please check your connection.');
+      }
     } finally {
       setJobsLoading(null);
     }
@@ -401,41 +372,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
     try {
       // Update status via API
-      const response = await fetch(`${API_URL}/api/companies/saved/${companyId}/status`, {
+      await apiClient(`/api/companies/saved/${companyId}/status`, {
         method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           status: newStatus,
           rejection_reason,
           rejection_reason_detail,
-        })
+        }),
       });
 
-      if (!response.ok) {
-        // Log the actual error details for debugging
-        const errorData = await response.json().catch(() => ({}));
-        debugError('Failed to update status:', {
-          status: response.status,
-          statusText: response.statusText,
-          error: errorData
-        });
-        // Revert on failure
-        setCompanies(prev => prev.map(c =>
-          c.id === companyId ? { ...c, status: oldStatus } : c
-        ));
-        return;
-      }
-
       // Log activity for status change
-      await fetch(`${API_URL}/api/tracking/activities`, {
+      await apiClient('/api/tracking/activities', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           activity_type: 'company_status_changed',
           company_id: companyId,
@@ -444,17 +394,18 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
             new_status: newStatus,
             company_name: company.company_data.name,
             rejection_reason,
-          }
-        })
+          },
+        }),
       });
 
       debugLog(`✅ Status updated and activity logged`);
     } catch (err) {
-      debugError('Error updating status:', err);
-      // Revert on error
+      debugError('Failed to update status:', err);
+      // Revert on failure
       setCompanies(prev => prev.map(c =>
         c.id === companyId ? { ...c, status: oldStatus } : c
       ));
+      return;
     }
   };
 
@@ -486,12 +437,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
     // Log intent to backend (fire and forget for now)
     try {
-      await fetch(`${API_URL}/api/jobs/track-intent`, {
+      await apiClient('/api/jobs/track-intent', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session?.access_token}`,
-          'Content-Type': 'application/json'
-        },
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
         body: JSON.stringify({
           job_id: job.id,
           job_title: job.title,
@@ -549,34 +497,27 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     setConnectEngageError(null);
 
     try {
-      const response = await fetch(`${API_URL}/api/jobs/connect-engage`, {
+      const data: any = await apiClient('/api/jobs/connect-engage', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ shortlisted_job_ids: [job.id] })
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ shortlisted_job_ids: [job.id] }),
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        // Handle both array and single object response
-        const guidance = Array.isArray(data) ? data : [data];
-        setNetworkingGuidance(guidance);
-        debugLog('✅ Fetched networking guidance');
-      } else {
-        const errorData = await response.json();
-        // Handle Pydantic validation errors (detail can be array of objects)
-        const errorMsg = typeof errorData.detail === 'string'
-          ? errorData.detail
-          : Array.isArray(errorData.detail)
-            ? errorData.detail.map((e: any) => e.msg || JSON.stringify(e)).join(', ')
-            : 'Failed to fetch networking guidance';
-        setConnectEngageError(errorMsg);
-      }
+      const guidance = Array.isArray(data) ? data : [data];
+      setNetworkingGuidance(guidance);
+      debugLog('✅ Fetched networking guidance');
     } catch (err) {
       debugError('Error fetching networking guidance:', err);
-      setConnectEngageError('Failed to fetch networking guidance');
+      if (err instanceof ApiError) {
+        const detail = (err.body as any)?.detail;
+        const errorMsg = typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail)
+            ? detail.map((e: any) => e.msg || JSON.stringify(e)).join(', ')
+            : err.message;
+        setConnectEngageError(errorMsg);
+      } else {
+        setConnectEngageError('Failed to fetch networking guidance');
+      }
     } finally {
       setConnectEngageLoading(false);
     }
@@ -590,33 +531,27 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     setConnectEngageError(null);
 
     try {
-      const response = await fetch(`${API_URL}/api/jobs/connect-engage`, {
+      const data: any = await apiClient('/api/jobs/connect-engage', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ shortlisted_job_ids: [] })
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ shortlisted_job_ids: [] }),
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        const guidance = Array.isArray(data) ? data : [data];
-        setNetworkingGuidance(guidance);
-        debugLog('✅ Fetched speculative networking guidance');
-      } else {
-        const errorData = await response.json();
-        // Handle Pydantic validation errors (detail can be array of objects)
-        const errorMsg = typeof errorData.detail === 'string'
-          ? errorData.detail
-          : Array.isArray(errorData.detail)
-            ? errorData.detail.map((e: any) => e.msg || JSON.stringify(e)).join(', ')
-            : 'Failed to fetch networking guidance';
-        setConnectEngageError(errorMsg);
-      }
+      const guidance = Array.isArray(data) ? data : [data];
+      setNetworkingGuidance(guidance);
+      debugLog('✅ Fetched speculative networking guidance');
     } catch (err) {
       debugError('Error fetching speculative networking guidance:', err);
-      setConnectEngageError('Failed to fetch networking guidance');
+      if (err instanceof ApiError) {
+        const detail = (err.body as any)?.detail;
+        const errorMsg = typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail)
+            ? detail.map((e: any) => e.msg || JSON.stringify(e)).join(', ')
+            : err.message;
+        setConnectEngageError(errorMsg);
+      } else {
+        setConnectEngageError('Failed to fetch networking guidance');
+      }
     } finally {
       setConnectEngageLoading(false);
     }

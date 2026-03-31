@@ -13,9 +13,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { Spinner } from '../ui/ios-spinner';
-import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -259,15 +259,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
       lastProfileFetchAt.current = Date.now();
       try {
-        const response = await fetch(`${API_URL}/user/profile`, {
+        const data: any = await apiClient('/user/profile', {
           method: 'GET',
-          headers: { 'Authorization': `Bearer ${userToken}` }
+          headers: { Authorization: `Bearer ${userToken}` },
         });
-        if (!response.ok || cancelled) {
+        if (cancelled) {
           setProfileCheckDone(true);
           return;
         }
-        const data = await response.json();
         const profile = data.profile || {};
         if (cancelled) return;
 
@@ -294,12 +293,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
       lastProfileFetchAt.current = Date.now();
       try {
-        const response = await fetch(`${API_URL}/user/profile`, {
+        const data: any = await apiClient('/user/profile', {
           method: 'GET',
-          headers: { 'Authorization': `Bearer ${userToken}` }
+          headers: { Authorization: `Bearer ${userToken}` },
         });
-        if (!response.ok) return;
-        const data = await response.json();
         const profile = data.profile || {};
         if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
 
@@ -351,23 +348,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
     try {
       if (userToken) {
-        const saveResponse = await fetch(`${API_URL}/user/profile`, {
+        await apiClient('/user/profile', {
           method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${userToken}`
-          },
-          body: JSON.stringify({
-            session_id: sessionId,
-            profile_data: profileData
-          })
+          headers: { Authorization: `Bearer ${userToken}` },
+          body: JSON.stringify({ session_id: sessionId, profile_data: profileData }),
         });
-
-        if (!saveResponse.ok) {
-          debugError('Failed to save profile');
-          toast.error('Save failed', 'Please try again.');
-          return;
-        }
 
         // Clear portfolio cache so Your Persona tab can regenerate with new profile data
         (portfolioCacheClearRef as any).clearCache?.();
@@ -386,7 +371,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       }
     } catch (error) {
       debugError('Error saving profile:', error);
-      toast.error('Save failed', 'An unexpected error occurred. Please try again.');
+      toast.error('Save failed', error instanceof ApiError ? error.message : 'An unexpected error occurred. Please try again.');
     } finally {
       setIsSaving(false);
     }

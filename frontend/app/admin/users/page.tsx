@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { API_URL } from '@/lib/config';
 import { debugLog, debugError } from '@/lib/debugLog';
+import { apiClient, ApiError } from '@/lib/apiClient';
 import {
   Users,
   ArrowLeft,
@@ -60,21 +60,15 @@ export default function AdminUsersPage() {
 
       try {
         debugLog('AdminUsers: Verifying admin access...');
-        const response = await fetch(`${API_URL}/user/role`, {
-          headers: { 'Authorization': `Bearer ${session.access_token}` }
+        const data: any = await apiClient('/user/role', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
         });
-
-        if (response.ok) {
-          const data = await response.json();
           if (data.role !== 'admin') {
             router.push('/');
             return;
           }
           setUserRole(data.role);
           setAuthChecked(true);
-        } else {
-          router.push('/');
-        }
       } catch (err) {
         debugError('AdminUsers: Error verifying admin:', err);
         router.push('/');
@@ -92,16 +86,10 @@ export default function AdminUsersPage() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/admin/users`, {
-        headers: { 'Authorization': `Bearer ${session.access_token}` }
+      const data: any = await apiClient('/admin/users', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUsers(data.users || []);
-      } else {
-        setError('Failed to load users');
-      }
+      setUsers(data.users || []);
     } catch (err) {
       setError('Failed to connect to server');
     } finally {
@@ -124,30 +112,16 @@ export default function AdminUsersPage() {
     setSuccessMessage(null);
 
     try {
-      const response = await fetch(`${API_URL}/admin/set-role`, {
+      await apiClient('/admin/set-role', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          target_user_id: userId,
-          role: newRole
-        })
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ target_user_id: userId, role: newRole }),
       });
-
-      if (response.ok) {
-        setSuccessMessage(`Role changed to ${newRole} successfully`);
-        // Refresh user list
-        await fetchUsers();
-        // Clear success message after 3 seconds
-        setTimeout(() => setSuccessMessage(null), 3000);
-      } else {
-        const data = await response.json();
-        setError(data.detail || 'Failed to change role');
-      }
+      setSuccessMessage(`Role changed to ${newRole} successfully`);
+      await fetchUsers();
+      setTimeout(() => setSuccessMessage(null), 3000);
     } catch (err) {
-      setError('Failed to change role');
+      setError(err instanceof ApiError ? err.message : 'Failed to change role');
     } finally {
       setChangingRole(null);
     }

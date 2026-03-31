@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { API_URL } from '@/lib/config';
 import { debugLog, debugError } from '@/lib/debugLog';
+import { apiClient } from '@/lib/apiClient';
 import {
   Users,
   ScrollText,
@@ -63,12 +63,9 @@ export default function AdminDashboard() {
 
       try {
         debugLog('Admin: Fetching user role...');
-        const response = await fetch(`${API_URL}/user/role`, {
-          headers: { 'Authorization': `Bearer ${session.access_token}` }
+        const data: any = await apiClient('/user/role', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
         });
-
-        if (response.ok) {
-          const data = await response.json();
           debugLog('Admin: Role fetched');
           if (data.role !== 'admin') {
             debugLog('Admin: User is not admin, redirecting');
@@ -77,10 +74,6 @@ export default function AdminDashboard() {
           }
           setUserRole(data.role);
           setAuthChecked(true);
-        } else {
-          debugLog('Admin: Failed to fetch role, redirecting');
-          router.push('/');
-        }
       } catch (err) {
         debugError('Failed to fetch role:', err);
         router.push('/');
@@ -98,16 +91,10 @@ export default function AdminDashboard() {
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/admin/analytics`, {
-        headers: { 'Authorization': `Bearer ${session.access_token}` }
+      const data: any = await apiClient('/admin/analytics', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAnalytics(data.analytics);
-      } else {
-        setError('Failed to load analytics');
-      }
+      setAnalytics(data.analytics);
     } catch (err) {
       setError('Failed to connect to server');
     } finally {

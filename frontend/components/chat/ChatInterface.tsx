@@ -6,8 +6,8 @@ import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
-import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
+import { apiClient, ApiError } from '@/lib/apiClient';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -100,20 +100,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${API_URL}/api/companies/saved`, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
+      const data: any = await apiClient('/api/companies/saved', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        const list = data.companies || data.saved_companies || [];
-        const ids = list.map(
-          (c: any) => c.company_id || c.id || c.company_name || c.name
-        );
-        setSavedCompanyIds(ids);
-      }
+      const list = data.companies || data.saved_companies || [];
+      const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
+      setSavedCompanyIds(ids);
     } catch (error) {
       debugError('Error fetching saved companies:', error);
     }
@@ -237,28 +229,24 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     try {
       if (isCurrentlySaved) {
         // Unsave company
-        const response = await fetch(`${API_URL}/api/companies/saved/remove`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`
-          },
-          body: JSON.stringify({
-            company_name: company.name,
-            chat_id: sessionId || 'unknown',
-            source: (company.source === 'llm' || company.source === 'llm_generated') ? 'llm' : 'db',
-            company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : company.id
-          })
-        });
+        try {
+          await apiClient('/api/companies/saved/remove', {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({
+              company_name: company.name,
+              chat_id: sessionId || 'unknown',
+              source: (company.source === 'llm' || company.source === 'llm_generated') ? 'llm' : 'db',
+              company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : company.id,
+            }),
+          });
 
-        if (response.ok) {
           setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
           debugLog('❌ Unsaved company:', company.name);
           toast.info('Company removed', `${company.name} removed from your list`);
-        } else {
-          const errorText = await response.text();
-          // If company not found in DB, remove from local state to fix UI sync
-          if (errorText.includes('not found')) {
+        } catch (error) {
+          // Preserve previous behavior: best-effort local state fix for "not found".
+          if (error instanceof ApiError && String(error.message).toLowerCase().includes('not found')) {
             setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
             toast.info('Company removed', `${company.name} removed from your list`);
           } else {
@@ -341,17 +329,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           company_id: (company.source === 'llm' || company.source === 'llm_generated') ? null : (company.company_id || company.id)
         };
 
-        const response = await fetch(`${API_URL}/api/companies/save`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${session.access_token}`
-          },
-          body: JSON.stringify(saveData)
-        });
+        try {
+          const result: any = await apiClient('/api/companies/save', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify(saveData),
+          });
 
-        if (response.ok) {
-          const result = await response.json();
           if (result.action === 'updated') {
             // Company was already saved - just sync state
             await fetchSavedCompanies();
@@ -363,9 +347,9 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             toast.success('Company saved', `${company.name} added to your list`);
             trackEvent('company_saved', { already_saved: false });
           }
-        } else {
+        } catch (error) {
           // Simple error handling
-          debugError('Failed to save company:', await response.text());
+          debugError('Failed to save company:', error);
           toast.error('Save failed', 'Could not save company. Please try again.');
         }
       }

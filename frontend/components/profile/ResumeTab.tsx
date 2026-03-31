@@ -10,8 +10,8 @@ import {
   ExclamationTriangleIcon,
   ArrowPathIcon,
 } from '@heroicons/react/24/outline';
-import { API_URL } from '@/lib/config';
 import { useToast } from '../ui/Toast';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 // Types for resume data structures
 interface Education {
@@ -307,18 +307,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     try {
       const fd = new FormData();
       fd.append('file', file);
-      const res = await fetch(`${API_URL}/user/upload-resume`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${bearerToken}` },
-        body: fd,
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        detail?: unknown;
-        parsed_profile?: Record<string, unknown>;
-      };
-      if (!res.ok) {
-        throw new Error(formatApiDetail(data.detail) || 'Upload failed');
-      }
+      const data = await apiClient<{ detail?: unknown; parsed_profile?: Record<string, unknown> }>(
+        '/user/upload-resume',
+        {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${bearerToken}` },
+          body: fd,
+        }
+      );
       const parsed = data.parsed_profile || {};
       applyParsedCvToForm(parsed);
       const n = countParsedResumeFields(parsed);
@@ -331,7 +327,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       );
       toast.success('CV parsed', 'Fields below were filled from your file. Save when ready.');
     } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : 'Upload failed';
+      const msg =
+        e instanceof ApiError
+          ? (typeof (e.body as any)?.detail !== 'undefined'
+              ? formatApiDetail((e.body as any).detail)
+              : e.message)
+          : e instanceof Error
+            ? e.message
+            : 'Upload failed';
       setUploadStatus('error');
       setUploadMessage(msg);
       toast.error('CV upload failed', msg);
