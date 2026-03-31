@@ -6,13 +6,14 @@ Extracted from main.py to slim main (client feedback refactor).
 
 import asyncio
 import logging
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import JSONResponse
 
 import httpx
 from config.settings import settings
 from middleware.rate_limit import limiter
-from utils.db_auth import is_database_available, db_auth_manager
+from utils.db_auth import is_database_available, db_auth_manager, get_shared_supabase
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
@@ -53,14 +54,24 @@ def read_root():
 
 @router.get("/health")
 @limiter.exempt
-def health_check():
-    """Health probe: includes DB connectivity signal (TD1-4)."""
-    # TD1-4: Verify database connectivity at /health (non-throwing; keep 200 for monitoring).
-    return {
-        "status": "ok",
-        "version": API_VERSION,
-        "database_available": is_database_available(),
-    }
+async def health_check():
+    """Health check: verifies database connectivity (TD1-4)."""
+    try:
+        db, err = get_shared_supabase()
+        if not db:
+            raise RuntimeError(err or "Supabase client not configured")
+
+        def _probe():
+            return db.table("user_profiles").select("id").limit(1).execute()
+
+        await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
+        return {"status": "healthy", "version": API_VERSION, "database": "connected"}
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "timeout"})
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; health probe can fail for expected dependency/transport/state issues.
+        logger.exception("Health check failed")
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": str(e)[:200]})
 
 
 @router.get("/ready")

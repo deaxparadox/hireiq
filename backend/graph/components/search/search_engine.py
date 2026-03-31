@@ -279,28 +279,18 @@ def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
         return _supabase_client, _initialization_error
     
     try:
-        from config.settings import settings
+        # TD1-4: Prefer shared Supabase client singleton (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase
+        _supabase_client, _initialization_error = get_shared_supabase()
         
-        url = settings.supabase_url.strip()
-        key = settings.backend_database_key.strip()
-        
-        logger.info(f"SUPABASE BACKEND CLIENT:")
-        logger.info(f"   - URL configured: {bool(url)}")
-        logger.info(f"   - Key configured: {bool(key)}")
-        logger.info(f"   - Using service role: {bool(settings.supabase_service_key)}")
-        
-        if not url or not key:
-            _initialization_error = "Supabase credentials not configured"
-            logger.error(f"❌ {_initialization_error}")
-            _client_initialized = True
-            return None, _initialization_error
-        
-        _supabase_client = create_client(url, key)
-        logger.info("✅ Supabase backend client initialized")
         _client_initialized = True
-        return _supabase_client, None
+        if _supabase_client:
+            logger.info("✅ Supabase backend client initialized (shared)")
+            return _supabase_client, None
+        logger.error("❌ Supabase backend client unavailable: %s", _initialization_error)
+        return None, _initialization_error
         
-    except (ValueError, TypeError, AttributeError, PostgrestAPIError) as e:
+    except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
         # TD1-2: Avoid blind exception handling; capture expected init failures with context.
         _initialization_error = f"Failed to initialize Supabase: {str(e)}"
         logger.error(f"❌ {_initialization_error}")

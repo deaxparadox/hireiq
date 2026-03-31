@@ -173,10 +173,11 @@ async def get_user_role(request: Request):
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
-        if not settings.supabase_service_key:
-            return {"role": "user", "source": "fallback"}
-        from supabase import create_client
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            return {"role": "user", "source": "fallback", "error": err}
         user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
         if user_data.user:
             role = user_data.user.app_metadata.get('role', 'user')

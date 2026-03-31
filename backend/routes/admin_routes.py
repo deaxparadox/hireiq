@@ -32,10 +32,11 @@ def _get_current_user_role(request: Request) -> tuple:
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
-        from supabase import create_client
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
         role = (user_data.user.app_metadata or {}).get("role", "user") if user_data.user else "user"
         return current_user, role
@@ -143,10 +144,11 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
     """
     current_user = require_admin(request)
     try:
-        from supabase import create_client
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         if role_request.role not in ["user", "admin"]:
             raise HTTPException(status_code=400, detail="Role must be 'user' or 'admin'")
         logger.info("🔐 ADMIN: Setting role '%s' for user %s", role_request.role, role_request.target_user_id)
@@ -191,10 +193,11 @@ async def get_all_users(request: Request):
     """
     current_user = require_admin(request)
     try:
-        from supabase import create_client
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         users_response = admin_client.auth.admin.list_users()
 
         users = []
@@ -269,12 +272,13 @@ async def get_admin_analytics(request: Request):
     """
     require_admin(request)
     try:
-        from supabase import create_client
         from datetime import datetime, timedelta, timezone
 
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         users = admin_client.auth.admin.list_users()
 
         # Calculate analytics
@@ -445,11 +449,10 @@ def get_fallback_status():
         location_coverage = key_coverage
 
     try:
-        from supabase import create_client
-        supabase_url = os.getenv("SUPABASE_URL")
-        supabase_key = os.getenv("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-        if supabase_url and supabase_key:
-            client = create_client(supabase_url, supabase_key)
+        # TD1-4: Reuse shared Supabase client (avoid ad-hoc create_client).
+        from utils.db_auth import get_shared_supabase
+        client, _ = get_shared_supabase()
+        if client:
             total_result = client.table("companies").select("id", count="exact").execute()
             total_companies = total_result.count or 0
             with_skills = client.table("companies").select("id", count="exact").not_.is_("skill_ids", "null").execute()

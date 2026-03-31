@@ -5,16 +5,16 @@ from typing import Any, Dict, Optional
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
-from supabase import create_client, Client
 from dotenv import load_dotenv
 
 # Load .env from project root (two levels up from agents/)
 _project_root = pathlib.Path(__file__).resolve().parent.parent.parent
 load_dotenv(_project_root / ".env")
 
-url: str = os.getenv("SUPABASE_URL")
-key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY")
-supabase_client: Client = create_client(url, key)
+# TD1-4: Reuse shared Supabase service-role client (avoid per-request AsyncClient).
+from utils.db_auth import get_shared_supabase_service_role
+
+supabase_client, _supabase_err = get_shared_supabase_service_role()
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,9 @@ def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
     Returns None if missing id, client error, or no row.
     """
     if not user_id or not str(user_id).strip():
+        return None
+    if not supabase_client:
+        logger.warning("agents.database.get_user_profile skipped (no supabase client): %s", _supabase_err)
         return None
     try:
         result = supabase_client.table("user_profiles").select("*").eq("user_id", user_id).execute()

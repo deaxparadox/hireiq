@@ -240,10 +240,27 @@ app.include_router(api_v1_router)
 # Root-level /health for monitoring and tests (no /apiv1 prefix)
 @app.get("/health")
 @limiter.exempt
-def root_health_check():
-    """Liveness at root path for load balancers and unit tests."""
-    # TD1-4: Include DB connectivity signal without changing liveness semantics.
-    return {"status": "ok", "version": API_VERSION, "database_available": is_database_available()}
+async def root_health_check():
+    """Health at root path for load balancers and tests (TD1-4: verifies DB connectivity)."""
+    try:
+        # TD1-4: Verify real DB connectivity (not just client object existence).
+        from utils.db_auth import get_shared_supabase
+
+        db, err = get_shared_supabase()
+        if not db:
+            raise RuntimeError(err or "Supabase client not configured")
+
+        def _probe():
+            return db.table("user_profiles").select("id").limit(1).execute()
+
+        await asyncio.wait_for(asyncio.to_thread(_probe), timeout=3.0)
+        return {"status": "healthy", "version": API_VERSION, "database": "connected"}
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "timeout"})
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; health probe can fail for expected dependency/transport/state issues.
+        logger.exception("Root health check failed")
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": str(e)[:200]})
 
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING

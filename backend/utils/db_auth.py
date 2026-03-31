@@ -23,6 +23,8 @@ logger = logging.getLogger(__name__)
 # TD1-4: Share a single Supabase client (and underlying httpx AsyncClient) across backend operations.
 _shared_supabase_client: Optional[Client] = None
 _shared_supabase_init_error: Optional[str] = None
+_shared_supabase_service_client: Optional[Client] = None
+_shared_supabase_service_init_error: Optional[str] = None
 
 
 def get_shared_supabase() -> tuple[Optional[Client], Optional[str]]:
@@ -48,6 +50,31 @@ def get_shared_supabase() -> tuple[Optional[Client], Optional[str]]:
         _shared_supabase_init_error = str(e)
         logger.error("Failed to initialize shared Supabase client: %s", e)
         return None, _shared_supabase_init_error
+
+
+def get_shared_supabase_service_role() -> tuple[Optional[Client], Optional[str]]:
+    """Get or create a shared Supabase client using the service role key (admin operations)."""
+    global _shared_supabase_service_client, _shared_supabase_service_init_error
+    if _shared_supabase_service_client is not None or _shared_supabase_service_init_error is not None:
+        return _shared_supabase_service_client, _shared_supabase_service_init_error
+
+    try:
+        if settings.supabase_url and settings.supabase_service_key:
+            opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
+            _shared_supabase_service_client = (
+                create_client(settings.supabase_url, settings.supabase_service_key, options=opts)
+                if opts
+                else create_client(settings.supabase_url, settings.supabase_service_key)
+            )
+            return _shared_supabase_service_client, None
+
+        _shared_supabase_service_init_error = "Supabase service role credentials not available"
+        return None, _shared_supabase_service_init_error
+    except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
+        # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
+        _shared_supabase_service_init_error = str(e)
+        logger.error("Failed to initialize shared Supabase service-role client: %s", e)
+        return None, _shared_supabase_service_init_error
 
 
 # Priority rating mappings for career priorities (1-5 scale)

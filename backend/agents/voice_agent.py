@@ -16,12 +16,13 @@ from livekit.plugins import (
     noise_cancellation,
 )
 from openai.types.beta.realtime.session import TurnDetection
-from database import supabase_client, get_user_profile as fetch_user_profile_row
-
 BASE_DIR = Path(__file__).resolve().parent
 # Ensure backend root is on path so utils can be imported when agent is run from agents/
 if str(BASE_DIR.parent) not in sys.path:
     sys.path.insert(0, str(BASE_DIR.parent))
+
+# TD1-4: Import database after sys.path is fixed (script execution path).
+from database import supabase_client, get_user_profile as fetch_user_profile_row
 from utils.pii import mask_email
 from agents.validators import (
     sanitize_value,
