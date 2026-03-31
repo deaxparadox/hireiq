@@ -85,7 +85,8 @@ async def stream_workflow_progress(session_id: str):
             while True:
                 try:
                     # Wait for next event with timeout
-                    event = await asyncio.wait_for(queue.get(), timeout=60.0)
+                    # TD1-3: Heartbeat every 15s to detect dead clients faster.
+                    event = await asyncio.wait_for(queue.get(), timeout=15.0)
 
                     # Format as SSE
                     yield f"data: {json.dumps(event)}\n\n"
@@ -96,6 +97,9 @@ async def stream_workflow_progress(session_id: str):
                 except asyncio.TimeoutError:
                     # Send keepalive ping
                     yield f"data: {json.dumps({'type': 'ping'})}\n\n"
+        except asyncio.CancelledError:
+            # TD1-3: Client disconnected; ensure unsubscribe in finally.
+            pass
         finally:
             monitor.unsubscribe(session_id, queue)
 

@@ -10,6 +10,12 @@ import httpx
 
 logger = logging.getLogger(__name__)
 
+# TD1-3: Prevent SSE memory leak by bounding per-subscriber queues.
+SUBSCRIBER_QUEUE_MAXSIZE = 100
+
+# TD1-3: Prevent unbounded growth of execution_logs/subscribers for abandoned threads.
+EXECUTION_LOG_TTL_SECONDS = 300  # 5 minutes
+
 # Human-readable step names for frontend display
 NODE_DISPLAY_NAMES = {
     "check_user": "Checking user context",
@@ -51,7 +57,8 @@ class WorkflowMonitor:
         """Subscribe to progress updates for a thread"""
         if thread_id not in self._subscribers:
             self._subscribers[thread_id] = []
-        queue = asyncio.Queue()
+        # TD1-3: Bound queue to avoid unbounded memory growth per subscriber.
+        queue = asyncio.Queue(maxsize=SUBSCRIBER_QUEUE_MAXSIZE)
         self._subscribers[thread_id].append(queue)
         logger.info(f"📡 WORKFLOW_MONITOR: New subscriber for {thread_id}")
         return queue
@@ -64,16 +71,48 @@ class WorkflowMonitor:
                 logger.info(f"📡 WORKFLOW_MONITOR: Unsubscribed from {thread_id}")
             except ValueError:
                 pass
+            # TD1-3: Clean up empty subscriber lists to avoid dict growth.
+            if not self._subscribers.get(thread_id):
+                self._subscribers.pop(thread_id, None)
+
+    async def cleanup_stale_logs(self, max_age_seconds: int = EXECUTION_LOG_TTL_SECONDS):
+        """Remove execution logs/subscribers older than max_age_seconds."""
+        # TD1-3: Prevent execution_logs dict from growing forever.
+        now = datetime.now()
+        stale_thread_ids: List[str] = []
+        for tid, log in list(self.execution_logs.items()):
+            started_at = log.get("started_at")
+            if not started_at:
+                continue
+            try:
+                started_dt = datetime.fromisoformat(str(started_at))
+            except (ValueError, TypeError):
+                continue
+            age_s = (now - started_dt).total_seconds()
+            if age_s > max_age_seconds:
+                stale_thread_ids.append(tid)
+
+        for tid in stale_thread_ids:
+            self.execution_logs.pop(tid, None)
+            self._subscribers.pop(tid, None)
 
     async def _broadcast(self, thread_id: str, event: Dict):
         """Broadcast event to all subscribers of a thread"""
         if thread_id in self._subscribers:
-            for queue in self._subscribers[thread_id]:
+            dead_queues: List[asyncio.Queue] = []
+            for queue in list(self._subscribers.get(thread_id, [])):
                 try:
-                    await queue.put(event)
+                    # TD1-3: Non-blocking broadcast; if queue is full, drop subscriber.
+                    queue.put_nowait(event)
+                except asyncio.QueueFull:
+                    dead_queues.append(queue)
+                    logger.warning("📡 WORKFLOW_MONITOR: Queue full for %s, dropping subscriber", thread_id)
                 except (httpx.HTTPError, RuntimeError, ValueError, TypeError, KeyError) as e:
                     # TD1-2: Broadcasting is best-effort; suppress expected runtime/shape failures.
                     logger.error(f"📡 WORKFLOW_MONITOR: Broadcast error: {e}")
+            if dead_queues:
+                for q in dead_queues:
+                    self.unsubscribe(thread_id, q)
 
     def track_node_execution(self, thread_id: str, node_name: str, status: str = "started", data: Dict = None):
         """Track node execution with detailed logging and broadcast"""
@@ -120,6 +159,8 @@ class WorkflowMonitor:
             try:
                 loop = asyncio.get_running_loop()
                 loop.create_task(self._broadcast(thread_id, event))
+                # TD1-3: Opportunistic cleanup in hot path (best-effort).
+                loop.create_task(self.cleanup_stale_logs())
             except RuntimeError:
                 # No running loop, skip broadcast
                 pass
@@ -160,6 +201,8 @@ class WorkflowMonitor:
             }
 
             await self._broadcast(thread_id, event)
+            # TD1-3: Opportunistic cleanup in async path (best-effort).
+            await self.cleanup_stale_logs()
 
     async def broadcast_complete(self, thread_id: str):
         """Broadcast completion event"""
@@ -172,6 +215,8 @@ class WorkflowMonitor:
         # Clean up subscribers for this thread
         if thread_id in self._subscribers:
             del self._subscribers[thread_id]
+        # TD1-3: Clean up log after completion to avoid unbounded growth.
+        self.execution_logs.pop(thread_id, None)
 
     def get_execution_summary(self, thread_id: str) -> Dict:
         """Get execution summary for a thread"""
