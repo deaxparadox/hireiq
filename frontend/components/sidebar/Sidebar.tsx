@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   MessageSquare,
   Target,
@@ -232,11 +233,17 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         <div className="py-5 flex justify-center">
           <Link
             href="/"
-            className="w-10 h-10 rounded-xl flex items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
-            style={{ backgroundColor: '#1a1a1a' }}
+            className="w-10 h-10 flex items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
             aria-label="Go to home"
           >
-            <span className="font-semibold text-xl" style={{ color: '#ffffff' }}>T</span>
+            <Image
+              src="/T%20logo.png"
+              alt="Trajectry"
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain"
+              priority
+            />
           </Link>
         </div>
 

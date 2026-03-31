@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
 import CompaniesPanel from '../companies/CompaniesPanel';
+import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
 import MatchesOnboarding from '../ui/MatchesOnboarding';
@@ -461,7 +462,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                           onSave={handleSaveCompany}
                           isSaved={savedCompanyIds.includes(companyId)}
                           showMatchReasonsProminent={true}
-                          showGraphEnrich={showGraphEnrich}
                           onCardClick={() => {
                             if (company.website) {
                               window.open(
