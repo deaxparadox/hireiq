@@ -77,7 +77,11 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               <Link
                 href="/app"
                 className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
-                style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
+                style={{
+                  backgroundColor: 'var(--landing-accent)',
+                  color: 'var(--landing-cta-text)',
+                  boxShadow: '0 10px 24px rgba(37, 137, 201, 0.18)',
+                }}
               >
                 Get started
               </Link>
@@ -86,7 +90,11 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
             <Link
               href="/app"
               className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
-              style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
+              style={{
+                backgroundColor: 'var(--landing-accent)',
+                color: 'var(--landing-cta-text)',
+                boxShadow: '0 10px 24px rgba(37, 137, 201, 0.18)',
+              }}
             >
               Go to app
             </Link>
@@ -97,7 +105,11 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           <Link
             href="/app"
             className="px-4 py-2 rounded-full text-[14px] font-medium no-underline"
-            style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
+            style={{
+              backgroundColor: 'var(--landing-accent)',
+              color: 'var(--landing-cta-text)',
+              boxShadow: '0 10px 24px rgba(37, 137, 201, 0.18)',
+            }}
           >
             {user ? 'Go to app' : 'Get started'}
           </Link>
@@ -162,7 +174,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           style={{
             paddingLeft: '12%',
             paddingRight: '22%',
-            color: 'var(--landing-cta-text)',
+            color: 'var(--landing-footer-text)',
           }}
         >
           <Link href="/about" className="no-underline text-inherit hover:text-white transition-colors">About</Link>
