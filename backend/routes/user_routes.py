@@ -8,6 +8,9 @@ from fastapi import APIRouter, HTTPException, Request
 from typing import Optional
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from config.settings import settings
 from middleware.auth import get_current_user
 from models.profile import (
@@ -60,7 +63,8 @@ async def get_user_profile_endpoint(request: Request):
             "profile_exists": False,
             "field_count": 0,
         }
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; user profile fetch can fail for expected transport/DB issues.
         logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
 
@@ -77,7 +81,8 @@ async def get_public_profile_endpoint(request: Request):
             return {"candidate_profile": {}}
         cp, _, _, _ = split_profile(profile)
         return {"candidate_profile": cp.to_dict()}
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; public profile fetch can fail for expected transport/DB issues.
         logger.error(f"❌ GET_PUBLIC_PROFILE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail="Failed to get public profile")
 
@@ -148,13 +153,15 @@ async def update_user_profile_endpoint(request: Request):
                     current_state = await workflow.aget_state(config)
                     if current_state and current_state.values:
                         await workflow.aupdate_state(config, {**current_state.values, "profile": cleaned_profile})
-                except Exception as e:
+                except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; state sync is best-effort.
                     logger.warning(f"⚠️ Could not update conversation state: {e}")
             return {"success": True, "message": "Profile updated successfully", "profile": cleaned_profile, "fields_updated": len(cleaned_profile)}
         raise HTTPException(status_code=500, detail="Failed to save profile to database")
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; profile update can fail for expected transport/DB issues.
         logger.error(f"❌ UPDATE_USER_PROFILE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
 
@@ -175,7 +182,8 @@ async def get_user_role(request: Request):
             role = user_data.user.app_metadata.get('role', 'user')
             return {"role": role, "user_id": current_user.id, "source": "app_metadata"}
         return {"role": "user", "source": "default"}
-    except Exception as e:
+    except (ImportError, AttributeError, PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; admin role fetch can fail for expected dependency/transport issues.
         logger.error(f"❌ GET_USER_ROLE FAILED: {str(e)}")
         return {"role": "user", "source": "error_fallback"}
 
@@ -202,7 +210,8 @@ async def get_user_conversations_endpoint(request: Request, limit: int = 10):
             "limit": limit
         }
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; conversations fetch can fail for expected transport/DB issues.
         logger.error(f"❌ GET_USER_CONVERSATIONS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get conversations: {str(e)}")
 
@@ -247,7 +256,8 @@ async def delete_all_user_data(request: Request):
                     "success": True
                 }
                 logger.info(f"   - {table}: {deleted_count} records deleted")
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; per-table deletion failures should be explicit.
                 deletion_results[table] = {
                     "deleted": 0,
                     "success": False,
@@ -269,7 +279,8 @@ async def delete_all_user_data(request: Request):
                 details={"tables": tables_to_delete, "total_deleted": total_deleted, "success_count": success_count},
                 ip_address=request.client.host if request.client else None,
             )
-        except Exception as audit_err:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as audit_err:
+            # TD1-2: Avoid blind exception handling; audit log is best-effort.
             logger.warning("Audit log GDPR_DELETE failed: %s", audit_err)
 
         logger.info(f"✅ GDPR DELETE: Completed for {email}")
@@ -291,7 +302,8 @@ async def delete_all_user_data(request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; GDPR delete can fail for expected transport/DB issues.
         logger.error(f"❌ GDPR DELETE FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Data deletion failed: {str(e)}")
 
@@ -326,7 +338,8 @@ async def get_user_data_summary(request: Request):
             try:
                 result = db_auth_manager.supabase.table(table).select("*", count="exact").eq("user_id", user_id).execute()
                 data_summary[table] = result.count or 0
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; per-table counts can fail for expected transport/DB issues.
                 data_summary[table] = f"Error: {str(e)}"
 
         return {
@@ -336,6 +349,7 @@ async def get_user_data_summary(request: Request):
             "gdpr_note": "You can delete all this data using DELETE /user/delete-all-data"
         }
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; data summary can fail for expected transport/DB issues.
         logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")

@@ -21,6 +21,7 @@ import re
 import json
 import logging
 from typing import Dict, Any, List
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -671,8 +672,9 @@ Return ONLY the corrected JSON - no explanations or extra text."""
         response = await llm_lite.ainvoke(repair_prompt)
         logger.info(f"[{thread_id}] JSON repair attempt completed")
         return response.content
-    except Exception as e:
-        logger.error(f"[{thread_id}] JSON repair failed: {e}")
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; JSON repair is best-effort and should degrade gracefully.
+        logger.exception("[%s] JSON repair failed", thread_id)
         return malformed_content
 
 
@@ -776,7 +778,8 @@ async def detect_intent_with_context(message: str, context: Dict[str, Any], extr
                     company_part = message_lower.split(indicator)[1].strip()
                     if company_part and len(company_part) > 2:
                         return {"intent": "explore_company", "confidence": 0.85, "needs_clarification": False}
-                except:
+                except IndexError:
+                    # TD1-2: Avoid blind exception handling; split() can fail when indicator isn't present as expected.
                     pass
 
         return {"intent": "explore_company", "confidence": 0.7, "needs_clarification": False}
@@ -868,7 +871,8 @@ Respond ONLY with JSON:
             "method": "semantic_understanding"
         }
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; refinement is best-effort and should degrade gracefully.
         logger.warning(f"Semantic refinement check failed: {e}, falling back to pattern-based")
 
         if current_search or shown_companies:

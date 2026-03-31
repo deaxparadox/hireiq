@@ -82,7 +82,8 @@ def analyze_state_access(base_path: Path) -> Dict[str, Dict[str, List[str]]]:
                     if rel_path not in writes[field]:
                         writes[field].append(rel_path)
 
-        except Exception as e:
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; file reads can fail for expected IO/encoding issues.
             print(f"Warning: Could not read {py_file}: {e}")
 
     return {"reads": dict(reads), "writes": dict(writes)}
@@ -215,7 +216,8 @@ def analyze_service_boundaries(base_path: Path) -> List[str]:
                     for field in forgotten_fields:
                         issues.append(f"SERVICE_BOUNDARY: {rel_path} may be missing '{field}' in {var_name}")
 
-        except Exception as e:
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; analysis can fail for expected IO/encoding issues.
             print(f"Warning: Could not analyze {py_file}: {e}")
 
     if not issues:
@@ -303,8 +305,9 @@ def find_anti_patterns(base_path: Path) -> List[str]:
                     print(f"    {issue_type}")
                     issues.append(f"{issue_type} in {rel_path}:{line_num}")
 
-        except Exception as e:
-            pass
+        except (OSError, UnicodeDecodeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; anti-pattern scan can fail for expected IO/encoding issues.
+            print(f"Warning: Could not scan {py_file}: {e}")
 
     if not issues:
         print("  No anti-patterns found")

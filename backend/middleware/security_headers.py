@@ -30,7 +30,8 @@ def _livekit_connect_src() -> str:
                 # WebSocket to same host as LiveKit URL (wss if https, ws if http)
                 scheme = "wss" if (parsed.scheme or "").lower() == "https" else "ws"
                 parts.append(f"{scheme}://{host}")
-        except Exception as e:
+        except (ValueError, AttributeError) as e:
+            # TD1-2: Avoid blind exception handling; URL parsing can fail for expected shape errors.
             logger.warning("Security headers: could not parse LIVEKIT_URL for CSP: %s", e)
     return " ".join(parts)
 

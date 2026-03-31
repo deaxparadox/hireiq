@@ -196,7 +196,8 @@ def _resolve_conflict(
             if llm_canonical and not pre_canonical:
                 return llm_value, f"LLM '{llm_value}' (has ontology match)"
 
-    except Exception:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; ontology lookup is best-effort.
         pass
 
     # Rule 4: Default - prefer pre-detection (more specific pattern matching)
@@ -457,7 +458,8 @@ def clean_llm_response_value(value: Any, field_name: str) -> Any:
                             if clean_items:
                                 logger.info(f"Extracted JSON array for {field_name}: {clean_items}")
                                 return clean_items
-                    except:
+                    except (json.JSONDecodeError, TypeError, ValueError):
+                        # TD1-2: Only ignore expected JSON parse/shape failures.
                         continue
 
                 # If no JSON found, extract comma-separated values before verbose text

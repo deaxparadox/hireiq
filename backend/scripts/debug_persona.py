@@ -11,6 +11,7 @@ import json
 import sys
 import os
 import time
+import httpx
 
 # Ensure backend is on the path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -101,7 +102,8 @@ async def main():
             )
             print(f"\nFull skill_gap() result:")
             print(json.dumps(gap_result, indent=2, default=str))
-        except Exception as e:
+        except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug script should be explicit about expected dependency/transport/shape errors.
             print(f"ERROR: {e}")
             import traceback
             traceback.print_exc()
@@ -130,7 +132,8 @@ async def main():
                 print(f"   Returned {len(p2i)} industries:")
                 for m in p2i:
                     print(f"     - {m.to_key}: {m.to_name} (weight={m.weight:.3f}, rank={m.rank})")
-            except Exception as e:
+            except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; graph call debug is best-effort.
                 print(f"   ERROR: {e}")
         else:
             print("   Skipped (no target_role)")
@@ -154,7 +157,8 @@ async def main():
                 for item in e2i:
                     print(f"     - {item.get('industry_key')}: {item.get('industry_name')} "
                           f"(relevance={item.get('relevance')}, why={item.get('why', 'N/A')})")
-            except Exception as e:
+            except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; graph call debug is best-effort.
                 print(f"   ERROR: {e}")
         else:
             print("   Skipped (no education_key)")
@@ -165,12 +169,14 @@ async def main():
             try:
                 epi = graph_svc.get_education_career_path(education_key)
                 print(json.dumps(epi, indent=2, default=str))
-            except Exception as e:
+            except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; graph call debug is best-effort.
                 print(f"   ERROR: {e}")
         else:
             print("   Skipped (no education_key)")
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; debug script should be explicit about expected dependency/shape errors.
         print(f"ERROR in graph calls: {e}")
         import traceback
         traceback.print_exc()
@@ -205,7 +211,8 @@ async def main():
         print(raw_content)
         print(f"\nStripped content:")
         print(raw_content.strip())
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; LLM call debug should be explicit about expected transport/runtime failures.
         print(f"ERROR: {e}")
 
     # ─── SECTION 3: Interview profile behavior ──────────────────────────
@@ -270,7 +277,8 @@ async def main():
         print(f"\nGeneration time: {elapsed:.2f}s")
         print(f"LLM calls: {result.metadata.llm_calls}")
         print(f"has_assessment: {result.metadata.has_assessment}")
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; persona generation debug should be explicit about expected dependency/transport issues.
         print(f"ERROR: {e}")
         import traceback
         traceback.print_exc()
@@ -301,7 +309,8 @@ async def main():
                 for m in p2i
             ):
                 print("  No cross-industry domains found in P→I results.")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug inspection is best-effort.
             print(f"  P→I error: {e}")
 
     if education_key:
@@ -317,7 +326,8 @@ async def main():
                 for item in e2i
             ):
                 print("  No cross-industry domains found in E→I results.")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug inspection is best-effort.
             print(f"  E→I error: {e}")
 
     print("\nFiltering logic in _build_transferable_industries():")

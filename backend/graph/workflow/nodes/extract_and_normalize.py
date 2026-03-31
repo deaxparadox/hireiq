@@ -26,6 +26,8 @@ Flow:
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # Service imports (stateless business logic)
 from services.extraction.extraction_service import get_extraction_service
@@ -242,7 +244,8 @@ async def extract_and_normalize_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; extract_and_normalize should only fall back on expected transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="extract_and_normalize", thread_id=thread_id
         )

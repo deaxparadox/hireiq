@@ -25,6 +25,9 @@ import logging
 from datetime import datetime
 from typing import Optional, Dict, Any, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from .constants import (
     EmailStatus,
     WebhookEventType,
@@ -114,7 +117,8 @@ class WebhookService:
             ).hexdigest()
 
             return hmac.compare_digest(expected, signature)
-        except Exception as e:
+        except (ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; signature computation can fail for expected input/shape errors.
             logger.error(
                 "WEBHOOK_SIGNATURE_ERROR",
                 extra={"error": str(e)}
@@ -150,7 +154,8 @@ class WebhookService:
                 .execute()
 
             return bool(result.data)
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; idempotency check is best-effort.
             logger.error(
                 "IDEMPOTENCY_CHECK_ERROR",
                 extra={"error": str(e), "resend_event_id": resend_event_id}
@@ -217,7 +222,8 @@ class WebhookService:
                     "reason": bounce_reason
                 }
             )
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; DB updates are best-effort.
             logger.error(
                 "MARK_INVALID_ERROR",
                 extra={
@@ -405,7 +411,8 @@ class WebhookService:
                 resend_event_id=resend_event_id,
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; webhook processing can fail for expected transport/DB issues.
             logger.error(
                 "WEBHOOK_PROCESS_ERROR",
                 extra={
@@ -586,7 +593,8 @@ class WebhookService:
                 bounced_at=row.get('bounced_at'),
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; email lookup can fail for expected transport/DB issues.
             logger.error(
                 "FIND_EMAIL_ERROR",
                 extra={"error": str(e), "external_id": external_id}
@@ -643,7 +651,8 @@ class WebhookService:
                 }
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; event storage is best-effort.
             logger.error(
                 "STORE_EVENT_ERROR",
                 extra={"error": str(e), "email_id": email_id, "resend_event_id": resend_event_id}
@@ -682,7 +691,8 @@ class WebhookService:
                 extra={"email_id": email_id, "fields": list(update_dict.keys())}
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; engagement update is best-effort.
             logger.error(
                 "UPDATE_ENGAGEMENT_ERROR",
                 extra={"error": str(e), "email_id": email_id}
@@ -753,7 +763,8 @@ class WebhookService:
                 }
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; activity logging is best-effort.
             logger.error(
                 "LOG_ACTIVITY_ERROR",
                 extra={"error": str(e), "email_id": email.id}

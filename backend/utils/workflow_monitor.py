@@ -6,6 +6,7 @@ import asyncio
 from typing import Dict, List
 from datetime import datetime
 import json
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +71,8 @@ class WorkflowMonitor:
             for queue in self._subscribers[thread_id]:
                 try:
                     await queue.put(event)
-                except Exception as e:
+                except (httpx.HTTPError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Broadcasting is best-effort; suppress expected runtime/shape failures.
                     logger.error(f"📡 WORKFLOW_MONITOR: Broadcast error: {e}")
 
     def track_node_execution(self, thread_id: str, node_name: str, status: str = "started", data: Dict = None):

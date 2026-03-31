@@ -462,7 +462,8 @@ Examples:
                 include_memory=args.memory,
                 verbose=args.verbose
             )
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug harness should surface expected dependency/shape errors.
             print(f"\n  ERROR: {e}")
             if args.verbose:
                 import traceback

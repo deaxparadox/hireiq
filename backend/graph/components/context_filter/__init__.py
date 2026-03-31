@@ -113,7 +113,8 @@ async def filter_shown_companies(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; context filtering should degrade on expected runtime/shape errors.
         error_id = error_handler.capture_error(
             e,
             thread_id=thread_id,

@@ -36,6 +36,9 @@ from typing import Dict, List, Optional, Any, TypedDict, Literal, Tuple, Set
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from services.search.job_matching_service import (
     compute_job_relevance_reason,
     _match_role_with_ontology,  # Shared role matching logic (ontology-based)
@@ -136,7 +139,8 @@ def get_adjacent_skills(skill: str) -> Dict[str, Any]:
             "synonyms": [s.lower() for s in result.get("synonyms", [])],
             "category": result.get("category")
         }
-    except Exception as e:
+    except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+        # TD1-2: Ontology cache is best-effort; suppress expected dependency/shape failures.
         logger.debug(f"Skill adjacency lookup failed for {skill}: {e}")
         return {
             "exact": skill.lower(),
@@ -905,7 +909,8 @@ class CompanyTieringService:
                     tier_b_companies.sort(key=score_sort_key)
                     tier_c_no_jobs.sort(key=score_sort_key)
                     tier_c_companies.sort(key=score_sort_key)
-            except Exception as e:
+            except (KeyError, TypeError, ValueError) as e:
+                # TD1-2: Market opportunity scoring is best-effort; suppress expected shape failures.
                 self.logger.warning("Market opportunity scoring skipped: %s", e)
                 tier_a_companies.sort(key=score_sort_key)
                 tier_b_companies.sort(key=score_sort_key)
@@ -1034,8 +1039,9 @@ class CompanyTieringService:
 
             return jobs_by_company
 
-        except Exception as e:
-            self.logger.error(f"Failed to batch-fetch jobs: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; job fetch should only degrade on expected DB/transport/shape errors.
+            self.logger.exception("Failed to batch-fetch jobs")
             return {}
 
     def _classify_jobs_by_eligibility(

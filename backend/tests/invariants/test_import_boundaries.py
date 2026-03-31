@@ -125,7 +125,8 @@ def get_all_imports(filepath: Path) -> List[Tuple[str, int, bool]]:
                     imports.append((f"(relative:{node.level}) {module}", node.lineno, True))
                 elif module:
                     imports.append((module, node.lineno, False))
-    except Exception as e:
+    except (OSError, SyntaxError, ValueError) as e:
+        # TD1-2: Avoid blind exception handling; parsing can fail for expected IO/syntax errors.
         print(f"Warning: Could not parse {filepath}: {e}")
     return imports
 

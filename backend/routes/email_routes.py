@@ -14,6 +14,8 @@ Design decisions (from GPT5.2 review):
 import logging
 from typing import Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from fastapi import APIRouter, HTTPException, Request, Query
 from pydantic import BaseModel, EmailStr
 
@@ -153,8 +155,9 @@ async def send_email(
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"SEND_EMAIL failed: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; email send can fail for expected transport/DB issues.
+        logger.exception(f"SEND_EMAIL failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
 
 
@@ -210,8 +213,9 @@ async def get_sent_emails(
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"GET_SENT_EMAILS failed: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; email listing can fail for expected transport/DB issues.
+        logger.exception(f"GET_SENT_EMAILS failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to get sent emails: {str(e)}")
 
 

@@ -13,6 +13,8 @@ Contains 5 endpoints:
 import logging
 from typing import Any, Dict, List, Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -24,7 +26,8 @@ try:
     from ontologies.schema_manager import CrossIndustrySchemaManager
     schema_manager = CrossIndustrySchemaManager()
     ONTOLOGY_AVAILABLE = True
-except Exception:
+except (ImportError, RuntimeError, ValueError, TypeError, KeyError) as e:
+    # TD1-2: Avoid blind exception handling; ontology may be unavailable/misconfigured at runtime.
     ONTOLOGY_AVAILABLE = False
     schema_manager = None
 
@@ -117,7 +120,8 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
             
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; shortlist writes can fail for expected transport/DB issues.
         logger.error(f"❌ SHORTLIST_ADD_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to add job to shortlist: {str(e)}")
 
@@ -169,7 +173,8 @@ async def get_shortlisted_jobs(request: Request):
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; shortlist reads can fail for expected transport/DB issues.
         logger.error(f"❌ SHORTLIST_GET_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to retrieve shortlisted jobs: {str(e)}")
 
@@ -229,7 +234,8 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
             
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; shortlist deletes can fail for expected transport/DB issues.
         logger.error(f"❌ SHORTLIST_REMOVE_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to remove job from shortlist: {str(e)}")
 
@@ -266,7 +272,8 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; shortlist bulk deletes can fail for expected transport/DB issues.
         logger.error(f"❌ SHORTLIST_CLEAR_ALL_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to clear shortlisted jobs: {str(e)}")
 
@@ -499,7 +506,8 @@ def _extract_profession_category(user_profile: dict, skills: list, education: li
 
         return _extract_profession_fallback(user_profile, skills, education)
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; profession extraction should degrade on expected shape errors.
         logger.error(f"❌ Error in profession extraction: {e}")
         return _extract_profession_fallback(user_profile, skills, education)
 
@@ -807,7 +815,8 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
             if profile_result.data:
                 user_profile = profile_result.data[0]
                 logger.info(f"📋 Retrieved user profile: {user_profile.get('current_role', 'Unknown')} in {user_profile.get('current_industry', 'Unknown')}")
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; profile fetch is best-effort.
             logger.warning(f"Could not fetch user profile: {e}")
 
         # Get shortlisted jobs data
@@ -867,7 +876,8 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
                         f"role_domain={signals.role_domain} "
                         f"has_any_signal={signals.has_any_signal}"
                     )
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; signal extraction failures should be explicit and best-effort.
                     # Signal extraction failures never block the flow
                     logger.warning(f"JOB_SIGNALS_EXTRACTION_ERROR job_id={job_data['job_id']}: {e}")
 
@@ -1023,7 +1033,8 @@ You will follow the logic demonstrated in the example below to map the user's ta
                     else:
                         logger.info(f"✅ Web search was used for networking guidance")
 
-                except Exception as grounded_error:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as grounded_error:
+                    # TD1-2: Avoid blind exception handling; grounded search failures are best-effort.
                     # Fallback to regular LLM without grounded search
                     logger.warning(f"⚠️ Grounded search failed for networking guidance: {grounded_error}")
                     logger.info(f"🔄 Falling back to regular LLM for networking guidance")
@@ -1078,7 +1089,8 @@ You will follow the logic demonstrated in the example below to map the user's ta
                     responses.append(response_data)
                     logger.info(f"✅ Generated networking guidance for {job_title} at {company_name}")
 
-            except Exception as e:
+            except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; per-job guidance generation should fail closed on expected LLM/shape issues.
                 logger.error(f"❌ Failed to generate guidance for job {job_data['job_id']}: {e}")
                 # Create fallback guidance with generic but helpful information
                 fallback_guidance = NetworkingGuidance(
@@ -1118,7 +1130,8 @@ You will follow the logic demonstrated in the example below to map the user's ta
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; connect-engage can fail for expected transport/DB/LLM issues.
         logger.error(f"❌ CONNECT_ENGAGE_ERROR: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to generate networking guidance: {str(e)}")
 
@@ -1186,7 +1199,8 @@ async def track_job_intent(intent_request: TrackIntentRequest, request: Request)
                     "pipeline_id": result.data[0].get('id')
                 }
 
-        except Exception as db_error:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as db_error:
+            # TD1-2: Avoid blind exception handling; optional pipeline table writes are best-effort.
             # Table might not exist yet - log and continue
             logger.warning(f"⚠️ job_pipeline table may not exist: {db_error}")
             logger.info(f"📝 INTENT_TRACK (fallback): user={user_id}, job={intent_request.job_id}, type={intent_request.intent_type}")
@@ -1199,7 +1213,8 @@ async def track_job_intent(intent_request: TrackIntentRequest, request: Request)
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; intent tracking is best-effort and should not fail the request.
         logger.error(f"❌ INTENT_TRACK_ERROR: {str(e)}")
         # Don't fail the request - intent tracking is not critical
         return {

@@ -69,7 +69,8 @@ async def check_user_status(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; user check wrapper should degrade on expected dependency/shape errors.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] User check error: {error_id}")
 

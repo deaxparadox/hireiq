@@ -26,6 +26,8 @@ import logging
 import time
 from typing import Dict, Any, List
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from graph.state import ConversationState
 from core.metrics import track_node_execution
 
@@ -85,7 +87,8 @@ async def parallel_search_node(state: ConversationState) -> ConversationState:
                     logger.info(f"[{thread_id}] 📍 Profile target_location: {fresh_profile.get('target_location')}")
                 else:
                     logger.warning(f"[{thread_id}] ⚠️ No profile found in database for user {user_id}")
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; profile refresh is best-effort.
                 logger.warning(f"[{thread_id}] ⚠️ Failed to fetch fresh profile: {e}")
         else:
             logger.info(f"[{thread_id}] 👤 No authentication - using conversation state profile")
@@ -136,7 +139,8 @@ async def parallel_search_node(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; parallel search should only degrade on expected transport/state errors.
         logger.error(f"[{thread_id}] Parallel search error: {e}", exc_info=True)
         state["query_results"] = {
             "companies": [],
@@ -188,7 +192,8 @@ async def _execute_company_search(
     try:
         result = await search_companies(state, search_context, search_params, thread_id)
         return {"type": "companies", "data": result}
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; company search failures should be explicit.
         logger.error(f"[{thread_id}] Company search failed: {e}")
         return {"type": "companies", "data": [], "error": str(e)}
 
@@ -202,7 +207,8 @@ async def _execute_event_search(
     try:
         result = await search_events(state, search_context, thread_id)
         return {"type": "events", "data": result}
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; event search failures should be explicit.
         logger.error(f"[{thread_id}] Event search failed: {e}")
         return {"type": "events", "data": [], "error": str(e)}
 

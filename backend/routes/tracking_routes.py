@@ -24,6 +24,8 @@ import logging
 from datetime import datetime, timedelta
 from typing import Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from fastapi import APIRouter, HTTPException, Request, Query
 
 from middleware.auth import get_current_user
@@ -200,7 +202,8 @@ async def list_activities(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking reads can fail for expected transport/DB issues.
         logger.error(f"GET_ACTIVITIES failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to list activities: {str(e)}")
 
@@ -253,7 +256,8 @@ async def create_activity(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking writes can fail for expected transport/DB issues.
         logger.error(f"CREATE_ACTIVITY failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to create activity: {str(e)}")
 
@@ -317,7 +321,8 @@ async def list_reminders(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking reads can fail for expected transport/DB issues.
         logger.error(f"GET_REMINDERS failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to list reminders: {str(e)}")
 
@@ -387,7 +392,8 @@ async def create_reminder(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking writes can fail for expected transport/DB issues.
         logger.error(f"CREATE_REMINDER failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to create reminder: {str(e)}")
 
@@ -443,7 +449,8 @@ async def update_reminder(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking updates can fail for expected transport/DB issues.
         logger.error(f"UPDATE_REMINDER failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to update reminder: {str(e)}")
 
@@ -480,7 +487,8 @@ async def delete_reminder(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking deletes can fail for expected transport/DB issues.
         logger.error(f"DELETE_REMINDER failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to delete reminder: {str(e)}")
 
@@ -537,7 +545,8 @@ async def complete_reminder(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking updates can fail for expected transport/DB issues.
         logger.error(f"COMPLETE_REMINDER failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to complete reminder: {str(e)}")
 
@@ -597,7 +606,8 @@ async def snooze_reminder(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; tracking updates can fail for expected transport/DB issues.
         logger.error(f"SNOOZE_REMINDER failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to snooze reminder: {str(e)}")
 
@@ -678,6 +688,7 @@ async def get_tracking_summary(request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; summary reads can fail for expected transport/DB issues.
         logger.error(f"GET_TRACKING_SUMMARY failed: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to get tracking summary: {str(e)}")

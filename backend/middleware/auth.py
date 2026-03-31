@@ -11,6 +11,7 @@ from datetime import datetime
 from typing import Optional, Dict, Any
 
 import jwt
+import httpx
 from fastapi import Request, HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
@@ -117,7 +118,8 @@ class SupabaseJWTValidator:
                     algorithms=["RS256"],
                     audience="authenticated",
                 )
-            except Exception as e:
+            except (jwt.InvalidTokenError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; JWKS refresh retry can fail for expected transport/token errors.
                 logger.warning("JWT verification failed after JWKS refresh: %s", e)
                 return None
         except jwt.ExpiredSignatureError:
@@ -129,7 +131,8 @@ class SupabaseJWTValidator:
         except jwt.InvalidTokenError as e:
             logger.warning("Invalid JWT: %s", e)
             return None
-        except Exception as e:
+        except (jwt.InvalidTokenError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; JWT verification can fail for expected transport/token errors.
             logger.error("JWT verification error: %s", e)
             return None
 
@@ -247,7 +250,8 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                             details={"path": path, "method": method},
                             ip_address=request.client.host if request.client else None,
                         )
-                    except Exception:
+                    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+                        # TD1-2: Avoid blind exception handling; audit logging is best-effort.
                         pass
             else:
                 logger.warning("Invalid token for request: %s", request.url.path)

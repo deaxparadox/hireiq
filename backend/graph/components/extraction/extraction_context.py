@@ -17,6 +17,7 @@ import re
 import json
 import logging
 from typing import Dict, Any, List
+import httpx
 
 from utils.pii import prepare_profile_for_llm
 
@@ -194,7 +195,8 @@ def parse_conversation_context(context: Dict) -> Dict[str, Any]:
             else:
                 logger.debug(f"🟣 parse_conversation_context: NO current_search in context. Context keys: {list(context.keys())}")
 
-    except Exception as e:
+    except (httpx.HTTPError, json.JSONDecodeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Context parsing is best-effort; suppress expected parse/shape failures.
         logger.warning(f"Error parsing conversation context: {e}")
 
     return conversation_context

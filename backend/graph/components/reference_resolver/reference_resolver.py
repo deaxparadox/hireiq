@@ -130,7 +130,8 @@ async def resolve_references(state: ConversationState) -> ConversationState:
         
         return state
         
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; reference resolution should degrade on expected dependency/shape errors.
         error_id = error_handler.capture_error(
             e, 
             thread_id=thread_id,
@@ -337,7 +338,8 @@ def _resolve_positional_reference(position: int, shown_companies: List[Dict],
             logger.debug(f"[{thread_id}] Resolved position {position} to company: {company.get('name', 'unknown')}")
             return company
         
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; positional resolution should degrade on expected shape errors.
         logger.warning(f"[{thread_id}] Error resolving position {position}: {e}")
     
     return None
@@ -395,7 +397,8 @@ async def _resolve_semantic_references(message: str, shown_companies: List[Dict]
         
         return semantic_matches
         
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; semantic resolution is best-effort.
         logger.warning(f"[{thread_id}] Semantic reference resolution failed: {e}")
         return []
 

@@ -228,7 +228,8 @@ async def run_all_tests() -> int:
             else:
                 print(f"  Result: FAIL - {message}")
                 failed += 1
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; acceptance harness should surface expected dependency/shape errors.
             print(f"  Result: ERROR - {e}")
             failed += 1
 

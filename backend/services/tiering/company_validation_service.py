@@ -139,7 +139,8 @@ class CompanyValidationService:
                 
                 return is_valid
                 
-            except Exception as e:
+            except (aiohttp.ClientError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, RuntimeError) as e:
+                # TD1-2: Avoid blind exception handling; URL validation retries should degrade on expected transport/shape errors.
                 if attempt < self.max_retries:
                     logger.debug(f"⚠️ Validation attempt {attempt + 1} failed for {website}: {e}")
                     await asyncio.sleep(1)  # Brief delay before retry
@@ -179,7 +180,8 @@ class CompanyValidationService:
         except aiohttp.ClientError as e:
             logger.debug(f"🌐 Network error validating {url}: {e}")
             return False
-        except Exception as e:
+        except (ValueError, TypeError, RuntimeError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; unexpected IO/shape errors should degrade.
             logger.debug(f"❌ Unexpected error validating {url}: {e}")
             return False
     
@@ -215,7 +217,8 @@ class CompanyValidationService:
             
             return url
             
-        except Exception as e:
+        except (ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; URL parsing should degrade on expected input errors.
             logger.debug(f"❌ URL normalization failed for '{url}': {e}")
             return None
     

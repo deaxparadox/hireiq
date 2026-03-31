@@ -65,6 +65,7 @@ import os
 import time
 from typing import Dict, Any, List, Optional, Set
 
+import httpx
 # ============================================
 # CONFIGURATION
 # ============================================
@@ -1660,7 +1661,8 @@ Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
 
         return result
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; LLM fallback is best-effort.
         # Calculate latency even on error
         latency_ms = (time.time() - start_time) * 1000
 

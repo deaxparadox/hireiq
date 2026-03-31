@@ -17,6 +17,7 @@ import logging
 from typing import Dict, Any, List
 from datetime import datetime
 
+import httpx
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("feedback")
 
@@ -69,7 +70,8 @@ async def process_feedback(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; feedback processing should degrade on expected transport/shape errors.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] Feedback processing error: {error_id}")
 
@@ -162,7 +164,8 @@ async def _manage_message_history(state: ConversationState, thread_id: str) -> C
 
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; summarization is best-effort.
         logger.error(f"[{thread_id}] ❌ Summarization failed: {e} - keeping original messages")
         # Don't modify messages if summarization fails
         return state
@@ -235,7 +238,8 @@ Summary:"""
         logger.info(f"[{thread_id}] Generated summary: {len(summary_content)} chars")
         return formatted_summary
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; LLM summarization fallback should be explicit.
         logger.error(f"[{thread_id}] LLM summarization failed: {e}")
         # Fallback to a simple extraction-based summary
         return _generate_fallback_summary(messages_to_summarize, existing_summary)

@@ -8,6 +8,8 @@ import logging
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta
 from supabase import create_client, Client
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from config.settings import settings
 
 # Story 9: optional ClientOptions for timeout (supabase-py)
@@ -69,7 +71,8 @@ class DatabaseAuthManager:
             else:
                 print("❌ DB: Supabase credentials not available - auth operations will be skipped")
                 logger.warning("Supabase credentials not available - auth operations will be skipped")
-        except Exception as e:
+        except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
+            # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
             print(f"❌ DB: Failed to initialize Supabase client: {e}")
             logger.error(f"Failed to initialize Supabase client: {e}")
     
@@ -103,7 +106,8 @@ class DatabaseAuthManager:
                 logger.warning(f"Session {thread_id} not found or already associated")
                 return False
                 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to migrate session {thread_id}: {e}")
             logger.error(f"Failed to migrate session {thread_id}: {e}")
             return False
@@ -145,7 +149,8 @@ class DatabaseAuthManager:
                 logger.error(f"Failed to create session {thread_id}")
                 return False
                 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to create session {thread_id}: {e}")
             logger.error(f"Failed to create session {thread_id}: {e}")
             import traceback
@@ -171,7 +176,8 @@ class DatabaseAuthManager:
                 logger.debug(f"DB: No profile yet for user {user_id} (normal for first-time users)")
             return None
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to get user profile {user_id}: {e}")
             logger.error(f"Failed to get user profile {user_id}: {e}")
             return None
@@ -197,7 +203,8 @@ class DatabaseAuthManager:
                 return result.data[0]
             return None
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             logger.error(f"Failed to get user assessments for {user_id}: {e}")
             return None
 
@@ -329,7 +336,8 @@ class DatabaseAuthManager:
                 logger.error(f"Failed to sync profile for {email}")
                 return False
                 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to sync expanded profile for {email}: {e}")
             logger.error(f"Failed to sync expanded profile for {email}: {e}")
             import traceback
@@ -355,7 +363,8 @@ class DatabaseAuthManager:
             print(f"🔍 DB: Conversations result: {result.data}")
             return result.data if result.data else []
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to get conversations for user {user_id}: {e}")
             logger.error(f"Failed to get conversations for user {user_id}: {e}")
             return []
@@ -387,7 +396,8 @@ class DatabaseAuthManager:
                 logger.info(f"No unassociated interactions found for thread {thread_id}")
                 return True  # Not an error
                 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to associate interactions: {e}")
             logger.error(f"Failed to associate interactions: {e}")
             return False
@@ -413,7 +423,8 @@ class DatabaseAuthManager:
                 print(f"❌ DB: Failed to create interaction log")
                 return False
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to create interaction log: {e}")
             logger.error(f"Failed to create interaction log: {e}")
             return False
@@ -474,7 +485,8 @@ class DatabaseAuthManager:
                 print(f"❌ DB: Failed to update session {thread_id} - no data returned")
                 return False
                 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to update session {thread_id}: {e}")
             logger.error(f"Failed to update session {thread_id}: {e}")
             return False
@@ -522,7 +534,8 @@ class DatabaseAuthManager:
                 print(f"❌ DB: Failed to end session {thread_id}")
                 return False
                 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to end session {thread_id}: {e}")
             logger.error(f"Failed to end session {thread_id}: {e}")
             return False
@@ -550,7 +563,8 @@ class DatabaseAuthManager:
             print(f"🔍 DB: Retrieved {len(result.data)} interactions")
             return result.data if result.data else []
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to get interaction history: {e}")
             return []
 
@@ -586,7 +600,8 @@ class DatabaseAuthManager:
             print(f"🔍 DB: Analyzed {len(interactions)} search interactions")
             return patterns
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to analyze search patterns: {e}")
             return {"error": str(e)}
     
@@ -662,7 +677,8 @@ class DatabaseAuthManager:
                 "total_interactions": len(interactions)
             }
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to analyze industry patterns: {e}")
             return {"error": str(e)}
     
@@ -707,7 +723,8 @@ class DatabaseAuthManager:
             print(f"🔍 DB: Calculated engagement metrics for user {user_id}")
             return metrics
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to get engagement metrics: {e}")
             return {"error": str(e)}
     
@@ -735,7 +752,8 @@ class DatabaseAuthManager:
             print(f"✅ DB: Migration status: {status}")
             return status
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+            # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to get migration status: {e}")
             logger.error(f"Failed to get migration status: {e}")
             return {"error": str(e)}

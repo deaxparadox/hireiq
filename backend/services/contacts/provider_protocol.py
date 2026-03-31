@@ -221,7 +221,7 @@ class CircuitBreakerState:
         try:
             result = await make_request()
             cb.record_success()
-        except Exception:
+        except (RuntimeError, ValueError, TypeError, KeyError):
             cb.record_failure(threshold=5)
     """
 

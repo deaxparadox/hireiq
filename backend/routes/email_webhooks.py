@@ -19,6 +19,7 @@ Following CODING_STANDARDS.md:
 import logging
 from fastapi import APIRouter, Request, HTTPException
 
+import httpx
 from services.email.webhook_service import webhook_service
 from services.email.models import ResendWebhookPayload
 from services.email.constants import WEBHOOK_SIGNATURE_HEADER
@@ -69,7 +70,8 @@ async def resend_webhook(request: Request):
         try:
             payload_data = await request.json()
             payload = ResendWebhookPayload(**payload_data)
-        except Exception as e:
+        except (ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; payload parsing/validation can fail for expected shape errors.
             logger.error(
                 "WEBHOOK_PARSE_ERROR",
                 extra={"error": str(e)}
@@ -98,7 +100,8 @@ async def resend_webhook(request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; webhook handler should degrade on expected transport/state issues.
         logger.error(
             "WEBHOOK_HANDLER_ERROR",
             extra={"error": str(e)}

@@ -5,6 +5,9 @@ import time
 from pathlib import Path
 from typing import Any, Dict, Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from dotenv import load_dotenv
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, Agent, room_io, function_tool
@@ -980,11 +983,13 @@ class Assistant(Agent):
                 return {"status": "error", "message": "Could not update profile. Please try again."}
             try:
                 supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; DB update may fail for expected transport/shape issues.
                 logger.warning("VOICE AGENT: Profile update failed, retrying once: %s", e)
                 try:
                     supabase_client.table("user_profiles").update(profile_data).eq("id", existing_id).execute()
-                except Exception as e2:
+                except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e2:
+                    # TD1-2: Avoid blind exception handling; DB update retry may fail for expected transport/shape issues.
                     logger.exception("VOICE AGENT: Profile update failed after retry: %s", e2)
                     return {"status": "error", "message": "Failed to update profile. Please try again."}
             logger.info(
@@ -997,7 +1002,8 @@ class Assistant(Agent):
                 from graph.store import sync_voice_profile_to_semantic_store
 
                 await sync_voice_profile_to_semantic_store(user_id, profile_data)
-            except Exception as sync_err:
+            except (RuntimeError, ValueError, TypeError, KeyError) as sync_err:
+                # TD1-2: Semantic sync is best-effort; suppress expected runtime/shape failures.
                 logger.warning("VOICE AGENT: LangGraph semantic sync failed after update: %s", sync_err)
             return {"status": "success", "message": "User information updated successfully"}
         else:
@@ -1009,11 +1015,13 @@ class Assistant(Agent):
                 }
             try:
                 supabase_client.table("user_profiles").insert(profile_data).execute()
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; DB insert may fail for expected transport/shape issues.
                 logger.warning("VOICE AGENT: Profile insert failed, retrying once: %s", e)
                 try:
                     supabase_client.table("user_profiles").insert(profile_data).execute()
-                except Exception as e2:
+                except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e2:
+                    # TD1-2: Avoid blind exception handling; DB insert retry may fail for expected transport/shape issues.
                     logger.exception("VOICE AGENT: Profile insert failed after retry: %s", e2)
                     return {"status": "error", "message": "Failed to save profile. Please try again."}
             logger.info(
@@ -1025,7 +1033,8 @@ class Assistant(Agent):
                 from graph.store import sync_voice_profile_to_semantic_store
 
                 await sync_voice_profile_to_semantic_store(user_id, profile_data)
-            except Exception as sync_err:
+            except (RuntimeError, ValueError, TypeError, KeyError) as sync_err:
+                # TD1-2: Semantic sync is best-effort; suppress expected runtime/shape failures.
                 logger.warning("VOICE AGENT: LangGraph semantic sync failed after insert: %s", sync_err)
             return {"status": "success", "message": "User information saved successfully"}
         
@@ -1115,11 +1124,13 @@ class Assistant(Agent):
         }
         try:
             supabase_client.table("user_assessments").insert(assessment_payload).execute()
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; assessment insert may fail for expected transport/shape issues.
             logger.warning("VOICE AGENT: user_assessments insert failed, retrying once: %s", e)
             try:
                 supabase_client.table("user_assessments").insert(assessment_payload).execute()
-            except Exception as e2:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e2:
+                # TD1-2: Avoid blind exception handling; assessment insert retry may fail for expected transport/shape issues.
                 logger.exception("VOICE AGENT: user_assessments insert failed after retry: %s", e2)
                 return {"status": "error", "message": "Failed to save assessment. Please try again."}
         logger.info(
@@ -1195,7 +1206,8 @@ async def my_agent(ctx: agents.JobContext):
             "VOICE AGENT: Session timeout after %s minutes; disconnecting",
             SESSION_TIMEOUT_SECONDS // 60,
         )
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; session errors should be actionable without swallowing interrupts.
         _voice_sessions_errored += 1
         logger.exception("VOICE AGENT: Session error (OpenAI/Supabase/other): %s", e)
     finally:

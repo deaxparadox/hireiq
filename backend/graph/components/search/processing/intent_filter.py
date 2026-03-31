@@ -21,6 +21,7 @@ Created: 2025-11-30
 import logging
 from typing import Dict, List, Any, Optional, Tuple
 
+import httpx
 logger = logging.getLogger(__name__)
 
 
@@ -169,7 +170,8 @@ async def verify_company_intent(
                 company_name, company_description, raw_term, llm_client, thread_id
             )
             return result
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LLM verification is best-effort.
             logger.warning(f"[{thread_id}] LLM verification failed for '{company_name}': {e}")
 
     # Default: Include but with low confidence (let the user decide)
@@ -223,7 +225,8 @@ Answer with ONE word: PRIMARY, USER, or UNCLEAR"""
             logger.debug(f"[{thread_id}] LLM unclear for '{company_name}', including")
             return (True, "unclear", 0.60)
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; LLM verification errors are best-effort.
         logger.warning(f"[{thread_id}] LLM verification error: {e}")
         return (True, "unclear", 0.50)
 

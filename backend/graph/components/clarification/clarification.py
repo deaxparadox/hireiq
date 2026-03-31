@@ -13,6 +13,7 @@ from typing import Dict
 import json
 import logging
 from datetime import datetime
+import httpx
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("clarification")
@@ -62,7 +63,8 @@ async def generate_clarification(state: ConversationState) -> ConversationState:
 
         return state
         
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; fall back on expected transport/shape issues.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] Clarification error: {error_id}")
         
@@ -218,7 +220,9 @@ Keep it conversational and action-oriented."""
     try:
         response = await llm_lite.ainvoke(prompt)
         return response.content.strip()
-    except:
+    except (httpx.HTTPError, TimeoutError, ValueError) as e:
+        # TD1-2: Avoid blind exception handling; fall back only on expected transport/shape issues.
+        logger.debug("LLM clarification fallback used (search criteria): %s", e)
         return (
             "What kind of companies are you looking for? You can tell me:\n"
             "• An industry (e.g., 'fintech', 'sustainability', 'robotics')\n"
@@ -253,7 +257,9 @@ Keep it friendly and helpful."""
     try:
         response = await llm_lite.ainvoke(prompt)
         return response.content.strip()
-    except:
+    except (httpx.HTTPError, TimeoutError, ValueError) as e:
+        # TD1-2: Avoid blind exception handling; fall back only on expected transport/shape issues.
+        logger.debug("LLM clarification fallback used (intent): %s", e)
         return (
             "I want to help you find great opportunities! You can:\n"
             "• Search for companies: 'show me companies in solar energy'\n"

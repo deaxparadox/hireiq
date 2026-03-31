@@ -136,7 +136,8 @@ async def hybrid_intelligent_routing(state: ConversationState) -> ConversationSt
 
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; routing wrapper should degrade on expected runtime/shape errors.
         error_id = error_handler.capture_error(
             e,
             thread_id=thread_id,

@@ -17,6 +17,9 @@ Usage:
 import logging
 from typing import Dict, List, Any, Optional, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 logger = logging.getLogger(__name__)
 
 
@@ -192,8 +195,9 @@ def compute_skill_gap(
             "recommendation": recommendation
         }
 
-    except Exception as e:
-        logger.error(f"Error computing skill gap: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; compute_* should only fall back on expected transport/shape errors.
+        logger.exception("Error computing skill gap")
         return default_response
 
 
@@ -383,8 +387,9 @@ def compute_career_path(
             "can_switch_to_management": can_switch
         }
 
-    except Exception as e:
-        logger.error(f"Error computing career path: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; compute_* should only fall back on expected transport/shape errors.
+        logger.exception("Error computing career path")
         return default_response
 
 
@@ -476,7 +481,8 @@ def _build_long_term_path(
         # Parse duration for accumulation
         try:
             years = int(duration.split("-")[0])
-        except:
+        except (ValueError, TypeError, IndexError):
+            # TD1-2: Duration parsing should only fall back on malformed values.
             years = 2
 
         years_accumulated += years
@@ -610,8 +616,9 @@ def compute_industry_fit(
             "explanation": f"{company_industry} is not typical for {canonical_name}, but cross-industry moves are possible with transferable skills"
         }
 
-    except Exception as e:
-        logger.error(f"Error computing industry fit: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; compute_* should only fall back on expected transport/shape errors.
+        logger.exception("Error computing industry fit")
         return default_response
 
 
@@ -774,18 +781,21 @@ def _parse_years_experience(years_exp_raw) -> Optional[int]:
                 low = int(parts[0].strip())
                 high = int(parts[1].strip())
                 return (low + high) // 2
-            except:
+            except (ValueError, TypeError, IndexError):
+                # TD1-2: Range parsing should only fall back on malformed values.
                 pass
 
         if "+" in years_exp_raw:
             try:
                 return int(years_exp_raw.replace("+", "").strip())
-            except:
+            except (ValueError, TypeError):
+                # TD1-2: Plus-suffix parsing should only fall back on malformed values.
                 pass
 
         try:
             return int(years_exp_raw)
-        except:
+        except (ValueError, TypeError):
+            # TD1-2: Numeric parsing should only fall back on malformed values.
             pass
 
     return None
@@ -1289,8 +1299,9 @@ def compute_career_transitions(
             ]
         }
 
-    except Exception as e:
-        logger.error(f"Error computing career transitions: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; compute_* should only fall back on expected transport/shape errors.
+        logger.exception("Error computing career transitions")
         return {
             **default_response,
             "methodology": f"Error: {str(e)}"
@@ -1362,7 +1373,8 @@ def _calculate_industry_opportunity(
 
         return {"score": 0.3, "found": False, "match_type": "no_role_match"}  # Role not found in this industry
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; degrade gracefully on expected transport/shape errors.
         logger.warning(f"Error calculating industry opportunity: {e}")
         return {"score": 0.5, "found": False, "match_type": "error"}
 
@@ -1519,7 +1531,8 @@ def get_career_intelligence_reason(
                         }
                     }
                     return result
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Lookup is best-effort; suppress expected shape/parse failures.
             logger.debug(f"Career transitions lookup failed: {e}")
 
     # Priority 3: Growth signals (if company data provided)
@@ -1628,7 +1641,8 @@ def _get_industry_relationship(target: str, company: str) -> str:
 
         return "related sector"
 
-    except Exception as e:
+    except (KeyError, TypeError, ValueError) as e:
+        # TD1-2: Relationship lookup is best-effort; suppress expected shape/parse failures.
         logger.debug(f"Error getting industry relationship: {e}")
         return "related sector"
 
@@ -1721,6 +1735,7 @@ def is_industry_adjacent(industry1: str, industry2: str) -> bool:
 
         return False
 
-    except Exception as e:
+    except (KeyError, TypeError, ValueError) as e:
+        # TD1-2: Adjacency check is best-effort; suppress expected shape/parse failures.
         logger.debug(f"Error checking industry adjacency: {e}")
         return False

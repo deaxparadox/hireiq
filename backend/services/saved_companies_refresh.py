@@ -11,6 +11,9 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 logger = logging.getLogger(__name__)
 
 MAX_SAVED_TO_REFRESH = 200
@@ -107,7 +110,8 @@ async def refresh_saved_companies_after_profile_update(user_id: str) -> None:
             .limit(MAX_SAVED_TO_REFRESH)
             .execute()
         )
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Refresh is best-effort; suppress expected DB/transport/shape failures.
         logger.warning("saved_companies_refresh: select failed: %s", e)
         return
 
@@ -137,7 +141,8 @@ async def refresh_saved_companies_after_profile_update(user_id: str) -> None:
             explicit_fields=set(),
             max_companies=max(len(companies), 1),
         )
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Refresh is best-effort; suppress expected DB/transport/shape failures.
         logger.warning("saved_companies_refresh: compute_company_tiers failed: %s", e)
         return
 
@@ -161,7 +166,8 @@ async def refresh_saved_companies_after_profile_update(user_id: str) -> None:
                 "id", saved_id
             ).eq("user_id", user_id).execute()
             updated += 1
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Refresh is best-effort; suppress expected DB/transport/shape failures.
             logger.debug("saved_companies_refresh: update id=%s failed: %s", saved_id, e)
 
     if updated:

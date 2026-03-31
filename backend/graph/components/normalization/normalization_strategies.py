@@ -12,6 +12,7 @@ Handles:
 import logging
 from typing import Dict, Any, List
 
+import httpx
 from graph.components.normalization.normalization_types import (
     NORMALIZATION_STRATEGIES,
     FIELD_NORMALIZATION_RULES,
@@ -78,7 +79,8 @@ async def process_strategy_batch(strategy_name: str, field_batch: Dict[str, Any]
                     strategy_name, field_name, field_value, context, schema_manager, thread_id
                 )
                 batch_results[field_name] = result
-            except Exception as e:
+            except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; batch normalization should degrade on expected transport/shape errors.
                 logger.warning(f"[{thread_id}] Batch processing failed for {field_name}: {e}")
                 batch_results[field_name] = {
                     "success": False,
@@ -171,7 +173,8 @@ async def schema_exact_normalization(field_name: str, field_value: Any, schema_m
 
         return {"success": False, "reason": "No exact schema match found"}
 
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; schema exact normalization is best-effort.
         logger.debug(f"[{thread_id}] Schema exact normalization failed: {e}")
         return {"success": False, "reason": str(e)}
 
@@ -209,7 +212,8 @@ async def schema_fuzzy_normalization(field_name: str, field_value: Any, schema_m
 
         return {"success": False, "reason": "No fuzzy schema match found"}
 
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; schema fuzzy normalization is best-effort.
         logger.debug(f"[{thread_id}] Schema fuzzy normalization failed: {e}")
         return {"success": False, "reason": str(e)}
 
@@ -441,7 +445,8 @@ async def apply_field_enhancements(field_name: str, normalized_value: Any, enhan
 
             # Add more enhancements as needed
 
-        except Exception as e:
+        except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; enrichments are best-effort.
             logger.debug(f"[{thread_id}] Enhancement {enhancement} failed: {e}")
 
     return applied_enhancements
@@ -500,7 +505,8 @@ async def normalize_single_field(field_name: str, field_value: Any, context: Dic
                 logger.info(f"[{thread_id}] Strategy {strategy_name} succeeded for {field_name}: '{field_value}' -> '{strategy_result['normalized_value']}'")
                 break
 
-        except Exception as e:
+        except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; strategy failures should be explicit.
             logger.warning(f"[{thread_id}] Strategy {strategy_name} failed for {field_name}: {e}")
             continue
 

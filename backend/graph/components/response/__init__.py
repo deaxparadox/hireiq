@@ -20,6 +20,9 @@ from services.conversation.response_service import get_response_service, Respons
 import logging
 from typing import Dict, Any
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("response")
 
@@ -115,7 +118,8 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; response node should only fall back on expected transport/shape errors.
         error_id = error_handler.capture_error(
             e,
             thread_id=thread_id,

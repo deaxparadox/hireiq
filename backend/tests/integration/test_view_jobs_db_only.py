@@ -178,7 +178,8 @@ def validate_no_web_search_calls():
                 all_passed = False
             else:
                 print(f"✅ PASSED: {error_msg}")
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
+            # TD1-2: Avoid blind exception handling; shell checks can fail for expected OS/process issues.
             print(f"⚠️ ERROR: Could not run check - {e}")
             all_passed = False
 

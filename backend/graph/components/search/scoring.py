@@ -56,7 +56,8 @@ def _get_ontology_cache():
     try:
         from core.ontology_cache import get_ontology_cache
         return get_ontology_cache()
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology cache may be unavailable/misconfigured.
         logger.warning(f"Could not load ontology cache for scoring: {e}")
         return None
 
@@ -178,7 +179,8 @@ def _calculate_employment_share_bonus(
                            f"{bonus:.4f}")
                 return bonus
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; scoring bonus calculation can fail for expected shape issues.
         logger.warning(f"Error calculating employment share bonus: {e}")
 
     return 0.0
@@ -1083,7 +1085,8 @@ def generate_comprehensive_explanation_advanced(
 
         return explanation
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; explainability generation is best-effort.
         logger.warning(f"[{thread_id}] Failed to generate comprehensive explanation: {e}")
 
         overall_score = company.get("multi_dimensional_score", 0.5)
@@ -1212,7 +1215,8 @@ def rank_companies(
                           f"score={final_score:.3f} (base={base_score:.3f}, semantic={semantic_bonus:.3f}), "
                           f"quality={scoring_result['match_quality']}")
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; per-company scoring is best-effort.
             import traceback
             logger.error(f"[{thread_id}] Multi-dimensional scoring failed for company "
                          f"'{company.get('name', 'Unknown')}': {e}")
@@ -1253,7 +1257,8 @@ def rank_companies(
 
             logger.debug(f"[{thread_id}] Generated comparative analysis for top {min(5, len(ranked_companies))} companies")
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; comparative analysis is best-effort.
             logger.warning(f"[{thread_id}] Failed to generate comparative analysis: {e}")
 
     if ranked_companies:

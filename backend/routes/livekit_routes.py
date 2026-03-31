@@ -12,6 +12,7 @@ from fastapi import APIRouter, HTTPException, Depends, Request
 from pydantic import BaseModel, Field, validator
 from livekit import api
 
+import httpx
 from config.settings import settings
 from middleware.auth import require_auth
 from middleware.rate_limit import limiter
@@ -113,7 +114,8 @@ async def create_token(
     except HTTPException:
         # Re-raise HTTP exceptions (like 401)
         raise
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; token generation can fail for expected transport/shape issues.
         logger.error(f"Error generating LiveKit token: {e}", exc_info=True)
         # Don't expose internal error details in production
         raise HTTPException(

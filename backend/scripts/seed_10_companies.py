@@ -278,7 +278,8 @@ def seed_companies():
             result = supabase.table("companies").insert(company).execute()
             print(f"[{i+1}/{len(COMPANIES)}] ✓ {company['name']}")
             success += 1
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; Supabase insert can fail for expected schema/shape issues.
             print(f"[{i+1}/{len(COMPANIES)}] ✗ {company['name']}: {e}")
 
     print(f"\nDone! Successfully seeded {success}/{len(COMPANIES)} companies.")

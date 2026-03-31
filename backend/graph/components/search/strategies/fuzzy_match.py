@@ -13,6 +13,8 @@ from supabase import Client
 import json
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from core.llm import llm
 from services.search.ontology_translator import (
     translate_industry_to_categories,
@@ -87,7 +89,8 @@ async def supabase_fuzzy_match(
         companies = result.data or []
         logger.info("✅ [%s] Fuzzy match returned %s companies", thread_id, len(companies))
         return companies
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; Supabase/Postgrest calls can fail for expected transport/DB issues.
         logger.error(f"❌ [{thread_id}] Fuzzy match failed: {e}")
         return []
 
@@ -111,7 +114,8 @@ Return ONLY a JSON array of variations."""
             variations = json.loads(json_match.group())
             return variations[:5]
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, json.JSONDecodeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; variation generation is best-effort.
         logger.warning(f"Failed to get variations: {e}")
 
     return [industry]

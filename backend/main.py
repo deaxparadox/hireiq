@@ -25,7 +25,8 @@ try:
     importlib.reload(tiering_module)
     importlib.reload(graph.workflow.graph)
     print("✅ Modules reloaded: search.legacy, hybrid_routing, post_context, job_matching, tiering, workflow.graph")
-except Exception as e:
+except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+    # TD1-2: Avoid blind exception handling; reload failures are expected during dev/circular-import edge cases.
     print(f"⚠️ Module reload issue: {e}")
 
 # Now import normally - using v3 (7-node refactored workflow)
@@ -138,7 +139,8 @@ try:
     schema_manager = CrossIndustrySchemaManager()
     ONTOLOGY_AVAILABLE = True
     print("✅ MAIN: CrossIndustrySchemaManager initialized successfully")
-except Exception as e:
+except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+    # TD1-2: Avoid blind exception handling; ontology init can fail if deps/files missing.
     ONTOLOGY_AVAILABLE = False
     schema_manager = None
     print(f"⚠️ MAIN: CrossIndustrySchemaManager initialization failed: {e}")
@@ -264,7 +266,8 @@ async def startup_event():
     try:
         from graph.workflow.graph import log_integration_status
         log_integration_status()
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; integration status is best-effort for startup logs.
         print(f"⚠️ Could not load integration status: {e}")
     
     # Initialize ontology cache for high-performance access
@@ -281,7 +284,8 @@ async def startup_event():
         print(f"   📊 Professional mappings: {cache_stats.profession_mappings:,}")
         print(f"   🚀 Expected performance gain: ~300ms per request")
         
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; ontology cache init is best-effort.
         print(f"❌ Ontology cache initialization FAILED: {e}")
         print(f"⚠️ Will fall back to file-based loading (slower performance)")
         import traceback
@@ -305,7 +309,8 @@ async def startup_event():
         else:
             print(f"⚠️ Supabase unavailable, field coverage cache not initialized: {error}")
             print(f"   Will use safe defaults (all dynamic fields → soft boost)")
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; cache init is best-effort.
         print(f"⚠️ Field coverage cache initialization failed: {e}")
         print(f"   Will use safe defaults (all dynamic fields → soft boost)")
 
@@ -327,10 +332,12 @@ async def startup_event():
             from graph.workflow.graph import workflow_health_check
             health_result = await workflow_health_check()
             print(f"✅ Workflow health check: {'PASSED' if health_result else 'FAILED'}")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; health check is best-effort for startup logs.
             print(f"⚠️ Workflow health check failed: {e}")
             
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; workflow compile failures should be actionable.
         print(f"❌ Enhanced workflow compilation FAILED: {e}")
         import traceback
         traceback.print_exc()
@@ -357,7 +364,8 @@ async def startup_event():
                 print(f"   - Tables Found: {table_count}")
             else:
                 print(f"   - Tables Status: ⚠️ Error in query")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; migration status is best-effort for startup logs.
             print(f"   - Migration Status: ❌ Failed - {str(e)[:100]}")
     
     # API configuration validation
@@ -388,7 +396,8 @@ async def startup_event():
         ]
         print(f"   - Expected Execution Path: ✅ {' → '.join(expected_nodes)}")
         
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; startup diagnostics should be best-effort.
         print(f"   - Enhanced Features: ⚠️ Some features unavailable: {e}")
     
     print(f"\n{'✅' * 80}")

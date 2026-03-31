@@ -116,7 +116,8 @@ class TestOntologyFallbackIntegration:
             query = supabase_client.table("companies").select("id, name").or_(combined).limit(1)
             # If we got here, query structure is valid
             assert True
-        except Exception as e:
+        except (AttributeError, ValueError, TypeError, RuntimeError) as e:
+            # TD1-2: Avoid blind exception handling; query structure errors should be explicit.
             pytest.fail(f"Query structure invalid: {e}")
 
     def test_fallback_does_not_include_industry_key(self):

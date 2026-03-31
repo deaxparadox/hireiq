@@ -17,6 +17,8 @@ from graph.state import ConversationState, ConversationPhase
 from langchain_core.messages import AIMessage
 from typing import Dict, Any
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # Service imports (stateless business logic)
 from services.conversation.response_service import get_response_service
@@ -184,7 +186,8 @@ async def generate_response_node(
                 msgs_for_summary,
                 turn_for_memory,
             )
-        except Exception as mem_err:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as mem_err:
+            # TD1-2: Memory persist is best-effort; suppress expected transport/state errors.
             logger.warning(f"[{thread_id}] Long-term memory persist skipped: {mem_err}")
 
         # Track metrics
@@ -207,7 +210,8 @@ async def generate_response_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; generate_response should only fall back on expected transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="generate_response", thread_id=thread_id
         )

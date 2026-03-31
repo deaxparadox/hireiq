@@ -135,7 +135,8 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
 
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; action inference wrapper should degrade on expected runtime/shape errors.
         current_message = state.get("current_message", "")
         error_id = error_handler.capture_error(
             e,

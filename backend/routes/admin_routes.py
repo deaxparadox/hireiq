@@ -12,6 +12,9 @@ import json
 import logging
 import os
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from config.settings import settings
 from middleware.auth import get_current_user, AuthenticatedUser
 from utils.db_auth import is_database_available
@@ -38,7 +41,8 @@ def _get_current_user_role(request: Request) -> tuple:
         return current_user, role
     except HTTPException:
         raise
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; role resolution can fail for expected dependency/transport issues.
         logger.warning("Failed to resolve role: %s", e)
         return current_user, "user"
 
@@ -83,7 +87,8 @@ async def get_migration_status(request: Request):
             "debug_mode": True
         }
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; migration status can fail for expected transport/DB issues.
         logger.error(f"❌ MIGRATION_STATUS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get status: {str(e)}")
 
@@ -124,7 +129,8 @@ async def get_deprecation_report_endpoint(request: Request):
             "migration_status": "phase_1_monitoring",
             "debug_mode": True
         }
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; deprecation report is best-effort and can fail for expected dependency/shape issues.
         logger.error(f"❌ DEPRECATION_REPORT FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get report: {str(e)}")
 
@@ -167,7 +173,8 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
         raise HTTPException(status_code=500, detail="Failed to update user role")
     except HTTPException:
         raise
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; role updates can fail for expected dependency/transport issues.
         logger.error("❌ ADMIN SET_ROLE FAILED: %s", str(e))
         raise HTTPException(status_code=500, detail="Failed to set role")
 
@@ -211,7 +218,8 @@ async def get_all_users(request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; user listing can fail for expected dependency/transport issues.
         logger.error(f"❌ ADMIN GET_USERS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get users: {str(e)}")
 
@@ -247,7 +255,8 @@ async def get_audit_logs(
             "limit": limit,
             "offset": offset
         }
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; audit log queries can fail for expected runtime/shape issues.
         logger.error("❌ ADMIN GET_AUDIT_LOGS FAILED: %s", str(e))
         raise HTTPException(status_code=500, detail="Failed to get audit logs")
 
@@ -316,7 +325,8 @@ async def get_admin_analytics(request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; analytics can fail for expected transport/DB issues.
         logger.error(f"❌ ADMIN GET_ANALYTICS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get analytics: {str(e)}")
 
@@ -362,7 +372,8 @@ async def test_db_connection():
             }
         }
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; DB connection tests can fail for expected transport/DB issues.
         logger.error(f"❌ DB_CONNECTION_TEST FAILED: {str(e)}")
         import traceback
         return {
@@ -428,7 +439,8 @@ def get_fallback_status():
             "unresolved": skills_data.get("unresolved", 0),
             "status": "from_backfill_report",
         }
-    except Exception:
+    except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; backfill report read can fail for expected IO/parse errors.
         industry_coverage = key_coverage
         location_coverage = key_coverage
 
@@ -448,7 +460,8 @@ def get_fallback_status():
                 skill_fill_details["companies_with_skill_ids"] = companies_with_skills
                 skill_fill_details["total_companies"] = total_companies
                 skill_fill_details["status"] = "measured"
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; DB measurement is best-effort.
         skill_fill_details["db_error"] = str(e)
 
     skill_coverage = skill_fill_rate if skill_fill_rate is not None else 0
@@ -535,7 +548,8 @@ async def debug_get_context(thread_id: str):
             "error": "No conversation state found for this thread",
             "timestamp": datetime.utcnow().isoformat()
         }
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; debug context fetch can fail for expected transport/state issues.
         return {
             "thread_id": thread_id,
             "error": f"Failed to retrieve context: {str(e)}",

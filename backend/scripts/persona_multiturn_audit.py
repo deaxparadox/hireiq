@@ -324,7 +324,8 @@ async def main():
             print_persona_table(persona, turn_results)
             print_diagnostics(persona, turn_results)
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; audit runner should be explicit about expected transport/shape errors.
             print(f"\nERROR running audit for {persona['name']}: {e}")
             import traceback
             traceback.print_exc()

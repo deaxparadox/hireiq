@@ -358,7 +358,8 @@ def translate_user_industry_phrase_to_categories(phrase: Optional[str]) -> List[
         _, meta = cache.normalize_term(str(phrase).strip(), "industries")
         key = meta.get("key") or _norm_key(str(phrase))
         return translate_industry_to_categories(str(key))
-    except Exception:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; phrase→categories is best-effort and should degrade on expected dependency/shape errors.
         logger.debug("Industry phrase→categories fallback for %r", phrase)
         return translate_industry_to_categories(_norm_key(str(phrase)))
 

@@ -21,7 +21,8 @@ def _get_declared_fields() -> Set[str]:
     try:
         hints = get_type_hints(ConversationState)
         return set(hints.keys())
-    except Exception as e:
+    except (TypeError, NameError, RuntimeError, ValueError) as e:
+        # TD1-2: Avoid blind exception handling; type hint introspection can fail for expected typing/runtime issues.
         logger.error(f"Failed to get type hints from ConversationState: {e}")
         return set()
 

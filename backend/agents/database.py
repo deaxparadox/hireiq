@@ -3,6 +3,8 @@ import logging
 import pathlib
 from typing import Any, Dict, Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from supabase import create_client, Client
 from dotenv import load_dotenv
 
@@ -27,6 +29,7 @@ def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
     try:
         result = supabase_client.table("user_profiles").select("*").eq("user_id", user_id).execute()
         return result.data[0] if result.data else None
-    except Exception:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; Supabase read is best-effort for voice session hydration.
         logger.exception("agents.database.get_user_profile failed for user_id=%r", user_id)
         return None

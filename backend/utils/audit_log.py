@@ -7,6 +7,8 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 
 # In-memory fallback when DB is unavailable (max 1000 events)
@@ -53,7 +55,8 @@ def log_audit_event(
                 event["id"] = r.data[0].get("id")
                 logger.info("AUDIT: %s by %s on %s", action, actor_email, target_type)
                 return event
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; audit logging should degrade on expected transport/DB issues.
         logger.debug("Audit DB insert failed, using memory: %s", e)
     # Fallback: in-memory
     event["id"] = str(len(_memory_log) + 1)
@@ -99,7 +102,8 @@ def get_audit_events(
                     "ip_address": row.get("ip_address"),
                 })
             return {"logs": logs, "total": total or len(logs), "source": "database"}
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; audit reads should degrade on expected transport/DB issues.
         logger.debug("Audit DB read failed, using memory: %s", e)
     # In-memory
     filtered = list(_memory_log)

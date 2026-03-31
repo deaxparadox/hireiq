@@ -12,6 +12,8 @@ from typing import Dict, List, Any, Tuple, Optional
 from datetime import datetime
 import re
 from difflib import SequenceMatcher
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("semantic_parser")
@@ -901,7 +903,8 @@ async def analyze_semantic_context(state: ConversationState) -> ConversationStat
         
         return state
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; semantic parser should only fall back on expected transport/shape errors.
         error_id = error_handler.capture_error(
             e, 
             thread_id=thread_id,

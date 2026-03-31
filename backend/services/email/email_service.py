@@ -24,6 +24,9 @@ import logging
 from datetime import datetime
 from typing import Optional, List, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from .constants import (
     EmailStatus,
     ActivityType,
@@ -128,7 +131,8 @@ class EmailService:
 
             return True, None
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; DB lookups can fail for expected transport/shape issues.
             logger.error(
                 "CHECK_CONTACT_VALID_ERROR",
                 extra={"error": str(e), "contact_id": contact_id}
@@ -152,7 +156,8 @@ class EmailService:
             if suppression.data:
                 reason = suppression.data[0].get("reason") or "suppressed"
                 return True, reason
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; suppression check is best-effort.
             logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": to_email})
         return False, None
 
@@ -306,7 +311,8 @@ class EmailService:
                 external_id=external_id
             )
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; Resend call failures should be explicit.
             logger.error(
                 "EMAIL_SEND_ERROR",
                 extra={"error": str(e), "to_email": to_email}
@@ -343,7 +349,8 @@ class EmailService:
                 extra={"email_id": record.id}
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; storage is best-effort.
             logger.error(
                 "STORE_SENT_EMAIL_ERROR",
                 extra={"error": str(e), "email_id": record.id}
@@ -382,7 +389,8 @@ class EmailService:
                 extra={"activity_type": ActivityType.EMAIL_SENT.value, "to_email": to_email}
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; activity log is best-effort.
             logger.error(
                 "LOG_EMAIL_ACTIVITY_ERROR",
                 extra={"error": str(e)}
@@ -446,7 +454,8 @@ class EmailService:
                     extra={"company_id": company_id, "new_status": "contacted"}
                 )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; auto-update is best-effort.
             logger.error(
                 "AUTO_UPDATE_STATUS_ERROR",
                 extra={"error": str(e), "company_id": company_id}
@@ -507,7 +516,8 @@ class EmailService:
                         sent_at=row.get('sent_at'),
                         created_at=row.get('created_at'),
                     ))
-                except Exception as e:
+                except (ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; record parsing errors should be explicit.
                     logger.warning(
                         "PARSE_EMAIL_RECORD_ERROR",
                         extra={"error": str(e), "row_id": row.get('id')}
@@ -515,7 +525,8 @@ class EmailService:
 
             return records
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; email listing can fail for expected transport/DB issues.
             logger.error(
                 "GET_SENT_EMAILS_ERROR",
                 extra={"error": str(e), "user_id": user_id}

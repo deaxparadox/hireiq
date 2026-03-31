@@ -9,6 +9,7 @@ import logging
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
+import httpx
 from config.settings import settings
 from middleware.rate_limit import limiter
 from utils.db_auth import is_database_available, db_auth_manager
@@ -84,7 +85,8 @@ async def ready_check():
     except asyncio.TimeoutError:
         checks["supabase"] = "timeout"
         all_ok = False
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; readiness checks can fail for expected transport/state issues.
         checks["supabase"] = str(e)[:100]
         all_ok = False
 
@@ -102,7 +104,8 @@ async def ready_check():
     except asyncio.TimeoutError:
         checks["gemini"] = "timeout"
         all_ok = False
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; readiness checks can fail for expected dependency/transport issues.
         checks["gemini"] = str(e)[:100]
         all_ok = False
 
@@ -123,7 +126,8 @@ async def ready_check():
         except asyncio.TimeoutError:
             checks["livekit"] = "timeout"
             all_ok = False
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LiveKit readiness check can fail for expected transport/state issues.
             checks["livekit"] = str(e)[:100]
             all_ok = False
 

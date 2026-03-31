@@ -108,7 +108,8 @@ class StateValidator:
                 
             return is_valid, issues
             
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; validator should only degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] State validation error: {e}")
             return False, [f"Validation error: {str(e)}"]
     

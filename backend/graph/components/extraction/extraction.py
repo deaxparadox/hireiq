@@ -38,6 +38,8 @@ from middleware.error_handler import get_error_handler
 import json
 import logging
 from typing import Dict, Any
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from datetime import datetime
 
 # Phase 1 Hardening: LLM retry with exponential backoff
@@ -472,7 +474,8 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
                     extraction_results["agreement"]
                 )
 
-        except Exception as extraction_error:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as extraction_error:
+            # TD1-2: Avoid blind exception handling; primary extraction can fail for expected transport/runtime/shape errors.
             logger.error(f"[{thread_id}] Primary extraction failed: {extraction_error}")
             error_id = error_handler.capture_error(
                 extraction_error,
@@ -530,7 +533,8 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; extraction node should only fall back on expected transport/shape errors.
         # Handle catastrophic failure (PRESERVED)
         error_id = error_handler.capture_error(
             e,
@@ -603,7 +607,8 @@ async def _perform_primary_extraction_with_context_fix(message: str, context: st
                     "new": context_intent.get("new_context")
                 }
 
-    except Exception as e:
+    except (json.JSONDecodeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Context parsing/intent refinement is best-effort; suppress expected parse/shape failures.
         logger.warning(f"[{thread_id}] Context-aware intent detection failed: {e}")
         # Fall back to original extraction
 
@@ -1346,8 +1351,9 @@ Education-based search:
 
         return extraction_result
 
-    except Exception as e:
-        logger.error(f"[{thread_id}] Primary extraction error: {e}")
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; surface LLM/shape failures but don't swallow interrupts.
+        logger.exception("[%s] Primary extraction error", thread_id)
         raise
 
 
@@ -1406,7 +1412,8 @@ async def _detect_intent_with_context(message: str, context: Dict[str, Any], ext
                     company_part = message_lower.split(indicator)[1].strip()
                     if company_part and len(company_part) > 2:  # Reasonable company name length
                         return {"intent": "explore_company", "confidence": 0.85, "needs_clarification": False}
-                except:
+                except IndexError:
+                    # TD1-2: Avoid blind exception handling; split() can fail when indicator isn't present as expected.
                     pass
 
         return {"intent": "explore_company", "confidence": 0.7, "needs_clarification": False}
@@ -1504,7 +1511,8 @@ Respond ONLY with JSON:
             "method": "semantic_understanding"
         }
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; refinement is best-effort and should degrade gracefully.
         logger.warning(f"Semantic refinement check failed: {e}, falling back to pattern-based")
 
         # Fallback to pattern-based logic

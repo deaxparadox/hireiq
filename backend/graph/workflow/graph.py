@@ -340,7 +340,8 @@ async def get_workflow_v3():
         try:
             store = await create_store()
             logger.info(f"  Store: READY")
-        except Exception:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError):
+            # TD1-2: Avoid blind exception handling; store is optional and may be unavailable.
             store = None
             logger.info(f"  Store: UNAVAILABLE")
 
@@ -355,7 +356,8 @@ async def get_workflow_v3():
         logger.info(f"  Workflow v3: COMPILED\n")
         return compiled
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+        # TD1-2: Avoid blind exception handling; workflow compilation can fail for expected dependency/IO/shape errors.
         logger.error(f"Workflow v3 compilation failed: {e}")
         raise
 
@@ -368,7 +370,8 @@ async def create_test_workflow_v3(db_path: str = ":memory:"):
 
     try:
         store = await create_store()
-    except Exception:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError):
+        # TD1-2: Avoid blind exception handling; store is optional in tests.
         store = None
 
     graph = create_workflow_v3()
@@ -415,7 +418,8 @@ async def workflow_health_check():
 
         return True
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+        # TD1-2: Avoid blind exception handling; health check should degrade on expected dependency/runtime errors.
         logger.error(f"  Workflow health check: FAILED - {e}")
         logger.error(f"{'='*80}\n")
         return False

@@ -65,6 +65,8 @@ import json
 import logging
 import time
 from supabase import create_client, Client
+from postgrest.exceptions import APIError as PostgrestAPIError
+import httpx
 from datetime import datetime
 import uuid
 import asyncio
@@ -298,7 +300,8 @@ def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
         _client_initialized = True
         return _supabase_client, None
         
-    except Exception as e:
+    except (ValueError, TypeError, AttributeError, PostgrestAPIError) as e:
+        # TD1-2: Avoid blind exception handling; capture expected init failures with context.
         _initialization_error = f"Failed to initialize Supabase: {str(e)}"
         logger.error(f"❌ {_initialization_error}")
         _client_initialized = True
@@ -415,7 +418,8 @@ async def _search_supabase_multi_strategy(
                 logger.info(f"✅ [{thread_id}] Got {len(all_companies)} companies, stopping strategy cascade")
                 break
             
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Strategy execution is best-effort; suppress expected DB/transport/shape failures.
             strategy_time = time.time() - strategy_start
             strategy_results[strategy] = {
                 "count": 0,
@@ -423,7 +427,7 @@ async def _search_supabase_multi_strategy(
                 "success": False,
                 "error": str(e)
             }
-            logger.error(f"❌ [{thread_id}] Strategy {strategy} failed: {e}")
+            logger.exception("❌ [%s] Strategy %s failed", thread_id, strategy)
 
     # ═══════════════════════════════════════════════════════════════
     # STAGE 2: UNIFIED SCORING (Single Shared Layer)
@@ -470,7 +474,8 @@ async def _search_supabase_multi_strategy(
                 company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
                 company["prefer_boost_total"] = score_result.get("prefer_boost_total", 0)  # P0.5
                 company["match_quality"] = score_result["match_quality"]
-            except Exception as e:
+            except (ValueError, TypeError, KeyError) as e:
+                # TD1-2: Scoring failures should only fall back on bad/missing fields.
                 logger.warning(f"⚠️ [{thread_id}] Scoring failed for {company.get('name', 'unknown')}: {e}")
                 company["overall_score"] = 0.2  # Base score fallback
                 company["key_bonus_total"] = 0
@@ -625,9 +630,10 @@ async def _execute_multi_strategy_search_simplified(
                     logger.info(f"🏁 [{thread_id}] Database search successful in {search_time:.2f}s")
                     return search_results
                 
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Supabase search is best-effort; suppress expected DB/transport/shape failures.
                 error_msg = f"Supabase search failed: {str(e)}"
-                logger.error(f"❌ [{thread_id}] {error_msg}")
+                logger.exception("❌ [%s] %s", thread_id, error_msg)
                 search_results["errors"].append(error_msg)
     else:
         logger.warning(f"⚠️ [{thread_id}] Database not available")
@@ -685,7 +691,8 @@ async def _execute_multi_strategy_search_simplified(
                             logger.info(f"[{thread_id}] 🗺️ ONTOLOGY: '{raw_location}' mapped to {len(ontology_cities)} cities")
                         else:
                             logger.info(f"[{thread_id}] 🗺️ ONTOLOGY: No mapping found for '{raw_location}', using as-is")
-                    except Exception as e:
+                    except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+                        # TD1-2: Ontology is optional; suppress expected dependency/shape failures.
                         logger.warning(f"[{thread_id}] ⚠️ Could not access location ontology: {e}")
             
             logger.info(f"[{thread_id}] 🔍 LLM supplementation params: industry={industry}, location={location_for_llm}, ontology_cities={len(ontology_cities) if ontology_cities else 0}")
@@ -801,9 +808,10 @@ async def _execute_multi_strategy_search_simplified(
                 search_results["source"] = "supabase_partial"
                 logger.warning(f"[{thread_id}] LLM supplementation failed, using {len(db_companies)} database companies only")
         
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: LLM fallback should only degrade on transport/shape issues; do not swallow interrupts.
             error_msg = f"LLM fallback failed: {str(e)}"
-            logger.error(f"❌ [{thread_id}] {error_msg}")
+            logger.exception("❌ [%s] %s", thread_id, error_msg)
             search_results["errors"].append(error_msg)
     else:
         logger.info(f"[{thread_id}] ✅ Using {current_count} database companies (no supplementation needed)")
@@ -857,8 +865,9 @@ async def _post_process_search_results(
                     logger.info(f"🚫 [{thread_id}] Website validation removed {removed_count}/{original_llm_count} LLM companies with invalid/dead websites")
 
                 logger.info(f"✅ [{thread_id}] Website validation complete: {len(validated_llm_companies)}/{original_llm_count} LLM companies have verified websites")
-            except Exception as e:
-                logger.error(f"❌ [{thread_id}] Website validation failed: {e}, proceeding without validation")
+            except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Validation is best-effort; suppress expected DB/transport/shape failures.
+                logger.exception("❌ [%s] Website validation failed, proceeding without validation", thread_id)
 
         # Combine DB companies (trusted) with validated LLM companies
         companies = db_companies + validated_llm_companies
@@ -913,7 +922,8 @@ async def _post_process_search_results(
                 filtered_out_names=filtered_out_names
             )
 
-        except Exception as e:
+        except (ValueError, TypeError, KeyError) as e:
+            # TD1-2: Intent filter should only degrade on bad/missing fields.
             logger.error(f"❌ [{thread_id}] Intent filter failed: {e}, proceeding without filtering")
     else:
         if not raw_user_term:
@@ -1071,9 +1081,10 @@ async def _test_database_connection(thread_id: str) -> Dict[str, Any]:
             database_status["available"] = True
             logger.info(f"✅ [{thread_id}] Database accessible")
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: DB health check should only degrade on expected DB/transport/shape failures.
         database_status["errors"].append(str(e))
-        logger.error(f"❌ [{thread_id}] Database test failed: {e}")
+        logger.exception("❌ [%s] Database test failed", thread_id)
     
     return database_status
 
@@ -1344,8 +1355,9 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
                 else:
                     logger.warning(f"[{thread_id}] ⚠️ Supabase client unavailable for job matching, skipping tiering")
 
-            except Exception as tier_error:
-                logger.error(f"[{thread_id}] ❌ Tiering error (non-fatal): {tier_error}")
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as tier_error:
+                # TD1-2: Tiering is non-fatal; suppress expected DB/transport/shape failures.
+                logger.exception("[%s] ❌ Tiering error (non-fatal)", thread_id)
                 # Non-fatal: continue with untiered companies
 
         # GUARDRAIL: In strict mode, filter out companies that don't match the expected industry
@@ -1432,7 +1444,8 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
 
         return state
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; search node should only fall back on expected DB/transport/state errors.
         error_id = error_handler.capture_error(
             e, 
             thread_id=thread_id,
@@ -1501,6 +1514,7 @@ async def search_recruiters(
 
         return recruiters
 
-    except Exception as e:
-        logger.error(f"[recruiters] Error searching recruiters: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Recruiter search is best-effort; suppress expected DB/transport/shape failures.
+        logger.exception("[recruiters] Error searching recruiters")
         return []

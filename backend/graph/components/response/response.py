@@ -20,6 +20,8 @@ from typing import Dict, Any, List
 import json
 import logging
 import statistics
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from collections import Counter
 from datetime import datetime
 
@@ -214,7 +216,8 @@ async def generate_contextual_response(state: ConversationState) -> Conversation
 
         return state
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; response node should only fall back on expected transport/shape errors.
         error_id = error_handler.capture_error(
             e, 
             thread_id=thread_id,
@@ -859,7 +862,8 @@ def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str
                 "--- LONG-TERM MEMORY (facts from prior chats; stay consistent) ---\n"
                 + json.dumps(fs, default=str)[:6000]
             )
-        except Exception:
+        except (TypeError, ValueError):
+            # TD1-2: Avoid blind exception handling; JSON serialization can fail for expected type issues.
             logger.exception("response._inject_long_term_memory_prefix: failed to serialize user_fact_sheet (using fallback string)")
             blocks.append("--- LONG-TERM MEMORY ---\n" + str(fs)[:4000])
     if ps:
@@ -867,7 +871,8 @@ def _inject_long_term_memory_prefix(context: Dict[str, Any], prompt: str) -> str
             blocks.append(
                 "--- PREVIOUS SESSION SUMMARIES ---\n" + json.dumps(ps, default=str)[:4000]
             )
-        except Exception:
+        except (TypeError, ValueError):
+            # TD1-2: Avoid blind exception handling; JSON serialization can fail for expected type issues.
             logger.exception("response._inject_long_term_memory_prefix: failed to serialize previous_sessions (using fallback string)")
             blocks.append("--- PREVIOUS SESSION SUMMARIES ---\n" + str(ps)[:4000])
     return "\n\n".join(blocks) + "\n\n" + prompt
@@ -906,8 +911,9 @@ async def _generate_llm_response(strategy: Dict[str, Any], context: Dict[str, An
         
         return response_text
         
-    except Exception as e:
-        logger.error(f"[{thread_id}] LLM response generation failed: {e}")
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; degrade gracefully on expected LLM/transport failures.
+        logger.exception("[%s] LLM response generation failed", thread_id)
         # Fallback to template
         return _generate_template_response(strategy, context, thread_id)
 

@@ -356,7 +356,8 @@ def _get_caller_info(stack_depth: int = 3) -> tuple:
         if len(stack) >= stack_depth:
             caller = stack[-stack_depth]
             return caller.filename, caller.lineno
-    except Exception:
+    except (RuntimeError, ValueError, TypeError):
+        # TD1-2: Avoid blind exception handling; stack inspection can fail in constrained environments.
         pass
     return "unknown", 0
 

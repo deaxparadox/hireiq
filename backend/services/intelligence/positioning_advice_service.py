@@ -15,6 +15,7 @@ Examples:
 from typing import Dict, List, Any
 from dataclasses import dataclass
 import logging
+import httpx
 from core.llm import llm
 
 logger = logging.getLogger(__name__)
@@ -103,8 +104,9 @@ class PositioningAdviceService:
             self.logger.info(f"[{company_name}] Fallback generated {len(fallback)} tips")
             return fallback
 
-        except Exception as e:
-            self.logger.error(f"[{company_name}] Positioning advice generation failed: {e}")
+        except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LLM/shape failures should degrade to fallback advice.
+            self.logger.exception("[%s] Positioning advice generation failed", company_name)
             return self._generate_fallback_advice(
                 self._extract_signals(company),
                 user_profile.get("resume_skills") or user_profile.get("skills", [])
@@ -345,8 +347,9 @@ YOUR OUTPUT (2 plain lines only, no formatting, no preamble):"""
             self.logger.info(f"[{company_name}] LLM generated {len(unique_tips)} tips")
             return unique_tips[:2] if unique_tips else []
 
-        except Exception as e:
-            self.logger.error(f"[{company_name}] LLM positioning advice failed: {e}")
+        except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; parsing/transport failures should degrade gracefully.
+            self.logger.exception("[%s] LLM positioning advice failed", company_name)
             return []
 
     def _generate_fallback_advice(

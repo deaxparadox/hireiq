@@ -75,6 +75,15 @@ multi_line_output = 3
 line_length = 100
 known_first_party = ["backend"]
 
+[tool.ruff]
+# TD1-2: Ruff config lives in pyproject.toml so lint gates can run in CI.
+target-version = "py39"
+line-length = 100
+
+[tool.ruff.lint]
+# TD1-2: Prevent blind `except:` blocks (they swallow SystemExit/KeyboardInterrupt).
+select = ["BLE001"]
+
 [tool.mypy]
 python_version = "3.9"
 warn_return_any = true

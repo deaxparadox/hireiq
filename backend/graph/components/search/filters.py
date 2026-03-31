@@ -88,7 +88,8 @@ def apply_location_filter(query, location_filter, thread_id: str):
                 f"location.ilike.%{location_str}%"
             )
 
-    except Exception as e:
+    except (ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; Postgrest query construction can fail on bad inputs.
         logger.error(f"❌ [{thread_id}] Location filtering error: {e}")
         location_str = str(location_filter) if location_filter is not None else ""
         if location_str:
@@ -121,6 +122,7 @@ def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
 
         return query
 
-    except Exception as e:
+    except (ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; filter application can fail on bad inputs.
         logger.error(f"❌ [{thread_id}] Error applying enriched filters: {e}")
         return query

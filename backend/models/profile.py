@@ -835,7 +835,8 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
             try:
                 if field_validators[field](value):
                     valid_fields[field] = value
-            except:
+            except (TypeError, ValueError):
+                # TD1-2: Avoid blind exception handling; validators should only fail on bad types/values.
                 continue  # Skip invalid fields
         else:
             # Unknown field - include if it's a non-empty string
