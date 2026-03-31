@@ -85,7 +85,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         logger.info(f"   - Has Matching Jobs: {request.company_data.get('has_matching_jobs', 'N/A')}")
         logger.info(f"   - Matching Job Count: {request.company_data.get('matching_job_count', 'N/A')}")
         
-        # DEBUGGING: Log full request for database companies
+        # Note: diagnostic logging for save-company payload shape
         if request.source == "db":
             logger.info(f"🔍 SAVE_COMPANY DB: Full company_data: {request.company_data}")
             if not request.company_id:

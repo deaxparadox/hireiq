@@ -74,7 +74,7 @@ class PositioningAdviceService:
             # Extract signals from company data
             signals = self._extract_signals(company)
 
-            # DEBUG: Log what signals we extracted
+            # Note: signals extracted for positioning advice
             self.logger.info(f"[{company_name}] Extracted signals - tech_stack: {len(signals.tech_stack)}, funding: {signals.funding_stage}, industry: {signals.industry}")
 
             # Get user skills for matching

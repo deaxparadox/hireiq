@@ -1,5 +1,7 @@
 # Role-Specific Job Matching: Side-by-Side Comparison
 
+**Note (M0 TD1-1):** The canonical profile field is `target_role`. JSON examples below that still show `career_goal` describe historical extraction shapes; runtime code maps legacy `career_goal` to `target_role` in post-processing.
+
 ## Test Queries
 
 ### Query 1: Generic (Missing Role)

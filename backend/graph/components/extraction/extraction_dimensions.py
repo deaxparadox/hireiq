@@ -223,7 +223,7 @@ def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent:
                 # Career progression
                 r'career.*path', r'career.*ladder', r'internal.*mobility', r'cross.*functional'
             ],
-            'field_triggers': ['career_goal', 'learning_preferences'],
+            'field_triggers': ['target_role', 'learning_preferences'],
             'weight': 0.11
         },
         'work_life_balance': {

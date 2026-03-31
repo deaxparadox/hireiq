@@ -106,7 +106,8 @@ def _generate_returning_user_greeting(profile: Dict[str, Any], analysis: Dict[st
     
     name = profile.get("name", "")
     role = profile.get("current_role", "")
-    goal = profile.get("career_goal", "")
+    # M0 TD1-1: canonical field is target_role; career_goal only for legacy rows
+    goal = profile.get("target_role") or profile.get("career_goal") or ""
     search_context = analysis.get("search_context", {})
     
     # Start greeting

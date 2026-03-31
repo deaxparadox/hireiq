@@ -207,7 +207,7 @@ curl -X POST "http://localhost:8000/chat" \
 - **Purpose**: Extract entities with Gemini, normalize to canonical forms
 - **Consolidates**: extraction + normalization + context_memory
 - **Features**: 9,200+ synonym lookups, NAICS/NACE/ISCO code mapping
-- **Entities**: `career_goal`, `target_industry`, `location`, `skills`, `work_preferences`, etc.
+- **Entities**: `target_role`, `target_industry`, `location`, `skills`, `work_preferences`, etc.
 - **Location**: `backend/graph/nodes_v3/extract_and_normalize.py`
 
 #### 3. `decide_route`

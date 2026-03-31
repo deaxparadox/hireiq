@@ -217,7 +217,7 @@ class DimensionDetector:
                     r'leadership.*development', r'leadership.*training', r'management.*track',
                     r'lead.*projects', r'project.*ownership', r'decision.*making.*authority'
                 ],
-                'field_triggers': ['career_goals', 'growth_aspirations'],
+                'field_triggers': ['target_role', 'growth_aspirations'],
                 'weight': 0.12
             },
             'company_stability': {

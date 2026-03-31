@@ -502,7 +502,7 @@ def map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
 
     Why mappings exist:
     1. Natural language shortcuts: "industry" → "target_industry"
-    2. Context disambiguation: "role" → current_role vs career_goal based on intent
+    2. Context disambiguation: "role" → current_role vs target_role based on intent
     3. Company field clarification: "company" → target_company (most common case)
 
     REMOVED: Pointless 1:1 mappings like "current_role": "current_role"
@@ -530,6 +530,7 @@ def map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         "job_title": "current_role" if intent == "share_info" else "target_role",
 
         # Target role no longer maps to career_goal - direct mapping now
+        "career_goal": "target_role",  # M0 TD1-1: LLM legacy key → canonical
     }
 
     # REMOVED: All pointless 1:1 mappings like "current_role": "current_role"
@@ -542,7 +543,7 @@ def map_entities_to_standard_fields(entities: Dict, intent: str) -> Dict:
         mapped[mapped_key] = entity_value
 
     # Use centralized sanitization for list-to-string conversion
-    # This handles LLM returning lists where strings are expected (e.g., career_goal: ['Engineer', 'Manager'])
+    # This handles LLM returning lists where strings are expected (e.g., target_role: ['Engineer', 'Manager'])
     return sanitize_extraction(mapped)
 
 
@@ -615,8 +616,9 @@ def post_process_extraction(results: Dict, message: str, context: Dict, thread_i
     entities = results["extracted_fields"]
 
     # Check for conflicting information (PRESERVED)
-    if "current_role" in entities and "career_goal" in entities:
-        if entities["current_role"] == entities["career_goal"]:
+    _target = entities.get("target_role") or entities.get("career_goal")
+    if "current_role" in entities and _target:
+        if entities["current_role"] == _target:
             logger.info(f"[{thread_id}] Same role for current and target - likely sharing current role")
 
     # NEW: Additional validation for expanded fields

@@ -478,7 +478,7 @@ async def chat(message: ChatMessage, request: Request):
         # Get updated conversation state
         logger.debug(f"🔍 DEBUG - Saved state keys: {list(saved_state.values.keys()) if saved_state and saved_state.values else 'No state'}")
 
-        # DEBUG: Check specifically for panel_data and company-related keys
+        # Note: inspect panel_data / company keys in chat response
         if saved_state and saved_state.values:
             # Look for panel_data
             if 'panel_data' in saved_state.values:

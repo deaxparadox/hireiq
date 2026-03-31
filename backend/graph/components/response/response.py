@@ -337,7 +337,7 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
     query_results = state.get("query_results", {})
     companies_from_query = query_results.get("companies", [])
 
-    # DEBUGGING: Force logging the decision path
+    # Note: verbose logging for response strategy decision path (use LOG_LEVEL=DEBUG)
     logger.info(f"[{thread_id}] 🔍 RESPONSE DATA SELECTION DEBUG:")
     logger.info(f"   - force_fresh_search: {force_fresh_search}")
     logger.info(f"   - enriched_results count: {len(enriched_results)}")

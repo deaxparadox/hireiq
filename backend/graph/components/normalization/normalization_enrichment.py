@@ -118,7 +118,7 @@ async def enrich_education_with_career_paths(education_canonical: str, cross_ind
 
     This would use education_to_professions.json and education_to_industries.json
     """
-    # TODO: Implement when needed
+    # Deferred: education→profession enrichment (not required for current pipeline)
     logger.debug(f"[{thread_id}] Education enrichment not yet implemented for: {education_canonical}")
     return None
 

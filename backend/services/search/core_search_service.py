@@ -232,7 +232,7 @@ async def _execute_core_search_impl(
         profile = user_profile or {}
         profile_fallback_fields = []  # Track fields that came from profile
 
-        # DEBUG: Log profile data for graph ranking diagnosis
+        # Note: profile snapshot for graph ranking (LOG_LEVEL=DEBUG)
         print(f"[PROFILE_DEBUG] user_profile is {'set' if user_profile else 'None'}")
         if profile:
             print(f"[PROFILE_DEBUG] profile keys: {list(profile.keys())[:10]}")
@@ -434,7 +434,7 @@ async def _execute_core_search_impl(
                         logger.info(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
 
             if profession_key:
-                # DEBUG: Log profession_key and first company's graph inputs
+                # Note: profession_key and first company graph inputs
                 print(f"[GRAPH_DEBUG] profession_key='{profession_key}'")
                 if companies:
                     print(
@@ -451,7 +451,7 @@ async def _execute_core_search_impl(
                 companies = ranking_result.companies
                 graph_ranking_applied = ranking_result.applied
 
-                # DEBUG: Log ranking result
+                # Note: graph ranking result
                 print(f"[GRAPH_DEBUG] Applied: {ranking_result.applied}, Matched: {ranking_result.matched_count}")
                 if companies:
                     print(f"[GRAPH_DEBUG] First company after ranking: graph_score={companies[0].get('graph_score')}, graph_why={companies[0].get('graph_why')}")

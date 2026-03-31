@@ -197,10 +197,10 @@ async def extract_with_gemini(state: ConversationState) -> ConversationState:
     context = state.get("conversation_context", {})
     turn = state.get("turn_count", 0)
 
-    # DEBUG: Track extraction entry point
+    # Trace: extraction entry point
     logger.info(f"🔍 [{thread_id}] EXTRACT_WITH_GEMINI ENTRY - Message: '{message}'")
 
-    # DEBUG: Log current_search from state for turn classification debugging
+    # Trace: current_search from state (turn classification)
     # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level)
     current_search_from_state = context.get("current_search", {})
     logger.debug(f"[{thread_id}] EXTRACTION ENTRY - current_search from state: {current_search_from_state}")
@@ -858,7 +858,7 @@ EXTRACT ALL IDENTIFIABLE FIELDS:
 • target_industry (AI, ML, fintech, biotech, technology, etc.)
 • location (cities, countries, regions)
 • target_company_type (startup, enterprise, scaleup, mid-sized, large, etc.) - ONLY company SIZE
-• current_role, career_goal, years_experience
+• current_role, target_role, years_experience
 • skills (as array), education, current_company
 
 CRITICAL: SEPARATE COMPANY SIZE FROM OTHER ATTRIBUTES
@@ -1170,7 +1170,7 @@ Portfolio creation request:
 "I need a portfolio for product management roles" → {{
     "intent": "ask_information",
     "confidence": 0.9,
-    "entities": {{ "career_goal": "product management" }}
+    "entities": {{ "target_role": "product management" }}
 }}
 
 Profile check requests:

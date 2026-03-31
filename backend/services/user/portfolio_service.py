@@ -1459,15 +1459,15 @@ class PortfolioGeneratorService:
         """Create a text summary of profile for LLM analysis."""
         summary_parts = []
 
-        career_goal_parts = []
+        target_goal_parts: List[str] = []
         if profile_data.get("target_role"):
-            career_goal_parts.append(f"Role: {profile_data['target_role']}")
+            target_goal_parts.append(f"Role: {profile_data['target_role']}")
         if profile_data.get("target_industry"):
-            career_goal_parts.append(f"Industry: {profile_data['target_industry']}")
+            target_goal_parts.append(f"Industry: {profile_data['target_industry']}")
         if profile_data.get("target_company_type"):
-            career_goal_parts.append(f"Company Type: {profile_data['target_company_type']}")
-        if career_goal_parts:
-            summary_parts.append(f"Career Goal - {' | '.join(career_goal_parts)}")
+            target_goal_parts.append(f"Company Type: {profile_data['target_company_type']}")
+        if target_goal_parts:
+            summary_parts.append(f"Career Goal - {' | '.join(target_goal_parts)}")
 
         # Skip identity placeholders so LLM never sees a fake "name" line
         _rn = profile_data.get("resume_full_name")

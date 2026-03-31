@@ -840,7 +840,7 @@ def _validate_decision(decision: Dict[str, Any], inputs: Dict[str, Any], state: 
             has_visa or has_skills or has_career_level or has_work_arrangement
         )
 
-        # DEBUG: Log effective criteria for vague search detection
+        # Note: effective criteria for vague search detection
         logger.info(f"[{thread_id}] 🎯 EFFECTIVE CRITERIA CHECK:")
         logger.info(f"[{thread_id}]   has_industry={has_industry} (key={effective_keys.get('target_industry')}, field={effective_fields.get('industry')})")
         logger.info(f"[{thread_id}]   has_location={has_location} (key={effective_keys.get('location')}, field={effective_fields.get('location')})")

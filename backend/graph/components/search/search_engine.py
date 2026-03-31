@@ -1149,7 +1149,7 @@ def _extract_industries_for_recruiter_search(
     industry_metadata = industry_result.get("metadata", {})
     synonyms = industry_metadata.get("synonyms", [])
 
-    # DEBUG: Log what we're seeing
+    # Note: search_engine diagnostic branch
     logger.info(f"[{thread_id}] 🔍 SYNONYMS DEBUG: field_results keys={list(field_results.keys())}")
     logger.info(f"[{thread_id}] 🔍 SYNONYMS DEBUG: industry_result={industry_result}")
     logger.info(f"[{thread_id}] 🔍 SYNONYMS DEBUG: synonyms={synonyms}")
