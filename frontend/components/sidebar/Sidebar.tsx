@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   MessageSquare,
   Target,
@@ -187,9 +188,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       case 'language':
         router.push('/app/settings?tab=language');
         break;
-      case 'tasks':
-        router.push('/app/settings?tab=tasks');
-        break;
       case 'help':
         router.push('/app/settings?tab=help');
         break;
@@ -235,11 +233,17 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         <div className="py-5 flex justify-center">
           <Link
             href="/"
-            className="w-10 h-10 rounded-xl flex items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
-            style={{ backgroundColor: '#1a1a1a' }}
+            className="w-10 h-10 flex items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
             aria-label="Go to home"
           >
-            <span className="font-semibold text-xl" style={{ color: '#ffffff' }}>T</span>
+            <Image
+              src="/T%20logo.png"
+              alt="Trajectry"
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain"
+              priority
+            />
           </Link>
         </div>
 
@@ -422,10 +426,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                   <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                     <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Language
-                  </button>
-                  <button onClick={() => handleAccountAction('tasks')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                    <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
-                    Tasks
                   </button>
                 </div>
 

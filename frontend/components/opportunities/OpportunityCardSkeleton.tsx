@@ -24,7 +24,7 @@ interface OpportunityCardSkeletonProps {
 export default function OpportunityCardSkeleton({ compact = false }: OpportunityCardSkeletonProps) {
   return (
     <div
-      className={`relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-gray-100/60 bg-white shadow-sm ${
+      className={`relative flex flex-1 min-h-[340px] h-full flex-col overflow-hidden rounded-2xl border border-gray-100/60 bg-white shadow-sm ${
         compact ? 'gap-1 p-2.5' : 'gap-3 p-5'
       }`}
     >

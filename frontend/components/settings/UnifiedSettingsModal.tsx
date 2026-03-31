@@ -5,19 +5,17 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, Settings, HelpCircle, ListTodo, Globe, Sparkles, ArrowLeft } from 'lucide-react';
+import { X, Settings, HelpCircle, Globe, Sparkles, ArrowLeft } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 import HelpModal from './HelpModal';
-import TasksModal from './TasksModal';
 import LanguageSelector from './LanguageSelector';
 import UpgradePlanModal from './UpgradePlanModal';
 
-export type SettingsTabKey = 'settings' | 'help' | 'tasks' | 'language' | 'upgrade';
+export type SettingsTabKey = 'settings' | 'help' | 'language' | 'upgrade';
 
 const TABS: { key: SettingsTabKey; label: string; icon: typeof Settings }[] = [
   { key: 'settings', label: 'Settings', icon: Settings },
   { key: 'help', label: 'Help', icon: HelpCircle },
-  { key: 'tasks', label: 'Tasks', icon: ListTodo },
   { key: 'language', label: 'Language', icon: Globe },
   { key: 'upgrade', label: 'Upgrade', icon: Sparkles },
 ];
@@ -128,9 +126,6 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
         )}
         {activeTab === 'help' && (
           <HelpModal isOpen embedInPage backRoute={backRoute} onClose={onClose} hideHeader />
-        )}
-        {activeTab === 'tasks' && (
-          <TasksModal isOpen embedInPage backRoute={backRoute} onClose={onClose} hideHeader />
         )}
         {activeTab === 'language' && (
           <LanguageSelector isOpen embedInPage backRoute={backRoute} onClose={onClose} hideHeader />

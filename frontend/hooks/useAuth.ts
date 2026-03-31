@@ -58,6 +58,14 @@ export const useAuth = (): UseAuthReturn => {
       if (event === 'SIGNED_IN') {
         setError(null)
       }
+
+      // Handle password recovery event
+      if (event === 'PASSWORD_RECOVERY') {
+        debugLog('Password recovery flow detected')
+        // In a real app, you might want to force a redirect or set a state
+        // For our modal-based flow, LandingLayout already watches ?auth=update-password
+        // which matches the redirectTo in resetPassword.
+      }
     })
 
     return () => {

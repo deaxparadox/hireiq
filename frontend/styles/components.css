@@ -33,9 +33,9 @@
   min-width: 0;
 }
 .section-header-title {
-  font-size: clamp(1.125rem, 2vw, 1.25rem);
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: 0;
+  letter-spacing: -0.01em;
   font-family: var(--font-family-serif), Georgia, serif;
   color: var(--color-text-primary);
   margin: 0;

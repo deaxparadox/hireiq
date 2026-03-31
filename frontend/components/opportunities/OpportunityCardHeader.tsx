@@ -127,21 +127,7 @@ export default function OpportunityCardHeader({
         );
       }
 
-      // Company type
-      if (company.company_type) {
-        const companyType = company.company_type.charAt(0).toUpperCase() + company.company_type.slice(1);
-        tags.push(
-          <span
-            key="type"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-gray-50 text-gray-700 text-xs font-medium border border-gray-200"
-            style={{ fontFamily: 'var(--font-family-card)' }}
-          >
-            {companyType}
-          </span>
-        );
-      }
     }
-
     return tags;
   };
 
@@ -189,7 +175,7 @@ export default function OpportunityCardHeader({
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-w-0">
+      <div className={`flex-1 min-w-0 ${compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
         {/* Name and meta - compact */}
         <p
           style={{ fontFamily: 'var(--font-family-card)' }}
@@ -222,8 +208,10 @@ export default function OpportunityCardHeader({
           ) : null}
         </div>
 
-        {/* Industry/focus tags - close to title */}
-        <div className={`flex flex-wrap items-center gap-1.5 ${compact ? 'mb-1' : 'mb-2'}`}>
+        {/* Industry/focus tags — min height so Tier A/B single-line pills align with Tier C wrapped badges */}
+        <div
+          className={`flex flex-wrap content-start items-start gap-1.5 ${compact ? 'mb-1 min-h-[52px]' : 'mb-2'}`}
+        >
           {compact ? getIndustryTags().slice(0, 2) : getIndustryTags()}
         </div>
 

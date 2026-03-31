@@ -9,6 +9,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
 import CompaniesPanel from '../companies/CompaniesPanel';
+import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
 import MatchesOnboarding from '../ui/MatchesOnboarding';
@@ -443,13 +444,39 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
-                  <CompaniesPanel
-                    companies={companies as Company[]}
-                    userSkills={userSkills}
-                    accessToken={session?.access_token}
-                    savedCompanyIds={savedCompanyIds}
-                    onSave={handleSaveCompany}
-                  />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                    {companies.map((company, index) => {
+                      const companyId = company.company_id || company.id || company.name;
+                      return (
+                        <OpportunityCard
+                          key={company.id || company.company_id || `${company.name}-${index}`}
+                          compact
+                          opportunity={{
+                            ...company,
+                            type: 'company',
+                            industry: company.industry || 'Unknown',
+                            // Map enrichment fields
+                            whyYouFit: company.match_reasons?.[0],
+                            positioningAdvice: company.positioning_advice,
+                          } as Company}
+                          onSave={handleSaveCompany}
+                          isSaved={savedCompanyIds.includes(companyId)}
+                          showMatchReasonsProminent={true}
+                          onCardClick={() => {
+                            if (company.website) {
+                              window.open(
+                                company.website.startsWith('http')
+                                  ? company.website
+                                  : `https://${company.website}`,
+                                '_blank',
+                                'noopener,noreferrer'
+                              );
+                            }
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
                 )}
 
                 {/* Results count - Premium Badge Design */}

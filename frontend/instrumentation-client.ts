@@ -21,5 +21,5 @@ if (dsn) {
   });
 }
 
-// Note: captureRouterTransitionStart requires @sentry/nextjs v9+.
-// Omitted because the installed version is v8.x.
+// Sentry v9+ requires this for navigation tracking
+export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
