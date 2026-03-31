@@ -67,19 +67,6 @@ export const useChat = () => {
     }
   }, [sessionId]);
 
-  // NEW: Helper function to get auth headers
-  const getAuthHeaders = () => {
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-    };
-
-    if (session?.access_token) {
-      headers['Authorization'] = `Bearer ${session.access_token}`;
-    }
-
-    return headers;
-  };
-
   // NEW: Session validation function
   const validateCurrentSession = async (threadId: string): Promise<boolean> => {
     try {

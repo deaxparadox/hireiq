@@ -8,7 +8,6 @@ import React, { useState, useEffect } from 'react';
 import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lucide-react';
 import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
-import { getAuthHeaders } from '@/lib/authHeaders';
 import type { MatchQualityPublic } from '@/lib/matchQuality';
 import { apiClient } from '@/lib/apiClient';
 
@@ -111,7 +110,6 @@ export default function SuggestedContacts({
 
       const data: ContactsApiResponse = await apiClient(endpoint, {
         method: 'GET',
-        headers: getAuthHeaders() as Record<string, string>,
       });
 
       debugLog('📥 Received contacts:', data.company_name, data.contacts.length, data.contacts.map(c => c.full_name));

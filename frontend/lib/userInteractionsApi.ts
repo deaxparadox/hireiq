@@ -6,7 +6,6 @@
 import { API_URL } from '@/lib/config';
 import { debugError } from '@/lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { getAuthHeaders } from '@/lib/authHeaders';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -93,7 +92,6 @@ class UserInteractionsApi {
         method: options.method,
         body: options.body,
         headers: {
-          ...(getAuthHeaders() as Record<string, string>),
           ...(options.headers as Record<string, string> | undefined),
         },
       });

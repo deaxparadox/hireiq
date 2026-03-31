@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send, AlertCircle } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
-import { getAuthHeaders } from '@/lib/authHeaders';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
 
@@ -128,7 +127,6 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     try {
       const data: any = await apiClient('/api/engage/email-draft', {
         method: 'POST',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }) as Record<string, string>,
         body: JSON.stringify({
           match_quality: company.match_quality,
           contact: {
@@ -240,7 +238,6 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     const checkEmailService = async () => {
       try {
         const data: any = await apiClient('/api/emails/status', {
-          headers: getAuthHeaders() as Record<string, string>,
         });
         setEmailServiceAvailable(Boolean(data.configured));
       } catch {
@@ -261,7 +258,6 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     try {
       await apiClient('/api/emails/send', {
         method: 'POST',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }) as Record<string, string>,
         body: JSON.stringify({
           to_email: contact.email,
           subject: subject,
