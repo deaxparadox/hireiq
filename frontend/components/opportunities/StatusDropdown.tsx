@@ -119,11 +119,32 @@ export default function StatusDropdown({
     setIsOpen(false);
   };
 
-  const sizeClasses = size === 'xs'
-    ? 'text-[8px] px-1.5 py-0.5'
-    : size === 'sm'
-      ? 'text-xs px-2 py-1'
-      : 'text-sm px-3 py-1.5';
+  const sizeClasses =
+    size === 'xs'
+      ? 'gap-0.5 text-[7px] leading-none px-1 py-0.5'
+      : size === 'sm'
+        ? 'gap-1 text-xs px-2 py-1'
+        : 'gap-1 text-sm px-3 py-1.5';
+
+  const chevronClass =
+    size === 'xs'
+      ? 'h-2.5 w-2.5 shrink-0'
+      : size === 'sm'
+        ? 'h-3 w-3 shrink-0'
+        : 'h-3.5 w-3.5 shrink-0';
+
+  const menuItemClasses =
+    size === 'xs'
+      ? 'px-2 py-1.5 text-left text-[7px] leading-tight'
+      : size === 'sm'
+        ? 'px-2.5 py-2 text-left text-xs'
+        : 'px-3 py-2 text-left text-sm';
+
+  const menuWidthClass = size === 'xs' ? 'w-[7.25rem]' : size === 'sm' ? 'w-32' : 'w-36';
+
+  const dotClass = size === 'xs' ? 'h-1 w-1' : 'h-1.5 w-1.5';
+
+  const checkClass = size === 'xs' ? 'h-2 w-2' : 'h-2.5 w-2.5';
 
   return (
     <div className="relative" ref={dropdownRef}>
@@ -136,18 +157,23 @@ export default function StatusDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={`
-          flex items-center gap-1 rounded-md border font-medium transition-colors
+          flex items-center rounded-md border font-medium transition-colors
           ${sizeClasses}
           ${config.bgColor} ${config.color} ${config.borderColor}
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80 cursor-pointer'}
         `}
       >
         {config.label}
-        <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <ChevronDown className={`${chevronClass} transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
       {isOpen && (
-        <div role="listbox" aria-label="Status options" className="absolute z-[500] mt-1 w-32 py-1 rounded-lg border shadow-lg" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}>
+        <div
+          role="listbox"
+          aria-label="Status options"
+          className={`absolute z-[500] mt-1 ${menuWidthClass} rounded-lg border py-0.5 shadow-lg`}
+          style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}
+        >
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
             const isSelected = s === status;
@@ -156,15 +182,18 @@ export default function StatusDropdown({
                 key={s}
                 role="option"
                 aria-selected={isSelected}
-                onClick={(e) => { e.stopPropagation(); handleSelect(s); }}
-                className={`w-full px-2.5 py-2 text-left text-[8px] flex items-center justify-between transition-colors cursor-pointer hover:bg-[var(--color-border-light)] ${isSelected ? 'font-medium' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelect(s);
+                }}
+                className={`flex w-full items-center justify-between transition-colors cursor-pointer hover:bg-[var(--color-border-light)] ${menuItemClasses} ${isSelected ? 'font-medium' : ''}`}
                 style={{ color: 'var(--color-text-primary)' }}
               >
-                <span className="flex items-center gap-2">
-                  <span className={`w-1.5 h-1.5 rounded-full border ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
+                <span className={`flex items-center ${size === 'xs' ? 'gap-1' : 'gap-2'}`}>
+                  <span className={`shrink-0 rounded-full border ${dotClass} ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
                   <span className={statusConfig.color}>{statusConfig.label}</span>
                 </span>
-                {isSelected && <Check className="w-2.5 h-2.5" style={{ color: 'var(--color-accent)' }} />}
+                {isSelected && <Check className={`${checkClass} shrink-0`} style={{ color: 'var(--color-accent)' }} />}
               </button>
             );
           })}
