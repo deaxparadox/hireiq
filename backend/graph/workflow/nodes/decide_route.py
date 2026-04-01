@@ -19,6 +19,8 @@ Architecture (2025-01-04):
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # Service imports (stateless business logic)
 from services.conversation.routing_service import get_routing_service
@@ -212,7 +214,8 @@ async def decide_route_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; decide_route should only fall back on expected transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="decide_route", thread_id=thread_id
         )

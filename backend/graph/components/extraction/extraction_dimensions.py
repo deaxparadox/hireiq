@@ -30,6 +30,7 @@ Features:
 import re
 import logging
 from typing import Dict, Any, List
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -223,7 +224,7 @@ def map_to_10_dimensions(extracted_fields: Dict[str, Any], message: str, intent:
                 # Career progression
                 r'career.*path', r'career.*ladder', r'internal.*mobility', r'cross.*functional'
             ],
-            'field_triggers': ['career_goal', 'learning_preferences'],
+            'field_triggers': ['target_role', 'learning_preferences'],
             'weight': 0.11
         },
         'work_life_balance': {
@@ -914,7 +915,8 @@ def _calculate_semantic_dimension_score(message: str, dimension_phrases: List[st
 
         return max(0.0, min(1.0, semantic_score))
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Semantic fallback is best-effort; suppress expected embedding/shape failures.
         logger.warning(f"Semantic score calculation failed: {e}")
         return 0.0
 

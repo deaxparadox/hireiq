@@ -84,7 +84,8 @@ def _get_skill_display_name(skill_key: str) -> str:
                         for skill in skill_list:
                             if skill.get("to_key", "").upper() == skill_key.upper():
                                 return skill.get("to_name", skill_key)
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; display name lookup is best-effort.
         logger.debug(f"Could not get skill display name for {skill_key}: {e}")
 
     # Fallback: humanize the key
@@ -208,7 +209,8 @@ def suggest_professions_for_user(
         )
         return suggestions
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; suggestions should degrade on expected dependency/shape errors.
         logger.error(f"Error suggesting professions: {e}")
         return []
 

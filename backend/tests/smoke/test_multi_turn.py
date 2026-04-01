@@ -423,7 +423,8 @@ async def run_all_scenarios_verbose():
                 print(f"\n  SCENARIO RESULT: FAIL")
                 total_failed += 1
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; smoke harness should surface actionable scenario errors.
             print(f"\n  SCENARIO ERROR: {e}")
             total_failed += 1
 

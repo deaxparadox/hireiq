@@ -26,9 +26,9 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { Spinner } from '../ui/ios-spinner';
-import { API_URL } from '@/lib/config';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface TrackingModalProps {
   isOpen: boolean;
@@ -115,21 +115,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     setError(null);
 
     try {
-      const response = await fetch(`${API_URL}/api/tracking/summary`, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-        },
+      const data = await apiClient<TrackingSummary>('/api/tracking/summary', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch tracking summary');
-      }
-
-      const data = await response.json();
       setSummary(data);
     } catch (err) {
       debugError('Error fetching tracking summary:', err);
-      setError('Failed to load tracking data. Please try again.');
+      setError(err instanceof ApiError ? err.message : 'Failed to load tracking data. Please try again.');
     } finally {
       setLoading(false);
     }

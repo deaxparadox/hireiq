@@ -74,7 +74,8 @@ async def clear_turn_state(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; lifecycle wrapper should degrade on expected dependency/shape errors.
         logger.error(f"[{thread_id}] clear_turn_state error: {e}")
         return state
 

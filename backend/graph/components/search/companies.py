@@ -17,6 +17,8 @@ This module wraps the search_engine.py functions for clean separation.
 import logging
 from typing import Dict, Any
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from graph.state import ConversationState
 
 logger = logging.getLogger(__name__)
@@ -84,7 +86,8 @@ async def search_companies(
 
         return processed_results
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; company search should only degrade on expected transport/state errors.
         logger.error(f"[{thread_id}] Company search error: {e}", exc_info=True)
         return {
             "companies": [],

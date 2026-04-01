@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { API_URL } from '@/lib/config';
+import { apiClient } from '@/lib/apiClient';
 
 function AppPage() {
   const router = useRouter();
@@ -22,26 +22,20 @@ function AppPage() {
       }
 
       try {
-        const res = await fetch(`${API_URL}/user/profile`, {
+        const data: any = await apiClient('/user/profile', {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
+        const profile = data.profile || {};
 
-        if (res.ok) {
-          const data = await res.json();
-          const profile = data.profile || {};
+        const hasBasicProfile = Boolean(
+          profile.target_role ||
+          profile.target_industry ||
+          profile.current_role ||
+          profile.skills?.length > 0
+        );
 
-          const hasBasicProfile = Boolean(
-            profile.target_role ||
-            profile.target_industry ||
-            profile.current_role ||
-            profile.skills?.length > 0
-          );
-
-          if (hasBasicProfile) {
-            router.replace('/app/chat');
-          } else {
-            router.replace('/app/profile?view=profile');
-          }
+        if (hasBasicProfile) {
+          router.replace('/app/chat');
         } else {
           router.replace('/app/profile?view=profile');
         }

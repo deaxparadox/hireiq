@@ -285,4 +285,5 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   );
 };
 
-export default MessageBubble;
+// TD1-8: Memoize to prevent re-rendering unchanged messages in a virtualized list.
+export default React.memo(MessageBubble);

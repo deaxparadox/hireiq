@@ -37,6 +37,8 @@ import logging
 import time
 
 from config.settings import settings
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
@@ -232,7 +234,7 @@ async def _execute_core_search_impl(
         profile = user_profile or {}
         profile_fallback_fields = []  # Track fields that came from profile
 
-        # DEBUG: Log profile data for graph ranking diagnosis
+        # Note: profile snapshot for graph ranking (LOG_LEVEL=DEBUG)
         print(f"[PROFILE_DEBUG] user_profile is {'set' if user_profile else 'None'}")
         if profile:
             print(f"[PROFILE_DEBUG] profile keys: {list(profile.keys())[:10]}")
@@ -306,7 +308,8 @@ async def _execute_core_search_impl(
                         logger.info(
                             f"[{thread_id}] STEP 2.55: KG transferable industries (no target_industry): {transferable_industry_names}"
                         )
-            except Exception as e:
+            except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+                # TD1-2: Transferable industries are best-effort; suppress expected dependency/shape failures.
                 logger.warning(f"[{thread_id}] Transferable industries from KG failed: {e}")
 
         # ============================================================
@@ -434,7 +437,7 @@ async def _execute_core_search_impl(
                         logger.info(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
 
             if profession_key:
-                # DEBUG: Log profession_key and first company's graph inputs
+                # Note: profession_key and first company graph inputs
                 print(f"[GRAPH_DEBUG] profession_key='{profession_key}'")
                 if companies:
                     print(
@@ -451,7 +454,7 @@ async def _execute_core_search_impl(
                 companies = ranking_result.companies
                 graph_ranking_applied = ranking_result.applied
 
-                # DEBUG: Log ranking result
+                # Note: graph ranking result
                 print(f"[GRAPH_DEBUG] Applied: {ranking_result.applied}, Matched: {ranking_result.matched_count}")
                 if companies:
                     print(f"[GRAPH_DEBUG] First company after ranking: graph_score={companies[0].get('graph_score')}, graph_why={companies[0].get('graph_why')}")
@@ -492,7 +495,8 @@ async def _execute_core_search_impl(
                         for company in companies
                         if str(company.get("id") or company.get("company_id")) not in blacklisted_company_ids
                     ]
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Blacklist is best-effort; suppress expected DB/transport failures.
             logger.warning(f"[{thread_id}] Blacklist check failed; continuing without blocklist: {e}")
 
         # ============================================================
@@ -675,8 +679,9 @@ async def _execute_core_search_impl(
             profile_fallback_fields=profile_fallback_fields
         )
 
-    except Exception as e:
-        logger.error(f"[{thread_id}] Core search failed: {e}", exc_info=True)
+    except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; keep failures actionable without swallowing interrupts.
+        logger.exception("[%s] Core search failed", thread_id)
         return CoreSearchResult(
             success=False,
             companies=[],
@@ -801,8 +806,9 @@ async def _search_companies_core(
             soft_preferences=soft_preferences
         )
 
-    except Exception as e:
-        logger.error(f"[{thread_id}] Search retrieval failed: {e}", exc_info=True)
+    except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; keep failures actionable without swallowing interrupts.
+        logger.exception("[%s] Search retrieval failed", thread_id)
         return CoreSearchRetrieval(companies=[], hard_filter_fields=hard_filter_fields, soft_preferences=soft_preferences)
 
 

@@ -32,6 +32,8 @@ from typing import Dict, Any, List, Optional
 import logging
 import re
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 
 
@@ -150,7 +152,8 @@ class FilterService:
                 fallback_to_search=False,
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; filtering should degrade on expected transport/shape issues.
             logger.error(f"[{thread_id}] FilterService.filter_shown_companies failed: {e}")
             return FilterResult(
                 success=False,

@@ -191,7 +191,8 @@ async def analyze_semantic_context(state: ConversationState) -> ConversationStat
 
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; semantic parsing should degrade on expected runtime/shape errors.
         error_id = error_handler.capture_error(
             e,
             thread_id=thread_id,

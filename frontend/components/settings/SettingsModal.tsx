@@ -9,7 +9,7 @@ import { X, Bell, Palette, Shield, Download, Check, ArrowLeft } from 'lucide-rea
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
-import { API_URL } from '@/lib/config';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -62,25 +62,19 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
     }
 
     try {
-      const response = await fetch(`${API_URL}/user/data-summary`, {
-        headers: { 'Authorization': `Bearer ${userToken}` }
+      const data = await apiClient('/user/data-summary', {
+        headers: { Authorization: `Bearer ${userToken}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'my-data-export.json';
-        a.click();
-        URL.revokeObjectURL(url);
-      } else {
-        toast.error('Export failed', 'Please try again.');
-      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-data-export.json';
+      a.click();
+      URL.revokeObjectURL(url);
     } catch (error) {
       debugError('Export error:', error);
-      toast.error('Export failed', 'Please try again.');
+      toast.error('Export failed', error instanceof ApiError ? error.message : 'Please try again.');
     }
   };
 

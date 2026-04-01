@@ -150,7 +150,7 @@ curl -X POST "http://localhost:8000/chat" \
 #### 2. Extraction Node (`extraction`)
 - **Purpose**: Extract intent and entities using Gemini
 - **Features**: Context-aware extraction, confidence scoring
-- **Entities**: `career_goal`, `target_industry`, `location`, `current_role`, `company`, `skills`, `years_experience`, `work_preferences`, `target_company_type`
+- **Entities**: `target_role`, `target_industry`, `location`, `current_role`, `company`, `skills`, `years_experience`, `work_preferences`, `target_company_type`
 - **Fallback**: Pattern-based extraction if Gemini fails
 - **Logging**: Raw Gemini output, confidence scores, failed extractions
 

@@ -11,8 +11,8 @@ import {
   ChartBarIcon,
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
-import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
+import { apiClient, ApiError } from '@/lib/apiClient';
 import '../../styles/Portfolio.css';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -278,20 +278,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         include_narrative: true,
       };
 
-      const response = await fetch(`${API_URL}/portfolio/generate`, {
+      const data: PersonaSummaryResponse = await apiClient('/portfolio/generate', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(userToken && { Authorization: `Bearer ${userToken}` }),
-        },
+        headers: userToken ? { Authorization: `Bearer ${userToken}` } : {},
         body: JSON.stringify(requestBody),
       });
-
-      if (!response.ok) {
-        throw new Error(`Server error: ${response.status}`);
-      }
-
-      const data: PersonaSummaryResponse = await response.json();
       debugLog('Persona summary received:', data);
 
       setPersonaData(data);
@@ -300,7 +291,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       trackEvent('portfolio_generated');
     } catch (err: any) {
       debugError('Persona generation failed:', err);
-      const errorMsg = err.message || 'Failed to generate persona';
+      const errorMsg = err instanceof ApiError ? err.message : err.message || 'Failed to generate persona';
       setError(errorMsg);
       if (onError) onError(errorMsg);
     } finally {

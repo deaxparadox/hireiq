@@ -100,7 +100,8 @@ class EmbeddingGenerator:
                 self.model = SentenceTransformer(self.model_name)
                 logger.info(f"Initialized SentenceTransformer model: {self.model_name}")
                 return
-            except Exception as e:
+            except (ImportError, OSError, RuntimeError, ValueError, TypeError) as e:
+                # TD1-2: Avoid blind exception handling; model load can fail for expected dependency/IO issues.
                 logger.warning(f"Failed to load SentenceTransformer: {e}")
         
         # Fallback to TF-IDF if sentence-transformers unavailable
@@ -131,7 +132,8 @@ class EmbeddingGenerator:
         if self.model is not None:
             try:
                 embedding = self.model.encode([text.strip()])[0]
-            except Exception as e:
+            except (RuntimeError, ValueError, TypeError) as e:
+                # TD1-2: Avoid blind exception handling; model encoding can fail for expected runtime/input errors.
                 logger.warning(f"SentenceTransformer encoding failed: {e}")
         
         # Fallback to TF-IDF
@@ -142,7 +144,8 @@ class EmbeddingGenerator:
                 dummy_corpus = [text.strip(), "dummy text for fitting"]
                 tfidf_matrix = self.fallback_vectorizer.fit_transform(dummy_corpus)
                 embedding = tfidf_matrix[0].toarray().flatten()
-            except Exception as e:
+            except (RuntimeError, ValueError, TypeError) as e:
+                # TD1-2: Avoid blind exception handling; TF-IDF encoding can fail for expected input/runtime errors.
                 logger.error(f"TF-IDF encoding failed: {e}")
                 return None
         
@@ -193,7 +196,8 @@ class EmbeddingGenerator:
                         results[idx] = embedding
                         # Cache the result
                         self.cache.put(texts[idx], self.model_name, embedding)
-                except Exception as e:
+                except (RuntimeError, ValueError, TypeError) as e:
+                    # TD1-2: Avoid blind exception handling; batch encoding can fail for expected runtime/input errors.
                     logger.warning(f"Batch encoding failed: {e}")
                     # Fall back to individual generation
                     for idx in uncached_indices:
@@ -217,7 +221,8 @@ class EmbeddingGenerator:
         try:
             similarity = np.dot(emb1, emb2) / (np.linalg.norm(emb1) * np.linalg.norm(emb2))
             return float(similarity)
-        except Exception as e:
+        except (FloatingPointError, ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; similarity computation can fail for expected numeric issues.
             logger.error(f"Similarity computation failed: {e}")
             return 0.0
     
@@ -237,7 +242,8 @@ class EmbeddingGenerator:
                 try:
                     similarity = np.dot(query_emb, emb) / (np.linalg.norm(query_emb) * np.linalg.norm(emb))
                     similarities.append(float(similarity))
-                except Exception:
+                except (FloatingPointError, ValueError, TypeError):
+                    # TD1-2: Avoid blind exception handling; similarity computation can fail for expected numeric issues.
                     similarities.append(0.0)
         
         return similarities

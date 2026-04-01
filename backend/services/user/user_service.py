@@ -35,6 +35,8 @@ Usage:
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
@@ -148,8 +150,9 @@ class UserService:
                     skip_to_response=False,
                 )
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] UserService.check_user_status failed: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; user status check should degrade only on expected transport/shape errors.
+            logger.exception("[%s] UserService.check_user_status failed", thread_id)
             return UserStatusResult(
                 success=False,
                 is_returning_user=False,
@@ -222,7 +225,8 @@ class UserService:
         """Generate personalized greeting for returning user with search context."""
         name = profile.get("name", "")
         role = profile.get("current_role", "")
-        goal = profile.get("career_goal", "")
+        # M0 TD1-1: canonical field is target_role; career_goal only for legacy rows
+        goal = profile.get("target_role") or profile.get("career_goal") or ""
         search_context = analysis.get("search_context", {})
 
         # Start greeting
@@ -370,8 +374,9 @@ class UserService:
                     clarification_needed=None,
                 )
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] UserService.clear_turn_state failed: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; clear_turn_state should degrade only on expected transport/shape errors.
+            logger.exception("[%s] UserService.clear_turn_state failed", thread_id)
             return ClearTurnStateResult(
                 success=False,
                 error_id=str(e),

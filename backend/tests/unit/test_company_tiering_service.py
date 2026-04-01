@@ -1275,7 +1275,8 @@ class TestNoDriftGuards:
                 try:
                     with open(filepath, 'r') as f:
                         content = f.read()
-                except Exception:
+                except (OSError, UnicodeDecodeError):
+                    # TD1-2: Avoid blind exception handling; file reads can fail for expected IO/encoding issues.
                     continue
 
                 # Check for hardcoded tier labels

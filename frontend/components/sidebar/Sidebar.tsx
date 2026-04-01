@@ -22,9 +22,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
-import { API_URL } from '@/lib/config';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -94,17 +94,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${API_URL}/user/profile`, {
+      const data: any = await apiClient('/user/profile', {
         method: 'GET',
-        headers: { 'Authorization': `Bearer ${session.access_token}` }
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setDatabaseProfile(data.profile || {});
-      } else {
-        setDatabaseProfile({});
-      }
+      setDatabaseProfile(data.profile || {});
     } catch (error) {
       debugError('Error fetching database profile:', error);
       setDatabaseProfile({});
@@ -118,17 +112,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
 
     try {
-      const response = await fetch(`${API_URL}/user/role`, {
+      const data: any = await apiClient('/user/role', {
         method: 'GET',
-        headers: { 'Authorization': `Bearer ${session.access_token}` }
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUserRole(data.role || 'user');
-      } else {
-        setUserRole('user');
-      }
+      setUserRole(data.role || 'user');
     } catch (error) {
       debugError('Error fetching user role:', error);
       setUserRole('user');
@@ -488,28 +476,25 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         variant="danger"
         onConfirm={async () => {
           try {
-            const response = await fetch(`${API_URL}/user/delete-all-data`, {
+            const result: any = await apiClient('/user/delete-all-data', {
               method: 'DELETE',
-              headers: {
-                Authorization: `Bearer ${session?.access_token}`,
-                'Content-Type': 'application/json',
-              },
+              headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
             });
-            if (response.ok) {
-              const result = await response.json();
+            {
               toast.success(
                 'Data deleted',
                 `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
               );
               await signOut();
               router.push('/');
-            } else {
-              const error = await response.json();
-              toast.error('Delete failed', error.detail ?? 'Unknown error');
             }
           } catch (error) {
             debugError('Delete data error:', error);
-            toast.error('Delete failed', 'Please try again or contact support.');
+            if (error instanceof ApiError) {
+              toast.error('Delete failed', error.message);
+            } else {
+              toast.error('Delete failed', 'Please try again or contact support.');
+            }
           }
         }}
       />

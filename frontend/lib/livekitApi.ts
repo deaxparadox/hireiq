@@ -5,8 +5,8 @@
  * Handles token generation for LiveKit video/audio rooms
  */
 
-import { API_URL } from '@/lib/config';
 import { debugError } from '@/lib/debugLog';
+import { apiClient } from '@/lib/apiClient';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -28,24 +28,6 @@ export interface TokenResponse {
 // ============================================
 
 /**
- * Get authentication headers for API requests
- */
-function getAuthHeaders(): HeadersInit {
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-
-  if (typeof window !== 'undefined' && typeof window.localStorage !== 'undefined') {
-    const token = window.localStorage.getItem('auth_token');
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-  }
-
-  return headers;
-}
-
-/**
  * Generate a LiveKit access token (requires authenticated user).
  * @param identity - User identity (Supabase user ID)
  * @param room - Room name to join
@@ -58,25 +40,12 @@ export async function getLiveKitToken(
   accessToken?: string | null
 ): Promise<TokenResponse> {
   try {
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-    };
-    const response = await fetch(`${API_URL}/livekit/token`, {
+    // TD1-5: Centralize fetch wrapper + error handling.
+    return await apiClient<TokenResponse>('/livekit/token', {
       method: 'POST',
-      headers,
+      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       body: JSON.stringify({ identity, room }),
     });
-
-    if (!response.ok) {
-      const errorData = await response.text();
-      throw new Error(
-        `Failed to get LiveKit token: ${response.status} - ${errorData}`
-      );
-    }
-
-    const data: TokenResponse = await response.json();
-    return data;
   } catch (error) {
     debugError('Error getting LiveKit token:', error);
     throw error;
@@ -92,13 +61,7 @@ export async function checkLiveKitHealth(): Promise<{
   configured: boolean;
 }> {
   try {
-    const response = await fetch(`${API_URL}/livekit/health`);
-
-    if (!response.ok) {
-      throw new Error(`Health check failed: ${response.status}`);
-    }
-
-    return await response.json();
+    return await apiClient('/livekit/health');
   } catch (error) {
     debugError('Error checking LiveKit health:', error);
     throw error;

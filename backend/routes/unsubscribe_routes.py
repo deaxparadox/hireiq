@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Query
 from fastapi.responses import HTMLResponse
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from utils.db_auth import db_auth_manager
 from utils.tokens import decode_unsubscribe_token
 
@@ -46,6 +48,7 @@ async def unsubscribe(token: str = Query(..., description="Signed unsubscribe to
         ).eq("email", email).execute()
 
         return HTMLResponse("<h3>You have been unsubscribed successfully.</h3>", status_code=200)
-    except Exception:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; unsubscribe should fail safely on expected transport/DB errors.
         return HTMLResponse("<h3>We could not process your request right now.</h3>", status_code=500)
 

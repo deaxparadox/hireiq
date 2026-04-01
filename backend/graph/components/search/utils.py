@@ -18,6 +18,9 @@ import re
 import logging
 from supabase import create_client, Client
 from config.settings import settings
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+from utils.db_auth import get_shared_supabase
 
 logger = logging.getLogger(__name__)
 
@@ -129,7 +132,8 @@ def calculate_semantic_similarity_batch(
 
         return similarity_map
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; embeddings dependencies/shape may be unavailable.
         logger.warning(f"[{thread_id}] Semantic similarity calculation failed: {e}")
         return {}
 
@@ -185,22 +189,17 @@ def get_supabase_client() -> Tuple[Optional[Client], Optional[str]]:
         return _supabase_client, _initialization_error
 
     try:
-        url = os.getenv("SUPABASE_URL") or settings.supabase_url
-        # Use service role key for backend operations (bypasses RLS)
-        key = os.getenv("SUPABASE_SERVICE_ROLE_KEY") or os.getenv("SUPABASE_KEY")
-
-        if not url or not key:
-            _initialization_error = "Missing Supabase URL or Key"
-            _client_initialized = True
-            return None, _initialization_error
-
-        _supabase_client = create_client(url, key)
+        # TD1-4: Prefer shared Supabase client to avoid new AsyncClient per request.
+        _supabase_client, _initialization_error = get_shared_supabase()
         _client_initialized = True
 
-        logger.info("Supabase client initialized successfully")
-        return _supabase_client, None
+        if _supabase_client:
+            logger.info("Supabase client initialized successfully")
+            return _supabase_client, None
+        return None, _initialization_error
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+        # TD1-2: Avoid blind exception handling; Supabase init can fail for expected transport/config issues.
         _initialization_error = str(e)
         _client_initialized = True
         logger.error(f"Failed to initialize Supabase client: {e}")
@@ -413,7 +412,8 @@ def get_ontology_fallback_terms(industry_key: str) -> List[str]:
 
         return capped_terms
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology cache lookups are best-effort.
         logger.warning(f"⚠️ Failed to get ontology fallback terms for '{industry_key}': {e}")
         return []
 

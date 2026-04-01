@@ -12,6 +12,8 @@ from typing import Dict, List, Any, Set
 from supabase import Client
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from services.search.ontology_translator import (
     translate_industry_to_categories,
     translate_profession_to_onet,
@@ -105,7 +107,8 @@ async def supabase_text_search(
         logger.info("✅ [%s] TEXT SEARCH: %s companies", thread_id, len(companies))
         return companies
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; Supabase/Postgrest calls can fail for expected transport/DB issues.
         logger.error("❌ [%s] Text search failed: %s", thread_id, e)
         return []
 

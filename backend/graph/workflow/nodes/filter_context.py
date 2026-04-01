@@ -17,6 +17,8 @@ Architecture:
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # Service layer import
 from services.search.filter_service import get_filter_service
@@ -100,7 +102,8 @@ async def filter_context_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; filter_context should only fall back on expected transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="filter_context", thread_id=thread_id
         )

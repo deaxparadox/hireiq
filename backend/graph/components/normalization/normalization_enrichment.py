@@ -10,6 +10,7 @@ Handles:
 
 import logging
 from typing import Dict, Any, Optional
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,8 @@ async def apply_cross_industry_enrichments(field_name: str, normalized_value: st
 
         return None
 
-    except Exception as e:
+    except (ImportError, AttributeError, KeyError, TypeError, ValueError, PostgrestAPIError) as e:
+        # TD1-2: Cross-industry enrichment is best-effort; suppress expected dependency/shape failures.
         logger.error(f"[{thread_id}] Error in cross-industry enrichment for {field_name}: {e}")
         return None
 
@@ -79,7 +81,8 @@ async def enrich_profession_with_industries(profession_canonical: str, cross_ind
             "industries_to_search": flattened_industries
         }
 
-    except Exception as e:
+    except (AttributeError, KeyError, TypeError, ValueError, PostgrestAPIError) as e:
+        # TD1-2: Cross-industry enrichment is best-effort; suppress expected shape failures.
         logger.error(f"[{thread_id}] Error enriching profession '{profession_canonical}' with industries: {e}")
         return None
 
@@ -107,7 +110,8 @@ async def enrich_industry_with_related(industry_canonical: str, cross_industry_m
             "related_industries": related_industries
         }
 
-    except Exception as e:
+    except (AttributeError, KeyError, TypeError, ValueError, PostgrestAPIError) as e:
+        # TD1-2: Cross-industry enrichment is best-effort; suppress expected shape failures.
         logger.error(f"[{thread_id}] Error enriching industry '{industry_canonical}' with related industries: {e}")
         return None
 
@@ -118,7 +122,7 @@ async def enrich_education_with_career_paths(education_canonical: str, cross_ind
 
     This would use education_to_professions.json and education_to_industries.json
     """
-    # TODO: Implement when needed
+    # Deferred: education→profession enrichment (not required for current pipeline)
     logger.debug(f"[{thread_id}] Education enrichment not yet implemented for: {education_canonical}")
     return None
 

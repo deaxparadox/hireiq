@@ -35,6 +35,8 @@ from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 
 
@@ -206,7 +208,8 @@ class NormalizationService:
                 updated_active_context=active_context_out,
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; normalization should degrade on expected transport/state errors.
             logger.error(f"[{thread_id}] NormalizationService.normalize failed: {e}")
             return NormalizationResult(
                 success=False,

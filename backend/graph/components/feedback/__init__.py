@@ -130,7 +130,8 @@ async def process_feedback(state: ConversationState) -> ConversationState:
         logger.info(f"[{thread_id}] Feedback processing complete")
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; feedback wrapper should degrade on expected runtime/shape errors.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] Feedback processing error: {error_id}")
 

@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send, AlertCircle } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
+import { apiClient, ApiError } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
-import { getAuthHeaders } from '@/lib/authHeaders';
 
 interface EmailDraftPanelProps {
   /** When true, renders without its own card chrome (used inside the 3-column pipeline view). */
@@ -124,12 +124,9 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     setDraftState('loading');
     setErrorMessage(null);
 
-    const apiBase = API_URL;
-
     try {
-      const response = await fetch(`${apiBase}/api/engage/email-draft`, {
+      const data: any = await apiClient('/api/engage/email-draft', {
         method: 'POST',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           match_quality: company.match_quality,
           contact: {
@@ -158,13 +155,6 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
           tone: effectiveTone,
         }),
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.detail || 'Failed to generate draft');
-      }
-
-      const data = await response.json();
       const cachedData: CachedDraft = {
         subject: data.subject,
         body: data.body,
@@ -180,7 +170,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
     } catch (err) {
       debugError('Email draft error:', err);
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to generate draft');
+      setErrorMessage(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Failed to generate draft');
       setDraftState('error');
     }
   }, [contact, company, job, tone, applyCachedData, companyId, companyName, contactId, jobId]);
@@ -246,17 +236,10 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
   // Check if email service is available on mount
   useEffect(() => {
     const checkEmailService = async () => {
-      const apiBase = API_URL;
       try {
-        const response = await fetch(`${apiBase}/api/emails/status`, {
-          headers: getAuthHeaders(),
+        const data: any = await apiClient('/api/emails/status', {
         });
-        if (response.ok) {
-          const data = await response.json();
-          setEmailServiceAvailable(data.configured);
-        } else {
-          setEmailServiceAvailable(false);
-        }
+        setEmailServiceAvailable(Boolean(data.configured));
       } catch {
         setEmailServiceAvailable(false);
       }
@@ -272,12 +255,9 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     setSendError(null);
     setSendSuccess(false);
 
-    const apiBase = API_URL;
-
     try {
-      const response = await fetch(`${apiBase}/api/emails/send`, {
+      await apiClient('/api/emails/send', {
         method: 'POST',
-        headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           to_email: contact.email,
           subject: subject,
@@ -287,17 +267,12 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
         }),
       });
 
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.detail || 'Failed to send email');
-      }
-
       setSendSuccess(true);
       // Notify parent to refresh activities/status
       onEmailSent?.();
 
     } catch (err) {
-      setSendError(err instanceof Error ? err.message : 'Failed to send');
+      setSendError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Failed to send');
     } finally {
       setSending(false);
     }

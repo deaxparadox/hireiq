@@ -24,6 +24,8 @@ import logging
 import json
 from datetime import datetime
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 # Configure detailed logging
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("context_memory")
@@ -194,7 +196,8 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         
         return state
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; context memory should degrade on expected transport/state errors.
         error_id = error_handler.capture_error(
             e, 
             thread_id=thread_id,

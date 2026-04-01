@@ -68,7 +68,8 @@ class IndustrySchemaManager:
         try:
             self.schema = cached_data.get('industries', {})
             logger.info(f"✅ Schema manager loaded from cache - industries: {len(self.schema.get('industries', {}))}")
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; cache shape may be invalid.
             logger.error(f"❌ Failed to load from cache: {e}")
             # Fall back to file loading
             self._load_schema()
@@ -83,7 +84,8 @@ class IndustrySchemaManager:
             else:
                 logger.warning(f"Schema file not found: {self.schema_path}")
                 self.schema = self._create_default_schema()
-        except Exception as e:
+        except (FileNotFoundError, json.JSONDecodeError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; schema file read/parse can fail.
             logger.error(f"Failed to load schema: {e}")
             self.schema = self._create_default_schema()
     
@@ -130,7 +132,8 @@ class IndustrySchemaManager:
             # LEVEL 3: Final fallback
             return self._normalize_fallback(term)
             
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; normalization pipeline can fail for expected shape issues.
             logger.error(f"❌ Error during normalization of '{term}': {e}")
             return self._normalize_fallback(term)
     
@@ -370,7 +373,8 @@ class IndustrySchemaManager:
                 return "50201020"
             return None
             
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; schema shape may be invalid.
             logger.error(f"❌ Error getting NAICS code for '{canonical_name}': {e}")
             return None
     
@@ -393,7 +397,8 @@ class IndustrySchemaManager:
             
             return sorted(list(industries))
             
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; schema shape may be invalid.
             logger.error(f"❌ Error getting all industries: {e}")
             return ["Technology & Software", "Healthcare & Life Sciences", "Financial Services & Banking"]  # Basic fallback
     
@@ -408,7 +413,8 @@ class IndustrySchemaManager:
             
             return related[:limit]
             
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; schema shape may be invalid.
             logger.error(f"❌ Error getting related industries for '{industry_name}': {e}")
             return []
     
@@ -489,7 +495,8 @@ class LocationSchemaManager:
         try:
             self.schema = cached_data.get('locations', {})
             logger.info(f"✅ Location schema manager loaded from cache - locations: {len(self.schema.get('locations', {}))}") 
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; cache shape may be invalid.
             logger.error(f"❌ Failed to load location schema from cache: {e}")
             # Fall back to file loading
             self._load_schema()
@@ -504,7 +511,8 @@ class LocationSchemaManager:
             else:
                 logger.warning(f"Location schema file not found: {self.schema_path}")
                 self.schema = self._create_default_schema()
-        except Exception as e:
+        except (FileNotFoundError, json.JSONDecodeError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; schema file read/parse can fail.
             logger.error(f"Failed to load location schema: {e}")
             self.schema = self._create_default_schema()
     
@@ -553,7 +561,8 @@ class LocationSchemaManager:
             # LEVEL 3: Final fallback - treat as direct location
             return self._normalize_fallback(term)
             
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; normalization pipeline can fail for expected shape issues.
             logger.error(f"❌ Error during location normalization of '{term}': {e}")
             return self._normalize_fallback(term)
     
@@ -727,7 +736,8 @@ def get_cached_schema_manager():
                 'industries': cache.get_industries()
             }
             return IndustrySchemaManager(cached_data=cached_data)
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+        # TD1-2: Avoid blind exception handling; cached schema manager creation is best-effort.
         logger.debug(f"Could not create cached schema manager: {e}")
     
     # Fallback to global instance
@@ -744,7 +754,8 @@ def get_cached_location_schema_manager():
                 'locations': cache.get_locations() if hasattr(cache, 'get_locations') else {}
             }
             return LocationSchemaManager(cached_data=cached_data)
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+        # TD1-2: Avoid blind exception handling; cached location schema manager creation is best-effort.
         logger.debug(f"Could not create cached location schema manager: {e}")
 
     # Fallback to global instance
@@ -771,7 +782,8 @@ class CrossIndustrySchemaManager:
             self.industry_to_professions = cached_data.get('industry_to_professions', {})
             self.industries_schema = cached_data.get('industries', {})
             logger.info(f"✅ Cross-industry schema loaded from cache - professions: {len(self.profession_to_industries)}")
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; cache shape may be invalid.
             logger.error(f"❌ Failed to load cross-industry data from cache: {e}")
             self._load_schemas()
 
@@ -800,7 +812,8 @@ class CrossIndustrySchemaManager:
                     self.industries_schema = industries_data.get('industries', {})
                 logger.info(f"Loaded industries.json")
 
-        except Exception as e:
+        except (FileNotFoundError, json.JSONDecodeError, OSError, KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; schema file read/parse can fail.
             logger.error(f"Failed to load cross-industry schemas: {e}")
 
     def get_profession_industry_data(self, profession_canonical: str) -> Dict[str, Any]:
@@ -888,7 +901,8 @@ class CrossIndustrySchemaManager:
                 if industry_canonical in applies_to and theme_name not in related_industries:
                     related_industries.append(theme_name)
 
-        except Exception as e:
+        except (KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; schema shape may be invalid.
             logger.error(f"Error finding related industries for {industry_canonical}: {e}")
 
         return related_industries
@@ -953,7 +967,8 @@ def get_cached_cross_industry_schema_manager():
                 'industries': cache.data.get('industries', {})
             }
             return CrossIndustrySchemaManager(cached_data=cached_data)
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+        # TD1-2: Avoid blind exception handling; cached cross-industry manager creation is best-effort.
         logger.debug(f"Could not create cached cross-industry schema manager: {e}")
 
     # Fallback to global instance

@@ -23,7 +23,8 @@ async def list_industries():
             "industries": industries,
             "status": "success"
         }
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; schema lookups can fail for expected dependency/shape issues.
         logger.error(f"❌ LIST_INDUSTRIES FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to list industries: {str(e)}")
 
@@ -41,6 +42,7 @@ async def normalize_term(term: str):
             "method": result.method,
             "status": "success"
         }
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; normalization can fail for expected dependency/shape issues.
         logger.error(f"❌ NORMALIZE_TERM FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to normalize term: {str(e)}")

@@ -190,7 +190,8 @@ def _validate_against_ontology(value: str, ontology_type: str, message: str) -> 
             if hasattr(term, 'canonical') and term.canonical.lower() == value_lower:
                 return True, getattr(term, 'confidence', 0.9), "ontology_detected"
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology validation is best-effort.
         logger.debug(f"Ontology validation failed for {ontology_type}: {e}")
 
     # Validation failed
@@ -415,7 +416,8 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
         if industry_stems & message_stems:  # Set intersection
             logger.info(f"[{thread_id}] Validation passed via stem match: {industry_stems & message_stems}")
             return {"valid": True, "confidence": 0.85, "reason": "stem_match"}
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; stemming should degrade on expected input/shape errors.
         logger.warning(f"[{thread_id}] Stem matching failed: {e}")
 
     # Strategy 3: Check if message contains the acronym for this industry
@@ -449,7 +451,8 @@ def validate_extraction(extracted_fields: Dict, message: str, thread_id: str, co
             if synonym.lower() in message_lower:
                 logger.info(f"[{thread_id}] Ontology synonym match: '{synonym}' found in message for industry '{industry}'")
                 return {"valid": True, "confidence": 0.9, "reason": "ontology_synonym_match", "synonym": synonym}
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology synonym checks are best-effort.
         logger.warning(f"[{thread_id}] Could not check ontology synonyms: {e}")
 
     # Validation failed

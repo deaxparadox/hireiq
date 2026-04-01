@@ -37,7 +37,8 @@ def sentry_before_send(event: Dict[str, Any], hint: Dict[str, Any]) -> Optional[
                 ks = str(k).lower()
                 if k in ("profile", "messages", "current_message", "body", "input_state") or "password" in ks:
                     extra[k] = "[REDACTED]"
-    except Exception:
+    except (AttributeError, KeyError, TypeError, ValueError):
+        # TD1-2: Avoid blind exception handling; Sentry scrub should only swallow expected shape errors.
         pass
     return event
 
@@ -55,7 +56,8 @@ def _report_to_sentry(error: Exception, error_id: str, node_name: Optional[str],
             if context:
                 scope.set_context("career_advisor", scrub_context_for_sentry(context))
         sentry_sdk.capture_exception(error)
-    except Exception:  # never let Sentry reporting break the app
+    except (ImportError, AttributeError, KeyError, TypeError, ValueError):  # never let Sentry reporting break the app
+        # TD1-2: Avoid blind exception handling; Sentry reporting should only swallow expected import/shape errors.
         pass
 
 class StructuredError:
@@ -199,7 +201,8 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
             
             return response
             
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; middleware should only catch expected runtime/shape errors.
             # Capture error
             error_id = global_error_handler.capture_error(
                 error=e,
@@ -243,7 +246,8 @@ class NodeErrorHandler:
         """Safely execute a function with error handling"""
         try:
             return func(*args, **kwargs)
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; safe_execute should catch expected runtime/shape errors.
             error_id = self.capture_error(
                 error=e,
                 thread_id=kwargs.get('thread_id'),

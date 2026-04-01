@@ -198,7 +198,8 @@ async def debug_one_user(user: Dict[str, Any], index: int):
                 print(f"     [{m.rank}] {m.to_key}: \"{m.to_name}\" (w={m.weight:.3f}) {status}")
             if not p2i:
                 print("     (no results)")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug inspection is best-effort.
             print(f"     ERROR: {e}")
     else:
         print("     (skipped — no target_role)")
@@ -233,7 +234,8 @@ async def debug_one_user(user: Dict[str, Any], index: int):
                 print(f"     {key}: \"{name}\" {status}")
             if not e2i:
                 print("     (no results)")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug inspection is best-effort.
             print(f"     ERROR: {e}")
     else:
         print("     (skipped — no education_key)")
@@ -254,7 +256,8 @@ async def debug_one_user(user: Dict[str, Any], index: int):
                         print(f"       {key}: \"{name}\" {status}")
             else:
                 print(f"     (no data or error: {epi})")
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; debug inspection is best-effort.
             print(f"     ERROR: {e}")
     else:
         print("     (skipped — no education_key)")

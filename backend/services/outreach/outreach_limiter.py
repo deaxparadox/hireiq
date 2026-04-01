@@ -5,6 +5,8 @@ Outreach limiter and compliance helpers for Story 12.
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Set, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from utils.db_auth import db_auth_manager
 
 
@@ -24,7 +26,8 @@ class OutreachLimiterService:
         try:
             result = self._db.supabase.table("company_blacklist").select("company_id").execute()
             return {str(row.get("company_id")) for row in (result.data or []) if row.get("company_id")}
-        except Exception:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+            # TD1-2: Avoid blind exception handling; blacklist checks are best-effort.
             return set()
 
     async def can_send_outreach(
@@ -81,7 +84,8 @@ class OutreachLimiterService:
             )
             if replies.data:
                 return False, "Reply already received for this company"
-        except Exception:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+            # TD1-2: Avoid blind exception handling; outreach caps should degrade safely on expected transport/DB errors.
             return True, None
 
         return True, None
@@ -106,6 +110,7 @@ class OutreachLimiterService:
                     "created_at": datetime.now(timezone.utc).isoformat(),
                 }
             ).execute()
-        except Exception:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
+            # TD1-2: Avoid blind exception handling; logging is best-effort.
             return
 

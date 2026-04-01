@@ -254,7 +254,8 @@ class ReferenceResolutionService:
                 resolution_timestamp=datetime.now().isoformat()
             )
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; reference resolution should degrade on expected dependency/shape errors.
             logger.error(f"[{thread_id}] ReferenceResolutionService.resolve_references failed: {e}")
             return ReferenceResolutionResult(
                 success=False,
@@ -350,7 +351,8 @@ class ReferenceResolutionService:
                 logger.debug(f"[{thread_id}] Resolved position {position} to: {company.get('name', 'unknown')}")
                 return company
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; positional reference resolution should degrade on expected shape errors.
             logger.warning(f"[{thread_id}] Error resolving position {position}: {e}")
 
         return None
@@ -404,7 +406,8 @@ class ReferenceResolutionService:
 
             return semantic_matches
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; semantic reference resolution is best-effort.
             logger.warning(f"[{thread_id}] Semantic reference resolution failed: {e}")
             return []
 

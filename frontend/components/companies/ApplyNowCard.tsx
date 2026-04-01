@@ -8,7 +8,7 @@ import { Building2, ExternalLink, Heart, MapPin, Briefcase, ChevronDown, Chevron
 import type { Company, MatchingJob } from '../opportunities/types';
 import { displayIndustryForApplyNow } from '../opportunities/industryTranslator';
 import { getTierBadgeConfig, type TierBadgeInput } from '../opportunities/TierBadge';
-import { API_URL } from '@/lib/config';
+import { apiClient } from '@/lib/apiClient';
 
 export interface LazyEnrichmentPayload {
   match_reasons?: string[];
@@ -159,22 +159,17 @@ export default function ApplyNowCard({
     setInsightsLoading(true);
     setLazyLoadFailed(false);
     try {
-      const res = await fetch(`${API_URL}/api/companies/${encodeURIComponent(companyIdForApi)}/enrichment`, {
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          'Content-Type': 'application/json',
-        },
+      const data: any = await apiClient(
+        `/api/companies/${encodeURIComponent(companyIdForApi)}/enrichment`,
+        {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }
+      );
+      setCachedInsights({
+        match_reasons: data.match_reasons,
+        positioning_advice: data.positioning_advice,
+        career_intelligence: data.career_intelligence,
       });
-      if (res.ok) {
-        const data = await res.json();
-        setCachedInsights({
-          match_reasons: data.match_reasons,
-          positioning_advice: data.positioning_advice,
-          career_intelligence: data.career_intelligence,
-        });
-      } else {
-        setLazyLoadFailed(true);
-      }
     } catch {
       setLazyLoadFailed(true);
     } finally {

@@ -14,6 +14,7 @@ import os
 import re
 from typing import Dict, Any, List, Tuple, Optional
 
+import httpx
 logger = logging.getLogger(__name__)
 
 
@@ -331,7 +332,8 @@ def fill_missing_industry_from_profession(normalized_fields: Dict[str, Any], thr
     except FileNotFoundError:
         logger.warning(f"[{thread_id}] Phase 2: profession_to_industries.json not found")
         return None
-    except Exception as e:
+    except (FileNotFoundError, json.JSONDecodeError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology-driven fill is best-effort.
         logger.error(f"[{thread_id}] Phase 2: Error filling industry from profession: {e}")
         return None
 
@@ -397,7 +399,8 @@ def fill_missing_industry_from_education(normalized_fields: Dict[str, Any], thre
     except FileNotFoundError:
         logger.warning(f"[{thread_id}] Phase 2: education_to_industries.json not found")
         return None
-    except Exception as e:
+    except (FileNotFoundError, json.JSONDecodeError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology-driven fill is best-effort.
         logger.error(f"[{thread_id}] Phase 2: Error filling industry from education: {e}")
         return None
 
@@ -462,7 +465,8 @@ def fill_missing_profession_from_education(normalized_fields: Dict[str, Any], th
     except FileNotFoundError:
         logger.warning(f"[{thread_id}] Phase 2: education_to_professions.json not found")
         return None
-    except Exception as e:
+    except (FileNotFoundError, json.JSONDecodeError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology-driven fill is best-effort.
         logger.error(f"[{thread_id}] Phase 2: Error filling profession from education: {e}")
         return None
 
@@ -565,7 +569,8 @@ def validate_normalized_fields_phase2(normalized_fields: Dict[str, Any], thread_
 
         return validation_passed
 
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; phase2 validation should degrade on expected dependency/shape errors.
         logger.error(f"[{thread_id}] Phase 2 validation error: {e}")
         return True  # Don't fail normalization on validation error
 

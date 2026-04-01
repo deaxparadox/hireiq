@@ -239,7 +239,8 @@ class GoldenAudit:
                 json={"content": message, "session_id": session_id}
             )
             data = response.json()
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; audit should degrade on expected transport/shape errors.
             print(f"    ERROR: {e}")
             return TurnResult(
                 turn=turn_num,

@@ -103,7 +103,8 @@ async def generate_clarification(state: ConversationState) -> ConversationState:
         logger.info(f"[{thread_id}] Clarification generated successfully")
         return state
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; clarification wrapper should degrade on expected runtime/shape errors.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] Clarification error: {error_id}")
 

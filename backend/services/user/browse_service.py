@@ -34,6 +34,8 @@ Usage:
 from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional, Tuple, Set
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # UNIFIED SEARCH: Single source of truth
 from services.search.core_search_service import execute_core_search, CoreSearchInput
@@ -290,8 +292,9 @@ class BrowseService:
                 processing_time=processing_time
             )
 
-        except Exception as e:
-            logger.error(f"BrowseService.browse_companies failed: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; browse should degrade only on expected transport/shape errors.
+            logger.exception("BrowseService.browse_companies failed")
             import traceback
             traceback.print_exc()
             return BrowseResult(
@@ -322,8 +325,9 @@ class BrowseService:
             )
             logger.info(f"✅ Enrichment complete: {len(enriched)} companies enriched")
             return enriched
-        except Exception as e:
-            logger.error(f"❌ Enrichment failed: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Enrichment is best-effort; suppress expected transport/shape failures.
+            logger.exception("❌ Enrichment failed")
             return companies  # Graceful degradation
 
     def _transform_companies(

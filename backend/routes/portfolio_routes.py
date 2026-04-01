@@ -6,6 +6,8 @@ import json
 from datetime import datetime, timedelta
 from fastapi import APIRouter, HTTPException, Request
 from typing import Dict, Any
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 from models.portfolio_schemas import (
     PortfolioRequest,
     PersonaSummaryResponse,
@@ -49,7 +51,8 @@ def get_cached_response(cache_key: str, cache_store: Dict[str, Dict[str, Any]], 
     logger.info("Cache hit for: %s", cache_key)
     try:
         return response_cls(**cached_data['response'])
-    except Exception as e:
+    except (TypeError, ValueError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; cached response payload may be invalid.
         logger.warning("Failed to deserialize cached response: %s", e)
         del cache_store[cache_key]
         return None
@@ -84,7 +87,8 @@ async def _get_merged_profile(request: Request, provided_data: Dict[str, Any]):
                 # Merge: database as base, request data overwrites
                 profile_data = {**db_profile, **profile_data}
                 logger.info("Merged profile has %d total fields", len(profile_data))
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; profile merge is best-effort.
             logger.warning("Could not fetch database profile: %s", e)
     else:
         logger.info("Anonymous portfolio request")
@@ -152,7 +156,8 @@ async def generate_portfolio(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; persona generation can fail for expected transport/state issues.
         logger.error("Persona summary generation failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"Failed to generate persona summary: {e}")
 
@@ -194,7 +199,8 @@ async def regenerate_portfolio(
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; persona regeneration can fail for expected transport/state issues.
         logger.error("Persona summary regeneration failed: %s", e, exc_info=True)
         raise HTTPException(status_code=500, detail=f"Failed to regenerate persona summary: {e}")
 
@@ -246,6 +252,7 @@ async def preview_portfolio(user_id: str, request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; portfolio preview can fail for expected transport/state issues.
         logger.error("Portfolio preview failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Failed to preview portfolio: {e}")

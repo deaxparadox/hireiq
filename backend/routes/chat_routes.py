@@ -12,6 +12,8 @@ import asyncio
 import uuid
 import json
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 from pydantic import BaseModel
 from config.settings import settings
@@ -83,7 +85,8 @@ async def stream_workflow_progress(session_id: str):
             while True:
                 try:
                     # Wait for next event with timeout
-                    event = await asyncio.wait_for(queue.get(), timeout=60.0)
+                    # TD1-3: Heartbeat every 15s to detect dead clients faster.
+                    event = await asyncio.wait_for(queue.get(), timeout=15.0)
 
                     # Format as SSE
                     yield f"data: {json.dumps(event)}\n\n"
@@ -94,6 +97,9 @@ async def stream_workflow_progress(session_id: str):
                 except asyncio.TimeoutError:
                     # Send keepalive ping
                     yield f"data: {json.dumps({'type': 'ping'})}\n\n"
+        except asyncio.CancelledError:
+            # TD1-3: Client disconnected; ensure unsubscribe in finally.
+            pass
         finally:
             monitor.unsubscribe(session_id, queue)
 
@@ -283,8 +289,9 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
                 session_updated = await update_conversation_session(thread_id, session_updates)
                 logger.info(f"   - Session initialization update result: {session_updated}")
 
-            except Exception as e:
-                logger.error(f"⚠️ INIT: Failed to update session: {e}")
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Session update is best-effort; suppress expected DB/transport failures.
+                logger.exception("⚠️ INIT: Failed to update session")
 
         logger.info(f"✅ INIT: New user conversation initialized")
 
@@ -303,8 +310,9 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
             "user_email": current_user.email if current_user else None
         }
 
-    except Exception as e:
-        logger.error(f"❌ INIT FAILED: {str(e)}")
+    except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("❌ INIT FAILED")
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Initialization failed: {str(e)}")
@@ -478,7 +486,7 @@ async def chat(message: ChatMessage, request: Request):
         # Get updated conversation state
         logger.debug(f"🔍 DEBUG - Saved state keys: {list(saved_state.values.keys()) if saved_state and saved_state.values else 'No state'}")
 
-        # DEBUG: Check specifically for panel_data and company-related keys
+        # Note: inspect panel_data / company keys in chat response
         if saved_state and saved_state.values:
             # Look for panel_data
             if 'panel_data' in saved_state.values:
@@ -599,8 +607,9 @@ async def chat(message: ChatMessage, request: Request):
                 interaction_logged = await log_user_interaction(thread_id, user_id, interaction_data)
                 logger.info(f"   - Interaction logging result: {interaction_logged}")
 
-            except Exception as e:
-                logger.error(f"⚠️ CHAT: Failed to log interaction: {e}")
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Interaction logging is best-effort; suppress expected DB/transport failures.
+                logger.exception("⚠️ CHAT: Failed to log interaction")
                 # Don't fail the request if logging fails
 
         # Update conversation session with rich context data (only for authenticated users)
@@ -632,8 +641,9 @@ async def chat(message: ChatMessage, request: Request):
                 session_updated = await update_conversation_session(thread_id, session_updates)
                 logger.info(f"   - Session update result: {session_updated}")
 
-            except Exception as e:
-                logger.error(f"⚠️ CHAT: Failed to update session: {e}")
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Session update is best-effort; suppress expected DB/transport failures.
+                logger.exception("⚠️ CHAT: Failed to update session")
                 # Don't fail the request if session update fails
         else:
             logger.info(f"📝 CHAT: Skipping session update (user not authenticated)")
@@ -706,8 +716,9 @@ async def chat(message: ChatMessage, request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"❌ CHAT FAILED: {str(e)}")
+    except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("❌ CHAT FAILED")
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
@@ -779,8 +790,9 @@ async def get_conversation(thread_id: str, request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"❌ GET_CONVERSATION FAILED: {str(e)}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("❌ GET_CONVERSATION FAILED")
         raise HTTPException(status_code=500, detail=f"Failed to get conversation: {str(e)}")
 
 @router.delete("/conversation/{thread_id}")
@@ -814,6 +826,7 @@ async def clear_conversation(thread_id: str, request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"❌ CLEAR_CONVERSATION FAILED: {str(e)}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("❌ CLEAR_CONVERSATION FAILED")
         raise HTTPException(status_code=500, detail=f"Failed to clear conversation: {str(e)}")

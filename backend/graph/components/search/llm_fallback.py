@@ -15,6 +15,7 @@ Functions:
 from typing import Dict, List, Any, Optional
 import logging
 
+import httpx
 logger = logging.getLogger(__name__)
 
 __all__ = [
@@ -294,7 +295,8 @@ PREFERENCE CONSTRAINTS (prioritize companies meeting these requirements):
         logger.error(f"❌ [{thread_id}] Invalid model or config: {e}")
         return []
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; grounded search can fail for expected transport/shape issues.
         logger.error(f"❌ [{thread_id}] Grounded search failed: {e}")
         logger.error(f"❌ [{thread_id}] Error type: {type(e).__name__}")
         return []

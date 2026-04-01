@@ -39,7 +39,10 @@ Unified Pipeline Guarantee:
 
 from graph.state import ConversationState
 from typing import Dict, Any, Set
+import asyncio
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # UNIFIED SEARCH: Single source of truth for both /chat and /browse
 from services.search.core_search_service import execute_core_search, CoreSearchInput
@@ -225,7 +228,8 @@ async def execute_search_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; execute_search should only fall back on expected DB/transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="execute_search", thread_id=thread_id
         )

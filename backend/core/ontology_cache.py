@@ -349,7 +349,8 @@ class OntologyCache:
 
             return self._cache_stats
 
-        except Exception as e:
+        except (FileNotFoundError, json.JSONDecodeError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; ontology load can fail for expected IO/parse/shape issues.
             logger.error(f"❌ Failed to load ontology cache: {e}")
             self._loaded = False
             raise
@@ -2060,7 +2061,8 @@ class OntologyCache:
 
         except ImportError:
             logger.debug("Embeddings not available for semantic fallback")
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; semantic lookup is best-effort.
             logger.warning(f"Semantic lookup failed for '{term}': {e}")
 
         return None
@@ -2363,7 +2365,8 @@ class OntologyCache:
                 logger.debug(f"Profession '{profession_key}' → {len(result)} core skills")
             return result
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; profession skill extraction can fail on expected shape issues.
             logger.warning(f"Error getting skills for profession '{profession_key}': {e}")
             return []
 
@@ -3205,7 +3208,8 @@ def get_ontology_cache() -> OntologyCache:
             logger.info("Ontology cache not initialized - performing lazy initialization")
             try:
                 init_ontology_cache()
-            except Exception as e:
+            except (FileNotFoundError, json.JSONDecodeError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; lazy cache init can fail for expected IO/parse/shape issues.
                 logger.error(f"Lazy ontology cache init failed: {e}")
                 raise RuntimeError(f"Ontology cache initialization failed: {e}")
         else:

@@ -17,6 +17,8 @@ Architecture:
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # Service layer import
 from services.conversation.response_service import get_response_service
@@ -84,7 +86,8 @@ async def clarify_user_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; clarify_user should only fall back on expected transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="clarify_user", thread_id=thread_id
         )

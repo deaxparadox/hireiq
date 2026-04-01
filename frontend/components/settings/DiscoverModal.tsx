@@ -17,10 +17,10 @@ import SignupNudgeModal from '../ui/SignupNudgeModal';
 import { Spinner } from '../ui/ios-spinner';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
-import { API_URL } from '@/lib/config';
 import { trackEvent } from '@/lib/analytics';
 import type { Company } from '../../types';
 import { deriveIndustryDisplay } from '../opportunities/industryTranslator';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 /**
  * DiscoverModal - Curated inbox of top company matches
@@ -87,22 +87,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${API_URL}/api/companies/saved`, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
+      const data: any = await apiClient('/api/companies/saved', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        // Extract company IDs from saved companies
-        const list = data.companies || data.saved_companies || [];
-        const ids = list.map(
-          (c: any) => c.company_id || c.id || c.company_name || c.name
-        );
-        setSavedCompanyIds(ids);
-        debugLog('📋 Loaded saved companies:', ids.length);
-      }
+      // TD1-7: List endpoints return {data, count}.
+      const list = data.data || [];
+      const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
+      setSavedCompanyIds(ids);
+      debugLog('📋 Loaded saved companies:', ids.length);
     } catch (error) {
       debugError('Error fetching saved companies:', error);
     }
@@ -124,11 +116,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch(`${API_URL}/user/profile`, {
+        const data: any = await apiClient('/user/profile', {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
-        if (!res.ok || cancelled) return;
-        const data = await res.json();
+        if (cancelled) return;
         const profile = data.profile || data;
         const raw = profile?.resume_skills;
         const list = Array.isArray(raw) ? raw.map((s: unknown) => String(s)) : [];
@@ -158,33 +149,27 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
       if (isCurrentlySaved) {
         // Unsave company
-        const response = await fetch(`${API_URL}/api/companies/saved/remove`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${accessToken}`
-          },
-          body: JSON.stringify({
-            company_name: company.name,
-            chat_id: 'browse',
-            source: 'db',
-            company_id: company.company_id || company.id
-          })
-        });
-
-        if (response.ok) {
+        try {
+          await apiClient('/api/companies/saved/remove', {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${accessToken}` },
+            body: JSON.stringify({
+              company_name: company.name,
+              chat_id: 'browse',
+              source: 'db',
+              company_id: company.company_id || company.id,
+            }),
+          });
           setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
           debugLog('❌ Unsaved company:', company.name);
           toast.info('Company removed', `${company.name} removed from your list`);
-        } else {
-          const errorText = await response.text();
-          debugError('Failed to unsave company:', errorText);
-          // If company not found in DB, remove from local state to fix UI sync
-          if (errorText.includes('not found')) {
+        } catch (error) {
+          debugError('Failed to unsave company:', error);
+          // Preserve previous behavior: best-effort local state fix for "not found".
+          if (error instanceof ApiError && String(error.message).toLowerCase().includes('not found')) {
             setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
             toast.info('Company removed', `${company.name} removed from your list`);
           } else {
-            // Other error - re-sync state and direct user to Saved section
             await fetchSavedCompanies();
             toast.warning('Manage in Saved', `${company.name} needs to be removed from your Saved section directly.`);
           }
@@ -241,31 +226,23 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           company_id: company.company_id || company.id
         };
 
-        const response = await fetch(`${API_URL}/api/companies/save`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${accessToken}`
-          },
-          body: JSON.stringify(saveData)
-        });
-
-        if (response.ok) {
-          const result = await response.json();
+        try {
+          const result: any = await apiClient('/api/companies/save', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${accessToken}` },
+            body: JSON.stringify(saveData),
+          });
           if (result.action === 'updated') {
-            // Company was already saved - just sync state
             await fetchSavedCompanies();
             toast.info('Already saved', `${company.name} is already in your Saved list.`);
             trackEvent('company_saved', { already_saved: true, source: 'discover' });
           } else {
-            // New save
             setSavedCompanyIds(prev => [...prev, companyId]);
             toast.success('Company saved', `${company.name} added to your list`);
             trackEvent('company_saved', { already_saved: false, source: 'discover' });
           }
-        } else {
-          // Simple error handling
-          debugError('Failed to save company:', await response.text());
+        } catch (error) {
+          debugError('Failed to save company:', error);
           toast.error('Save failed', 'Could not save company. Please try again.');
         }
       }
@@ -282,27 +259,12 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     setError(null);
 
     try {
-      const url = `${API_URL}/api/companies/browse?limit=8&sort=best_match`;
-
-      const response = await fetch(url, {
+      const data: any = await apiClient('/api/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token && { 'Authorization': `Bearer ${session.access_token}` })
-        }
+        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        // Backend provides enriched data for authenticated users:
-        // - match_reasons: Why user fits this company
-        // - positioning_advice: How to position yourself
-        // - career_intelligence: Skill gaps, career paths
-        setCompanies(data.companies || []);
-      } else {
-        setError('Companies browse feature coming soon');
-        setCompanies([]);
-      }
+      // TD1-7: List endpoints return {data, count}.
+      setCompanies(data.data || []);
     } catch (err) {
       debugError('Error fetching companies:', err);
       setError('Unable to load companies');

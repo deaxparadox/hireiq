@@ -28,6 +28,8 @@ from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 
 
@@ -165,7 +167,8 @@ class ExtractionService:
                 validation_errors=metadata.get("validation_errors", []),
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; extraction should degrade on expected transport/state errors.
             logger.error(f"[{thread_id}] ExtractionService.extract failed: {e}")
             return ExtractionResult(
                 success=False,

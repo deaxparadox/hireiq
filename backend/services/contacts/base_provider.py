@@ -415,7 +415,8 @@ class BaseContactProvider(ABC):
                 error_message=error_msg
             )
 
-        except Exception as e:
+        except (httpx.HTTPError, asyncio.TimeoutError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; provider call should degrade on expected transport/shape errors.
             logger.error(f"{self.provider_name} API error: {e}", exc_info=True)
             self._circuit_breaker.record_failure(
                 self.config.circuit_breaker_threshold

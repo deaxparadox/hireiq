@@ -31,6 +31,8 @@ Architecture Note (CODING_STANDARDS.md compliance):
 import logging
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
@@ -177,7 +179,7 @@ def apply_graph_ranking(
             reason=f"Ranked {matched_count}/{len(companies)} companies by {profession_key} industry fit"
         )
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # Non-blocking: return input unchanged on any error
         logger.warning(
             f"[{thread_id}] GRAPH_RANKING: Failed, returning companies unchanged",
@@ -247,7 +249,8 @@ def industry_key_from_job_categories(categories: List[str], thread_id: str = "un
         return translate_categories_to_industry(
             [str(c).strip().lower() for c in categories if c]
         )
-    except Exception as e:
+    except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+        # TD1-2: Ontology translation is best-effort; suppress expected dependency/shape failures.
         logger.debug(
             "[%s] industry_key_from_job_categories failed: %s",
             thread_id,

@@ -36,6 +36,7 @@ import os
 import time
 import re
 
+import httpx
 logger = logging.getLogger(__name__)
 
 # ============================================
@@ -872,7 +873,8 @@ Respond with ONLY one word: NEW_SEARCH or REFINEMENT"""
 
         return result
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; LLM fallback is best-effort.
         latency_ms = (time.time() - start_time) * 1000
         logger.warning(f"[{thread_id}] LLM turn classifier failed: {e}. Defaulting to refinement.")
         return {
@@ -1038,7 +1040,8 @@ class TurnClassificationService:
                 processing_time=processing_time
             )
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; structural classifier should degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] TurnClassificationService.classify_turn failed: {e}")
             return TurnClassificationResult(
                 success=False,
@@ -1093,7 +1096,8 @@ class TurnClassificationService:
                 processing_time=processing_time
             )
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; structural classifier should degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] TurnClassificationService.classify_turn_structural failed: {e}")
             return TurnClassificationResult(
                 success=False,

@@ -169,7 +169,8 @@ async def run_conversation(
             logger.info(f"Turn {i+1} completed in {duration_ms:.0f}ms")
             logger.info(f"Response: {response[:100]}..." if len(response) > 100 else f"Response: {response}")
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; conversation harness should surface actionable workflow errors.
             logger.error(f"Turn {i+1} failed: {e}")
             raise
 

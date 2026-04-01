@@ -285,7 +285,8 @@ def trace_state(
                 result = await func(state, *args, **kwargs)
                 tracer.log_exit(result if isinstance(result, dict) else state, thread_id)
                 return result
-            except Exception as e:
+            except (RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; tracer should re-raise unexpected runtime/shape issues.
                 logger.error(f"[{thread_id}] !!! ERROR in {component_name}: {e}")
                 raise
 
@@ -298,7 +299,8 @@ def trace_state(
                 result = func(state, *args, **kwargs)
                 tracer.log_exit(result if isinstance(result, dict) else state, thread_id)
                 return result
-            except Exception as e:
+            except (RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; tracer should re-raise unexpected runtime/shape issues.
                 logger.error(f"[{thread_id}] !!! ERROR in {component_name}: {e}")
                 raise
 

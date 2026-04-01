@@ -12,6 +12,7 @@ import logging
 from typing import Dict, Any, Optional
 from datetime import datetime
 
+import httpx
 logger = logging.getLogger(__name__)
 
 
@@ -195,7 +196,8 @@ async def infer_action_from_trajectory(state: ConversationState) -> Conversation
         
         return state
         
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; action inference should degrade on expected transport/shape errors.
         error_id = error_handler.capture_error(
             e, 
             thread_id=thread_id,
@@ -294,7 +296,8 @@ def _perform_action_inference(context: Dict[str, Any], thread_id: str) -> Dict[s
                     logger.warning(f"[{thread_id}] Invalid score for {score_name}: {score_value}, defaulting to 0.5")
                     score_components[score_name] = 0.5
                     
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; score calculation should degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] Error calculating scores for {action_type}: {e}")
             # Keep the default scores initialized above
         
@@ -517,7 +520,8 @@ def _analyze_temporal_fit(action_type: ActionType, context: Dict[str, Any], thre
                 if action_type in [ActionType.SEARCH, ActionType.NEW_SEARCH]:
                     score += 0.2
                     
-        except Exception as e:
+        except (ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; timestamp parsing can fail for expected format errors.
             logger.debug(f"[{thread_id}] Temporal analysis error: {e}")
     
     # Turn count patterns

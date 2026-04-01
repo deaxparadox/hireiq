@@ -4,7 +4,7 @@ Token utilities for signed unsubscribe links.
 
 from typing import Optional
 
-from itsdangerous import URLSafeTimedSerializer
+from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 from config.settings import settings
 
@@ -31,6 +31,7 @@ def decode_unsubscribe_token(token: str, max_age_days: int = 365) -> Optional[st
             return None
         email = value.strip().lower()
         return email or None
-    except Exception:
+    except (BadSignature, SignatureExpired, ValueError, TypeError):
+        # TD1-2: Avoid blind exception handling; token decode should fail closed for expected signature/shape errors.
         return None
 

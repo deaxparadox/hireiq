@@ -461,7 +461,8 @@ class OntologyAuditor:
             consistency_check = self._check_coverage_consistency(client)
             section.checks.append(consistency_check)
 
-        except Exception as e:
+        except (ImportError, AttributeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; DB audit should only fail on expected dependency/IO/shape errors.
             section.checks.append(AuditResult(
                 passed=False,
                 message=f"DB connection error: {e}"
@@ -535,7 +536,8 @@ class OntologyAuditor:
         try:
             with open(self.ontology_dir / "backfill_report.json") as f:
                 backfill = json.load(f)
-        except:
+        except (FileNotFoundError, json.JSONDecodeError, OSError):
+            # TD1-2: Only ignore expected filesystem/parse errors for optional report.
             return AuditResult(
                 passed=True,
                 message="No backfill report to compare"
@@ -611,7 +613,8 @@ class OntologyAuditor:
                 message=f"Fallback config: {len(issues)} issues",
                 details={"field_modes": field_modes, "issues": issues}
             )
-        except Exception as e:
+        except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; fallback config check is best-effort.
             return AuditResult(
                 passed=False,
                 message=f"Could not check fallback config: {e}"
@@ -629,7 +632,8 @@ class OntologyAuditor:
                 message=f"Zero-result counts: industry={stats.get('industry', 0)}, location={stats.get('location', 0)}",
                 details={"zero_result_counts": stats}
             )
-        except Exception as e:
+        except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+            # TD1-2: Avoid blind exception handling; stats check is best-effort.
             return AuditResult(
                 passed=True,
                 message=f"Could not get zero-result stats: {e}"
@@ -677,7 +681,8 @@ class OntologyAuditor:
                     "diff_summary": diff_stats[:500] if diff_stats else "No changes"
                 }
             )
-        except Exception as e:
+        except (OSError, ValueError, TypeError) as e:
+            # TD1-2: Avoid blind exception handling; subprocess/git checks are best-effort.
             return AuditResult(
                 passed=True,
                 message=f"Could not get git diff: {e}"
