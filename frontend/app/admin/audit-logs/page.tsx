@@ -110,8 +110,9 @@ function AuditLogsPage() {
       const data: any = await apiClient(`/admin/audit-logs?${params}`, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      setLogs(data.logs || []);
-      setTotalLogs(data.total || 0);
+      // TD1-7: List endpoints return {data, count}.
+      setLogs(data.data || []);
+      setTotalLogs(data.count || 0);
     } catch (err) {
       setError('Failed to connect to server');
     } finally {

@@ -29,6 +29,7 @@ from pydantic import BaseModel, Field
 from config.settings import settings
 from services.contacts import ContactService, ContactsResponse, get_contact_service
 from models.apply_now import MatchQualityPublic
+from models.api_response import ApiResponse
 from services.search.apply_now_contract import internal_tier_from_public_match_quality
 
 logger = logging.getLogger(__name__)
@@ -167,7 +168,7 @@ def _convert_to_api_response(
 # ENDPOINTS - FIX #3: company_id as primary lookup
 # ============================================
 
-@router.get("/api/companies/{company_id}/contacts", response_model=ContactsListResponse)
+@router.get("/api/companies/{company_id}/contacts", response_model=ApiResponse[ContactsListResponse])
 async def get_company_contacts(
     company_id: str,
     match_quality: MatchQualityPublic = Query(
@@ -270,7 +271,8 @@ async def get_company_contacts(
             job_signals=job_signals,  # Phase 2: Pass extracted signals
         )
 
-        return _convert_to_api_response(response, service)
+        # TD1-7: Wrap list-style endpoint response.
+        return ApiResponse(data=_convert_to_api_response(response, service))
 
     except HTTPException:
         raise
@@ -283,7 +285,7 @@ async def get_company_contacts(
         )
 
 
-@router.get("/api/companies/by-name/{company_name}/contacts", response_model=ContactsListResponse)
+@router.get("/api/companies/by-name/{company_name}/contacts", response_model=ApiResponse[ContactsListResponse])
 async def get_llm_company_contacts(
     company_name: str,
     match_quality: MatchQualityPublic = Query(
@@ -351,7 +353,8 @@ async def get_llm_company_contacts(
             job_signals=job_signals,  # Phase 2
         )
 
-        return _convert_to_api_response(response, service)
+        # TD1-7: Wrap list-style endpoint response.
+        return ApiResponse(data=_convert_to_api_response(response, service))
 
     except HTTPException:
         raise

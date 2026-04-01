@@ -115,8 +115,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         method: 'GET',
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      setCompanies(data.companies || []);
-      debugLog('📊 Fetched saved companies:', data.companies?.length || 0);
+      // TD1-7: List endpoints return {data, count}.
+      setCompanies(data.data || []);
+      debugLog('📊 Fetched saved companies:', data.data?.length || 0);
     } catch (err) {
       debugError('Error fetching saved companies:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to fetch saved companies');

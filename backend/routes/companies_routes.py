@@ -24,6 +24,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.settings import settings
 from middleware.auth import get_current_user
+from models.api_response import ApiListResponse
 from models.profile import get_candidate_and_brief_from_profile
 from utils.db_auth import get_user_profile
 from utils.enrichment_cache import EnrichmentCache
@@ -349,14 +350,8 @@ async def get_saved_companies(request: Request, limit: int = 100):
 
         public_rows = [saved_company_row_for_public_api(c) for c in companies]
 
-        return {
-            "success": True,
-            "companies": public_rows,
-            "total": len(public_rows),
-            "status_counts": status_counts,
-            "match_quality_breakdown": breakdown,
-            "user_email": current_user.email,
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=public_rows, count=len(public_rows))
         
     except HTTPException:
         raise
@@ -440,36 +435,8 @@ async def browse_companies(
             f"skills_match={ad.get('skills_match', 0)}"
         )
 
-        return {
-            "success": True,
-            "action": "show_companies",
-            "companies": result.companies,
-            "total": result.total,
-            "enriched": result.enriched,
-            "apply_now_distribution": result.apply_now_distribution,
-            "searchContext": {
-                "intent": "browse_companies",
-                "filters": {
-                    "industry": effective_industry,
-                    "search": search,
-                    "sort": sort
-                },
-                "target_industry": result.normalized_term or effective_industry
-            },
-            "filters_applied": {
-                "sort": sort,
-                "industry": effective_industry,
-                "search": search,
-                "enrich": enrich
-            },
-            # ============================================================
-            # SERVER-DRIVEN FEATURE FLAGS (consistent with chat endpoint)
-            # Controls which UI elements the frontend should display
-            # ============================================================
-            "features": {
-                "show_graph_enrich": settings.enable_graph_enrich
-            }
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=result.companies, count=int(result.total or len(result.companies)))
 
     except HTTPException:
         raise
@@ -782,19 +749,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
         public_companies = sanitize_companies_for_public_api(enriched_companies)
         apply_now_distribution = compute_apply_now_distribution(public_companies)
 
-        response = {
-            "success": True,
-            "request_id": request_id,
-            "companies": public_companies,
-            "total": len(public_companies),
-            "enriched": True,
-            "apply_now_distribution": apply_now_distribution,
-            "profile_filters": {
-                "target_industry": target_industry,
-                "target_location": target_location,
-                "target_company_type": target_company_type,
-            }
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        response = ApiListResponse(data=public_companies, count=len(public_companies))
 
         logger.info(f"✅ PROFILE_MATCHES [{request_id}]: Returning {len(enriched_companies)} enriched companies")
         return response

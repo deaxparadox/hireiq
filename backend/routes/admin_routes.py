@@ -17,6 +17,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.settings import settings
 from middleware.auth import get_current_user, AuthenticatedUser
+from models.api_response import ApiListResponse
 from utils.db_auth import is_database_available
 from utils.audit_log import log_audit_event, get_audit_events
 
@@ -213,11 +214,8 @@ async def get_all_users(request: Request):
             })
 
         logger.info(f"✅ ADMIN: Listed {len(users)} users")
-        return {
-            "success": True,
-            "users": users,
-            "total": len(users)
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=users, count=len(users))
 
     except HTTPException:
         raise
@@ -251,13 +249,8 @@ async def get_audit_logs(
             action_filter=action_filter,
             actor_filter=actor_filter,
         )
-        return {
-            "success": True,
-            "logs": result["logs"],
-            "total": result["total"],
-            "limit": limit,
-            "offset": offset
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=result["logs"], count=int(result["total"]))
     except (RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; audit log queries can fail for expected runtime/shape issues.
         logger.error("❌ ADMIN GET_AUDIT_LOGS FAILED: %s", str(e))

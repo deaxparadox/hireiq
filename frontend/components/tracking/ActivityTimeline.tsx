@@ -184,14 +184,19 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
+      // TD1-7: List endpoints return {data, count}.
+      const items: Activity[] = data.data || [];
+      const totalCount: number = typeof data.count === 'number' ? data.count : items.length;
+      const derivedHasMore = (currentOffset + items.length) < totalCount;
+
       if (reset) {
-        setActivities(data.activities);
+        setActivities(items);
       } else {
-        setActivities(prev => [...prev, ...data.activities]);
+        setActivities(prev => [...prev, ...items]);
       }
 
-      setHasMore(data.has_more);
-      setOffset(currentOffset + data.activities.length);
+      setHasMore(derivedHasMore);
+      setOffset(currentOffset + items.length);
     } catch (err) {
       debugError('Error fetching activities:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to load activities');

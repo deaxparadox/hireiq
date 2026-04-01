@@ -99,7 +99,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       const data: any = await apiClient(url, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      setReminders(data.reminders);
+      // TD1-7: List endpoints return {data, count}.
+      setReminders(data.data || []);
     } catch (err) {
       debugError('Error fetching reminders:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to load reminders');

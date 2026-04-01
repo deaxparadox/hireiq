@@ -89,7 +89,8 @@ export default function AdminUsersPage() {
       const data: any = await apiClient('/admin/users', {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      setUsers(data.users || []);
+      // TD1-7: List endpoints return {data, count}.
+      setUsers(data.data || []);
     } catch (err) {
       setError('Failed to connect to server');
     } finally {

@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from config.settings import settings
 from middleware.auth import get_current_user
+from models.api_response import ApiListResponse
 
 # Import ontology system for profession detection (used by helper functions)
 try:
@@ -165,11 +166,8 @@ async def get_shortlisted_jobs(request: Request):
         
         logger.info(f"✅ SHORTLIST_GET: Retrieved {len(shortlisted_jobs)} jobs for user {user_id}")
         
-        return {
-            "shortlisted_jobs": shortlisted_jobs,
-            "count": len(shortlisted_jobs),
-            "message": f"Retrieved {len(shortlisted_jobs)} shortlisted jobs"
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=shortlisted_jobs, count=len(shortlisted_jobs))
         
     except HTTPException:
         raise

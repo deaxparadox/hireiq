@@ -20,6 +20,7 @@ from models.profile import (
     SearchBrief,
     PrivateFactSheet,
 )
+from models.api_response import ApiListResponse
 from utils.db_auth import (
     sync_profile_to_database,
     get_user_profile,
@@ -204,12 +205,8 @@ async def get_user_conversations_endpoint(request: Request, limit: int = 10):
 
         logger.info(f"   - Found: {len(conversations)} conversations")
 
-        return {
-            "conversations": conversations,
-            "user_email": current_user.email,
-            "total": len(conversations),
-            "limit": limit
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=conversations, count=len(conversations))
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; conversations fetch can fail for expected transport/DB issues.

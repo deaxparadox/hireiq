@@ -20,6 +20,7 @@ from fastapi import APIRouter, HTTPException, Request, Query
 from pydantic import BaseModel, EmailStr
 
 from middleware.auth import get_current_user
+from models.api_response import ApiListResponse
 from services.email.email_service import email_service
 from services.outreach import OutreachLimiterService
 
@@ -161,7 +162,7 @@ async def send_email(
         raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
 
 
-@router.get("/sent", response_model=SentEmailsResponse)
+@router.get("/sent", response_model=ApiListResponse[SentEmail])
 async def get_sent_emails(
     request: Request,
     company_id: Optional[str] = Query(None, description="Filter by company ID"),
@@ -206,10 +207,8 @@ async def get_sent_emails(
             for e in emails
         ]
 
-        return SentEmailsResponse(
-            emails=sent_emails,
-            total_count=len(sent_emails),
-        )
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=sent_emails, count=len(sent_emails))
 
     except HTTPException:
         raise

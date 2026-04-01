@@ -27,6 +27,13 @@ export type ApiResult<T> =
   | { ok: true; status: number; data: T }
   | { ok: false; status: number; error: ApiError };
 
+// TD1-7: Standard list response wrapper from backend.
+export type ApiListResponse<T> = {
+  data: T[];
+  count: number;
+  error?: string | null;
+};
+
 function buildUrl(path: string): string {
   if (!path) return API_URL;
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
@@ -120,5 +127,13 @@ export async function apiClientResult<T = unknown>(
     const err = new ApiError(e instanceof Error ? e.message : 'Network error', 0, e);
     return { ok: false, status: 0, error: err };
   }
+}
+
+// TD1-7: Convenience helper for list endpoints returning {data, count}.
+export async function apiClientList<T = unknown>(
+  path: string,
+  options: ApiClientOptions = {}
+): Promise<ApiListResponse<T>> {
+  return await apiClient<ApiListResponse<T>>(path, options);
 }
 

@@ -90,7 +90,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       const data: any = await apiClient('/api/companies/saved', {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      const list = data.companies || data.saved_companies || [];
+      // TD1-7: List endpoints return {data, count}.
+      const list = data.data || [];
       const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
       setSavedCompanyIds(ids);
       debugLog('📋 Loaded saved companies:', ids.length);
@@ -262,7 +263,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         method: 'GET',
         headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
       });
-      setCompanies(data.companies || []);
+      // TD1-7: List endpoints return {data, count}.
+      setCompanies(data.data || []);
     } catch (err) {
       debugError('Error fetching companies:', err);
       setError('Unable to load companies');

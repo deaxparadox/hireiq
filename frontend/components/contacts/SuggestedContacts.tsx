@@ -108,10 +108,12 @@ export default function SuggestedContacts({
 
       debugLog('🌐 Fetching from endpoint:', endpoint);
 
-      const data: ContactsApiResponse = await apiClient(endpoint, {
+      const wrapped: { data: ContactsApiResponse } = await apiClient(endpoint, {
         method: 'GET',
       });
 
+      // TD1-7: Contacts endpoints are wrapped in {data}.
+      const data = wrapped.data;
       debugLog('📥 Received contacts:', data.company_name, data.contacts.length, data.contacts.map(c => c.full_name));
 
       setContacts(data.contacts);

@@ -43,6 +43,7 @@ from models.tracking import (
     ReminderListResponse,
     TrackingSummary,
 )
+from models.api_response import ApiListResponse
 
 logger = logging.getLogger(__name__)
 
@@ -137,7 +138,7 @@ def format_reminder_for_response(
 # ACTIVITIES ENDPOINTS
 # ============================================
 
-@router.get("/activities", response_model=ActivityListResponse)
+@router.get("/activities", response_model=ApiListResponse[ActivityResponse])
 async def list_activities(
     request: Request,
     company_id: Optional[str] = Query(None, description="Filter by company ID"),
@@ -192,13 +193,8 @@ async def list_activities(
         # Format responses
         formatted = [format_activity_for_response(a) for a in activities]
 
-        return ActivityListResponse(
-            activities=formatted,
-            total_count=total_count,
-            page=(offset // limit) + 1,
-            per_page=limit,
-            has_more=(offset + limit) < total_count,
-        )
+        # TD1-7: Standardize list endpoints to {data, count}. Frontend can derive has_more via offset/limit.
+        return ApiListResponse(data=formatted, count=total_count)
 
     except HTTPException:
         raise
@@ -266,7 +262,7 @@ async def create_activity(
 # REMINDERS ENDPOINTS
 # ============================================
 
-@router.get("/reminders", response_model=ReminderListResponse)
+@router.get("/reminders", response_model=ApiListResponse[ReminderResponse])
 async def list_reminders(
     request: Request,
     status: Optional[ReminderStatus] = Query(None, description="Filter by status"),
@@ -312,12 +308,8 @@ async def list_reminders(
         pending_count = sum(1 for r in formatted if r.status == ReminderStatus.PENDING)
         overdue_count = sum(1 for r in formatted if r.is_overdue)
 
-        return ReminderListResponse(
-            reminders=formatted,
-            total_count=len(formatted),
-            pending_count=pending_count,
-            overdue_count=overdue_count,
-        )
+        # TD1-7: Standardize list endpoints to {data, count}. Summary stats are derived client-side.
+        return ApiListResponse(data=formatted, count=len(formatted))
 
     except HTTPException:
         raise

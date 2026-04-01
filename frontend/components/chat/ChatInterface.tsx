@@ -103,7 +103,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       const data: any = await apiClient('/api/companies/saved', {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      const list = data.companies || data.saved_companies || [];
+      // TD1-7: List endpoints return {data, count}.
+      const list = data.data || [];
       const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
       setSavedCompanyIds(ids);
     } catch (error) {
