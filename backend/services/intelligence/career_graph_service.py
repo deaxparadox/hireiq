@@ -579,7 +579,10 @@ class CareerGraphService:
         if not settings.graph_edge_explanations_enabled:
             return None
 
-        if not company.get("industry_key"):
+        from services.search.ontology_translator import resolve_industry_key
+
+        resolved_key = company.get("industry_key") or resolve_industry_key(company.get("industry"))
+        if not resolved_key:
             return None
 
         try:
@@ -587,7 +590,7 @@ class CareerGraphService:
             if not cache or not cache.is_loaded():
                 return None
 
-            company_industry = company["industry_key"]
+            company_industry = resolved_key
             company_name = company.get("name", "this company")
             parts = []
 

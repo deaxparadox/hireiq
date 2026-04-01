@@ -158,6 +158,67 @@ ONET_TO_PROFESSION: Dict[str, str] = {
 }
 
 
+_LINKEDIN_SUFFIXES = (
+    " and Services", " Services", " & Services", " Products",
+    " and Supplies", " and Mining", " and Tobacco",
+)
+
+
+def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
+    """
+    Resolve a LinkedIn industry string to an ontology industry key.
+
+    Uses the ontology cache (9,200+ synonyms) as the canonical resolver.
+    Falls back to stripping common LinkedIn suffixes and token matching.
+
+    Examples:
+        "Financial Services"                   → "finance_insurance"
+        "Information Technology and Services"   → "information"
+        "Computer Software"                    → "information"  (via synonym)
+        None                                   → None
+
+    Returns None if unresolvable (graph ranking gracefully skips).
+    """
+    if not linkedin_industry:
+        return None
+
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        if not cache or not cache.is_loaded():
+            return _resolve_industry_key_fallback(linkedin_industry)
+    except Exception:
+        return _resolve_industry_key_fallback(linkedin_industry)
+
+    # 1. Try exact lookup (handles "Financial Services", "Banking", etc.)
+    result = cache.lookup_term(linkedin_industry, "industry")
+    if result:
+        return result["key"]
+
+    # 2. Strip common LinkedIn suffixes and retry
+    for suffix in _LINKEDIN_SUFFIXES:
+        if linkedin_industry.endswith(suffix):
+            stripped = linkedin_industry[: -len(suffix)]
+            result = cache.lookup_term(stripped, "industry")
+            if result:
+                return result["key"]
+
+    # 3. Token fallback via INDUSTRY_TO_CATEGORIES keys
+    return _resolve_industry_key_fallback(linkedin_industry)
+
+
+def _resolve_industry_key_fallback(industry: str) -> Optional[str]:
+    """Last-resort fallback: normalize and check INDUSTRY_TO_CATEGORIES keys."""
+    key = _norm_key(industry)
+    if key in INDUSTRY_TO_CATEGORIES:
+        return key
+    # Try partial token match against known keys
+    for known_key in INDUSTRY_TO_CATEGORIES:
+        if known_key in key or key in known_key:
+            return known_key
+    return None
+
+
 def _norm_key(value: Optional[str]) -> str:
     """Normalize ontology keys for map lookups."""
     return (value or "").strip().lower().replace(" ", "_")

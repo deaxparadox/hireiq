@@ -120,13 +120,16 @@ def apply_graph_ranking(
 
         graph_service = get_career_graph_service()
 
-        # Prepare companies for rank_companies() which expects specific field names
+        # Resolve LinkedIn industry strings to ontology keys at batch level
+        from services.search.ontology_translator import resolve_industry_key
+
         companies_for_ranking = []
         for company in companies:
+            industry_key = resolve_industry_key(company.get("industry"))
             companies_for_ranking.append({
                 "company_id": company.get("company_id") or company.get("id", ""),
-                "company_name": company.get("company_name") or company.get("name", ""),
-                "industry_key": company.get("industry_key", ""),
+                "company_name": company.get("name") or company.get("company_name", ""),
+                "industry_key": industry_key or "",
             })
 
         # Call the graph service to rank companies

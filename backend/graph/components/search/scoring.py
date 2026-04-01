@@ -31,6 +31,7 @@ from graph.components.search.utils import (
 )
 from core.field_coverage import DYNAMIC_FIELDS
 from services.enrichment.explainability_service import get_explainability_engine
+from services.search.ontology_translator import resolve_industry_key
 
 logger = logging.getLogger(__name__)
 
@@ -494,8 +495,9 @@ def _calculate_key_based_bonus(
     # - Name match: 100%, Industries array: 80%, Desc+producer: 60%, Desc only: 30%
     # ═══════════════════════════════════════════════════════════════
     industry_key = normalized_keys.get("target_industry")
+    company_industry_key = resolve_industry_key(company.get("industry"))
     industry_provenance = get_match_provenance(
-        company.get("industry_key"),
+        company_industry_key,
         industry_key
     )
     bonuses["industry_provenance"] = industry_provenance
@@ -535,7 +537,7 @@ def _calculate_key_based_bonus(
         bonuses["industry_key_bonus"] = base_bonus * provenance_mult
         logger.debug(
             f"Key bonus: industry {industry_provenance} match "
-            f"(query={industry_key}, company={company.get('industry_key')}) "
+            f"(query={industry_key}, company={company_industry_key}) "
             f"weight={provenance_mult:.2f} → +{bonuses['industry_key_bonus']:.2f}"
         )
         if is_explicit("target_industry") or is_explicit("industry"):
