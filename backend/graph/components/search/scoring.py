@@ -554,75 +554,24 @@ def _calculate_key_based_bonus(
     bonuses["location_provenance"] = None
 
     # ═══════════════════════════════════════════════════════════════
-    # 3. Career level match (+0.10 base × provenance multiplier)
+    # 3. Career level match — DISABLED (career_level_key removed in Sprint 2b)
+    # Will be re-enabled in M0a SC-3 with runtime derivation from job.seniority
     # ═══════════════════════════════════════════════════════════════
-    career_level = normalized_keys.get("career_level")
-    career_provenance = get_match_provenance(
-        company.get("career_level_key"),
-        career_level
-    )
-    bonuses["career_level_provenance"] = career_provenance
-
-    if career_provenance:
-        base_bonus = 0.10
-        provenance_mult = PROVENANCE_BONUS.get(career_provenance, 0.0)
-        bonuses["career_level_key_bonus"] = base_bonus * provenance_mult
-        logger.debug(
-            f"Key bonus: career_level {career_provenance} match "
-            f"(query={career_level}, company={company.get('career_level_key')}) "
-            f"+{bonuses['career_level_key_bonus']:.2f}"
-        )
-        if is_explicit("career_level"):
-            bonuses["career_level_explicit_boost"] = 0.05 * provenance_mult
-            logger.debug(
-                f"EXPLICIT BOOST: career_level +{bonuses['career_level_explicit_boost']:.2f} "
-                f"(total {bonuses['career_level_key_bonus'] + bonuses['career_level_explicit_boost']:.2f})"
-            )
 
     # ═══════════════════════════════════════════════════════════════
-    # 4. Profession overlap (+0.08 base, +0.04 explicit boost)
+    # 4. Profession overlap — DISABLED (profession_keys removed in Sprint 2b)
+    # Will be re-enabled in M0a via ontology-powered role matching
     # ═══════════════════════════════════════════════════════════════
-    prof_keys = normalized_keys.get("profession")
-    if prof_keys:
-        if isinstance(prof_keys, str):
-            prof_keys = [prof_keys]
-        company_profs = company.get("profession_keys") or []
-        if company_profs and any(p in company_profs for p in prof_keys):
-            bonuses["profession_keys_bonus"] = 0.08
-            logger.debug(f"Key bonus: profession_keys overlap ({prof_keys} ∩ {company_profs}) +0.08")
-            if is_explicit("target_role") or is_explicit("profession"):
-                bonuses["profession_explicit_boost"] = 0.04
-                logger.debug(f"EXPLICIT BOOST: profession +0.04 (total 0.12)")
 
     # ═══════════════════════════════════════════════════════════════
-    # 5. Language overlap (+0.06 base, +0.03 explicit boost)
+    # 5. Language overlap — DISABLED (language_keys removed in Sprint 2b)
+    # Language matching now handled via fact_filter_service (job.language)
     # ═══════════════════════════════════════════════════════════════
-    lang_keys = normalized_keys.get("language") or normalized_keys.get("working_language")
-    if lang_keys:
-        if isinstance(lang_keys, str):
-            lang_keys = [lang_keys]
-        company_langs = company.get("language_keys") or company.get("working_languages") or []
-        if company_langs and any(l in company_langs for l in lang_keys):
-            bonuses["language_keys_bonus"] = 0.06
-            logger.debug(f"Key bonus: language_keys overlap ({lang_keys} ∩ {company_langs}) +0.06")
-            if is_explicit("working_language") or is_explicit("language"):
-                bonuses["language_explicit_boost"] = 0.03
-                logger.debug(f"EXPLICIT BOOST: language +0.03 (total 0.09)")
 
     # ═══════════════════════════════════════════════════════════════
-    # 6. Skills overlap (+0.06 base, +0.03 explicit boost)
+    # 6. Skills overlap — DISABLED (skill_ids removed in Sprint 2b)
+    # Skills matching now handled via tiering (job.tags vs resume_skills)
     # ═══════════════════════════════════════════════════════════════
-    skill_ids = normalized_keys.get("skills") or normalized_keys.get("skill_ids")
-    if skill_ids:
-        if isinstance(skill_ids, str):
-            skill_ids = [skill_ids]
-        company_skills = company.get("skill_ids") or []
-        if company_skills and any(s in company_skills for s in skill_ids):
-            bonuses["skill_ids_bonus"] = 0.06
-            logger.debug(f"Key bonus: skill_ids overlap ({skill_ids} ∩ {company_skills}) +0.06")
-            if is_explicit("skills"):
-                bonuses["skills_explicit_boost"] = 0.03
-                logger.debug(f"EXPLICIT BOOST: skills +0.03 (total 0.09)")
 
     # Calculate explicit boost total
     bonuses["explicit_boost_total"] = (
@@ -786,7 +735,7 @@ def calculate_simple_score(
         ]
 
         if valid_keywords:
-            company_text = f"{company.get('description', '')} {' '.join(company.get('skills', []) or [])} {' '.join(company.get('categories', []) or [])}".lower()
+            company_text = f"{company.get('description', '')} {' '.join(company.get('specialties', []) or [])} {' '.join(company.get('categories', []) or [])}".lower()
             keyword_matches = sum(1 for kw in valid_keywords if kw.lower() in company_text)
             if keyword_matches > 0:
                 refinement_bonus = min(0.15, keyword_matches * 0.05)  # Cap at 0.15
@@ -846,7 +795,7 @@ def _calculate_industry_match(company: Dict, profile: Dict) -> float:
     """Calculate industry match score (max 0.25)"""
     company_industry = safe_lower(company.get("industry", ""))
     target_industry = safe_lower(profile.get("target_industry", ""))
-    current_industry = safe_lower(profile.get("current_industry", ""))
+    current_industry = safe_lower(profile.get("target_industry", ""))  # fallback same field
 
     if not company_industry:
         return 0.0
@@ -872,7 +821,7 @@ def _calculate_industry_match(company: Dict, profile: Dict) -> float:
 def _calculate_location_match(company: Dict, profile: Dict) -> float:
     """Calculate location match score (max 0.15)"""
     company_location = safe_lower(company.get("location", ""))
-    preferred_location = safe_lower(profile.get("preferred_location", "") or profile.get("location", ""))
+    preferred_location = safe_lower(profile.get("target_location", "") or profile.get("location", ""))
 
     if not company_location or not preferred_location:
         return 0.0
@@ -894,8 +843,8 @@ def _calculate_location_match(company: Dict, profile: Dict) -> float:
 
 def _calculate_tech_overlap(company: Dict, profile: Dict) -> float:
     """Calculate skill/category overlap score (max 0.15)."""
-    company_tech = company.get("skills", []) or company.get("categories", [])
-    user_skills = profile.get("skills", "")
+    company_tech = company.get("specialties", []) or company.get("categories", [])
+    user_skills = profile.get("resume_skills", "")
 
     if not company_tech:
         return 0.0
@@ -934,8 +883,8 @@ def _calculate_review_bonus(company: Dict) -> float:
 
 def _calculate_work_env_match(company: Dict, profile: Dict) -> float:
     """Calculate work environment match score (max 0.10)"""
-    work_env = safe_lower(company.get("remote_work_policy", ""))
-    work_preference = safe_lower(profile.get("work_preference", "") or profile.get("preferred_work_env", ""))
+    work_env = ""  # No company-level remote policy field in schema
+    work_preference = safe_lower(profile.get("remote_preference", ""))
 
     if not work_env:
         return 0.0

@@ -194,15 +194,15 @@ class FactFilterService:
                 language=job.get("language"),
                 level=job.get("level") or job.get("seniority"),
                 location=job.get("location"),
-                work_arrangement=job.get("work_arrangement"),
-                remote_region=job.get("remote_region"),
+                work_arrangement=None,  # No work_arrangement field in jobs schema
+                remote_region=None,  # No remote_region field in jobs schema
                 salary_min=job.get("salary_min"),
                 salary_max=job.get("salary_max"),
                 # Pass-through fields for job display (Apply & Track functionality)
                 source_url=job.get("source_url"),
                 posted_at=job.get("posted_at"),
                 last_seen_at=job.get("last_seen_at"),
-                tags=job.get("tags") or job.get("required_skills"),
+                tags=job.get("tags"),
                 # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
                 company_size=job.get("company_size"),
             )

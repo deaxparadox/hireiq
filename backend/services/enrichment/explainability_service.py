@@ -162,14 +162,11 @@ class TemplateGenerator:
                 return "generic"
         
         elif dimension == "compensation_package":
-            # Use real Supabase fields (removed phantom compensation_competitiveness_score)
-            funding_status = company.get("funding_status", {})
-            if isinstance(funding_status, dict):
-                stage = funding_status.get("stage", "").lower()
-                if "series-c" in stage or "series-d" in stage or "ipo" in stage:
-                    return "well_funded"
-                elif "series" in stage:
-                    return "series_funding"
+            funding_stage = (company.get("funding_stage") or "").lower()
+            if "series-c" in funding_stage or "series-d" in funding_stage or "ipo" in funding_stage:
+                return "well_funded"
+            elif "series" in funding_stage:
+                return "series_funding"
 
             # Sprint 2b: company_type removed; use ticker presence as public-company hint.
             if company.get("ticker"):
@@ -269,8 +266,8 @@ class TemplateGenerator:
             "{role}": context.get("role", "your role"),
             "{funding_stage}": funding_stage,
             "{funding_amount}": self._format_funding(funding_amount),
-            "{company_age}": str(2024 - company.get("founded_year", 2020)),
-            "{mission}": company.get("mission", "making an impact"),
+            "{company_age}": str(2024 - int(company.get("founded_year") or 2020)),
+            "{mission}": "making an impact",
             "{domain}": context.get("domain", "your field"),
             "{technologies}": context.get("technologies", "modern tools"),
             "{skills}": context.get("user_skills", "technical"),
@@ -675,14 +672,12 @@ class InsightGenerator:
         
         user_role = user_profile.get("current_role", "")
         user_experience = user_profile.get("years_experience", 0)
-        company_stage = company.get("stage", "unknown")
-        
-        if user_experience < 2 and company_stage == "startup":
+        company_stage = (company.get("funding_stage") or "unknown").lower()
+
+        if user_experience < 2 and "seed" in company_stage:
             return "Good learning opportunity but may lack structured mentorship"
-        elif user_experience > 10 and company_stage == "early_stage":
+        elif user_experience > 10 and ("seed" in company_stage or "series-a" in company_stage):
             return "Excellent opportunity to have significant impact and leadership"
-        elif user_role and any(role in company.get("open_roles", []) for role in [user_role]):
-            return "Strong role alignment with current openings"
         else:
             return "Generally good fit based on your background"
     
@@ -690,10 +685,9 @@ class InsightGenerator:
         """Identify growth opportunities at the company"""
         opportunities = []
 
-        funding_status = company.get("funding_status", {})
+        funding_stage = (company.get("funding_stage") or "").lower()
 
-        # Check for recent funding
-        if isinstance(funding_status, dict) and funding_status.get("date"):
+        if "series" in funding_stage:
             opportunities.append("Recent funding enables new initiatives")
 
         return opportunities

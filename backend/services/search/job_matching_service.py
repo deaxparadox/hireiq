@@ -326,7 +326,7 @@ def compute_job_relevance_reason(
 
         # Chat query yielded zero matches - fallback to profile skills before generic fallback
         if user_profile and isinstance(user_profile, dict):
-            skills = user_profile.get("skills", [])
+            skills = user_profile.get("resume_skills", [])
             if skills and isinstance(skills, list):
                 matching_skills = []
                 for skill in skills[:10]:
@@ -339,7 +339,7 @@ def compute_job_relevance_reason(
     # Priority 2: Matches origin - match against user profile
     if effective_origin == "matches" and user_profile:
         target_role = user_profile.get("target_role", "")
-        skills = user_profile.get("skills", [])
+        skills = user_profile.get("resume_skills", [])
 
         # Check if target_role matches job title
         if target_role:
@@ -384,7 +384,7 @@ def compute_job_relevance_reason(
             if target_role and target_role.lower() in job_title.lower():
                 return f"Matches role interest: {target_role}"
 
-            skills = user_profile.get("skills", [])
+            skills = user_profile.get("resume_skills", [])
             if skills:
                 for skill in skills[:5]:
                     if isinstance(skill, str) and _skill_matches_text(skill, job_text):

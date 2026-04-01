@@ -588,7 +588,7 @@ class CareerGraphService:
                 return None
 
             company_industry = company["industry_key"]
-            company_name = company.get("company_name", "this company")
+            company_name = company.get("name", "this company")
             parts = []
 
             # Check P→I path (profession to industry)

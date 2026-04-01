@@ -158,7 +158,7 @@ HOW:
 
 **Problem Solved:** 46% of new hires fail within 18 months due to poor alignment.
 
-**Inspiration:** Jack & Jill, MeetDex (Dex), Eightfold AI
+**Inspiration:** Akira & Arika, MeetDex (Dex), Eightfold AI
 
 ---
 
@@ -241,7 +241,7 @@ Future: Infer MATLAB, control systems, testing, aerospace, etc.
 | LinkedIn | Volume, network | Discovery + truth |
 | Indeed | Aggregation, search | Matching intelligence |
 | Eightfold AI | Enterprise HR, internal mobility | Consumer-first, career paths |
-| Jack & Jill | Conversational matching | Discovery + hard constraints |
+| Akira & Arika | Conversational matching | Discovery + hard constraints |
 | MeetDex | Motivation matching | Broader than just motivation |
 
 **Our unique position:** Discovery engine with honest constraints.

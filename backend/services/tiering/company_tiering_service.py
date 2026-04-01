@@ -696,8 +696,9 @@ class CompanyTieringService:
         company_by_id = {(c.get("id") or c.get("company_id")): c for c in verified_companies if (c.get("id") or c.get("company_id"))}
         for cid, company_jobs in jobs_by_company.items():
             company = company_by_id.get(cid) or {}
-            # Sprint 2b: employee_count-based sizing removed from canonical company schema.
-            size_cat = company.get("company_stage") or company.get("target_company_type") or company.get("size")
+            # Sprint 2b: derive size category from employees_min/max
+            emp_min = company.get("employees_min") or 0
+            size_cat = "enterprise" if emp_min > 1000 else "mid_market" if emp_min > 200 else "startup" if emp_min > 0 else None
             for job in company_jobs:
                 if size_cat and "company_size" not in job:
                     job["company_size"] = size_cat
@@ -1280,7 +1281,7 @@ class CompanyTieringService:
 
                 # Career level: MUST if explicit
                 if not exclude and "career_level" in explicit_fields and career_level:
-                    job_level = job.get("seniority") or job.get("seniority_level") or job.get("career_level")
+                    job_level = job.get("seniority")
                     if not _is_level_compatible(career_level, job_level):
                         exclude = True
 
@@ -1493,13 +1494,10 @@ class CompanyTieringService:
             "specialties": company.get("specialties"),
             "employees_min": company.get("employees_min"),
             "employees_max": company.get("employees_max"),
-            "open_job_count": company.get("open_job_count"),
-            "salary_range": company.get("salary_range"),
             "location_data": company.get("location_data"),
             "company_name_full": company.get("company_name_full"),
             "description_short": company.get("description_short"),
             "ticker": company.get("ticker"),
-            "language": company.get("language"),
             "match_reasons": company.get("match_reasons"),
             "positioning_advice": company.get("positioning_advice"),
             "career_intelligence": company.get("career_intelligence"),

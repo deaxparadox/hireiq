@@ -551,12 +551,12 @@ async def get_profile_matches(request: Request, limit: int = 10):
                 detail="Profile missing target_industry. Please update your profile to see matches."
             )
 
-        target_location = profile.get("target_location") or profile.get("preferred_location") or profile.get("location")
-        target_company_type = profile.get("target_company_type") or profile.get("preferred_company_type")
+        target_location = profile.get("target_location")
+        target_company_type = profile.get("target_company_type")
         target_role = profile.get("target_role")
         # Additional profile fields for full key-based scoring
-        career_level = profile.get("career_level") or profile.get("experience_level")
-        working_languages = profile.get("working_languages") or profile.get("languages") or []
+        career_level = None  # Derived at runtime, not a DB column
+        working_languages = profile.get("working_language_pref") or []
         # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
         profile_skills = profile.get("resume_skills") or []
 

@@ -2,7 +2,7 @@
 
 **Date:** 2026-01-16
 **Status:** Future Phase (after Hard Constraint Filtering + Discovery Intelligence)
-**Inspired By:** Jack & Jill, MeetDex (Dex), Eightfold AI
+**Inspired By:** Akira & Arika, MeetDex (Dex), Eightfold AI
 
 ---
 
