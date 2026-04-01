@@ -78,6 +78,7 @@ class ReminderStatus(str, Enum):
 class CompanyStatus(str, Enum):
     """Application status for saved companies."""
     INTERESTED = "interested"
+    CONTACTED = "contacted"  # TD1-9: Align with frontend type + companies_routes.py allowed_statuses
     APPLIED = "applied"
     INTERVIEWING = "interviewing"
     OFFER = "offer"

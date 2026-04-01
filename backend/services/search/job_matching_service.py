@@ -671,7 +671,7 @@ def filter_jobs_by_tier_constraints(
             if required_skills:
                 if isinstance(required_skills, str):
                     required_skills = [required_skills]
-                job_skills = []
+                job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
                 job_skills_lower = [str(s).lower() for s in job_skills if s]
                 required_skills_lower = [str(s).lower() for s in required_skills if s]
                 # At least one skill must match
@@ -950,7 +950,7 @@ def _score_jobs_by_context(
                 reasons.append("level match")
 
         # 3. Skills overlap (2 points for 2+, 1 for 1)
-        job_skills = []
+        job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
         job_skills_set = set(str(s).lower() for s in job_skills if s)
 
         if user_skills_set and job_skills_set:

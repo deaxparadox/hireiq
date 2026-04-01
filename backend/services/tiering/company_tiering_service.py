@@ -265,8 +265,8 @@ def is_skills_match(
     if not user_skills:
         return False
 
-    # Get job's required skills
-    job_skills = []
+    # Get job's required skills (TD1-11: wire jobs.tags from Supabase)
+    job_skills = job.get("tags") or []
     if not job_skills:
         return False
 
@@ -307,8 +307,8 @@ def classify_job(
         return MatchClass.ROLE, f"Matches your target role: {target_role}"
 
     # Priority 2: Skills match (no role) → Tier B
-    # Use adjacency-aware matching
-    job_skills = []
+    # Use adjacency-aware matching (TD1-11: wire jobs.tags from Supabase)
+    job_skills = job.get("tags") or []
     if job_skills and user_skills:
         match_result = compute_skill_match_score(user_skills, job_skills)
         if match_result["score"] >= 2:
@@ -334,7 +334,7 @@ def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str
 
     SKILL ADJACENCY (2026-01-15): Now includes adjacent matches.
     """
-    job_skills = []
+    job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
     if not job_skills or not user_skills:
         return []
 
