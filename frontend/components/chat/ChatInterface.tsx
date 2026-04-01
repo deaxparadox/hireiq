@@ -8,6 +8,7 @@ import { useToast } from '../ui/Toast';
 import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { Virtuoso } from 'react-virtuoso';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -162,15 +163,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
   }, [fileUploadTrigger]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(() => {
-    if (hasMessages) {
-      scrollToBottom();
-    }
-  }, [messages, isTyping, hasMessages]);
+  // TD1-8: Message list auto-scroll is handled by Virtuoso (followOutput).
 
   const handleSend = async () => {
     if (!inputValue.trim() || !sessionId) return;
@@ -378,37 +371,47 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       {hasMessages && (
         <div className="flex-1 overflow-y-auto chat-messages-container chat-messages-enter">
           <div className="max-w-4xl mx-auto px-6 py-8">
-            <div className="space-y-4">
-              {messages.map((message, index) => {
-                // Hide actions on the first bot message (welcome message)
-                const isWelcomeMessage = index === 0 && message.type === 'bot';
-                return (
-                  <MessageBubble
-                    key={message.id}
-                    message={message}
-                    isUser={message.type === 'user'}
-                    showActions={!isWelcomeMessage}
-                    onEditMessage={handleEditMessage}
-                    onSaveCompany={handleSaveCompany}
-                    savedCompanyIds={savedCompanyIds}
-                    onSendMessage={(msg) => {
-                      setInputValue(msg);
-                      // Auto-send the message
-                      setTimeout(() => {
-                        sendMessage(msg);
-                      }, 100);
-                    }}
-                    userInitial={userInitial}
-                  />
-                );
-              })}
-              
-              {isTyping && (
-                <div className="mt-8">
-                  <TypingIndicator progress={progress} />
-                </div>
-              )}
-              <div ref={messagesEndRef} />
+            {/* TD1-8: Virtualize message list to avoid DOM bloat on long chats. */}
+            <div className="h-full">
+              <Virtuoso
+                data={messages}
+                followOutput="smooth"
+                initialTopMostItemIndex={Math.max(0, messages.length - 1)}
+                itemContent={(index, message) => {
+                  // Hide actions on the first bot message (welcome message)
+                  const isWelcomeMessage = index === 0 && message.type === 'bot';
+                  return (
+                    <div className={index === 0 ? '' : 'mt-4'}>
+                      <MessageBubble
+                        key={message.id || index}
+                        message={message}
+                        isUser={message.type === 'user'}
+                        showActions={!isWelcomeMessage}
+                        onEditMessage={handleEditMessage}
+                        onSaveCompany={handleSaveCompany}
+                        savedCompanyIds={savedCompanyIds}
+                        onSendMessage={(msg) => {
+                          setInputValue(msg);
+                          // Auto-send the message
+                          setTimeout(() => {
+                            sendMessage(msg);
+                          }, 100);
+                        }}
+                        userInitial={userInitial}
+                      />
+                    </div>
+                  );
+                }}
+                components={{
+                  Footer: () =>
+                    isTyping ? (
+                      <div className="mt-8">
+                        <TypingIndicator progress={progress} />
+                      </div>
+                    ) : null,
+                }}
+                style={{ height: '100%' }}
+              />
             </div>
           </div>
         </div>
