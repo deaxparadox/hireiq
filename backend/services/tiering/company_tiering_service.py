@@ -1286,6 +1286,7 @@ class CompanyTieringService:
                         exclude = True
 
                 # Work arrangement: MUST if explicit
+                # DEAD: jobs table has no work_arrangement column — never excludes. See M0a SC-5.
                 if not exclude and "work_arrangement" in explicit_fields and work_env:
                     job_arrangement = str(job.get("work_arrangement", "")).lower()
                     work_env_lower = str(work_env).lower()

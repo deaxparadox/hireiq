@@ -692,6 +692,8 @@ def filter_jobs_by_tier_constraints(
                     matches = False
 
         # Work arrangement constraint
+        # DEAD: jobs table has no work_arrangement column — always reads "".
+        # M0a SC-5 will add a PL-compatible approach (e.g., title/description inference).
         if "work_arrangement" in constraints or "work_preferences" in constraints:
             wa_constraint = constraints.get("work_arrangement", constraints.get("work_preferences", {}))
             required = wa_constraint.get("value")
@@ -836,6 +838,7 @@ def _score_jobs_by_context(
                     excluded_count["career_level"] += 1
 
             # Work arrangement: MUST if explicit
+            # DEAD: jobs table has no work_arrangement column — never excludes. See M0a SC-5.
             if not exclude and "work_arrangement" in explicit_fields and work_env:
                 job_arrangement = str(job.get("work_arrangement", "")).lower()
                 work_env_lower = str(work_env).lower()
@@ -979,6 +982,7 @@ def _score_jobs_by_context(
             score += 1 if is_visa_focused else 0
 
         # 6. Work environment match - NEW (2 points when explicit)
+        # DEAD: jobs table has no work_arrangement column — never scores. See M0a SC-5.
         if work_env:
             job_arrangement = str(job.get("work_arrangement", "")).lower()
             work_env_lower = str(work_env).lower()
