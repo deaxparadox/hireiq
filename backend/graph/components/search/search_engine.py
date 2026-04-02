@@ -130,11 +130,9 @@ from graph.components.search.filters import (
 
 # Import scoring functions (Phase 2: Simplified scoring, Phase 5: Ranking)
 from graph.components.search.scoring import (
-    calculate_simple_score,
     determine_match_quality,
     generate_score_explanation,
     # Phase 5: Moved from legacy.py
-    rank_companies,
     generate_comprehensive_explanation_advanced,
 )
 
@@ -203,9 +201,6 @@ _supabase_text_search = supabase_text_search
 _supabase_exact_match = supabase_exact_match
 _supabase_fuzzy_match = supabase_fuzzy_match
 _get_industry_variations = get_industry_variations
-# Phase 5: Scoring aliases (now imported from scoring.py)
-_rank_companies = rank_companies
-_generate_comprehensive_explanation = generate_comprehensive_explanation_advanced
 # Phase 6: LLM fallback aliases (now imported from llm_fallback.py)
 _llm_generate_companies = llm_generate_companies
 _validate_llm_company_data_types = validate_llm_company_data_types
@@ -433,63 +428,14 @@ async def _search_supabase_multi_strategy(
                 seen_ids.add(company_id)
                 unique_companies.append(company)
 
-        logger.info(f"📊 [{thread_id}] STAGE 2: Scoring {len(unique_companies)} unique candidates (from {len(all_companies)} total)")
+        logger.info(f"[{thread_id}] {len(unique_companies)} unique candidates (from {len(all_companies)} total)")
 
-        # Get normalized_keys and user profile for scoring
-        normalized_keys = filters.get("_normalized_keys", {})
-        user_profile = params.get("user_profile", {})
-        # P0.5: Get constraint_modifiers for prefer boosts
-        constraint_modifiers = filters.get("constraint_modifiers", {})
-        # P0 Anchor Fix: Get refinement_keywords for scoring bonus
-        refinement_keywords = filters.get("_refinement_keywords", [])
-        # FIELD-WEIGHTED SCORING (2024-12-31): Get raw_user_term for text match quality
-        raw_user_term = params.get("raw_user_term")
-
-        # Apply unified scoring
-        # SIMPLIFIED (2024-12-30): constraint_strength REMOVED - using data-aware filtering
-
-        for company in unique_companies:
-            try:
-                score_result = calculate_simple_score(
-                    company,
-                    user_profile,
-                    thread_id,
-                    normalization_metadata=None,
-                    normalized_keys=normalized_keys,
-                    constraint_modifiers=constraint_modifiers,  # P0.5: Enable prefer boosts
-                    refinement_keywords=refinement_keywords,  # P0 Anchor Fix: Keyword bonus
-                    raw_user_term=raw_user_term  # Field-weighted text scoring
-                )
-                company["overall_score"] = score_result["overall_score"]
-                company["key_bonus_total"] = score_result.get("key_bonus_total", 0)
-                company["prefer_boost_total"] = score_result.get("prefer_boost_total", 0)  # P0.5
-                company["match_quality"] = score_result["match_quality"]
-            except (ValueError, TypeError, KeyError) as e:
-                # TD1-2: Scoring failures should only fall back on bad/missing fields.
-                logger.warning(f"⚠️ [{thread_id}] Scoring failed for {company.get('name', 'unknown')}: {e}")
-                company["overall_score"] = 0.2  # Base score fallback
-                company["key_bonus_total"] = 0
-                company["match_quality"] = "minimal"
-
-        # ═══════════════════════════════════════════════════════════════
-        # STAGE 3: UNIFIED RANKING
-        # Sprint 2b uses jobs-first retrieval; dropped company columns like
-        # Legacy company-table volume fields are no longer reliable rank inputs.
-        # Rank by computed match score and deterministic name tie-break.
-        # ═══════════════════════════════════════════════════════════════
-        unique_companies.sort(key=lambda c: (
-            -c.get("overall_score", 0),
-            str(c.get("name", "")).lower()
-        ))
-
-        # Log top 3 by score
-        top_3 = unique_companies[:3]
-        top_3_info = [(c.get("name", "?"), f"{c.get('overall_score', 0):.2f}") for c in top_3]
-        logger.info(f"🏆 [{thread_id}] Top 3 by score: {top_3_info}")
+        # Stable sort by name for deterministic ordering before tiering
+        unique_companies.sort(key=lambda c: str(c.get("name", "")).lower())
 
         # Return top `limit` results
         all_companies = unique_companies[:limit]
-        logger.info(f"✅ [{thread_id}] UNIFIED RANKING: Returning {len(all_companies)} companies after scoring and sorting")
+        logger.info(f"[{thread_id}] Returning {len(all_companies)} companies to tiering pipeline")
 
     return {
         "companies": all_companies,
@@ -531,14 +477,6 @@ def _calculate_performance_metrics(strategy_results: Dict) -> Dict[str, Any]:
 # - _normalize_company_name() -> post_processing.normalize_company_name()
 #
 # Backward compatibility aliases are defined at lines 200-203 in this file.
-
-# ============================================
-# COMPANY RANKING (MOVED TO scoring.py)
-# ============================================
-# REFACTOR PHASE 5: Ranking function moved to scoring.py:
-# - _rank_companies() -> scoring.rank_companies()
-#
-# Backward compatibility alias is defined at line 180 in this file.
 
 # ============================================
 # SEARCH CONTEXT & PARAMETERS (MOVED TO context.py)
@@ -954,7 +892,6 @@ async def _post_process_search_results(
             }
         }
     
-    companies = _rank_companies(companies, params, context, thread_id)
     companies = companies[:MAX_COMPANIES_PER_SEARCH]
     
     for i, company in enumerate(companies):
@@ -1310,6 +1247,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
                 query_context = {
                     **normalized_fields,
                     **normalized_keys,  # Keys override display names
+                    "_user_profile": user_profile,
                 }
 
                 logger.info(f"[{thread_id}] 🎯 TIER A MATCHING: Using query_context with {len(query_context)} fields")

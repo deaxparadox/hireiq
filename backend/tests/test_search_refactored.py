@@ -88,13 +88,10 @@ def test_simple_scoring_calculation():
     # Verify score is in valid range
     assert 0.0 <= result["overall_score"] <= 1.0
 
-    # Verify simple scoring factors calculated
+    # Verify active scoring factors calculated
     assert "industry_match" in result["dimension_scores"]
     assert "location_match" in result["dimension_scores"]
     assert "skill_overlap" in result["dimension_scores"]
-    assert "quality_signal" in result["dimension_scores"]
-    assert "work_env_match" in result["dimension_scores"]
-    assert "company_maturity" in result["dimension_scores"]
 
     # Verify match quality assigned
     assert result["match_quality"] in ["excellent", "good", "decent", "poor", "minimal"]
@@ -125,9 +122,8 @@ def test_score_explanation_generation():
         "industry_match": 0.25,
         "location_match": 0.15,
         "tech_stack_overlap": 0.10,
-        "review_scores": 0.07,
-        "work_env_match": 0.05,
-        "company_maturity": 0.03
+        "employment_share_bonus": 0.07,
+        "confidence_bonus": 0.05,
     }
 
     explanation = generate_score_explanation(score_breakdown, 0.85)

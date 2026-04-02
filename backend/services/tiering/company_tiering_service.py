@@ -854,14 +854,7 @@ class CompanyTieringService:
             f"C={len(tier_c_no_jobs) + len(tier_c_companies)} (no match/no jobs/unverified)"
         )
 
-        # Sort within each tier by overall_score DESC (best fit rises to top)
-        # This ensures best-matching companies appear first within their tier
-        def score_sort_key(c):
-            return -(c.get("overall_score") or c.get("relevance_score") or 0)
-
-        # Story 5 Step 3: Market opportunity scoring within tiers
-        # Sort by opportunity_score (sweet_spot first) then by overall_score
-        # Sprint 3b Story 2: reuse market_view + profession_key for Apply Now composite scoring.
+        # Market view + profession_key for Apply Now composite scoring.
         story2_market_view = None
         story2_profession_key = None
         target_role_for_market = search_context.get("target_role") or (user_profile.get("target_role") if user_profile else None)
@@ -881,7 +874,6 @@ class CompanyTieringService:
                 )
                 story2_market_view = market_view
                 if market_view and market_view.industries:
-                    # Map: sweet_spot=6, high_leverage=5, niche=4, competitive=3, hot_crowded=2, tough=1
                     opportunity_score_map = {
                         "sweet_spot": 6, "high_leverage": 5, "niche": 4,
                         "competitive": 3, "hot_crowded": 2, "tough": 1,
@@ -905,32 +897,9 @@ class CompanyTieringService:
                     for lst in (tier_a_companies, tier_b_companies, tier_c_no_jobs, tier_c_companies):
                         for c in lst:
                             assign_opportunity(c)
-
-                    def opportunity_sort_key(c):
-                        return (-(c.get("opportunity_score") or 0), -(c.get("overall_score") or c.get("relevance_score") or 0))
-
-                    tier_a_companies.sort(key=opportunity_sort_key)
-                    tier_b_companies.sort(key=opportunity_sort_key)
-                    tier_c_no_jobs.sort(key=opportunity_sort_key)
-                    tier_c_companies.sort(key=opportunity_sort_key)
-                    self.logger.info("Applied market opportunity scoring within tiers (Story 5)")
-                else:
-                    tier_a_companies.sort(key=score_sort_key)
-                    tier_b_companies.sort(key=score_sort_key)
-                    tier_c_no_jobs.sort(key=score_sort_key)
-                    tier_c_companies.sort(key=score_sort_key)
+                    self.logger.info("Applied market opportunity scoring within tiers")
             except (KeyError, TypeError, ValueError) as e:
-                # TD1-2: Market opportunity scoring is best-effort; suppress expected shape failures.
                 self.logger.warning("Market opportunity scoring skipped: %s", e)
-                tier_a_companies.sort(key=score_sort_key)
-                tier_b_companies.sort(key=score_sort_key)
-                tier_c_no_jobs.sort(key=score_sort_key)
-                tier_c_companies.sort(key=score_sort_key)
-        else:
-            tier_a_companies.sort(key=score_sort_key)
-            tier_b_companies.sort(key=score_sort_key)
-            tier_c_no_jobs.sort(key=score_sort_key)
-            tier_c_companies.sort(key=score_sort_key)
 
         # Split Tier B: companies with open jobs first, then those without
         # Within each group, already sorted by score
@@ -942,11 +911,11 @@ class CompanyTieringService:
 
         # Log top scores per tier for debugging
         if tier_a_companies:
-            top_a_score = tier_a_companies[0].get("overall_score") or tier_a_companies[0].get("relevance_score") or 0
-            self.logger.info(f"  Tier A top score: {top_a_score:.2f}")
+            top_a_score = tier_a_companies[0].get("composite_score") or tier_a_companies[0].get("relevance_score") or 0
+            self.logger.info(f"  Tier A top score: {top_a_score}")
         if tier_b_companies:
-            top_b_score = tier_b_companies[0].get("overall_score") or tier_b_companies[0].get("relevance_score") or 0
-            self.logger.info(f"  Tier B top score: {top_b_score:.2f}")
+            top_b_score = tier_b_companies[0].get("composite_score") or tier_b_companies[0].get("relevance_score") or 0
+            self.logger.info(f"  Tier B top score: {top_b_score}")
 
         # Combine in tier order: A → B(with jobs) → B(no jobs) → C(no jobs DB) → C(unverified)
         result = []
@@ -977,7 +946,11 @@ class CompanyTieringService:
                 )
                 tiered_company["score_breakdown"] = None
 
-        # Sprint 3b Story 2: sort Apply Now buckets by composite (desc) within tier order.
+        # Shim: downstream consumers expect relevance_score (0-1 float)
+        for c in result:
+            c["relevance_score"] = (c.get("composite_score") or 0) / 100.0
+
+        # Sort by (tier_priority, -composite_score)
         def _final_apply_now_sort_key(c: Dict[str, Any]) -> Tuple[int, int]:
             tier_pri = {"A": 0, "B": 1, "C": 2}.get(str(c.get("tier", "C")), 2)
             return tier_pri, -(int(c.get("composite_score") or 0))

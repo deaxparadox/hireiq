@@ -3,19 +3,13 @@
 Simple Company Scoring
 
 Scores companies based on REAL data fields that exist in the database:
-- Industry match
-- Location match
-- Tech stack overlap
-- Review scores
-- Work environment match
-- Company maturity
-
-PHASE 2 REFACTOR: Replaced 14-dimension scoring system with simple scoring
-based on fields that actually exist in the database.
-
-PHASE 3 ENHANCEMENT (2025-12): Added ontology-powered bonuses:
-- Employment-share bonus: Uses profession→industry weights from ontology
-- Confidence-weighted synonym bonus: Weights search matches by normalization confidence
+- Industry match (+0.25)
+- Location match (+0.15)
+- Tech stack overlap (+0.15)
+- Employment-share bonus (+0.15)
+- Confidence-weighted bonus (+0.08)
+- Industry key bonus (+0.30 max with explicit boost)
+- Refinement keyword bonus (+0.15)
 """
 
 from typing import Dict, Any, Optional, List
@@ -29,7 +23,6 @@ from graph.components.search.utils import (
     build_semantic_query,
     SEMANTIC_SIMILARITY_WEIGHT,
 )
-from core.field_coverage import DYNAMIC_FIELDS
 from services.enrichment.explainability_service import get_explainability_engine
 from services.search.ontology_translator import resolve_industry_key
 
@@ -248,26 +241,6 @@ def _calculate_confidence_weighted_bonus(
 # Uses get_boost_weight() from field_coverage for data-aware boosting
 # ============================================
 
-def _calculate_sparse_field_bonuses(
-    company: Dict[str, Any],
-    profile: Dict[str, Any],
-    normalized_keys: Optional[Dict[str, Any]] = None,
-    explicit_fields: Optional[Dict[str, bool]] = None
-) -> Dict[str, float]:
-    """
-    Story 6: dropped company sparse fields were removed from schema.
-    Keep compatibility by returning zero sparse-field bonuses.
-
-    Args:
-        company: Company data dict
-        profile: User profile dict
-        normalized_keys: Normalized keys from extraction
-        explicit_fields: Dict mapping field names to True/False (was it explicit this turn)
-
-    Returns:
-        Dict with individual field bonuses and total
-    """
-    return {"sparse_field_total": 0.0}
 
 
 # ============================================
@@ -420,54 +393,14 @@ def _calculate_key_based_bonus(
     raw_user_term: Optional[str] = None  # For field-weighted text scoring
 ) -> Dict[str, float]:
     """
-    Calculate bonus based on normalized key matches and explicit mentions.
+    Calculate bonus based on normalized key matches.
 
-    SIMPLIFIED (2024-12-30): Uses explicit_fields instead of constraint_strength.
-    ENHANCED (2024-12-31): Uses MATCH PROVENANCE for field vs text bonuses.
-
-    Match Provenance System:
-    - "field" match: Company's structured field matches query → full bonus
-    - "text" match: Company found via text search, field missing/wrong → 50% bonus
-    - None: Field not queried → no bonus
-
-    This ensures companies found via text search (like ElevenLabs for "AI")
-    get partial credit even without matching structured metadata.
-
-    Base bonuses (with provenance multiplier):
-    - industry:     +0.20 base × provenance (field=1.0, text=0.5) + explicit boost
-    - location:     +0.12 base × provenance (field=1.0, text=0.5) + explicit boost
-    - career_level: +0.10 base × provenance (field=1.0, text=0.5) + explicit boost
-    - profession:   +0.08 base (overlap check, no provenance)
-    - language:     +0.06 base (overlap check, no provenance)
-    - skills:       +0.06 base (overlap check, no provenance)
-
-    Args:
-        company: Company data with key columns
-        normalized_keys: Normalized keys from extraction
-        explicit_fields: Dict mapping field names to True/False (was it explicit this turn)
-        constraint_modifiers: Legacy dict for "must"/"prefer" - kept for backward compat
-
-    Returns:
-        Dict with individual bonuses, explicit boosts, provenance info, and total
+    Only industry_key bonus is active (+0.20 base × provenance, +0.10 explicit boost).
     """
     bonuses = {
         "industry_key_bonus": 0.0,
-        "location_bonus": 0.0,
-        "career_level_key_bonus": 0.0,
-        "profession_keys_bonus": 0.0,
-        "language_keys_bonus": 0.0,
-        "skill_ids_bonus": 0.0,
-        # Track explicit boosts separately for transparency
         "industry_explicit_boost": 0.0,
-        "location_explicit_boost": 0.0,
-        "career_level_explicit_boost": 0.0,
-        "profession_explicit_boost": 0.0,
-        "language_explicit_boost": 0.0,
-        "skills_explicit_boost": 0.0,
-        # Track match provenance for debugging
         "industry_provenance": None,
-        "location_provenance": None,
-        "career_level_provenance": None,
         "total": 0.0,
         "explicit_boost_total": 0.0
     }
@@ -548,53 +481,8 @@ def _calculate_key_based_bonus(
                 f"(total {bonuses['industry_key_bonus'] + bonuses['industry_explicit_boost']:.2f})"
             )
 
-    # ═══════════════════════════════════════════════════════════════
-    # 2. Location match
-    # Story 4: location key was removed from normalized_keys.
-    # Keep location as a value-based filter signal only; no key bonus here.
-    # ═══════════════════════════════════════════════════════════════
-    bonuses["location_provenance"] = None
-
-    # ═══════════════════════════════════════════════════════════════
-    # 3. Career level match — DISABLED (career_level_key removed in Sprint 2b)
-    # Will be re-enabled in M0a SC-3 with runtime derivation from job.seniority
-    # ═══════════════════════════════════════════════════════════════
-
-    # ═══════════════════════════════════════════════════════════════
-    # 4. Profession overlap — DISABLED (profession_keys removed in Sprint 2b)
-    # Will be re-enabled in M0a via ontology-powered role matching
-    # ═══════════════════════════════════════════════════════════════
-
-    # ═══════════════════════════════════════════════════════════════
-    # 5. Language overlap — DISABLED (language_keys removed in Sprint 2b)
-    # Language matching now handled via fact_filter_service (job.language)
-    # ═══════════════════════════════════════════════════════════════
-
-    # ═══════════════════════════════════════════════════════════════
-    # 6. Skills overlap — DISABLED (skill_ids removed in Sprint 2b)
-    # Skills matching now handled via tiering (job.tags vs resume_skills)
-    # ═══════════════════════════════════════════════════════════════
-
-    # Calculate explicit boost total
-    bonuses["explicit_boost_total"] = (
-        bonuses["industry_explicit_boost"] +
-        bonuses["location_explicit_boost"] +
-        bonuses["career_level_explicit_boost"] +
-        bonuses["profession_explicit_boost"] +
-        bonuses["language_explicit_boost"] +
-        bonuses["skills_explicit_boost"]
-    )
-
-    # Calculate total (base bonuses + explicit boosts)
-    bonuses["total"] = (
-        bonuses["industry_key_bonus"] +
-        bonuses["location_bonus"] +
-        bonuses["career_level_key_bonus"] +
-        bonuses["profession_keys_bonus"] +
-        bonuses["language_keys_bonus"] +
-        bonuses["skill_ids_bonus"] +
-        bonuses["explicit_boost_total"]
-    )
+    bonuses["explicit_boost_total"] = bonuses["industry_explicit_boost"]
+    bonuses["total"] = bonuses["industry_key_bonus"] + bonuses["explicit_boost_total"]
 
     return bonuses
 
@@ -615,41 +503,14 @@ def calculate_simple_score(
     raw_user_term: Optional[str] = None  # For field-weighted text scoring
 ) -> Dict[str, Any]:
     """
-    Calculate company match score based on REAL data fields.
+    Calculate company match score based on real data fields.
 
-    SIMPLIFIED (2024-12-30): Uses explicit_fields instead of constraint_strength.
-    Explicit mention = higher boost (1.5x multiplier).
-
-    TIER 1 - KEY-BASED BONUSES (PRIMARY, max 0.72):
-    - industry_key match:      +0.20 base (+0.10 explicit boost = 0.30 max)
-    - location match:          +0.12 base (+0.06 explicit boost = 0.18 max)
-    - career_level_key match:  +0.10 base (+0.05 explicit boost = 0.15 max)
-    - profession_keys overlap: +0.08 base (+0.04 explicit boost = 0.12 max)
-    - language_keys overlap:   +0.06 base (+0.03 explicit boost = 0.09 max)
-    - skill_ids overlap:       +0.06 base (+0.03 explicit boost = 0.09 max)
-
-    TIER 2 - TEXT/LEGACY SCORING (SECONDARY, max 1.03):
-    - Industry match: +0.25
-    - Location match: +0.15
-    - Tech stack overlap: +0.15
-    - Review scores: +0.10
-    - Work environment match: +0.10
-    - Company maturity: +0.05
-    - Base score: 0.20
-
-    ONTOLOGY BONUSES:
-    - Employment share bonus: +0.15 max (profession→industry weights)
-    - Confidence weighted bonus: +0.08 max (normalization quality)
-
-    Args:
-        company: Company data dict
-        profile: User profile dict
-        thread_id: Thread ID for logging
-        normalization_metadata: Metadata about normalization confidence
-        normalized_keys: Normalized keys from extraction
-        constraint_modifiers: Legacy dict for backward compat
-        refinement_keywords: Keywords for P0 anchor fix
-        explicit_fields: Dict mapping field names to True/False (was it explicit this turn)
+    Active signals:
+    - Base: 0.20
+    - Industry match: +0.25, Location match: +0.15, Tech overlap: +0.15
+    - Employment share bonus: +0.15, Confidence bonus: +0.08
+    - Industry key bonus: +0.30 max (with explicit boost)
+    - Refinement keyword bonus: +0.15
 
     Returns dict with overall_score, dimension_scores, match_quality, explanation
     """
@@ -672,57 +533,21 @@ def calculate_simple_score(
     score += tech_score
     score_breakdown["skill_overlap"] = tech_score
 
-    # 4. Legacy quality signal (+0.10 max, currently neutral)
-    review_score = _calculate_review_bonus(company)
-    score += review_score
-    score_breakdown["quality_signal"] = review_score
-
-    # 5. Work environment match (+0.10)
-    work_env_score = _calculate_work_env_match(company, profile)
-    score += work_env_score
-    score_breakdown["work_env_match"] = work_env_score
-
-    # 6. Company maturity (+0.05)
-    maturity_score = _calculate_maturity_bonus(company)
-    score += maturity_score
-    score_breakdown["company_maturity"] = maturity_score
-
-    # ============================================
-    # PHASE 3: ONTOLOGY-POWERED BONUSES
-    # ============================================
-
-    # 7. Employment share bonus (+0.15 max)
-    # Uses profession→industry weights from ontology to boost companies
-    # in industries where user's profession is commonly employed
+    # Ontology-powered bonuses
     ontology_cache = _get_ontology_cache()
     employment_bonus = _calculate_employment_share_bonus(company, profile, ontology_cache)
     score += employment_bonus
     ontology_bonuses["employment_share_bonus"] = employment_bonus
 
-    # 8. Confidence weighted bonus (+0.08 max)
-    # Rewards high-confidence normalization matches over ambiguous ones
     confidence_bonus = _calculate_confidence_weighted_bonus(company, profile, normalization_metadata)
     score += confidence_bonus
     ontology_bonuses["confidence_bonus"] = confidence_bonus
 
-    # ============================================
-    # TIER 1: KEY-BASED BONUSES (PRIMARY)
-    # ============================================
-    # These use exact key matches and are prioritized over text matching
-    # SIMPLIFIED (2024-12-30): Uses explicit_fields for boost weighting
+    # Key-based bonuses (industry key match + explicit boost)
     key_match_bonuses = _calculate_key_based_bonus(
         company, normalized_keys, explicit_fields, constraint_modifiers, raw_user_term
     )
     score += key_match_bonuses["total"]
-
-    # ============================================
-    # SPARSE FIELD BONUSES (DYNAMIC_FIELDS)
-    # ============================================
-    # Story 6: sparse company-column boosts were removed with schema cleanup.
-    sparse_field_bonuses = _calculate_sparse_field_bonuses(
-        company, profile, normalized_keys, explicit_fields
-    )
-    score += sparse_field_bonuses["sparse_field_total"]
 
     # ============================================
     # P0 ANCHOR FIX: REFINEMENT KEYWORD BONUS
@@ -751,40 +576,31 @@ def calculate_simple_score(
     # Determine match quality
     match_quality = determine_match_quality(overall_score)
 
-    # Generate explanation (include all bonuses)
     all_scores = {
         **score_breakdown,
         **ontology_bonuses,
         **{k: v for k, v in key_match_bonuses.items() if k != "total"},
-        **{k: v for k, v in sparse_field_bonuses.items() if k != "sparse_field_total"}
     }
     explanation = generate_score_explanation(all_scores, overall_score)
 
-    # Return compatible structure
     return {
         "overall_score": overall_score,
         "dimension_scores": score_breakdown,
         "ontology_bonuses": ontology_bonuses,
-        "key_match_bonuses": key_match_bonuses,  # Tier 1 key-based bonuses
-        "sparse_field_bonuses": sparse_field_bonuses,  # Sparse/dynamic field bonuses
+        "key_match_bonuses": key_match_bonuses,
         "active_dimensions": len([s for s in score_breakdown.values() if s > 0]),
         "ontology_bonus_total": employment_bonus + confidence_bonus,
-        "key_bonus_total": key_match_bonuses["total"],  # Total key bonus (base + prefer)
-        "sparse_field_bonus_total": sparse_field_bonuses["sparse_field_total"],  # Sparse field bonus total
-        "prefer_boost_total": key_match_bonuses.get("prefer_boost_total", 0.0),  # P0.5: Prefer boosts
-        "multi_dimension_bonus": 0.0,  # Deprecated
-        "profile_alignment_bonus": 0.0,  # Deprecated
+        "key_bonus_total": key_match_bonuses["total"],
+        "prefer_boost_total": key_match_bonuses.get("prefer_boost_total", 0.0),
         "match_quality": match_quality,
         "explanation": explanation,
         "scoring_metadata": {
             "thread_id": thread_id,
             "timestamp": datetime.now().isoformat(),
-            "scoring_version": "simple_v5_sparse_boost",  # Updated with sparse field boosts
+            "scoring_version": "simple_v6_clean",
             "base_score": 0.20,
             "ontology_enabled": True,
             "key_scoring_enabled": True,
-            "sparse_field_boost_enabled": True,  # Track sparse field boost
-            "prefer_boost_enabled": bool(constraint_modifiers)  # P0.5: Track if prefer active
         }
     }
 
@@ -878,37 +694,6 @@ def _calculate_tech_overlap(company: Dict, profile: Dict) -> float:
     return 0.0
 
 
-def _calculate_review_bonus(company: Dict) -> float:
-    """Story 6: review-score column removed from schema."""
-    return 0.0
-
-
-def _calculate_work_env_match(company: Dict, profile: Dict) -> float:
-    """Calculate work environment match score (max 0.10)"""
-    work_env = ""  # No company-level remote policy field in schema
-    work_preference = safe_lower(profile.get("remote_preference", ""))
-
-    if not work_env:
-        return 0.0
-
-    # If user has preference, match against it
-    if work_preference:
-        if work_preference in work_env or work_env in work_preference:
-            return 0.10
-        # Partial match (e.g., "remote" preference matches "hybrid")
-        if "remote" in work_preference and "hybrid" in work_env:
-            return 0.05
-    else:
-        # No preference - give bonus for flexible options
-        if "remote" in work_env or "hybrid" in work_env:
-            return 0.05
-
-    return 0.0
-
-
-def _calculate_maturity_bonus(company: Dict) -> float:
-    """Story 6: maturity bonus removed (legacy age field dropped)."""
-    return 0.0
 
 
 # ============================================
@@ -977,8 +762,6 @@ def generate_comprehensive_explanation(
         primary_reasons.append("Location matches your preference")
     if dimension_scores.get("skill_overlap", 0) > 0.1:
         primary_reasons.append("Tech stack matches your skills")
-    if dimension_scores.get("work_env_match", 0) > 0.05:
-        primary_reasons.append("Work environment fits your preference")
 
     return {
         "summary": summary,
@@ -1050,15 +833,6 @@ def generate_comprehensive_explanation_advanced(
             "fallback": True
         }
 
-
-# Backward compatibility alias
-_generate_comprehensive_explanation = generate_comprehensive_explanation_advanced
-
-
-# ============================================
-# COMPANY RANKING
-# MOVED FROM legacy.py - Phase 5 refactor
-# ============================================
 
 def rank_companies(
     companies: List[Dict],
@@ -1221,7 +995,3 @@ def rank_companies(
     logger.info(f"[{thread_id}] Multi-dimensional ranking complete with enhanced explainability")
 
     return ranked_companies
-
-
-# Backward compatibility alias
-_rank_companies = rank_companies

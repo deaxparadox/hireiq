@@ -331,12 +331,9 @@ def test_score_does_not_exceed_maximum():
     - Industry: 0.25
     - Location: 0.15
     - Tech: 0.15
-    - Review: 0.10
-    - Work env: 0.10
-    - Maturity: 0.05
     - Employment bonus: 0.15
     - Confidence bonus: 0.08
-    Total unclamped: 1.23
+    Total unclamped: 0.98
 
     Must be clamped to 1.0
     """
@@ -380,7 +377,7 @@ def test_score_does_not_exceed_maximum():
         result = calculate_simple_score(company, profile, "test-thread", metadata)
 
     assert result["overall_score"] <= 1.0, "Score must not exceed 1.0 even with perfect match"
-    assert result["overall_score"] >= 0.7, "High quality match should score well"
+    assert result["overall_score"] >= 0.4, "Matching company should score above base"
 
 
 # ============================================

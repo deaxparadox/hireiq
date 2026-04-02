@@ -600,6 +600,32 @@ async def compute_tier_with_job_matching(
         tier_counts[c.get("tier", "C")] += 1
     logger.info(f"[{thread_id}] Tier distribution: A={tier_counts['A']}, B={tier_counts['B']}, C={tier_counts['C']}")
 
+    # Lazy import to avoid circular dependency
+    from services.tiering.apply_now_composite_scoring import compute_apply_now_composite_score
+
+    # Composite scoring for within-tier ordering (mirrors CompanyTieringService)
+    search_context = {
+        "target_role": query_context.get("target_role"),
+        "career_level": query_context.get("career_level"),
+        "skills": query_context.get("skills"),
+        "target_industry": query_context.get("target_industry"),
+        "location": query_context.get("location") or query_context.get("target_location"),
+        "target_location": query_context.get("target_location"),
+    }
+    user_profile = query_context.get("_user_profile") or {}
+    for c in companies:
+        if c.get("tier") in ("A", "B"):
+            matching = c.get("matching_jobs") or []
+            score, breakdown = compute_apply_now_composite_score(
+                c, search_context, user_profile, None, None,
+            )
+            c["composite_score"] = score
+            c["score_breakdown"] = breakdown
+        else:
+            c["composite_score"] = 0
+            c["score_breakdown"] = None
+        c["relevance_score"] = (c.get("composite_score") or 0) / 100.0
+
     return companies
 
 
@@ -1043,7 +1069,7 @@ def sort_by_tier_then_score(companies: List[Dict]) -> List[Dict]:
     Sort companies by tier (A > B > C) then by score (descending).
 
     Args:
-        companies: List of company dicts with tier and overall_score
+        companies: List of company dicts with tier and composite_score/relevance_score
 
     Returns:
         Sorted list
@@ -1053,6 +1079,6 @@ def sort_by_tier_then_score(companies: List[Dict]) -> List[Dict]:
         companies,
         key=lambda c: (
             tier_priority.get(c.get("tier", "C"), 2),
-            -c.get("overall_score", 0)
+            -(c.get("composite_score") or c.get("relevance_score") or c.get("overall_score") or 0)
         )
     )

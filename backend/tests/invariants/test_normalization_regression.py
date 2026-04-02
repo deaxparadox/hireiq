@@ -215,7 +215,7 @@ class TestPreferBoostScoring:
     """
 
     def test_prefer_location_adds_boost(self):
-        """Location key scoring disabled in Story 4 — bonus is 0.0."""
+        """Location key scoring removed — keys no longer returned."""
         from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "boston"}
@@ -224,12 +224,12 @@ class TestPreferBoostScoring:
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Story 4: location key removed from normalized_keys → no key bonus
-        assert bonuses["location_bonus"] == 0.0
-        assert bonuses["location_explicit_boost"] == 0.0
+        # Location key scoring removed entirely; keys absent from return dict
+        assert "location_bonus" not in bonuses
+        assert "location_explicit_boost" not in bonuses
 
     def test_prefer_profession_adds_boost(self):
-        """Profession key scoring disabled in Sprint 2b — bonus is 0.0."""
+        """Profession key scoring removed — keys no longer returned."""
         from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"profession_keys": ["backend_engineer"]}
@@ -238,9 +238,9 @@ class TestPreferBoostScoring:
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Sprint 2b: profession key scoring disabled → 0.0
-        assert bonuses["profession_keys_bonus"] == 0.0
-        assert bonuses["profession_explicit_boost"] == 0.0
+        # Profession key scoring removed entirely; keys absent from return dict
+        assert "profession_keys_bonus" not in bonuses
+        assert "profession_explicit_boost" not in bonuses
 
     def test_no_boost_for_must(self):
         """Non-explicit fields should not add explicit boosts."""
@@ -252,12 +252,12 @@ class TestPreferBoostScoring:
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Story 4: location key scoring disabled → always 0.0
-        assert bonuses["location_bonus"] == 0.0
-        assert bonuses["location_explicit_boost"] == 0.0
+        # Location key scoring removed entirely
+        assert "location_bonus" not in bonuses
+        assert "location_explicit_boost" not in bonuses
 
     def test_no_boost_without_match(self):
-        """Story 4 disabled location key scoring — no bonus regardless of match."""
+        """Location key scoring removed — keys absent regardless of match."""
         from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "new_york"}
@@ -266,10 +266,10 @@ class TestPreferBoostScoring:
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Story 4: location key scoring disabled → 0.0, provenance None
-        assert bonuses["location_bonus"] == 0.0
-        assert bonuses["location_explicit_boost"] == 0.0
-        assert bonuses["location_provenance"] is None
+        # Location key scoring removed entirely
+        assert "location_bonus" not in bonuses
+        assert "location_explicit_boost" not in bonuses
+        assert "location_provenance" not in bonuses
 
 
 # ============================================
@@ -348,6 +348,6 @@ class TestNormalizationEdgeCases:
         # None explicit_fields should not crash
         bonuses = _calculate_key_based_bonus(company, normalized_keys, None)
 
-        # Story 4: location key scoring disabled → 0.0
-        assert bonuses["location_bonus"] == 0.0
+        # Location key scoring removed; only industry keys remain
+        assert "location_bonus" not in bonuses
         assert bonuses["explicit_boost_total"] == 0.0

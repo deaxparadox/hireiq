@@ -1,15 +1,16 @@
-"""Unit tests for Sprint 3b Story 2 Apply Now composite scoring."""
+"""Unit tests for Apply Now composite scoring (8-component weighted formula)."""
 
 from types import SimpleNamespace
 
 from services.tiering.apply_now_composite_scoring import (
     compute_apply_now_composite_score,
     _role_match_component_for_job,
+    _role_match_component,
     _freshness_component,
-    _company_size_bonus_points,
-    _seniority_penalty_points,
-    _remote_preference_bonus_points,
-    _salary_match_bonus_points,
+    _company_fit_component,
+    _logistics_match_component,
+    _industry_depth_component,
+    _is_seniority_misaligned,
 )
 
 
@@ -74,6 +75,7 @@ def test_weighted_score_with_mock_market_view():
         "industry": "Technology",
         "location": "Berlin, Germany",
         "location_data": [{"city": "Berlin", "country": "Germany"}],
+        "graph_score": 0.35,
         "jobs_by_class": {
             "A": [
                 {
@@ -109,187 +111,440 @@ def test_weighted_score_with_mock_market_view():
 
 
 # ============================================
-# SC-7: Company Type Preference Scoring
+# SC-7: Company Fit Component (absorbs size + assessment + credibility)
 # ============================================
 
 
-class TestCompanySizeBonusPoints:
-    """SC-7: expanded company type/size bonus."""
+class TestCompanyFitComponent:
+    """Tests for _company_fit_component (replaces _company_size_bonus_points + assessment + credibility)."""
 
     def test_startup_employee_range_overlap(self):
         company = {"employees_min": 10, "employees_max": 50}
-        assert _company_size_bonus_points(company, "startup") == 5
+        profile = {"target_company_type": "startup"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 1.0  # exact band overlap
 
     def test_enterprise_employee_range_overlap(self):
         company = {"employees_min": 10000, "employees_max": 50000}
-        assert _company_size_bonus_points(company, "enterprise") == 5
+        profile = {"target_company_type": "enterprise"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 1.0
 
     def test_enterprise_company_type_fallback(self):
-        """No employee data -> falls back to company_type string match."""
         company = {"company_type": "Public Company"}
-        assert _company_size_bonus_points(company, "enterprise") == 3
+        profile = {"target_company_type": "enterprise"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 0.6  # company_type string match
 
     def test_startup_privately_held_fallback(self):
         company = {"company_type": "Privately Held"}
-        assert _company_size_bonus_points(company, "startup") == 3
+        profile = {"target_company_type": "startup"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 0.6
 
     def test_startup_no_overlap_large_company(self):
         company = {"employees_min": 5000, "employees_max": 20000}
-        assert _company_size_bonus_points(company, "startup") == 0
+        profile = {"target_company_type": "startup"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 0.0
 
-    def test_no_target_returns_zero(self):
+    def test_no_target_returns_neutral(self):
         company = {"employees_min": 50, "company_type": "Privately Held"}
-        assert _company_size_bonus_points(company, None) == 0
+        score, is_null = _company_fit_component(company, {}, None, [])
+        assert is_null is True
+        assert score == 0.5
 
-    def test_empty_target_returns_zero(self):
+    def test_empty_target_returns_neutral(self):
         company = {"employees_min": 50}
-        assert _company_size_bonus_points(company, "") == 0
+        profile = {"target_company_type": ""}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is True
+        assert score == 0.5
 
     def test_no_employee_no_company_type_returns_zero(self):
         company = {"name": "Mystery Corp"}
-        assert _company_size_bonus_points(company, "startup") == 0
+        profile = {"target_company_type": "startup"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 0.0
 
     def test_mid_sized_employee_overlap(self):
         company = {"employees_min": 500, "employees_max": 2000}
-        assert _company_size_bonus_points(company, "Mid-sized Tech Company") == 5
+        profile = {"target_company_type": "Mid-sized Tech Company"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 1.0
 
     def test_employee_overlap_takes_priority_over_company_type(self):
-        """Employee range match (+5) should win over company_type match (+3)."""
         company = {"employees_min": 10, "employees_max": 30, "company_type": "Privately Held"}
-        assert _company_size_bonus_points(company, "startup") == 5
+        profile = {"target_company_type": "startup"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        assert is_null is False
+        assert score == 1.0  # band overlap (1.0)
 
     def test_mnc_no_match(self):
-        """C6: 'MNC' is not in _SIZE_TYPE_BANDS or _COMPANY_TYPE_TO_PREFERENCE -> 0."""
         company = {"company_type": "Public Company", "employees_min": 50000}
-        assert _company_size_bonus_points(company, "MNC") == 0
+        profile = {"target_company_type": "MNC"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        # "MNC" doesn't match any band key -> no size signal fires -> neutral
+        assert is_null is True
+        assert score == 0.5
 
     def test_flexible_no_match(self):
-        """C6: 'Flexible' returns 0 — no false positives."""
         company = {"company_type": "Privately Held"}
-        assert _company_size_bonus_points(company, "Flexible") == 0
+        profile = {"target_company_type": "Flexible"}
+        score, is_null = _company_fit_component(company, profile, None, [])
+        # "Flexible" doesn't match any band key -> no size signal fires -> neutral
+        assert is_null is True
+        assert score == 0.5
+
+    def test_assessment_tech_depth_bonus(self):
+        company = {}
+        profile = {}
+        jobs = [{"categories": ["software_development", "engineering"]}]
+        assessment = {"technical_depth": 0.85}
+        score, is_null = _company_fit_component(company, profile, assessment, jobs)
+        assert is_null is False
+        assert score == 0.5  # 0.5 from tech_depth match
+
+    def test_assessment_both_high(self):
+        company = {}
+        profile = {}
+        jobs = [{"categories": ["software_development", "sales"]}]
+        assessment = {"technical_depth": 0.90, "communication_clarity": 0.80}
+        score, is_null = _company_fit_component(company, profile, assessment, jobs)
+        assert is_null is False
+        assert score == 1.0  # 0.5 + 0.5 = 1.0
+
+    def test_credibility_high(self):
+        company = {}
+        profile = {}
+        assessment = {"overall_credibility": 0.90}
+        score, is_null = _company_fit_component(company, profile, assessment, [])
+        assert is_null is False
+        assert score == 1.0
+
+    def test_credibility_below_threshold(self):
+        company = {}
+        profile = {}
+        assessment = {"overall_credibility": 0.60}
+        score, is_null = _company_fit_component(company, profile, assessment, [])
+        assert is_null is False
+        assert score == 0.0
+
+    def test_size_plus_credibility_averaged(self):
+        company = {"employees_min": 10, "employees_max": 50}
+        profile = {"target_company_type": "startup"}
+        assessment = {"overall_credibility": 0.90}
+        score, is_null = _company_fit_component(company, profile, assessment, [])
+        assert is_null is False
+        assert score == 1.0  # avg(1.0 size, 1.0 cred) = 1.0
+
+    def test_no_assessment_no_target_neutral(self):
+        score, is_null = _company_fit_component({}, {}, None, [])
+        assert is_null is True
+        assert score == 0.5
 
 
 # ============================================
-# SC-3: Seniority Alignment Scoring
+# SC-3: Seniority Alignment (via _role_match_component)
 # ============================================
 
 
-class TestSeniorityPenaltyPoints:
-    """SC-3: seniority alignment penalty."""
+class TestSeniorityAlignment:
+    """SC-3: seniority alignment via _is_seniority_misaligned + _role_match_component."""
 
-    def test_senior_matches_senior_no_penalty(self):
+    def test_senior_matches_senior_no_misalignment(self):
         jobs = [{"seniority": "senior"}, {"seniority": "senior"}]
-        assert _seniority_penalty_points(jobs, "senior") == 0
+        assert _is_seniority_misaligned(jobs, "senior") is False
 
-    def test_senior_vs_intern_penalized(self):
+    def test_senior_vs_intern_misaligned(self):
         jobs = [{"seniority": "intern"}, {"seniority": "intern"}]
-        assert _seniority_penalty_points(jobs, "senior") == -5
+        assert _is_seniority_misaligned(jobs, "senior") is True
 
-    def test_director_matches_executive_no_penalty(self):
+    def test_director_matches_executive_no_misalignment(self):
         jobs = [{"seniority": "executive"}]
-        assert _seniority_penalty_points(jobs, "director") == 0
+        assert _is_seniority_misaligned(jobs, "director") is False
 
-    def test_no_seniority_data_neutral(self):
+    def test_no_seniority_data_no_misalignment(self):
         jobs = [{"title": "Engineer"}, {"title": "Dev"}]
-        assert _seniority_penalty_points(jobs, "senior") == 0
+        assert _is_seniority_misaligned(jobs, "senior") is False
 
-    def test_no_career_level_neutral(self):
+    def test_no_career_level_no_misalignment(self):
         jobs = [{"seniority": "intern"}]
-        assert _seniority_penalty_points(jobs, None) == 0
+        assert _is_seniority_misaligned(jobs, None) is False
 
-    def test_empty_jobs_neutral(self):
-        assert _seniority_penalty_points([], "senior") == 0
+    def test_empty_jobs_no_misalignment(self):
+        assert _is_seniority_misaligned([], "senior") is False
 
     def test_mixed_seniority_majority_aligned(self):
         jobs = [{"seniority": "senior"}, {"seniority": "mid"}, {"seniority": "intern"}]
-        assert _seniority_penalty_points(jobs, "senior") == 0
+        assert _is_seniority_misaligned(jobs, "senior") is False
 
     def test_mixed_seniority_majority_misaligned(self):
         jobs = [{"seniority": "intern"}, {"seniority": "intern"}, {"seniority": "senior"}]
-        assert _seniority_penalty_points(jobs, "senior") == -5
+        assert _is_seniority_misaligned(jobs, "senior") is True
 
-    def test_unknown_career_level_neutral(self):
+    def test_unknown_career_level_no_misalignment(self):
         jobs = [{"seniority": "intern"}]
-        assert _seniority_penalty_points(jobs, "wizard") == 0
+        assert _is_seniority_misaligned(jobs, "wizard") is False
+
+    def test_misalignment_applies_06_multiplier(self):
+        jobs = [
+            {
+                "seniority": "intern",
+                "onet_code": "15-1252.00",
+                "categories": ["software_development"],
+                "tags": [],
+            },
+            {
+                "seniority": "intern",
+                "onet_code": "15-1252.00",
+                "categories": ["software_development"],
+                "tags": [],
+            },
+        ]
+        score_no_level, _ = _role_match_component(
+            jobs, "software_developers", None, set(), career_level=None
+        )
+        score_misaligned, _ = _role_match_component(
+            jobs, "software_developers", None, set(), career_level="senior"
+        )
+        assert score_misaligned < score_no_level
+        assert abs(score_misaligned - score_no_level * 0.6) < 0.01
 
 
 # ============================================
-# SC-6: Remote/Hybrid Preference Scoring
+# SC-6: Logistics Match Component (absorbs remote + salary)
 # ============================================
 
 
-class TestRemotePreferenceBonusPoints:
-    """SC-6: remote/hybrid preference bonus."""
+class TestLogisticsMatchComponent:
+    """SC-6: remote/hybrid preference + salary match via _logistics_match_component."""
 
-    def test_remote_pref_remote_job_bonus(self):
+    def test_remote_pref_remote_job(self):
         jobs = [{"employment_type": "Remote"}]
-        assert _remote_preference_bonus_points(jobs, "remote") == 3
+        profile = {"remote_preference": "remote"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0
 
-    def test_remote_pref_onsite_job_penalty(self):
+    def test_remote_pref_onsite_job(self):
         jobs = [{"employment_type": "onsite"}]
-        assert _remote_preference_bonus_points(jobs, "remote") == -3
+        profile = {"remote_preference": "remote"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 0.0
 
-    def test_hybrid_pref_remote_job_bonus(self):
+    def test_hybrid_pref_remote_job(self):
         jobs = [{"employment_type": "remote"}]
-        assert _remote_preference_bonus_points(jobs, "hybrid") == 3
+        profile = {"remote_preference": "hybrid"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0
 
-    def test_flexible_pref_always_bonus(self):
+    def test_flexible_pref_always_aligned(self):
         jobs = [{"employment_type": "onsite"}]
-        assert _remote_preference_bonus_points(jobs, "flexible") == 3
+        profile = {"remote_preference": "flexible"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0
 
     def test_no_employment_type_neutral(self):
         jobs = [{"title": "Engineer"}]
-        assert _remote_preference_bonus_points(jobs, "remote") == 0
+        profile = {"remote_preference": "remote"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is True
+        assert score == 0.5
 
     def test_no_preference_neutral(self):
         jobs = [{"employment_type": "remote"}]
-        assert _remote_preference_bonus_points(jobs, None) == 0
+        score, is_null = _logistics_match_component(jobs, {})
+        assert is_null is True
+        assert score == 0.5
 
     def test_remote_in_location_detected(self):
         jobs = [{"location": "Remote - US", "employment_type": ""}]
-        assert _remote_preference_bonus_points(jobs, "remote") == 3
+        profile = {"remote_preference": "remote"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0
 
     def test_hybrid_in_location_detected(self):
         jobs = [{"location": "Hybrid - Amsterdam", "employment_type": ""}]
-        assert _remote_preference_bonus_points(jobs, "hybrid") == 3
+        profile = {"remote_preference": "hybrid"}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0
 
-
-# ============================================
-# SC-2: Salary Match Scoring
-# ============================================
-
-
-class TestSalaryMatchBonusPoints:
-    """SC-2: salary match bonus."""
-
-    def test_salary_covers_minimum_bonus(self):
+    def test_salary_covers_minimum(self):
         jobs = [{"salary_max_usd": 100000}]
-        assert _salary_match_bonus_points(jobs, 90000) == 3
+        profile = {"min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0
 
-    def test_salary_below_minimum_no_bonus(self):
+    def test_salary_below_minimum(self):
         jobs = [{"salary_max_usd": 50000}]
-        assert _salary_match_bonus_points(jobs, 90000) == 0
+        profile = {"min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 0.0
 
     def test_monthly_annualized(self):
         jobs = [{"salary_max": 8000, "salary_time_unit": "month"}]
-        assert _salary_match_bonus_points(jobs, 90000) == 3  # 8000*12=96000 >= 90000
+        profile = {"min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0  # 8000*12=96000 >= 90000
 
     def test_monthly_annualized_still_below(self):
         jobs = [{"salary_max": 5000, "salary_time_unit": "monthly"}]
-        assert _salary_match_bonus_points(jobs, 90000) == 0  # 5000*12=60000 < 90000
+        profile = {"min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 0.0  # 5000*12=60000 < 90000
 
-    def test_no_salary_data_neutral(self):
+    def test_no_salary_data_fails_match(self):
         jobs = [{"title": "Engineer"}]
-        assert _salary_match_bonus_points(jobs, 90000) == 0
+        profile = {"min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        # User wants 90k, no jobs have salary data -> salary_matched=False -> 0.0
+        assert is_null is False
+        assert score == 0.0
 
     def test_no_min_salary_neutral(self):
         jobs = [{"salary_max_usd": 100000}]
-        assert _salary_match_bonus_points(jobs, None) == 0
+        score, is_null = _logistics_match_component(jobs, {})
+        assert is_null is True
+        assert score == 0.5
 
-    def test_prefers_usd_over_local(self):
-        jobs = [{"salary_max_usd": 100000, "salary_max": 50000}]
-        assert _salary_match_bonus_points(jobs, 90000) == 3
+    def test_remote_plus_salary_averaged(self):
+        jobs = [{"employment_type": "Remote", "salary_max_usd": 100000}]
+        profile = {"remote_preference": "remote", "min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 1.0  # avg(1.0, 1.0) = 1.0
 
-    def test_falls_back_to_local_currency(self):
-        jobs = [{"salary_max": 100000}]
-        assert _salary_match_bonus_points(jobs, 90000) == 3
+    def test_remote_aligned_salary_below_averaged(self):
+        jobs = [{"employment_type": "Remote", "salary_max_usd": 50000}]
+        profile = {"remote_preference": "remote", "min_salary_fulltime": 90000}
+        score, is_null = _logistics_match_component(jobs, profile)
+        assert is_null is False
+        assert score == 0.5  # avg(1.0, 0.0) = 0.5
+
+
+# ============================================
+# Story 3: Industry Depth Component (reads graph_score)
+# ============================================
+
+
+class TestIndustryDepthComponent:
+
+    def test_graph_score_present(self):
+        score, is_null = _industry_depth_component({"graph_score": 0.75})
+        assert is_null is False
+        assert score == 0.75
+
+    def test_graph_score_zero(self):
+        score, is_null = _industry_depth_component({"graph_score": 0.0})
+        assert is_null is False
+        assert score == 0.0
+
+    def test_graph_score_one(self):
+        score, is_null = _industry_depth_component({"graph_score": 1.0})
+        assert is_null is False
+        assert score == 1.0
+
+    def test_no_graph_score_neutral(self):
+        score, is_null = _industry_depth_component({})
+        assert is_null is True
+        assert score == 0.5
+
+    def test_graph_score_none_neutral(self):
+        score, is_null = _industry_depth_component({"graph_score": None})
+        assert is_null is True
+        assert score == 0.5
+
+    def test_graph_score_clamped_above(self):
+        score, is_null = _industry_depth_component({"graph_score": 1.5})
+        assert is_null is False
+        assert score == 1.0
+
+    def test_graph_score_clamped_below(self):
+        score, is_null = _industry_depth_component({"graph_score": -0.3})
+        assert is_null is False
+        assert score == 0.0
+
+    def test_graph_score_invalid_string(self):
+        score, is_null = _industry_depth_component({"graph_score": "bad"})
+        assert is_null is True
+        assert score == 0.5
+
+
+# ============================================
+# Deal Breaker Tests
+# ============================================
+
+
+class TestDealBreaker:
+    """Tests for _deal_breaker_hit forcing score to 0."""
+
+    def test_deal_breaker_forces_zero(self):
+        company = {
+            "name": "Gambling Corp",
+            "industry": "Entertainment",
+            "location": "Las Vegas",
+            "jobs_by_class": {
+                "A": [
+                    {
+                        "title": "Engineer",
+                        "onet_code": "15-1252.00",
+                        "categories": ["software_development"],
+                        "tags": ["Python"],
+                        "first_seen_at": "2026-03-27T00:00:00Z",
+                    }
+                ],
+                "B": [],
+            },
+        }
+        mv = SimpleNamespace(industries=[_mv_item("entertainment", "high_leverage")])
+        user_profile = {"deal_breakers": ["gambling"]}
+        score, br = compute_apply_now_composite_score(
+            company, {}, user_profile, mv, "software_developers"
+        )
+        assert score == 0
+        assert br.get("deal_breaker") is True
+
+    def test_no_deal_breaker_scores_normally(self):
+        company = {
+            "name": "Good Corp",
+            "industry": "Technology",
+            "location": "Berlin",
+            "graph_score": 0.6,
+            "jobs_by_class": {
+                "A": [
+                    {
+                        "title": "Engineer",
+                        "onet_code": "15-1252.00",
+                        "categories": ["software_development"],
+                        "tags": [],
+                        "first_seen_at": "2026-03-27T00:00:00Z",
+                        "employment_type": "Remote",
+                    }
+                ],
+                "B": [],
+            },
+        }
+        mv = SimpleNamespace(industries=[_mv_item("information", "sweet_spot")])
+        user_profile = {"deal_breakers": ["gambling"], "remote_preference": "remote"}
+        score, br = compute_apply_now_composite_score(
+            company, {"target_location": "Berlin"}, user_profile, mv, "software_developers"
+        )
+        assert score > 0
+        assert br.get("deal_breaker") is not True
