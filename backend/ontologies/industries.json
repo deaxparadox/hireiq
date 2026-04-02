@@ -38,7 +38,11 @@
         "farming",
         "forestry",
         "fishing",
-        "agribusiness"
+        "agribusiness",
+        "Ranching",
+        "Horticulture",
+        "Animal Feed Manufacturing",
+        "Dairy Product Manufacturing"
       ],
       "subcategories": {
         "crop_production": {
@@ -151,7 +155,9 @@
       "synonyms": [
         "mining",
         "extraction",
-        "quarrying"
+        "quarrying",
+        "Oil, Gas, and Mining",
+        "Oil and Gas"
       ],
       "subcategories": {
         "oil_gas_extraction": {
@@ -285,7 +291,11 @@
       "synonyms": [
         "construction",
         "building",
-        "infrastructure"
+        "infrastructure",
+        "Building Construction",
+        "Building Materials",
+        "Highway, Street, and Bridge Construction",
+        "Civil Engineering"
       ],
       "subcategories": {
         "building_construction": {
@@ -368,7 +378,47 @@
       "synonyms": [
         "manufacturing",
         "production",
-        "industrial"
+        "industrial",
+        "Apparel Manufacturing",
+        "Appliances, Electrical, and Electronics Manufacturing",
+        "Audio and Video Equipment Manufacturing",
+        "Automation Machinery Manufacturing",
+        "Beverage Manufacturing",
+        "Chemical Manufacturing",
+        "Computers and Electronics Manufacturing",
+        "Defense and Space Manufacturing",
+        "Electrical Equipment Manufacturing",
+        "Fabricated Metal Products",
+        "Food and Beverage Manufacturing",
+        "Furniture and Home Furnishings Manufacturing",
+        "Glass Product Manufacturing",
+        "Glass, Ceramics and Concrete Manufacturing",
+        "Industrial Automation",
+        "Industrial Machinery Manufacturing",
+        "Machinery Manufacturing",
+        "Medical Equipment Manufacturing",
+        "Metal Treatments",
+        "Motor Vehicle Manufacturing",
+        "Motor Vehicle Parts Manufacturing",
+        "Nanotechnology Research",
+        "Packaging & Containers",
+        "Packaging and Containers Manufacturing",
+        "Paint, Coating, and Adhesive Manufacturing",
+        "Paper & Forest Products",
+        "Paper and Forest Product Manufacturing",
+        "Personal Care Product Manufacturing",
+        "Pharmaceutical Manufacturing",
+        "Plastics Manufacturing",
+        "Primary Metal Manufacturing",
+        "Renewable Energy Equipment Manufacturing",
+        "Renewable Energy Semiconductor Manufacturing",
+        "Semiconductor Manufacturing",
+        "Shipbuilding",
+        "Sporting Goods Manufacturing",
+        "Textile Manufacturing",
+        "Transportation Equipment Manufacturing",
+        "Commercial and Service Industry Machinery Manufacturing",
+        "Commercial and Industrial Machinery Maintenance"
       ],
       "subcategories": {
         "food_manufacturing": {
@@ -820,7 +870,13 @@
         "consumer goods",
         "fmcg",
         "cpg",
-        "consumer products"
+        "consumer products",
+        "Wholesale Appliances, Electrical, and Electronics",
+        "Wholesale Building Materials",
+        "Wholesale Import and Export",
+        "Wholesale Metals and Minerals",
+        "Wholesale Motor Vehicles and Parts",
+        "Import & Export"
       ],
       "subcategories": {
         "merchant_wholesalers_durable": {
@@ -874,7 +930,17 @@
       "synonyms": [
         "retail",
         "retail trade",
-        "consumer sales"
+        "consumer sales",
+        "Retail Apparel and Fashion",
+        "Retail Appliances, Electrical, and Electronic Equipment",
+        "Retail Art Supplies",
+        "Retail Groceries",
+        "Retail Health and Personal Care Products",
+        "Retail Luxury Goods and Jewelry",
+        "Retail Motor Vehicles",
+        "Retail Office Equipment",
+        "Retail Pharmacies",
+        "Consumer Electronics"
       ],
       "subcategories": {
         "motor_vehicle_dealers": {
@@ -1048,7 +1114,20 @@
         "shipping",
         "warehousing",
         "supply chain",
-        "freight"
+        "freight",
+        "Freight and Package Transportation",
+        "Ground Passenger Transportation",
+        "Maritime Transportation",
+        "Maritime",
+        "Rail Transportation",
+        "Truck Transportation",
+        "Urban Transit Services",
+        "Transportation, Logistics, Supply Chain and Storage",
+        "Transportation/Trucking/Railroad",
+        "Transportation Programs",
+        "Warehousing and Storage",
+        "Shuttles and Special Needs Transportation Services",
+        "Taxi and Limousine Services"
       ],
       "subcategories": {
         "air_transportation": {
@@ -1241,7 +1320,23 @@
         "apis",
         "developer platforms",
         "software companies",
-        "software industry"
+        "software industry",
+        "IT Services and IT Consulting",
+        "Information Services",
+        "Information Technology & Services",
+        "Software Development",
+        "Technology, Information and Internet",
+        "Technology, Information and Media",
+        "Business Intelligence Platforms",
+        "Computer and Network Security",
+        "Computer Games",
+        "Internet Marketplace Platforms",
+        "Online Audio and Video Media",
+        "Social Networking Platforms",
+        "Book and Periodical Publishing",
+        "Newspaper Publishing",
+        "Movies, Videos, and Sound",
+        "Broadcast Media Production and Distribution"
       ],
       "subcategories": {
         "publishing": {
@@ -1450,7 +1545,10 @@
         "pwc",
         "deloitte",
         "ey",
-        "kpmg"
+        "kpmg",
+        "Accounting",
+        "Capital Markets",
+        "Investment Management"
       ],
       "subcategories": {
         "monetary_authorities": {
@@ -1599,7 +1697,9 @@
         "real estate",
         "property",
         "rental",
-        "leasing"
+        "leasing",
+        "Leasing Non-residential Real Estate",
+        "Leasing Residential Real Estate"
       ],
       "subcategories": {
         "real_estate_services": {
@@ -1699,7 +1799,29 @@
         "kpmg",
         "Management Consulting",
         "Accounting",
-        "Human Resources"
+        "Human Resources",
+        "Business Consulting and Services",
+        "Engineering Services",
+        "Architecture and Planning",
+        "Design",
+        "Design Services",
+        "Graphic Design",
+        "Law Practice",
+        "Legal Services",
+        "Market Research",
+        "Marketing Services",
+        "Advertising Services",
+        "Professional Training and Coaching",
+        "Public Relations and Communications Services",
+        "Research",
+        "Research Services",
+        "Strategic Management Services",
+        "Translation and Localization",
+        "Outsourcing and Offshoring Consulting",
+        "Outsourcing/Offshoring",
+        "Mechanical Or Industrial Engineering",
+        "Veterinary Services",
+        "Events Services"
       ],
       "subcategories": {
         "legal_services": {
@@ -2078,7 +2200,8 @@
       "synonyms": [
         "holding companies",
         "corporate management",
-        "enterprise management"
+        "enterprise management",
+        "Executive Offices"
       ],
       "subcategories": {
         "corporate_headquarters": {
@@ -2108,7 +2231,22 @@
       "synonyms": [
         "administrative services",
         "support services",
-        "business support"
+        "business support",
+        "Administrative and Support Services",
+        "Consumer Services",
+        "Facilities Services",
+        "Human Resources",
+        "Human Resources Services",
+        "Staffing and Recruiting",
+        "Security Guards and Patrol Services",
+        "Security and Investigations",
+        "Landscaping Services",
+        "Laundry and Drycleaning Services",
+        "Commercial and Industrial Equipment Rental",
+        "Waste Collection",
+        "Waste Treatment and Disposal",
+        "Vehicle Repair and Maintenance",
+        "Printing Services"
       ],
       "subcategories": {
         "administrative_services": {
@@ -2154,7 +2292,14 @@
         "online learning",
         "e-learning",
         "mooc",
-        "distance learning"
+        "distance learning",
+        "Education Administration Programs",
+        "Education Management",
+        "E-Learning Providers",
+        "Higher Education",
+        "Language Schools",
+        "Libraries",
+        "Primary and Secondary Education"
       ],
       "subcategories": {
         "elementary_secondary": {
@@ -2305,7 +2450,24 @@
         "hospital systems",
         "health systems",
         "health care",
-        "medical services"
+        "medical services",
+        "Biotechnology",
+        "Biotechnology Research",
+        "Dentists",
+        "Health and Human Services",
+        "Health, Wellness & Fitness",
+        "Home Health Care Services",
+        "Medical Device",
+        "Medical Practices",
+        "Medical and Diagnostic Laboratories",
+        "Mental Health Care",
+        "Nursing Homes and Residential Care Facilities",
+        "Alternative Medicine",
+        "Individual and Family Services",
+        "Services for the Elderly and Disabled",
+        "Child Day Care Services",
+        "Wellness and Fitness Services",
+        "Public Health"
       ],
       "subcategories": {
         "ambulatory_healthcare": {
@@ -2398,7 +2560,25 @@
       "synonyms": [
         "arts",
         "recreation",
-        "culture"
+        "culture",
+        "Arts & Crafts",
+        "Entertainment",
+        "Entertainment Providers",
+        "Fine Art",
+        "Museums",
+        "Museums, Historical Sites, and Zoos",
+        "Music",
+        "Musicians",
+        "Performing Arts",
+        "Performing Arts and Spectator Sports",
+        "Spectator Sports",
+        "Gambling Facilities and Casinos",
+        "Amusement Parks and Arcades",
+        "Recreational Facilities",
+        "Sporting Goods",
+        "Sports Teams and Clubs",
+        "Artists and Writers",
+        "Media Production"
       ],
       "subcategories": {
         "performing_arts": {
@@ -2477,7 +2657,13 @@
         "food service",
         "travel",
         "tourism",
-        "food and beverage"
+        "food and beverage",
+        "Caterers",
+        "Food & Beverages",
+        "Food Production",
+        "Food and Beverage Services",
+        "Leisure, Travel & Tourism",
+        "Travel Arrangements"
       ],
       "subcategories": {
         "accommodation": {
@@ -2539,7 +2725,9 @@
       "synonyms": [
         "other services",
         "personal services",
-        "miscellaneous services"
+        "miscellaneous services",
+        "Death Care Services",
+        "Personal Care Services"
       ],
       "subcategories": {
         "repair_maintenance": {
@@ -2603,7 +2791,19 @@
       "synonyms": [
         "government",
         "public administration",
-        "public sector"
+        "public sector",
+        "Government Administration",
+        "Government Relations",
+        "Government Relations Services",
+        "Administration of Justice",
+        "Air, Water, and Waste Program Management",
+        "Fire Protection",
+        "International Affairs",
+        "International Trade and Development",
+        "Military and International Affairs",
+        "Public Policy",
+        "Public Policy Offices",
+        "Public Safety"
       ],
       "subcategories": {
         "executive_legislative": {
@@ -2770,7 +2970,17 @@
         "social enterprise",
         "nonprofit",
         "ngos",
-        "charities"
+        "charities",
+        "Civic and Social Organizations",
+        "Community Development and Urban Planning",
+        "Community Services",
+        "Fundraising",
+        "Non-profit Organization Management",
+        "Non-profit Organizations",
+        "Philanthropic Fundraising Services",
+        "Philanthropy",
+        "Political Organizations",
+        "Think Tanks"
       ],
       "subcategories": {
         "social_impact": {
@@ -2955,7 +3165,11 @@
         "hydrocarbons",
         "refining",
         "E&P",
-        "exploration and production"
+        "exploration and production",
+        "Renewable Energy Power Generation",
+        "Renewables & Environment",
+        "Services for Renewable Energy",
+        "Environmental Services"
       ],
       "subcategories": {
         "upstream_commercial": {
@@ -3405,7 +3619,8 @@
         "luxury brands",
         "lifestyle brands",
         "premium brands",
-        "designer brands"
+        "designer brands",
+        "Apparel & Fashion"
       ],
       "subcategories": {
         "luxury_brand": {

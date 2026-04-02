@@ -29132,32 +29132,72 @@
       "canonical_name": "Machine Learning Engineer",
       "description": "",
       "industry_distribution": {
-        "primary_industries": [],
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.5,
+            "confidence": 0.95,
+            "role_type": "core",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.18,
+            "confidence": 0.9,
+            "role_type": "core",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.12,
+            "confidence": 0.88,
+            "role_type": "core",
+            "to_name": "Professional Services",
+            "to_key": "other_professional"
+          }
+        ],
         "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "support",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Automotive",
+            "employment_share": 0.05,
+            "confidence": 0.82,
+            "role_type": "support",
+            "to_name": "Automotive",
+            "to_key": "automotive"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.05,
+            "confidence": 0.8,
+            "role_type": "support",
+            "to_name": "Retail Trade",
+            "to_key": "retail_trade"
+          },
           {
             "industry": "Machine Learning & Data Science",
             "employment_share": 0.02,
-            "confidence": 0.62,
+            "confidence": 0.66,
             "role_type": "specialist",
-            "description": "Inferred via semantic similarity (0.62)",
+            "description": "Inferred via semantic similarity (0.66)",
             "to_name": "Machine Learning & Data Science",
             "to_key": "machine_learning"
           },
           {
-            "industry": "Artificial Intelligence & Machine Learning",
-            "employment_share": 0.02,
-            "confidence": 0.58,
-            "role_type": "specialist",
-            "description": "Inferred via semantic similarity (0.58)",
-            "to_name": "Artificial Intelligence & Machine Learning",
-            "to_key": "artificial_intelligence"
-          },
-          {
             "industry": "Deep Learning",
             "employment_share": 0.02,
-            "confidence": 0.51,
+            "confidence": 0.54,
             "role_type": "specialist",
-            "description": "Inferred via semantic similarity (0.51)",
+            "description": "Inferred via semantic similarity (0.54)",
             "to_name": "Deep Learning",
             "to_key": "dl"
           }

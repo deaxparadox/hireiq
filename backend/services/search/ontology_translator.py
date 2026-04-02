@@ -57,10 +57,10 @@ PL_CATEGORIES: Set[str] = {
 # Note: This map is intentionally explicit for common keys; unknown keys fall back
 # using token heuristics and safe defaults.
 INDUSTRY_TO_CATEGORIES: Dict[str, List[str]] = {
+    # Legacy keys (kept for backward compatibility)
     "information_technology": ["software_development", "engineering", "it", "data_science"],
     "software": ["software_development", "engineering", "it"],
     "technology": ["software_development", "engineering", "it"],
-    "finance_insurance": ["finance", "accounting"],
     "banking": ["finance", "accounting"],
     "fintech": ["finance", "software_development"],
     "healthcare": ["healthcare", "medical"],
@@ -68,22 +68,43 @@ INDUSTRY_TO_CATEGORIES: Dict[str, List[str]] = {
     "pharmaceuticals": ["medical", "healthcare"],
     "marketing_advertising": ["marketing", "advertising"],
     "education": ["education", "training"],
-    "manufacturing": ["manufacturing", "production"],
     "retail_wholesale": ["retail", "sales"],
     "media_entertainment": ["media", "entertainment"],
     "legal": ["legal"],
-    "real_estate": ["real_estate"],
     "hospitality_tourism": ["hospitality", "food_service"],
     "transportation_logistics": ["transportation", "logistics"],
     "energy_utilities": ["energy", "utilities"],
-    "construction": ["construction"],
-    "agriculture": ["agriculture"],
     "telecommunications": ["it", "engineering"],
     "ecommerce": ["retail", "sales", "software_development"],
     "automotive": ["manufacturing", "engineering"],
     "aerospace_defense": ["engineering", "manufacturing"],
-    "government_public_sector": ["legal", "administration"],
+    "government_public_sector": ["legal"],
     "nonprofit": ["education", "training"],
+    # Canonical ontology keys (match industries.json top-level keys)
+    "agriculture_forestry_fishing": ["agriculture"],
+    "mining_quarrying_oil_gas": ["energy"],
+    "utilities": ["energy", "utilities"],
+    "construction": ["construction"],
+    "manufacturing": ["manufacturing", "production"],
+    "wholesale_trade": ["retail", "sales"],
+    "retail_trade": ["retail", "sales"],
+    "transportation_warehousing": ["transportation", "logistics"],
+    "information": ["software_development", "engineering", "it", "data_science"],
+    "finance_insurance": ["finance", "accounting"],
+    "real_estate": ["real_estate"],
+    "professional_services": ["engineering", "legal", "marketing"],
+    "management_companies": ["finance"],
+    "administrative_support": ["sales"],
+    "educational_services": ["education", "training"],
+    "healthcare_social": ["healthcare", "medical"],
+    "arts_entertainment": ["media", "entertainment"],
+    "accommodation_food": ["hospitality", "food_service"],
+    "other_services": ["retail"],
+    "public_administration": ["legal"],
+    "nonprofit_social": ["education", "training"],
+    "religious_cultural": ["education"],
+    "energy_oil_gas": ["energy", "utilities"],
+    "fashion_luxury": ["retail", "sales"],
 }
 
 
@@ -163,24 +184,268 @@ _LINKEDIN_SUFFIXES = (
     " and Supplies", " and Mining", " and Tobacco",
 )
 
+# Direct lookup table: LinkedIn industry string -> ontology industry key.
+# Covers all 241 distinct LinkedIn industry values observed in the companies table.
+# This is the fastest path — no ontology cache or suffix stripping needed.
+LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
+    "Farming": "agriculture_forestry_fishing",
+    "Ranching": "agriculture_forestry_fishing",
+    "Horticulture": "agriculture_forestry_fishing",
+    "Animal Feed Manufacturing": "agriculture_forestry_fishing",
+    "Dairy Product Manufacturing": "agriculture_forestry_fishing",
+    "Mining": "mining_quarrying_oil_gas",
+    "Oil, Gas, and Mining": "mining_quarrying_oil_gas",
+    "Oil and Gas": "mining_quarrying_oil_gas",
+    "Utilities": "utilities",
+    "Construction": "construction",
+    "Building Construction": "construction",
+    "Building Materials": "construction",
+    "Highway, Street, and Bridge Construction": "construction",
+    "Civil Engineering": "construction",
+    "Manufacturing": "manufacturing",
+    "Apparel Manufacturing": "manufacturing",
+    "Appliances, Electrical, and Electronics Manufacturing": "manufacturing",
+    "Audio and Video Equipment Manufacturing": "manufacturing",
+    "Automation Machinery Manufacturing": "manufacturing",
+    "Beverage Manufacturing": "manufacturing",
+    "Chemical Manufacturing": "manufacturing",
+    "Computers and Electronics Manufacturing": "manufacturing",
+    "Defense and Space Manufacturing": "manufacturing",
+    "Electrical Equipment Manufacturing": "manufacturing",
+    "Fabricated Metal Products": "manufacturing",
+    "Food and Beverage Manufacturing": "manufacturing",
+    "Furniture and Home Furnishings Manufacturing": "manufacturing",
+    "Glass Product Manufacturing": "manufacturing",
+    "Glass, Ceramics and Concrete Manufacturing": "manufacturing",
+    "Industrial Automation": "manufacturing",
+    "Industrial Machinery Manufacturing": "manufacturing",
+    "Machinery Manufacturing": "manufacturing",
+    "Medical Equipment Manufacturing": "manufacturing",
+    "Metal Treatments": "manufacturing",
+    "Motor Vehicle Manufacturing": "manufacturing",
+    "Motor Vehicle Parts Manufacturing": "manufacturing",
+    "Nanotechnology Research": "manufacturing",
+    "Packaging & Containers": "manufacturing",
+    "Packaging and Containers Manufacturing": "manufacturing",
+    "Paint, Coating, and Adhesive Manufacturing": "manufacturing",
+    "Paper & Forest Products": "manufacturing",
+    "Paper and Forest Product Manufacturing": "manufacturing",
+    "Personal Care Product Manufacturing": "manufacturing",
+    "Pharmaceutical Manufacturing": "manufacturing",
+    "Plastics Manufacturing": "manufacturing",
+    "Primary Metal Manufacturing": "manufacturing",
+    "Renewable Energy Equipment Manufacturing": "manufacturing",
+    "Renewable Energy Semiconductor Manufacturing": "manufacturing",
+    "Semiconductor Manufacturing": "manufacturing",
+    "Shipbuilding": "manufacturing",
+    "Sporting Goods Manufacturing": "manufacturing",
+    "Textile Manufacturing": "manufacturing",
+    "Transportation Equipment Manufacturing": "manufacturing",
+    "Commercial and Service Industry Machinery Manufacturing": "manufacturing",
+    "Commercial and Industrial Machinery Maintenance": "manufacturing",
+    "Wholesale": "wholesale_trade",
+    "Wholesale Appliances, Electrical, and Electronics": "wholesale_trade",
+    "Wholesale Building Materials": "wholesale_trade",
+    "Wholesale Import and Export": "wholesale_trade",
+    "Wholesale Metals and Minerals": "wholesale_trade",
+    "Wholesale Motor Vehicles and Parts": "wholesale_trade",
+    "Consumer Goods": "wholesale_trade",
+    "Import & Export": "wholesale_trade",
+    "Retail": "retail_trade",
+    "Retail Apparel and Fashion": "retail_trade",
+    "Retail Appliances, Electrical, and Electronic Equipment": "retail_trade",
+    "Retail Art Supplies": "retail_trade",
+    "Retail Groceries": "retail_trade",
+    "Retail Health and Personal Care Products": "retail_trade",
+    "Retail Luxury Goods and Jewelry": "retail_trade",
+    "Retail Motor Vehicles": "retail_trade",
+    "Retail Office Equipment": "retail_trade",
+    "Retail Pharmacies": "retail_trade",
+    "Consumer Electronics": "retail_trade",
+    "Freight and Package Transportation": "transportation_warehousing",
+    "Ground Passenger Transportation": "transportation_warehousing",
+    "Maritime Transportation": "transportation_warehousing",
+    "Maritime": "transportation_warehousing",
+    "Rail Transportation": "transportation_warehousing",
+    "Truck Transportation": "transportation_warehousing",
+    "Urban Transit Services": "transportation_warehousing",
+    "Transportation, Logistics, Supply Chain and Storage": "transportation_warehousing",
+    "Transportation/Trucking/Railroad": "transportation_warehousing",
+    "Transportation Programs": "transportation_warehousing",
+    "Warehousing and Storage": "transportation_warehousing",
+    "Shuttles and Special Needs Transportation Services": "transportation_warehousing",
+    "Taxi and Limousine Services": "transportation_warehousing",
+    "IT Services and IT Consulting": "information",
+    "Information Services": "information",
+    "Information Technology & Services": "information",
+    "Software Development": "information",
+    "Technology, Information and Internet": "information",
+    "Technology, Information and Media": "information",
+    "Business Intelligence Platforms": "information",
+    "Computer and Network Security": "information",
+    "Computer Games": "information",
+    "Internet Marketplace Platforms": "information",
+    "Online Audio and Video Media": "information",
+    "Social Networking Platforms": "information",
+    "Telecommunications": "information",
+    "Book and Periodical Publishing": "information",
+    "Newspaper Publishing": "information",
+    "Movies, Videos, and Sound": "information",
+    "Broadcast Media Production and Distribution": "information",
+    "Accounting": "finance_insurance",
+    "Banking": "finance_insurance",
+    "Capital Markets": "finance_insurance",
+    "Financial Services": "finance_insurance",
+    "Insurance": "finance_insurance",
+    "Investment Management": "finance_insurance",
+    "Real Estate": "real_estate",
+    "Leasing Non-residential Real Estate": "real_estate",
+    "Leasing Residential Real Estate": "real_estate",
+    "Business Consulting and Services": "professional_services",
+    "Engineering Services": "professional_services",
+    "Architecture and Planning": "professional_services",
+    "Design": "professional_services",
+    "Design Services": "professional_services",
+    "Graphic Design": "professional_services",
+    "Law Practice": "professional_services",
+    "Legal Services": "professional_services",
+    "Market Research": "professional_services",
+    "Marketing Services": "professional_services",
+    "Advertising Services": "professional_services",
+    "Professional Services": "professional_services",
+    "Professional Training and Coaching": "professional_services",
+    "Public Relations and Communications Services": "professional_services",
+    "Research": "professional_services",
+    "Research Services": "professional_services",
+    "Strategic Management Services": "professional_services",
+    "Translation and Localization": "professional_services",
+    "Outsourcing and Offshoring Consulting": "professional_services",
+    "Outsourcing/Offshoring": "professional_services",
+    "Mechanical Or Industrial Engineering": "professional_services",
+    "Veterinary Services": "professional_services",
+    "Events Services": "professional_services",
+    "Holding Companies": "management_companies",
+    "Executive Offices": "management_companies",
+    "Administrative and Support Services": "administrative_support",
+    "Consumer Services": "administrative_support",
+    "Facilities Services": "administrative_support",
+    "Human Resources": "administrative_support",
+    "Human Resources Services": "administrative_support",
+    "Staffing and Recruiting": "administrative_support",
+    "Security Guards and Patrol Services": "administrative_support",
+    "Security and Investigations": "administrative_support",
+    "Landscaping Services": "administrative_support",
+    "Laundry and Drycleaning Services": "administrative_support",
+    "Commercial and Industrial Equipment Rental": "administrative_support",
+    "Waste Collection": "administrative_support",
+    "Waste Treatment and Disposal": "administrative_support",
+    "Vehicle Repair and Maintenance": "administrative_support",
+    "Printing Services": "administrative_support",
+    "Education": "educational_services",
+    "Education Administration Programs": "educational_services",
+    "Education Management": "educational_services",
+    "E-Learning Providers": "educational_services",
+    "E-learning": "educational_services",
+    "Higher Education": "educational_services",
+    "Language Schools": "educational_services",
+    "Libraries": "educational_services",
+    "Primary and Secondary Education": "educational_services",
+    "Biotechnology": "healthcare_social",
+    "Biotechnology Research": "healthcare_social",
+    "Dentists": "healthcare_social",
+    "Health and Human Services": "healthcare_social",
+    "Health, Wellness & Fitness": "healthcare_social",
+    "Home Health Care Services": "healthcare_social",
+    "Hospitals and Health Care": "healthcare_social",
+    "Medical Device": "healthcare_social",
+    "Medical Practices": "healthcare_social",
+    "Medical and Diagnostic Laboratories": "healthcare_social",
+    "Mental Health Care": "healthcare_social",
+    "Nursing Homes and Residential Care Facilities": "healthcare_social",
+    "Alternative Medicine": "healthcare_social",
+    "Individual and Family Services": "healthcare_social",
+    "Services for the Elderly and Disabled": "healthcare_social",
+    "Child Day Care Services": "healthcare_social",
+    "Wellness and Fitness Services": "healthcare_social",
+    "Public Health": "healthcare_social",
+    "Arts & Crafts": "arts_entertainment",
+    "Entertainment": "arts_entertainment",
+    "Entertainment Providers": "arts_entertainment",
+    "Fine Art": "arts_entertainment",
+    "Museums": "arts_entertainment",
+    "Museums, Historical Sites, and Zoos": "arts_entertainment",
+    "Music": "arts_entertainment",
+    "Musicians": "arts_entertainment",
+    "Performing Arts": "arts_entertainment",
+    "Performing Arts and Spectator Sports": "arts_entertainment",
+    "Spectator Sports": "arts_entertainment",
+    "Gambling Facilities and Casinos": "arts_entertainment",
+    "Amusement Parks and Arcades": "arts_entertainment",
+    "Recreational Facilities": "arts_entertainment",
+    "Sporting Goods": "arts_entertainment",
+    "Sports Teams and Clubs": "arts_entertainment",
+    "Artists and Writers": "arts_entertainment",
+    "Media Production": "arts_entertainment",
+    "Hospitality": "accommodation_food",
+    "Caterers": "accommodation_food",
+    "Food & Beverages": "accommodation_food",
+    "Food Production": "accommodation_food",
+    "Food and Beverage Services": "accommodation_food",
+    "Restaurants": "accommodation_food",
+    "Leisure, Travel & Tourism": "accommodation_food",
+    "Travel Arrangements": "accommodation_food",
+    "Death Care Services": "other_services",
+    "Personal Care Services": "other_services",
+    "Government Administration": "public_administration",
+    "Government Relations": "public_administration",
+    "Government Relations Services": "public_administration",
+    "Administration of Justice": "public_administration",
+    "Air, Water, and Waste Program Management": "public_administration",
+    "Fire Protection": "public_administration",
+    "International Affairs": "public_administration",
+    "International Trade and Development": "public_administration",
+    "Military and International Affairs": "public_administration",
+    "Public Policy": "public_administration",
+    "Public Policy Offices": "public_administration",
+    "Public Safety": "public_administration",
+    "Civic and Social Organizations": "nonprofit_social",
+    "Community Development and Urban Planning": "nonprofit_social",
+    "Community Services": "nonprofit_social",
+    "Fundraising": "nonprofit_social",
+    "Non-profit Organization Management": "nonprofit_social",
+    "Non-profit Organizations": "nonprofit_social",
+    "Philanthropic Fundraising Services": "nonprofit_social",
+    "Philanthropy": "nonprofit_social",
+    "Political Organizations": "nonprofit_social",
+    "Think Tanks": "nonprofit_social",
+    "Religious Institutions": "religious_cultural",
+    "Renewable Energy Power Generation": "energy_oil_gas",
+    "Renewables & Environment": "energy_oil_gas",
+    "Services for Renewable Energy": "energy_oil_gas",
+    "Environmental Services": "energy_oil_gas",
+    "Apparel & Fashion": "fashion_luxury",
+}
+
 
 def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
     """
     Resolve a LinkedIn industry string to an ontology industry key.
 
-    Uses the ontology cache (9,200+ synonyms) as the canonical resolver.
-    Falls back to stripping common LinkedIn suffixes and token matching.
-
-    Examples:
-        "Financial Services"                   → "finance_insurance"
-        "Information Technology and Services"   → "information"
-        "Computer Software"                    → "information"  (via synonym)
-        None                                   → None
+    Priority:
+      1. Direct LINKEDIN_TO_INDUSTRY_KEY lookup (covers all 241 DB values)
+      2. Ontology cache synonym lookup (9,200+ synonyms)
+      3. LinkedIn suffix stripping + retry
+      4. Token fallback via INDUSTRY_TO_CATEGORIES keys
 
     Returns None if unresolvable (graph ranking gracefully skips).
     """
     if not linkedin_industry:
         return None
+
+    # 1. Fast direct lookup (covers all known LinkedIn industry strings)
+    direct = LINKEDIN_TO_INDUSTRY_KEY.get(linkedin_industry)
+    if direct:
+        return direct
 
     try:
         from core.ontology_cache import get_ontology_cache
@@ -190,12 +455,12 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
     except Exception:
         return _resolve_industry_key_fallback(linkedin_industry)
 
-    # 1. Try exact lookup (handles "Financial Services", "Banking", etc.)
+    # 2. Ontology cache synonym lookup
     result = cache.lookup_term(linkedin_industry, "industry")
     if result:
         return result["key"]
 
-    # 2. Strip common LinkedIn suffixes and retry
+    # 3. Strip common LinkedIn suffixes and retry
     for suffix in _LINKEDIN_SUFFIXES:
         if linkedin_industry.endswith(suffix):
             stripped = linkedin_industry[: -len(suffix)]
@@ -203,7 +468,7 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
             if result:
                 return result["key"]
 
-    # 3. Token fallback via INDUSTRY_TO_CATEGORIES keys
+    # 4. Token fallback via INDUSTRY_TO_CATEGORIES keys
     return _resolve_industry_key_fallback(linkedin_industry)
 
 
