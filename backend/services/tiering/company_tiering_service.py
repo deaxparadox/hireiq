@@ -642,6 +642,15 @@ class CompanyTieringService:
 
         self.logger.info(f"Computing tiers for {len(companies)} companies (origin={origin}, target_role='{target_role}')")
 
+        # SC-8: Fetch assessment data for scoring
+        assessment_data = None
+        if user_profile and user_profile.get("user_id"):
+            try:
+                from utils.db_auth import get_user_assessments
+                assessment_data = await get_user_assessments(user_profile["user_id"])
+            except Exception as e:
+                self.logger.debug(f"Assessment fetch failed (non-fatal): {e}")
+
         # Separate verified (DB) companies from unverified (LLM) companies
         verified_companies = []
         unverified_companies = []
@@ -956,6 +965,7 @@ class CompanyTieringService:
                     user_profile or {},
                     story2_market_view,
                     story2_profession_key,
+                    assessment_data=assessment_data,
                 )
                 tiered_company["composite_score"] = score
                 tiered_company["score_breakdown"] = breakdown

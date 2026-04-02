@@ -498,6 +498,67 @@ def _salary_match_bonus_points(
     return 0
 
 
+_TECH_CATEGORIES = {
+    "software_development", "engineering", "data_science", "devops",
+    "information_technology", "cybersecurity", "artificial_intelligence",
+}
+
+_CLIENT_FACING_CATEGORIES = {
+    "sales", "marketing", "customer_service", "business_development",
+    "consulting", "account_management", "public_relations",
+}
+
+
+def _assessment_bonus_points(
+    matching_jobs: List[Dict[str, Any]],
+    assessment_data: Optional[Dict[str, Any]],
+) -> int:
+    if not assessment_data or not matching_jobs:
+        return 0
+
+    all_cats: Set[str] = set()
+    for job in matching_jobs:
+        for c in job.get("categories") or []:
+            if c:
+                all_cats.add(str(c).strip().lower())
+
+    bonus = 0
+
+    tech_depth = assessment_data.get("technical_depth")
+    if tech_depth is not None:
+        try:
+            if float(tech_depth) >= 0.75 and all_cats.intersection(_TECH_CATEGORIES):
+                bonus += 3
+        except (TypeError, ValueError):
+            pass
+
+    comm_clarity = assessment_data.get("communication_clarity")
+    if comm_clarity is not None:
+        try:
+            if float(comm_clarity) >= 0.75 and all_cats.intersection(_CLIENT_FACING_CATEGORIES):
+                bonus += 3
+        except (TypeError, ValueError):
+            pass
+
+    return bonus
+
+
+def _credibility_threshold_adjustment(
+    assessment_data: Optional[Dict[str, Any]],
+) -> int:
+    if not assessment_data:
+        return 0
+    cred = assessment_data.get("overall_credibility")
+    if cred is None:
+        return 0
+    try:
+        if float(cred) >= 0.85:
+            return 5
+        return 0
+    except (TypeError, ValueError):
+        return 0
+
+
 def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
     if not deal_breakers:
         return False
@@ -523,6 +584,7 @@ def compute_apply_now_composite_score(
     user_profile: Dict[str, Any],
     market_view: Any,
     profession_key: Optional[str],
+    assessment_data: Optional[Dict[str, Any]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """
     Compute Sprint 3b Story 2 composite score for a tiered Apply Now company (A/B).
@@ -624,7 +686,9 @@ def compute_apply_now_composite_score(
             pass
     salary_bonus = _salary_match_bonus_points(matching_jobs, min_sal)
 
-    final = max(0, min(100, base_100 + size_bonus + seniority_penalty + remote_bonus + salary_bonus))
+    assessment_bonus = _assessment_bonus_points(matching_jobs, assessment_data)
+
+    final = max(0, min(100, base_100 + size_bonus + seniority_penalty + remote_bonus + salary_bonus + assessment_bonus))
 
     breakdown = {
         **components,
@@ -634,6 +698,8 @@ def compute_apply_now_composite_score(
         "seniority_penalty": seniority_penalty,
         "remote_bonus": remote_bonus,
         "salary_bonus": salary_bonus,
+        "assessment_bonus": assessment_bonus,
+        "credibility_threshold_adjustment": _credibility_threshold_adjustment(assessment_data),
         "raw_weighted_01": round(raw, 4),
         "dominant_industry_key": dom_industry or None,
         "weights": {
