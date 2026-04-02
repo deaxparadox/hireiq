@@ -85,7 +85,8 @@ def filter_companies_by_type(
     logger.info(f"[{thread_id}] Filtering {len(companies)} companies for type '{target_type}'")
 
     for company in companies:
-        company_size = safe_lower(company.get("size", ""))
+        emp_min = company.get("employees_min") or 0
+        company_size = "enterprise" if emp_min > 1000 else "mid_market" if emp_min > 200 else "startup" if emp_min > 0 else ""
         company_type = safe_lower(company.get("company_type", ""))
 
         should_include = True

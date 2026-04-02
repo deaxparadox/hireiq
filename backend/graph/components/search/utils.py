@@ -262,14 +262,23 @@ def apply_enriched_filters(query, filters: Dict[str, Any], thread_id: str):
     if not filters:
         return query
 
-    # Company size filter
+    # Company size filter — map labels to employees_min ranges (matches company_tiering_service.py:700-701)
     if filters.get("company_size"):
         size = filters["company_size"]
-        if isinstance(size, list):
-            query = query.in_("company_type", size)
-        else:
-            query = query.eq("company_type", size)
-        logger.debug(f"[{thread_id}] Applied company_size filter: {size}")
+        if not isinstance(size, list):
+            size = [size]
+        min_emp, max_emp = 0, None
+        if "startup" in size:
+            min_emp, max_emp = 1, 200
+        elif "mid_market" in size:
+            min_emp, max_emp = 201, 1000
+        elif "enterprise" in size:
+            min_emp = 1001
+        if min_emp > 0:
+            query = query.gte("employees_min", min_emp)
+        if max_emp is not None:
+            query = query.lte("employees_min", max_emp)
+        logger.debug(f"[{thread_id}] Applied company_size filter: {size} (employees_min {min_emp}-{max_emp})")
 
     # Work environment filter
     if filters.get("work_env_type"):

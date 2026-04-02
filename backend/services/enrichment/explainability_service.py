@@ -208,7 +208,7 @@ class TemplateGenerator:
 
             if is_well_funded:
                 return "well_funded"
-            elif company.get("founded_year", 2020) <= 2010:
+            elif int(company.get("founded_year") or 2020) <= 2010:
                 return "established"
             elif company.get("ticker"):
                 return "public_company"
