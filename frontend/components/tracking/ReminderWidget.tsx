@@ -100,11 +100,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch reminders');
-      }
-
-      const data = await response.json();
       setReminders(data.reminders || []);
     } catch (err) {
       debugError('Error fetching reminders:', err);

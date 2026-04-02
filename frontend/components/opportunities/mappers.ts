@@ -86,12 +86,12 @@ export interface SavedCompany {
  * @returns An Opportunity object compatible with OpportunityCard
  */
 export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Company {
-  const data = savedCompany.company_data;
+  const data = savedCompany.company_data || {};
 
   return {
     // Required fields
     id: savedCompany.company_id || data.id || savedCompany.id,
-    name: data.name,
+    name: data.name || 'Unknown Company',
     type: 'company',
     // Story 5: backend may omit runtime industry; UI handles fallback.
     industry: deriveIndustryDisplay(data.industry, data.categories),
