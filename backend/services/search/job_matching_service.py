@@ -728,7 +728,7 @@ def _score_jobs_by_context(
     HARD FILTER RULES (explicit fields only):
     - visa_sponsorship EXPLICIT + user wants visa → jobs without visa EXCLUDED
     - career_level EXPLICIT → incompatible level jobs EXCLUDED
-    - work_arrangement EXPLICIT → non-matching arrangement EXCLUDED
+    - work_env_type EXPLICIT → non-matching arrangement EXCLUDED
 
     POINT SCORING (unchanged):
     - Role match: 2 points
@@ -770,7 +770,7 @@ def _score_jobs_by_context(
     target_industry = query_context.get("target_industry") or query_context.get("industry")
     user_languages = query_context.get("languages") or query_context.get("work_language") or []
     visa_required = query_context.get("visa_support_required") or query_context.get("visa")
-    work_env = query_context.get("work_arrangement")
+    work_env = query_context.get("work_env_type")
 
     # Location constraint (CRITICAL FIX: was being ignored entirely)
     user_location = query_context.get("location")

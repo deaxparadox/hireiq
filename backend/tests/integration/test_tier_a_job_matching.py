@@ -124,7 +124,7 @@ class TestJobRelevanceScoring:
 
         user_profile = {
             "current_role": "Data Analyst",
-            "skills": ["Python", "Machine Learning"]
+            "resume_skills": ["Python", "Machine Learning"]
         }
 
         reason = compute_job_relevance_reason(job, origin, search_context, user_profile)
@@ -147,7 +147,7 @@ class TestJobRelevanceScoring:
 
         user_profile = {
             "current_role": "Software Developer",
-            "skills": ["Python", "Django", "PostgreSQL"]
+            "resume_skills": ["Python", "Django", "PostgreSQL"]
         }
 
         reason = compute_job_relevance_reason(job, origin, search_context, user_profile)

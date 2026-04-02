@@ -76,7 +76,7 @@ class TestCompanyTieringService:
         matching_context: MatchingContext = {
             "origin": "chat",
             "query": "software engineer python",
-            "user_profile": {"skills": ["Python", "React"]}
+            "user_profile": {"resume_skills": ["Python", "React"]}
         }
 
         # Keep all jobs through filter so _get_matching_jobs is called; then mock Tier A
@@ -121,7 +121,7 @@ class TestCompanyTieringService:
         # Matching context looking for engineering roles (won't match accountant)
         matching_context: MatchingContext = {
             "origin": "matches",
-            "user_profile": {"target_role": "Backend Engineer", "skills": ["Python", "Go"]}
+            "user_profile": {"target_role": "Backend Engineer", "resume_skills": ["Python", "Go"]}
         }
 
         # Eligibility-class flow: jobs exist but none match → Tier C
@@ -207,7 +207,7 @@ class TestCompanyTieringService:
         # Matches origin: profile is for marketing - skills match only (Tier B)
         matches_context: MatchingContext = {
             "origin": "matches",
-            "user_profile": {"target_role": "Marketing Manager", "skills": ["SEO", "Content"]}
+            "user_profile": {"target_role": "Marketing Manager", "resume_skills": ["SEO", "Content"]}
         }
 
         job = {"id": "job-3", "company_id": "company-uuid-3", "title": "Data Engineer"}
@@ -467,7 +467,7 @@ class TestCompanyTieringService:
             with patch.object(tiering_service, "_get_matching_jobs", return_value=(1, [job], {"A": [], "B": [job]})):
                 result = await tiering_service.compute_company_tiers(
                     companies=companies,
-                    matching_context={"origin": "chat", "query": "engineer", "user_profile": {"skills": ["Python"]}}
+                    matching_context={"origin": "chat", "query": "engineer", "user_profile": {"resume_skills": ["Python"]}}
                 )
 
         # Company with skills-matching job should be Tier B
@@ -866,7 +866,7 @@ class TestContractEnforcementAtBoundaries:
             ]):
                 result = await service.compute_company_tiers(
                     companies=companies,
-                    matching_context={"origin": "matches", "query": "engineer", "user_profile": {"skills": ["python"]}}
+                    matching_context={"origin": "matches", "query": "engineer", "user_profile": {"resume_skills": ["python"]}}
                 )
 
         assert len(result) == 3
@@ -1056,7 +1056,7 @@ class TestGoldenPayloadSnapshots:
         context: MatchingContext = {
             "origin": "matches",
             "query": "Python engineer",
-            "user_profile": {"skills": ["python"]}
+            "user_profile": {"resume_skills": ["python"]}
         }
 
         result = await service.compute_company_tiers(companies, context)

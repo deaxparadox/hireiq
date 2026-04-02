@@ -91,7 +91,7 @@ class TestComputeJobRelevanceReason:
     def test_matches_origin_uses_target_role(self):
         """Matches origin should use target_role from profile."""
         job = {"title": "Data Scientist", "requirements": "ML experience", "description": ""}
-        user_profile = {"target_role": "Data Scientist", "skills": ["Python", "ML"]}
+        user_profile = {"target_role": "Data Scientist", "resume_skills": ["Python", "ML"]}
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -106,7 +106,7 @@ class TestComputeJobRelevanceReason:
         """Matches origin should fall back to skills if no target_role match."""
         # Note: code uses 'required_skills' (list) not 'requirements' (string)
         job = {"title": "Backend Engineer", "required_skills": ["Python", "Django"], "description": ""}
-        user_profile = {"target_role": "Frontend Developer", "skills": ["Python", "Django", "FastAPI"]}
+        user_profile = {"target_role": "Frontend Developer", "resume_skills": ["Python", "Django", "FastAPI"]}
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -150,7 +150,7 @@ class TestComputeJobRelevanceReason:
     def test_inferred_matches_origin(self):
         """Should infer matches origin when profile present but no query."""
         job = {"title": "DevOps Engineer", "requirements": "AWS, Docker", "description": ""}
-        user_profile = {"target_role": "DevOps Engineer", "skills": ["AWS", "Docker", "Kubernetes"]}
+        user_profile = {"target_role": "DevOps Engineer", "resume_skills": ["AWS", "Docker", "Kubernetes"]}
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -228,7 +228,7 @@ class TestChatFallbackToProfile:
         # Note: code uses 'required_skills' (list) not 'requirements' (string)
         job = {"title": "Backend Developer", "required_skills": ["Python", "Django"], "description": ""}
         search_context = {"query": "underwater basket weaving", "origin": "chat"}
-        user_profile = {"skills": ["Python", "Django"]}
+        user_profile = {"resume_skills": ["Python", "Django"]}
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -244,7 +244,7 @@ class TestChatFallbackToProfile:
         """When chat query matches, should NOT fallback to profile."""
         job = {"title": "Python Developer", "requirements": "", "description": ""}
         search_context = {"query": "python developer", "origin": "chat"}
-        user_profile = {"skills": ["Java", "Kotlin"]}  # Different skills
+        user_profile = {"resume_skills": ["Java", "Kotlin"]}  # Different skills
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -264,7 +264,7 @@ class TestWordBoundaryMatching:
     def test_short_skill_no_false_match(self):
         """Short skills like 'go' should not match 'google'."""
         job = {"title": "Software Engineer at Google", "requirements": "", "description": ""}
-        user_profile = {"skills": ["Go"]}  # Go language
+        user_profile = {"resume_skills": ["Go"]}  # Go language
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -279,7 +279,7 @@ class TestWordBoundaryMatching:
     def test_short_skill_valid_match(self):
         """Short skills should match when they appear as whole words."""
         job = {"title": "Go Developer", "requirements": "Go, Python", "description": ""}
-        user_profile = {"skills": ["Go"]}
+        user_profile = {"resume_skills": ["Go"]}
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -294,7 +294,7 @@ class TestWordBoundaryMatching:
     def test_allowlisted_short_skills(self):
         """Allowlisted short skills (ai, ml, etc.) should match."""
         job = {"title": "ML Engineer", "requirements": "AI/ML experience", "description": ""}
-        user_profile = {"skills": ["ML", "AI"]}
+        user_profile = {"resume_skills": ["ML", "AI"]}
 
         reason = compute_job_relevance_reason(
             job=job,
@@ -318,7 +318,7 @@ class TestEdgeCases:
     def test_skills_not_list(self):
         """Should handle skills that aren't a list."""
         job = {"title": "Developer", "requirements": "", "description": ""}
-        user_profile = {"skills": "Python, Java"}  # String instead of list
+        user_profile = {"resume_skills": "Python, Java"}  # String instead of list
 
         # Should not crash
         reason = compute_job_relevance_reason(

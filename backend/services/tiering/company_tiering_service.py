@@ -630,7 +630,7 @@ class CompanyTieringService:
             "skills": matching_context.get("skills") or filters.get("skills"),
             "location": matching_context.get("location") or filters.get("location"),
             "visa_support_required": matching_context.get("visa_support_required") or filters.get("visa_support_required"),
-            "work_arrangement": matching_context.get("work_arrangement") or filters.get("work_arrangement"),
+            "work_env_type": matching_context.get("work_env_type") or filters.get("work_env_type"),
             "languages": matching_context.get("languages") or filters.get("languages"),
             "origin": origin
         }
@@ -1211,7 +1211,7 @@ class CompanyTieringService:
         if search_context:
             visa_required = search_context.get("visa_support_required") or search_context.get("visa")
             career_level = search_context.get("career_level")
-            work_env = search_context.get("work_arrangement")
+            work_env = search_context.get("work_env_type")
             target_industry = search_context.get("target_industry") or search_context.get("industry")
 
         if user_profile:
