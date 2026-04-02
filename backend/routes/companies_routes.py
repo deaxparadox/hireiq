@@ -15,7 +15,7 @@ Contains 7 endpoints:
 import json
 import logging
 from datetime import datetime
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 import httpx
 from fastapi import APIRouter, HTTPException, Request
@@ -253,6 +253,57 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         error_detail = f"Save failed: {type(e).__name__}: {str(e)}"
         raise HTTPException(status_code=500, detail=error_detail)
 
+
+# SC-11: Refresh stale saved-company snapshots from live companies table
+_REFRESH_FIELDS = [
+    "name", "description", "description_short", "location", "location_data",
+    "employees_min", "employees_max", "funding_stage", "funding_amount",
+    "specialties", "logo_url", "website", "company_type", "founded_year",
+    "revenue_range", "social_url",
+]
+
+
+def _refresh_saved_company_snapshots(
+    saved_companies: List[Dict[str, Any]],
+    supabase,
+) -> List[Dict[str, Any]]:
+    refreshable_ids = [
+        sc["company_id"] for sc in saved_companies
+        if sc.get("company_id") and sc.get("source") != "llm"
+    ]
+    if not refreshable_ids:
+        return saved_companies
+
+    result = supabase.table("companies").select(
+        "id, name, description, description_short, location, location_data, "
+        "employees_min, employees_max, funding_stage, funding_amount, "
+        "specialties, logo_url, website, company_type, founded_year, "
+        "revenue_range, social_url, has_active_jobs"
+    ).in_("id", refreshable_ids).execute()
+
+    fresh_by_id = {c["id"]: c for c in (result.data or [])}
+
+    refreshed_count = 0
+    for sc in saved_companies:
+        cid = sc.get("company_id")
+        if not cid or cid not in fresh_by_id:
+            continue
+        fresh = fresh_by_id[cid]
+        company_data = sc.get("company_data") or {}
+        for field in _REFRESH_FIELDS:
+            if fresh.get(field) is not None:
+                company_data[field] = fresh[field]
+        if fresh.get("has_active_jobs") is not None:
+            company_data["has_open_jobs"] = fresh["has_active_jobs"]
+        sc["company_data"] = company_data
+        refreshed_count += 1
+
+    if refreshed_count:
+        logger.info(f"   - SC-11: Refreshed {refreshed_count}/{len(saved_companies)} saved company snapshots")
+
+    return saved_companies
+
+
 @router.get("/api/companies/saved")
 async def get_saved_companies(request: Request, limit: int = 100):
     """
@@ -282,6 +333,9 @@ async def get_saved_companies(request: Request, limit: int = 100):
         companies = result.data or []
 
         logger.info(f"   - Found: {len(companies)} saved companies")
+
+        # SC-11: Refresh stale snapshots from live companies table
+        companies = _refresh_saved_company_snapshots(companies, db_auth_manager.supabase)
 
         # Ensure tier contract fields exist on all saved companies (backfill for pre-tiering saves)
         # This guarantees the frontend always receives complete tier data
