@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, Mail, Lock, UserPlus, Eye, EyeOff, CheckCircle2, Sparkles } from 'lucide-react';
+import { Spinner } from '../ui/ios-spinner';
 
 interface SignupModalProps {
   isOpen: boolean;
@@ -66,7 +67,7 @@ export default function SignupModal({ isOpen, onClose, returnUrl = '/app', onSwi
 
       <div className="relative z-10 w-full max-w-[460px] transform transition-all animate-modalFadeIn">
         <div className="bg-white rounded-[28px] shadow-[0_25px_60px_rgba(0,0,0,0.2)] border border-gray-100 overflow-hidden">
-          <div className="p-8 sm:p-10">
+          <div className="p-4 sm:p-6">
             <div className="mb-8 flex items-start justify-between">
               <div>
                 <h2 className="text-[28px] font-bold text-gray-900 mb-2 leading-tight tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
@@ -181,7 +182,7 @@ export default function SignupModal({ isOpen, onClose, returnUrl = '/app', onSwi
                   className="w-full py-4 bg-gray-900 cursor-pointer hover:bg-black text-white rounded-2xl font-bold text-[16px] shadow-xl shadow-gray-200 hover:shadow-2xl hover:-translate-y-1 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group mt-2"
                 >
                   {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <Spinner size="sm" className="text-white/80" />
                   ) : (
                     <>
                       <span>Join Trajectry</span>

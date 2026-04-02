@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { X, Settings, HelpCircle, Globe, Sparkles, ArrowLeft } from 'lucide-react';
+import { X, Settings, HelpCircle, Globe, Zap, ArrowLeft } from 'lucide-react';
 import SettingsModal from './SettingsModal';
 import HelpModal from './HelpModal';
 import LanguageSelector from './LanguageSelector';
@@ -17,7 +17,7 @@ const TABS: { key: SettingsTabKey; label: string; icon: typeof Settings }[] = [
   { key: 'settings', label: 'Settings', icon: Settings },
   { key: 'help', label: 'Help', icon: HelpCircle },
   { key: 'language', label: 'Language', icon: Globe },
-  { key: 'upgrade', label: 'Upgrade', icon: Sparkles },
+  { key: 'upgrade', label: 'Upgrade', icon: Zap },
 ];
 
 interface UnifiedSettingsModalProps {

@@ -45,10 +45,10 @@ export default function LandingPage() {
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href="/app"
-              className="rounded-full font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
+              className="rounded-xl font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
               style={{
                 fontSize: '18px',
-                padding: '11px 22px',
+                padding: '9px 18px',
                 backgroundColor: 'var(--landing-cta-bg)',
                 color: 'var(--landing-cta-text)',
               }}
@@ -57,10 +57,10 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/app?view=profile"
-              className="rounded-full font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
+              className="rounded-xl font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
               style={{
                 fontSize: '18px',
-                padding: '11px 22px',
+                padding: '9px 18px',
                 backgroundColor: 'var(--landing-bg)',
                 color: 'var(--landing-text)',
                 borderColor: 'var(--landing-border)',

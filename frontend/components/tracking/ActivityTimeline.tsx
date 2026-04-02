@@ -266,7 +266,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
   };
 
   // Group activities by date
-  const groupedActivities = activities.reduce((groups, activity) => {
+  const groupedActivities = (activities || []).reduce((groups, activity) => {
     const date = new Date(activity.created_at).toDateString();
     if (!groups[date]) {
       groups[date] = [];

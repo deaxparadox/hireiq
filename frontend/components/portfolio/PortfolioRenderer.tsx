@@ -9,10 +9,13 @@ import {
   ArrowTrendingUpIcon,
   LightBulbIcon,
   ChartBarIcon,
+  BoltIcon,
+  UserCircleIcon,
 } from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { Spinner } from '../ui/ios-spinner';
 import '../../styles/Portfolio.css';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -352,7 +355,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-loading">
         <div className="portfolio-loading-content">
-          <div className="portfolio-loading-spinner"></div>
+          <Spinner size="xl" className="text-[var(--color-accent)] mx-auto mb-4" />
           <p className="portfolio-loading-text">Generating your persona summary...</p>
           <p className="portfolio-loading-subtext">This takes just a few seconds</p>
         </div>
@@ -393,7 +396,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   if (manualTrigger && !hasTriggered && !personaData) {
     return (
       <div className="portfolio-empty">
-        <SparklesIcon className="portfolio-empty-icon" />
+        <BoltIcon className="portfolio-empty-icon" />
         <h2 className="portfolio-empty-title">Generate Your Career Persona</h2>
         <p className="portfolio-empty-text">
           You have filled <strong>{filledFieldCount} fields</strong> — ready to create your persona!
@@ -414,7 +417,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-loading">
         <div className="portfolio-loading-content">
-          <div className="portfolio-loading-spinner"></div>
+          <Spinner size="xl" className="text-[var(--color-accent)] mx-auto mb-4" />
           <p className="portfolio-loading-text">Preparing your persona...</p>
           <button
             onClick={handleRetry}
@@ -476,7 +479,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       {/* ─── Block 2: Interview Profile ──────────────────────────── */}
       <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)]">
         <h3 className="section-header-title mb-1 flex items-center gap-2">
-          <SparklesIcon className="w-5 h-5 text-[var(--color-accent)]" />
+          <UserCircleIcon className="w-5 h-5 text-[var(--color-accent)]" />
           Interview Profile
         </h3>
 

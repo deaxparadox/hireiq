@@ -37,7 +37,7 @@ export default function AboutPage() {
           <section className="w-full md:w-1/2 flex flex-col justify-center gap-6">
             <div className="flex flex-col gap-5 max-w-xl">
               <span
-                className="inline-flex w-fit rounded-full text-[10px] uppercase tracking-widest font-bold px-4 py-1.5"
+                className="inline-flex w-fit rounded-xl text-[10px] uppercase tracking-widest font-bold px-4 py-1.5"
                 style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
               >
                 Our Story
@@ -59,17 +59,17 @@ export default function AboutPage() {
               <div className="flex items-center gap-4 mt-4">
                 <Link
                   href="/app"
-                  className="inline-flex items-center justify-center rounded-full text-base font-bold px-8 py-3.5 hover:opacity-90 transition-all shadow-lg hover:shadow-xl active:scale-95 no-underline"
+                  className="inline-flex items-center justify-center rounded-xl text-base font-bold px-[18px] py-[9px] hover:opacity-90 transition-all shadow-lg hover:shadow-xl active:scale-95 no-underline"
                   style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
                 >
                   Start your journey
                 </Link>
                 <Link
                   href="/app?view=profile"
-                  className="text-sm font-bold border-b-2 border-current pb-0.5 hover:opacity-70 transition-opacity"
-                  style={{ color: 'var(--landing-text)' }}
+                  className="inline-flex items-center justify-center rounded-xl text-[#000000] font-bold px-[18px] py-[9px] hover:opacity-90 transition-all shadow-lg hover:shadow-xl active:scale-95 no-underline"
+                  style={{color: 'var(--landing-text)' }}
                 >
-                  Meet Akira →
+                  Meet Akira
                 </Link>
               </div>
             </div>

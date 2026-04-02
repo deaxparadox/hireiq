@@ -5,7 +5,7 @@
 "use client";
 
 import React from 'react';
-import { X, Bookmark, Sparkles, User, Lock, TrendingUp } from 'lucide-react';
+import { X, Bookmark, Wand2, User, Lock, TrendingUp } from 'lucide-react';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 
 interface SignupNudgeModalProps {
@@ -64,7 +64,7 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
       ],
     },
     [NUDGE_REASONS.PERSONALIZE]: {
-      icon: Sparkles,
+      icon: Wand2,
       iconBg: 'bg-[var(--color-accent-light)]',
       iconColor: 'text-[var(--color-accent)]',
       title: 'Get personalized matches',

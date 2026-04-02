@@ -3,6 +3,7 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Sidebar from '../sidebar/Sidebar';
 import ChatInterface from '../chat/ChatInterface';
+import { Spinner } from '../ui/ios-spinner';
 import { useAuth } from '../../hooks/useAuth';
 import { debugLog } from '../../lib/debugLog';
 import { Menu, X } from 'lucide-react';
@@ -62,8 +63,8 @@ const MainLayout = () => {
     return (
       <div className="flex h-screen layout-background items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <div className="auth-spinner w-8 h-8"></div>
-          <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>Initializing...</p>
+          <Spinner size="lg" className="text-[var(--color-accent)]" />
+          <p className="text-sm font-bold uppercase tracking-widest animate-pulse" style={{ color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}>Initializing...</p>
         </div>
       </div>
     );

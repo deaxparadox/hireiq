@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, X, Building2, ChevronLeft, PanelLeftClose, Sparkles, User, MessageSquare } from 'lucide-react';
+import { Search, X, Building2, ChevronLeft, PanelLeftClose, Sparkles, User, MessageSquare, ChevronDown } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -652,11 +652,19 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           </svg>
         </div>
         <div className="section-header-text">
-          <h1 className="section-header-title">Shortlist</h1>
+          <div className="flex items-center gap-3">
+            <h1 className="section-header-title">Shortlist</h1>
+            {session?.access_token && (
+              <span 
+                className="px-2.5 py-0.5 rounded-full bg-[var(--color-accent-subtle)] text-[var(--color-accent)] text-[11px] font-bold tabular-nums mt-0.5 ring-1 ring-[var(--color-accent)]/10" 
+                style={{ fontFamily: 'var(--font-family-card)' }}
+              >
+                {filteredCompanies.length} / {companies.length}
+              </span>
+            )}
+          </div>
           <p className="section-header-subtitle">
-            {session?.access_token
-              ? <><span className="tabular-nums">{filteredCompanies.length} of {companies.length}</span> companies</>
-              : 'Save, track & manage your target companies'}
+            Manage your target companies and track your application progress
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -673,17 +681,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                   style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
                 />
               </div>
-              <select
-                value={selectedIndustry}
-                onChange={(e) => setSelectedIndustry(e.target.value)}
-                className="rounded-full border px-3 py-1.5 text-[13px] focus:outline-none bg-white"
-                style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
-              >
-                <option value="all">All industries</option>
-                {industries.map(industry => (
-                  <option key={industry} value={industry}>{industry}</option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={selectedIndustry}
+                  onChange={(e) => setSelectedIndustry(e.target.value)}
+                  className="appearance-none rounded-full border pl-3 pr-8 py-1.5 text-[13px] focus:outline-none bg-white cursor-pointer"
+                  style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                >
+                  <option value="all">All industries</option>
+                  {industries.map(industry => (
+                    <option key={industry} value={industry}>{industry}</option>
+                  ))}
+                </select>
+                <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-50" style={{ color: 'var(--landing-text)' }} />
+              </div>
             </>
           )}
           {!embedInPage && (
@@ -742,16 +753,16 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button
                     onClick={handleSignUp}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95 shadow-lg shadow-[var(--color-accent)]/10"
-                    style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
+                    style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-family-card)' }}
                   >
                     <User className="w-4 h-4" />
                     Sign up
                   </button>
                   <button
                     onClick={handleExplore}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-6 py-3 font-semibold rounded-xl transition-all border hover:bg-black/5 active:scale-95"
-                    style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
+                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}
                   >
                     <MessageSquare className="w-4 h-4" />
                     Explore

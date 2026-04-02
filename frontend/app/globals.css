@@ -21,4 +21,6 @@
   --color-error: var(--color-error);
   --font-family-system: var(--font-family);
   --font-family-serif: var(--font-family);
+  /* Align Tailwind font-sans with Figtree when --font-figtree is set on html */
+  --font-sans: var(--font-family);
 }
