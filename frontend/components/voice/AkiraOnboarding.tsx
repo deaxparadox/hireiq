@@ -263,7 +263,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           <div className="flex items-center gap-4 md:gap-6">
             <button
               onClick={toggleMicrophone}
-              className={`group w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border ${
+              className={`group w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border ${
                 isMuted
                   ? "bg-red-500 border-red-400 text-white hover:bg-red-600 scale-95"
                   : "bg-white/80 border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-white hover:shadow-xl hover:scale-105"

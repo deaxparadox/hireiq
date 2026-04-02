@@ -93,6 +93,8 @@ export default function KanbanCompanyList({
   // TIER INVARIANT: Tier A (role matches) and Tier B (skills matches) show jobs.
   // Only Tier C (no matches / unverified) uses "Connect Anyway" workflow.
   const canShowJobs = (company: SavedCompany): boolean => {
+    if (!company?.company_data) return false;
+
     // Use the shared isViewJobsDisabled helper as single source of truth
     const disabled = isViewJobsDisabled({
       match_quality: company.company_data.match_quality,
@@ -126,6 +128,7 @@ export default function KanbanCompanyList({
         }`}
       >
           {companies.map(company => {
+            if (!company?.company_data) return null;
             const companyName = company.company_data.name;
             const showJobs = canShowJobs(company);
 

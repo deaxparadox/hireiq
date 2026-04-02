@@ -600,9 +600,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
   // Filter companies based on search and industry
   const filteredCompanies = companies.filter(company => {
+    // Safety check for malformed company data
+    if (!company?.company_data) return false;
+
     const industry = company.company_data.industry || 'Various';
+    const name = company.company_data.name || '';
+
     const matchesSearch = !searchQuery ||
-      company.company_data.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       industry.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesIndustry = selectedIndustry === 'all' ||
