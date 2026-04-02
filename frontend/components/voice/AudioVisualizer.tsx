@@ -7,9 +7,10 @@ import { debugError } from "../../lib/debugLog";
 interface AudioVisualizerProps {
   room: Room | null;
   isConnected: boolean;
+  onLevelsChange?: (levels: { micLevel: number; remoteLevel: number }) => void;
 }
 
-export default function AudioVisualizer({ room, isConnected }: AudioVisualizerProps) {
+export default function AudioVisualizer({ room, isConnected, onLevelsChange }: AudioVisualizerProps) {
   const audioContextRef = useRef<AudioContext | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const micAnalyserRef = useRef<AnalyserNode | null>(null);
@@ -159,16 +160,7 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
         } else {
           let maxLevel = 0;
           for (const analyser of remoteAnalysersRef.current) {
-            const buf = new Uint8Array(analyser.fftSize);
-            analyser.getByteTimeDomainData(buf);
-            let sum = 0;
-            for (let i = 0; i < buf.length; i++) {
-              const v = (buf[i] - 128) / 128;
-              sum += v * v;
-            }
-            const rms = Math.sqrt(sum / buf.length);
-            const level = Math.min(1, rms * 2.2);
-            maxLevel = Math.max(maxLevel, level);
+            maxLevel = Math.max(maxLevel, getLevel(analyser));
           }
 
           const bgGradient = ctx.createLinearGradient(0, 0, w, 0);
@@ -198,7 +190,29 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
       }
     }
 
+    // Emit levels periodically
+    const currentMicLevel = micAnalyserRef.current ? getLevel(micAnalyserRef.current) : 0;
+    let currentRemoteLevel = 0;
+    if (remoteAnalysersRef.current.length > 0) {
+      for (const analyser of remoteAnalysersRef.current) {
+        currentRemoteLevel = Math.max(currentRemoteLevel, getLevel(analyser));
+      }
+    }
+    onLevelsChange?.({ micLevel: currentMicLevel, remoteLevel: currentRemoteLevel });
+
     rafRef.current = requestAnimationFrame(drawMeters);
+  };
+
+  const getLevel = (analyser: AnalyserNode) => {
+    const buf = new Uint8Array(analyser.fftSize);
+    analyser.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    const rms = Math.sqrt(sum / buf.length);
+    return Math.min(1, rms * 2.2);
   };
 
   useEffect(() => {
@@ -319,7 +333,7 @@ export default function AudioVisualizer({ room, isConnected }: AudioVisualizerPr
   }, []);
 
   return (
-    <div className="flex justify-between gap-6 mb-6">
+    <div className="flex justify-between gap-6">
       <div className="flex-1">
         <div className="flex items-center gap-2 mb-2">
           <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />

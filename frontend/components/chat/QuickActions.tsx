@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Sparkles, Search, User, RefreshCw, Info, ChevronRight } from 'lucide-react';
+import { Zap, Search, User, RefreshCw, Info, ChevronRight } from 'lucide-react';
 
 interface QuickAction {
   label: string;
@@ -31,7 +31,7 @@ const QuickActions: React.FC<QuickActionsProps> = ({
     const iconProps = { className: "w-4 h-4", strokeWidth: 2 };
     switch (type) {
       case 'primary':
-        return <Sparkles {...iconProps} />;
+        return <Zap {...iconProps} />;
       case 'secondary':
         return <Search {...iconProps} />;
       case 'info':

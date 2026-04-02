@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, ChevronLeft, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { Spinner } from '../ui/ios-spinner';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -114,11 +115,11 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                   className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <Spinner size="sm" className="text-white/80" />
                   ) : (
                     <>
                       <span>Send reset link</span>
-                      <Sparkles className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <Mail className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </>
                   )}
                 </button>

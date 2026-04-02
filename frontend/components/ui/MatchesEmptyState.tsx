@@ -61,16 +61,16 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onSignUp}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-5 py-2.5 font-medium rounded-xl transition-colors"
-            style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
+            style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-family-card)' }}
           >
             <User className="w-4 h-4" />
             Sign up
           </button>
           <button
             onClick={onExplore}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-5 py-2.5 font-medium rounded-xl transition-colors border"
-            style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-primary)' }}
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
+            style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}
           >
             <MessageSquare className="w-4 h-4" />
             Explore

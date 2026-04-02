@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Suspense } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import LoginModal from '@/components/auth/LoginModal';
@@ -53,10 +54,17 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       >
         <Link
           href="/"
-          className="text-[28px] font-semibold no-underline"
-          style={{ color: 'var(--landing-text)' }}
+          className="no-underline inline-flex items-center"
+          aria-label="Trajectry"
         >
-          Trajectry
+          <Image
+            src="/Trajectry.png"
+            alt="Trajectry"
+            width={140}
+            height={48}
+            priority
+            className="h-12 w-auto"
+          />
         </Link>
 
         <div className="hidden md:flex items-center" style={{ gap: '28px' }}>
@@ -76,7 +84,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               </Link>
               <Link
                 href="/app"
-                className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
+                className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--landing-accent)',
                   color: 'var(--landing-cta-text)',
@@ -89,7 +97,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           ) : (
             <Link
               href="/app"
-              className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
+              className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--landing-accent)',
                 color: 'var(--landing-cta-text)',

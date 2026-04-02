@@ -222,7 +222,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                       : 'border-[var(--color-border)] bg-[var(--color-card)] shadow-sm'
                   }`}
                 >
-                  <div className="flex-1 p-5 sm:p-6">
+                  <div className="flex-1 p-5 sm:p-6 flex flex-col">
                     <div className="flex items-center justify-between gap-2 mb-2">
                       <p className="text-lg font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-serif)' }}>
                         {plan.name}
@@ -251,9 +251,26 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                       )}
                     </div>
 
-                    <p className="text-sm text-[var(--color-text-secondary)] mb-5 leading-relaxed">
+                    <p className="text-sm text-[var(--color-text-secondary)] mb-6 leading-relaxed">
                       {plan.description}
                     </p>
+
+                    <div className="flex-1 mb-8">
+                      <ul className="space-y-3" role="list">
+                        {plan.features.map((feature, index) => (
+                          <li key={index} className="flex items-start gap-3">
+                            <Check
+                              className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-accent)]"
+                              strokeWidth={2.5}
+                              aria-hidden
+                            />
+                            <span className="text-sm text-[var(--color-text-secondary)] leading-snug">
+                              {feature}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
 
                     <button
                       type="button"
@@ -261,7 +278,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                         debugLog('Selected plan:', plan.id);
                         onClose();
                       }}
-                      className={`w-full py-3 px-4 rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 mb-5 ${
+                      className={`w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 ${
                         plan.buttonStyle === 'primary'
                           ? 'bg-[var(--color-accent)] text-white hover:opacity-90 shadow-sm cursor-pointer'
                           : 'bg-[var(--color-background)] text-[var(--color-text-primary)] border cursor-pointer border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)]/30'
@@ -269,21 +286,6 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                     >
                       {plan.buttonText}
                     </button>
-
-                    <ul className="space-y-3" role="list">
-                      {plan.features.map((feature, index) => (
-                        <li key={index} className="flex items-start gap-3">
-                          <Check
-                            className="w-4 h-4 mt-0.5 flex-shrink-0 text-[var(--color-accent)]"
-                            strokeWidth={2.5}
-                            aria-hidden
-                          />
-                          <span className="text-sm text-[var(--color-text-secondary)] leading-snug">
-                            {feature}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
 
                   {plan.footerNote && (

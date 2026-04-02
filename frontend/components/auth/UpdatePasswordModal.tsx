@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
-import { X, Lock, Eye, EyeOff, CheckCircle2, Sparkles } from 'lucide-react';
+import { X, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
+import { Spinner } from '../ui/ios-spinner';
 
 interface UpdatePasswordModalProps {
   isOpen: boolean;
@@ -166,11 +167,11 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                   className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
-                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <Spinner size="sm" className="text-white/80" />
                   ) : (
                     <>
                       <span>Secure account</span>
-                      <Sparkles className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <ShieldCheck className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </>
                   )}
                 </button>

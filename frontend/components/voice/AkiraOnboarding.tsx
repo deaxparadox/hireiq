@@ -7,6 +7,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../ui/Toast";
 import { debugError } from "../../lib/debugLog";
 import AudioVisualizer from "./AudioVisualizer";
+import { FluidOrb } from "./FluidOrb";
 
 interface AkiraOnboardingProps {
   onClose?: () => void;
@@ -30,6 +31,8 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     disconnect,
     toggleMicrophone,
     isMuted,
+    isSpeaking,
+    isAgentSpeaking,
   } = useLiveKit();
   const { session, loading: authLoading } = useAuth();
   const toast = useToast();
@@ -38,6 +41,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   );
   const [progress, setProgress] = useState(0);
   const [voiceConsent, setVoiceConsent] = useState(false);
+  const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
 
   // Ensure we have a room name once session is available
   useEffect(() => {
@@ -183,7 +187,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
         <button
           onClick={handlePlayClick}
           disabled={isConnecting || !voiceConsent}
-          className="rounded-full font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed w-20 h-20 flex-shrink-0"
+          className="rounded-full cursor-pointer font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed w-20 h-20 flex-shrink-0"
           style={{
             backgroundColor: "var(--landing-cta-bg)",
             color: "var(--landing-cta-text)",
@@ -209,128 +213,105 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
 
   // Connected - Active call screen (Premium AI interface)
   return (
-    <div className="w-full max-w-2xl mx-auto px-4 py-12 animate-fade-in" style={themeBg}>
-      <div className="flex flex-col items-center space-y-12">
-        
-        {/* Connection Status Badge */}
-        <div className="flex flex-col items-center gap-3">
-          <div className="flex items-center gap-2.5 px-4 py-1.5 rounded-full border bg-white/50 backdrop-blur-md shadow-sm" 
-               style={{ borderColor: "var(--color-border-light)" }}>
-            <div className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-            </div>
-            <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-red-500" style={{ fontFamily: 'var(--font-family-card)' }}>
-              Live • Connected to Akira
-            </span>
-          </div>
-          <p className="text-xs text-[var(--color-text-muted)] animate-pulse">Assistant is listening...</p>
-        </div>
-        {/* Updated Siri-style Orb */}
-        <div className="relative flex items-center justify-center py-10">
-          <div className="relative w-36 h-36 rounded-full overflow-hidden 
-            bg-black/20 backdrop-blur-xl 
-            shadow-[0_0_80px_rgba(0,150,255,0.25)] 
-            ring-1 ring-white/20 
-            group cursor-pointer transition-all duration-700 hover:scale-105">
-
-            {/* Gradient Base Glow */}
-            <div className="absolute inset-0 z-0">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(0,180,255,0.6),transparent_60%)] animate-siri-float-1 blur-2xl" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(180,0,255,0.5),transparent_60%)] animate-siri-float-2 blur-2xl" />
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,0,150,0.4),transparent_60%)] animate-siri-float-3 blur-2xl" />
-            </div>
-
-            {/* Inner Glass Layer */}
-            <div className="absolute inset-[6px] rounded-full bg-black/30 backdrop-blur-md z-10" />
-
-            {/* Core Glow */}
-            <div className="absolute inset-0 flex items-center justify-center z-20">
-              <div className="w-20 h-20 rounded-full 
-                bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500 
-                blur-2xl opacity-70 animate-pulse" />
-            </div>
-
-            {/* Voice Feedback */}
-            <div className="absolute inset-0 flex items-center justify-center z-30">
-              <div className="relative flex items-center justify-center">
-                <div className="z-40 transition-all duration-500">
-                  {isMuted ? (
-                    <MicOff className="w-10 h-10 text-white/70" strokeWidth={1.5} />
-                  ) : (
-                    <div className="flex gap-[3px] items-end h-8">
-                      {[1, 2, 3, 4, 3, 2, 1].map((h, i) => (
-                        <div
-                          key={i}
-                          className="w-[3px] rounded-full animate-voice-wave 
-                            bg-gradient-to-t from-blue-300 via-purple-400 to-pink-400"
-                          style={{
-                            height: `${h * 6}px`,
-                            animationDelay: `${i * 0.1}s`,
-                            boxShadow: "0 0 12px rgba(120,120,255,0.8)"
-                          }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+    <div
+      className="w-full max-w-2xl mx-auto px-4 py-8 md:py-10 animate-fade-in"
+      style={themeBg}
+    >
+      <div className="rounded-[32px] backdrop-blur-md overflow-hidden" style={{ borderColor: "var(--color-border-light)" }}>
+        <div className="flex flex-col items-center gap-7 md:gap-9 p-6 md:p-8">
+          {/* Connection Status Badge */}
+          <div className="flex flex-col items-center gap-2">
+            <div
+              className="flex items-center gap-2.5 px-4 py-1.5 rounded-full border bg-white/50 backdrop-blur-md shadow-sm"
+              style={{ borderColor: "var(--color-border-light)" }}
+            >
+              <div className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
               </div>
+              <span
+                className="text-[11px] font-bold uppercase tracking-[0.15em] text-red-500"
+                style={{ fontFamily: "var(--font-family-card)" }}
+              >
+                Live • Connected to Akira
+              </span>
             </div>
+            <p className="text-xs text-[var(--color-text-muted)] animate-pulse">
+              Assistant is listening...
+            </p>
           </div>
-          
-          {/* Atmospheric Background Glow */}
-          <div className="absolute inset-x-0 inset-y-0 bg-gradient-to-tr from-purple-500/5 via-blue-500/5 to-cyan-500/5 blur-3xl rounded-full scale-150 -z-10 animate-pulse" />
-        </div>
 
-        {/* Audio Visualizer Integration */}
-        <div className="w-full max-w-md bg-[var(--color-card)]/40 p-6 rounded-[32px] border border-[var(--color-border-light)] backdrop-blur-sm shadow-xl">
-          <AudioVisualizer room={room} isConnected={isConnected} />
-        </div>
-
-        {/* Controls - Modern Glassmorphic Design */}
-        <div className="flex items-center gap-6">
-          <button
-            onClick={toggleMicrophone}
-            className={`group w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border ${
-              isMuted
-                ? "bg-red-500 border-red-400 text-white hover:bg-red-600 scale-95"
-                : "bg-white/80 border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-white hover:shadow-xl hover:scale-105"
-            }`}
-            title={isMuted ? "Unmute" : "Mute"}
-          >
-            {isMuted ? (
-              <MicOff className="w-7 h-7" />
-            ) : (
-              <Mic className="w-7 h-7 group-hover:text-[var(--color-accent)]" />
-            )}
-          </button>
-          
-          <button
-            onClick={handleEndCall}
-            className="h-16 px-8 rounded-full font-bold flex items-center gap-3 bg-red-500 text-white shadow-lg hover:bg-red-600 hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 border border-red-400/50"
-            title="End Call"
-          >
-            <PhoneOff className="w-6 h-6" />
-            <span className="uppercase tracking-widest text-xs cursor-pointer">End Call</span>
-          </button>
-        </div>
-
-        {/* Guidance Text */}
-        <div className="text-center space-y-2 max-w-sm px-6">
-          <p className="text-[13px] font-medium leading-relaxed" style={themeText}>
-            Speak naturally. Akira is listening to your career goals.
-          </p>
-          <p className="text-[11px] tracking-tight" style={themeTextMuted}>
-            Conversation is encrypted and saved automatically to your profile.
-          </p>
-        </div>
-
-        {error && (
-          <div className="w-full max-w-md px-4 py-3 rounded-2xl border text-center animate-shake" 
-               style={{ borderColor: "var(--color-error)", color: "var(--color-error)", backgroundColor: "var(--color-error-light)" }}>
-            <p className="text-xs font-semibold">{error}</p>
+          {/* Next-Gen Fluid AI Orb */}
+          <div className="relative flex items-center justify-center py-4">
+            <FluidOrb 
+              isSpeaking={isSpeaking} 
+              isAgentSpeaking={isAgentSpeaking} 
+              audioLevel={isAgentSpeaking ? audioLevels.remoteLevel : audioLevels.micLevel} 
+            />
           </div>
-        )}
+
+          {/* Audio Visualizer Integration - Refined Glassmorphic Design */}
+          <div className="w-full max-w-md bg-white/40 backdrop-blur-xl px-6 py-5 rounded-[28px] border border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
+            <AudioVisualizer 
+              room={room} 
+              isConnected={isConnected} 
+              onLevelsChange={setAudioLevels}
+            />
+          </div>
+
+          {/* Controls - Modern Glassmorphic Design */}
+          <div className="flex items-center gap-4 md:gap-6">
+            <button
+              onClick={toggleMicrophone}
+              className={`group w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border ${
+                isMuted
+                  ? "bg-red-500 border-red-400 text-white hover:bg-red-600 scale-95"
+                  : "bg-white/80 border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-white hover:shadow-xl hover:scale-105"
+              }`}
+              title={isMuted ? "Unmute" : "Mute"}
+            >
+              {isMuted ? (
+                <MicOff className="w-6 h-6 md:w-7 md:h-7" />
+              ) : (
+                <Mic className="w-6 h-6 md:w-7 md:h-7 group-hover:text-[var(--color-accent)]" />
+              )}
+            </button>
+
+            <button
+              onClick={handleEndCall}
+              className="h-14 md:h-16 px-6 md:px-8 rounded-full font-bold flex items-center gap-3 bg-red-500 text-white shadow-lg hover:bg-red-600 hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 border border-red-400/50"
+              title="End Call"
+            >
+              <PhoneOff className="w-5 h-5 md:w-6 md:h-6" />
+              <span className="uppercase tracking-widest text-xs cursor-pointer">
+                End Call
+              </span>
+            </button>
+          </div>
+
+          {/* Guidance Text */}
+          <div className="text-center space-y-2 max-w-sm px-2">
+            <p className="text-[13px] font-medium leading-relaxed" style={themeText}>
+              Speak naturally. Akira is listening to your career goals.
+            </p>
+            <p className="text-[11px] tracking-tight" style={themeTextMuted}>
+              Conversation is encrypted and saved automatically to your profile.
+            </p>
+          </div>
+
+          {error && (
+            <div
+              className="w-full max-w-md px-4 py-3 rounded-2xl border text-center animate-shake"
+              style={{
+                borderColor: "var(--color-error)",
+                color: "var(--color-error)",
+                backgroundColor: "var(--color-error-light)",
+              }}
+            >
+              <p className="text-xs font-semibold">{error}</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -99,8 +99,13 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       const data: any = await apiClient(url, {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      // TD1-7: List endpoints return {data, count}.
-      setReminders(data.data || []);
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch reminders');
+      }
+
+      const data = await response.json();
+      setReminders(data.reminders || []);
     } catch (err) {
       debugError('Error fetching reminders:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to load reminders');
@@ -242,8 +247,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
   };
 
   // Separate overdue and upcoming reminders
-  const overdueReminders = reminders.filter(r => r.is_overdue && r.status === 'pending');
-  const upcomingReminders = reminders.filter(r => !r.is_overdue && r.status !== 'completed');
+  const overdueReminders = (reminders || []).filter(r => r.is_overdue && r.status === 'pending');
+  const upcomingReminders = (reminders || []).filter(r => !r.is_overdue && r.status !== 'completed');
 
   return (
     <>
@@ -261,7 +266,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 px-5 py-2.5 bg-[var(--color-accent)] text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider"
+          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-[var(--color-accent)] text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider"
           style={{ fontFamily: 'var(--font-family-card)' }}
         >
           <Plus className="w-4 h-4" />
@@ -297,7 +302,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           </p>
           <button
             onClick={openCreateModal}
-            className="px-6 py-3 bg-[var(--color-accent)] text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider"
+            className="px-[18px] py-[9px] bg-[var(--color-accent)] cursor-pointer text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider"
             style={{ fontFamily: 'var(--font-family-card)' }}
           >
             Create Your First Reminder

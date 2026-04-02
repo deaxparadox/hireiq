@@ -504,7 +504,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           {uploadStatus === 'idle' && (
             <label
               htmlFor="resume-upload"
-              className={`inline-block mt-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`inline-block mt-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
                 bearerToken
                   ? 'bg-[var(--color-accent)] text-white cursor-pointer hover:bg-[var(--color-accent-hover)]'
                   : 'bg-[var(--color-border)] text-[var(--color-text-muted)] cursor-not-allowed'

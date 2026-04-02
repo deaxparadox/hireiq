@@ -19,6 +19,8 @@ export interface UseLiveKitReturn {
   disconnect: () => Promise<void>;
   toggleMicrophone: () => void;
   isMuted: boolean;
+  isSpeaking: boolean;
+  isAgentSpeaking: boolean;
 }
 
 export const useLiveKit = (): UseLiveKitReturn => {
@@ -27,6 +29,8 @@ export const useLiveKit = (): UseLiveKitReturn => {
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
   const { session } = useAuth();
 
   const connect = useCallback(
@@ -100,6 +104,13 @@ export const useLiveKit = (): UseLiveKitReturn => {
           debugLog('Reconnected to room');
         });
 
+        newRoom.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+          const localSpeaking = speakers.some(p => p.isLocal);
+          const remoteSpeaking = speakers.some(p => !p.isLocal);
+          setIsSpeaking(localSpeaking);
+          setIsAgentSpeaking(remoteSpeaking);
+        });
+
         // Enable microphone by default
         await newRoom.localParticipant.setMicrophoneEnabled(true);
         setIsMuted(false);
@@ -170,5 +181,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
     disconnect,
     toggleMicrophone,
     isMuted,
+    isSpeaking,
+    isAgentSpeaking,
   };
 };
