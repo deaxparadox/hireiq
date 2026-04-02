@@ -200,37 +200,39 @@ def _check_language(
     if user.language is None:
         return _CheckResult()  # Keep, no flag needed
 
+    # SC-4: Parse user language (may be comma-separated: "English, Dutch")
+    user_languages = parse_language_field(user.language)
+    if not user_languages:
+        return _CheckResult()  # No parseable user language — can't filter
+
     # Parse job language (might be "Dutch, English")
     job_languages = parse_language_field(job.language)
 
     if len(job_languages) == 0:
         return _CheckResult(flag=FilterFlag.LANGUAGE_UNKNOWN)
 
-    if len(job_languages) == 1:
-        # Single language required
-        if not is_language_compatible(
-            job_language=job_languages[0],
-            user_language=user.language,
-            language_aliases=language_aliases,
-        ):
-            return _CheckResult(
-                should_remove=True,
-                detail=f"Required: {job.language}, User: {user.language}",
-            )
-    else:
-        # Multiple languages accepted
-        if not is_language_compatible_multi(
-            job_languages=job_languages,
-            user_language=user.language,
-            language_aliases=language_aliases,
-        ):
-            return _CheckResult(
-                should_remove=True,
-                detail=f"Required: {job.language}, User: {user.language}",
-            )
+    # SC-4: Check if ANY user language matches ANY job language
+    for user_lang in user_languages:
+        if len(job_languages) == 1:
+            if is_language_compatible(
+                job_language=job_languages[0],
+                user_language=user_lang,
+                language_aliases=language_aliases,
+            ):
+                return _CheckResult()  # Compatible
+        else:
+            if is_language_compatible_multi(
+                job_languages=job_languages,
+                user_language=user_lang,
+                language_aliases=language_aliases,
+            ):
+                return _CheckResult()  # Compatible
 
-    # Compatible
-    return _CheckResult()
+    # No user language matched any job language
+    return _CheckResult(
+        should_remove=True,
+        detail=f"Required: {job.language}, User: {user.language}",
+    )
 
 
 def _check_location(
