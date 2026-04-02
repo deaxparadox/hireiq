@@ -116,7 +116,7 @@ async def generate_email_draft(
             "name": getattr(current_user, 'full_name', None),
             "current_role": getattr(current_user, 'current_role', None),
             "target_role": getattr(current_user, 'target_role', None),
-            "skills": getattr(current_user, 'skills', []) or [],
+            "skills": getattr(current_user, 'resume_skills', []) or [],
         }
         user_email = getattr(current_user, 'email', 'unknown')
         logger.info(

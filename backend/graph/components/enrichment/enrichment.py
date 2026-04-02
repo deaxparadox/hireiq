@@ -174,7 +174,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
         # - Used for enrichment context only, not filtering
         # =====================================================================
         education_suggestions = {}
-        education_key = normalized_keys.get("education") or fresh_db_profile.get("education")
+        education_key = normalized_keys.get("education") or fresh_db_profile.get("resume_education")
         if education_key and not profession_key:
             try:
                 from services.intelligence.education_mappings import get_education_suggestions_for_enrichment
@@ -352,7 +352,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     # - E→P: Add education→profession path explanations
                     # - E→I: Add education→industry relevance and "Why this works"
                     # ================================================================
-                    education_key = normalized_keys.get("education") or fresh_db_profile.get("education")
+                    education_key = normalized_keys.get("education") or fresh_db_profile.get("resume_education")
                     if education_key and career_intelligence:
                         try:
                             # Build "Why this works" explanation from education graph paths
@@ -666,7 +666,7 @@ async def _generate_llm_match_reasons(company: Dict, user_context: Dict) -> List
         # SECONDARY: From sidebar profile only (no fallback needed)
         "soft_skills": profile.get("soft_skills", []),
         "work_preferences": profile.get("work_preferences", []),
-        "education": profile.get("education", []),
+        "education": profile.get("resume_education", []),
         "certifications": profile.get("certifications", []),
         "salary_expectation": profile.get("salary_expectation", ""),
 

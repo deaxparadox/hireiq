@@ -78,9 +78,7 @@ class PositioningAdviceService:
             # Note: signals extracted for positioning advice
             self.logger.info(f"[{company_name}] Extracted signals - tech_stack: {len(signals.tech_stack)}, funding: {signals.funding_stage}, industry: {signals.industry}")
 
-            # Get user skills for matching
-            # DB stores as "resume_skills", conversation state uses "skills"
-            user_skills = user_profile.get("resume_skills") or user_profile.get("skills", [])
+            user_skills = user_profile.get("resume_skills") or []
             if isinstance(user_skills, str):
                 user_skills = [s.strip() for s in user_skills.split(",")]
 
@@ -109,7 +107,7 @@ class PositioningAdviceService:
             self.logger.exception("[%s] Positioning advice generation failed", company_name)
             return self._generate_fallback_advice(
                 self._extract_signals(company),
-                user_profile.get("resume_skills") or user_profile.get("skills", [])
+                user_profile.get("resume_skills") or []
             )
 
     def _extract_signals(self, company: Dict[str, Any]) -> CompanySignals:

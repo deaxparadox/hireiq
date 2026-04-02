@@ -715,7 +715,7 @@ def compute_full_intelligence(
     """
     # Extract user data with safe defaults
     current_role = user_profile.get("current_role", "") or ""
-    user_skills = user_profile.get("skills", []) or []
+    user_skills = user_profile.get("resume_skills", []) or []
     years_exp_raw = user_profile.get("years_experience", "")
 
     # Parse years_experience (could be string like "5-7" or int)

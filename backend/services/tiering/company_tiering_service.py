@@ -1217,7 +1217,7 @@ class CompanyTieringService:
         if user_profile:
             # Story 6: profile field is visa_sponsorship_required.
             visa_required = visa_required or user_profile.get("visa_sponsorship_required")
-            career_level = career_level or user_profile.get("career_level")
+            # career_level: comes from LLM extraction only (not a user_profiles column).
             work_env = work_env or user_profile.get("remote_preference")
             raw_target_salary = user_profile.get("target_salary")
             if raw_target_salary is not None and raw_target_salary != "":
@@ -1285,13 +1285,7 @@ class CompanyTieringService:
                     if not _is_level_compatible(career_level, job_level):
                         exclude = True
 
-                # Work arrangement: MUST if explicit
-                # DEAD: jobs table has no work_arrangement column — never excludes. See M0a SC-5.
-                if not exclude and "work_arrangement" in explicit_fields and work_env:
-                    job_arrangement = str(job.get("work_arrangement", "")).lower()
-                    work_env_lower = str(work_env).lower()
-                    if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
-                        exclude = True
+                # work_arrangement: removed — jobs table has no such column. See M0a SC-5.
 
                 # Target role: MUST if explicit
                 if not exclude and "target_role" in explicit_fields and target_role:

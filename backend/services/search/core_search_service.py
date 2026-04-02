@@ -266,13 +266,8 @@ async def _execute_core_search_impl(
                 profile_fallback_fields.append("skills")
                 logger.info(f"[{thread_id}] 📋 Profile fallback: skills = {len(profile_skills)} skills")
 
-        # career_level: extracted > profile.career_level
-        if not query_context.get("career_level"):
-            profile_level = profile.get("career_level")
-            if profile_level:
-                query_context["career_level"] = profile_level
-                profile_fallback_fields.append("career_level")
-                logger.info(f"[{thread_id}] 📋 Profile fallback: career_level = {profile_level}")
+        # career_level: comes from LLM extraction only (not a user_profiles column).
+        # No profile fallback — if extraction didn't set it, it stays unset.
 
         # work_env_type: extracted > profile.remote_preference
         # NOTE: Tiering already understands work_env_type as a hard constraint when explicit.

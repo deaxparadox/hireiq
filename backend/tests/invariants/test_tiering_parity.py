@@ -130,7 +130,7 @@ PARITY_TEST_FIXTURES = [
         },
         "user_profile": {
             "target_role": "Software Engineer",
-            "skills": ["python", "react"],
+            "resume_skills": ["python", "react"],
         },
         "explicit_fields": {"location"},
         "expected_included_job_ids": {"job-1", "job-2", "job-5"},  # London jobs only
@@ -161,9 +161,7 @@ PARITY_TEST_FIXTURES = [
             "location": "London",
             "origin": "chat",
         },
-        "user_profile": {
-            "career_level": "senior",
-        },
+        "user_profile": {},
         "explicit_fields": {"career_level", "location"},
         "expected_included_job_ids": {"job-1"},  # Senior + London
         "expected_excluded_job_ids": {"job-5"},  # Junior (excluded by level)
@@ -192,7 +190,7 @@ PARITY_TEST_FIXTURES = [
         "user_profile": {
             "location": "London",  # Soft preference
             "target_role": "Software Engineer",
-            "skills": ["python"],
+            "resume_skills": ["python"],
         },
         "explicit_fields": set(),  # No hard filters
         "expected_included_job_ids": {"job-1", "job-2", "job-5"},  # London jobs (soft filter)
@@ -253,8 +251,8 @@ class TestPathAJobMatchingService:
         if fixture["user_profile"]:
             query_context.update({
                 "target_role": fixture["user_profile"].get("target_role"),
-                "skills": fixture["user_profile"].get("skills"),
-                "career_level": fixture["user_profile"].get("career_level"),
+                "skills": fixture["user_profile"].get("resume_skills"),
+                # career_level: from extraction only (search_context), not user_profiles
                 "visa_sponsorship": fixture["user_profile"].get("visa_required"),
                 "location": fixture["user_profile"].get("location") or query_context.get("location"),
                 "work_env_type": fixture["user_profile"].get("work_env_type") or query_context.get("work_env_type"),
@@ -347,8 +345,8 @@ class TestTieringParity:
         if fixture["user_profile"]:
             query_context.update({
                 "target_role": fixture["user_profile"].get("target_role"),
-                "skills": fixture["user_profile"].get("skills"),
-                "career_level": fixture["user_profile"].get("career_level"),
+                "skills": fixture["user_profile"].get("resume_skills"),
+                # career_level: from extraction only (search_context), not user_profiles
                 "visa_sponsorship": fixture["user_profile"].get("visa_required"),
                 "location": fixture["user_profile"].get("location") or query_context.get("location"),
                 "work_env_type": fixture["user_profile"].get("work_env_type") or query_context.get("work_env_type"),
@@ -628,7 +626,7 @@ class TestScoringParity:
 
         query_context = {"skills": ["python", "react"]}
         search_context = {"skills": ["python", "react"], "origin": "chat"}
-        user_profile = {"skills": ["python", "react"]}
+        user_profile = {"resume_skills": ["python", "react"]}
 
         # Path A
         result_a = _score_jobs_by_context(

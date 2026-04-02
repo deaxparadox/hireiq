@@ -699,7 +699,7 @@ async def _execute_multi_strategy_search_simplified(
             normalized_fields = state.get("normalized_fields", {})
             if normalized_fields:
                 stable_profile_fields = {
-                    "skills": normalized_fields.get("skills", user_profile.get("skills", [])),
+                    "skills": normalized_fields.get("skills", user_profile.get("resume_skills", [])),
                     "current_role": normalized_fields.get("current_role", user_profile.get("current_role", "")),
                     "years_experience": normalized_fields.get("years_experience", user_profile.get("years_experience", ""))
                     # "career_goal" removed - deprecated, using target_role instead

@@ -691,17 +691,8 @@ def filter_jobs_by_tier_constraints(
                 if not any(rl in jl or jl in rl for rl in required_langs_lower for jl in job_langs_lower):
                     matches = False
 
-        # Work arrangement constraint
-        # DEAD: jobs table has no work_arrangement column — always reads "".
-        # M0a SC-5 will add a PL-compatible approach (e.g., title/description inference).
-        if "work_arrangement" in constraints or "work_preferences" in constraints:
-            wa_constraint = constraints.get("work_arrangement", constraints.get("work_preferences", {}))
-            required = wa_constraint.get("value")
-            if required:
-                job_arrangement = str(job.get("work_arrangement", "")).lower()
-                required_lower = str(required).lower()
-                if required_lower not in job_arrangement:
-                    matches = False
+        # work_arrangement: jobs table has no such column. Removed — was dropping ALL jobs.
+        # M0a SC-5 will add work arrangement filtering via title/description inference.
 
         if matches:
             matching.append(job)
@@ -818,7 +809,7 @@ def _score_jobs_by_context(
     # ============================================================
     if explicit_fields:
         filtered_jobs = []
-        excluded_count = {"visa": 0, "career_level": 0, "work_arrangement": 0, "target_role": 0}
+        excluded_count = {"visa": 0, "career_level": 0, "target_role": 0}
 
         for job in jobs:
             exclude = False
@@ -837,15 +828,7 @@ def _score_jobs_by_context(
                     exclude_reason = f"level incompatible ({job_level} vs {career_level})"
                     excluded_count["career_level"] += 1
 
-            # Work arrangement: MUST if explicit
-            # DEAD: jobs table has no work_arrangement column — never excludes. See M0a SC-5.
-            if not exclude and "work_arrangement" in explicit_fields and work_env:
-                job_arrangement = str(job.get("work_arrangement", "")).lower()
-                work_env_lower = str(work_env).lower()
-                if work_env_lower not in job_arrangement and job_arrangement not in work_env_lower:
-                    exclude = True
-                    exclude_reason = f"work arrangement mismatch ({job_arrangement} vs {work_env})"
-                    excluded_count["work_arrangement"] += 1
+            # work_arrangement: removed — jobs table has no such column. See M0a SC-5.
 
             # Target role: MUST if explicit (for strict role matching)
             if not exclude and "target_role" in explicit_fields and target_role:
@@ -889,8 +872,7 @@ def _score_jobs_by_context(
             logger.info(
                 f"[{thread_id}] HARD FILTER: {len(filtered_jobs)}/{len(jobs)} jobs pass MUST constraints "
                 f"(excluded: visa={excluded_count['visa']}, level={excluded_count['career_level']}, "
-                f"work_arr={excluded_count['work_arrangement']}, role={excluded_count['target_role']}, "
-                f"location={excluded_count.get('location', 0)})"
+                f"role={excluded_count['target_role']}, location={excluded_count.get('location', 0)})"
             )
 
         # Use filtered jobs for the rest of processing
@@ -981,14 +963,7 @@ def _score_jobs_by_context(
             # Sprint 2b: keep soft signal when visa is requested.
             score += 1 if is_visa_focused else 0
 
-        # 6. Work environment match - NEW (2 points when explicit)
-        # DEAD: jobs table has no work_arrangement column — never scores. See M0a SC-5.
-        if work_env:
-            job_arrangement = str(job.get("work_arrangement", "")).lower()
-            work_env_lower = str(work_env).lower()
-            if work_env_lower in job_arrangement or job_arrangement in work_env_lower:
-                score += 2
-                reasons.append("work arrangement match")
+        # work_arrangement scoring: removed — jobs table has no such column. See M0a SC-5.
 
         # Job matches if score >= 2
         if score >= 2:
