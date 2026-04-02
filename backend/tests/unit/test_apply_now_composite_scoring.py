@@ -8,6 +8,7 @@ from services.tiering.apply_now_composite_scoring import (
     _freshness_component,
     _company_size_bonus_points,
     _seniority_penalty_points,
+    _remote_preference_bonus_points,
 )
 
 
@@ -209,3 +210,44 @@ class TestSeniorityPenaltyPoints:
     def test_unknown_career_level_neutral(self):
         jobs = [{"seniority": "intern"}]
         assert _seniority_penalty_points(jobs, "wizard") == 0
+
+
+# ============================================
+# SC-6: Remote/Hybrid Preference Scoring
+# ============================================
+
+
+class TestRemotePreferenceBonusPoints:
+    """SC-6: remote/hybrid preference bonus."""
+
+    def test_remote_pref_remote_job_bonus(self):
+        jobs = [{"employment_type": "Remote"}]
+        assert _remote_preference_bonus_points(jobs, "remote") == 3
+
+    def test_remote_pref_onsite_job_penalty(self):
+        jobs = [{"employment_type": "onsite"}]
+        assert _remote_preference_bonus_points(jobs, "remote") == -3
+
+    def test_hybrid_pref_remote_job_bonus(self):
+        jobs = [{"employment_type": "remote"}]
+        assert _remote_preference_bonus_points(jobs, "hybrid") == 3
+
+    def test_flexible_pref_always_bonus(self):
+        jobs = [{"employment_type": "onsite"}]
+        assert _remote_preference_bonus_points(jobs, "flexible") == 3
+
+    def test_no_employment_type_neutral(self):
+        jobs = [{"title": "Engineer"}]
+        assert _remote_preference_bonus_points(jobs, "remote") == 0
+
+    def test_no_preference_neutral(self):
+        jobs = [{"employment_type": "remote"}]
+        assert _remote_preference_bonus_points(jobs, None) == 0
+
+    def test_remote_in_location_detected(self):
+        jobs = [{"location": "Remote - US", "employment_type": ""}]
+        assert _remote_preference_bonus_points(jobs, "remote") == 3
+
+    def test_hybrid_in_location_detected(self):
+        jobs = [{"location": "Hybrid - Amsterdam", "employment_type": ""}]
+        assert _remote_preference_bonus_points(jobs, "hybrid") == 3

@@ -412,6 +412,65 @@ def _seniority_penalty_points(
     return 0
 
 
+def _remote_preference_bonus_points(
+    matching_jobs: List[Dict[str, Any]],
+    remote_preference: Optional[str],
+) -> int:
+    if not remote_preference or not matching_jobs:
+        return 0
+
+    pref = str(remote_preference).strip().lower()
+    if pref not in ("remote", "hybrid", "onsite", "flexible"):
+        return 0
+
+    aligned = 0
+    conflicting = 0
+    total_with_data = 0
+
+    for job in matching_jobs:
+        emp_type = str(job.get("employment_type") or "").lower()
+        job_location = str(job.get("location") or "").lower()
+
+        is_remote = any(
+            kw in emp_type or kw in job_location
+            for kw in ("remote", "wfh", "work from home", "anywhere")
+        )
+        is_onsite = any(
+            kw in emp_type
+            for kw in ("onsite", "on-site", "in-office", "office")
+        )
+        is_hybrid = "hybrid" in emp_type or "hybrid" in job_location
+
+        if not (is_remote or is_onsite or is_hybrid):
+            continue
+
+        total_with_data += 1
+
+        if pref == "remote":
+            if is_remote:
+                aligned += 1
+            elif is_onsite:
+                conflicting += 1
+        elif pref == "onsite":
+            if is_onsite or is_hybrid:
+                aligned += 1
+        elif pref == "hybrid":
+            if is_hybrid or is_remote:
+                aligned += 1
+            elif is_onsite:
+                conflicting += 1
+        elif pref == "flexible":
+            aligned += 1
+
+    if total_with_data == 0:
+        return 0
+    if aligned > 0:
+        return 3
+    if conflicting == total_with_data:
+        return -3
+    return 0
+
+
 def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
     if not deal_breakers:
         return False
@@ -523,7 +582,11 @@ def compute_apply_now_composite_score(
     career_level = search_context.get("career_level") or user_profile.get("career_level")
     seniority_penalty = _seniority_penalty_points(matching_jobs, career_level)
 
-    final = max(0, min(100, base_100 + size_bonus + seniority_penalty))
+    remote_bonus = _remote_preference_bonus_points(
+        matching_jobs, user_profile.get("remote_preference")
+    )
+
+    final = max(0, min(100, base_100 + size_bonus + seniority_penalty + remote_bonus))
 
     breakdown = {
         **components,
@@ -531,6 +594,7 @@ def compute_apply_now_composite_score(
         "insufficient_data": False,
         "size_bonus": size_bonus,
         "seniority_penalty": seniority_penalty,
+        "remote_bonus": remote_bonus,
         "raw_weighted_01": round(raw, 4),
         "dominant_industry_key": dom_industry or None,
         "weights": {
