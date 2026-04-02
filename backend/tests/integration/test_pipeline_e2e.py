@@ -254,10 +254,7 @@ class TestStage2And3Normalization:
         The key assertion: normalized_keys.industry is populated and
         normalized_fields has target_industry + target_location.
         """
-        # TODO: Mock Gemini response for "tech companies in Amsterdam"
-        # TODO: Call extract_and_normalize_node(state)
-        # TODO: Assert normalized_keys["industry"] is set
-        # TODO: Assert normalized_fields["target_industry"] == "Information Technology"
+        # Planned assertions documented in docstring (requires Gemini mock).
         pass
 
 
@@ -279,11 +276,7 @@ class TestStage4Search:
         Search results must have minimum viable fields.
         Post-2b: uses jobs.categories, not industry_key.
         """
-        # TODO: Insert test company + jobs into Supabase (or mock)
-        # TODO: Run search for "tech companies in Amsterdam"
-        # TODO: Assert results not empty
-        # TODO: Assert each result has: name, description, location
-        # TODO: Assert NO result has: industry_key, company_type, employee_count
+        # Planned assertions documented in docstring (requires Supabase fixtures).
         pass
 
     @pytest.mark.asyncio
@@ -332,29 +325,21 @@ class TestStage5Tiering:
         Post-2b: tier logic reads jobs.categories + jobs.onet_*,
         NOT company_type, employee_count, tech_stack, etc.
         """
-        # TODO: Create test companies with ONLY the 18 columns
-        # TODO: Create test jobs with ONLY the 25 columns
-        # TODO: Run tiering
-        # TODO: Assert each company gets tier A/B/C + reason
-        # TODO: Assert composite score 0-100 computed
+        # Planned tiering assertions (requires seeded 18+25 columns).
         pass
 
     @pytest.mark.asyncio
     @pytest.mark.skip(reason="Requires test data - implement after Story 4")
     async def test_tier_a_requires_matching_job(self):
         """Tier A = company has open job matching user's target role."""
-        # TODO: Company with job title "Senior Software Engineer"
-        # TODO: User target_role = "Software Engineer"
-        # TODO: Assert Tier A
+        # Planned: seeded job + user profile (see class docstring).
         pass
 
     @pytest.mark.asyncio
     @pytest.mark.skip(reason="Requires test data - implement after Story 4")
     async def test_tier_c_no_job_match(self):
         """Tier C = no direct job/skill match, industry adjacency only."""
-        # TODO: Company with job title "Marketing Manager"
-        # TODO: User target_role = "Software Engineer"
-        # TODO: Assert Tier B or C (not A)
+        # Planned: mismatched job title vs user target_role.
         pass
 
 
@@ -383,10 +368,7 @@ class TestStage6Response:
             # NO: company_type, employee_count, work_env_type,
             #     tech_stack, funding_status, etc.
         }
-        # TODO: Run through company_display_service.format_companies()
-        # TODO: Assert no crash, output is a string
-        # TODO: Run through explainability_service
-        # TODO: Assert no crash, explanation generated
+        # Planned: wire display + explainability services on sparse_company.
         pass
 
     @pytest.mark.asyncio
@@ -396,11 +378,7 @@ class TestStage6Response:
         Post-2b: graph_ranking gets industry from categories
         via ontology_translator, not from a DB column.
         """
-        # TODO: Company with jobs.categories = ["software_development", "engineering"]
-        # TODO: translator: ["software_development"] → "information_technology"
-        # TODO: graph_ranking: P→I score for "software_developers" in "information_technology"
-        # TODO: Assert graph_score is a float 0-1
-        # TODO: Assert graph_why is a non-empty string
+        # Planned: seeded job categories + graph_ranking assertion.
         pass
 
 
@@ -434,10 +412,7 @@ class TestStage7FrontendJSON:
             "industry_key", "location_key",
         }
         
-        # TODO: Build a fake ChatResponse (or capture from full pipeline run)
-        # TODO: For each company in panel_data.companies:
-        # TODO:   Assert all REQUIRED fields present and non-None
-        # TODO:   Assert no FORBIDDEN fields present
+        # Planned: validate a captured or synthetic ChatResponse against REQUIRED/FORBIDDEN sets.
         pass
 
     def test_no_none_explosion_in_response(self):
@@ -446,10 +421,7 @@ class TestStage7FrontendJSON:
         more than 5 None-valued keys, something is wrong — we're
         probably still passing through old model fields.
         """
-        # TODO: Capture ChatResponse from full pipeline run
-        # TODO: For each company in panel_data.companies:
-        # TODO:   none_count = sum(1 for v in company.values() if v is None)
-        # TODO:   assert none_count <= 5, f"Company has {none_count} None fields"
+        # Planned: none_count assertion on real pipeline output.
         pass
 
 

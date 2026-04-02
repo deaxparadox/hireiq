@@ -16,6 +16,9 @@ import re
 import logging
 from typing import Dict, List, Optional, Set, Any
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 logger = logging.getLogger(__name__)
 
 # Common English stopwords to filter from search queries
@@ -133,7 +136,8 @@ def _match_role_with_ontology(target_role: str, job_title: str, thread_id: str =
                     logger.debug(f"[{thread_id}] Role match via ontology: '{term}' in '{job_title}'")
                     return True
 
-    except Exception as e:
+    except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+        # TD1-2: Avoid blind exception handling; ontology is optional and may be unavailable.
         logger.debug(f"[{thread_id}] Ontology lookup failed for '{target_role}': {e}")
 
     # Fallback: boundary-aware exact phrase match (no word splitting!)
@@ -539,7 +543,8 @@ async def compute_tier_with_job_matching(
 
         logger.info(f"[{thread_id}] Fetched {len(all_jobs)} open jobs for tiering")
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
+        # TD1-2: Keep failures scoped to network/DB/shape issues; do not swallow interrupts.
         logger.warning(f"[{thread_id}] Job fetch failed: {e}. Marking all as Tier C.")
         for company in companies:
             company["tier"] = "C"
@@ -666,7 +671,7 @@ def filter_jobs_by_tier_constraints(
             if required_skills:
                 if isinstance(required_skills, str):
                     required_skills = [required_skills]
-                job_skills = []
+                job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
                 job_skills_lower = [str(s).lower() for s in job_skills if s]
                 required_skills_lower = [str(s).lower() for s in required_skills if s]
                 # At least one skill must match
@@ -945,7 +950,7 @@ def _score_jobs_by_context(
                 reasons.append("level match")
 
         # 3. Skills overlap (2 points for 2+, 1 for 1)
-        job_skills = []
+        job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
         job_skills_set = set(str(s).lower() for s in job_skills if s)
 
         if user_skills_set and job_skills_set:

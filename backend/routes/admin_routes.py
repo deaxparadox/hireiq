@@ -12,8 +12,12 @@ import json
 import logging
 import os
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from config.settings import settings
 from middleware.auth import get_current_user, AuthenticatedUser
+from models.api_response import ApiListResponse
 from utils.db_auth import is_database_available
 from utils.audit_log import log_audit_event, get_audit_events
 
@@ -29,16 +33,18 @@ def _get_current_user_role(request: Request) -> tuple:
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
-        from supabase import create_client
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         user_data = admin_client.auth.admin.get_user_by_id(current_user.id)
         role = (user_data.user.app_metadata or {}).get("role", "user") if user_data.user else "user"
         return current_user, role
     except HTTPException:
         raise
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; role resolution can fail for expected dependency/transport issues.
         logger.warning("Failed to resolve role: %s", e)
         return current_user, "user"
 
@@ -83,7 +89,8 @@ async def get_migration_status(request: Request):
             "debug_mode": True
         }
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; migration status can fail for expected transport/DB issues.
         logger.error(f"❌ MIGRATION_STATUS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get status: {str(e)}")
 
@@ -124,7 +131,8 @@ async def get_deprecation_report_endpoint(request: Request):
             "migration_status": "phase_1_monitoring",
             "debug_mode": True
         }
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; deprecation report is best-effort and can fail for expected dependency/shape issues.
         logger.error(f"❌ DEPRECATION_REPORT FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get report: {str(e)}")
 
@@ -137,10 +145,11 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
     """
     current_user = require_admin(request)
     try:
-        from supabase import create_client
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         if role_request.role not in ["user", "admin"]:
             raise HTTPException(status_code=400, detail="Role must be 'user' or 'admin'")
         logger.info("🔐 ADMIN: Setting role '%s' for user %s", role_request.role, role_request.target_user_id)
@@ -167,7 +176,8 @@ async def set_user_role(role_request: SetRoleRequest, request: Request):
         raise HTTPException(status_code=500, detail="Failed to update user role")
     except HTTPException:
         raise
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; role updates can fail for expected dependency/transport issues.
         logger.error("❌ ADMIN SET_ROLE FAILED: %s", str(e))
         raise HTTPException(status_code=500, detail="Failed to set role")
 
@@ -184,10 +194,11 @@ async def get_all_users(request: Request):
     """
     current_user = require_admin(request)
     try:
-        from supabase import create_client
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         users_response = admin_client.auth.admin.list_users()
 
         users = []
@@ -203,15 +214,13 @@ async def get_all_users(request: Request):
             })
 
         logger.info(f"✅ ADMIN: Listed {len(users)} users")
-        return {
-            "success": True,
-            "users": users,
-            "total": len(users)
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=users, count=len(users))
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; user listing can fail for expected dependency/transport issues.
         logger.error(f"❌ ADMIN GET_USERS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get users: {str(e)}")
 
@@ -240,14 +249,10 @@ async def get_audit_logs(
             action_filter=action_filter,
             actor_filter=actor_filter,
         )
-        return {
-            "success": True,
-            "logs": result["logs"],
-            "total": result["total"],
-            "limit": limit,
-            "offset": offset
-        }
-    except Exception as e:
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=result["logs"], count=int(result["total"]))
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; audit log queries can fail for expected runtime/shape issues.
         logger.error("❌ ADMIN GET_AUDIT_LOGS FAILED: %s", str(e))
         raise HTTPException(status_code=500, detail="Failed to get audit logs")
 
@@ -260,12 +265,13 @@ async def get_admin_analytics(request: Request):
     """
     require_admin(request)
     try:
-        from supabase import create_client
         from datetime import datetime, timedelta, timezone
 
-        if not settings.supabase_service_key:
-            raise HTTPException(status_code=500, detail="Service key not configured")
-        admin_client = create_client(settings.supabase_url, settings.supabase_service_key)
+        # TD1-4: Reuse shared service-role Supabase client (avoid per-request AsyncClient).
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
         users = admin_client.auth.admin.list_users()
 
         # Calculate analytics
@@ -316,7 +322,8 @@ async def get_admin_analytics(request: Request):
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; analytics can fail for expected transport/DB issues.
         logger.error(f"❌ ADMIN GET_ANALYTICS FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get analytics: {str(e)}")
 
@@ -362,7 +369,8 @@ async def test_db_connection():
             }
         }
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; DB connection tests can fail for expected transport/DB issues.
         logger.error(f"❌ DB_CONNECTION_TEST FAILED: {str(e)}")
         import traceback
         return {
@@ -428,16 +436,16 @@ def get_fallback_status():
             "unresolved": skills_data.get("unresolved", 0),
             "status": "from_backfill_report",
         }
-    except Exception:
+    except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; backfill report read can fail for expected IO/parse errors.
         industry_coverage = key_coverage
         location_coverage = key_coverage
 
     try:
-        from supabase import create_client
-        supabase_url = os.getenv("SUPABASE_URL")
-        supabase_key = os.getenv("SUPABASE_ANON_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-        if supabase_url and supabase_key:
-            client = create_client(supabase_url, supabase_key)
+        # TD1-4: Reuse shared Supabase client (avoid ad-hoc create_client).
+        from utils.db_auth import get_shared_supabase
+        client, _ = get_shared_supabase()
+        if client:
             total_result = client.table("companies").select("id", count="exact").execute()
             total_companies = total_result.count or 0
             with_skills = client.table("companies").select("id", count="exact").not_.is_("skill_ids", "null").execute()
@@ -448,7 +456,8 @@ def get_fallback_status():
                 skill_fill_details["companies_with_skill_ids"] = companies_with_skills
                 skill_fill_details["total_companies"] = total_companies
                 skill_fill_details["status"] = "measured"
-    except Exception as e:
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; DB measurement is best-effort.
         skill_fill_details["db_error"] = str(e)
 
     skill_coverage = skill_fill_rate if skill_fill_rate is not None else 0
@@ -535,7 +544,8 @@ async def debug_get_context(thread_id: str):
             "error": "No conversation state found for this thread",
             "timestamp": datetime.utcnow().isoformat()
         }
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; debug context fetch can fail for expected transport/state issues.
         return {
             "thread_id": thread_id,
             "error": f"Failed to retrieve context: {str(e)}",

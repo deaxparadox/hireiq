@@ -16,6 +16,7 @@ import os
 import logging
 from typing import Optional, Dict, Any, List
 from datetime import datetime
+import httpx
 
 logger = logging.getLogger(__name__)
 
@@ -130,7 +131,8 @@ async def create_store() -> Optional[Any]:
                     logger.info("Using AsyncPostgresStore for long-term memory")
                     return _store
 
-            except Exception as e:
+            except (ImportError, AttributeError, OSError, ValueError, TypeError) as e:
+                # TD1-2: Avoid blind exception handling; store init failures are expected on missing deps/IO/config.
                 logger.warning(f"Failed to create PostgresStore: {e}")
 
         # Fallback to in-memory (development)
@@ -228,7 +230,8 @@ class LongTermMemory:
             })
             logger.debug(f"Stored semantic memory: {key}")
             return True
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to store semantic memory: {e}")
             return False
 
@@ -249,7 +252,8 @@ class LongTermMemory:
             namespace = self.ns.semantic(self.user_id)
             result = await self.store.aget(namespace, key)
             return result.get("value") if result else None
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to get semantic memory: {e}")
             return None
 
@@ -267,7 +271,8 @@ class LongTermMemory:
             namespace = self.ns.semantic(self.user_id)
             items = await self.store.alist(namespace)
             return {item.key: item.value.get("value") for item in items}
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to list semantic memories: {e}")
             return {}
 
@@ -296,7 +301,8 @@ class LongTermMemory:
             })
             logger.debug(f"Stored episode: {episode_id}")
             return True
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to store episode: {e}")
             return False
 
@@ -328,7 +334,8 @@ class LongTermMemory:
             for r in trimmed:
                 r.pop("_sort_ts", None)
             return trimmed
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to get session summaries: {e}")
             return []
 
@@ -357,7 +364,8 @@ class LongTermMemory:
             )[:limit]
 
             return [item.value.get("data") for item in sorted_items]
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to get episodes: {e}")
             return []
 
@@ -390,7 +398,8 @@ class LongTermMemory:
                     if query.lower() in str(data).lower():
                         matches.append(data)
                 return matches[:10]
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to search episodes: {e}")
             return []
 
@@ -419,7 +428,8 @@ class LongTermMemory:
             })
             logger.debug(f"Stored procedure: {key}")
             return True
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to store procedure: {e}")
             return False
 
@@ -437,7 +447,8 @@ class LongTermMemory:
             namespace = self.ns.procedural(self.user_id)
             items = await self.store.alist(namespace)
             return {item.key: item.value.get("rule") for item in items}
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to get procedures: {e}")
             return {}
 
@@ -463,7 +474,8 @@ class LongTermMemory:
                     await self.store.adelete(namespace, item.key)
             logger.info(f"Cleared all memories for user {self.user_id}")
             return True
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to clear memories: {e}")
             return False
 
@@ -511,7 +523,8 @@ class LongTermMemory:
             summary["procedural"]["keys"] = [item.key for item in procedural_items][:10]
 
             return summary
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; store operations should degrade only on expected transport/runtime/shape errors.
             logger.error(f"Failed to get memory summary: {e}")
             return {"status": "error", "error": str(e)}
 
@@ -605,7 +618,8 @@ async def persist_normalized_fields_semantic(
                     "updated_at": datetime.now().isoformat(),
                 },
             )
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; semantic persist is best-effort.
             logger.warning(f"Semantic persist failed for {key}: {e}")
 
 
@@ -678,7 +692,8 @@ async def maybe_persist_session_summary_episode(
             },
         )
         logger.info(f"Stored session summary episode {episode_id} for user {user_id[:8]}...")
-    except Exception as e:
+    except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; session summary persist is best-effort.
         logger.warning(f"Session summary persist skipped: {e}")
 
 
@@ -709,7 +724,8 @@ async def sync_voice_profile_to_semantic_store(
                     "updated_at": datetime.now().isoformat(),
                 },
             )
-        except Exception as e:
+        except (httpx.HTTPError, RuntimeError, OSError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; voice semantic sync is best-effort.
             logger.warning(f"Voice semantic sync failed for {key}: {e}")
 
 

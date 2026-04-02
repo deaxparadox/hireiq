@@ -310,7 +310,8 @@ class SemanticAnalysisService:
                 analysis_timestamp=datetime.now().isoformat()
             )
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; semantic analysis should degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] SemanticAnalysisService.analyze failed: {e}")
             return SemanticAnalysisResult(
                 success=False,

@@ -9,6 +9,7 @@ import logging
 import re
 from typing import Optional, Dict, Any, Tuple, List
 
+import httpx
 from core.llm import llm
 from .draft_context import (
     DraftContext,
@@ -100,7 +101,8 @@ class EmailDraftService:
                 },
             }
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; draft generation should degrade on expected transport/shape errors.
             logger.error(f"EMAIL_DRAFT_LLM_ERROR: {e}", exc_info=True)
             return self._fallback_draft(context)
 

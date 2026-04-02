@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import ProfileModal from '@/components/profile/ProfileModal';
 import { useAppShell } from '@/contexts/AppShellContext';
 import { useAuth } from '@/hooks/useAuth';
-import { API_URL } from '@/lib/config';
+import { apiClient } from '@/lib/apiClient';
 import type { ProfileData } from '@/types';
 
 function ProfilePage() {
@@ -19,13 +19,10 @@ function ProfilePage() {
     if (!session?.access_token || !session?.user?.id) return;
     (async () => {
       try {
-        const res = await fetch(`${API_URL}/user/profile`, {
+        const data: any = await apiClient('/user/profile', {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
-        if (res.ok) {
-          const data = await res.json();
-          setCurrentProfile(data.profile || {});
-        }
+        setCurrentProfile(data.profile || {});
       } catch {
         setCurrentProfile({});
       }

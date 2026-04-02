@@ -1,7 +1,9 @@
 # backend/graph/memory.py
 import asyncio
-from config.settings import settings
 import logging
+
+import httpx
+from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +75,8 @@ async def create_async_checkpointer():
                     logger.info("Using AsyncSqliteSaver for development")
                     return _checkpointer
 
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+                    # TD1-2: Avoid blind exception handling; SQLite checkpointer init can fail for expected IO/shape issues.
                     logger.error(f"Failed to create AsyncSqliteSaver: {e}")
                     if MEMORY_AVAILABLE:
                         _checkpointer = MemorySaver()
@@ -95,7 +98,8 @@ async def create_async_checkpointer():
                     await _checkpointer.setup()
                     logger.info("Using AsyncPostgresSaver (PostgreSQL) for production")
                     return _checkpointer
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+                    # TD1-2: Avoid blind exception handling; Postgres checkpointer init can fail for expected transport/IO issues.
                     logger.error("PostgreSQL checkpointer failed: %s; falling back to SQLite/Memory", e)
 
             if SQLITE_AVAILABLE:
@@ -111,7 +115,8 @@ async def create_async_checkpointer():
                     logger.info("Using AsyncSqliteSaver for production")
                     return _checkpointer
 
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+                    # TD1-2: Avoid blind exception handling; production checkpointer init can fail for expected IO/shape issues.
                     logger.error(f"Failed to create production checkpointer: {e}")
 
             if MEMORY_AVAILABLE:
@@ -130,7 +135,8 @@ async def cleanup_checkpointer():
             await _sqlite_connection.close()
             _sqlite_connection = None
             logger.info("Closed SQLite connection")
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; cleanup can fail for expected IO/runtime issues.
             logger.error(f"Error closing SQLite connection: {e}")
 
 
@@ -170,7 +176,8 @@ async def create_fresh_checkpointer(db_path: str = ":memory:"):
             logger.debug(f"Created fresh AsyncSqliteSaver (db: {db_path})")
             return checkpointer
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; fresh checkpointer init can fail for expected IO/shape issues.
             logger.error(f"Failed to create fresh AsyncSqliteSaver: {e}")
             if MEMORY_AVAILABLE:
                 return MemorySaver()

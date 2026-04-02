@@ -62,7 +62,8 @@ def expand_industry_terms(industry_key: str) -> List[str]:
             logger.debug(f"No expansion found for '{industry_key}', using as-is")
             return [industry_key]
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology expansion is best-effort.
         logger.error(f"Error expanding industry '{industry_key}': {e}")
         return [industry_key]
 

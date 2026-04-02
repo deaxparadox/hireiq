@@ -39,6 +39,8 @@ from dataclasses import dataclass, field
 from typing import Dict, Any, List, Optional
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 
 
@@ -217,7 +219,8 @@ class ContextMemoryService:
                 context_warnings=updated_context.get("context_warnings", []),
             )
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; context memory update should degrade on expected transport/state errors.
             logger.error(f"[{thread_id}] ContextMemoryService.update_context failed: {e}")
             return ContextMemoryResult(
                 success=False,

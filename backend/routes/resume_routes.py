@@ -59,7 +59,8 @@ async def upload_resume(request: Request, file: UploadFile = File(...)):
             raw_text = extract_text_from_pdf(raw_bytes)
         else:
             raw_text = extract_text_from_docx(raw_bytes)
-    except Exception as e:
+    except (ValueError, TypeError, RuntimeError) as e:
+        # TD1-2: Avoid blind exception handling; text extraction failures are expected for malformed documents.
         logger.warning("resume upload: text extraction failed: %s", type(e).__name__)
         raise HTTPException(status_code=422, detail="Could not read document text") from e
 

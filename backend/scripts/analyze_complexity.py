@@ -152,7 +152,8 @@ def get_module_sizes() -> List[ModuleSize]:
 
             try:
                 lines = len(py_file.read_text().splitlines())
-            except Exception:
+            except (OSError, UnicodeDecodeError):
+                # TD1-2: Avoid blind exception handling; reading files can fail for expected IO/encoding issues.
                 continue
 
             rel_path = str(py_file.relative_to(BACKEND_ROOT))
@@ -355,7 +356,8 @@ def generate_report() -> str:
                 line_count = len(full_path.read_text().splitlines())
                 status = "✅ exists" if line_count > 0 else "⚠️ empty"
                 lines.append(f"- `{candidate}` ({line_count} lines) {status}")
-            except:
+            except (OSError, UnicodeDecodeError):
+                # TD1-2: Avoid blind exception handling; reading files can fail for expected IO/encoding reasons.
                 lines.append(f"- `{candidate}` (unable to read)")
         else:
             lines.append(f"- `{candidate}` ❌ does not exist")
@@ -376,7 +378,8 @@ def generate_report() -> str:
             try:
                 line_count = len(full_path.read_text().splitlines())
                 lines.append(f"- `{legacy}` ({line_count} lines)")
-            except:
+            except (OSError, UnicodeDecodeError):
+                # TD1-2: Avoid blind exception handling; reading files can fail for expected IO/encoding reasons.
                 lines.append(f"- `{legacy}` (unable to read)")
         else:
             lines.append(f"- `{legacy}` ❌ does not exist")

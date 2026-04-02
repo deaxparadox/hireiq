@@ -20,6 +20,8 @@ import logging
 from typing import Dict, List, Any
 import re
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("context_filter")
 
@@ -107,7 +109,8 @@ async def filter_shown_companies(state: ConversationState) -> ConversationState:
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; context filter should only degrade on expected transport/state errors.
         error_id = error_handler.capture_error(
             e,
             thread_id=thread_id,

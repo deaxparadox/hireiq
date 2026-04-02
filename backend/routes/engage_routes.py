@@ -13,6 +13,7 @@ from typing import Optional, List, Literal
 
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+import httpx
 
 from services.engage.email_draft_service import EmailDraftService
 from middleware.auth import get_current_user
@@ -166,8 +167,9 @@ async def generate_email_draft(
             status_code=400,
             detail=str(e),
         )
-    except Exception as e:
-        logger.error(f"EMAIL_DRAFT_FAILED: {e}", exc_info=True)
+    except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; email draft should fail only on expected transport/shape errors.
+        logger.exception("EMAIL_DRAFT_FAILED")
         raise HTTPException(
             status_code=500,
             detail="Failed to generate email draft. Please try again.",

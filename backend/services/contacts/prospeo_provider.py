@@ -356,7 +356,8 @@ class ProspeoProvider(BaseContactProvider):
                 logger.warning(f"PROSPEO_ENRICH_ERROR status={response.status_code}")
                 return None
 
-        except Exception as e:
+        except (ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; enrichment parsing can fail on expected shape errors.
             logger.warning(f"PROSPEO_ENRICH_EXCEPTION: {e}")
             return None
 

@@ -17,11 +17,14 @@ import logging
 from datetime import datetime
 from typing import Any, Dict, Optional
 
+import httpx
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.settings import settings
 from middleware.auth import get_current_user
+from models.api_response import ApiListResponse
 from models.profile import get_candidate_and_brief_from_profile
 from utils.db_auth import get_user_profile
 from utils.enrichment_cache import EnrichmentCache
@@ -85,7 +88,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         logger.info(f"   - Has Matching Jobs: {request.company_data.get('has_matching_jobs', 'N/A')}")
         logger.info(f"   - Matching Job Count: {request.company_data.get('matching_job_count', 'N/A')}")
         
-        # DEBUGGING: Log full request for database companies
+        # Note: diagnostic logging for save-company payload shape
         if request.source == "db":
             logger.info(f"🔍 SAVE_COMPANY DB: Full company_data: {request.company_data}")
             if not request.company_id:
@@ -210,7 +213,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         try:
             result = db_auth_manager.supabase.table('saved_companies').insert(save_data).execute()
-        except Exception as db_error:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as db_error:
+            # TD1-2: Restrict DB error handling to expected request/transport failures.
             logger.error(f"❌ Database insert error: {str(db_error)}")
             logger.error(f"   - Error type: {type(db_error).__name__}")
             logger.error(f"   - Save data: {json.dumps({k: str(v)[:100] if v else v for k, v in save_data.items()})}")
@@ -239,7 +243,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"❌ SAVE_COMPANY FAILED: {str(e)}")
         logger.error(f"❌ SAVE_COMPANY ERROR TYPE: {type(e).__name__}")
         import traceback
@@ -345,18 +350,13 @@ async def get_saved_companies(request: Request, limit: int = 100):
 
         public_rows = [saved_company_row_for_public_api(c) for c in companies]
 
-        return {
-            "success": True,
-            "companies": public_rows,
-            "total": len(public_rows),
-            "status_counts": status_counts,
-            "match_quality_breakdown": breakdown,
-            "user_email": current_user.email,
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=public_rows, count=len(public_rows))
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"❌ GET_SAVED_COMPANIES FAILED: {str(e)}")
         import traceback
         traceback.print_exc()
@@ -402,7 +402,8 @@ async def browse_companies(
                 user_profile = await get_user_profile(current_user.id)
                 if user_profile:
                     logger.info(f"   - User profile found for best_match scoring")
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Profile fetch is optional; only suppress expected DB/transport failures.
                 logger.warning(f"   - Could not fetch user profile: {e}")
 
         # Story 7: browse receives only Candidate + SearchBrief (never PrivateFactSheet)
@@ -434,40 +435,13 @@ async def browse_companies(
             f"skills_match={ad.get('skills_match', 0)}"
         )
 
-        return {
-            "success": True,
-            "action": "show_companies",
-            "companies": result.companies,
-            "total": result.total,
-            "enriched": result.enriched,
-            "apply_now_distribution": result.apply_now_distribution,
-            "searchContext": {
-                "intent": "browse_companies",
-                "filters": {
-                    "industry": effective_industry,
-                    "search": search,
-                    "sort": sort
-                },
-                "target_industry": result.normalized_term or effective_industry
-            },
-            "filters_applied": {
-                "sort": sort,
-                "industry": effective_industry,
-                "search": search,
-                "enrich": enrich
-            },
-            # ============================================================
-            # SERVER-DRIVEN FEATURE FLAGS (consistent with chat endpoint)
-            # Controls which UI elements the frontend should display
-            # ============================================================
-            "features": {
-                "show_graph_enrich": settings.enable_graph_enrich
-            }
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        return ApiListResponse(data=result.companies, count=int(result.total or len(result.companies)))
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"❌ BROWSE_COMPANIES FAILED: {str(e)}")
         import traceback
         traceback.print_exc()
@@ -523,7 +497,8 @@ async def get_company_lazy_enrichment(request: Request, company_id: str):
         }
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error("LAZY_ENRICH failed for %s: %s", company_id, e)
         raise HTTPException(status_code=500, detail="Enrichment failed") from e
 
@@ -774,26 +749,16 @@ async def get_profile_matches(request: Request, limit: int = 10):
         public_companies = sanitize_companies_for_public_api(enriched_companies)
         apply_now_distribution = compute_apply_now_distribution(public_companies)
 
-        response = {
-            "success": True,
-            "request_id": request_id,
-            "companies": public_companies,
-            "total": len(public_companies),
-            "enriched": True,
-            "apply_now_distribution": apply_now_distribution,
-            "profile_filters": {
-                "target_industry": target_industry,
-                "target_location": target_location,
-                "target_company_type": target_company_type,
-            }
-        }
+        # TD1-7: Standardize list endpoints to {data, count}.
+        response = ApiListResponse(data=public_companies, count=len(public_companies))
 
         logger.info(f"✅ PROFILE_MATCHES [{request_id}]: Returning {len(enriched_companies)} enriched companies")
         return response
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"❌ PROFILE_MATCHES [{request_id}] FAILED: {str(e)}")
         import traceback
         traceback.print_exc()
@@ -888,7 +853,8 @@ async def update_company_status(company_id: str, request: Request):
             
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"❌ UPDATE_COMPANY_STATUS FAILED: {str(e)}")
         import traceback
         traceback.print_exc()
@@ -992,7 +958,8 @@ async def delete_saved_company(request: Request):
             
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"❌ DELETE_SAVED_COMPANY FAILED: {str(e)}")
         import traceback
         traceback.print_exc()
@@ -1046,7 +1013,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
                 company_result = exact_result.data[0]
                 company_id = company_result['id']
                 logger.info(f"   - Found exact match: {company_result['name']} (id: {company_id})")
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Suppress expected DB/transport failures; this path is best-effort matching.
             logger.debug(f"   - Exact match query failed: {e}")
 
         # Fallback to ilike if no exact match
@@ -1058,7 +1026,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
                     company_result = ilike_result.data[0]
                     company_id = company_result['id']
                     logger.info(f"   - Found ilike match: {company_result['name']} (id: {company_id})")
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Suppress expected DB/transport failures; this path is best-effort matching.
                 logger.debug(f"   - Ilike match query failed: {e}")
 
         # Step 2: REJECT unverified companies (Tier C invariant)
@@ -1093,7 +1062,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             jobs = jobs_result.data if jobs_result.data else []
             logger.info(f"   - Found {len(jobs)} open jobs for company_id: {company_id}")
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Suppress expected DB/transport failures; jobs are optional for this endpoint.
             logger.warning(f"   - Jobs query failed (table may not exist or different schema): {e}")
             # Return empty jobs list if jobs table doesn't exist or query fails
             jobs = []
@@ -1106,7 +1076,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             if user_profile:
                 # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
                 logger.info(f"   - User profile loaded: target_role={user_profile.get('target_role', 'N/A')}, skills={len(user_profile.get('resume_skills', []))} skills")
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Profile is optional; only suppress expected DB/transport failures.
             logger.debug(f"   - Could not load user profile: {e}")
 
         # Determine origin from search_context for relevance matching priority
@@ -1188,7 +1159,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
 
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.error(f"Error fetching jobs for {company_name}: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
 

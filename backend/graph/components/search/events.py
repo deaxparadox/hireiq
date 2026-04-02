@@ -18,6 +18,7 @@ import asyncio
 from typing import Dict, Any, List
 from datetime import datetime
 
+import httpx
 from graph.state import ConversationState
 
 logger = logging.getLogger(__name__)
@@ -79,7 +80,8 @@ async def search_events(
     except asyncio.TimeoutError:
         logger.warning(f"[{thread_id}] Events search timed out")
         return []
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; events search should degrade on expected transport/state issues.
         logger.error(f"[{thread_id}] Events search error: {e}", exc_info=True)
         return []
 
@@ -156,7 +158,8 @@ If no events found, return an empty array: []
 
         return events[:limit]
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; grounded search execution is best-effort.
         logger.error(f"[{thread_id}] Grounded search execution error: {e}")
         return []
 
@@ -196,7 +199,8 @@ def _parse_events_response(response_text: str, thread_id: str) -> List[Dict[str,
     except json.JSONDecodeError as e:
         logger.warning(f"[{thread_id}] Failed to parse events JSON: {e}")
         return []
-    except Exception as e:
+    except (ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; parsing should degrade on expected JSON/shape errors.
         logger.error(f"[{thread_id}] Error parsing events response: {e}")
         return []
 

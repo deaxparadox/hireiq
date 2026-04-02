@@ -87,7 +87,8 @@ class DeprecationTestRunner:
 
             return result
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; workflow debug is best-effort and should surface expected dependency/shape errors.
             print(f"\nERROR: {str(e)}")
             self.results.append({
                 "scenario": scenario_name,
@@ -210,7 +211,8 @@ class DeprecationTestRunner:
                 print("\n✅ No deprecated state access detected!")
                 print("   All code is using the new SearchContext API.")
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; deprecation report is best-effort in a debug script.
             print(f"\nError getting deprecation report: {e}")
 
         print("\n" + "="*70)

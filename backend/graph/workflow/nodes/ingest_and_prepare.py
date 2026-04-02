@@ -16,6 +16,8 @@ Architecture (2025-01-04):
 from graph.state import ConversationState
 from typing import Dict, Any
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 # Service imports (stateless business logic)
 from services.user.user_service import get_user_service
@@ -73,7 +75,8 @@ async def ingest_and_prepare_node(
                 else:
                     state["user_fact_sheet"] = {}
                     state["previous_sessions"] = []
-            except Exception as mem_err:
+            except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as mem_err:
+                # TD1-2: Avoid blind exception handling; long-term memory is optional and should degrade on expected dependency/shape errors.
                 logger.warning(f"[{thread_id}] Long-term memory load skipped: {mem_err}")
                 state["user_fact_sheet"] = {}
                 state["previous_sessions"] = []
@@ -141,7 +144,8 @@ async def ingest_and_prepare_node(
 
         return state
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ingest_and_prepare should only fall back on expected transport/state errors.
         error_id = global_error_handler.capture_error(
             e, node_name="ingest_and_prepare", thread_id=thread_id
         )

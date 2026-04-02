@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { API_URL } from '@/lib/config';
 import { debugLog, debugError } from '@/lib/debugLog';
+import { apiClient } from '@/lib/apiClient';
 import {
   ScrollText,
   ArrowLeft,
@@ -68,21 +68,15 @@ function AuditLogsPage() {
 
       try {
         debugLog('AuditLogs: Verifying admin access...');
-        const response = await fetch(`${API_URL}/user/role`, {
-          headers: { 'Authorization': `Bearer ${session.access_token}` }
+        const data: any = await apiClient('/user/role', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
         });
-
-        if (response.ok) {
-          const data = await response.json();
           if (data.role !== 'admin') {
             router.push('/');
             return;
           }
           setUserRole(data.role);
           setAuthChecked(true);
-        } else {
-          router.push('/');
-        }
       } catch (err) {
         debugError('AuditLogs: Error verifying admin:', err);
         router.push('/');
@@ -113,17 +107,12 @@ function AuditLogsPage() {
         params.append('actor_filter', searchTerm);
       }
 
-      const response = await fetch(`${API_URL}/admin/audit-logs?${params}`, {
-        headers: { 'Authorization': `Bearer ${session.access_token}` }
+      const data: any = await apiClient(`/admin/audit-logs?${params}`, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (response.ok) {
-        const data = await response.json();
-        setLogs(data.logs || []);
-        setTotalLogs(data.total || 0);
-      } else {
-        setError('Failed to load audit logs');
-      }
+      // TD1-7: List endpoints return {data, count}.
+      setLogs(data.data || []);
+      setTotalLogs(data.count || 0);
     } catch (err) {
       setError('Failed to connect to server');
     } finally {

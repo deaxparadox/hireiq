@@ -15,6 +15,8 @@ from services.intelligence.career_graph_service import get_career_graph_service
 from config.settings import settings
 from typing import Dict, List, Optional
 import logging
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 error_handler = get_error_handler("enrichment")
@@ -75,7 +77,8 @@ def _get_cached_industry_key(industry_str: str) -> Optional[str]:
         key = result.get("key") if result else None
         _industry_key_cache[industry_str] = key
         return key
-    except Exception as e:
+    except (httpx.HTTPError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology lookups may fail for expected transport/shape issues.
         logger.debug(f"Industry key lookup failed for '{industry_str}': {e}")
         _industry_key_cache[industry_str] = None
         return None
@@ -104,7 +107,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             fresh_db_profile = await get_user_profile(user_id) or {}
             logger.info(f"[{thread_id}] 💾 Fetched fresh profile from database: {len(fresh_db_profile)} fields")
             logger.info(f"[{thread_id}] 💾 Database profile keys: {list(fresh_db_profile.keys())}")
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; profile fetch is best-effort.
             logger.warning(f"[{thread_id}] ⚠️ Failed to fetch user profile from database: {e}")
             fresh_db_profile = {}
     else:
@@ -156,7 +160,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                 profession_skills = cache.get_skills_for_profession(profession_key, limit=8)
                 if profession_skills:
                     logger.info(f"[{thread_id}] 🔑 PHASE3B: Profession '{profession_key}' → {len(profession_skills)} core skills for enrichment")
-            except Exception as e:
+            except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+                # TD1-2: Avoid blind exception handling; ontology cache lookups are best-effort.
                 logger.debug(f"[{thread_id}] PHASE3B: Could not fetch profession skills: {e}")
                 profession_skills = []
 
@@ -178,7 +183,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     suggested_roles = education_suggestions.get("suggested_roles_from_education", [])
                     suggested_industries = education_suggestions.get("suggested_industries_from_education", [])
                     logger.info(f"[{thread_id}] 🎓 WEEK3: Education '{education_key}' → {len(suggested_roles)} roles, {len(suggested_industries)} industries for enrichment")
-            except Exception as e:
+            except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+                # TD1-2: Avoid blind exception handling; education suggestions are best-effort.
                 logger.debug(f"[{thread_id}] WEEK3: Could not fetch education suggestions: {e}")
                 education_suggestions = {}
 
@@ -332,7 +338,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                                         _graph_enrich_metrics["hit"] += 1
                                     logger.debug(f"[{thread_id}] GraphEnrich: Added {len(adjacent_roles)} adjacent roles for {company_name}")
 
-                        except Exception as ge_error:
+                        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as ge_error:
+                            # TD1-2: Avoid blind exception handling; graph enrichment is optional and should degrade on expected dependency/shape errors.
                             _graph_enrich_metrics["error"] += 1
                             logger.warning(f"[{thread_id}] GraphEnrich ERROR for {company_name}: {ge_error}")
                             # Graceful degradation - existing career_intelligence unchanged
@@ -378,18 +385,21 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                                 }
                                 logger.debug(f"[{thread_id}] Week3 E-Graph: Added education path for {company_name}")
 
-                        except Exception as edu_error:
+                        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as edu_error:
+                            # TD1-2: Avoid blind exception handling; education graph enrichment is optional and should degrade on expected dependency/shape errors.
                             logger.debug(f"[{thread_id}] Week3 E-Graph: Could not add education enrichment for {company_name}: {edu_error}")
                             # Graceful degradation - education enrichment is optional
 
-                except Exception as ci_error:
+                except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as ci_error:
+                    # TD1-2: Avoid blind exception handling; career intelligence is optional and should degrade on expected dependency/shape errors.
                     logger.warning(f"[{thread_id}] Career intelligence computation failed for {company_name}: {ci_error}")
                     enriched_company["career_intelligence"] = {}
                     enriched_company["key_insights"] = []
 
                 logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons, {len(positioning_advice)} positioning tips")
 
-            except Exception as e:
+            except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; per-company enrichment failures should be explicit.
                 logger.error(f"[{thread_id}] ❌ Failed enrichment for {company_name}: {e}")
                 enriched_company["match_reasons"] = [f"Good match based on your search criteria"]
                 enriched_company["positioning_advice"] = []
@@ -448,7 +458,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
 
         return state
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; enrichment node should only degrade on expected transport/state errors.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] Enrichment error: {error_id}")
         
@@ -494,7 +505,8 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     target_role=target_role
                 )
                 company_copy["positioning_advice"] = positioning_advice
-            except Exception as fallback_error:
+            except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as fallback_error:
+                # TD1-2: Avoid blind exception handling; fallback enrichment is best-effort and should degrade on expected transport/shape errors.
                 logger.error(f"[{thread_id}] Fallback failed for {company.get('name', 'Unknown')}: {fallback_error}")
                 company_copy["match_reasons"] = ["Matches your search criteria"]
                 company_copy["positioning_advice"] = []
@@ -525,7 +537,8 @@ async def _generate_match_reasons(company: Dict, user_context: Dict) -> List[str
         reasons = await _generate_llm_match_reasons(company, user_context)
         if reasons:
             return reasons[:2]
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; match reason generation is best-effort.
         # Log with full context per CODING_STANDARDS.md "Fail Fast, Fail Loud"
         # Diagnostic logging for "Why you'd fit" regression investigation
         logger.error(
@@ -922,7 +935,8 @@ Return EXACTLY ONE sentence, 20-35 words, NO emojis, NO buzzwords, with at least
                 reasons.append(line)
         return reasons[:2] if reasons else []
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; LLM match reasons are best-effort.
         logger.error(f"❌ LLM match reason generation failed for {company_name}: {str(e)}")
         logger.error(f"   - Error type: {type(e).__name__}")
         logger.error(f"   - Candidate profile: role={complete_user_profile.get('current_role')}, skills={len(complete_user_profile.get('skills', []))} items")

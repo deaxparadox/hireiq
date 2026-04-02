@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
-import { API_URL } from '@/lib/config';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface ActivityTimelineProps {
   companyId?: string;
@@ -170,7 +170,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
     try {
       const currentOffset = reset ? 0 : offset;
-      let url = `${API_URL}/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
+      let url = `/api/tracking/activities?limit=${LIMIT}&offset=${currentOffset}`;
 
       if (filterType) {
         url += `&activity_type=${filterType}`;
@@ -180,29 +180,26 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         url += `&company_id=${companyId}`;
       }
 
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-        },
+      const data: any = await apiClient(url, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch activities');
-      }
-
-      const data = await response.json();
+      // TD1-7: List endpoints return {data, count}.
+      const items: Activity[] = data.data || [];
+      const totalCount: number = typeof data.count === 'number' ? data.count : items.length;
+      const derivedHasMore = (currentOffset + items.length) < totalCount;
 
       if (reset) {
-        setActivities(data.activities);
+        setActivities(items);
       } else {
-        setActivities(prev => [...prev, ...data.activities]);
+        setActivities(prev => [...prev, ...items]);
       }
 
-      setHasMore(data.has_more);
-      setOffset(currentOffset + data.activities.length);
+      setHasMore(derivedHasMore);
+      setOffset(currentOffset + items.length);
     } catch (err) {
       debugError('Error fetching activities:', err);
-      setError('Failed to load activities');
+      setError(err instanceof ApiError ? err.message : 'Failed to load activities');
     } finally {
       setLoading(false);
     }

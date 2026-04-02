@@ -6,6 +6,9 @@ import time
 from collections import Counter
 from typing import Dict, Any, List, Optional, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from models.portfolio_schemas import (
     PersonaSummaryResponse,
     PersonaBlock,
@@ -451,7 +454,8 @@ def _skill_category_display(cache: Any, cat_key: str) -> str:
         name = cat.get("canonical_name")
         if name:
             return str(name)
-    except Exception:
+    except (AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; ontology lookup can fail for expected shape/runtime issues.
         # This is a deterministic ontology lookup; log and fall back to a
         # safe string transformation instead of swallowing errors silently.
         logger.exception("portfolio_service: skill category lookup failed for %r", cat_key)
@@ -467,9 +471,10 @@ def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
         from core.ontology_cache import get_ontology_cache
 
         cache = get_ontology_cache()
-    except Exception:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology cache init may fail and should not break persona generation.
         # Avoid breaking persona generation when ontology cache init fails.
-        logger.exception("portfolio_service: failed to load ontology cache for skills identity")
+        logger.exception("portfolio_service: failed to load ontology cache for skills identity: %s", e)
         cache = None
 
     if not cache:
@@ -896,7 +901,8 @@ class PortfolioGeneratorService:
                             credibility_score = round(float(raw_cred), 2)
                         except (TypeError, ValueError):
                             pass
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; assessments fetch is best-effort.
                 logger.error("Failed to fetch assessments for user %s: %s", user_id, e)
 
         # 3. Interview profile (pure) + summary + recruiter_view
@@ -951,7 +957,8 @@ class PortfolioGeneratorService:
                                 primary_key, alt_key, len(primary_edges), len(alt_edges))
                 else:
                     resolved_profession_key = primary_key
-            except Exception as e:
+            except (ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; profession key resolution is best-effort.
                 logger.warning("Failed to resolve profession key: %s", e)
 
         # 5. Transferable industries — skipped; "Best Odds" (market_view) replaces this section
@@ -966,7 +973,8 @@ class PortfolioGeneratorService:
                     profession_key=resolved_profession_key,
                     display_role=target_role,
                 )
-            except Exception as e:
+            except (ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; market_view is best-effort.
                 logger.warning("Failed to build market_view: %s", e)
 
         # 6. LLM pitch (1 call) — allowlisted profile + Story 4 recruiter brief
@@ -1005,7 +1013,8 @@ class PortfolioGeneratorService:
                 pitch = response.content.strip()
 
                 logger.info("LLM pitch generated (%d chars)", len(pitch))
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LLM pitch is best-effort.
             logger.error("LLM pitch call failed, using headline fallback: %s", e)
 
         # 7. AI verified description
@@ -1132,7 +1141,8 @@ class PortfolioGeneratorService:
                 hard_skill_gaps=hard_skill_gaps,
             )
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; skill_plan is best-effort.
             logger.warning("Failed to build skill_plan: %s", e)
             return None
 
@@ -1195,7 +1205,8 @@ class PortfolioGeneratorService:
                                         demand_hint=demand_hint,
                                     )
                                 )
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; graph calls are best-effort.
                     logger.warning("P\u2192I graph call failed: %s", e)
 
             # E→I and E→P→I: education-based industries
@@ -1223,7 +1234,8 @@ class PortfolioGeneratorService:
                                         demand_hint=demand_hint,
                                     )
                                 )
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; graph calls are best-effort.
                     logger.warning("E\u2192I graph call failed: %s", e)
 
                 # E→P→I full path
@@ -1250,7 +1262,8 @@ class PortfolioGeneratorService:
                                                 demand_hint=demand_hint,
                                             )
                                         )
-                except Exception as e:
+                except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; graph calls are best-effort.
                     logger.warning("E\u2192P\u2192I graph call failed: %s", e)
 
             # STEM boost: engineering edu + ML skills → add relevant verticals
@@ -1280,7 +1293,8 @@ class PortfolioGeneratorService:
 
             return TransferableIndustries(primary=primary_fits, also_fits=also_fits)
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; transferable_industries is best-effort.
             logger.error("Failed to build transferable_industries: %s", e)
             return None
 
@@ -1367,7 +1381,8 @@ class PortfolioGeneratorService:
                 recommendation=recommendation,
             )
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; market_view is best-effort.
             logger.error("Failed to build market_view: %s", e)
             return None
 
@@ -1459,15 +1474,15 @@ class PortfolioGeneratorService:
         """Create a text summary of profile for LLM analysis."""
         summary_parts = []
 
-        career_goal_parts = []
+        target_goal_parts: List[str] = []
         if profile_data.get("target_role"):
-            career_goal_parts.append(f"Role: {profile_data['target_role']}")
+            target_goal_parts.append(f"Role: {profile_data['target_role']}")
         if profile_data.get("target_industry"):
-            career_goal_parts.append(f"Industry: {profile_data['target_industry']}")
+            target_goal_parts.append(f"Industry: {profile_data['target_industry']}")
         if profile_data.get("target_company_type"):
-            career_goal_parts.append(f"Company Type: {profile_data['target_company_type']}")
-        if career_goal_parts:
-            summary_parts.append(f"Career Goal - {' | '.join(career_goal_parts)}")
+            target_goal_parts.append(f"Company Type: {profile_data['target_company_type']}")
+        if target_goal_parts:
+            summary_parts.append(f"Career Goal - {' | '.join(target_goal_parts)}")
 
         # Skip identity placeholders so LLM never sees a fake "name" line
         _rn = profile_data.get("resume_full_name")

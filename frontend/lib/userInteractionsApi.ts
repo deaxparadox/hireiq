@@ -5,6 +5,7 @@
 
 import { API_URL } from '@/lib/config';
 import { debugError } from '@/lib/debugLog';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 // ============================================
 // TYPE DEFINITIONS
@@ -79,50 +80,28 @@ export interface FeedbackHistoryResponse {
 // ============================================
 
 class UserInteractionsApi {
-  private getAuthHeaders(): HeadersInit {
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-    };
-
-    // Add authorization header if user is authenticated
-    if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('auth_token');
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-    }
-
-    return headers;
-  }
-
   private async makeRequest<T>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<ApiResponse<T>> {
     try {
       const url = `${API_URL}${endpoint}`;
-      
-      const response = await fetch(url, {
-        headers: this.getAuthHeaders(),
-        ...options,
+
+      // TD1-5: route through centralized apiClient, but preserve this module's ApiResponse shape.
+      const data = await apiClient<any>(url, {
+        method: options.method,
+        body: options.body,
+        headers: {
+          ...(options.headers as Record<string, string> | undefined),
+        },
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        return {
-          success: false,
-          error: data.detail || data.error || `HTTP ${response.status}`,
-        };
-      }
-
-      return {
-        success: true,
-        message: data.message,
-        data: data.data || data,
-      };
+      return { success: true, message: data?.message, data: data?.data || data };
     } catch (error) {
       debugError('API request failed:', error);
+      if (error instanceof ApiError) {
+        return { success: false, error: error.message || `HTTP ${error.status}` };
+      }
       return {
         success: false,
         error: error instanceof Error ? error.message : 'Network error',

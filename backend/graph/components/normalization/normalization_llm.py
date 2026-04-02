@@ -16,6 +16,7 @@ import re
 import logging
 from typing import Dict, Any
 
+import httpx
 from tenacity import (
     retry,
     stop_after_attempt,
@@ -112,7 +113,8 @@ async def llm_assisted_normalization(field_name: str, field_value: Any, context:
                 "retries_attempted": LLM_MAX_RETRIES
             }
         }
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, ConnectionError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; normalization should degrade on expected transport/runtime/shape errors.
         logger.debug(f"[{thread_id}] LLM assisted normalization failed: {e}")
         return {
             "success": False,

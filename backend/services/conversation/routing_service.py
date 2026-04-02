@@ -260,7 +260,8 @@ class RoutingService:
                 decision_timestamp=datetime.now().isoformat()
             )
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; routing should degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] RoutingService.decide_route failed: {e}")
             return RoutingDecisionResult(
                 success=False,

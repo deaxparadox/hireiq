@@ -80,7 +80,15 @@ class TestViewJobsDBOnly:
 
 
 class TestDeprecatedServicesRemoved:
-    """Tests that deprecated services are no longer in active codebase."""
+    """M0 TD1-1: deprecated job-search code removed from active tree; _deprecated/ deleted."""
+
+    def test_deprecated_directory_removed(self):
+        """backend/_deprecated/ must not exist after cleanup."""
+        import os
+
+        backend_root = os.path.join(os.path.dirname(__file__), "..", "..")
+        deprecated = os.path.join(backend_root, "_deprecated")
+        assert not os.path.isdir(deprecated), "_deprecated/ should be deleted (M0 TD1-1)"
 
     def test_serper_service_not_in_services(self):
         """Verify serper_service.py is not in backend/services/."""
@@ -89,7 +97,7 @@ class TestDeprecatedServicesRemoved:
         files = os.listdir(services_path) if os.path.exists(services_path) else []
 
         assert "serper_service.py" not in files, \
-            "serper_service.py should be moved to _deprecated/"
+            "serper_service.py must not live in services/ (use current search stack)"
 
     def test_grounded_job_service_not_in_services(self):
         """Verify grounded_job_service.py is not in backend/services/."""
@@ -98,7 +106,7 @@ class TestDeprecatedServicesRemoved:
         files = os.listdir(services_path) if os.path.exists(services_path) else []
 
         assert "grounded_job_service.py" not in files, \
-            "grounded_job_service.py should be moved to _deprecated/"
+            "grounded_job_service.py must not live in services/"
 
     def test_live_job_checker_not_in_services(self):
         """Verify live_job_checker.py is not in backend/services/."""
@@ -107,7 +115,7 @@ class TestDeprecatedServicesRemoved:
         files = os.listdir(services_path) if os.path.exists(services_path) else []
 
         assert "live_job_checker.py" not in files, \
-            "live_job_checker.py should be moved to _deprecated/"
+            "live_job_checker.py must not live in services/"
 
     def test_job_extraction_not_in_services(self):
         """Verify job_extraction/ is not in backend/services/."""
@@ -116,7 +124,7 @@ class TestDeprecatedServicesRemoved:
         items = os.listdir(services_path) if os.path.exists(services_path) else []
 
         assert "job_extraction" not in items, \
-            "job_extraction/ should be moved to _deprecated/"
+            "job_extraction/ must not live in services/"
 
 
 # Grep-based validation (run as standalone script)
@@ -170,7 +178,8 @@ def validate_no_web_search_calls():
                 all_passed = False
             else:
                 print(f"✅ PASSED: {error_msg}")
-        except Exception as e:
+        except (OSError, ValueError, RuntimeError) as e:
+            # TD1-2: Avoid blind exception handling; shell checks can fail for expected OS/process issues.
             print(f"⚠️ ERROR: Could not run check - {e}")
             all_passed = False
 

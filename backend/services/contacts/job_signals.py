@@ -339,7 +339,8 @@ Return valid JSON only, no markdown."""
         except json.JSONDecodeError as e:
             logger.warning(f"JOB_SIGNALS_JSON_ERROR job_id={job_id}: {e}")
             return JobSignals(job_id=job_id, extraction_failed=True)
-        except Exception as e:
+        except (ValueError, TypeError, KeyError, RuntimeError) as e:
+            # TD1-2: Avoid blind exception handling; extraction should degrade on expected parsing/shape errors.
             logger.warning(f"JOB_SIGNALS_ERROR job_id={job_id}: {e}")
             return JobSignals(job_id=job_id, extraction_failed=True)
 

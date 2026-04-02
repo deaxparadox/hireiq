@@ -22,6 +22,9 @@ import copy
 import logging
 from typing import Any, Dict, List, Optional
 
+from postgrest.exceptions import APIError as PostgrestAPIError
+import httpx
+
 from graph.components.enrichment.enrichment import _generate_match_reasons
 from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
 from services.intelligence.career_intelligence_service import compute_full_intelligence
@@ -73,7 +76,8 @@ def build_enrichment_context(
             profession_skills = cache.get_skills_for_profession(profession_key, limit=8)
             if profession_skills:
                 logger.debug(f"Derived {len(profession_skills)} profession skills for '{profession_key}'")
-        except Exception as e:
+        except (ImportError, AttributeError, KeyError, TypeError, ValueError, PostgrestAPIError) as e:
+            # TD1-2: Enrichment must degrade gracefully if ontology/cache is unavailable.
             logger.debug(f"Could not fetch profession skills for '{profession_key}': {e}")
             profession_skills = []
 
@@ -380,8 +384,9 @@ class CompanyEnrichmentService:
 
             return enriched_company
 
-        except Exception as e:
-            self.logger.error(f"❌ Enrichment failed for {company_name}: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; enrichment should only fail on expected transport/shape errors.
+            self.logger.exception("❌ Enrichment failed for %s", company_name)
             raise  # Re-raise for caller to handle gracefully
 
 
@@ -418,8 +423,9 @@ def fetch_company_bundle_for_lazy_enrichment(company_id: str) -> Optional[Dict[s
             .execute()
         )
         jobs = jr.data if jr.data else []
-    except Exception as e:
-        logger.error("LAZY_ENRICH: fetch failed for %s: %s", cid, e)
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Lazy enrichment bundle fetch is best-effort; suppress expected DB/transport failures.
+        logger.exception("LAZY_ENRICH: fetch failed for %s", cid)
         return None
 
     rid = row.get("id")

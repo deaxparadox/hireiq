@@ -55,7 +55,8 @@ async def check_user_status(state: ConversationState) -> ConversationState:
         
         return state
         
-    except Exception as e:
+    except (ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; user-check should only fall back on expected state/shape errors.
         error_id = error_handler.capture_error(e, thread_id=thread_id)
         logger.error(f"[{thread_id}] User check error: {error_id}")
         
@@ -106,7 +107,8 @@ def _generate_returning_user_greeting(profile: Dict[str, Any], analysis: Dict[st
     
     name = profile.get("name", "")
     role = profile.get("current_role", "")
-    goal = profile.get("career_goal", "")
+    # M0 TD1-1: canonical field is target_role; career_goal only for legacy rows
+    goal = profile.get("target_role") or profile.get("career_goal") or ""
     search_context = analysis.get("search_context", {})
     
     # Start greeting

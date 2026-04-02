@@ -221,7 +221,8 @@ class ActionInferenceService:
                 inference_timestamp=datetime.now().isoformat()
             )
 
-        except Exception as e:
+        except (RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; action inference should degrade on expected runtime/shape errors.
             logger.error(f"[{thread_id}] ActionInferenceService.infer_action failed: {e}")
 
             # Determine fallback action
@@ -364,7 +365,8 @@ class ActionInferenceService:
                     if not isinstance(score_value, (int, float)) or score_value is None:
                         score_components[score_name] = 0.5
 
-            except Exception as e:
+            except (RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; score calculation should degrade on expected runtime/shape errors.
                 logger.error(f"[{thread_id}] Error calculating scores for {action_type}: {e}")
 
             # Calculate weighted overall score
@@ -581,7 +583,8 @@ class ActionInferenceService:
                 elif time_since_last > 300:
                     if action_type in [ActionType.SEARCH, ActionType.NEW_SEARCH]:
                         score += 0.2
-            except Exception:
+            except (ValueError, TypeError):
+                # TD1-2: Avoid blind exception handling; timestamp parsing can fail for expected format errors.
                 pass
 
         # Turn count patterns

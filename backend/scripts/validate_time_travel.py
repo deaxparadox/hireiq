@@ -190,7 +190,8 @@ async def run_scenario(scenario_name: str, scenario: Dict, verbose: bool = False
 
         result.success = True
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; determinism validation should surface expected dependency/shape errors.
         result.success = False
         result.error = str(e)
         if verbose:
@@ -240,7 +241,8 @@ async def replay_from_turn(
 
         result.success = True
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; replay validation should surface expected dependency/shape errors.
         result.success = False
         result.error = str(e)
 

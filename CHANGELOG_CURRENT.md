@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+#### M0 TD1-2: Exception handling cleanup gate (2026-03-31)
+- **Backend:** Added Ruff `BLE001` (no blind `except:`) configuration in `pyproject.toml`.
+- **Backend:** Replaced blind `except:` blocks with specific exceptions in clarification/extraction/intelligence utilities and scripts; narrowed key `except Exception` handlers in `utils/db_auth.py`, `graph/components/search/search_engine.py`, `services/search/job_matching_service.py`, and `routes/companies_routes.py` to expected DB/network/value errors with traceable logs.
+
 #### Sprint 3b Story 1: Apply Now search results (2026-03-28)
 - **Backend:** `services/search/apply_now_contract.py` — public `match_quality` (`role_match` / `skills_match` / `explore` for networking/saved legacy), `apply_now_distribution`, sanitizers (`company_data_for_public_api`, `saved_company_row_for_public_api`), breakdown helpers (`compute_match_quality_breakdown_saved`, `sort_key_public_match_quality`). `models/apply_now.py` documents the public card shape. `company_tiering_service` sets `match_quality`, enforces `_assert_tier_contract`, and adds job **freshness** + small **funding_stage** signals to `composite_score`. `core_search_service` keeps only eligibility **A/B** after tiering (no explore-only cards in unified search), returns `apply_now_distribution` instead of `tier_distribution`. Browse + profile matches APIs use `apply_now_distribution`; matches endpoint drops Tier C fallback; profile matches strip internal `tier` from company objects.
 - **Saved / contacts / engage:** `GET /api/companies/saved` returns sanitized rows (no `tier` in `company_data`), sorted by public match quality, with `match_quality_breakdown`; `POST /api/companies/save` accepts `match_quality` and backfills internal `tier` when omitted. Contacts + LinkedIn helper + seed use query/body **`match_quality`** (mapped to internal tier for `ContactService`). Engage email draft request/response use **`match_quality`** the same way.

@@ -104,7 +104,8 @@ def _get_education_display_name(education_key: str) -> str:
             entry = edu_taxonomy.get(education_key.lower())
             if entry and isinstance(entry, dict):
                 return entry.get("canonical_name", education_key.replace("_", " ").title())
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; display name lookup is best-effort.
         logger.debug(f"Could not get education display name for {education_key}: {e}")
 
     # Fallback: humanize the key
@@ -332,7 +333,8 @@ def suggest_professions_for_education(
         )
         return suggestions[:limit]
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; suggestions should degrade on expected dependency/shape errors.
         logger.error(f"Error suggesting professions for education: {e}")
         return []
 
@@ -439,7 +441,8 @@ def suggest_industries_for_education(
         )
         return suggestions[:limit]
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; suggestions should degrade on expected dependency/shape errors.
         logger.error(f"Error suggesting industries for education: {e}")
         return []
 
@@ -577,7 +580,8 @@ def get_career_path_explanation(
             return ", ".join(parts) + "."
         return None
 
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; explanation building should degrade on expected shape errors.
         logger.error(f"Error building career path explanation: {e}")
         return None
 

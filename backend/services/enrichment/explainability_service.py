@@ -338,7 +338,7 @@ class ConflictResolver:
         
         # Analyze user profile for priority indicators
         profile_text = " ".join([
-            str(user_profile.get("career_goal", "")),
+            str(user_profile.get("target_role") or user_profile.get("career_goal") or ""),
             str(user_profile.get("work_preferences", "")),
             str(user_profile.get("values", ""))
         ]).lower()
@@ -569,7 +569,7 @@ class ComparativeAnalyzer:
         
         # Extract user priorities from profile
         user_text = " ".join([
-            str(user_profile.get("career_goal", "")),
+            str(user_profile.get("target_role") or user_profile.get("career_goal") or ""),
             str(user_profile.get("work_preferences", "")),
             str(user_profile.get("current_role", ""))
         ]).lower()

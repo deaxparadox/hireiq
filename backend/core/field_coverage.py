@@ -15,6 +15,8 @@ import time
 import logging
 from typing import Dict, Optional, Set
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 logger = logging.getLogger(__name__)
 
 # ============================================================================
@@ -105,7 +107,8 @@ async def refresh_coverage_cache(client) -> Dict[str, float]:
                     f"Field coverage: {field} = {coverage[field]:.1f}% "
                     f"({populated_count}/{total_count})"
                 )
-            except Exception as field_err:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as field_err:
+                # TD1-2: Avoid blind exception handling; coverage query can fail for expected transport/DB issues.
                 logger.warning(f"Failed to get coverage for {field}: {field_err}")
                 coverage[field] = 0  # Safe default
 
@@ -115,7 +118,8 @@ async def refresh_coverage_cache(client) -> Dict[str, float]:
         logger.info(f"Coverage cache refreshed: {coverage}")
         return coverage
 
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; refresh can fail for expected transport/DB issues.
         logger.error(f"Failed to refresh coverage cache: {e}")
         # Don't clear existing cache on failure
         return _coverage_cache
@@ -130,7 +134,8 @@ async def ensure_cache_fresh(client) -> None:
     if time.time() - _cache_timestamp > CACHE_TTL:
         try:
             await refresh_coverage_cache(client)
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; cache refresh is best-effort.
             logger.warning(f"Cache refresh failed: {e}")
             # Fallback: treat all dynamic fields as soft boost (never crash)
 

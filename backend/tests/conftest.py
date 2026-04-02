@@ -201,7 +201,8 @@ def initialize_ontology_cache():
     try:
         stats = init_ontology_cache()
         print(f"\n[conftest] Ontology cache initialized: {stats}")
-    except Exception as e:
+    except (FileNotFoundError, OSError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; ontology cache init is best-effort in tests.
         print(f"\n[conftest] Warning: Could not initialize ontology cache: {e}")
     yield
 

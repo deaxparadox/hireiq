@@ -45,7 +45,8 @@ def _deep_copy_safe(obj: Any) -> Any:
     """Safely deep copy an object, handling non-copyable types."""
     try:
         return copy.deepcopy(obj)
-    except Exception:
+    except (TypeError, ValueError, RecursionError):
+        # TD1-2: Avoid blind exception handling; deepcopy can fail for expected non-serializable/recursive structures.
         # If deep copy fails, return a summary instead
         if isinstance(obj, dict):
             return {"__summary__": f"dict with {len(obj)} keys"}

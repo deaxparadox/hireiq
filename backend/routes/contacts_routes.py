@@ -20,6 +20,8 @@ Endpoints:
 import logging
 import re
 from typing import Any, Dict, List, Optional, Literal
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -27,6 +29,7 @@ from pydantic import BaseModel, Field
 from config.settings import settings
 from services.contacts import ContactService, ContactsResponse, get_contact_service
 from models.apply_now import MatchQualityPublic
+from models.api_response import ApiResponse
 from services.search.apply_now_contract import internal_tier_from_public_match_quality
 
 logger = logging.getLogger(__name__)
@@ -165,7 +168,7 @@ def _convert_to_api_response(
 # ENDPOINTS - FIX #3: company_id as primary lookup
 # ============================================
 
-@router.get("/api/companies/{company_id}/contacts", response_model=ContactsListResponse)
+@router.get("/api/companies/{company_id}/contacts", response_model=ApiResponse[ContactsListResponse])
 async def get_company_contacts(
     company_id: str,
     match_quality: MatchQualityPublic = Query(
@@ -250,7 +253,8 @@ async def get_company_contacts(
                     f"has_manager={job_signals.has_hiring_manager} "
                     f"team={job_signals.team_name}"
                 )
-            except Exception as e:
+            except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Signal extraction failures never block contact fetching.
                 # Signal extraction failures never block contact fetching
                 logger.warning(f"CONTACTS_SIGNAL_EXTRACTION_ERROR job_id={job_id}: {e}")
 
@@ -267,19 +271,21 @@ async def get_company_contacts(
             job_signals=job_signals,  # Phase 2: Pass extracted signals
         )
 
-        return _convert_to_api_response(response, service)
+        # TD1-7: Wrap list-style endpoint response.
+        return ApiResponse(data=_convert_to_api_response(response, service))
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Error fetching contacts for company_id={company_id}: {e}", exc_info=True)
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("Error fetching contacts for company_id=%s", company_id)
         raise HTTPException(
             status_code=500,
             detail=f"Failed to fetch contacts: {str(e)}",
         )
 
 
-@router.get("/api/companies/by-name/{company_name}/contacts", response_model=ContactsListResponse)
+@router.get("/api/companies/by-name/{company_name}/contacts", response_model=ApiResponse[ContactsListResponse])
 async def get_llm_company_contacts(
     company_name: str,
     match_quality: MatchQualityPublic = Query(
@@ -331,7 +337,8 @@ async def get_llm_company_contacts(
                     f"CONTACTS_SIGNALS_EXTRACTED_LLM company={company_name} job_id={job_id} "
                     f"has_any={job_signals.has_any_signal}"
                 )
-            except Exception as e:
+            except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Signal extraction failures never block contact fetching.
                 logger.warning(f"CONTACTS_SIGNAL_EXTRACTION_ERROR job_id={job_id}: {e}")
 
         response = await service.get_contacts_for_company(
@@ -346,12 +353,14 @@ async def get_llm_company_contacts(
             job_signals=job_signals,  # Phase 2
         )
 
-        return _convert_to_api_response(response, service)
+        # TD1-7: Wrap list-style endpoint response.
+        return ApiResponse(data=_convert_to_api_response(response, service))
 
     except HTTPException:
         raise
-    except Exception as e:
-        logger.error(f"Error fetching contacts for LLM company {company_name}: {e}", exc_info=True)
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("Error fetching contacts for LLM company %s", company_name)
         raise HTTPException(
             status_code=500,
             detail=f"Failed to fetch contacts: {str(e)}",
@@ -398,8 +407,9 @@ async def seed_contacts(
             "contacts_stored": stored,
         }
 
-    except Exception as e:
-        logger.error(f"Error seeding contacts: {e}")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
+        logger.exception("Error seeding contacts")
         raise HTTPException(
             status_code=500,
             detail=f"Failed to seed contacts: {str(e)}",

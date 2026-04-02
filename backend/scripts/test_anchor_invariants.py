@@ -341,7 +341,8 @@ async def run_test_case(test_case: TestCase, verbose: bool = False) -> Tuple[boo
 
         return passed, failures
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; invariant harness should surface expected dependency/shape errors.
         return False, [f"Exception: {e}"]
 
 

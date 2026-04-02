@@ -304,7 +304,8 @@ async def audit_persona(persona: Dict, audit: AuditResult) -> Dict[str, Any]:
 
             previous_industry = current_industry
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; audit should surface expected dependency/shape errors.
             logger.error(f"Turn {i} failed: {e}")
             audit.add_fail(f"[{persona_name}] Turn {i}: Exception - {str(e)[:100]}")
 
@@ -344,7 +345,8 @@ async def spot_check_companies(audit: AuditResult):
                 canonical_key = canonical_key.replace("_technology", "_tech")
             else:
                 canonical_key = None
-        except Exception:
+        except (RuntimeError, ValueError, TypeError, KeyError):
+            # TD1-2: Avoid blind exception handling; ontology normalization in audit is best-effort.
             canonical_key = None
 
         if not canonical_key:
@@ -408,7 +410,8 @@ async def spot_check_companies(audit: AuditResult):
         else:
             audit.add_pass(f"SPOT-CHECK: Found {len(found_companies)} known companies using canonical industry_key")
 
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; spot-checks are best-effort but should be explicit.
         logger.error(f"Spot-check failed: {e}")
         audit.add_fail(f"SPOT-CHECK: Exception - {str(e)[:100]}")
 
@@ -427,7 +430,8 @@ async def main():
         try:
             results = await audit_persona(persona, audit)
             all_results.append(results)
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; persona audit failures should be explicit.
             logger.error(f"Persona audit failed for {persona['name']}: {e}")
             audit.add_fail(f"Persona {persona['name']}: Critical failure - {str(e)[:100]}")
 

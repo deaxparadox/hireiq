@@ -42,6 +42,9 @@ from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Literal, Optional, Tuple
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 from .contact_inference import ContactInferenceService, ContactType, ContactTypeSpec
 from .job_signals import JobSignals
 from .provider_protocol import (
@@ -281,7 +284,8 @@ class ContactService:
                         cached_at=datetime.now(timezone.utc).isoformat(),
                         expires_at=None,
                     )
-            except Exception as e:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+                # TD1-2: Avoid blind exception handling; cache lookup can fail for expected transport/DB issues.
                 logger.error(
                     f"CACHE_LOOKUP_ERROR company_id={company_id} "
                     f"name={company_name}: {e}",
@@ -411,7 +415,8 @@ class ContactService:
                 if email_hash not in suppressed_hashes:
                     filtered.append(contact)
             return filtered
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; suppression filtering is best-effort.
             logger.warning(f"SUPPRESSION_FILTER_ERROR: {e}")
             return contacts
 
@@ -1032,7 +1037,8 @@ class ContactService:
 
             return contacts
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; cache query can fail for expected transport/DB issues.
             logger.error(f"Error querying cached contacts: {e}")
             return []
 
@@ -1140,7 +1146,8 @@ class ContactService:
 
             return bool(result.data)
 
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; cache write is best-effort.
             logger.warning(f"Error storing contact: {e}")
             return False
 

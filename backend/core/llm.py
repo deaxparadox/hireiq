@@ -4,6 +4,11 @@ import logging
 from langchain_google_genai import ChatGoogleGenerativeAI
 from config.settings import settings
 import google.generativeai as genai
+try:
+    # TD1-2: Prefer typed API exceptions for Gemini client failures.
+    from google.api_core.exceptions import GoogleAPIError
+except ImportError:  # pragma: no cover
+    GoogleAPIError = None  # type: ignore[assignment]
 
 logger = logging.getLogger(__name__)
 
@@ -126,7 +131,8 @@ class _LLMProxy:
             except asyncio.TimeoutError:
                 last_error = TimeoutError(f"LLM call timed out after {timeout}s")
                 logger.warning("LLM timeout (attempt %s/%s)", attempt + 1, _LLM_MAX_RETRIES)
-            except Exception as e:
+            except (GoogleAPIError, RuntimeError, ValueError, TypeError) as e:
+                # TD1-2: Avoid blind exception handling; retry only on expected API/shape/runtime failures.
                 last_error = e
                 err_str = str(e).lower()
                 if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
@@ -208,7 +214,7 @@ try:
         logger.info("Using google-generativeai package for grounded search")
         logger.debug("Model: %s", settings.llm_model)
 
-except Exception:
+except (ImportError, AttributeError, ValueError, TypeError):
     logger.exception("Error configuring grounded search; falling back to basic google-generativeai")
     # Fallback to basic setup without grounded search
     grounded_search_client = None
@@ -216,7 +222,7 @@ except Exception:
     grounded_search_model = genai.GenerativeModel(settings.llm_model) if 'genai' in globals() else None
     use_new_client = False
 
-except Exception:
+except (ImportError, AttributeError, ValueError, TypeError):
     logger.exception(
         "Grounded search configuration failed; this may be due to API permissions, billing, or package version issues"
     )
@@ -234,9 +240,9 @@ except Exception:
         logger.info("Fallback model configured successfully (no grounded search)")
         logger.warning("Note: Job search will use AI generation instead of real web search")
 
-    except Exception as final_error:
+    except (ImportError, AttributeError, ValueError, TypeError) as final_error:
         logger.exception("Even fallback model failed: %s", final_error)
-        raise Exception(f"Cannot initialize any Gemini model: {final_error}")
+        raise RuntimeError(f"Cannot initialize any Gemini model: {final_error}") from final_error
 
 # Log final configuration
 logger.info(

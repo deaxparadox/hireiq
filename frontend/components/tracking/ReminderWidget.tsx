@@ -22,7 +22,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
-import { API_URL } from '@/lib/config';
+import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface ReminderWidgetProps {
   companyId?: string;
@@ -91,26 +91,19 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     setError(null);
 
     try {
-      let url = `${API_URL}/api/tracking/reminders`;
+      let url = `/api/tracking/reminders`;
       if (companyId) {
         url += `?company_id=${companyId}`;
       }
 
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-        },
+      const data: any = await apiClient(url, {
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch reminders');
-      }
-
-      const data = await response.json();
-      setReminders(data.reminders);
+      // TD1-7: List endpoints return {data, count}.
+      setReminders(data.data || []);
     } catch (err) {
       debugError('Error fetching reminders:', err);
-      setError('Failed to load reminders');
+      setError(err instanceof ApiError ? err.message : 'Failed to load reminders');
     } finally {
       setLoading(false);
     }
@@ -124,12 +117,9 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       const dueAt = new Date(`${formDueDate}T${formDueTime}`).toISOString();
 
-      const response = await fetch(`${API_URL}/api/tracking/reminders`, {
+      await apiClient('/api/tracking/reminders', {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json',
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           reminder_type: formType,
           title: formTitle,
@@ -138,10 +128,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           company_id: companyId || null,
         }),
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to create reminder');
-      }
 
       // Reset form and refresh
       resetForm();
@@ -160,16 +146,10 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     if (!session?.access_token) return;
 
     try {
-      const response = await fetch(`${API_URL}/api/tracking/reminders/${id}/complete`, {
+      await apiClient(`/api/tracking/reminders/${id}/complete`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to complete reminder');
-      }
 
       fetchReminders();
       onRefresh?.();
@@ -184,18 +164,11 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       const snoozeUntil = new Date(Date.now() + hours * 3600000).toISOString();
 
-      const response = await fetch(`${API_URL}/api/tracking/reminders/${id}/snooze`, {
+      await apiClient(`/api/tracking/reminders/${id}/snooze`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`,
-          'Content-Type': 'application/json',
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ snooze_until: snoozeUntil }),
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to snooze reminder');
-      }
 
       setShowSnoozeMenu(null);
       fetchReminders();
@@ -213,15 +186,10 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     if (!deleteReminderId || !session?.access_token) return;
     const id = deleteReminderId;
     try {
-      const response = await fetch(`${API_URL}/api/tracking/reminders/${id}`, {
+      await apiClient(`/api/tracking/reminders/${id}`, {
         method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${session.access_token}`,
-        },
+        headers: { Authorization: `Bearer ${session.access_token}` },
       });
-      if (!response.ok) {
-        throw new Error('Failed to delete reminder');
-      }
       toast.success('Reminder deleted', 'Reminder has been removed.');
       fetchReminders();
       onRefresh?.();

@@ -955,7 +955,8 @@ def build_search_parameters(
                     f"[{thread_id}] 🔑 PHASE1B: P→I expansion: "
                     f"profession='{profession_key}' → industries={suggested_industries}"
                 )
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; P→I expansion is best-effort.
             # Non-blocking: if P→I lookup fails, continue without expansion
             logger.warning(f"[{thread_id}] PHASE1B: P→I expansion failed: {e}")
 

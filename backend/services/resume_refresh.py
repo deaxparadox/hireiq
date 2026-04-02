@@ -23,7 +23,8 @@ async def warm_matches_after_resume_update(user_id: str) -> None:
             return
         svc = BrowseService()
         await svc.browse_companies(limit=12, user_profile=profile, user_id=user_id, enrich=False)
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Warm task is best-effort; suppress expected runtime/shape failures.
         logger.debug("resume match warm skipped: %s", e)
 
 

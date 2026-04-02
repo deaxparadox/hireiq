@@ -54,6 +54,21 @@ export const useAuth = (): UseAuthReturn => {
       setUser(session?.user ?? null)
       setLoading(false)
 
+      // TD1-6: Maintain a single token source for backend calls (localStorage.auth_token).
+      // Supabase refreshes session tokens automatically; we mirror the current access_token.
+      try {
+        if (typeof window !== 'undefined') {
+          const token = session?.access_token
+          if (token && typeof token === 'string' && token.trim()) {
+            localStorage.setItem('auth_token', token)
+          } else {
+            localStorage.removeItem('auth_token')
+          }
+        }
+      } catch (e) {
+        debugError('Failed to update auth_token in localStorage:', e)
+      }
+
       // Clear any previous errors on successful auth
       if (event === 'SIGNED_IN') {
         setError(null)

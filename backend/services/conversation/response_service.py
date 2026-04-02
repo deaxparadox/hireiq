@@ -47,6 +47,8 @@ from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 import logging
 
 from utils.pii import prepare_profile_for_llm
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
@@ -268,15 +270,17 @@ class ResponseService:
                         enriched_company["industry_fit_score"] = career_intelligence.get("industry_fit", {}).get("fit_score", 0.5)
                         enriched_company["overall_career_score"] = career_intelligence.get("overall_match_score", 0.5)
                         enriched_company["key_insights"] = career_intelligence.get("key_insights", [])
-                    except Exception as ci_error:
+                    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as ci_error:
+                        # TD1-2: Career intelligence is best-effort; degrade gracefully on expected transport/shape errors.
                         logger.warning(f"[{thread_id}] Career intelligence failed for {company_name}: {ci_error}")
                         enriched_company["career_intelligence"] = {}
                         enriched_company["key_insights"] = []
 
                     logger.info(f"[{thread_id}] ResponseService: {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons")
 
-                except Exception as e:
-                    logger.error(f"[{thread_id}] ResponseService: enrichment failed for {company_name}: {e}")
+                except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+                    # TD1-2: Avoid blind exception handling; per-company enrichment should degrade on expected transport/shape errors.
+                    logger.exception("[%s] ResponseService: enrichment failed for %s", thread_id, company_name)
                     enriched_company["match_reasons"] = ["Good match based on your search criteria"]
                     enriched_company["positioning_advice"] = []
 
@@ -316,8 +320,9 @@ class ResponseService:
                 processing_time=processing_time
             )
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] ResponseService.enrich_results failed: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; enrichment should degrade only on expected transport/shape errors.
+            logger.exception("[%s] ResponseService.enrich_results failed", thread_id)
             # Fallback: return original companies with basic enrichment
             fallback_enriched = []
             for company in companies:
@@ -348,7 +353,8 @@ class ResponseService:
             reasons = await self._generate_llm_match_reasons(company, user_context)
             if reasons:
                 return reasons[:2]
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Match reason generation is best-effort; degrade gracefully on expected LLM/shape errors.
             logger.warning(f"ResponseService: LLM match reason failed for {company_name}: {e}")
 
         return [f"Strong match with {company_name} based on your search criteria"]
@@ -461,7 +467,8 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
 
             return reasons[:2] if reasons else []
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Match generation is best-effort; degrade gracefully on expected LLM/shape errors.
             logger.warning(f"ResponseService: LLM match generation failed for {company_name}: {e}")
             # Fallback to template-based reasons
             reasons = []
@@ -699,8 +706,9 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
                 llm_calls=1 if response_strategy.get("use_llm") else 0
             )
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] ResponseService.generate_response failed: {e}")
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; generation should fail closed on expected transport/state errors.
+            logger.exception(f"[{thread_id}] ResponseService.generate_response failed: {e}")
             return ResponseGenerationResult(
                 success=False,
                 response="I'm here to help you discover great companies and opportunities! What would you like to explore?",
@@ -891,8 +899,9 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
                 processing_time=processing_time
             )
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] ResponseService.process_feedback failed: {e}")
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; feedback processing should degrade on expected transport/state errors.
+            logger.exception(f"[{thread_id}] ResponseService.process_feedback failed: {e}")
             # Minimal fallback - at least add response to messages
             fallback_messages = list(messages) if messages else []
             if response:
@@ -1001,8 +1010,9 @@ Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-ed
 
             return new_messages, summarization_metadata
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] ResponseService: summarization failed: {e}")
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; summarization is best-effort.
+            logger.exception(f"[{thread_id}] ResponseService: summarization failed: {e}")
             return messages, {"summarized": False, "error": str(e)}
 
     async def _generate_message_summary(
@@ -1056,8 +1066,9 @@ Summary:"""
 ---
 [End of summary - {len(messages_to_summarize)} messages condensed]"""
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] ResponseService: LLM summarization failed: {e}")
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LLM summarization is best-effort.
+            logger.exception(f"[{thread_id}] ResponseService: LLM summarization failed: {e}")
             return self._generate_fallback_summary(messages_to_summarize, existing_summary)
 
     def _generate_fallback_summary(
@@ -1217,8 +1228,9 @@ Summary:"""
                 processing_time=processing_time
             )
 
-        except Exception as e:
-            logger.error(f"[{thread_id}] ResponseService.generate_clarification failed: {e}")
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; clarification generation is best-effort.
+            logger.exception(f"[{thread_id}] ResponseService.generate_clarification failed: {e}")
             return ClarificationResult(
                 success=False,
                 response="What would you like to explore? I can help you find companies and opportunities.",
@@ -1382,7 +1394,8 @@ Keep it conversational and action-oriented."""
         try:
             response = await llm.ainvoke(prompt)
             return response.content.strip()
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LLM clarification is best-effort.
             logger.warning(f"[{thread_id}] ResponseService: LLM clarification failed: {e}")
             return (
                 "What kind of companies are you looking for? You can tell me:\n"
@@ -1416,7 +1429,8 @@ Keep it friendly and helpful."""
         try:
             response = await llm.ainvoke(prompt)
             return response.content.strip()
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; LLM intent clarification is best-effort.
             logger.warning(f"[{thread_id}] ResponseService: LLM intent clarification failed: {e}")
             return (
                 "I want to help you find great opportunities! You can:\n"

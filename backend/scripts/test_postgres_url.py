@@ -42,7 +42,8 @@ def main():
                 safe = url.replace(before_at, user + ":****")
             else:
                 safe = url
-        except Exception:
+        except (IndexError, ValueError, TypeError):
+            # TD1-2: Avoid blind exception handling; URL masking is best-effort.
             safe = url[:50] + "..."
     else:
         safe = url[:60] + "..." if len(url) > 60 else url
@@ -89,7 +90,8 @@ def main():
                 else:
                     print("\nuser_profiles table not found (optional).")
         print("\nOK: PostgreSQL URL is working.")
-    except Exception as e:
+    except (OSError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; DB check should fail with actionable error.
         print(f"\nError: {e}")
         sys.exit(1)
 

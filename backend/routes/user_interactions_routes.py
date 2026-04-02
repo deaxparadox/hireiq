@@ -10,6 +10,9 @@ from datetime import datetime
 import uuid
 import logging
 
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
 # Import models
 from models.user_interactions import (
     FeedbackRequest, FeedbackResponse, FeedbackHistoryResponse,
@@ -68,14 +71,16 @@ async def validate_session(thread_id: str, user_id: Optional[str] = None):
                         logger.warning(f"Session validation failed: thread_id {thread_id} not found in database for user {user_id}")
                         return False, "Session not found in database"
                         
-            except Exception as db_error:
+            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as db_error:
+                # TD1-2: Avoid blind exception handling; DB session validation is best-effort.
                 logger.warning(f"Database session validation failed, but checkpointer is valid: {db_error}")
                 # Continue if database check fails but checkpointer is valid
         
         logger.debug(f"Session validation successful for thread_id: {thread_id}")
         return True, "Session valid"
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; session validation can fail for expected transport/state issues.
         logger.error(f"Session validation error for thread_id {thread_id}: {e}")
         return False, f"Session validation error: {str(e)}"
 
@@ -100,7 +105,8 @@ async def recover_or_create_session(thread_id: str, user_id: Optional[str]):
         
         return None, "requires_initialization", "Session expired, please refresh and start a new conversation"
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; session recovery can fail for expected transport/state issues.
         logger.error(f"Session recovery error: {e}")
         return None, "error", f"Session recovery failed: {str(e)}"
 
@@ -119,7 +125,8 @@ def get_db_connection():
                 detail="Database service temporarily unavailable"
             )
         return db_auth_manager.supabase
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; DB connection can fail for expected transport/state issues.
         logger.error(f"Database connection failed: {e}")
         raise HTTPException(
             status_code=503,
@@ -244,7 +251,8 @@ async def submit_feedback(
                     }
                 }
             )
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; interaction logging is best-effort.
             logger.warning(f"Failed to log interaction: {e}")
         
         return SuccessResponse(
@@ -259,7 +267,8 @@ async def submit_feedback(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; feedback submission can fail for expected transport/DB issues.
         logger.error(f"Failed to submit feedback: {e}")
         raise HTTPException(status_code=500, detail="Failed to submit feedback")
 
@@ -319,7 +328,8 @@ async def get_feedback_history(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; feedback history can fail for expected transport/DB issues.
         logger.error(f"Failed to get feedback history: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve feedback history")
 
@@ -366,7 +376,8 @@ async def get_feedback_analytics(
             }
         }
         
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; analytics can fail for expected transport/DB issues.
         logger.error(f"Failed to get feedback analytics: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve feedback analytics")
 
@@ -482,7 +493,8 @@ async def create_bookmark(
                     }
                 }
             )
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; interaction logging is best-effort.
             logger.warning(f"Failed to log interaction: {e}")
         
         return SuccessResponse(
@@ -497,7 +509,8 @@ async def create_bookmark(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; bookmark creation can fail for expected transport/DB issues.
         logger.error(f"Failed to create bookmark: {e}")
         raise HTTPException(status_code=500, detail="Failed to create bookmark")
 
@@ -577,7 +590,8 @@ async def get_bookmarks(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; bookmark listing can fail for expected transport/DB issues.
         logger.error(f"Failed to get bookmarks: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve bookmarks")
 
@@ -644,7 +658,8 @@ async def update_bookmark(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; bookmark updates can fail for expected transport/DB issues.
         logger.error(f"Failed to update bookmark: {e}")
         raise HTTPException(status_code=500, detail="Failed to update bookmark")
 
@@ -696,7 +711,8 @@ async def delete_bookmark(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; bookmark deletes can fail for expected transport/DB issues.
         logger.error(f"Failed to delete bookmark: {e}")
         raise HTTPException(status_code=500, detail="Failed to delete bookmark")
 
@@ -801,7 +817,8 @@ async def submit_report(
                     }
                 }
             )
-        except Exception as e:
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; interaction logging is best-effort.
             logger.warning(f"Failed to log interaction: {e}")
         
         # Estimate review time based on priority
@@ -824,7 +841,8 @@ async def submit_report(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; report submission can fail for expected transport/DB issues.
         logger.error(f"Failed to submit report: {e}")
         raise HTTPException(status_code=500, detail="Failed to submit report")
 
@@ -878,7 +896,8 @@ async def get_report_status(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; report status can fail for expected transport/DB issues.
         logger.error(f"Failed to get report status: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve report status")
 
@@ -949,7 +968,8 @@ async def get_user_reports(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; report listing can fail for expected transport/DB issues.
         logger.error(f"Failed to get user reports: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve reports")
 
@@ -1013,7 +1033,8 @@ async def get_interaction_analytics(
         
     except HTTPException:
         raise
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; analytics can fail for expected transport/DB issues.
         logger.error(f"Failed to get interaction analytics: {e}")
         raise HTTPException(status_code=500, detail="Failed to retrieve analytics")
 
@@ -1056,7 +1077,8 @@ async def validate_session_endpoint(
                 "requires_refresh": True
             }
             
-    except Exception as e:
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; validation can fail for expected transport/state issues.
         logger.error(f"Session validation endpoint error: {e}")
         return {
             "valid": False,
@@ -1086,7 +1108,8 @@ async def interactions_health_check():
                 "reports": "operational"
             }
         }
-    except Exception as e:
+    except (RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; health check should only degrade on expected runtime/shape errors.
         logger.error(f"Health check failed: {e}")
         return {
             "status": "unhealthy",

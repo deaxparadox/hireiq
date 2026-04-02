@@ -48,7 +48,8 @@ def _get_nlp():
 
         _nlp = spacy.load("en_core_web_sm")
         return _nlp
-    except Exception as e:
+    except (ImportError, OSError, ValueError) as e:
+        # TD1-2: Avoid blind exception handling; spaCy load failures are expected on missing model/install.
         logger.warning("cv_pii: spaCy model unavailable (%s); using regex-only PII detection", e)
         _nlp = False
         return None

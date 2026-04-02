@@ -62,7 +62,8 @@ def query_inventory():
             if cid:
                 jobs_by_company[cid] = jobs_by_company.get(cid, 0) + 1
         print(f"Companies with jobs in jobs table: {len(jobs_by_company)}")
-    except Exception as e:
+    except (AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; jobs table may be missing or inaccessible.
         print(f"Jobs table not accessible: {e}")
         jobs_by_company = {}
 

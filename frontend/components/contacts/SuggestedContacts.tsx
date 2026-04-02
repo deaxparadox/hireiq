@@ -8,9 +8,8 @@ import React, { useState, useEffect } from 'react';
 import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lucide-react';
 import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
-import { API_URL } from '@/lib/config';
-import { getAuthHeaders } from '@/lib/authHeaders';
 import type { MatchQualityPublic } from '@/lib/matchQuality';
+import { apiClient } from '@/lib/apiClient';
 
 // LinkedIn Boolean search from the API
 interface LinkedInSearch {
@@ -103,24 +102,18 @@ export default function SuggestedContacts({
       }
 
       // FIX #3: Use company_id as primary lookup, fallback to by-name endpoint
-      const apiBase = API_URL;
       const endpoint = companyId
-        ? `${apiBase}/api/companies/${companyId}/contacts?${params}`
-        : `${apiBase}/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
+        ? `/api/companies/${companyId}/contacts?${params}`
+        : `/api/companies/by-name/${encodeURIComponent(companyName)}/contacts?${params}`;
 
       debugLog('🌐 Fetching from endpoint:', endpoint);
 
-      const response = await fetch(endpoint, {
+      const wrapped: { data: ContactsApiResponse } = await apiClient(endpoint, {
         method: 'GET',
-        headers: getAuthHeaders(),
       });
 
-      if (!response.ok) {
-        throw new Error(`Failed to fetch contacts: ${response.statusText}`);
-      }
-
-      const data: ContactsApiResponse = await response.json();
-
+      // TD1-7: Contacts endpoints are wrapped in {data}.
+      const data = wrapped.data;
       debugLog('📥 Received contacts:', data.company_name, data.contacts.length, data.contacts.map(c => c.full_name));
 
       setContacts(data.contacts);

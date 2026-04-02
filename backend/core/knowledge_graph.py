@@ -1717,7 +1717,8 @@ def get_knowledge_graph() -> KnowledgeGraph:
                 from core.ontology_cache import get_ontology_cache
                 cache = get_ontology_cache()
                 _knowledge_graph = build_knowledge_graph(cache)
-            except Exception as e:
+            except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+                # TD1-2: Avoid blind exception handling; KG build can fail for expected dependency/IO/shape errors.
                 logger.error(f"Knowledge graph build failed: {e}")
                 raise RuntimeError(
                     f"Knowledge graph initialization failed: {e}"

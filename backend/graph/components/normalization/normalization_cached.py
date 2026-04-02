@@ -11,6 +11,7 @@ Handles:
 import logging
 from typing import Dict, Any
 
+import httpx
 logger = logging.getLogger(__name__)
 
 
@@ -19,7 +20,8 @@ def _get_cached_ontologies():
     try:
         from core.ontology_cache import get_ontology_cache
         return get_ontology_cache()
-    except Exception as e:
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; cached ontologies are optional.
         logger.warning(f"Cached ontologies not available: {e} - using fallback")
         return None
 
@@ -69,7 +71,8 @@ async def process_cached_batch(field_batch: Dict[str, Any], ontology_cache, thre
 
             batch_results[field_name] = result
 
-        except Exception as e:
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; batch processing should degrade on expected transport/shape errors.
             logger.debug(f"[{thread_id}] Batch processing failed for {field_name}: {e}")
             batch_results[field_name] = {
                 "success": True,
@@ -328,7 +331,8 @@ async def cached_location_normalization(field_value_lower: str, original_value: 
             }
         }
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; location normalization should degrade on expected transport/shape errors.
         logger.error(f"Location normalization error: {e}")
         # Error: do NOT create anchor key
         return {
@@ -571,7 +575,8 @@ async def cached_normalization(field_name: str, field_value: Any, ontology_cache
                 "reason": "No cached normalization for field type"
             }
 
-    except Exception as e:
+    except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        # TD1-2: Avoid blind exception handling; cached normalization should degrade on expected transport/shape errors.
         logger.debug(f"[{thread_id}] Cached normalization failed: {e}")
         return {
             "success": False,

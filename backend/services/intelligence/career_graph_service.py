@@ -399,7 +399,8 @@ class CareerGraphService:
 
             return results
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; E→P traversal should degrade on expected dependency/shape errors.
             logger.error(f"Error in E→P traversal: {e}")
             return []
 
@@ -461,7 +462,8 @@ class CareerGraphService:
 
             return results
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; E→I traversal should degrade on expected dependency/shape errors.
             logger.error(f"Error in E→I traversal: {e}")
             return []
 
@@ -546,7 +548,8 @@ class CareerGraphService:
                 "graph_summary": f"{edu_name} → {len(e2p_results)} professions → {sum(len(p.get('industries', [])) for p in professions_with_industries)} industries"
             }
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError, OSError) as e:
+            # TD1-2: Avoid blind exception handling; education career path building should degrade on expected dependency/shape errors.
             logger.error(f"Error building education career path: {e}")
             return {"error": str(e)}
 
@@ -623,7 +626,8 @@ class CareerGraphService:
 
             return None
 
-        except Exception as e:
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; explanation building should degrade on expected dependency/shape errors.
             logger.error(f"Error building why_this_works for company: {e}")
             return None
 
