@@ -471,6 +471,33 @@ def _remote_preference_bonus_points(
     return 0
 
 
+def _salary_match_bonus_points(
+    matching_jobs: List[Dict[str, Any]],
+    min_salary_fulltime: Optional[int],
+) -> int:
+    if not min_salary_fulltime or not matching_jobs:
+        return 0
+
+    for job in matching_jobs:
+        job_max = job.get("salary_max_usd") or job.get("salary_max")
+        try:
+            jmax = int(job_max) if job_max is not None else None
+        except (TypeError, ValueError):
+            continue
+
+        if jmax is None:
+            continue
+
+        time_unit = str(job.get("salary_time_unit") or "").lower()
+        if time_unit in ("monthly", "month", "per_month"):
+            jmax *= 12
+
+        if jmax >= min_salary_fulltime:
+            return 3
+
+    return 0
+
+
 def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
     if not deal_breakers:
         return False
@@ -586,7 +613,18 @@ def compute_apply_now_composite_score(
         matching_jobs, user_profile.get("remote_preference")
     )
 
-    final = max(0, min(100, base_100 + size_bonus + seniority_penalty + remote_bonus))
+    raw_min_salary = user_profile.get("min_salary_fulltime")
+    min_sal = None
+    if raw_min_salary is not None and raw_min_salary != "":
+        try:
+            v = int(raw_min_salary)
+            if v > 0:
+                min_sal = v
+        except (TypeError, ValueError):
+            pass
+    salary_bonus = _salary_match_bonus_points(matching_jobs, min_sal)
+
+    final = max(0, min(100, base_100 + size_bonus + seniority_penalty + remote_bonus + salary_bonus))
 
     breakdown = {
         **components,
@@ -595,6 +633,7 @@ def compute_apply_now_composite_score(
         "size_bonus": size_bonus,
         "seniority_penalty": seniority_penalty,
         "remote_bonus": remote_bonus,
+        "salary_bonus": salary_bonus,
         "raw_weighted_01": round(raw, 4),
         "dominant_industry_key": dom_industry or None,
         "weights": {

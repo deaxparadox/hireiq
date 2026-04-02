@@ -1020,7 +1020,8 @@ class CompanyTieringService:
             result = self.supabase.table('jobs').select(
                 'id, company_id, title, description, seniority, location, location_data, status, '
                 'posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, '
-                'salary_min_usd, salary_max_usd, categories, tags, onet_code, onet_family, '
+                'salary_min_usd, salary_max_usd, salary_time_unit, employment_type, '
+                'categories, tags, onet_code, onet_family, '
                 'onet_occupation, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
@@ -1237,30 +1238,49 @@ class CompanyTieringService:
         )
 
         # ============================================================
-        # STAGE 0: SALARY FILTER (profile-only preference)
-        # If user has a target_salary and the job has salary_max, exclude
-        # jobs that are clearly underpaying (20% tolerance).
+        # STAGE 0: SALARY FILTER (SC-2)
+        # Uses min_salary_fulltime as floor. Annualizes monthly salaries.
+        # Prefers salary_min_usd (normalized) over salary_min (local currency).
+        # Jobs with no salary data are KEPT (only ~48% of jobs have salary).
         # ============================================================
-        if target_salary and jobs:
+        min_salary = None
+        if user_profile:
+            raw_min = user_profile.get("min_salary_fulltime")
+            if raw_min is not None and raw_min != "":
+                try:
+                    v = int(raw_min)
+                    if v > 0:
+                        min_salary = v
+                except (TypeError, ValueError):
+                    pass
+        if not min_salary and target_salary:
+            min_salary = int(target_salary * 0.8)
+
+        if min_salary and jobs:
             kept = []
             excluded = 0
-            cutoff = target_salary * 0.8
             for job in jobs:
-                job_max = job.get("salary_max") if isinstance(job, dict) else None
+                job_max = job.get("salary_max_usd") or job.get("salary_max")
                 try:
                     job_max_v = int(job_max) if job_max is not None and job_max != "" else None
                 except (TypeError, ValueError):
                     job_max_v = None
 
-                if job_max_v is not None and job_max_v < cutoff:
-                    excluded += 1
-                    continue
+                if job_max_v is not None:
+                    time_unit = str(job.get("salary_time_unit") or "").lower()
+                    if time_unit in ("monthly", "month", "per_month"):
+                        job_max_v = job_max_v * 12
+
+                    if job_max_v < min_salary:
+                        excluded += 1
+                        continue
+
                 kept.append(job)
 
             if excluded:
                 self.logger.info(
                     f"Salary filter: excluded {excluded}/{len(jobs)} jobs "
-                    f"(salary_max < {cutoff:.0f}, target_salary={target_salary})"
+                    f"(annualized salary_max < {min_salary}, min_salary_fulltime)"
                 )
             jobs = kept
 

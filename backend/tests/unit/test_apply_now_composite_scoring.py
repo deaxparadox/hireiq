@@ -9,6 +9,7 @@ from services.tiering.apply_now_composite_scoring import (
     _company_size_bonus_points,
     _seniority_penalty_points,
     _remote_preference_bonus_points,
+    _salary_match_bonus_points,
 )
 
 
@@ -251,3 +252,44 @@ class TestRemotePreferenceBonusPoints:
     def test_hybrid_in_location_detected(self):
         jobs = [{"location": "Hybrid - Amsterdam", "employment_type": ""}]
         assert _remote_preference_bonus_points(jobs, "hybrid") == 3
+
+
+# ============================================
+# SC-2: Salary Match Scoring
+# ============================================
+
+
+class TestSalaryMatchBonusPoints:
+    """SC-2: salary match bonus."""
+
+    def test_salary_covers_minimum_bonus(self):
+        jobs = [{"salary_max_usd": 100000}]
+        assert _salary_match_bonus_points(jobs, 90000) == 3
+
+    def test_salary_below_minimum_no_bonus(self):
+        jobs = [{"salary_max_usd": 50000}]
+        assert _salary_match_bonus_points(jobs, 90000) == 0
+
+    def test_monthly_annualized(self):
+        jobs = [{"salary_max": 8000, "salary_time_unit": "month"}]
+        assert _salary_match_bonus_points(jobs, 90000) == 3  # 8000*12=96000 >= 90000
+
+    def test_monthly_annualized_still_below(self):
+        jobs = [{"salary_max": 5000, "salary_time_unit": "monthly"}]
+        assert _salary_match_bonus_points(jobs, 90000) == 0  # 5000*12=60000 < 90000
+
+    def test_no_salary_data_neutral(self):
+        jobs = [{"title": "Engineer"}]
+        assert _salary_match_bonus_points(jobs, 90000) == 0
+
+    def test_no_min_salary_neutral(self):
+        jobs = [{"salary_max_usd": 100000}]
+        assert _salary_match_bonus_points(jobs, None) == 0
+
+    def test_prefers_usd_over_local(self):
+        jobs = [{"salary_max_usd": 100000, "salary_max": 50000}]
+        assert _salary_match_bonus_points(jobs, 90000) == 3
+
+    def test_falls_back_to_local_currency(self):
+        jobs = [{"salary_max": 100000}]
+        assert _salary_match_bonus_points(jobs, 90000) == 3
