@@ -34,7 +34,7 @@ class TestAnchorManager:
         assert manager.previous_industry == "AI"
         assert manager.previous_location == "London"
         assert manager.previous_industry_key == "ai_ml"
-        assert manager.previous_location_key == "london"
+        assert manager.previous_location_anchor == "london"
 
     def test_anchor_unset_state_accepts_new_value(self):
         """When no previous anchor, new valid value should be accepted."""
@@ -198,7 +198,7 @@ class TestNewSearchDetection:
 
         is_new = manager.detect_new_search(
             new_industry_key="fintech",
-            new_location_key="new_york"
+            new_location_anchor="new_york"
         )
 
         assert is_new is True
@@ -216,7 +216,7 @@ class TestNewSearchDetection:
 
         is_new = manager.detect_new_search(
             new_industry_key="fintech",
-            new_location_key="london"  # Same location
+            new_location_anchor="london"  # Same location
         )
 
         assert is_new is False

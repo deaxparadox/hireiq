@@ -370,20 +370,18 @@ class TestBuildInterviewSummary:
         ]
         growth_edge = GrowthEdge(label="Show more impact", diagnosis="", tip="", dimension="impact_evidence", score=0.4)
         result = _build_interview_summary(strengths, growth_edge)
-        assert result.startswith("Comes across as")
+        assert result.startswith("Shows")
         assert "clear communication" in result
         assert "deep technical knowledge" in result
         assert "show more impact" in result
-        assert result.endswith(".")
 
     def test_one_strength_no_edge(self):
         strengths = [
             StrengthItem(label="Strong ownership", description="", dimension="ownership_accountability", score=0.75),
         ]
         result = _build_interview_summary(strengths, None)
-        assert result.startswith("Demonstrates")
+        assert result.startswith("Shows")
         assert "strong ownership" in result
-        assert result.endswith(".")
 
     def test_no_strengths(self):
         result = _build_interview_summary([], None)

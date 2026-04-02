@@ -91,8 +91,8 @@ def test_simple_scoring_calculation():
     # Verify simple scoring factors calculated
     assert "industry_match" in result["dimension_scores"]
     assert "location_match" in result["dimension_scores"]
-    assert "tech_stack_overlap" in result["dimension_scores"]
-    assert "review_scores" in result["dimension_scores"]
+    assert "skill_overlap" in result["dimension_scores"]
+    assert "quality_signal" in result["dimension_scores"]
     assert "work_env_match" in result["dimension_scores"]
     assert "company_maturity" in result["dimension_scores"]
 

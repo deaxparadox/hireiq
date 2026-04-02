@@ -24,6 +24,7 @@ if str(_agents) not in sys.path:
 # Stub "database" so voice_agent can be imported without real Supabase (unit test only)
 _db = types.ModuleType("database")
 _db.supabase_client = None
+_db.get_user_profile = lambda *a, **kw: None
 sys.modules["database"] = _db
 
 

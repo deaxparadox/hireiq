@@ -155,7 +155,11 @@ async def test_validate_token_production_mode_invalid_token_returns_none(mock_se
     mock_settings.debug = False
     validator = SupabaseJWTValidator()
     validator.supabase_url = "https://example.supabase.co"
-    # Forged/malformed token: production path will try JWKS and decode; invalid sig → None
+    # Mock JWKS client to avoid real network calls; InvalidTokenError is caught → None
+    mock_client = MagicMock()
+    mock_client.get_signing_key_from_jwt.side_effect = jwt.InvalidTokenError("test")
+    validator._jwks_client = mock_client
+    validator._jwks_client_created_at = time.monotonic()
     user = await validator.validate_token("eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.fake")
     assert user is None
 

@@ -215,33 +215,32 @@ class TestPreferBoostScoring:
     """
 
     def test_prefer_location_adds_boost(self):
-        """Explicit location should add extra scoring boost."""
+        """Location key scoring disabled in Story 4 — bonus is 0.0."""
         from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"location_key": "boston"}
         normalized_keys = {"location": "boston"}
-        explicit_fields = {"location": True}  # Explicitly mentioned in query
+        explicit_fields = {"location": True}
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Base location bonus is 0.12, explicit adds 0.06
-        assert bonuses["location_key_bonus"] == 0.12
-        assert bonuses["location_explicit_boost"] == 0.06
-        assert bonuses["explicit_boost_total"] == 0.06
+        # Story 4: location key removed from normalized_keys → no key bonus
+        assert bonuses["location_bonus"] == 0.0
+        assert bonuses["location_explicit_boost"] == 0.0
 
     def test_prefer_profession_adds_boost(self):
-        """Explicit target_role should add extra scoring boost."""
+        """Profession key scoring disabled in Sprint 2b — bonus is 0.0."""
         from graph.components.search.scoring import _calculate_key_based_bonus
 
         company = {"profession_keys": ["backend_engineer"]}
         normalized_keys = {"profession": ["backend_engineer"]}
-        explicit_fields = {"target_role": True}  # Explicitly mentioned
+        explicit_fields = {"target_role": True}
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Base profession bonus is 0.08, explicit adds 0.04
-        assert bonuses["profession_keys_bonus"] == 0.08
-        assert bonuses["profession_explicit_boost"] == 0.04
+        # Sprint 2b: profession key scoring disabled → 0.0
+        assert bonuses["profession_keys_bonus"] == 0.0
+        assert bonuses["profession_explicit_boost"] == 0.0
 
     def test_no_boost_for_must(self):
         """Non-explicit fields should not add explicit boosts."""
@@ -249,31 +248,28 @@ class TestPreferBoostScoring:
 
         company = {"location_key": "boston"}
         normalized_keys = {"location": "boston"}
-        explicit_fields = {"location": False}  # Not explicitly mentioned
+        explicit_fields = {"location": False}
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # Base location bonus applies
-        assert bonuses["location_key_bonus"] == 0.12
-        # No explicit boost when not explicitly mentioned
+        # Story 4: location key scoring disabled → always 0.0
+        assert bonuses["location_bonus"] == 0.0
         assert bonuses["location_explicit_boost"] == 0.0
 
     def test_no_boost_without_match(self):
-        """Text match provenance gives partial bonus when field doesn't match exactly."""
+        """Story 4 disabled location key scoring — no bonus regardless of match."""
         from graph.components.search.scoring import _calculate_key_based_bonus
 
-        company = {"location_key": "new_york"}  # Different location
+        company = {"location_key": "new_york"}
         normalized_keys = {"location": "boston"}
         explicit_fields = {"location": True}
 
         bonuses = _calculate_key_based_bonus(company, normalized_keys, explicit_fields)
 
-        # When query value exists but company value differs, text provenance applies
-        # Text provenance gives 50% of base bonus (0.12 * 0.5 = 0.06)
-        # This is by design - companies found via text search get partial credit
-        assert bonuses["location_key_bonus"] == 0.06  # 50% of 0.12 base
-        assert bonuses["location_explicit_boost"] == 0.03  # 50% of 0.06 explicit boost
-        assert bonuses["location_provenance"] == "text"
+        # Story 4: location key scoring disabled → 0.0, provenance None
+        assert bonuses["location_bonus"] == 0.0
+        assert bonuses["location_explicit_boost"] == 0.0
+        assert bonuses["location_provenance"] is None
 
 
 # ============================================
@@ -284,7 +280,11 @@ class TestScoringWithConstraintModifiers:
     """Integration tests for scoring with explicit fields."""
 
     def test_calculate_simple_score_with_prefer(self):
-        """calculate_simple_score should accept and use explicit_fields."""
+        """calculate_simple_score should accept and use explicit_fields.
+
+        Sprint 2b: only industry key scoring is active. Location, profession,
+        career_level, language, and skills key scoring are all disabled.
+        """
         from graph.components.search.scoring import calculate_simple_score
         from unittest.mock import patch
 
@@ -294,8 +294,8 @@ class TestScoringWithConstraintModifiers:
             "profession_keys": ["software_engineer"],
         }
         profile = {"target_industry": "technology"}
-        normalized_keys = {"location": "boston", "profession": ["software_engineer"]}
-        explicit_fields = {"location": True, "target_role": True}
+        normalized_keys = {"target_industry": "information", "location": "boston", "profession": ["software_engineer"]}
+        explicit_fields = {"target_industry": True, "location": True, "target_role": True}
 
         with patch('graph.components.search.scoring._get_ontology_cache', return_value=None):
             result = calculate_simple_score(
@@ -305,16 +305,11 @@ class TestScoringWithConstraintModifiers:
                 explicit_fields=explicit_fields
             )
 
-        # Should have explicit boosts in the result (nested in key_match_bonuses)
         key_bonuses = result.get("key_match_bonuses", {})
-        assert key_bonuses.get("explicit_boost_total", 0) > 0, (
-            "Score should include explicit boosts when fields are explicitly mentioned. "
-            f"Got key_match_bonuses: {key_bonuses}"
-        )
-        # Verify individual explicit boosts were applied
-        assert key_bonuses.get("location_explicit_boost", 0) > 0
-        assert key_bonuses.get("profession_explicit_boost", 0) > 0
-        # Note: scoring_metadata tracks scoring version and options
+        # Sprint 2b: only industry key scoring is active
+        # Location, profession, career_level, language, skills all disabled
+        assert key_bonuses.get("location_explicit_boost", 0) == 0.0
+        assert key_bonuses.get("profession_explicit_boost", 0) == 0.0
         assert "scoring_metadata" in result
 
 
@@ -353,5 +348,6 @@ class TestNormalizationEdgeCases:
         # None explicit_fields should not crash
         bonuses = _calculate_key_based_bonus(company, normalized_keys, None)
 
-        assert bonuses["location_key_bonus"] == 0.12  # Base bonus still applies
-        assert bonuses["explicit_boost_total"] == 0.0  # No explicit boost
+        # Story 4: location key scoring disabled → 0.0
+        assert bonuses["location_bonus"] == 0.0
+        assert bonuses["explicit_boost_total"] == 0.0
