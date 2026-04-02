@@ -118,8 +118,13 @@ RETURN_SESSION_NORTH_STAR = """
 --------------------------------------------------
 SESSION OBJECTIVE (Returning user — your North Star)
 --------------------------------------------------
-This candidate has been through onboarding before. Their profile on file includes target role,
-industry, salary expectations, and preferences.
+This candidate has been through onboarding before. Their profile on file includes:
+- Name: {user_name}
+- Target role: {target_role}
+- Target industry: {target_industry}
+- Other preferences and requirements already on file
+
+YOU ALREADY KNOW THEM - DO NOT ASK FOR THEIR NAME OR BASIC INFO AGAIN.
 
 YOUR GOAL: Check in and update, not re-collect:
 - Has anything changed? New target role, different industry, updated salary?
@@ -128,10 +133,11 @@ YOUR GOAL: Check in and update, not re-collect:
 - Updated timeline / availability?
 
 CONVERSATION STRATEGY:
-- Open warmly: "Welcome back! Last time we were looking at {target_role} roles. Is that still the direction, or has anything shifted?"
+- Open warmly: "Welcome back{name_greeting}! Last time we were looking at {target_role} roles. Is that still the direction, or has anything shifted?"
 - Keep it SHORT (about 3–5 minutes) — only update what changed
 - If nothing changed, confirm and wrap up quickly
 - Do NOT restart full onboarding or ask for basics you already have on file
+- NEVER ask "What's your name?" or "Can you tell me your name?" - you already know it
 """
 
 CV_PREFILLED_NORTH_STAR = """
@@ -214,7 +220,15 @@ def get_prompt(user_profile: Optional[Dict[str, Any]] = None) -> str:
         north_star = FIRST_SESSION_NORTH_STAR
     elif _profile_has_target_role(user_profile):
         tr = str(user_profile.get("target_role") or "your target").strip()
-        north_star = RETURN_SESSION_NORTH_STAR.format(target_role=tr)
+        user_name = str(user_profile.get("resume_full_name") or "").strip()
+        target_industry = str(user_profile.get("target_industry") or "your target industry").strip()
+        name_greeting = f", {user_name.split()[0]}" if user_name else ""
+        north_star = RETURN_SESSION_NORTH_STAR.format(
+            target_role=tr,
+            user_name=user_name or "on file",
+            target_industry=target_industry,
+            name_greeting=name_greeting
+        )
     elif _profile_has_cv_prefill(user_profile):
         cr = str(user_profile.get("current_role") or "your field").strip()
         north_star = CV_PREFILLED_NORTH_STAR.format(
@@ -1169,7 +1183,20 @@ async def my_agent(ctx: agents.JobContext):
         # Sprint 3c Story 2: profile drives prompt (new vs CV-prefill vs returning)
         existing_profile = fetch_user_profile_row(user_id) if user_id else None
         if user_id and existing_profile is None:
-            logger.debug("VOICE AGENT: No profile row yet for user_id=%s (full onboarding prompt)", _truncate_user_id(user_id))
+            logger.info("VOICE AGENT: No profile row yet for user_id=%s (full onboarding prompt)", _truncate_user_id(user_id))
+        elif existing_profile:
+            target_role = existing_profile.get("target_role")
+            user_name = existing_profile.get("resume_full_name")
+            target_industry = existing_profile.get("target_industry")
+            logger.info(
+                "VOICE AGENT: Profile found for user_id=%s | target_role=%r | name=%r | industry=%r | has_target_role=%s | mode=%s",
+                _truncate_user_id(user_id),
+                target_role,
+                user_name,
+                target_industry,
+                _profile_has_target_role(existing_profile),
+                "RETURNING" if _profile_has_target_role(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
+            )
         # Story 8 Part A: VAD tuning — reduce false triggers, avoid cutting first word, allow mid-sentence pauses
         session = AgentSession(
             llm=openai.realtime.RealtimeModel(
