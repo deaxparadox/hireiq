@@ -1489,6 +1489,7 @@ class CompanyTieringService:
             "specialties": company.get("specialties"),
             "employees_min": company.get("employees_min"),
             "employees_max": company.get("employees_max"),
+            "company_type": company.get("company_type"),
             "location_data": company.get("location_data"),
             "company_name_full": company.get("company_name_full"),
             "description_short": company.get("description_short"),

@@ -6,6 +6,7 @@ from services.tiering.apply_now_composite_scoring import (
     compute_apply_now_composite_score,
     _role_match_component_for_job,
     _freshness_component,
+    _company_size_bonus_points,
 )
 
 
@@ -102,3 +103,64 @@ def test_weighted_score_with_mock_market_view():
     assert 40 <= score <= 100
     assert "role_match" in br
     assert "market_opportunity" in br
+
+
+# ============================================
+# SC-7: Company Type Preference Scoring
+# ============================================
+
+
+class TestCompanySizeBonusPoints:
+    """SC-7: expanded company type/size bonus."""
+
+    def test_startup_employee_range_overlap(self):
+        company = {"employees_min": 10, "employees_max": 50}
+        assert _company_size_bonus_points(company, "startup") == 5
+
+    def test_enterprise_employee_range_overlap(self):
+        company = {"employees_min": 10000, "employees_max": 50000}
+        assert _company_size_bonus_points(company, "enterprise") == 5
+
+    def test_enterprise_company_type_fallback(self):
+        """No employee data -> falls back to company_type string match."""
+        company = {"company_type": "Public Company"}
+        assert _company_size_bonus_points(company, "enterprise") == 3
+
+    def test_startup_privately_held_fallback(self):
+        company = {"company_type": "Privately Held"}
+        assert _company_size_bonus_points(company, "startup") == 3
+
+    def test_startup_no_overlap_large_company(self):
+        company = {"employees_min": 5000, "employees_max": 20000}
+        assert _company_size_bonus_points(company, "startup") == 0
+
+    def test_no_target_returns_zero(self):
+        company = {"employees_min": 50, "company_type": "Privately Held"}
+        assert _company_size_bonus_points(company, None) == 0
+
+    def test_empty_target_returns_zero(self):
+        company = {"employees_min": 50}
+        assert _company_size_bonus_points(company, "") == 0
+
+    def test_no_employee_no_company_type_returns_zero(self):
+        company = {"name": "Mystery Corp"}
+        assert _company_size_bonus_points(company, "startup") == 0
+
+    def test_mid_sized_employee_overlap(self):
+        company = {"employees_min": 500, "employees_max": 2000}
+        assert _company_size_bonus_points(company, "Mid-sized Tech Company") == 5
+
+    def test_employee_overlap_takes_priority_over_company_type(self):
+        """Employee range match (+5) should win over company_type match (+3)."""
+        company = {"employees_min": 10, "employees_max": 30, "company_type": "Privately Held"}
+        assert _company_size_bonus_points(company, "startup") == 5
+
+    def test_mnc_no_match(self):
+        """C6: 'MNC' is not in _SIZE_TYPE_BANDS or _COMPANY_TYPE_TO_PREFERENCE -> 0."""
+        company = {"company_type": "Public Company", "employees_min": 50000}
+        assert _company_size_bonus_points(company, "MNC") == 0
+
+    def test_flexible_no_match(self):
+        """C6: 'Flexible' returns 0 — no false positives."""
+        company = {"company_type": "Privately Held"}
+        assert _company_size_bonus_points(company, "Flexible") == 0

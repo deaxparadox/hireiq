@@ -314,6 +314,16 @@ def _freshness_component(matching_jobs: List[Dict[str, Any]]) -> Tuple[float, bo
     return best, False
 
 
+_COMPANY_TYPE_TO_PREFERENCE: Dict[str, Set[str]] = {
+    "startup": {"privately held", "self-owned"},
+    "scaleup": {"privately held"},
+    "mid": {"privately held", "public company"},
+    "mid-sized": {"privately held", "public company"},
+    "large": {"public company", "privately held"},
+    "enterprise": {"public company"},
+}
+
+
 def _company_size_bonus_points(
     company: Dict[str, Any],
     target_company_type: Optional[str],
@@ -321,28 +331,38 @@ def _company_size_bonus_points(
     if not target_company_type:
         return 0
     t = str(target_company_type).strip().lower()
+
+    # 1. Employee count range overlap (existing logic, enhanced)
     band = None
     for key, b in _SIZE_TYPE_BANDS.items():
         if key in t:
             band = b
             break
-    if not band:
-        return 0
-    cmin = company.get("employees_min")
-    cmax = company.get("employees_max")
-    try:
-        emin = int(cmin) if cmin is not None else None
-        emax = int(cmax) if cmax is not None else None
-    except (TypeError, ValueError):
-        return 0
-    if emin is None and emax is None:
-        return 0
-    lo, hi = band
-    c_lo = emin if emin is not None else emax or 0
-    c_hi = emax if emax is not None else emin or c_lo
-    if c_hi < lo or c_lo > hi:
-        return 0
-    return 5
+
+    if band:
+        cmin = company.get("employees_min")
+        cmax = company.get("employees_max")
+        try:
+            emin = int(cmin) if cmin is not None else None
+            emax = int(cmax) if cmax is not None else None
+        except (TypeError, ValueError):
+            emin, emax = None, None
+
+        if emin is not None or emax is not None:
+            lo, hi = band
+            c_lo = emin if emin is not None else emax or 0
+            c_hi = emax if emax is not None else emin or c_lo
+            if not (c_hi < lo or c_lo > hi):
+                return 5
+
+    # 2. company_type string match (weaker signal, fallback when no employee data)
+    company_type = str(company.get("company_type") or "").strip().lower()
+    if company_type:
+        for key, valid_types in _COMPANY_TYPE_TO_PREFERENCE.items():
+            if key in t and company_type in valid_types:
+                return 3
+
+    return 0
 
 
 def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
