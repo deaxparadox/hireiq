@@ -15,6 +15,16 @@ logger = logging.getLogger(__name__)
 # Story 9: rate limit concurrent Gemini calls and retry on 429/transient errors
 _LLM_MAX_RETRIES = 3
 _LLM_BASE_DELAY = 1.0
+_FALLBACK_MODEL = "gemini-2.5-pro"
+
+
+def _is_server_error(error: Exception) -> bool:
+    error_str = str(error).lower()
+    if any(code in error_str for code in ["500", "502", "503", "529"]):
+        return True
+    if hasattr(error, "status_code") and 500 <= error.status_code < 600:
+        return True
+    return False
 
 # Configure Google Generative AI
 genai.configure(api_key=settings.google_api_key)
@@ -145,6 +155,28 @@ class _LLMProxy:
                 delay = _LLM_BASE_DELAY * (2 ** attempt)
                 logger.warning("LLM error (attempt %s/%s): %s, retrying in %ss", attempt + 1, _LLM_MAX_RETRIES, e, delay)
                 await asyncio.sleep(delay)
+
+        if last_error and _is_server_error(last_error):
+            logger.warning(
+                "Primary model failed after %s retries. Falling back to %s",
+                _LLM_MAX_RETRIES, _FALLBACK_MODEL,
+            )
+            try:
+                async with sem:
+                    fallback_instance = ChatGoogleGenerativeAI(
+                        model=_FALLBACK_MODEL,
+                        temperature=self._get_instance().temperature if hasattr(self._get_instance(), 'temperature') else settings.temperature,
+                        google_api_key=settings.google_api_key,
+                    )
+                    result = await asyncio.wait_for(
+                        fallback_instance.ainvoke(*args, **kwargs),
+                        timeout=timeout,
+                    )
+                    logger.info("Fallback to %s succeeded", _FALLBACK_MODEL)
+                    return result
+            except Exception as fallback_err:
+                logger.error("Fallback model also failed: %s", fallback_err)
+
         raise last_error or RuntimeError("LLM call failed after all retries")
 
     def invoke(self, *args, **kwargs):
@@ -222,27 +254,6 @@ except (ImportError, AttributeError, ValueError, TypeError):
     grounded_search_model = genai.GenerativeModel(settings.llm_model) if 'genai' in globals() else None
     use_new_client = False
 
-except (ImportError, AttributeError, ValueError, TypeError):
-    logger.exception(
-        "Grounded search configuration failed; this may be due to API permissions, billing, or package version issues"
-    )
-
-    # Fallback: Use regular model without grounded search
-    logger.warning("Falling back to regular Gemini model without grounded search")
-
-    try:
-        from google.generativeai import GenerativeModel
-        grounded_search_model = GenerativeModel(settings.llm_model)
-        grounded_search_client = None
-        grounded_search_config = None
-        use_new_client = False
-
-        logger.info("Fallback model configured successfully (no grounded search)")
-        logger.warning("Note: Job search will use AI generation instead of real web search")
-
-    except (ImportError, AttributeError, ValueError, TypeError) as final_error:
-        logger.exception("Even fallback model failed: %s", final_error)
-        raise RuntimeError(f"Cannot initialize any Gemini model: {final_error}") from final_error
 
 # Log final configuration
 logger.info(
