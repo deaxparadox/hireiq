@@ -7,6 +7,7 @@ from services.tiering.apply_now_composite_scoring import (
     _role_match_component_for_job,
     _freshness_component,
     _company_size_bonus_points,
+    _seniority_penalty_points,
 )
 
 
@@ -164,3 +165,47 @@ class TestCompanySizeBonusPoints:
         """C6: 'Flexible' returns 0 — no false positives."""
         company = {"company_type": "Privately Held"}
         assert _company_size_bonus_points(company, "Flexible") == 0
+
+
+# ============================================
+# SC-3: Seniority Alignment Scoring
+# ============================================
+
+
+class TestSeniorityPenaltyPoints:
+    """SC-3: seniority alignment penalty."""
+
+    def test_senior_matches_senior_no_penalty(self):
+        jobs = [{"seniority": "senior"}, {"seniority": "senior"}]
+        assert _seniority_penalty_points(jobs, "senior") == 0
+
+    def test_senior_vs_intern_penalized(self):
+        jobs = [{"seniority": "intern"}, {"seniority": "intern"}]
+        assert _seniority_penalty_points(jobs, "senior") == -5
+
+    def test_director_matches_executive_no_penalty(self):
+        jobs = [{"seniority": "executive"}]
+        assert _seniority_penalty_points(jobs, "director") == 0
+
+    def test_no_seniority_data_neutral(self):
+        jobs = [{"title": "Engineer"}, {"title": "Dev"}]
+        assert _seniority_penalty_points(jobs, "senior") == 0
+
+    def test_no_career_level_neutral(self):
+        jobs = [{"seniority": "intern"}]
+        assert _seniority_penalty_points(jobs, None) == 0
+
+    def test_empty_jobs_neutral(self):
+        assert _seniority_penalty_points([], "senior") == 0
+
+    def test_mixed_seniority_majority_aligned(self):
+        jobs = [{"seniority": "senior"}, {"seniority": "mid"}, {"seniority": "intern"}]
+        assert _seniority_penalty_points(jobs, "senior") == 0
+
+    def test_mixed_seniority_majority_misaligned(self):
+        jobs = [{"seniority": "intern"}, {"seniority": "intern"}, {"seniority": "senior"}]
+        assert _seniority_penalty_points(jobs, "senior") == -5
+
+    def test_unknown_career_level_neutral(self):
+        jobs = [{"seniority": "intern"}]
+        assert _seniority_penalty_points(jobs, "wizard") == 0

@@ -365,6 +365,53 @@ def _company_size_bonus_points(
     return 0
 
 
+_LEVEL_TO_SENIORITY: Dict[str, Set[str]] = {
+    "junior": {"intern", "junior", "entry", "entry_level", "non_manager"},
+    "mid": {"mid", "mid_level", "non_manager", "junior", "senior"},
+    "senior": {"senior", "mid", "staff", "manager"},
+    "staff": {"staff", "senior", "principal", "manager"},
+    "principal": {"principal", "staff", "director", "manager", "executive"},
+    "lead": {"lead", "senior", "staff", "manager"},
+    "director": {"director", "manager", "executive", "vp"},
+    "vp": {"vp", "director", "executive", "c-level"},
+    "executive": {"executive", "c-level", "vp", "director"},
+    "c-level": {"c-level", "executive", "vp"},
+}
+
+
+def _seniority_penalty_points(
+    matching_jobs: List[Dict[str, Any]],
+    career_level: Optional[str],
+) -> int:
+    if not career_level or not matching_jobs:
+        return 0
+
+    level_key = str(career_level).strip().lower().replace("_", " ").replace("-", " ")
+    compatible = None
+    for key, seniorities in _LEVEL_TO_SENIORITY.items():
+        if key in level_key or level_key in key:
+            compatible = seniorities
+            break
+
+    if compatible is None:
+        return 0
+
+    misaligned = 0
+    total_with_seniority = 0
+    for job in matching_jobs:
+        job_seniority = str(job.get("seniority") or "").strip().lower()
+        if not job_seniority:
+            continue
+        total_with_seniority += 1
+        if job_seniority not in compatible:
+            misaligned += 1
+
+    if total_with_seniority > 0 and misaligned > total_with_seniority / 2:
+        return -5
+
+    return 0
+
+
 def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
     if not deal_breakers:
         return False
@@ -472,13 +519,18 @@ def compute_apply_now_composite_score(
     size_bonus = _company_size_bonus_points(
         company, user_profile.get("target_company_type")
     )
-    final = max(0, min(100, base_100 + size_bonus))
+
+    career_level = search_context.get("career_level") or user_profile.get("career_level")
+    seniority_penalty = _seniority_penalty_points(matching_jobs, career_level)
+
+    final = max(0, min(100, base_100 + size_bonus + seniority_penalty))
 
     breakdown = {
         **components,
         "null_components": null_components,
         "insufficient_data": False,
         "size_bonus": size_bonus,
+        "seniority_penalty": seniority_penalty,
         "raw_weighted_01": round(raw, 4),
         "dominant_industry_key": dom_industry or None,
         "weights": {
