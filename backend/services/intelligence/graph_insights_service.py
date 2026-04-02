@@ -168,10 +168,10 @@ class GraphInsightsService:
         current_role = profile.get("current_role") or ""
         target_role = profile.get("target_role") or ""
         target_industry = profile.get("target_industry") or ""
-        current_industry = profile.get("current_industry") or ""
+        current_industry = profile.get("target_industry") or ""
 
         # Skills can be a list of strings or a comma-separated string
-        raw_skills = profile.get("skills") or profile.get("resume_skills") or []
+        raw_skills = profile.get("resume_skills") or []
         if isinstance(raw_skills, str):
             raw_skills = [s.strip() for s in raw_skills.split(",") if s.strip()]
 

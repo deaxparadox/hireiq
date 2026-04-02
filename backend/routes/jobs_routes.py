@@ -515,10 +515,8 @@ def _build_profession_analysis_text(user_profile: dict, skills: list, education:
 
     if user_profile.get('current_role'):
         text_parts.append(user_profile['current_role'].lower())
-    if user_profile.get('current_industry'):
-        text_parts.append(user_profile['current_industry'].lower())
-    if user_profile.get('technical_background'):
-        text_parts.append(user_profile['technical_background'].lower())
+    if user_profile.get('target_industry'):
+        text_parts.append(user_profile['target_industry'].lower())
     if user_profile.get('target_role'):
         text_parts.append(user_profile['target_role'].lower())
 
@@ -812,7 +810,7 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
 
             if profile_result.data:
                 user_profile = profile_result.data[0]
-                logger.info(f"📋 Retrieved user profile: {user_profile.get('current_role', 'Unknown')} in {user_profile.get('current_industry', 'Unknown')}")
+                logger.info(f"📋 Retrieved user profile: {user_profile.get('current_role', 'Unknown')} in {user_profile.get('target_industry', 'Unknown')}")
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; profile fetch is best-effort.
             logger.warning(f"Could not fetch user profile: {e}")
@@ -894,12 +892,12 @@ async def generate_networking_guidance(connect_request: ConnectEngageRequest, re
 
             # Build comprehensive context for intelligent recruiter identification
             user_current_role = user_profile.get('current_role', 'Professional')
-            user_current_industry = user_profile.get('current_industry', 'Technology')
+            user_current_industry = user_profile.get('target_industry', 'Technology')
             user_target_role = user_profile.get('target_role', job_title)
             # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
             user_skills = user_profile.get('resume_skills', [])
-            user_education = user_profile.get('education', [])
-            user_technical_background = user_profile.get('technical_background', '')
+            user_education = user_profile.get('resume_education', [])
+            user_technical_background = ''
 
             # Determine seniority level for appropriate connection targeting
             seniority_level = _determine_seniority_level(user_current_role, job_title)

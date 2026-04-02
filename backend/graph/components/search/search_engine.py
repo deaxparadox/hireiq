@@ -1175,7 +1175,7 @@ def _extract_industries_for_recruiter_search(
 
     # 5. Profile industries as fallback
     profile = state.get("profile", {})
-    profile_target = profile.get("target_industry") or profile.get("current_industry")
+    profile_target = profile.get("target_industry")
     if profile_target:
         add_industry(profile_target, "profile")
 

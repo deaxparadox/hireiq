@@ -1121,7 +1121,7 @@ def _build_companies_found_prompt(context: Dict[str, Any]) -> str:
 
     # Build background phrase from profile
     current_role = profile.get("current_role", "")
-    current_industry = profile.get("current_industry", "")
+    current_industry = profile.get("target_industry", "")
 
     if current_role and current_industry:
         background = f"your {current_role} background in {current_industry}"

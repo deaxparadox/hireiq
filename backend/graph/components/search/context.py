@@ -741,7 +741,7 @@ def build_search_parameters(
                 logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using explicit industry from query: '{context['target_industry']}'")
 
                 # Check if this overrides profile (user_profile already loaded at function start)
-                profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
+                profile_industry = user_profile.get("target_industry")
                 if profile_industry and profile_industry != context["target_industry"]:
                     query_override_info["industry"] = {
                         "query_value": context["target_industry"],
@@ -763,7 +763,7 @@ def build_search_parameters(
                     logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved industry: '{search_ctx.industry}'")
                 else:
                     # user_profile already loaded at function start
-                    profile_industry = user_profile.get("target_industry") or user_profile.get("current_industry")
+                    profile_industry = user_profile.get("target_industry")
 
                     # FIX (2025-01-06): Profile fallback ONLY for /browse mode
                     if mode == "browse" and profile_industry:
