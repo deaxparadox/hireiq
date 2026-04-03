@@ -68,7 +68,7 @@ class Settings(BaseSettings):
     
     # App Settings
     app_name: str = "Career Advisor Platform"
-    debug: bool = os.getenv("DEBUG", "True").lower() == "true"
+    debug: bool = os.getenv("DEBUG", "False").lower() == "true"
     
     # Frontend URL for CORS
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")

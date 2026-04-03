@@ -105,9 +105,9 @@ class WebhookService:
         if not self.webhook_secret:
             logger.warning(
                 "WEBHOOK_SECRET_NOT_CONFIGURED",
-                extra={"detail": "Accepting webhook without signature verification"}
+                extra={"detail": "Rejecting webhook — no signature secret configured"}
             )
-            return True
+            return False
 
         try:
             expected = hmac.new(
