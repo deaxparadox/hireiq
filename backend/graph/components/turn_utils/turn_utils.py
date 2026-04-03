@@ -943,8 +943,11 @@ def classify_turn_structural(
     word_count = len(message_lower.split())
 
     # Get previous search context
-    current_search = conversation_context.get("current_search", {})
-    has_search_context = bool(current_search) or bool(shown_companies)
+    # NOTE: After Phase 4 migration, current_search is no longer dual-written by
+    # set_search_context(). Check search_history as additional evidence of prior search.
+    current_search = conversation_context.get("current_search") or {}
+    search_history = conversation_context.get("search_history", [])
+    has_search_context = bool(current_search) or bool(shown_companies) or bool(search_history)
 
     # Check for open OR recently answered clarifications
     # NOTE: _check_pending_clarifications marks as "answered" BEFORE this runs,

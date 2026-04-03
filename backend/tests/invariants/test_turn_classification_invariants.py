@@ -53,15 +53,17 @@ class TestTC1_TurnClassificationAuthority:
     async def test_continuation_recognized(self):
         """'Show me more' should be classified as continuation."""
         from graph.workflow.nodes.extract_and_normalize import extract_and_normalize_node
-        
+
         state = create_initial_state("test-tc1-cont")
-        
-        # Turn 1: Initial search
+
+        # Turn 1: Initial search (do NOT pre-seed shown_companies before first turn)
         state["current_message"] = "Show me AI companies"
         state["turn_count"] = 1
-        state["conversation_context"]["shown_companies"] = [{"id": 1, "name": "Test"}]
         state = await extract_and_normalize_node(state)
-        
+
+        # Simulate that search results were shown after turn 1
+        state["conversation_context"]["shown_companies"] = [{"id": 1, "name": "Test"}]
+
         # Turn 2: Continuation
         state["current_message"] = "Show me more"
         state["turn_count"] = 2

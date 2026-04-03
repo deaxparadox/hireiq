@@ -119,7 +119,7 @@ async def generate_response_node(
             profile=state.get("profile", {}),
             current_message=state.get("current_message", ""),
             messages=state.get("messages", []),
-            query_results=state.get("query_results", {}),
+            query_results=state.get("query_results") or {},
             user_greeting=state.get("user_greeting"),  # Pre-set greeting for initialization
             user_fact_sheet=state.get("user_fact_sheet"),
             previous_sessions=state.get("previous_sessions"),
@@ -129,7 +129,7 @@ async def generate_response_node(
         state["response_type"] = response_result.response_type
         state["panel_data"] = response_result.panel_data
         # TRANSPARENCY (GPT 5.2): Include profile fallback info in metadata
-        query_results = state.get("query_results", {})
+        query_results = state.get("query_results") or {}
         state["response_metadata"] = {
             "success": response_result.success,
             "processing_time": response_result.processing_time,
@@ -154,7 +154,7 @@ async def generate_response_node(
             profile=state.get("profile", {}),
             conversation_context=state.get("conversation_context", {}),
             extraction_metadata=state.get("extraction_metadata", {}),
-            query_results=state.get("query_results", {}),
+            query_results=state.get("query_results") or {},
             enriched_results=state.get("enriched_results", []),
             conversation_phase=phase_name,
             routing_confidence=(state.get("routing_decision") or {}).get("confidence", 0.5),
