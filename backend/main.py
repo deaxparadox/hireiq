@@ -37,10 +37,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 import asyncio
 from typing import Dict, Any, Optional, List
-from datetime import datetime
-import uuid
 import logging
-import json
 
 from routes import (
     user_interactions_routes,
@@ -88,8 +85,6 @@ API_VERSION = "6.1.0"
 from models.profile import ChatMessage, ChatResponse
 from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
-import json
-
 # Force core.llm import to initialize grounded search at startup
 print("🔍 MAIN: Importing core.llm to initialize grounded search configuration...")
 print("✅ MAIN: core.llm imported successfully")
@@ -147,7 +142,6 @@ except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
 
 # Initialize enrichment cache for browse endpoint (24-hour TTL)
 from utils.enrichment_cache import EnrichmentCache
-from services.enrichment.company_enrichment_service import CompanyEnrichmentService
 
 enrichment_cache = EnrichmentCache(ttl_hours=24)
 logger.info("🗂️  Enrichment cache initialized for browse endpoint (24h TTL)")
