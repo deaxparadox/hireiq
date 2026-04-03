@@ -151,7 +151,7 @@ class AnchorManager:
         prev_norm_keys = previous_anchors.get("normalized_keys", {})
         self.previous_industry_key = prev_norm_keys.get("target_industry") or previous_keys.get("target_industry")
         # Story 6: location is value-only anchor; keep legacy slot name-free.
-        self.previous_location_anchor = prev_norm_keys.get("location") or previous_keys.get("location")
+        self.previous_location_anchor = prev_norm_keys.get("location") or previous_keys.get("location") or self.previous_location
 
         # Explicit field tracking from extraction
         self.explicit_fields = explicit_fields or {}

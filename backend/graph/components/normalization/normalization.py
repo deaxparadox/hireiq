@@ -1203,7 +1203,7 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
         # This only fires when both keys are valid AND actually different.
         # ============================================================================
         new_industry_key = normalized_keys.get("target_industry")
-        new_location_anchor = None
+        new_location_anchor = normalization_results.get("location")
 
         # Use AnchorManager for consistent new_search detection
         is_new_search = anchor_manager.detect_new_search(

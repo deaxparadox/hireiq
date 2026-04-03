@@ -271,6 +271,7 @@ class TestSC5_SwitchedFieldUnlocksAnchor:
 class TestSC6_NoCrossTurnContamination:
     """SC6: No cross-turn contamination between searches."""
 
+    @pytest.mark.llm
     @pytest.mark.asyncio
     async def test_new_search_clears_previous(self):
         """Completely new search should not retain old values incorrectly."""
