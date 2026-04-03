@@ -449,6 +449,17 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
     if direct:
         return direct
 
+    # 2. SC-18: Industry resolver (DB-backed cache + fuzzy matching)
+    try:
+        from services.search.industry_resolver import get_industry_resolver
+        resolver = get_industry_resolver()
+        resolved = resolver.resolve(linkedin_industry)
+        if resolved:
+            return resolved
+    except Exception as e:
+        # Graceful degradation: if resolver fails, continue to fallbacks
+        logger.debug("Industry resolver failed for '%s': %s", linkedin_industry, e)
+
     try:
         from core.ontology_cache import get_ontology_cache
         cache = get_ontology_cache()
@@ -457,12 +468,12 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
     except Exception:
         return _resolve_industry_key_fallback(linkedin_industry)
 
-    # 2. Ontology cache synonym lookup
+    # 3. Ontology cache synonym lookup
     result = cache.lookup_term(linkedin_industry, "industry")
     if result:
         return result["key"]
 
-    # 3. Strip common LinkedIn suffixes and retry
+    # 4. Strip common LinkedIn suffixes and retry
     for suffix in _LINKEDIN_SUFFIXES:
         if linkedin_industry.endswith(suffix):
             stripped = linkedin_industry[: -len(suffix)]
@@ -470,8 +481,19 @@ def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
             if result:
                 return result["key"]
 
-    # 4. Token fallback via INDUSTRY_TO_CATEGORIES keys
-    return _resolve_industry_key_fallback(linkedin_industry)
+    # 5. Token fallback via INDUSTRY_TO_CATEGORIES keys
+    fallback_result = _resolve_industry_key_fallback(linkedin_industry)
+    
+    # 6. SC-18: Log unmapped if all layers failed
+    if not fallback_result:
+        try:
+            from services.search.industry_resolver import get_industry_resolver
+            resolver = get_industry_resolver()
+            resolver.log_unmapped(linkedin_industry)
+        except Exception as e:
+            logger.debug("Failed to log unmapped industry '%s': %s", linkedin_industry, e)
+    
+    return fallback_result
 
 
 def _resolve_industry_key_fallback(industry: str) -> Optional[str]:

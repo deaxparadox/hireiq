@@ -309,6 +309,27 @@ async def startup_event():
         import traceback
         traceback.print_exc()
 
+    # SC-18: Initialize industry resolver (auto-resolve LinkedIn industry strings)
+    print(f"\n🚀 Initializing industry resolver...")
+    try:
+        from services.search.industry_resolver import init_industry_resolver
+        from graph.components.search.utils import get_supabase_client
+        
+        supabase_client, error = get_supabase_client()
+        if supabase_client:
+            mappings_count = init_industry_resolver(supabase_client)
+            print(f"✅ Industry resolver initialized")
+            print(f"   📊 Loaded {mappings_count} industry mappings from DB into memory")
+            print(f"   🔍 Will auto-resolve unknown LinkedIn industry strings via fuzzy matching")
+            print(f"   💾 Successful fuzzy matches will be persisted for future instant lookups")
+        else:
+            print(f"⚠️ Supabase unavailable, industry resolver not initialized: {error}")
+            print(f"   Will use fuzzy matching only (no DB caching)")
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; resolver init is best-effort.
+        print(f"⚠️ Industry resolver initialization failed: {e}")
+        print(f"   Will fall back to static dict + existing ontology fallbacks")
+
     # Initialize field coverage cache for data-aware filtering
     print(f"\n🚀 Initializing field coverage cache...")
     try:
