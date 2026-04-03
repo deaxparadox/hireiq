@@ -57,6 +57,8 @@ class Job:
     last_seen_at: str | None = None  # When PredictLeads last verified job is open
     # Story 7 (Sprint 2c): jobs schema uses `tags` for skill/tech keywords.
     tags: List[str] | None = None
+    # SC-1: Real skills extracted from job description (preferred over tags)
+    extracted_skills: List[str] | None = None
     # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
     company_size: str | None = None  # "startup" | "small" | "medium" | "enterprise" etc.
 

@@ -467,6 +467,20 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"💬 PROCESSING: Invoking enhanced workflow")
         result = await workflow.ainvoke(input_state, config)
 
+        # Handle case where workflow returns None
+        if result is None:
+            logger.error("❌ WORKFLOW returned None - this should not happen")
+            result = {
+                "response": "I apologize, but I encountered an error processing your message. Please try again.",
+                "extracted_fields": {},
+                "normalized_fields": {},
+                "extraction_metadata": {"intent": "error", "confidence": 0.0, "success": False},
+                "query_results": {},
+                "enriched_results": [],
+                "panel_data": {},
+                "interaction_feedback": {"quality_issues": ["workflow_returned_none"]}
+            }
+
         # Extract processing results with comprehensive debugging
         response_content = result.get("response", "I'm having trouble understanding. Could you rephrase that?")
 
@@ -588,6 +602,10 @@ async def chat(message: ChatMessage, request: Request):
 
                 turn_count = saved_state.values.get('conversation_context', {}).get('turn_count', 0)
 
+                # Safe extraction of query_results and interaction_feedback
+                query_results = (result or {}).get('query_results') or {}
+                interaction_feedback = (result or {}).get('interaction_feedback') or {}
+                
                 interaction_data = {
                     'turn_number': turn_count,
                     'user_message': message.content,
@@ -595,11 +613,11 @@ async def chat(message: ChatMessage, request: Request):
                     'intent': extraction_metadata.get('intent', 'unknown'),
                     'confidence_score': extraction_metadata.get('confidence', 0.0),
                     'extraction_success': extraction_metadata.get('success', False),
-                    'search_performed': bool(result.get('query_results', {}).get('companies')),
-                    'companies_returned': len(result.get('query_results', {}).get('companies', [])),
+                    'search_performed': bool(query_results.get('companies')),
+                    'companies_returned': len(query_results.get('companies', [])),
                     'response_time_ms': int(extraction_metadata.get('processing_time', 0) * 1000),
                     'errors': [],
-                    'warnings': result.get('interaction_feedback', {}).get('quality_issues', []),
+                    'warnings': interaction_feedback.get('quality_issues', []),
                     'processing_node': 'chat_endpoint',
                     'model_version': settings.llm_model
                 }

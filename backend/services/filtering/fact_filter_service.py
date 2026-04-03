@@ -203,6 +203,7 @@ class FactFilterService:
                 posted_at=job.get("posted_at"),
                 last_seen_at=job.get("last_seen_at"),
                 tags=job.get("tags"),
+                extracted_skills=job.get("extracted_skills"),  # SC-1: Real skills from description
                 # Story 6: company-level data for deal-breaker filtering (e.g. "no startups")
                 company_size=job.get("company_size"),
             )
@@ -258,6 +259,7 @@ class FactFilterService:
                 "posted_at": getattr(job, "posted_at", None),
                 "last_seen_at": getattr(job, "last_seen_at", None),
                 "tags": getattr(job, "tags", None),
+                "extracted_skills": getattr(job, "extracted_skills", None),  # SC-1: Real skills from description
             }
 
             # Add flag warnings if present

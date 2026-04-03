@@ -19,6 +19,7 @@ from models.profile import (
     CandidateProfile,
     SearchBrief,
     PrivateFactSheet,
+    PersonaUpdate,
 )
 from models.api_response import ApiListResponse
 from utils.db_auth import (
@@ -351,3 +352,88 @@ async def get_user_data_summary(request: Request):
         # TD1-2: Avoid blind exception handling; data summary can fail for expected transport/DB issues.
         logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")
+
+
+# ============================================
+# SC-13: PERSONA ENDPOINTS
+# ============================================
+
+@router.put("/user/persona")
+async def update_persona(
+    request: Request,
+    persona: PersonaUpdate,
+):
+    """
+    SC-13: Store persona text from voice onboarding.
+
+    Called by the LiveKit agent after completing the onboarding conversation.
+    Stores recruiter_pitch, skills_identity, and experience_level.
+    
+    Requires authentication (user must be logged in during voice session).
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=500, detail="Database not available")
+
+    update_data = {}
+    if persona.recruiter_pitch:
+        update_data["recruiter_pitch"] = persona.recruiter_pitch
+    if persona.skills_identity:
+        update_data["skills_identity"] = persona.skills_identity
+    if persona.experience_level:
+        update_data["experience_level"] = persona.experience_level
+
+    if not update_data:
+        raise HTTPException(status_code=400, detail="No persona data provided")
+
+    try:
+        db_auth_manager.supabase.table("user_profiles").update(
+            update_data
+        ).eq("user_id", current_user.id).execute()
+
+        logger.info(f"✅ PERSONA UPDATE: {current_user.email} - {list(update_data.keys())}")
+        return {"status": "ok", "updated_fields": list(update_data.keys())}
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.error(f"❌ PERSONA UPDATE FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Persona update failed: {str(e)}")
+
+
+@router.get("/user/persona")
+async def get_persona(request: Request):
+    """
+    SC-13: Retrieve persona data from user profile.
+
+    Returns recruiter_pitch, skills_identity, experience_level, and labor_market_research.
+    Used by frontend to display persona after voice onboarding.
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=500, detail="Database not available")
+
+    try:
+        result = db_auth_manager.supabase.table("user_profiles").select(
+            "recruiter_pitch, skills_identity, experience_level, labor_market_research"
+        ).eq("user_id", current_user.id).execute()
+
+        if not result.data or len(result.data) == 0:
+            return {
+                "recruiter_pitch": None,
+                "skills_identity": None,
+                "experience_level": None,
+                "labor_market_research": None,
+            }
+
+        persona_data = result.data[0]
+        logger.info(f"✅ PERSONA GET: {current_user.email}")
+        return persona_data
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.error(f"❌ PERSONA GET FAILED: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Persona retrieval failed: {str(e)}")

@@ -1110,7 +1110,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             jobs_result = db_auth_manager.supabase.table('jobs').select(
                 'id, company_id, title, description, seniority, location, source_url, posted_at, last_seen_at, status, '
                 'salary_min, salary_max, salary_currency, salary_time_unit, salary_min_usd, salary_max_usd, '
-                'tags, recruiter_name, recruiter_title, recruiter_contact'
+                'tags, extracted_skills, recruiter_name, recruiter_title, recruiter_contact'
             ).eq('company_id', company_id).eq('status', 'open').gte('last_seen_at', cutoff_date).order('last_seen_at', desc=True).limit(20).execute()
 
             jobs = jobs_result.data if jobs_result.data else []
@@ -1162,8 +1162,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             formatted_jobs.append({
                 "title": job.get("title", ""),
                 "description": job.get("description", ""),
-                # Story 7 (Sprint 2c): jobs schema provides `tags` (skills/keywords) instead of required_skills.
-                "requirements": ", ".join(job.get("tags", []) or []),
+                # SC-1: prefer extracted_skills (real skills from description) for requirements display
+                "requirements": ", ".join(job.get("extracted_skills", []) or job.get("tags", []) or []),
                 "location": job.get("location", ""),
                 "source_url": job.get("source_url", ""),  # LinkedIn/external URL for Apply & Track
                 "posting_date": job.get("posted_at", job.get("last_seen_at", "")),
@@ -1176,6 +1176,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
                 "salary_min_usd": job.get("salary_min_usd"),
                 "salary_max_usd": job.get("salary_max_usd"),
                 "tags": job.get("tags"),
+                "extracted_skills": job.get("extracted_skills"),  # SC-1: Real skills from description
                 "recruiter_name": job.get("recruiter_name"),
                 "recruiter_title": job.get("recruiter_title"),
                 "recruiter_contact": job.get("recruiter_contact"),

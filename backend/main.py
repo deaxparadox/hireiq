@@ -262,6 +262,46 @@ async def root_health_check():
         logger.exception("Root health check failed")
         raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": str(e)[:200]})
 
+
+# ============================================
+# SC-12: DATA CLEANUP ENDPOINT
+# ============================================
+
+@app.post("/admin/cleanup")
+async def run_cleanup_tasks(request: Request):
+    """
+    SC-12: Run data cleanup tasks manually.
+    
+    Performs two cleanup operations:
+    1. Remove expired contacts (expires_at < now)
+    2. Refresh companies.has_active_jobs based on actual open job count
+    
+    This endpoint is for manual execution. Automated execution will be
+    handled by M2 agent cron (3h-4).
+    
+    Returns:
+        Summary of cleanup results.
+    """
+    from services.sync.cleanup_service import cleanup_service
+    
+    try:
+        result = await cleanup_service.run_all()
+        return {
+            "status": "success",
+            "results": result,
+            "message": (
+                f"Cleanup complete: {result['expired_contacts_removed']} contacts removed, "
+                f"{result['companies_with_jobs']} companies with jobs, "
+                f"{result['companies_without_jobs']} companies without jobs"
+            )
+        }
+    except Exception as e:
+        logger.exception("Cleanup tasks failed")
+        raise HTTPException(
+            status_code=500,
+            detail={"status": "error", "message": f"Cleanup failed: {str(e)}"}
+        )
+
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
 # ============================================
@@ -308,6 +348,27 @@ async def startup_event():
         print(f"⚠️ Will fall back to file-based loading (slower performance)")
         import traceback
         traceback.print_exc()
+
+    # SC-18: Initialize industry resolver (auto-resolve LinkedIn industry strings)
+    print(f"\n🚀 Initializing industry resolver...")
+    try:
+        from services.search.industry_resolver import init_industry_resolver
+        from graph.components.search.utils import get_supabase_client
+        
+        supabase_client, error = get_supabase_client()
+        if supabase_client:
+            mappings_count = init_industry_resolver(supabase_client)
+            print(f"✅ Industry resolver initialized")
+            print(f"   📊 Loaded {mappings_count} industry mappings from DB into memory")
+            print(f"   🔍 Will auto-resolve unknown LinkedIn industry strings via fuzzy matching")
+            print(f"   💾 Successful fuzzy matches will be persisted for future instant lookups")
+        else:
+            print(f"⚠️ Supabase unavailable, industry resolver not initialized: {error}")
+            print(f"   Will use fuzzy matching only (no DB caching)")
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
+        # TD1-2: Avoid blind exception handling; resolver init is best-effort.
+        print(f"⚠️ Industry resolver initialization failed: {e}")
+        print(f"   Will fall back to static dict + existing ontology fallbacks")
 
     # Initialize field coverage cache for data-aware filtering
     print(f"\n🚀 Initializing field coverage cache...")

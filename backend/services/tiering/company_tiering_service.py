@@ -265,8 +265,10 @@ def is_skills_match(
     if not user_skills:
         return False
 
-    # Get job's required skills (TD1-11: wire jobs.tags from Supabase)
-    job_skills = job.get("tags") or job.get("required_skills") or []
+    # Get job's required skills (SC-1: prefer extracted_skills, fallback to tags)
+    # extracted_skills = real skills from description via Gemini
+    # tags = PredictLeads keywords (low quality, mostly garbage)
+    job_skills = job.get("extracted_skills") or job.get("tags") or job.get("required_skills") or []
     if not job_skills:
         return False
 
@@ -307,8 +309,8 @@ def classify_job(
         return MatchClass.ROLE, f"Matches your target role: {target_role}"
 
     # Priority 2: Skills match (no role) → Tier B
-    # Use adjacency-aware matching (TD1-11: wire jobs.tags from Supabase)
-    job_skills = job.get("tags") or []
+    # Use adjacency-aware matching (SC-1: prefer extracted_skills over tags)
+    job_skills = job.get("extracted_skills") or job.get("tags") or []
     if job_skills and user_skills:
         match_result = compute_skill_match_score(user_skills, job_skills)
         if match_result["score"] >= 2:
@@ -334,7 +336,7 @@ def _get_matched_skills(job: Dict[str, Any], user_skills: List[str]) -> List[str
 
     SKILL ADJACENCY (2026-01-15): Now includes adjacent matches.
     """
-    job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
+    job_skills = job.get("extracted_skills") or job.get("tags") or []  # SC-1: prefer extracted_skills
     if not job_skills or not user_skills:
         return []
 
@@ -1000,11 +1002,12 @@ class CompanyTieringService:
             # - language: Job-specific language requirement
             # - salary_min/max: Available for future salary filtering
             # Sprint 3b Story 2: onet + first_seen_at + structured job locations for composite scoring.
+            # SC-1: Added extracted_skills column for real skills (not PredictLeads keywords)
             result = self.supabase.table('jobs').select(
                 'id, company_id, title, description, seniority, location, location_data, status, '
                 'posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, '
                 'salary_min_usd, salary_max_usd, salary_time_unit, employment_type, '
-                'categories, tags, onet_code, onet_family, '
+                'categories, tags, extracted_skills, onet_code, onet_family, '
                 'onet_occupation, source_url'
             ).in_('company_id', company_ids).eq(
                 'status', 'open'
@@ -1553,7 +1556,8 @@ class CompanyTieringService:
             jobs_by_class = company.get("jobs_by_class") or {}
             jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
             for job in jobs:
-                for tag in (job.get("tags") or []):
+                # SC-1: prefer extracted_skills (real skills) over tags (PL keywords)
+                for tag in (job.get("extracted_skills") or job.get("tags") or []):
                     t = str(tag).strip().lower()
                     if t:
                         job_terms.add(t)
