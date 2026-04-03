@@ -262,6 +262,46 @@ async def root_health_check():
         logger.exception("Root health check failed")
         raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": str(e)[:200]})
 
+
+# ============================================
+# SC-12: DATA CLEANUP ENDPOINT
+# ============================================
+
+@app.post("/admin/cleanup")
+async def run_cleanup_tasks(request: Request):
+    """
+    SC-12: Run data cleanup tasks manually.
+    
+    Performs two cleanup operations:
+    1. Remove expired contacts (expires_at < now)
+    2. Refresh companies.has_active_jobs based on actual open job count
+    
+    This endpoint is for manual execution. Automated execution will be
+    handled by M2 agent cron (3h-4).
+    
+    Returns:
+        Summary of cleanup results.
+    """
+    from services.sync.cleanup_service import cleanup_service
+    
+    try:
+        result = await cleanup_service.run_all()
+        return {
+            "status": "success",
+            "results": result,
+            "message": (
+                f"Cleanup complete: {result['expired_contacts_removed']} contacts removed, "
+                f"{result['companies_with_jobs']} companies with jobs, "
+                f"{result['companies_without_jobs']} companies without jobs"
+            )
+        }
+    except Exception as e:
+        logger.exception("Cleanup tasks failed")
+        raise HTTPException(
+            status_code=500,
+            detail={"status": "error", "message": f"Cleanup failed: {str(e)}"}
+        )
+
 # ============================================
 # ENHANCED STARTUP EVENT WITH COMPREHENSIVE VALIDATION AND LOGGING
 # ============================================
