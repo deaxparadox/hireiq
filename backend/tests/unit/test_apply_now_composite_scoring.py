@@ -496,10 +496,14 @@ class TestDealBreaker:
     """Tests for _deal_breaker_hit forcing score to 0."""
 
     def test_deal_breaker_forces_zero(self):
+        # SC-5: Updated to use structured field matching
+        # "gambling" must appear in specialties or description, not just company name
         company = {
             "name": "Gambling Corp",
             "industry": "Entertainment",
             "location": "Las Vegas",
+            "specialties": ["Gambling", "Casino Operations"],  # SC-5: Added specialties
+            "description": "Leading gambling and entertainment company",  # SC-5: Added description
             "jobs_by_class": {
                 "A": [
                     {

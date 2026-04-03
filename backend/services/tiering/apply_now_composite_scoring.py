@@ -573,21 +573,93 @@ def _industry_depth_component(company: Dict[str, Any]) -> Tuple[float, bool]:
 # ── Deal breaker ────────────────────────────────────────────────────
 
 def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool:
+    """
+    SC-5: Check if company triggers any deal-breaker using structured field matching.
+
+    Uses field-level matching to reduce false positives:
+    - "no startups" checks company_type, funding_stage, employees_max (not blob)
+    - "no enterprise" checks company_type, employees_min (not blob)
+    - "no <location>" checks location field only (not full description)
+    - Company name is NEVER matched (prevents "Startup Inc" false positive)
+    - Industry/sector terms check specialties first, then description (targeted)
+
+    Available company fields (from companies table):
+      name, description, location, company_type, funding_stage,
+      employees_min, employees_max, specialties, industry, founded
+    """
     if not deal_breakers:
         return False
-    blob = " ".join(
-        [
-            str(company.get("name") or "").lower(),
-            str(company.get("description") or "").lower(),
-            str(company.get("location") or "").lower(),
-            str(company.get("company_type") or "").lower(),
-            str(company.get("funding_stage") or "").lower(),
-        ]
-    )
+
+    company_type = str(company.get("company_type") or "").lower()
+    funding_stage = str(company.get("funding_stage") or "").lower()
+    location = str(company.get("location") or "").lower()
+    employees_min = company.get("employees_min")
+    employees_max = company.get("employees_max")
+    specialties = " ".join(str(s).lower() for s in (company.get("specialties") or []))
+    description = str(company.get("description") or "").lower()
+
     for breaker in deal_breakers:
         b = str(breaker).strip().lower()
-        if b and b in blob:
-            return True
+        if not b:
+            continue
+
+        # --- Company size deal-breakers (structured field checks) ---
+        if "startup" in b:
+            # Check 1: company_type field
+            if "startup" in company_type:
+                return True
+            
+            # Check 2: funding_stage (seed/pre-seed/angel = startup)
+            if funding_stage in ("seed", "pre_seed", "pre-seed", "angel", "pre-series a"):
+                return True
+            
+            # Check 3: Small employee count as startup signal
+            if employees_max is not None:
+                try:
+                    if int(employees_max) < 50:
+                        return True
+                except (TypeError, ValueError):
+                    pass
+            continue
+
+        if "enterprise" in b or "corporate" in b:
+            # Check 1: company_type field
+            if "public" in company_type or "enterprise" in company_type:
+                return True
+            
+            # Check 2: Large employee count as enterprise signal
+            if employees_min is not None:
+                try:
+                    if int(employees_min) > 5000:
+                        return True
+                except (TypeError, ValueError):
+                    pass
+            continue
+
+        # --- Location deal-breakers (field-level, not blob) ---
+        if b.startswith("no "):
+            excluded = b[3:].strip()
+            
+            # Check if it's a location exclusion
+            if excluded and len(excluded) > 2 and excluded in location:
+                return True
+            
+            # Check if it's an industry/sector exclusion (e.g., "no tobacco", "no gambling")
+            # Look in specialties and description
+            if excluded and len(excluded) > 2:
+                if excluded in specialties or excluded in description:
+                    return True
+            continue
+
+        # --- Industry/sector deal-breakers without "no" prefix ---
+        # Check specialties FIRST (most specific), then description
+        # Examples: "tobacco", "gambling", "defense", "consulting"
+        sector_terms = ("tobacco", "gambling", "defense", "consulting", "recruiting", "staffing")
+        if any(term in b for term in sector_terms):
+            if b in specialties or b in description:
+                return True
+            continue
+
     return False
 
 

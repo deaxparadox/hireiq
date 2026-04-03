@@ -294,16 +294,31 @@ def _check_location(
 
 def _check_deal_breakers(job: Job, user: UserProfile) -> _CheckResult:
     """
-    Check user deal-breakers (Story 6). Keyword-based matching.
+    SC-5: Check user deal-breakers at JOB level using structured field matching.
 
-    - "no fully onsite" / "no onsite" -> remove if job is onsite
-    - "no startups" -> remove if company_size is startup
-    - "no relocation" -> remove if job indicates relocation (when we have the field)
+    IMPORTANT — Job model fields (from models.py):
+      id, title, language, level, location, work_arrangement, remote_region,
+      salary_min, salary_max, source_url, posted_at, last_seen_at, tags,
+      extracted_skills, company_size
+      
+    SC-5 CHANGES:
+      - work_arrangement field EXISTS in model but is always None (phantom column)
+      - company_size field EXISTS in model but is always None (phantom column)
+      - These fields are not populated from database, making deal-breakers no-ops
+      - We now use work_arrangement field if populated, skip otherwise
+
+    Supported deal-breaker patterns:
+    - "no onsite" -> check work_arrangement field (if populated)
+    - "no <location>" -> check job.location field
+    - "visa required" -> informational only (no job field to match)
+    - "no startups" -> check company_size field (if populated)
+                       also handled at company level in _deal_breaker_hit()
     """
     deal_breakers = getattr(user, "deal_breakers", None) or ()
     if not deal_breakers:
         return _CheckResult()
 
+    job_location = (job.location or "").strip().lower()
     job_wa = (job.work_arrangement or "").strip().lower()
     job_size = (job.company_size or "").strip().lower()
 
@@ -311,23 +326,43 @@ def _check_deal_breakers(job: Job, user: UserProfile) -> _CheckResult:
         p = (phrase or "").strip().lower()
         if not p:
             continue
-        # No onsite: job must not be fully onsite
-        if "onsite" in p or "on-site" in p:
+
+        # --- Work arrangement (if populated in Job model) ---
+        if "onsite" in p or "on-site" in p or "office" in p:
+            # Check work_arrangement field (may be None if not populated)
             if job_wa in ("onsite", "on-site", "in-office", "in office"):
                 return _CheckResult(
                     should_remove=True,
-                    detail=f"User deal-breaker: {phrase.strip()}",
+                    detail=f"User deal-breaker: {phrase.strip()} (work_arrangement: {job_wa})",
                 )
-        # No startups
+            continue
+
+        # --- Company size (if populated in Job model) ---
+        # Check BEFORE location exclusions to catch "no startups" before "no <location>"
         if "startup" in p:
             if job_size == "startup":
                 return _CheckResult(
                     should_remove=True,
-                    detail=f"User deal-breaker: {phrase.strip()}",
+                    detail=f"User deal-breaker: {phrase.strip()} (company_size: {job_size})",
                 )
-        # No relocation (future: add job.relocation_required when available)
-        if "relocation" in p:
-            # Skip until we have job-level relocation data
-            pass
+            continue
+
+        # --- Location exclusions ---
+        if p.startswith("no "):
+            excluded_term = p[3:].strip()
+            # Skip generic company-type terms that should be handled at company level
+            if excluded_term in ("startups", "enterprise", "corporate"):
+                continue
+            if excluded_term and len(excluded_term) > 2:
+                if excluded_term in job_location:
+                    return _CheckResult(
+                        should_remove=True,
+                        detail=f"User deal-breaker: {phrase.strip()} (job in {job_location})",
+                    )
+            continue
+
+        # --- Patterns handled ONLY at company level (skip here) ---
+        # "no enterprise", "no corporate", "visa required", "no relocation"
+        # These are handled in _deal_breaker_hit() at company level
 
     return _CheckResult()
