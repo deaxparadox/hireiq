@@ -844,3 +844,31 @@ def validate_extraction_fields(fields: Dict[str, Any]) -> Dict[str, Any]:
                 valid_fields[field] = value.strip()
     
     return valid_fields
+
+
+# ============================================
+# SC-13: PERSONA UPDATE MODEL
+# ============================================
+
+class PersonaUpdate(BaseModel):
+    """
+    SC-13: Persona data from voice onboarding (Akira).
+    
+    Called by LiveKit agent webhook after completing voice onboarding.
+    Stores recruiter-style pitch, skills identity, and experience level.
+    """
+    recruiter_pitch: Optional[str] = Field(
+        None,
+        max_length=1000,
+        description="Recruiter-style pitch: 2-3 sentence candidate value proposition"
+    )
+    skills_identity: Optional[str] = Field(
+        None,
+        max_length=500,
+        description="Top 5-8 defining skills with proficiency context"
+    )
+    experience_level: Optional[str] = Field(
+        None,
+        max_length=50,
+        description="Experience level: junior/mid/senior/staff/lead/director/executive"
+    )
