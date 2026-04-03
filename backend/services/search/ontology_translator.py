@@ -424,6 +424,8 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Services for Renewable Energy": "energy_oil_gas",
     "Environmental Services": "energy_oil_gas",
     "Apparel & Fashion": "fashion_luxury",
+    "Airlines and Aviation": "transportation_warehousing",
+    "Aviation & Aerospace": "manufacturing",
 }
 
 

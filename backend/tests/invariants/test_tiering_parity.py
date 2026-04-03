@@ -141,14 +141,14 @@ PARITY_TEST_FIXTURES = [
         "description": "Explicit visa=True should exclude jobs without visa sponsorship",
         "jobs": MOCK_JOBS_VISA_REQUIRED,
         "search_context": {
-            "visa_sponsorship": True,
+            "visa_support_required": True,
             "location": "Berlin",
             "origin": "chat",
         },
         "user_profile": {
             "visa_required": True,
         },
-        "explicit_fields": {"visa_sponsorship"},
+        "explicit_fields": {"visa_support_required"},
         "expected_included_job_ids": {"job-v1"},  # Has visa
         "expected_excluded_job_ids": {"job-v2"},  # No visa
     },
@@ -450,15 +450,15 @@ class TestTieringParity:
         ]
 
         query_context = {
-            "visa_sponsorship": True,
+            "visa_support_required": True,
             "target_role": "Engineer",
         }
         search_context = {
-            "visa_sponsorship": True,
+            "visa_support_required": True,
             "target_role": "Engineer",
             "origin": "chat",
         }
-        explicit_fields = {"visa_sponsorship"}
+        explicit_fields = {"visa_support_required"}
 
         # Path A
         result_a = _score_jobs_by_context(
@@ -619,9 +619,9 @@ class TestScoringParity:
         from services.tiering.company_tiering_service import CompanyTieringService
 
         jobs = [
-            {"id": "2-skills", "title": "Developer", "location": "London", "required_skills": ["python", "react"], "seniority": "mid"},
-            {"id": "1-skill", "title": "Developer", "location": "London", "required_skills": ["python"], "seniority": "mid"},
-            {"id": "0-skills", "title": "Developer", "location": "London", "required_skills": ["java"], "seniority": "mid"},
+            {"id": "2-skills", "title": "Developer", "location": "London", "tags": ["python", "react"], "required_skills": ["python", "react"], "seniority": "mid"},
+            {"id": "1-skill", "title": "Developer", "location": "London", "tags": ["python"], "required_skills": ["python"], "seniority": "mid"},
+            {"id": "0-skills", "title": "Developer", "location": "London", "tags": ["java"], "required_skills": ["java"], "seniority": "mid"},
         ]
 
         query_context = {"skills": ["python", "react"]}

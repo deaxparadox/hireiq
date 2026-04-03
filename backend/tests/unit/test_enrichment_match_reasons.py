@@ -72,7 +72,7 @@ async def test_generate_match_reasons_fallback_only_on_llm_failure():
         service,
         "_generate_llm_match_reasons",
         new_callable=AsyncMock,
-        side_effect=RuntimeError("LLM unavailable")
+        side_effect=ValueError("LLM unavailable")
     ) as mock_llm:
         result = await service._generate_match_reasons(company, user_context)
 

@@ -19,12 +19,12 @@ class TestIndustryFilterContract:
         # Stubbed companies: mix of fintech and non-fintech
         # Note: Must include website field to pass validation
         stubbed_companies = [
-            {"id": "1", "name": "Stripe", "industries": ["Financial Technology", "Payments"], "source": "db", "website": "https://stripe.com"},
-            {"id": "2", "name": "Adyen", "industries": ["Fintech", "Payment Processing"], "source": "db", "website": "https://adyen.com"},
-            {"id": "3", "name": "TechCorp", "industries": ["Technology"], "source": "db", "website": "https://techcorp.com"},  # Should be excluded
-            {"id": "4", "name": "HealthStartup", "industries": ["HealthTech"], "source": "db", "website": "https://healthstartup.com"},  # Should be excluded
-            {"id": "5", "name": "MobilityInc", "industries": ["Mobility", "Transportation"], "source": "db", "website": "https://mobilityinc.com"},  # Should be excluded
-            {"id": "6", "name": "Revolut", "industries": ["Financial Technology", "Banking"], "source": "db", "website": "https://revolut.com"},
+            {"id": "1", "name": "Stripe", "industries": ["Financial Technology", "Payments"], "source": "db", "website": "https://stripe.com", "description": "Financial technology platform for online payments"},
+            {"id": "2", "name": "Adyen", "industries": ["Fintech", "Payment Processing"], "source": "db", "website": "https://adyen.com", "description": "Global fintech company providing payment solutions"},
+            {"id": "3", "name": "TechCorp", "industries": ["Technology"], "source": "db", "website": "https://techcorp.com", "description": "General technology consulting firm"},  # Should be excluded
+            {"id": "4", "name": "HealthStartup", "industries": ["HealthTech"], "source": "db", "website": "https://healthstartup.com", "description": "Healthcare technology startup"},  # Should be excluded
+            {"id": "5", "name": "MobilityInc", "industries": ["Mobility", "Transportation"], "source": "db", "website": "https://mobilityinc.com", "description": "Urban mobility and transportation platform"},  # Should be excluded
+            {"id": "6", "name": "Revolut", "industries": ["Financial Technology", "Banking"], "source": "db", "website": "https://revolut.com", "description": "Financial technology company offering banking services"},
         ]
 
         # Mock state for fintech search

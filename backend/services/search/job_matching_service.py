@@ -274,12 +274,13 @@ def compute_job_relevance_reason(
         Personalized relevance reason string
     """
     job_title = job.get("title", "") or ""
-    # Sprint 2b: derive text from title/description/seniority only.
     job_requirements_text = str(job.get("description", "") or "")
     job_seniority = job.get("seniority", "") or ""
+    job_skills_list = job.get("tags") or job.get("required_skills") or []
+    job_skills_text = " ".join(str(s) for s in job_skills_list if s)
 
-    # Combine job text for matching (prioritize title > skills > seniority)
-    job_text = f"{job_title} {job_requirements_text} {job_seniority}".lower()
+    # Combine job text for matching
+    job_text = f"{job_title} {job_requirements_text} {job_seniority} {job_skills_text}".lower()
 
     # Validate and determine effective origin (only accept "chat" or "matches")
     VALID_ORIGINS = {"chat", "matches"}
@@ -697,7 +698,7 @@ def filter_jobs_by_tier_constraints(
             if required_skills:
                 if isinstance(required_skills, str):
                     required_skills = [required_skills]
-                job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
+                job_skills = job.get("tags") or job.get("required_skills") or []
                 job_skills_lower = [str(s).lower() for s in job_skills if s]
                 required_skills_lower = [str(s).lower() for s in required_skills if s]
                 # At least one skill must match
@@ -843,8 +844,10 @@ def _score_jobs_by_context(
 
             # Visa: MUST if explicit
             if ("visa_support_required" in explicit_fields or "visa" in explicit_fields) and visa_required:
-                # Sprint 2b: no deterministic visa field in jobs schema; keep as soft signal.
-                pass
+                if job.get("visa_sponsorship") is False:
+                    exclude = True
+                    exclude_reason = "no visa sponsorship"
+                    excluded_count["visa"] += 1
 
             # Career level: MUST if explicit
             if not exclude and "career_level" in explicit_fields and career_level:
@@ -961,7 +964,7 @@ def _score_jobs_by_context(
                 reasons.append("level match")
 
         # 3. Skills overlap (2 points for 2+, 1 for 1)
-        job_skills = job.get("tags") or []  # TD1-11: wire jobs.tags from Supabase
+        job_skills = job.get("tags") or job.get("required_skills") or []
         job_skills_set = set(str(s).lower() for s in job_skills if s)
 
         if user_skills_set and job_skills_set:

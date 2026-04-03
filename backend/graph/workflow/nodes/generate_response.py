@@ -60,7 +60,7 @@ async def generate_response_node(
         logger.info(f"[{thread_id}] GENERATE_RESPONSE: Starting")
 
         # Step 1: Enrich results if we have companies from search
-        query_results = state.get("query_results", {})
+        query_results = state.get("query_results") or {}
         companies = query_results.get("companies", [])
         existing_enriched = state.get("enriched_results", [])
 
@@ -157,7 +157,7 @@ async def generate_response_node(
             query_results=state.get("query_results", {}),
             enriched_results=state.get("enriched_results", []),
             conversation_phase=phase_name,
-            routing_confidence=state.get("routing_decision", {}).get("confidence", 0.5),
+            routing_confidence=(state.get("routing_decision") or {}).get("confidence", 0.5),
             normalization_metadata=state.get("normalization_metadata", {}),
             thread_id=thread_id
         )

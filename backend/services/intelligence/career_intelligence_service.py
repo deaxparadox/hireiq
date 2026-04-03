@@ -45,7 +45,7 @@ def _normalize_key(value: str) -> str:
     """
     if not value:
         return ""
-    return value.lower().strip().replace(" ", "_").replace("-", "_")
+    return str(value).lower().strip().replace(" ", "_").replace("-", "_")
 
 
 def _normalize_for_comparison(value: str) -> str:
@@ -56,7 +56,7 @@ def _normalize_for_comparison(value: str) -> str:
     """
     if not value:
         return ""
-    return value.lower().strip()
+    return str(value).lower().strip()
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -399,7 +399,7 @@ def _infer_career_level(
     track_code: str
 ) -> str:
     """Infer career level from role title and experience"""
-    role_lower = (role or "").lower()
+    role_lower = str(role or "").lower()
 
     # Title-based inference (takes priority)
     if any(x in role_lower for x in ["intern", "trainee"]):

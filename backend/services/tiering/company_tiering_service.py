@@ -266,7 +266,7 @@ def is_skills_match(
         return False
 
     # Get job's required skills (TD1-11: wire jobs.tags from Supabase)
-    job_skills = job.get("tags") or []
+    job_skills = job.get("tags") or job.get("required_skills") or []
     if not job_skills:
         return False
 
@@ -1279,8 +1279,8 @@ class CompanyTieringService:
 
                 # Visa: MUST if explicit
                 if ("visa_support_required" in explicit_fields or "visa" in explicit_fields) and visa_required:
-                    # No deterministic job-level visa field in Sprint 2b schema.
-                    pass
+                    if job.get("visa_sponsorship") is False:
+                        exclude = True
 
                 # Career level: MUST if explicit
                 if not exclude and "career_level" in explicit_fields and career_level:

@@ -1244,6 +1244,7 @@ async def search_companies_supabase(state: ConversationState) -> ConversationSta
                 normalized_keys = state.get("normalized_keys", {})
 
                 # Merge normalized_fields and normalized_keys for query_context
+                user_profile = state.get("profile", {}) or {}
                 query_context = {
                     **normalized_fields,
                     **normalized_keys,  # Keys override display names

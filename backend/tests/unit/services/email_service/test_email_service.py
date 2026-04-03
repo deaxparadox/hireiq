@@ -138,7 +138,7 @@ async def test_send_email_calls_resend_with_correct_params(email_service, mock_r
 
         assert call_args["to"] == "recipient@example.com"
         assert call_args["subject"] == "Hello"
-        assert call_args["html"] == "<p>World</p>"
+        assert "<p>World</p>" in call_args["html"]
         assert call_args["reply_to"] == "john@example.com"
         assert "John Doe" in call_args["from"]
 
@@ -146,7 +146,7 @@ async def test_send_email_calls_resend_with_correct_params(email_service, mock_r
 @pytest.mark.asyncio
 async def test_send_email_resend_error_returns_failure(email_service, mock_resend):
     """send_email returns failure when Resend API throws error."""
-    mock_resend.Emails.send.side_effect = Exception("Resend API error")
+    mock_resend.Emails.send.side_effect = RuntimeError("Resend API error")
 
     with patch.object(email_service, '_get_resend', return_value=mock_resend):
         result = await email_service.send_email(

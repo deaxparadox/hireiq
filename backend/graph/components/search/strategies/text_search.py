@@ -25,11 +25,13 @@ __all__ = ["supabase_text_search"]
 
 
 def _extract_location(filters: Dict[str, Any], normalized_keys: Dict[str, Any]) -> str:
-    return (
-        (filters.get("target_location") or "").strip()
-        or (filters.get("location") or "").strip()
-        or (normalized_keys.get("target_location") or "").strip()
-    )
+    for source in (filters, normalized_keys):
+        loc = source.get("target_location") or source.get("location")
+        if isinstance(loc, list):
+            loc = loc[0] if loc else None
+        if loc and isinstance(loc, str):
+            return loc.strip()
+    return ""
 
 
 def _job_company_ids(

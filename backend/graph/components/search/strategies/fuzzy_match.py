@@ -13,6 +13,8 @@ from supabase import Client
 import json
 import logging
 
+from graph.components.search.strategies.text_search import _extract_location
+
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 from core.llm import llm
@@ -37,12 +39,7 @@ async def supabase_fuzzy_match(
     normalized_keys = filters.get("_normalized_keys", {})
     industry_key = normalized_keys.get("target_industry") if normalized_keys else None
     role_key = normalized_keys.get("target_role") if normalized_keys else None
-    location = (
-        filters.get("target_location")
-        or filters.get("location")
-        or normalized_keys.get("target_location")
-        or ""
-    ).strip()
+    location = _extract_location(filters, normalized_keys)
 
     try:
         base_industry = industry_key or filters.get("industry") or filters.get("target_industry")

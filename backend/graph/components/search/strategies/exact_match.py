@@ -10,6 +10,7 @@ from supabase import Client
 import logging
 
 import httpx
+from graph.components.search.strategies.text_search import _extract_location
 from postgrest.exceptions import APIError as PostgrestAPIError
 from services.search.ontology_translator import (
     translate_industry_to_categories,
@@ -34,12 +35,7 @@ async def supabase_exact_match(
         normalized_keys = filters.get("_normalized_keys", {}) or {}
         industry_key = normalized_keys.get("target_industry") or filters.get("target_industry")
         role_key = normalized_keys.get("target_role") or filters.get("target_role")
-        location = (
-            filters.get("target_location")
-            or filters.get("location")
-            or normalized_keys.get("target_location")
-            or ""
-        ).strip()
+        location = _extract_location(filters, normalized_keys)
 
         categories = translate_industry_to_categories(industry_key) if industry_key else []
         onet_families = translate_profession_to_onet(role_key) if role_key else []

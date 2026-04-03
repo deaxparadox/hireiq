@@ -18,7 +18,7 @@ from graph.state import ConversationState, ConversationPhase
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
 from utils.state_validation import validate_state
-from core.search_context import SearchContext, set_search_context
+from core.search_context import SearchContext, set_search_context, get_search_context
 from typing import Dict, Any, List
 import logging
 import json
@@ -472,7 +472,7 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         context["search_history"] = search_history[-CONTEXT_RETENTION_POLICIES["search_context"]["max_history_size"]:]
         
     elif intent == "search_companies":
-        previous_search = context.get("current_search", {})
+        previous_search = context.get("current_search") or {}
 
         # CRITICAL DEBUGGING: Check if previous context is actually passed
         # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
@@ -691,7 +691,7 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         if has_company_search_criteria:
             logger.info(f"[{thread_id}] share_info contains company search criteria - creating search context")
             
-            previous_search = context.get("current_search", {})
+            previous_search = context.get("current_search") or {}
             context_changed = _detect_search_context_change(previous_search, normalized, extracted, thread_id)
             
             if context_changed:
@@ -780,7 +780,7 @@ def _merge_search_criteria_with_preservation(existing: Dict, normalized: Dict, e
     if continuation_metadata and continuation_metadata.get('is_continuation'):
         return _merge_with_continuation_metadata(existing, normalized, extracted, message, thread_id, continuation_metadata)
 
-    merged = existing.copy()
+    merged = (existing or {}).copy()
     
     # Detect what type of change is happening
     new_industry = normalized.get("target_industry") or extracted.get("target_industry")
@@ -1285,7 +1285,7 @@ def _merge_with_continuation_metadata(existing: Dict, normalized: Dict, extracte
     Merge search criteria using continuation metadata to guide preservation strategy.
     Implements Sonnet 4.5's sequential context solution.
     """
-    merged = existing.copy()
+    merged = (existing or {}).copy()
     continuation_type = continuation_metadata.get('continuation_type')
     preserve_context = continuation_metadata.get('preserve_context', [])
     merge_strategy = continuation_metadata.get('merge_strategy', 'replace')
