@@ -4,36 +4,16 @@ on:
   pull_request:
     branches: [main]
     paths:
-      # Core workflow paths
       - 'backend/graph/**'
-      - 'backend/domains/**'
-      # State management
       - 'backend/core/search_context.py'
-      # Tiering
-      - 'backend/services/company_tiering_service.py'
-      # Routing
-      - 'backend/graph/nodes/routing/**'
-      - 'backend/graph/nodes_v3/**'
-      # Response generation
-      - 'backend/graph/nodes/response/**'
-      # Search
-      - 'backend/graph/nodes/search/**'
-      # Context memory
-      - 'backend/graph/nodes/context_memory/**'
-      # The audit script itself
+      - 'backend/services/tiering/company_tiering_service.py'
       - 'backend/scripts/golden_multiturn_audit.py'
   push:
     branches: [main]
     paths:
       - 'backend/graph/**'
-      - 'backend/domains/**'
       - 'backend/core/search_context.py'
-      - 'backend/services/company_tiering_service.py'
-      - 'backend/graph/nodes/routing/**'
-      - 'backend/graph/nodes_v3/**'
-      - 'backend/graph/nodes/response/**'
-      - 'backend/graph/nodes/search/**'
-      - 'backend/graph/nodes/context_memory/**'
+      - 'backend/services/tiering/company_tiering_service.py'
       - 'backend/scripts/golden_multiturn_audit.py'
 
 concurrency:
@@ -65,7 +45,7 @@ jobs:
         working-directory: backend
         run: |
           python -m pip install --upgrade pip
-          pip install -r ../requirements.txt
+          pip install -r requirements.txt
 
       - name: Start server
         working-directory: backend

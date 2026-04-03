@@ -393,7 +393,7 @@ Framework ready for:
 
 1. Fork the repository
 2. Create feature branch: `git checkout -b feature/your-feature`
-3. Install development dependencies: `pip install -r requirements-dev.txt`
+3. Install dependencies: `cd backend && pip install -r requirements.txt`
 4. Run tests: `pytest`
 5. Submit pull request
 

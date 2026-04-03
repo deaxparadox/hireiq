@@ -4,16 +4,16 @@ name: Tiering Contract CI
 on:
   pull_request:
     paths:
-      - 'backend/services/company_tiering_service.py'
+      - 'backend/services/tiering/company_tiering_service.py'
       - 'backend/main.py'
-      - 'backend/graph/nodes_v3/execute_search.py'
+      - 'backend/graph/workflow/nodes/execute_search.py'
       - 'backend/tests/unit/test_company_tiering_service.py'
       - 'frontend/components/opportunities/TierBadge.tsx'
       - 'frontend/components/opportunities/__tests__/TierBadge.test.ts'
   push:
     branches: [main]
     paths:
-      - 'backend/services/company_tiering_service.py'
+      - 'backend/services/tiering/company_tiering_service.py'
       - 'backend/main.py'
       - 'backend/tests/unit/test_company_tiering_service.py'
       - 'frontend/components/opportunities/TierBadge.tsx'
@@ -41,8 +41,7 @@ jobs:
         working-directory: backend
         run: |
           python -m pip install --upgrade pip
-          pip install -r ../requirements.txt
-          pip install pytest pytest-asyncio
+          pip install -r requirements.txt
 
       - name: Run Tiering Contract Tests
         working-directory: backend
