@@ -8,7 +8,6 @@ import { X, Building2, Sparkles, Target } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
-import CompaniesPanel from '../companies/CompaniesPanel';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
