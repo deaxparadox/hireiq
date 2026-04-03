@@ -176,7 +176,8 @@ def _role_match_component_for_job(
         if _match_role_with_ontology(target_role, str(job.get("title")), "composite"):
             best = max(best, 0.3)
 
-    tag_terms = {str(t).strip().lower() for t in (job.get("tags") or []) if t}
+    # SC-1: prefer extracted_skills (real skills from description) over tags (PL keywords)
+    tag_terms = {str(t).strip().lower() for t in (job.get("extracted_skills") or job.get("tags") or []) if t}
     if user_skill_terms and tag_terms and user_skill_terms.intersection(tag_terms):
         best = min(1.0, best + 0.1)
 

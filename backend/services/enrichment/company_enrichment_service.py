@@ -147,7 +147,8 @@ class CompanyEnrichmentService:
             matched: List[str] = []
             seen: set = set()
             for job in cc.get("matching_jobs") or []:
-                for tag in job.get("tags") or []:
+                # SC-1: prefer extracted_skills (real skills from description) over tags (PL keywords)
+                for tag in job.get("extracted_skills") or job.get("tags") or []:
                     tl = str(tag).strip().lower()
                     if tl and tl in user_skills and tl not in seen:
                         seen.add(tl)
@@ -414,7 +415,7 @@ def fetch_company_bundle_for_lazy_enrichment(company_id: str) -> Optional[Dict[s
             .select(
                 "id, company_id, title, description, seniority, location, location_data, status, "
                 "posted_at, last_seen_at, first_seen_at, language, salary_min, salary_max, "
-                "salary_min_usd, salary_max_usd, categories, tags, onet_code, onet_family, "
+                "salary_min_usd, salary_max_usd, categories, tags, extracted_skills, onet_code, onet_family, "
                 "onet_occupation, source_url"
             )
             .eq("company_id", cid)
