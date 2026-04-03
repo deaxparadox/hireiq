@@ -690,7 +690,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 <select
                   value={selectedIndustry}
                   onChange={(e) => setSelectedIndustry(e.target.value)}
-                  className="appearance-none rounded-full border pl-3 pr-8 py-1.5 text-[13px] focus:outline-none bg-white cursor-pointer"
+                  className="appearance-none rounded-full border pl-3 pr-8 py-1.5 text-[13px] focus:outline-none bg-white cursor-pointer max-w-[135px] truncate"
                   style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
                 >
                   <option value="all">All industries</option>

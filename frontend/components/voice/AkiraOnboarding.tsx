@@ -243,47 +243,62 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
 
           {/* Next-Gen Fluid AI Orb */}
           <div className="relative flex items-center justify-center py-4">
-            <FluidOrb 
-              isSpeaking={isSpeaking} 
-              isAgentSpeaking={isAgentSpeaking} 
-              audioLevel={isAgentSpeaking ? audioLevels.remoteLevel : audioLevels.micLevel} 
+            <FluidOrb
+              isSpeaking={isSpeaking}
+              isAgentSpeaking={isAgentSpeaking}
+              audioLevel={isAgentSpeaking ? audioLevels.remoteLevel : audioLevels.micLevel}
             />
           </div>
 
           {/* Audio Visualizer Integration - Refined Glassmorphic Design */}
-          <div className="w-full max-w-md bg-white/40 backdrop-blur-xl px-6 py-5 rounded-[28px] border border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
-            <AudioVisualizer 
-              room={room} 
-              isConnected={isConnected} 
+          <div className="w-full max-w-md bg-white/40 backdrop-blur-xl px-5 py-4 rounded-[28px] border border-white/50 shadow-[0_8px_32px_rgba(0,0,0,0.04)]">
+            <AudioVisualizer
+              room={room}
+              isConnected={isConnected}
               onLevelsChange={setAudioLevels}
             />
           </div>
 
           {/* Controls - Modern Glassmorphic Design */}
-          <div className="flex items-center gap-4 md:gap-6">
+          <div className="flex items-center gap-5 md:gap-7">
+            {/* Mic Toggle */}
             <button
               onClick={toggleMicrophone}
-              className={`group w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg border ${
-                isMuted
-                  ? "bg-red-500 border-red-400 text-white hover:bg-red-600 scale-95"
-                  : "bg-white/80 border-[var(--color-border)] text-[var(--color-text-primary)] hover:bg-white hover:shadow-xl hover:scale-105"
-              }`}
-              title={isMuted ? "Unmute" : "Mute"}
+              className={`group relative w-10 h-10 cursor-pointer md:w-12 md:h-12 rounded-full flex items-center justify-center 
+    transition-all duration-300 ease-out shadow-md border backdrop-blur-md
+    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-400
+    ${isMuted
+                  ? "bg-red-500/90 border-red-400 text-white hover:bg-red-600 active:scale-90"
+                  : "bg-white/70 border-gray-300 text-gray-800 hover:bg-white hover:shadow-xl hover:scale-110 active:scale-95"
+                }`}
+              title={isMuted ? "Unmute microphone" : "Mute microphone"}
             >
+              {/* Glow effect */}
+              <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition duration-300 bg-gradient-to-tr from-white/20 to-transparent"></span>
+
               {isMuted ? (
-                <MicOff className="w-6 h-6 md:w-7 md:h-7" />
+                <MicOff className="w-5 h-5 md:w-6 md:h-6 transition-transform duration-300 group-hover:rotate-6" />
               ) : (
-                <Mic className="w-6 h-6 md:w-7 md:h-7 group-hover:text-[var(--color-accent)]" />
+                <Mic className="w-5 h-5 md:w-6 md:h-6 transition-all duration-300 group-hover:text-indigo-500 group-hover:scale-110" />
               )}
             </button>
 
+            {/* End Call Button */}
             <button
               onClick={handleEndCall}
-              className="h-14 md:h-16 px-6 md:px-8 rounded-full font-bold flex items-center gap-3 bg-red-500 text-white shadow-lg hover:bg-red-600 hover:shadow-red-500/20 hover:scale-105 transition-all duration-300 border border-red-400/50"
+              className="group relative h-11 md:h-12 px-6 md:px-8 cursor-pointer rounded-full font-semibold flex items-center gap-3
+    bg-gradient-to-r from-red-500 to-red-600 text-white
+    shadow-lg hover:shadow-red-500/30 hover:scale-105 active:scale-95
+    transition-all duration-300 border border-red-400/50
+    focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
               title="End Call"
             >
-              <PhoneOff className="w-5 h-5 md:w-6 md:h-6" />
-              <span className="uppercase tracking-widest text-xs cursor-pointer">
+              {/* Subtle glow */}
+              <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition duration-300 bg-white/10"></span>
+
+              <PhoneOff className="w-5 h-5 md:w-6 md:h-6 transition-transform duration-300 group-hover:-rotate-12" />
+
+              <span className="uppercase tracking-wider text-xs md:text-sm">
                 End Call
               </span>
             </button>

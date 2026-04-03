@@ -149,9 +149,9 @@ export const useLiveKit = (): UseLiveKitReturn => {
   const toggleMicrophone = useCallback(async () => {
     if (room) {
       try {
-        const enabled = !isMuted;
-        await room.localParticipant.setMicrophoneEnabled(enabled);
-        setIsMuted(!enabled);
+        const nextMuted = !isMuted;
+        await room.localParticipant.setMicrophoneEnabled(!nextMuted);
+        setIsMuted(nextMuted);
       } catch (err) {
         debugError('Error toggling microphone:', err);
         setError('Failed to toggle microphone');
