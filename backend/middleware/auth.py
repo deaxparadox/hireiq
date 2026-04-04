@@ -201,9 +201,7 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         "/apiv1/health",
         "/apiv1/ready",
         "/apiv1/livekit/health",
-        "/apiv1/docs",
-        "/apiv1/redoc",
-        "/apiv1/openapi.json",
+        # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
     }
 
     OPTIONAL_AUTH_ROUTES = {

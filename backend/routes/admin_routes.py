@@ -333,8 +333,13 @@ async def get_admin_analytics(request: Request):
 # ============================================
 
 @router.get("/test/db-connection")
-async def test_db_connection():
-    """Test database connection and operations"""
+async def test_db_connection(request: Request):
+    """Test database connection and operations. Debug mode only."""
+    # SEC-6: Restrict to debug mode and require admin auth
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoints disabled")
+    require_admin(request)
+    
     try:
         logger.info(f"🧪 DB_CONNECTION_TEST: Starting comprehensive test")
 
@@ -371,13 +376,12 @@ async def test_db_connection():
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; DB connection tests can fail for expected transport/DB issues.
+        # SEC-6: Remove traceback from response (security - no stack traces to clients)
         logger.error(f"❌ DB_CONNECTION_TEST FAILED: {str(e)}")
-        import traceback
         return {
             "status": "failed",
-            "error": str(e),
+            "error": "Database connection test failed",  # Generic message
             "database_available": False,
-            "traceback": traceback.format_exc()
         }
 
 
@@ -386,8 +390,10 @@ async def test_db_connection():
 # ============================================
 
 @router.get("/metrics/search")
-def get_search_metrics_endpoint():
+def get_search_metrics_endpoint(request: Request):
     """Get search metrics for monitoring key-based vs label-based usage."""
+    # SEC-6: Require admin auth for metrics endpoints
+    require_admin(request)
     from graph.components.search.metrics import get_search_metrics
     metrics = get_search_metrics()
     return metrics.get_summary()
@@ -404,8 +410,10 @@ def reset_search_metrics_endpoint():
 
 
 @router.get("/metrics/fallback")
-def get_fallback_status():
+def get_fallback_status(request: Request):
     """Get current fallback deprecation status and coverage metrics."""
+    # SEC-6: Require admin auth for metrics endpoints
+    require_admin(request)
     from graph.components.search.fallback_config import (
         get_fallback_config,
         check_coverage_and_update_mode,

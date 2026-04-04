@@ -163,9 +163,10 @@ app = FastAPI(
     title="Career Advisor API",
     version=API_VERSION,
     description="AI-powered career discovery platform with user-approved profile management",
-    docs_url="/apiv1/docs",
-    redoc_url="/apiv1/redoc",
-    openapi_url="/apiv1/openapi.json",
+    # SEC-7: Disable API docs in production (only available when DEBUG=True)
+    docs_url="/apiv1/docs" if settings.debug else None,
+    redoc_url="/apiv1/redoc" if settings.debug else None,
+    openapi_url="/apiv1/openapi.json" if settings.debug else None,
 )
 
 # Rate limiter: per-user when authenticated, else per-IP; default 60/min (GET), overridden on heavy routes

@@ -103,9 +103,10 @@ class WebhookService:
             to allow development/testing without signatures.
         """
         if not self.webhook_secret:
-            logger.warning(
+            # SEC-2: Reject webhooks when secret is not configured (security fail-safe)
+            logger.error(
                 "WEBHOOK_SECRET_NOT_CONFIGURED",
-                extra={"detail": "Rejecting webhook — no signature secret configured"}
+                extra={"detail": "Rejecting webhook — set RESEND_WEBHOOK_SECRET to enable"}
             )
             return False
 
