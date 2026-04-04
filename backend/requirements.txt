@@ -142,7 +142,7 @@ ecdsa>=0.19.2          # Fixes CVE-2024-23342, CVE-2026-33936
 pyasn1>=0.6.3          # Fixes CVE-2026-30922
 pygments>=2.20.0       # Fixes CVE-2026-4539
 requests>=2.33.0       # Fixes CVE-2026-25645
-starlette>=0.47.2      # Fixes CVE-2024-47874, CVE-2025-54121
+starlette>=0.37.2,<0.39.0      # Fixes CVE-2024-47874, CVE-2025-54121
 
 # For testing the integration
 pytest>=7.0.0
