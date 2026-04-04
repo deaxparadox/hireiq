@@ -329,19 +329,21 @@ async def chat(message: ChatMessage, request: Request):
     MODIFIED: Includes panel_data for company display in side panel
     """
     try:
-        # Extract user information with comprehensive debugging
+        # SEC-9: Require authentication to prevent unbounded LLM API abuse
         current_user = get_current_user(request)
-        user_id = current_user.id if current_user else None
-        is_auth = is_authenticated(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to use chat")
+        
+        user_id = current_user.id
+        is_auth = True
 
         logger.info(f"\n{'💬' * 80}")
         logger.info(f"💬 CHAT MESSAGE PROCESSING - PENDING SUGGESTIONS MODE")
         logger.info(f"💬 Session ID: {message.session_id}")
         logger.info(f"💬 Message: '{message.content[:100]}...' ({len(message.content)} chars)")
         logger.info(f"💬 Authenticated: {is_auth}")
-        if current_user:
-            logger.info(f"💬 User: {current_user.email}")
-            logger.info(f"💬 User ID: {user_id}")
+        logger.info(f"💬 User: {current_user.email}")
+        logger.info(f"💬 User ID: {user_id}")
         logger.info(f"{'💬' * 80}")
 
         # Validate session ID
@@ -730,6 +732,30 @@ async def chat(message: ChatMessage, request: Request):
         monitor = get_workflow_monitor()
         await monitor.broadcast_complete(thread_id)
 
+        # CI-3: Trigger session summarization in background (debounced)
+        # Only summarize every 10 turns to avoid LLM call on every message
+        # Final summary should be triggered on session close/timeout (not implemented here)
+        turn_count = conversation_context.get('turn_count', 0)
+        should_summarize = (
+            is_auth 
+            and user_id 
+            and turn_count >= 10  # Minimum turns before first summary
+            and turn_count % 10 == 0  # Only every 10th turn
+        )
+        if should_summarize:
+            try:
+                from services.conversation.session_summarizer import summarize_session
+                # Fire and forget - don't block the response
+                asyncio.create_task(summarize_session(
+                    thread_id=thread_id,
+                    messages=messages,
+                    user_id=user_id,
+                ))
+                logger.debug(f"🔄 CI-3: Background summarization triggered for session {thread_id} (turn {turn_count})")
+            except Exception as summ_err:
+                # Don't let summarization errors affect the response
+                logger.warning(f"⚠️ CI-3: Failed to trigger summarization: {summ_err}")
+
         return response
 
     except HTTPException:
@@ -848,3 +874,101 @@ async def clear_conversation(thread_id: str, request: Request):
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.exception("❌ CLEAR_CONVERSATION FAILED")
         raise HTTPException(status_code=500, detail=f"Failed to clear conversation: {str(e)}")
+
+
+# ============================================
+# CI-4: PREFERENCE MANAGEMENT API (M0b Sprint)
+# ============================================
+
+@router.get("/api/user/preferences")
+async def get_user_preferences(request: Request):
+    """
+    Get all active preferences for the current user.
+    
+    Preferences are extracted from conversations (CI-1) and used for scoring (CI-2).
+    Users can view and delete preferences via this API.
+    
+    Returns:
+        List of active user preferences with metadata
+    """
+    try:
+        # Get authenticated user
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        user_id = current_user.id
+        logger.info(f"📋 GET_PREFERENCES: Fetching for user {user_id[:8]}...")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.supabase:
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        
+        # Fetch active preferences
+        result = db_auth_manager.supabase.table("user_preferences").select(
+            "id, preference_type, category, value, sentiment, reason, confidence, created_at"
+        ).eq("user_id", user_id).eq("is_active", True).order(
+            "created_at", desc=True
+        ).execute()
+        
+        preferences = result.data or []
+        logger.info(f"   - Found {len(preferences)} active preference(s)")
+        
+        return {"preferences": preferences}
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("❌ GET_PREFERENCES FAILED")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch preferences: {str(e)}")
+
+
+@router.delete("/api/user/preferences/{preference_id}")
+async def delete_user_preference(preference_id: str, request: Request):
+    """
+    Deactivate a user preference (soft delete).
+    
+    Sets is_active=false so the preference no longer affects scoring.
+    User can only delete their own preferences.
+    
+    Args:
+        preference_id: UUID of the preference to delete
+    
+    Returns:
+        Success status
+    """
+    try:
+        # Get authenticated user
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        user_id = current_user.id
+        logger.info(f"🗑️ DELETE_PREFERENCE: {preference_id} for user {user_id[:8]}...")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.supabase:
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        
+        # Soft delete (set is_active=false)
+        # user_id check ensures users can only delete their own preferences
+        result = db_auth_manager.supabase.table("user_preferences").update(
+            {"is_active": False}
+        ).eq("id", preference_id).eq("user_id", user_id).execute()
+        
+        if not result.data:
+            logger.warning(f"   - Preference not found or access denied")
+            raise HTTPException(status_code=404, detail="Preference not found")
+        
+        logger.info(f"   - Preference deactivated successfully")
+        return {"status": "deleted", "preference_id": preference_id}
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("❌ DELETE_PREFERENCE FAILED")
+        raise HTTPException(status_code=500, detail=f"Failed to delete preference: {str(e)}")

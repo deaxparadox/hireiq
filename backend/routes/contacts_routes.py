@@ -23,10 +23,11 @@ from typing import Any, Dict, List, Optional, Literal
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from config.settings import settings
+from middleware.rate_limit import limiter
 from services.contacts import ContactService, ContactsResponse, get_contact_service
 from models.apply_now import MatchQualityPublic
 from models.api_response import ApiResponse
@@ -169,7 +170,9 @@ def _convert_to_api_response(
 # ============================================
 
 @router.get("/api/companies/{company_id}/contacts", response_model=ApiResponse[ContactsListResponse])
+@limiter.limit("10/minute")  # SEC-9: Apollo/Prospeo have API credit limits
 async def get_company_contacts(
+    request: Request,  # SEC-9: Required for rate limiter
     company_id: str,
     match_quality: MatchQualityPublic = Query(
         ...,

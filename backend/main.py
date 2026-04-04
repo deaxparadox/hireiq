@@ -40,6 +40,7 @@ from typing import Dict, Any, Optional, List
 import logging
 
 from routes import (
+    auth_routes,  # SEC-4: httpOnly cookie session management
     user_interactions_routes,
     portfolio_routes,
     admin_routes,
@@ -163,9 +164,10 @@ app = FastAPI(
     title="Career Advisor API",
     version=API_VERSION,
     description="AI-powered career discovery platform with user-approved profile management",
-    docs_url="/apiv1/docs",
-    redoc_url="/apiv1/redoc",
-    openapi_url="/apiv1/openapi.json",
+    # SEC-7: Disable API docs in production (only available when DEBUG=True)
+    docs_url="/apiv1/docs" if settings.debug else None,
+    redoc_url="/apiv1/redoc" if settings.debug else None,
+    openapi_url="/apiv1/openapi.json" if settings.debug else None,
 )
 
 # Rate limiter: per-user when authenticated, else per-IP; default 60/min (GET), overridden on heavy routes
@@ -178,39 +180,42 @@ app.add_middleware(SecurityHeadersMiddleware)
 # Request size: reject body > 1MB (413) before app reads body
 app.add_middleware(RequestSizeMiddleware)
 app.add_middleware(SlowAPIMiddleware)
-# CORS: allow all origins (allow_credentials must be False when origins are "*")
+# SEC-3: CORS origin restriction - explicit allowed origins only
+_allowed_origins = [settings.frontend_url]
+# Include backend URL for same-origin API docs
+if settings.backend_url:
+    _allowed_origins.append(settings.backend_url)
+# In debug mode, also allow common local dev ports
+if settings.debug:
+    _allowed_origins.extend([
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://localhost:8000",
+    ])
+# Add any additional origins (e.g., Vercel preview URLs)
+_allowed_origins.extend(settings.additional_cors_origins)
+# Deduplicate
+_allowed_origins = list(set(_allowed_origins))
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=_allowed_origins,  # SEC-3: Explicit origins only
+    allow_credentials=True,  # SEC-4: Required for httpOnly cookies
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allow_headers=["*"],
-    expose_headers=["*"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
+    expose_headers=["X-Request-ID"],
 )
 app.add_middleware(GlobalRateLimitMiddleware)  # 100 req/min per IP
 app.add_middleware(ErrorHandlerMiddleware)
 app.add_middleware(AuthenticationMiddleware)
 
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.responses import Response as StarletteResponse
-
-class OptionsPreflightMiddleware(BaseHTTPMiddleware):
-    async def dispatch(self, request, call_next):
-        if request.method == "OPTIONS":
-            return StarletteResponse(status_code=200, headers={
-                "Access-Control-Allow-Origin": "*",
-                "Access-Control-Allow-Methods": "*",
-                "Access-Control-Allow-Headers": "*",
-                "Access-Control-Max-Age": "86400",
-            })
-        return await call_next(request)
-
-app.add_middleware(OptionsPreflightMiddleware)
+# SEC-3: OptionsPreflightMiddleware removed - CORSMiddleware handles OPTIONS with correct origins
 
 # prefix the routers with /apiv1
 api_v1_router = APIRouter(prefix="/apiv1")
 
 # Register routers HERE - AFTER all middleware
+api_v1_router.include_router(auth_routes.router)  # SEC-4: Session management first (no auth required)
 api_v1_router.include_router(user_interactions_routes.router)
 api_v1_router.include_router(portfolio_routes.router)
 api_v1_router.include_router(admin_routes.router)

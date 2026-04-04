@@ -930,6 +930,10 @@ class CompanyTieringService:
         # Story 11 + Sprint 3b Story 2: composite score (weighted formula for Apply Now A/B).
         for tiered_company in result:
             if tiered_company.get("tier") in ("A", "B") and tiered_company.get("has_matching_jobs"):
+                # CI-2: Build context dict with user_preferences for scoring
+                scoring_context = {
+                    "user_preferences": matching_context.get("user_preferences", [])
+                }
                 score, breakdown = compute_apply_now_composite_score(
                     tiered_company,
                     search_context,
@@ -937,6 +941,7 @@ class CompanyTieringService:
                     story2_market_view,
                     story2_profession_key,
                     assessment_data=assessment_data,
+                    context=scoring_context,  # CI-2: Pass preferences for exclusion logic
                 )
                 tiered_company["composite_score"] = score
                 tiered_company["score_breakdown"] = breakdown

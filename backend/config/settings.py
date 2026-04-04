@@ -48,7 +48,8 @@ else:
 
 class Settings(BaseSettings):
     # Security
-    secret_key: str = os.getenv("SECRET_KEY", "dev-secret-change-me")
+    # SEC-1: No hardcoded default - require explicit SECRET_KEY in env
+    secret_key: str = os.getenv("SECRET_KEY", "")
 
     # API Keys
     google_api_key: str = os.getenv("GOOGLE_API_KEY", "")
@@ -73,6 +74,15 @@ class Settings(BaseSettings):
     # Frontend URL for CORS
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
     backend_url: str = os.getenv("BACKEND_URL", "http://localhost:8000")
+
+    # SEC-3: Additional CORS origins (e.g., Vercel preview URLs)
+    @property
+    def additional_cors_origins(self) -> list[str]:
+        """Extra allowed CORS origins (comma-separated). For Vercel preview URLs etc."""
+        raw = os.getenv("ADDITIONAL_CORS_ORIGINS", "")
+        if not raw.strip():
+            return []
+        return [o.strip() for o in raw.split(",") if o.strip()]
 
     # Sentry (error tracking) - optional; disabled when DSN is empty
     sentry_dsn: Optional[str] = os.getenv("SENTRY_DSN_BACKEND", "")
@@ -255,6 +265,7 @@ REQUIRED_ALWAYS = [
     ("GOOGLE_API_KEY", lambda: settings.google_api_key),
     ("SUPABASE_URL", lambda: settings.supabase_url),
     ("SUPABASE_ANON_KEY", lambda: settings.supabase_key),
+    ("SECRET_KEY", lambda: settings.secret_key),  # SEC-1: No hardcoded default
 ]
 
 
@@ -308,10 +319,15 @@ def validate_startup_config() -> None:
         f"  GOOGLE_API_KEY={_mask_value(settings.google_api_key)}",
         f"  SUPABASE_URL={_mask_value(settings.supabase_url)}",
         f"  SUPABASE_ANON_KEY={_mask_value(settings.supabase_key)}",
+        f"  SECRET_KEY={_mask_value(settings.secret_key)}",
         f"  DEBUG={settings.debug}",
         f"  FRONTEND_URL={settings.frontend_url}",
         f"  DATABASE_URL={'set' if settings.database_url else '(empty)'}",
     ]
+    
+    # SEC-1: Prominent warning when DEBUG is enabled
+    if settings.debug:
+        summary.append("  *** WARNING: DEBUG=True — JWT signature verification DISABLED, admin bypass ON ***")
     if settings.supabase_service_key:
         summary.append("  SUPABASE_SERVICE_ROLE_KEY=set (masked)")
     else:

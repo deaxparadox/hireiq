@@ -10,6 +10,7 @@ from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 from services.resume_parser import (
     ALLOWED_EXTENSIONS,
     MAX_FILE_SIZE_BYTES,
@@ -31,6 +32,7 @@ class ApplyResumeMergeBody(BaseModel):
 
 
 @router.post("/user/upload-resume")
+@limiter.limit("5/minute")  # SEC-9: File parsing is CPU-intensive
 async def upload_resume(request: Request, file: UploadFile = File(...)):
     """
     Parse PDF/DOCX resume: local PII extract + redact, then Gemini structural extraction.

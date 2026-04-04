@@ -120,6 +120,7 @@ async def execute_core_search(
     search_input: CoreSearchInput,
     mode: Literal["chat", "browse"],
     user_profile: Optional[Dict] = None,
+    user_preferences: Optional[List[Dict[str, Any]]] = None,
     limit: int = 10,
     thread_id: str = "unknown"
 ) -> CoreSearchResult:
@@ -527,6 +528,7 @@ async def _execute_core_search_impl(
                     "languages": query_context.get("languages"),
                 },
                 "user_profile": user_profile,
+                "user_preferences": user_preferences or [],  # CI-2: Pass user preferences for scoring
             }
 
             tiering_service = CompanyTieringService()

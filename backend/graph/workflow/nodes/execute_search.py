@@ -150,11 +150,13 @@ async def execute_search_node(
         # STEP 2: Call unified search pipeline
         # SAME function as /browse - single source of truth
         # Profile fallback merge happens inside core_search_service
+        # CI-2: Pass user_preferences for scoring adjustments
         # ======================================================================
         result = await execute_core_search(
             search_input=search_input,
             mode="chat",
             user_profile=profile_for_search,
+            user_preferences=state.get("user_preferences", []),  # CI-2: For preference-based exclusions
             limit=10,
             thread_id=thread_id
         )

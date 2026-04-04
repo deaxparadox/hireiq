@@ -201,22 +201,19 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         "/apiv1/health",
         "/apiv1/ready",
         "/apiv1/livekit/health",
-        "/apiv1/docs",
-        "/apiv1/redoc",
-        "/apiv1/openapi.json",
+        # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
     }
 
+    # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
     OPTIONAL_AUTH_ROUTES = {
-        "/apiv1/chat",
-        "/apiv1/chat/initialize",
-        "/apiv1/chat/upload",
-        "/apiv1/api/feedback",
-        "/apiv1/api/bookmarks",
-        "/apiv1/api/reports",
-        "/apiv1/portfolio/generate",
-        "/apiv1/portfolio/regenerate",
-        "/apiv1/portfolio/templates",
-        "/apiv1/portfolio/field-mappings",
+        "/apiv1/chat/initialize",         # Initialize can work without auth (creates anon session)
+        "/apiv1/api/feedback",            # Anonymous feedback allowed
+        "/apiv1/portfolio/templates",     # Template list is public reference data
+        "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
+        "/apiv1/api/schema/industries",   # Industry list is public reference data
+        "/apiv1/api/schema/normalize",    # Normalization is public reference data
+        "/apiv1/auth/session",            # SEC-4: Session creation endpoint (needs JWT in body)
+        "/apiv1/auth/session/verify",     # SEC-4: Session verification (will check cookie)
     }
 
     async def dispatch(self, request: Request, call_next):
@@ -227,11 +224,19 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         if request.method == "OPTIONS":
             return await call_next(request)
 
+        # SEC-4: Check for JWT in either Authorization header or httpOnly cookie
         auth_header = request.headers.get("Authorization")
-        user = None
-
+        cookie_token = request.cookies.get("session_token")
+        
+        # Prefer Authorization header (backward compatibility), fallback to cookie
+        token = None
         if auth_header and auth_header.startswith("Bearer "):
             token = auth_header[7:]
+        elif cookie_token:
+            token = cookie_token
+        
+        user = None
+        if token:
             user = await jwt_validator.validate_token(token)
             if user:
                 logger.info("Authenticated request: %s -> %s", user.email, request.url.path)
@@ -256,11 +261,9 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
             else:
                 logger.warning("Invalid token for request: %s", request.url.path)
 
-        if (
-            request.url.path.startswith("/apiv1/chat")
-            or request.url.path in self.OPTIONAL_AUTH_ROUTES
-            or request.url.path.startswith("/apiv1/api/")
-        ):
+        # SEC-9: Removed /apiv1/chat wildcard and /apiv1/api/ wildcard
+        # Only explicit routes in OPTIONAL_AUTH_ROUTES are now optional-auth
+        if request.url.path in self.OPTIONAL_AUTH_ROUTES:
             request.state.user = user
             request.state.authenticated = user is not None
             return await call_next(request)

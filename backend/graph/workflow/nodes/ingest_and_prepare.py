@@ -80,9 +80,25 @@ async def ingest_and_prepare_node(
                 logger.warning(f"[{thread_id}] Long-term memory load skipped: {mem_err}")
                 state["user_fact_sheet"] = {}
                 state["previous_sessions"] = []
+
+            # CI-2: Load active user preferences from database
+            try:
+                from utils.db_auth import db_auth_manager
+                
+                prefs_result = db_auth_manager.supabase.table("user_preferences").select(
+                    "preference_type, category, value, sentiment, company_id, reason"
+                ).eq("user_id", uid).eq("is_active", True).execute()
+                
+                state["user_preferences"] = prefs_result.data or []
+                if prefs_result.data:
+                    logger.info(f"[{thread_id}] CI-2: Loaded {len(prefs_result.data)} active preference(s)")
+            except Exception as pref_err:
+                logger.warning(f"[{thread_id}] Preference loading skipped: {pref_err}")
+                state["user_preferences"] = []
         else:
             state["user_fact_sheet"] = {}
             state["previous_sessions"] = []
+            state["user_preferences"] = []
 
         # Get user service
         user_service = get_user_service()

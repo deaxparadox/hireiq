@@ -672,6 +672,7 @@ def compute_apply_now_composite_score(
     market_view: Any,
     profession_key: Optional[str],
     assessment_data: Optional[Dict[str, Any]] = None,
+    context: Optional[Dict[str, Any]] = None,
 ) -> Tuple[int, Dict[str, Any]]:
     """Compute weighted composite score (0-100) for tiered Apply Now company."""
     if _deal_breaker_hit(company, user_profile.get("deal_breakers") or []):
@@ -768,6 +769,44 @@ def compute_apply_now_composite_score(
     )
     final = max(0, min(100, int(round(raw * 100))))
 
+    # CI-2: Apply preference-based adjustments (M0b Sprint)
+    # If user has explicit exclusions or negative company reactions, set score to 0
+    preference_penalty_applied = False
+    preference_penalty_reason = None
+    
+    if context:
+        user_preferences = context.get("user_preferences", [])
+        company_industry = (company.get("industry") or "").lower()
+        company_type = (company.get("company_type") or "").lower()
+        company_id = company.get("id")
+        
+        for pref in user_preferences:
+            pref_type = pref.get("preference_type")
+            
+            # Exclusion: if user excluded this industry/company_type, set score to 0
+            if pref_type == "exclusion":
+                category = pref.get("category", "")
+                value = pref.get("value", "").lower()
+                
+                if category == "industry" and value in company_industry:
+                    final = 0
+                    preference_penalty_applied = True
+                    preference_penalty_reason = f"excluded_industry:{value}"
+                    break
+                elif category == "company_type" and value in company_type:
+                    final = 0
+                    preference_penalty_applied = True
+                    preference_penalty_reason = f"excluded_company_type:{value}"
+                    break
+            
+            # Company reaction: if user rejected this specific company, exclude it
+            if pref_type == "company_reaction" and pref.get("sentiment") == "negative":
+                if pref.get("company_id") == company_id:
+                    final = 0
+                    preference_penalty_applied = True
+                    preference_penalty_reason = f"negative_company_reaction:{company.get('name', 'unknown')}"
+                    break
+
     breakdown = {
         **components,
         "null_components": null_components,
@@ -777,5 +816,7 @@ def compute_apply_now_composite_score(
         "raw_weighted_01": round(raw, 4),
         "dominant_industry_key": dom_industry or None,
         "weights": weights_dict,
+        "preference_penalty_applied": preference_penalty_applied,
+        "preference_penalty_reason": preference_penalty_reason,
     }
     return final, breakdown

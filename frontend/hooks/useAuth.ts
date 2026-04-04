@@ -54,15 +54,49 @@ export const useAuth = (): UseAuthReturn => {
       setUser(session?.user ?? null)
       setLoading(false)
 
-      // TD1-6: Maintain a single token source for backend calls (localStorage.auth_token).
-      // Supabase refreshes session tokens automatically; we mirror the current access_token.
+      // SEC-4: Exchange Supabase JWT for httpOnly cookie
       try {
         if (typeof window !== 'undefined') {
           const token = session?.access_token
           if (token && typeof token === 'string' && token.trim()) {
+            // Store in localStorage as backup (for backward compatibility)
             localStorage.setItem('auth_token', token)
+            
+            // SEC-4: Exchange JWT for httpOnly cookie
+            const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
+            try {
+              const response = await fetch(`${backendUrl}/apiv1/auth/session`, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                credentials: 'include', // Required to receive cookies
+                body: JSON.stringify({ supabase_jwt: token }),
+              })
+              
+              if (response.ok) {
+                debugLog('SEC-4: Session cookie created successfully')
+              } else {
+                debugError('SEC-4: Failed to create session cookie:', await response.text())
+              }
+            } catch (cookieError) {
+              debugError('SEC-4: Error creating session cookie:', cookieError)
+              // Non-fatal - API calls can still use localStorage token
+            }
           } else {
             localStorage.removeItem('auth_token')
+            
+            // SEC-4: Delete session cookie on logout
+            const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
+            try {
+              await fetch(`${backendUrl}/apiv1/auth/session`, {
+                method: 'DELETE',
+                credentials: 'include',
+              })
+              debugLog('SEC-4: Session cookie deleted')
+            } catch (deleteCookieError) {
+              debugError('SEC-4: Error deleting session cookie:', deleteCookieError)
+            }
           }
         }
       } catch (e) {
