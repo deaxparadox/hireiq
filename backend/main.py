@@ -36,6 +36,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 import asyncio
+import httpx
 from typing import Dict, Any, Optional, List
 import logging
 
@@ -88,6 +89,7 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel, Field
 # Force core.llm import to initialize grounded search at startup
 print("🔍 MAIN: Importing core.llm to initialize grounded search configuration...")
+from core.llm import llm  # noqa: F401 — imported for side-effect (genai.configure)
 print("✅ MAIN: core.llm imported successfully")
 
 # Import profile utilities with fallback (used in startup log and chat flow)
@@ -126,6 +128,7 @@ from middleware.request_size import RequestSizeMiddleware
 
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
+from postgrest.exceptions import APIError as PostgrestAPIError
 import os
 
 logger = logging.getLogger(__name__)
