@@ -84,7 +84,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               </Link>
               <Link
                 href="/app"
-                className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
+                className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--landing-accent)',
                   color: 'var(--landing-cta-text)',
@@ -97,7 +97,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           ) : (
             <Link
               href="/app"
-              className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
+              className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--landing-accent)',
                 color: 'var(--landing-cta-text)',
@@ -167,14 +167,23 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           }}
         >
           <Link href="#help" className="no-underline text-inherit hover:text-white transition-colors">Help</Link>
+          <span className="opacity-30">·</span>
           <Link href="#status" className="no-underline text-inherit hover:text-white transition-colors">Status</Link>
+          <span className="opacity-30">·</span>
           <Link href="/about" className="no-underline text-inherit hover:text-white transition-colors">About</Link>
+          <span className="opacity-30">·</span>
           <Link href="#careers" className="no-underline text-inherit hover:text-white transition-colors">Careers</Link>
+          <span className="opacity-30">·</span>
           <Link href="#press" className="no-underline text-inherit hover:text-white transition-colors">Press</Link>
+          <span className="opacity-30">·</span>
           <Link href="#blog" className="no-underline text-inherit hover:text-white transition-colors">Blog</Link>
+          <span className="opacity-30">·</span>
           <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
+          <span className="opacity-30">·</span>
           <Link href="#rules" className="no-underline text-inherit hover:text-white transition-colors">Rules</Link>
+          <span className="opacity-30">·</span>
           <Link href="#terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
+          <span className="opacity-30">·</span>
           <Link href="#tts" className="no-underline text-inherit hover:text-white transition-colors">Text to speech</Link>
         </div>
         <div
@@ -186,8 +195,11 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           }}
         >
           <Link href="/about" className="no-underline text-inherit hover:text-white transition-colors">About</Link>
+          <span className="opacity-30">·</span>
           <Link href="#help" className="no-underline text-inherit hover:text-white transition-colors">Help</Link>
+          <span className="opacity-30">·</span>
           <Link href="#terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
+          <span className="opacity-30">·</span>
           <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
         </div>
       </footer>

@@ -8,7 +8,7 @@ import { useToast } from '../ui/Toast';
 import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { Virtuoso } from 'react-virtuoso';
+import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
@@ -95,6 +95,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     return () => clearInterval(interval);
   }, [hasMessages]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const virtuosoRef = useRef<VirtuosoHandle>(null);
 
   // Fetch user's saved companies - extracted to allow re-syncing on errors
   const fetchSavedCompanies = useCallback(async () => {
@@ -163,7 +164,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
   }, [fileUploadTrigger]);
 
-  // TD1-8: Message list auto-scroll is handled by Virtuoso (followOutput).
+  // No manual scroll needed — followOutput handles everything since
+  // the typing indicator is now part of the data array.
+
+  // Build combined items: messages + typing placeholder (if typing)
+  const chatItems = React.useMemo(() => {
+    const items: Array<{ type: 'message'; data: typeof messages[0] } | { type: 'typing' }> = 
+      messages.map(m => ({ type: 'message' as const, data: m }));
+    if (isTyping) {
+      items.push({ type: 'typing' as const });
+    }
+    return items;
+  }, [messages, isTyping]);
 
   const handleSend = async () => {
     if (!inputValue.trim() || !sessionId) return;
@@ -369,19 +381,28 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Chat Messages Area - Only visible when there are messages */}
       {hasMessages && (
-        <div className="flex-1 overflow-y-auto chat-messages-container chat-messages-enter">
-          <div className="max-w-4xl mx-auto px-6 py-8">
-            {/* TD1-8: Virtualize message list to avoid DOM bloat on long chats. */}
-            <div className="h-full">
+        <div className="flex-1 flex flex-col overflow-hidden chat-messages-container chat-messages-enter">
+          {/* Scrollable messages area */}
+          <div className="flex-1 min-h-0 overflow-hidden scrollbar-none">
+            <div className="max-w-3xl mx-auto px-6 pt-8 h-full">
               <Virtuoso
-                data={messages}
-                followOutput="smooth"
-                initialTopMostItemIndex={Math.max(0, messages.length - 1)}
-                itemContent={(index, message) => {
-                  // Hide actions on the first bot message (welcome message)
+                ref={virtuosoRef}
+                data={chatItems}
+                followOutput={() => 'smooth'}
+                initialTopMostItemIndex={Math.max(0, chatItems.length - 1)}
+                atBottomThreshold={150}
+                itemContent={(index, item) => {
+                  if (item.type === 'typing') {
+                    return (
+                      <div className="mt-6 pb-4">
+                        <TypingIndicator progress={progress} />
+                      </div>
+                    );
+                  }
+                  const message = item.data;
                   const isWelcomeMessage = index === 0 && message.type === 'bot';
                   return (
-                    <div className={index === 0 ? '' : 'mt-4'}>
+                    <div className={index === 0 ? '' : 'mt-6'}>
                       <MessageBubble
                         key={message.id || index}
                         message={message}
@@ -392,7 +413,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                         savedCompanyIds={savedCompanyIds}
                         onSendMessage={(msg) => {
                           setInputValue(msg);
-                          // Auto-send the message
                           setTimeout(() => {
                             sendMessage(msg);
                           }, 100);
@@ -403,14 +423,28 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   );
                 }}
                 components={{
-                  Footer: () =>
-                    isTyping ? (
-                      <div className="mt-8">
-                        <TypingIndicator progress={progress} />
-                      </div>
-                    ) : null,
+                  Footer: () => <div className="pb-4" />,
                 }}
                 style={{ height: '100%' }}
+              />
+            </div>
+          </div>
+
+          {/* Input pinned at bottom — blends seamlessly with page */}
+          <div className="flex-shrink-0 z-20 chat-input-enter" style={{ backgroundColor: 'var(--landing-bg)' }}>
+            <div className="max-w-3xl mx-auto px-4 md:px-6 pb-4 md:pb-6 pt-3">
+              <ChatInput
+                value={inputValue}
+                onChange={setInputValue}
+                onSend={handleSend}
+                onKeyPress={handleKeyPress}
+                disabled={!sessionId}
+                isLarge={false}
+                placeholder={
+                  sessionId
+                    ? "Ask anything..."
+                    : "Initializing..."
+                }
               />
             </div>
           </div>
@@ -486,26 +520,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               </div>
             </div>
           </div>
-        </div>
-      )}
-
-      {/* Chat Input Positioning - Only for conversation mode */}
-      {hasMessages && (
-        <div className="absolute bottom-3 md:bottom-5 left-1/2 transform -translate-x-1/2 z-20 w-full max-w-4xl px-3 md:px-6 chat-input-enter">
-          <div className="chat-input-backdrop absolute inset-0 -z-10 rounded-2xl" />
-          <ChatInput
-            value={inputValue}
-            onChange={setInputValue}
-            onSend={handleSend}
-            onKeyPress={handleKeyPress}
-            disabled={!sessionId}
-            isLarge={false}
-            placeholder={
-              sessionId
-                ? "Ask anything..."
-                : "Initializing..."
-            }
-          />
         </div>
       )}
 

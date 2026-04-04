@@ -3,6 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import LandingLayout from './LandingLayout';
 
 export default function LandingPage() {
@@ -10,45 +11,80 @@ export default function LandingPage() {
     <LandingLayout currentPage="home">
       <main className="flex flex-1 items-stretch min-h-0 overflow-hidden">
         <div
-          className="flex flex-col justify-center shrink-0 pr-4 mt-20 gap-4"
+          className="flex flex-col justify-center shrink-0 pr-4 mt-10 gap-6"
           style={{
             paddingLeft: 'var(--landing-pad)',
-            width: 'clamp(380px, 48%, 800px)',
+            width: 'clamp(450px, 52%, 850px)',
           }}
         >
-          <h1
+          <motion.h1
             className="font-normal"
+            initial="hidden"
+            animate="visible"
+            variants={{
+              visible: {
+                transition: {
+                  staggerChildren: 0.05,
+                  delayChildren: 0.2,
+                },
+              },
+            }}
             style={{
               color: 'var(--landing-text)',
-              fontSize: 'clamp(48px, 6.2vw, 72px)',
-              lineHeight: 1.02,
-              marginBottom: '1rem',
+              fontSize: 'clamp(44px, 6.5vw, 84px)',
+              lineHeight: 1.05,
+              marginBottom: '0.5rem',
+              fontFamily: 'var(--font-family-serif)',
+              letterSpacing: '-0.02em',
             }}
           >
-            Never apply <br />
-            to a random job again
-          </h1>
+            {"Never apply ".split("").map((char, index) => (
+              <motion.span
+                key={`line1-${index}`}
+                variants={{
+                  hidden: { opacity: 0, y: 5 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: 0.1 }}
+              >
+                {char}
+              </motion.span>
+            ))}
+            <br />
+            {"to a random job again".split("").map((char, index) => (
+              <motion.span
+                key={`line2-${index}`}
+                variants={{
+                  hidden: { opacity: 0, y: 5 },
+                  visible: { opacity: 1, y: 0 },
+                }}
+                transition={{ duration: 0.1 }}
+              >
+                {char}
+              </motion.span>
+            ))}
+          </motion.h1>
 
           <p
             style={{
               color: 'var(--landing-text-muted)',
-              fontSize: 'clamp(16px, 1.5vw, 20px)',
-              lineHeight: 1.55,
-              marginBottom: '1.8rem',
-              maxWidth: '820px',
+              fontSize: 'clamp(18px, 1.6vw, 22px)',
+              lineHeight: 1.5,
+              marginBottom: '1.2rem',
+              maxWidth: '680px',
             }}
           >
             Trajectry is an AI agent that understands you and the labor market.
             It will target the right‑fit companies and the people who can hire you.
           </p>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-4">
             <Link
               href="/app"
-              className="rounded-xl font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
+              className="rounded-full font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
               style={{
                 fontSize: '18px',
-                padding: '9px 18px',
+                padding: '12px 28px',
                 backgroundColor: 'var(--landing-cta-bg)',
                 color: 'var(--landing-cta-text)',
               }}
@@ -57,10 +93,10 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/app?view=profile"
-              className="rounded-xl font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
+              className="rounded-full font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
               style={{
                 fontSize: '18px',
-                padding: '9px 18px',
+                padding: '12px 28px',
                 backgroundColor: 'var(--landing-bg)',
                 color: 'var(--landing-text)',
                 borderColor: 'var(--landing-border)',

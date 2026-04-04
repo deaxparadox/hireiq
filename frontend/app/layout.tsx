@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Figtree, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 
@@ -9,13 +9,25 @@ const figtree = Figtree({
   variable: "--font-figtree",
   weight: ["400", "500", "600", "700"],
 });
+
+const sourceSerif = Source_Serif_4({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-serif",
+  weight: ["400", "600", "700"],
+});
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
 
 export const metadata: Metadata = {
-  title: "Career Advisor",
+  title: "Trajectry",
   description: "AI-powered career discovery platform",
+  icons: {
+    icon: '/Twhite.png',
+    shortcut: '/Twhite.png',
+    apple: '/Twhite.png',
+  },
 };
 
 export default function RootLayout({
@@ -24,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={figtree.variable}>
+    <html lang="en" className={`${figtree.variable} ${sourceSerif.variable}`}>
       <body className="antialiased">
         <PostHogProvider>
           <PostHogPageView />

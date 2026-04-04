@@ -80,13 +80,13 @@ const ChatInput: React.FC<ChatInputProps> = ({
           onClick={onSend}
           disabled={disabled || !hasContent}
           className={`
-            flex-shrink-0 rounded-xl
+            flex-shrink-0 rounded-full cursor-pointer
             transition-all duration-300 ease-out
             transform active:scale-95
             ${isLarge ? 'p-3' : 'p-2.5'}
             ${hasContent && !disabled
               ? 'send-button-upward hover:shadow-lg hover:-translate-y-0.5'
-              : 'send-button-upward-inactive'
+              : 'send-button-upward-inactive cursor-default'
             }
           `}
           title="Send message (Enter)"

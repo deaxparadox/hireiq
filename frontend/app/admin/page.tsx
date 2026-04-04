@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { debugLog, debugError } from '@/lib/debugLog';
 import { apiClient } from '@/lib/apiClient';
@@ -11,6 +12,7 @@ import {
   BarChart3,
   Shield,
   ArrowLeft,
+  ArrowRight,
   RefreshCw,
   AlertTriangle,
   CheckCircle2,
@@ -18,6 +20,7 @@ import {
   UserPlus
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 interface Analytics {
   users: {
@@ -112,9 +115,8 @@ export default function AdminDashboard() {
   if (authLoading || !authChecked) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 animate-spin text-[var(--color-accent)]" />
-          <span className="text-gray-500">Verifying admin access...</span>
+        <div className="flex flex-col items-center gap-6 text-center">
+          <LoadingSpinner text="Connecting to Command Center..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -123,207 +125,284 @@ export default function AdminDashboard() {
   if (userRole !== 'admin') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500">Access denied. Redirecting...</div>
+        <div className="flex flex-col items-center gap-4 text-center max-w-md p-8 border border-gray-200 rounded-2xl bg-white shadow-sm">
+          <Shield className="w-8 h-8 text-red-500" strokeWidth={1.5} />
+          <h2 className="text-lg font-semibold tracking-wide text-gray-900">Clearance Required</h2>
+          <p className="text-sm text-gray-500">Access denied. Your credentials do not possess the required clearance level for this sector.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-4">
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-[var(--color-accent)]/20">
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Header */}
+        <header className="sticky top-0 bg-white border-b border-gray-200 z-50">
+          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center">
+                <Image
+                  src="/Tlogo1.png"
+                  alt="Trajectry Logo"
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 object-contain hover:opacity-90 transition-opacity"
+                  priority
+                />
+              </Link>
+              <div className="h-4 w-px bg-gray-300" />
+              <h1 className="text-[15px] font-semibold tracking-wide text-gray-900">Command Center</h1>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <button
+                onClick={fetchAnalytics}
+                disabled={loading}
+                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all active:scale-95 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={2} />
+                {loading ? 'Syncing...' : 'Sync Data'}
+              </button>
+
               <Link
                 href="/app"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
               >
-                <ArrowLeft className="w-5 h-5" />
-                <span>Back to App</span>
+                <span>Exit Admin</span>
+                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
               </Link>
-              <div className="h-6 w-px bg-gray-300" />
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-[var(--color-accent)]" />
-                <h1 className="text-xl font-semibold text-gray-900">Admin Dashboard</h1>
-              </div>
-            </div>
-            <button
-              onClick={fetchAnalytics}
-              disabled={loading}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Error Banner */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-red-600" />
-            <span className="text-red-800">{error}</span>
-          </div>
-        )}
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-[var(--color-accent-light)] rounded-lg">
-                <Users className="w-5 h-5 text-[var(--color-accent)]" />
-              </div>
-              <span className="text-sm font-medium text-gray-600">Total Users</span>
-            </div>
-            <div className="text-3xl font-bold text-gray-900">
-              {loading ? '...' : analytics?.users.total || 0}
-            </div>
-            <div className="mt-2 text-sm text-gray-500">
-              {analytics?.users.admins || 0} admins, {analytics?.users.regular_users || 0} users
             </div>
           </div>
+        </header>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <CheckCircle2 className="w-5 h-5 text-green-600" />
-              </div>
-              <span className="text-sm font-medium text-gray-600">Active (7 days)</span>
+        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-10">
+          {/* Error Banner */}
+          {error && (
+            <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3 shadow-sm">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <span className="text-red-800 text-sm">{error}</span>
             </div>
-            <div className="text-3xl font-bold text-gray-900">
-              {loading ? '...' : analytics?.users.active_last_7_days || 0}
-            </div>
-            <div className="mt-2 text-sm text-gray-500">
-              Users who signed in recently
-            </div>
-          </div>
+          )}
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <UserPlus className="w-5 h-5 text-blue-600" />
+          {/* Top Level Metrics */}
+          <div className="mb-12">
+            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Platform Metrics</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Card 1 */}
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-[var(--color-accent)]/10 transition-colors" />
+                <div className="relative z-10 flex justify-between items-start mb-4">
+                  <span className="text-sm font-medium text-gray-500">Total Pipeline Users</span>
+                  <Users className="w-4 h-4 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
+                </div>
+                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                  {loading ? '--' : analytics?.users.total || 0}
+                </div>
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-gray-400" />
+                  {analytics?.users.admins || 0} admins, {analytics?.users.regular_users || 0} members
+                </div>
               </div>
-              <span className="text-sm font-medium text-gray-600">New Users (7 days)</span>
-            </div>
-            <div className="text-3xl font-bold text-gray-900">
-              {loading ? '...' : analytics?.users.new_last_7_days || 0}
-            </div>
-            <div className="mt-2 text-sm text-gray-500">
-              Recent sign-ups
-            </div>
-          </div>
 
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 bg-amber-100 rounded-lg">
-                <ScrollText className="w-5 h-5 text-amber-600" />
+              {/* Card 2 */}
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-green-100 transition-colors" />
+                <div className="relative z-10 flex justify-between items-start mb-4">
+                  <span className="text-sm font-medium text-gray-500">Weekly Active</span>
+                  <CheckCircle2 className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
+                </div>
+                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                   {loading ? '--' : analytics?.users.active_last_7_days || 0}
+                </div>
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
+                   <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500/50" />
+                   Active in last 7 days
+                </div>
               </div>
-              <span className="text-sm font-medium text-gray-600">Audit Events</span>
-            </div>
-            <div className="text-3xl font-bold text-gray-900">
-              {loading ? '...' : analytics?.audit_logs.total_events || 0}
-            </div>
-            <div className="mt-2 text-sm text-gray-500">
-              Total logged actions
-            </div>
-          </div>
-        </div>
 
-        {/* Quick Links */}
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Admin Tools</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <Link
-            href="/admin/users"
-            className="bg-white rounded-xl border border-gray-200 p-6 hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all group"
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-[var(--color-accent-light)] rounded-lg group-hover:bg-[var(--color-accent-light)] transition-colors">
-                <Users className="w-6 h-6 text-[var(--color-accent)]" />
+              {/* Card 3 */}
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-blue-100 transition-colors" />
+                <div className="relative z-10 flex justify-between items-start mb-4">
+                  <span className="text-sm font-medium text-gray-500">New Sign-ups</span>
+                  <UserPlus className="w-4 h-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                </div>
+                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                   {loading ? '--' : analytics?.users.new_last_7_days || 0}
+                </div>
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500/50" />
+                  Growth this week
+                </div>
               </div>
-              <div>
-                <h3 className="font-semibold text-gray-900">User Management</h3>
-                <p className="text-sm text-gray-500">View all users, manage roles</p>
-              </div>
-            </div>
-          </Link>
 
-          <Link
-            href="/admin/audit-logs"
-            className="bg-white rounded-xl border border-gray-200 p-6 hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all group"
-          >
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-amber-100 rounded-lg group-hover:bg-amber-200 transition-colors">
-                <ScrollText className="w-6 h-6 text-amber-600" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-900">Audit Logs</h3>
-                <p className="text-sm text-gray-500">View admin activity history</p>
-              </div>
-            </div>
-          </Link>
-
-          <div className="bg-white rounded-xl border border-gray-200 p-6 opacity-50 cursor-not-allowed">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-gray-100 rounded-lg">
-                <BarChart3 className="w-6 h-6 text-gray-400" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-gray-500">Analytics</h3>
-                <p className="text-sm text-gray-400">Coming soon</p>
+              {/* Card 4 */}
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-amber-100 transition-colors" />
+                <div className="relative z-10 flex justify-between items-start mb-4">
+                  <span className="text-sm font-medium text-gray-500">Access Logs</span>
+                  <ScrollText className="w-4 h-4 text-gray-400 group-hover:text-amber-600 transition-colors" />
+                </div>
+                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                   {loading ? '--' : analytics?.audit_logs.total_events || 0}
+                </div>
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500/50" />
+                  Total recorded actions
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        {/* System Status */}
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">System Status</h2>
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-center gap-3">
-              <div className={`w-3 h-3 rounded-full ${analytics?.system.database_configured ? 'bg-green-500' : 'bg-red-500'}`} />
-              <span className="text-sm text-gray-600">
-                Database: {analytics?.system.database_configured ? 'Connected' : 'Not Connected'}
-              </span>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className={`w-3 h-3 rounded-full ${analytics?.system.debug_mode ? 'bg-amber-500' : 'bg-green-500'}`} />
-              <span className="text-sm text-gray-600">
-                Mode: {analytics?.system.debug_mode ? 'Debug' : 'Production'}
-              </span>
-            </div>
-          </div>
-        </div>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+            {/* Quick Links (2 columns) */}
+            <div className="lg:col-span-2">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest">Control Modules</h2>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Link
+                  href="/admin/users"
+                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 cursor-pointer"
+                >
+                  <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-[var(--color-accent)]/10 group-hover:border-[var(--color-accent)]/20 transition-colors group-hover:scale-110 duration-300">
+                    <Users className="w-5 h-5 text-gray-400 group-hover:text-[var(--color-accent)]" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-base font-semibold text-gray-900 mb-1">User Directory</h3>
+                  <p className="text-sm text-gray-500 line-clamp-2">Manage accounts, assign roles, and handle user support requests.</p>
+                </Link>
 
-        {/* Recent Activity */}
-        {analytics?.audit_logs.recent_actions && analytics.audit_logs.recent_actions.length > 0 && (
-          <>
-            <h2 className="text-lg font-semibold text-gray-900 mb-4 mt-8">Recent Activity</h2>
-            <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-              <div className="divide-y divide-gray-100">
-                {analytics.audit_logs.recent_actions.slice(0, 5).map((action: any, index: number) => (
-                  <div key={index} className="p-4 flex items-center gap-4">
-                    <div className="p-2 bg-gray-100 rounded-lg">
-                      <Clock className="w-4 h-4 text-gray-600" />
-                    </div>
-                    <div className="flex-1">
-                      <div className="text-sm font-medium text-gray-900">{action.action}</div>
-                      <div className="text-xs text-gray-500">
-                        by {action.actor?.email} on {action.target?.type}
+                <Link
+                  href="/admin/audit-logs"
+                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 cursor-pointer"
+                >
+                  <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-amber-50 group-hover:border-amber-200 transition-colors group-hover:scale-110 duration-300">
+                    <ScrollText className="w-5 h-5 text-gray-400 group-hover:text-amber-600" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-base font-semibold text-gray-900 mb-1">Security Ledger</h3>
+                  <p className="text-sm text-gray-500 line-clamp-2">Review comprehensive audit trails of all administrative actions.</p>
+                </Link>
+
+                <div className="group flex flex-col p-6 bg-gray-50 border border-gray-200 rounded-2xl opacity-60 cursor-not-allowed">
+                  <div className="mb-2 w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center">
+                    <BarChart3 className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
+                  </div>
+                  <h3 className="text-base font-semibold text-gray-500 mb-1">Deep Analytics</h3>
+                  <p className="text-sm text-gray-400 line-clamp-2">Advanced reporting and forecasting. (Module inactive)</p>
+                </div>
+              </div>
+            </div>
+
+            {/* System Status (1 column) */}
+            <div className="lg:col-span-1">
+               <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Infrastructure</h2>
+               <div className="bg-white border border-gray-200 shadow-sm rounded-2xl px-6 py-1 h-[calc(100%-3rem)] flex flex-col justify-center gap-6">
+                 <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`flex items-center justify-center w-8 h-8 rounded-full ${analytics?.system.database_configured ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
+                         <CheckCircle2 className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">Database Link</div>
+                        <div className="text-xs text-gray-500">{analytics?.system.database_configured ? 'Operational' : 'Disconnected'}</div>
                       </div>
                     </div>
-                    <div className="text-xs text-gray-400">
-                      {new Date(action.timestamp).toLocaleString()}
+                    {analytics?.system.database_configured ? (
+                       <span className="px-2 py-1 rounded-md bg-green-50 text-green-700 border border-green-200 text-[10px] font-bold uppercase tracking-wider">Online</span>
+                    ) : (
+                       <span className="px-2 py-1 rounded-md bg-red-50 text-red-700 border border-red-200 text-[10px] font-bold uppercase tracking-wider">Fault</span>
+                    )}
+                 </div>
+
+                 <div className="w-full h-px bg-gray-100" />
+
+                 <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className={`flex items-center justify-center w-8 h-8 rounded-full ${analytics?.system.debug_mode ? 'bg-amber-100 text-amber-600' : 'bg-blue-100 text-blue-600'}`}>
+                         <Shield className="w-4 h-4" />
+                      </div>
+                      <div>
+                         <div className="text-sm font-medium text-gray-900">Environment</div>
+                         <div className="text-xs text-gray-500">{analytics?.system.debug_mode ? 'Debug Mode' : 'Production'}</div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                    <span className={`px-2 py-1 rounded-md border text-[10px] font-bold uppercase tracking-wider ${analytics?.system.debug_mode ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>
+                      {analytics?.system.debug_mode ? 'Warn' : 'Secure'}
+                    </span>
+                 </div>
+               </div>
+            </div>
+          </div>
+
+          {/* Recent Activity */}
+          {analytics?.audit_logs.recent_actions && analytics.audit_logs.recent_actions.length > 0 && (
+            <div>
+              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Live Event Stream</h2>
+              <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] text-gray-500 uppercase tracking-widest">
+                        <th className="px-6 py-4 font-semibold w-12 text-center"></th>
+                        <th className="px-2 py-4 font-semibold">Event Activity</th>
+                        <th className="px-6 py-4 font-semibold">Actor</th>
+                        <th className="px-6 py-4 font-semibold text-right">Timestamp</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {analytics.audit_logs.recent_actions.slice(0, 5).map((action: any, index: number) => (
+                        <tr key={index} className="hover:bg-gray-50/80 transition-colors group cursor-pointer">
+                          <td className="px-4 sm:px-6 py-3 whitespace-nowrap w-12 text-center">
+                            <div className="inline-flex w-8 h-8 rounded-full bg-gray-50 border border-gray-200 items-center justify-center group-hover:bg-white group-hover:border-gray-300 transition-colors shadow-sm">
+                              <Clock className="w-3.5 h-3.5 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
+                            </div>
+                          </td>
+                          <td className="px-2 py-3 whitespace-nowrap">
+                            <div className="flex items-center gap-3">
+                              <span className="text-[13px] font-semibold text-gray-900 tracking-tight">
+                                {action.action}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md text-[9px] uppercase font-bold bg-blue-50 text-blue-600 tracking-wider border border-blue-100/50">
+                                {action.target?.type || 'SYSTEM'}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-3 whitespace-nowrap">
+                            <div className="flex items-center gap-2">
+                              <div className="w-5 h-5 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-500 uppercase">
+                                {action.actor?.email?.charAt(0) || 'S'}
+                              </div>
+                              <span className="text-[13px] text-gray-600 font-medium">
+                                {action.actor?.email || 'System User'}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-3 whitespace-nowrap text-right">
+                            <div className="flex flex-col items-end">
+                              <span className="text-[12px] font-medium text-gray-700">
+                                {new Date(action.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
+                              </span>
+                              <span className="text-[11px] font-mono text-gray-400 mt-0.5 tracking-tight group-hover:text-gray-500 transition-colors">
+                                {new Date(action.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                              </span>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="bg-gray-50/50 p-3 text-center border-t border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
+                   <Link href="/admin/audit-logs" className="block text-xs text-[var(--color-accent)] hover:text-[var(--color-accent)]/80 transition-colors font-medium">
+                      View Full History &rarr;
+                   </Link>
+                </div>
               </div>
             </div>
-          </>
-        )}
-      </main>
+          )}
+        </main>
+      </div>
     </div>
   );
 }
