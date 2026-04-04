@@ -354,6 +354,12 @@ class ConversationState(TypedDict):
     # ============================================
     refinement_keywords: Optional[List[str]]
 
+    # ============================================
+    # CONVERSATION INTELLIGENCE FIELDS (M0b Sprint - CI-2)
+    # User preferences extracted from conversations for personalization
+    # ============================================
+    user_preferences: Optional[List[Dict[str, Any]]]  # Active user preferences from user_preferences table
+
 
 # Helper functions for working with enhanced state structure
 
