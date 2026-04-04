@@ -373,7 +373,13 @@ class OntologyCache:
                 parent_field_name="parent_field"
             )
 
-            self.education_taxonomy = {"fields": flattened_fields}
+            self.education_taxonomy = {
+                "fields": flattened_fields,
+                "modern_certifications": raw_data.get('modern_certifications', {}),
+                "alternative_education_pathways": raw_data.get('alternative_education_pathways', {}),
+                "emerging_educational_fields": raw_data.get('emerging_educational_fields', {}),
+                "regional_specializations": raw_data.get('regional_specializations', {}),
+            }
             top_level = len(raw_fields)
             nested = len(flattened_fields) - top_level
             logger.info(f"   ✅ Education taxonomy: {top_level:,} top-level + {nested:,} nested = {len(flattened_fields):,} total")
@@ -429,6 +435,18 @@ class OntologyCache:
                 parent_field_name="parent_abbreviation"
             )
 
+            # Tag entries with source priority for synonym building.
+            # Higher priority sources override lower in synonym collisions.
+            # Matches schema_manager.normalize() priority: themes > industries > regions.
+            for entry in flattened_regions.values():
+                entry['_source_priority'] = 0
+            for entry in flattened_industries.values():
+                entry['_source_priority'] = 1
+            for entry in flattened_themes.values():
+                entry['_source_priority'] = 2
+            for entry in flattened_abbreviations.values():
+                entry['_source_priority'] = 3
+
             # Merge all sections (abbreviations take highest priority for lookup)
             # Order matters: later updates override earlier ones
             all_industries = {}
@@ -467,13 +485,20 @@ class OntologyCache:
                 parent_field_name="parent_profession"
             )
 
-            self.profession_taxonomy = {"professions": flattened_professions}
+            self.profession_taxonomy = {
+                "professions": flattened_professions,
+                "emerging_roles": raw_data.get('emerging_roles', {}),
+                "cross_sector_roles": raw_data.get('cross_sector_roles', {}),
+            }
             top_level = len(raw_professions)
             nested = len(flattened_professions) - top_level
-            logger.info(f"   ✅ Profession taxonomy: {top_level:,} top-level + {nested:,} nested = {len(flattened_professions):,} total")
+            emerging = len(self.profession_taxonomy['emerging_roles'])
+            cross_sector = len(self.profession_taxonomy['cross_sector_roles'])
+            logger.info(f"   ✅ Profession taxonomy: {top_level:,} top-level + {nested:,} nested = {len(flattened_professions):,} total"
+                        f" + {emerging} emerging + {cross_sector} cross-sector roles")
         else:
             logger.warning(f"   ⚠️ Profession taxonomy not found: {file_path}")
-            self.profession_taxonomy = {"professions": {}}
+            self.profession_taxonomy = {"professions": {}, "emerging_roles": {}, "cross_sector_roles": {}}
     
     def _load_skills(self, base_path: Path):
         """Load skills taxonomy with ESCO/O*NET standards
@@ -621,7 +646,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("required_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "")
+                    skill_key = skill_entry.get("to_key", "").upper()
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -640,7 +665,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("preferred_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "")
+                    skill_key = skill_entry.get("to_key", "").upper()
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -659,7 +684,7 @@ class OntologyCache:
                 for skill_entry in level_data.get("nice_to_have_skills", []):
                     if not isinstance(skill_entry, dict):
                         continue
-                    skill_key = skill_entry.get("to_key", "")
+                    skill_key = skill_entry.get("to_key", "").upper()
                     skill_name = skill_entry.get("to_name", "")
                     if not skill_key:
                         continue
@@ -1722,59 +1747,87 @@ class OntologyCache:
         # FIX (2025-11-30): Also index nested subcategories (e.g., semiconductor under manufacturing)
         industries = self.industry_taxonomy.get('industries', {})
 
+        def _should_overwrite(existing_key: str, new_priority: int) -> bool:
+            """Check if new entry should overwrite existing synonym mapping.
+            Higher _source_priority wins (themes > industries > regions).
+            Matches schema_manager.normalize() priority order."""
+            existing = self._industry_synonyms.get(existing_key)
+            if not existing:
+                return True
+            return new_priority > existing.get('_source_priority', 0)
+
         def index_industry_entry(key: str, data: dict, parent_key: str = None):
             """Index an industry entry and its synonyms into _industry_synonyms"""
             canonical = data.get('canonical_name', key)
             synonyms = data.get('synonyms', [])
-            keywords = data.get('keywords', [])  # Also index keywords (often contains acronyms)
+            keywords = data.get('keywords', [])
+            priority = data.get('_source_priority', 1)
             entry = {
                 'canonical': canonical,
                 'key': key,
-                'parent_key': parent_key,  # Track parent for hierarchy
+                'parent_key': parent_key,
                 'type': 'industry',
-                'synonyms': synonyms + keywords  # Combine for query expansion
+                '_source_priority': priority,
+                'synonyms': synonyms + keywords
             }
 
-            # Map canonical, key, synonyms, and keywords
             self._industry_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
             self._industry_synonyms[key.lower()] = {**entry, 'method': 'key'}
             for syn in synonyms:
-                if syn.lower() not in self._industry_synonyms:
-                    self._industry_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+                syn_lower = syn.lower()
+                if _should_overwrite(syn_lower, priority):
+                    self._industry_synonyms[syn_lower] = {**entry, 'method': 'synonym'}
             for kw in keywords:
-                if kw.lower() not in self._industry_synonyms:
-                    self._industry_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
-
-            # Recursively index subcategories (if any)
-            subcategories = data.get('subcategories', {})
-            for sub_key, sub_data in subcategories.items():
-                index_industry_entry(sub_key, sub_data, parent_key=key)
+                kw_lower = kw.lower()
+                if _should_overwrite(kw_lower, priority):
+                    self._industry_synonyms[kw_lower] = {**entry, 'method': 'keyword'}
 
         # Index all top-level industries (which recurses into subcategories)
         for key, data in industries.items():
             index_industry_entry(key, data)
 
         # Build education synonym map (includes both synonyms AND keywords)
-        fields = self.education_taxonomy.get('fields', {})
-        for key, data in fields.items():
-            canonical = data.get('canonical_name', key)
-            synonyms = data.get('synonyms', [])
-            keywords = data.get('keywords', [])
-            entry = {
-                'canonical': canonical,
-                'key': key,
-                'type': 'education',
-                'synonyms': synonyms + keywords
-            }
+        def index_education_entries(entries: dict):
+            """Index a dict of education entries, recursing into subcategories."""
+            for key, data in entries.items():
+                if not isinstance(data, dict):
+                    continue
+                canonical = data.get('canonical_name', key)
+                synonyms = data.get('synonyms', [])
+                keywords = data.get('keywords', [])
+                entry = {
+                    'canonical': canonical,
+                    'key': key,
+                    'type': 'education',
+                    'synonyms': synonyms + keywords
+                }
 
-            self._education_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
-            self._education_synonyms[key.lower()] = {**entry, 'method': 'key'}
-            for syn in synonyms:
-                if syn.lower() not in self._education_synonyms:
-                    self._education_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
-            for kw in keywords:
-                if kw.lower() not in self._education_synonyms:
-                    self._education_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+                self._education_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+                self._education_synonyms[key.lower()] = {**entry, 'method': 'key'}
+                for syn in synonyms:
+                    if syn.lower() not in self._education_synonyms:
+                        self._education_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+                for kw in keywords:
+                    if kw.lower() not in self._education_synonyms:
+                        self._education_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+
+                # Recurse into subcategories
+                subcats = data.get('subcategories', {})
+                if subcats:
+                    index_education_entries(subcats)
+
+        index_education_entries(self.education_taxonomy.get('fields', {}))
+
+        # Also index modern_certifications, alternative_education_pathways, emerging fields
+        for extra_section in ('modern_certifications', 'alternative_education_pathways',
+                              'emerging_educational_fields'):
+            index_education_entries(self.education_taxonomy.get(extra_section, {}))
+
+        # Index regional specializations (e.g., Netherlands-specific programs)
+        for region_data in self.education_taxonomy.get('regional_specializations', {}).values():
+            if isinstance(region_data, dict):
+                index_education_entries(region_data.get('specializations', {}))
+                index_education_entries(region_data.get('subcategories', {}))
 
         # Build profession synonym map (includes both synonyms AND keywords)
         professions = self.profession_taxonomy.get('professions', {})
@@ -1804,6 +1857,33 @@ class OntologyCache:
             entries=self.locations.get('locations', {}),
             parent_country=None
         )
+
+        # Index cross_location_themes (remote_work, hybrid, DACH, Nordics, LATAM, APAC, etc.)
+        for theme_key, theme_data in self.locations.get('cross_location_themes', {}).items():
+            if not isinstance(theme_data, dict):
+                continue
+            canonical = theme_data.get('canonical_name', theme_key)
+            entry = {'canonical': canonical, 'type': 'location_theme', 'key': theme_key, 'confidence': 0.90}
+            self._location_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._location_synonyms[theme_key.lower()] = {**entry, 'method': 'key'}
+            for syn in theme_data.get('synonyms', []):
+                if syn.lower() not in self._location_synonyms:
+                    self._location_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+            for kw in theme_data.get('keywords', []):
+                if kw.lower() not in self._location_synonyms:
+                    self._location_synonyms[kw.lower()] = {**entry, 'method': 'keyword'}
+
+        # Index global_regions (EMEA, North America, Asia, Europe)
+        for region_key, region_data in self.locations.get('global_regions', {}).items():
+            if not isinstance(region_data, dict):
+                continue
+            canonical = region_data.get('canonical_name', region_key)
+            entry = {'canonical': canonical, 'type': 'global_region', 'key': region_key, 'confidence': 0.90}
+            self._location_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            self._location_synonyms[region_key.lower()] = {**entry, 'method': 'key'}
+            for syn in region_data.get('synonyms', []):
+                if syn.lower() not in self._location_synonyms:
+                    self._location_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
 
         # NEW: Build skills synonym map (architecture audit 2024-11-29)
         # Skills are nested: categories → subcategories → skills[]
@@ -1906,6 +1986,32 @@ class OntologyCache:
                 self._profession_synonyms[role_key.lower()] = {**entry, 'method': 'key'}
 
             # Index all synonyms and keywords
+            for syn in synonyms + keywords:
+                if syn.lower() not in self._profession_synonyms:
+                    self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
+
+        # Index cross_sector_roles from professions.json (4 entries)
+        cross_sector_roles = self.profession_taxonomy.get('cross_sector_roles', {})
+        for role_key, role_data in cross_sector_roles.items():
+            if not isinstance(role_data, dict):
+                continue
+            canonical = role_data.get('canonical_name', role_key.replace('_', ' ').title())
+            synonyms = role_data.get('synonyms', [])
+            keywords = role_data.get('keywords', [])
+
+            entry = {
+                'canonical': canonical,
+                'key': role_key,
+                'type': 'profession',
+                'subtype': 'cross_sector_role',
+                'synonyms': synonyms + keywords,
+            }
+
+            if canonical.lower() not in self._profession_synonyms:
+                self._profession_synonyms[canonical.lower()] = {**entry, 'method': 'exact'}
+            if role_key.lower() not in self._profession_synonyms:
+                self._profession_synonyms[role_key.lower()] = {**entry, 'method': 'key'}
+
             for syn in synonyms + keywords:
                 if syn.lower() not in self._profession_synonyms:
                     self._profession_synonyms[syn.lower()] = {**entry, 'method': 'synonym'}
@@ -2068,27 +2174,32 @@ class OntologyCache:
         return None
 
     def _get_canonical_terms(self, ontology_type: str) -> List[str]:
-        """Get all canonical term names for an ontology type."""
-        if ontology_type == 'profession':
-            return list(self.profession_to_industry.get('mappings', {}).keys())
-        elif ontology_type == 'industry':
-            # Get industry names from taxonomy
-            industries = []
-            for key, data in self.industry_taxonomy.items():
-                if isinstance(data, dict):
-                    industries.append(data.get('canonical_name', key))
-            return industries
-        elif ontology_type == 'skill':
-            skills = []
-            for category, category_data in self.skills.items():
-                if isinstance(category_data, dict):
-                    skills.extend(category_data.get('skills', []))
-            return skills
-        elif ontology_type == 'education':
-            return list(self.education_taxonomy.keys())
-        elif ontology_type == 'location':
-            return list(self.locations.keys())
-        return []
+        """Get all unique canonical term names for an ontology type.
+
+        Derives from the synonym maps (built by _build_synonym_lookup) which are
+        the single source of truth for what's indexed. This ensures semantic
+        fallback candidates exactly match what's in the synonym maps.
+        """
+        type_to_map = {
+            'industry': '_industry_synonyms',
+            'profession': '_profession_synonyms',
+            'skill': '_skill_synonyms',
+            'education': '_education_synonyms',
+            'location': '_location_synonyms',
+            'language': '_language_synonyms',
+        }
+        attr_name = type_to_map.get(ontology_type)
+        if not attr_name:
+            return []
+        synonym_map = getattr(self, attr_name, {})
+        seen = set()
+        terms = []
+        for data in synonym_map.values():
+            canonical = data.get('canonical')
+            if canonical and canonical not in seen:
+                seen.add(canonical)
+                terms.append(canonical)
+        return terms
 
     def get_synonyms_for_term(self, term: str, ontology_type: Optional[str] = None) -> List[str]:
         """
