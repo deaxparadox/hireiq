@@ -732,10 +732,17 @@ async def chat(message: ChatMessage, request: Request):
         monitor = get_workflow_monitor()
         await monitor.broadcast_complete(thread_id)
 
-        # CI-3: Trigger session summarization in background (fire and forget)
-        # Only summarize if conversation has meaningful length (5+ turns)
+        # CI-3: Trigger session summarization in background (debounced)
+        # Only summarize every 10 turns to avoid LLM call on every message
+        # Final summary should be triggered on session close/timeout (not implemented here)
         turn_count = conversation_context.get('turn_count', 0)
-        if is_auth and user_id and turn_count >= 5:
+        should_summarize = (
+            is_auth 
+            and user_id 
+            and turn_count >= 10  # Minimum turns before first summary
+            and turn_count % 10 == 0  # Only every 10th turn
+        )
+        if should_summarize:
             try:
                 from services.conversation.session_summarizer import summarize_session
                 # Fire and forget - don't block the response
@@ -744,7 +751,7 @@ async def chat(message: ChatMessage, request: Request):
                     messages=messages,
                     user_id=user_id,
                 ))
-                logger.debug(f"🔄 CI-3: Background summarization triggered for session {thread_id} ({turn_count} turns)")
+                logger.debug(f"🔄 CI-3: Background summarization triggered for session {thread_id} (turn {turn_count})")
             except Exception as summ_err:
                 # Don't let summarization errors affect the response
                 logger.warning(f"⚠️ CI-3: Failed to trigger summarization: {summ_err}")

@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from typing import Optional
 import logging
 
-from middleware.auth import get_current_user
+from middleware.auth import get_current_user, jwt_validator
 
 logger = logging.getLogger(__name__)
 
@@ -57,13 +57,9 @@ async def create_session(
     - Cookie is SameSite=Lax (CSRF protection)
     """
     try:
-        # Validate the JWT by attempting to extract user info
-        # We temporarily set the Authorization header to validate the token
-        request.headers.__dict__["_list"].append(
-            (b"authorization", f"Bearer {request_body.supabase_jwt}".encode())
-        )
-        
-        current_user = get_current_user(request)
+        # SEC-4: Validate the JWT directly without mutating request headers
+        # (Don't hack Starlette's immutable headers - will break on upgrades)
+        current_user = await jwt_validator.validate_token(request_body.supabase_jwt)
         if not current_user:
             raise HTTPException(status_code=401, detail="Invalid JWT token")
         
