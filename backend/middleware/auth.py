@@ -212,6 +212,8 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
         "/apiv1/api/schema/industries",   # Industry list is public reference data
         "/apiv1/api/schema/normalize",    # Normalization is public reference data
+        "/apiv1/auth/session",            # SEC-4: Session creation endpoint (needs JWT in body)
+        "/apiv1/auth/session/verify",     # SEC-4: Session verification (will check cookie)
     }
 
     async def dispatch(self, request: Request, call_next):
@@ -222,11 +224,19 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         if request.method == "OPTIONS":
             return await call_next(request)
 
+        # SEC-4: Check for JWT in either Authorization header or httpOnly cookie
         auth_header = request.headers.get("Authorization")
-        user = None
-
+        cookie_token = request.cookies.get("session_token")
+        
+        # Prefer Authorization header (backward compatibility), fallback to cookie
+        token = None
         if auth_header and auth_header.startswith("Bearer "):
             token = auth_header[7:]
+        elif cookie_token:
+            token = cookie_token
+        
+        user = None
+        if token:
             user = await jwt_validator.validate_token(token)
             if user:
                 logger.info("Authenticated request: %s -> %s", user.email, request.url.path)

@@ -75,6 +75,15 @@ class Settings(BaseSettings):
     frontend_url: str = os.getenv("FRONTEND_URL", "http://localhost:3000")
     backend_url: str = os.getenv("BACKEND_URL", "http://localhost:8000")
 
+    # SEC-3: Additional CORS origins (e.g., Vercel preview URLs)
+    @property
+    def additional_cors_origins(self) -> list[str]:
+        """Extra allowed CORS origins (comma-separated). For Vercel preview URLs etc."""
+        raw = os.getenv("ADDITIONAL_CORS_ORIGINS", "")
+        if not raw.strip():
+            return []
+        return [o.strip() for o in raw.split(",") if o.strip()]
+
     # Sentry (error tracking) - optional; disabled when DSN is empty
     sentry_dsn: Optional[str] = os.getenv("SENTRY_DSN_BACKEND", "")
     sentry_environment: str = os.getenv("SENTRY_ENVIRONMENT", "development")
