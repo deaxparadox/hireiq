@@ -730,6 +730,23 @@ async def chat(message: ChatMessage, request: Request):
         monitor = get_workflow_monitor()
         await monitor.broadcast_complete(thread_id)
 
+        # CI-3: Trigger session summarization in background (fire and forget)
+        # Only summarize if conversation has meaningful length (5+ turns)
+        turn_count = conversation_context.get('turn_count', 0)
+        if is_auth and user_id and turn_count >= 5:
+            try:
+                from services.conversation.session_summarizer import summarize_session
+                # Fire and forget - don't block the response
+                asyncio.create_task(summarize_session(
+                    thread_id=thread_id,
+                    messages=messages,
+                    user_id=user_id,
+                ))
+                logger.debug(f"🔄 CI-3: Background summarization triggered for session {thread_id} ({turn_count} turns)")
+            except Exception as summ_err:
+                # Don't let summarization errors affect the response
+                logger.warning(f"⚠️ CI-3: Failed to trigger summarization: {summ_err}")
+
         return response
 
     except HTTPException:
