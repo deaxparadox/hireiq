@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict
+from typing import Annotated, Any, Dict
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
@@ -33,7 +33,10 @@ class ApplyResumeMergeBody(BaseModel):
 
 @router.post("/user/upload-resume")
 @limiter.limit("5/minute")  # SEC-9: File parsing is CPU-intensive
-async def upload_resume(request: Request, file: UploadFile = File(...)):
+async def upload_resume(
+    request: Request,
+    file: Annotated[UploadFile, File(description="Resume file (PDF or DOCX)")]
+):
     """
     Parse PDF/DOCX resume: local PII extract + redact, then Gemini structural extraction.
     Does not persist; client reviews then calls /user/apply-resume-merge.
