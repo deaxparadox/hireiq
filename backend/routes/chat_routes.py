@@ -329,19 +329,21 @@ async def chat(message: ChatMessage, request: Request):
     MODIFIED: Includes panel_data for company display in side panel
     """
     try:
-        # Extract user information with comprehensive debugging
+        # SEC-9: Require authentication to prevent unbounded LLM API abuse
         current_user = get_current_user(request)
-        user_id = current_user.id if current_user else None
-        is_auth = is_authenticated(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to use chat")
+        
+        user_id = current_user.id
+        is_auth = True
 
         logger.info(f"\n{'💬' * 80}")
         logger.info(f"💬 CHAT MESSAGE PROCESSING - PENDING SUGGESTIONS MODE")
         logger.info(f"💬 Session ID: {message.session_id}")
         logger.info(f"💬 Message: '{message.content[:100]}...' ({len(message.content)} chars)")
         logger.info(f"💬 Authenticated: {is_auth}")
-        if current_user:
-            logger.info(f"💬 User: {current_user.email}")
-            logger.info(f"💬 User ID: {user_id}")
+        logger.info(f"💬 User: {current_user.email}")
+        logger.info(f"💬 User ID: {user_id}")
         logger.info(f"{'💬' * 80}")
 
         # Validate session ID

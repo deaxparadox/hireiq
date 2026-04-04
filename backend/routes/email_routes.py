@@ -20,6 +20,7 @@ from fastapi import APIRouter, HTTPException, Request, Query
 from pydantic import BaseModel, EmailStr
 
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 from models.api_response import ApiListResponse
 from services.email.email_service import email_service
 from services.outreach import OutreachLimiterService
@@ -73,6 +74,7 @@ class SentEmailsResponse(BaseModel):
 # ============================================
 
 @router.post("/send", response_model=SendEmailResponse)
+@limiter.limit("5/minute")  # SEC-9: Resend has sending limits, prevent spam
 async def send_email(
     email_request: SendEmailRequest,
     request: Request,

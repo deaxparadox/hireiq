@@ -204,17 +204,14 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
         # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
     }
 
+    # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
     OPTIONAL_AUTH_ROUTES = {
-        "/apiv1/chat",
-        "/apiv1/chat/initialize",
-        "/apiv1/chat/upload",
-        "/apiv1/api/feedback",
-        "/apiv1/api/bookmarks",
-        "/apiv1/api/reports",
-        "/apiv1/portfolio/generate",
-        "/apiv1/portfolio/regenerate",
-        "/apiv1/portfolio/templates",
-        "/apiv1/portfolio/field-mappings",
+        "/apiv1/chat/initialize",         # Initialize can work without auth (creates anon session)
+        "/apiv1/api/feedback",            # Anonymous feedback allowed
+        "/apiv1/portfolio/templates",     # Template list is public reference data
+        "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
+        "/apiv1/api/schema/industries",   # Industry list is public reference data
+        "/apiv1/api/schema/normalize",    # Normalization is public reference data
     }
 
     async def dispatch(self, request: Request, call_next):
@@ -254,11 +251,9 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
             else:
                 logger.warning("Invalid token for request: %s", request.url.path)
 
-        if (
-            request.url.path.startswith("/apiv1/chat")
-            or request.url.path in self.OPTIONAL_AUTH_ROUTES
-            or request.url.path.startswith("/apiv1/api/")
-        ):
+        # SEC-9: Removed /apiv1/chat wildcard and /apiv1/api/ wildcard
+        # Only explicit routes in OPTIONAL_AUTH_ROUTES are now optional-auth
+        if request.url.path in self.OPTIONAL_AUTH_ROUTES:
             request.state.user = user
             request.state.authenticated = user is not None
             return await call_next(request)

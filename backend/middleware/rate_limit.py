@@ -15,8 +15,8 @@ from starlette.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
-# Story 9: raised for corporate VPN / 1K users (DDoS handled by CDN/WAF)
-GLOBAL_REQUESTS_PER_MINUTE = 5000
+# SEC-9: Lowered from 5000 to prevent unbounded API abuse (DDoS handled by CDN/WAF)
+GLOBAL_REQUESTS_PER_MINUTE = 200
 # Paths excluded from global IP limit (health, readiness, docs). API is mounted at /apiv1.
 GLOBAL_EXEMPT_PATHS = {
     "/", "/health", "/ready", "/docs", "/redoc", "/openapi.json", "/livekit/health",
@@ -52,7 +52,7 @@ limiter = Limiter(key_func=get_user_or_ip, default_limits=["300/minute"])
 
 class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
     """
-    Global cap: 100 requests/minute per IP.
+    Global cap: GLOBAL_REQUESTS_PER_MINUTE per IP.
     Returns 429 with Retry-After and logs hit for monitoring.
     """
 
