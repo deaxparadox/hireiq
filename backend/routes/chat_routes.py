@@ -865,3 +865,101 @@ async def clear_conversation(thread_id: str, request: Request):
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.exception("❌ CLEAR_CONVERSATION FAILED")
         raise HTTPException(status_code=500, detail=f"Failed to clear conversation: {str(e)}")
+
+
+# ============================================
+# CI-4: PREFERENCE MANAGEMENT API (M0b Sprint)
+# ============================================
+
+@router.get("/api/user/preferences")
+async def get_user_preferences(request: Request):
+    """
+    Get all active preferences for the current user.
+    
+    Preferences are extracted from conversations (CI-1) and used for scoring (CI-2).
+    Users can view and delete preferences via this API.
+    
+    Returns:
+        List of active user preferences with metadata
+    """
+    try:
+        # Get authenticated user
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        user_id = current_user.id
+        logger.info(f"📋 GET_PREFERENCES: Fetching for user {user_id[:8]}...")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.supabase:
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        
+        # Fetch active preferences
+        result = db_auth_manager.supabase.table("user_preferences").select(
+            "id, preference_type, category, value, sentiment, reason, confidence, created_at"
+        ).eq("user_id", user_id).eq("is_active", True).order(
+            "created_at", desc=True
+        ).execute()
+        
+        preferences = result.data or []
+        logger.info(f"   - Found {len(preferences)} active preference(s)")
+        
+        return {"preferences": preferences}
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("❌ GET_PREFERENCES FAILED")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch preferences: {str(e)}")
+
+
+@router.delete("/api/user/preferences/{preference_id}")
+async def delete_user_preference(preference_id: str, request: Request):
+    """
+    Deactivate a user preference (soft delete).
+    
+    Sets is_active=false so the preference no longer affects scoring.
+    User can only delete their own preferences.
+    
+    Args:
+        preference_id: UUID of the preference to delete
+    
+    Returns:
+        Success status
+    """
+    try:
+        # Get authenticated user
+        current_user = get_current_user(request)
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        
+        user_id = current_user.id
+        logger.info(f"🗑️ DELETE_PREFERENCE: {preference_id} for user {user_id[:8]}...")
+        
+        # Import database manager
+        from utils.db_auth import db_auth_manager
+        
+        if not db_auth_manager.supabase:
+            raise HTTPException(status_code=503, detail="Database unavailable")
+        
+        # Soft delete (set is_active=false)
+        # user_id check ensures users can only delete their own preferences
+        result = db_auth_manager.supabase.table("user_preferences").update(
+            {"is_active": False}
+        ).eq("id", preference_id).eq("user_id", user_id).execute()
+        
+        if not result.data:
+            logger.warning(f"   - Preference not found or access denied")
+            raise HTTPException(status_code=404, detail="Preference not found")
+        
+        logger.info(f"   - Preference deactivated successfully")
+        return {"status": "deleted", "preference_id": preference_id}
+    
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.exception("❌ DELETE_PREFERENCE FAILED")
+        raise HTTPException(status_code=500, detail=f"Failed to delete preference: {str(e)}")
