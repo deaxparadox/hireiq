@@ -10,6 +10,7 @@
         "lint": "next lint",
         "test": "jest"
     },
+    "_comment_sec8": "SEC-8: Dependencies reviewed 2026-03-31. Next.js 15.5.12, React 19, Supabase 2.53.0 - all current. Run 'npm audit' and 'npm outdated' monthly.",
     "dependencies": {
         "@heroicons/react": "^2.2.0",
         "@sentry/nextjs": "^10.43.0",
