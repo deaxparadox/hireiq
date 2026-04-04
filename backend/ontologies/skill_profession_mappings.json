@@ -23194,6 +23194,18 @@
               "importance": "medium",
               "to_name": "Data Visualization",
               "to_key": "SK112"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -23211,6 +23223,26 @@
               "min_proficiency": "basic",
               "to_name": "Scikit-learn",
               "to_key": "SK115"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -23252,6 +23284,18 @@
               "importance": "high",
               "to_name": "Feature Engineering",
               "to_key": "SK118"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -23305,6 +23349,26 @@
               "to_name": "Databricks",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -23351,6 +23415,40 @@
               "skill_name": "Python",
               "to_key": "SK001",
               "importance": "high"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -23405,6 +23503,18 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -23416,6 +23526,26 @@
             {
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
+              "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -23441,6 +23571,18 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -23452,6 +23594,26 @@
             {
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
+              "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -23482,6 +23644,18 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -23493,6 +23667,26 @@
             {
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
+              "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -23547,6 +23741,12 @@
               "min_proficiency": "basic",
               "to_name": "AWS",
               "to_key": "SK060"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -23698,6 +23898,12 @@
               "to_name": "Pulumi",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -23737,6 +23943,14 @@
             {
               "skill_name": "Python",
               "to_key": "SK001",
+              "importance": "high"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ]
@@ -23798,6 +24012,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -23834,6 +24054,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -23875,6 +24101,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -24983,6 +25215,12 @@
               "importance": "medium",
               "to_name": "SQL",
               "to_key": "SK100"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -25000,6 +25238,12 @@
               "min_proficiency": "basic",
               "to_name": "Docker",
               "to_key": "SK051"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -25047,6 +25291,12 @@
               "importance": "critical",
               "to_name": "Model Deployment",
               "to_key": "SK123"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -25193,6 +25443,12 @@
               "to_name": "Model Serving",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -25232,6 +25488,20 @@
             {
               "skill_name": "Python",
               "to_key": "SK001",
+              "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ]
@@ -25287,6 +25557,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -25299,6 +25575,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -25323,6 +25605,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -25335,6 +25623,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -25364,6 +25658,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -25376,6 +25676,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -26873,6 +27179,20 @@
               "to_key": "SK001",
               "importance": "high"
             }
+          ],
+          "preferred_skills": [
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
           ]
         },
         "IC2": {
@@ -27137,6 +27457,18 @@
               "to_name": "Google Analytics",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -27172,6 +27504,20 @@
               "importance": "medium",
               "to_name": "Mentoring",
               "to_key": "SK203"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -27238,6 +27584,18 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -27274,6 +27632,18 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -27315,6 +27685,18 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -28601,6 +28983,12 @@
               "importance": "high",
               "to_name": "Excel",
               "to_key": "SK_EXCEL"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -28648,6 +29036,12 @@
               "importance": "high",
               "to_name": "Solvency II",
               "to_key": "SK_SOL2"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -28811,6 +29205,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -28847,6 +29247,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -28888,6 +29294,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -29163,6 +29575,12 @@
               "min_proficiency": "basic",
               "to_name": "SQL",
               "to_key": "SK_SQL"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29248,6 +29666,12 @@
               "to_name": "VaR",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29289,6 +29713,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29325,6 +29755,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29366,6 +29802,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -29402,6 +29844,12 @@
               "importance": "high",
               "to_name": "Excel",
               "to_key": "SK_EXCEL"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -29437,6 +29885,12 @@
               "importance": "critical",
               "to_name": "S&OP",
               "to_key": "SK_SOP"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -29606,6 +30060,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -29641,6 +30101,12 @@
             {
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
+              "importance": "high"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -29682,6 +30148,12 @@
             {
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
+              "importance": "high"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -29731,6 +30203,12 @@
               "importance": "high",
               "to_name": "Trial Documentation",
               "to_key": "SK_TRIALDC"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -29738,6 +30216,24 @@
               "min_proficiency": "basic",
               "to_name": "Clinical Trials",
               "to_key": "SK_CLINTRL"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29767,6 +30263,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -29779,6 +30281,24 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29803,6 +30323,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -29815,6 +30341,24 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -29844,6 +30388,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -29856,12 +30406,37 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
         "IC2": {
           "level_name": "Clinical Research Associate",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK878",
@@ -29904,6 +30479,24 @@
               "to_name": "Assessments",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -30823,6 +31416,14 @@
               "to_name": "Qualitative Research",
               "to_key": "SK_QUALR"
             }
+          ],
+          "preferred_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
           ]
         },
         "IC2": {
@@ -30859,6 +31460,12 @@
               "to_name": "Journey Mapping",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -30900,6 +31507,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -30936,6 +31549,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -30977,6 +31596,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -31269,6 +31894,12 @@
               "importance": "high",
               "to_name": "Client Management",
               "to_key": "SK_CLIENT_MANAG"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -31348,6 +31979,12 @@
               "to_name": "Marketing Mix",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -31391,6 +32028,12 @@
               "importance": "medium",
               "to_name": "Excel",
               "to_key": "SK_EXCEL"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -31432,6 +32075,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -31467,6 +32116,12 @@
             {
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
+              "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -31508,6 +32163,12 @@
             {
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
+              "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -31824,6 +32485,12 @@
               "importance": "high",
               "to_name": "Six Sigma",
               "to_key": "SK_SIX_SIGMA"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -31927,6 +32594,12 @@
               "to_name": "Monday.com",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -31964,7 +32637,14 @@
               "to_key": "SK_SUPPLY_CHAIN"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -32004,6 +32684,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -32040,6 +32726,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -32081,6 +32773,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -36936,6 +37634,12 @@
               "importance": "high",
               "to_name": "Consumer Insights",
               "to_key": "SK_CONSUMER_INS"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -37075,6 +37779,12 @@
               "to_name": "Interviews",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -37112,7 +37822,14 @@
               "to_key": "SK_SPSS"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -37152,6 +37869,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -37188,6 +37911,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -37229,6 +37958,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -38253,6 +38988,18 @@
               "importance": "critical",
               "to_name": "Public Policy",
               "to_key": "SK_PUBLIC_POLIC"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38267,6 +39014,12 @@
               "importance": "high",
               "to_name": "Policy Writing",
               "to_key": "SK_POLICY_WRITI"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -38296,6 +39049,18 @@
               "importance": "high",
               "to_name": "Policy Writing",
               "to_key": "SK_POLICY_WRITI"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38430,6 +39195,12 @@
               "to_name": "Policy Impact",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -38465,9 +39236,28 @@
               "importance": "medium",
               "to_name": "Stakeholder Engagement",
               "to_key": "SK_STAKEHOLDER_"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -38495,6 +39285,18 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38507,6 +39309,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -38531,6 +39339,18 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38543,6 +39363,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -38572,6 +39398,18 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38584,6 +39422,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -38608,6 +39452,12 @@
               "importance": "critical",
               "to_name": "Lobbying",
               "to_key": "SK_LOBBYING"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38651,6 +39501,12 @@
               "importance": "high",
               "to_name": "Regulatory Strategy",
               "to_key": "SK_REGULATORY_S"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38742,6 +39598,12 @@
               "importance": "high",
               "to_name": "Regulatory Strategy",
               "to_key": "SK_REGULATORY_S"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": []
@@ -38772,6 +39634,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38808,6 +39676,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38849,6 +39723,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -38899,6 +39779,12 @@
               "importance": "high",
               "to_name": "Impact Reporting",
               "to_key": "SK_IMPACT_REPOR"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -38972,6 +39858,12 @@
               "to_name": "ISO 50001",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -39009,7 +39901,14 @@
               "to_key": "SK_STAKEHOLDER_"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -39049,6 +39948,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -39085,6 +39990,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -39126,6 +40037,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -39154,6 +40071,18 @@
             {
               "skill_name": "Python",
               "to_key": "SK001",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39202,6 +40131,18 @@
             {
               "skill_name": "Python",
               "to_key": "SK001",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39257,6 +40198,18 @@
               "skill_name": "Python",
               "to_key": "SK001",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": []
@@ -39286,6 +40239,18 @@
             {
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39322,6 +40287,18 @@
             {
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39363,6 +40340,18 @@
             {
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39749,6 +40738,18 @@
               "importance": "critical",
               "to_name": "Econometrics",
               "to_key": "SK_ECONOMETRICS"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -39792,6 +40793,18 @@
               "importance": "high",
               "to_name": "Policy Analysis",
               "to_key": "SK_POLICY_ANALY"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -39871,6 +40884,18 @@
               "importance": "medium",
               "to_name": "Statistics",
               "to_key": "SK_STATISTICS"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": []
@@ -39900,6 +40925,18 @@
             {
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39936,6 +40973,18 @@
             {
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -39977,6 +41026,18 @@
             {
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
+              "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -40019,6 +41080,12 @@
               "skill_name": "Python",
               "to_key": "SK001",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -40033,6 +41100,12 @@
               "importance": "high",
               "to_name": "Python",
               "to_key": "SK_PYTHON"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -40067,6 +41140,12 @@
               "skill_name": "Python",
               "to_key": "SK001",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -40099,6 +41178,12 @@
               "to_name": "Econometrics",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -40139,9 +41224,22 @@
               "skill_name": "Python",
               "to_key": "SK001",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -40169,6 +41267,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -40181,6 +41285,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -40205,6 +41315,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -40217,6 +41333,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -40246,6 +41368,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -40258,6 +41386,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -40296,6 +41430,14 @@
               "importance": "high",
               "to_name": "Budgeting",
               "to_key": "SK_BUDGETING"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -40436,6 +41578,14 @@
               "min_proficiency": "basic",
               "importance": "medium"
             }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
           ]
         },
         "IC3": {
@@ -40466,7 +41616,15 @@
               "to_key": "SK_BUDGETING"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [],
+          "nice_to_have_skills": [
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -40507,6 +41665,14 @@
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
             }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
           ]
         },
         "IC5": {
@@ -40541,6 +41707,14 @@
             {
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -40582,6 +41756,14 @@
             {
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -41200,6 +42382,14 @@
               "to_name": "Signal Detection",
               "to_key": "SK_SIGNAL_DETEC"
             }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
           ]
         },
         "IC2": {
@@ -41279,6 +42469,14 @@
               "min_proficiency": "basic",
               "importance": "medium"
             }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
           ]
         },
         "IC3": {
@@ -41309,7 +42507,15 @@
               "to_key": "SK_SIGNAL_DETEC"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [],
+          "nice_to_have_skills": [
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -41350,6 +42556,14 @@
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
             }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
           ]
         },
         "IC5": {
@@ -41384,6 +42598,14 @@
             {
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -41425,6 +42647,14 @@
             {
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -41721,6 +42951,12 @@
               "importance": "critical",
               "to_name": "Lean",
               "to_key": "SK_LEAN"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -41764,6 +43000,12 @@
               "importance": "high",
               "to_name": "Process Optimization",
               "to_key": "SK_PROCESS_OPTI"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -41831,6 +43073,12 @@
               "importance": "medium",
               "to_name": "Time Study",
               "to_key": "SK_TIME_STUDY"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": []
@@ -41860,6 +43108,12 @@
             {
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
+              "importance": "high"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -41896,6 +43150,12 @@
             {
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
+              "importance": "high"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -41937,6 +43197,12 @@
             {
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
+              "importance": "high"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -42223,6 +43489,12 @@
               "importance": "high",
               "to_name": "Inventory Management",
               "to_key": "SK_INVENTORY_MA"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -42320,6 +43592,12 @@
               "to_name": "LMS",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -42357,7 +43635,14 @@
               "to_key": "SK_SAP"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -42397,6 +43682,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -42433,6 +43724,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -42474,6 +43771,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "operations_research",
+              "to_name": "Operations Research",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -43149,6 +44452,12 @@
               "importance": "critical",
               "to_name": "Zoning",
               "to_key": "SK_ZONING"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -43163,6 +44472,14 @@
               "importance": "high",
               "to_name": "Land Use",
               "to_key": "SK_LAND_USE"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -43192,6 +44509,12 @@
               "importance": "high",
               "to_name": "Land Use",
               "to_key": "SK_LAND_USE"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -43204,6 +44527,14 @@
             {
               "to_key": "mobility_planning",
               "to_name": "Mobility Planning",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
               "min_proficiency": "basic",
               "importance": "medium"
             }
@@ -43241,9 +44572,23 @@
               "importance": "medium",
               "to_name": "Community Development",
               "to_key": "SK_COMMUNITY_DE"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
-          "preferred_skills": []
+          "preferred_skills": [],
+          "nice_to_have_skills": [
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ]
         },
         "IC4": {
           "required_skills": [
@@ -43271,6 +44616,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -43282,6 +44633,14 @@
             {
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -43307,6 +44666,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -43318,6 +44683,14 @@
             {
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -43348,6 +44721,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -43359,6 +44738,14 @@
             {
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
+              "importance": "medium"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -69213,6 +70600,18 @@
               "min_proficiency": "basic",
               "to_name": "R",
               "to_key": "SK014"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69248,6 +70647,18 @@
               "min_proficiency": "intermediate",
               "to_name": "Stakeholder Management",
               "to_key": "SK_SOFT_013"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69289,6 +70700,18 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69325,6 +70748,18 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69366,6 +70801,18 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69384,6 +70831,18 @@
               "to_name": "Mining Valuation",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -69830,6 +71289,18 @@
               "min_proficiency": "basic",
               "to_name": "R",
               "to_key": "SK014"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69865,6 +71336,18 @@
               "min_proficiency": "intermediate",
               "to_name": "Stakeholder Management",
               "to_key": "SK_SOFT_013"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69906,6 +71389,18 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69942,6 +71437,18 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -69983,6 +71490,18 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -70007,6 +71526,18 @@
               "to_name": "ISO 14001",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "remote_sensing",
+              "to_name": "Remote Sensing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -70038,6 +71569,24 @@
               "importance": "medium",
               "to_name": "Communication",
               "to_key": "SK202"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -70050,6 +71599,18 @@
               "min_proficiency": "basic",
               "to_name": "R",
               "to_key": "SK014"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -70073,6 +71634,24 @@
               "importance": "high",
               "to_name": "Systems Thinking",
               "to_key": "SK_SOFT_030"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -70085,6 +71664,18 @@
               "min_proficiency": "intermediate",
               "to_name": "Stakeholder Management",
               "to_key": "SK_SOFT_013"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -70114,6 +71705,24 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -70126,6 +71735,18 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -70150,6 +71771,24 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -70162,6 +71801,18 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -70191,6 +71842,24 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -70203,12 +71872,43 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
         "IC2": {
           "level_name": "Biostatisticians",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "clinical_trials",
@@ -70227,6 +71927,18 @@
               "to_name": "Site Monitoring",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -76693,6 +78405,12 @@
               "importance": "medium",
               "to_name": "Communication",
               "to_key": "SK202"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -76728,6 +78446,12 @@
               "importance": "medium",
               "to_name": "Coaching",
               "to_key": "SK_SOFT_021"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -76764,6 +78488,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -76799,6 +78529,12 @@
             {
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
+              "importance": "high"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
               "importance": "high"
             }
           ],
@@ -76841,6 +78577,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "preferred_skills": [
@@ -76858,7 +78600,14 @@
         },
         "IC2": {
           "level_name": "Structural Engineers",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK825",
@@ -77535,6 +79284,12 @@
               "min_proficiency": "basic",
               "to_name": "Teamwork",
               "to_key": "SK_SOFT_061"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -77565,6 +79320,12 @@
               "min_proficiency": "basic",
               "to_name": "Strategic Planning",
               "to_key": "SK_SOFT_070"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -77606,6 +79367,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -77642,6 +79409,12 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -77683,6 +79456,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         }
@@ -78143,6 +79922,12 @@
               "min_proficiency": "basic",
               "to_name": "Teamwork",
               "to_key": "SK_SOFT_061"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -78173,6 +79958,12 @@
               "min_proficiency": "basic",
               "to_name": "Strategic Planning",
               "to_key": "SK_SOFT_070"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -78214,6 +80005,12 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -78249,6 +80046,12 @@
             {
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
+              "importance": "medium"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "basic",
               "importance": "medium"
             }
           ]
@@ -78291,6 +80094,12 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ]
         },
@@ -78307,6 +80116,12 @@
             {
               "to_key": "project_coordination",
               "to_name": "Project Coordination",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
               "min_proficiency": "basic",
               "importance": "medium"
             }
@@ -78340,6 +80155,12 @@
               "importance": "medium",
               "to_name": "Communication",
               "to_key": "SK202"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -78375,6 +80196,12 @@
               "importance": "medium",
               "to_name": "Coaching",
               "to_key": "SK_SOFT_021"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -78411,6 +80238,12 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -78447,6 +80280,12 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -78488,6 +80327,12 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -78505,7 +80350,14 @@
         },
         "IC2": {
           "level_name": "Controls Engineers",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK746",
@@ -81555,6 +83407,24 @@
               "importance": "high",
               "to_name": "Written Communication",
               "to_key": "SK_SOFT_051"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -81567,6 +83437,18 @@
               "min_proficiency": "basic",
               "to_name": "R",
               "to_key": "SK014"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -81590,6 +83472,24 @@
               "importance": "medium",
               "to_name": "Coaching",
               "to_key": "SK_SOFT_021"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -81597,6 +83497,18 @@
               "min_proficiency": "intermediate",
               "to_name": "Stakeholder Management",
               "to_key": "SK_SOFT_013"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -81626,6 +83538,24 @@
               "skill_name": "Cross-functional Collaboration",
               "to_key": "SK_SOFT_COLLAB",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -81638,6 +83568,18 @@
               "skill_name": "Risk Assessment",
               "to_key": "SK_BUS_RISK",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -81662,6 +83604,24 @@
               "skill_name": "Organizational Impact",
               "to_key": "SK_LEAD_ORG",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -81674,6 +83634,18 @@
               "skill_name": "External Relations",
               "to_key": "SK_BUS_EXTERN",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
@@ -81703,6 +83675,24 @@
               "skill_name": "Conflict Resolution",
               "to_key": "SK_SOFT_CONFLICT",
               "importance": "high"
+            },
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "advanced",
+              "importance": "critical"
             }
           ],
           "preferred_skills": [
@@ -81715,18 +83705,61 @@
               "skill_name": "Process Improvement",
               "to_key": "SK_BUS_PROCESS",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ]
         },
         "IC2": {
           "level_name": "Epidemiologists",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "epidemiology",
+              "to_name": "Epidemiology",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK897",
               "to_name": "Morbidity Analysis",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "biostatistics",
+              "to_name": "Biostatistics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -93690,7 +95723,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Mechatronics Engineers",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "autocad_electrical",
@@ -93755,6 +95795,18 @@
             {
               "to_key": "project_coordination",
               "to_name": "Project Coordination",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_key": "signal_processing",
+              "to_name": "Signal Processing",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_key": "digital_electronics",
+              "to_name": "Digital Electronics",
               "min_proficiency": "basic",
               "importance": "medium"
             }
@@ -95020,7 +97072,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "AI Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK_CERT_AZ_007",
@@ -100776,7 +102835,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Prompt Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK221",
@@ -103083,6 +105149,18 @@
               "to_name": "AWS Solutions Architect",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "cfd",
+              "to_name": "Computational Fluid Dynamics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -104307,6 +106385,12 @@
               "to_name": "AMBA Accreditation",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "data_science_general",
+              "to_name": "Data Science",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -104671,6 +106755,12 @@
               "to_name": "Databricks Certified Data Engineer",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "cfd",
+              "to_name": "Computational Fluid Dynamics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -104743,6 +106833,12 @@
             {
               "to_key": "sourcing",
               "to_name": "Sourcing",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
               "min_proficiency": "basic",
               "importance": "medium"
             }
@@ -105082,7 +107178,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Computer Vision Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK203",
@@ -105956,7 +108059,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Diplomat",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK_CERT_021",
@@ -106276,7 +108386,20 @@
       "career_levels": {
         "IC2": {
           "level_name": "Electrical Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "signal_processing",
+              "to_name": "Signal Processing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "digital_electronics",
+              "to_name": "Digital Electronics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK_CERT_AWS_002",
@@ -106349,9 +108472,22 @@
               "to_name": "Circuit Design",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ],
-          "nice_to_have_skills": []
+          "nice_to_have_skills": [
+            {
+              "to_key": "fpga",
+              "to_name": "FPGA Design",
+              "min_proficiency": "basic",
+              "importance": "medium"
+            }
+          ]
         }
       }
     },
@@ -106436,7 +108572,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Embedded Systems Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "digital_electronics",
+              "to_name": "Digital Electronics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK_CERT_AWS_002",
@@ -106515,6 +108658,24 @@
               "to_name": "Benchmarking",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "signal_processing",
+              "to_name": "Signal Processing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "fpga",
+              "to_name": "FPGA Design",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -106829,6 +108990,12 @@
               "to_name": "Databricks Certified Data Engineer",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "gis",
+              "to_name": "Geographic Information Systems",
+              "min_proficiency": "basic",
+              "importance": "medium"
             }
           ],
           "nice_to_have_skills": []
@@ -107102,7 +109269,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Firmware Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "digital_electronics",
+              "to_name": "Digital Electronics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK509",
@@ -107163,6 +109337,18 @@
               "to_name": "AWS Developer Associate",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "signal_processing",
+              "to_name": "Signal Processing",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "fpga",
+              "to_name": "FPGA Design",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -108233,6 +110419,12 @@
               "to_name": "Company Secretary",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -108811,6 +111003,18 @@
               "to_name": "AWS Solutions Architect Professional",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "finite_element_analysis",
+              "to_name": "Finite Element Analysis",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "cfd",
+              "to_name": "Computational Fluid Dynamics",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -109415,6 +111619,12 @@
               "to_name": "Benefits Administration",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -109428,7 +111638,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Nlp Engineer",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK202",
@@ -110506,7 +112723,20 @@
       "career_levels": {
         "IC2": {
           "level_name": "Professor",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "research_skills_general",
+              "to_name": "Research Skills",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            },
+            {
+              "to_key": "academic_writing",
+              "to_name": "Academic Writing",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "academic_admin",
@@ -110636,7 +112866,14 @@
       "career_levels": {
         "IC2": {
           "level_name": "Public Affairs Managers",
-          "required_skills": [],
+          "required_skills": [
+            {
+              "to_key": "public_policy_skill",
+              "to_name": "Public Policy",
+              "min_proficiency": "advanced",
+              "importance": "critical"
+            }
+          ],
           "preferred_skills": [
             {
               "to_key": "SK742",
@@ -111579,6 +113816,12 @@
               "to_name": "VaR",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "statistical_modeling",
+              "to_name": "Statistical Modeling",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []
@@ -111659,6 +113902,18 @@
               "to_name": "Self-Awareness",
               "min_proficiency": "basic",
               "importance": "medium"
+            },
+            {
+              "to_key": "artificial_intelligence",
+              "to_name": "Artificial Intelligence",
+              "min_proficiency": "intermediate",
+              "importance": "high"
+            },
+            {
+              "to_key": "control_systems",
+              "to_name": "Control Systems",
+              "min_proficiency": "intermediate",
+              "importance": "high"
             }
           ],
           "nice_to_have_skills": []

@@ -56,6 +56,59 @@
             "life skills",
             "personal skills"
           ]
+        },
+        "postgraduate_degree": {
+          "canonical_name": "Postgraduate Degree",
+          "description": "Master's and doctoral level qualifications",
+          "synonyms": [
+            "masters degree",
+            "Master's degree",
+            "MSc",
+            "M.Sc",
+            "M.Sc.",
+            "MA",
+            "M.A.",
+            "MEng",
+            "M.Eng",
+            "postgraduate",
+            "postgrad",
+            "graduate degree",
+            "master of science",
+            "master of arts",
+            "master of engineering",
+            "PhD",
+            "Ph.D.",
+            "Ph.D",
+            "doctorate",
+            "doctoral degree",
+            "doctor of philosophy",
+            "masters",
+            "Masters"
+          ]
+        },
+        "undergraduate_degree": {
+          "canonical_name": "Undergraduate Degree",
+          "description": "Bachelor's level qualifications",
+          "synonyms": [
+            "bachelors degree",
+            "Bachelor's degree",
+            "BSc",
+            "B.Sc",
+            "B.Sc.",
+            "BA",
+            "B.A.",
+            "BEng",
+            "B.Eng",
+            "undergraduate",
+            "undergrad",
+            "bachelor of science",
+            "bachelor of arts",
+            "bachelor of engineering",
+            "BSc engineering",
+            "BSc Engineering",
+            "BA degree",
+            "bachelor degree"
+          ]
         }
       }
     },
@@ -257,7 +310,10 @@
             "cinematography",
             "photography",
             "audio-visual",
-            "film"
+            "film",
+            "film studies",
+            "filmmaking",
+            "video production"
           ]
         },
         "design_applied_arts": {
@@ -356,7 +412,10 @@
             "philosophy",
             "ethics",
             "moral philosophy",
-            "philosophical studies"
+            "philosophical studies",
+            "philosophy of science",
+            "philosophy of science and technology",
+            "philosophy of technology"
           ]
         },
         "history": {
@@ -540,7 +599,12 @@
           "synonyms": [
             "user experience",
             "UI design",
-            "HCI"
+            "HCI",
+            "interaction technology",
+            "Interaction Technology",
+            "interaction design",
+            "creative technology",
+            "Creative Technology"
           ]
         },
         "fashion_design": {
@@ -558,7 +622,11 @@
           "isced_narrow_code": "024",
           "synonyms": [
             "product design",
-            "industrial arts"
+            "industrial arts",
+            "industrial design engineering",
+            "IDE",
+            "strategic product design",
+            "integrated product design"
           ]
         },
         "theatre": {
@@ -702,7 +770,13 @@
           "synonyms": [
             "economics",
             "economic studies",
-            "economic theory"
+            "economic theory",
+            "econometrics",
+            "cultural economics",
+            "health economics",
+            "financial economics",
+            "BSc Economics",
+            "MSc Economics"
           ]
         },
         "human_geography": {
@@ -712,7 +786,11 @@
           "synonyms": [
             "human geography",
             "social geography",
-            "cultural geography"
+            "cultural geography",
+            "geography",
+            "Geography",
+            "spatial planning",
+            "Spatial Planning"
           ]
         },
         "international_relations": {
@@ -845,7 +923,11 @@
         "administration",
         "law",
         "management",
-        "commerce"
+        "commerce",
+        "MBA",
+        "business school",
+        "b-school",
+        "BBA"
       ],
       "subcategories": {
         "business_and_administration": {
@@ -892,7 +974,10 @@
             "finance",
             "banking",
             "insurance",
-            "financial studies"
+            "financial studies",
+            "finance and investments",
+            "Finance and Investments",
+            "investment management"
           ]
         },
         "fintech": {
@@ -925,7 +1010,10 @@
             "marketing",
             "advertising",
             "sales",
-            "digital marketing"
+            "digital marketing",
+            "marketing degree",
+            "BSc marketing",
+            "BA marketing"
           ]
         },
         "secretarial_office": {
@@ -976,7 +1064,11 @@
           "synonyms": [
             "global business",
             "international commerce",
-            "global trade"
+            "global trade",
+            "international business administration",
+            "International Business Administration",
+            "IBA",
+            "international business"
           ]
         },
         "business_analytics": {
@@ -1024,7 +1116,10 @@
           "synonyms": [
             "HRM",
             "HR management",
-            "people management"
+            "people management",
+            "human resources",
+            "Human Resources",
+            "HR"
           ]
         },
         "organizational_behavior": {
@@ -1174,7 +1269,10 @@
           "synonyms": [
             "Bachelor of Laws",
             "law degree",
-            "legal studies"
+            "legal studies",
+            "JD",
+            "juris doctor",
+            "LLM"
           ]
         },
         "international_and_european_law": {
@@ -1291,7 +1389,9 @@
             "biology",
             "life sciences",
             "biological sciences",
-            "biochemistry"
+            "biochemistry",
+            "Life Science and Technology",
+            "life science and technology"
           ]
         },
         "environment": {
@@ -1323,7 +1423,9 @@
             "mathematics",
             "math",
             "applied mathematics",
-            "pure mathematics"
+            "pure mathematics",
+            "math degree",
+            "maths"
           ]
         },
         "statistics": {
@@ -1347,7 +1449,9 @@
             "biology",
             "biochemistry",
             "molecular biology",
-            "cell biology"
+            "cell biology",
+            "Molecular Life Sciences",
+            "molecular life sciences"
           ]
         },
         "chemistry": {
@@ -1358,7 +1462,9 @@
             "chemistry",
             "chemical science",
             "analytical chemistry",
-            "chemical sciences"
+            "chemical sciences",
+            "Molecular Science and Technology",
+            "molecular science and technology"
           ]
         },
         "earth_sciences": {
@@ -1380,7 +1486,11 @@
             "physics",
             "theoretical physics",
             "applied physics",
-            "physical sciences"
+            "physical sciences",
+            "BSc Physics",
+            "MSc Physics",
+            "physics degree",
+            "physics and astronomy"
           ]
         },
         "biochemistry": {
@@ -1425,7 +1535,10 @@
           "isced_narrow_code": "0511",
           "synonyms": [
             "oceanography",
-            "marine biology"
+            "marine biology",
+            "marine technology",
+            "Marine Technology",
+            "marine engineering"
           ]
         },
         "astronomy": {
@@ -1461,7 +1574,9 @@
           "isced_narrow_code": "0311",
           "synonyms": [
             "cognitive studies",
-            "mind science"
+            "mind science",
+            "cognitive neuroscience",
+            "Cognitive Neuroscience"
           ]
         }
       }
@@ -1474,7 +1589,11 @@
         "information technology",
         "computer science",
         "IT",
-        "computing"
+        "computing",
+        "CS degree",
+        "comp sci",
+        "compsci",
+        "CS"
       ],
       "subcategories": {
         "computer_use": {
@@ -1526,7 +1645,12 @@
           "synonyms": [
             "information systems",
             "business analysis",
-            "systems analysis"
+            "systems analysis",
+            "business information technology",
+            "Business Information Technology",
+            "BIT",
+            "information sciences",
+            "Information Sciences"
           ]
         },
         "software_engineering": {
@@ -1558,7 +1682,17 @@
             "artificial intelligence",
             "AI",
             "machine learning",
-            "data science"
+            "data science",
+            "PhD in AI",
+            "masters in data science",
+            "MS in AI",
+            "ML degree",
+            "MSc AI",
+            "MSc Artificial Intelligence",
+            "BSc AI",
+            "Data Science and Artificial Intelligence",
+            "DSAIT",
+            "MSc Data Science"
           ]
         },
         "blockchain_technology": {
@@ -1626,7 +1760,9 @@
           "isced_narrow_code": "0311",
           "synonyms": [
             "mind science",
-            "cognitive studies"
+            "cognitive studies",
+            "cognitive neuroscience",
+            "Cognitive Neuroscience"
           ]
         },
         "human-computer_interaction": {
@@ -1690,7 +1826,10 @@
           "isced_narrow_code": "0919",
           "synonyms": [
             "international health",
-            "world health"
+            "world health",
+            "health care management",
+            "Health Care Management",
+            "healthcare management"
           ]
         },
         "robotics_and_human-robot_interaction": {
@@ -1744,7 +1883,11 @@
           "isced_narrow_code": "0413",
           "synonyms": [
             "tech management",
-            "innovation studies"
+            "innovation studies",
+            "Management of Technology",
+            "management of technology",
+            "MOT",
+            "technology management"
           ]
         }
       }
@@ -1767,7 +1910,11 @@
           "synonyms": [
             "engineering",
             "engineering trades",
-            "technical engineering"
+            "technical engineering",
+            "advanced technology",
+            "Advanced Technology",
+            "systems engineering",
+            "Systems Engineering"
           ]
         },
         "manufacturing_processing": {
@@ -1800,7 +1947,9 @@
             "metalworking",
             "mechanical trades",
             "mech eng",
-            "mechanical systems"
+            "mechanical systems",
+            "BSc Mechanical Engineering",
+            "MSc Mechanical Engineering"
           ]
         },
         "electrical_engineering": {
@@ -1823,7 +1972,11 @@
             "electronics",
             "automation",
             "control systems",
-            "instrumentation"
+            "instrumentation",
+            "systems and control",
+            "Systems and Control",
+            "embedded systems",
+            "Embedded Systems"
           ]
         },
         "chemical_engineering": {
@@ -1845,7 +1998,9 @@
             "civil engineering",
             "structural engineering",
             "infrastructure",
-            "infrastructure engineering"
+            "infrastructure engineering",
+            "humanitarian engineering",
+            "Humanitarian Engineering"
           ]
         },
         "environmental_engineering": {
@@ -1899,7 +2054,13 @@
           "synonyms": [
             "aerospace engineering",
             "aeronautical engineering",
-            "aviation engineering"
+            "aviation engineering",
+            "aerospace eng",
+            "MSc aerospace",
+            "aerospace science",
+            "astronautical engineering",
+            "BSc aerospace engineering",
+            "MSc aerospace engineering"
           ]
         },
         "biomedical_engineering": {
@@ -1942,7 +2103,10 @@
           "isced_narrow_code": "0714",
           "synonyms": [
             "IE",
-            "manufacturing engineering"
+            "manufacturing engineering",
+            "Industrial Engineering and Management",
+            "industrial engineering and management",
+            "IEM"
           ]
         },
         "mechatronics": {
@@ -1980,7 +2144,11 @@
           "synonyms": [
             "CS",
             "computing",
-            "computational science"
+            "computational science",
+            "computing science",
+            "MSc Computer Science",
+            "BSc Computer Science",
+            "computer science degree"
           ]
         },
         "software_engineering": {
@@ -1999,7 +2167,12 @@
           "synonyms": [
             "IS",
             "MIS",
-            "business systems"
+            "business systems",
+            "business information technology",
+            "Business Information Technology",
+            "BIT",
+            "information sciences",
+            "Information Sciences"
           ]
         },
         "bioinformatics": {
@@ -2053,7 +2226,9 @@
           "isced_narrow_code": "0711",
           "synonyms": [
             "nanoscience",
-            "nano-engineering"
+            "nano-engineering",
+            "nanobiology",
+            "Nanobiology"
           ]
         }
       }
@@ -2149,7 +2324,9 @@
           "isced_narrow_code": "052",
           "synonyms": [
             "ecological science",
-            "ecosystem science"
+            "ecosystem science",
+            "industrial ecology",
+            "Industrial Ecology"
           ]
         },
         "marine_ecology": {
@@ -2205,7 +2382,9 @@
           "synonyms": [
             "hydrology",
             "water resources",
-            "aquatic management"
+            "aquatic management",
+            "water technology",
+            "Water Technology"
           ]
         },
         "climate_adaptation_science": {
@@ -2247,7 +2426,9 @@
           "synonyms": [
             "health",
             "medical sciences",
-            "healthcare"
+            "healthcare",
+            "health sciences",
+            "Health Sciences"
           ]
         },
         "welfare": {
@@ -2271,7 +2452,14 @@
             "MBBS",
             "MD",
             "DO",
-            "medical degree"
+            "medical degree",
+            "medical school",
+            "med school",
+            "pre-med",
+            "molecular medicine",
+            "Molecular Medicine",
+            "clinical research",
+            "Clinical Research"
           ]
         },
         "nursing_midwifery": {
@@ -2301,7 +2489,10 @@
           "synonyms": [
             "medical technology",
             "medical diagnostics",
-            "medical imaging"
+            "medical imaging",
+            "clinical technology",
+            "technical medicine",
+            "biomedical technology"
           ]
         },
         "therapy_rehabilitation": {
@@ -2443,7 +2634,9 @@
           "isced_narrow_code": "0915",
           "synonyms": [
             "nutritional science",
-            "dietetics"
+            "dietetics",
+            "nutrition",
+            "food and nutrition"
           ]
         },
         "epidemiology": {
@@ -2532,7 +2725,9 @@
           "synonyms": [
             "transport",
             "transportation",
-            "logistics"
+            "logistics",
+            "transport infrastructure and logistics",
+            "transport engineering"
           ]
         },
         "environmental_protection": {
@@ -2672,7 +2867,11 @@
           ],
           "synonyms": [
             "bootcamp certificates",
-            "intensive program credentials"
+            "intensive program credentials",
+            "bootcamp grad",
+            "bootcamp graduate",
+            "coding bootcamp",
+            "bootcamp"
           ]
         },
         "industry_specific_badges": {
@@ -2732,7 +2931,9 @@
             "cognitive science",
             "cognitive studies",
             "mind sciences",
-            "cognitive psychology"
+            "cognitive psychology",
+            "cognitive neuroscience",
+            "Cognitive Neuroscience"
           ],
           "related_fields": [
             "psychology",
@@ -2784,7 +2985,10 @@
           "synonyms": [
             "environmental informatics",
             "geo-informatics",
-            "environmental data science"
+            "environmental data science",
+            "geomatics",
+            "Geomatics",
+            "geo-information science"
           ],
           "related_fields": [
             "environmental_science",
@@ -3136,7 +3340,9 @@
             "urban planning",
             "city planning",
             "urban studies",
-            "urban design"
+            "urban design",
+            "urban management",
+            "Urban Management"
           ],
           "related_fields": [
             "architecture",
@@ -3219,7 +3425,10 @@
           "synonyms": [
             "renewable energy",
             "clean technology",
-            "sustainable energy"
+            "sustainable energy",
+            "sustainable energy technology",
+            "Sustainable Energy Technology",
+            "SET"
           ],
           "skills_developed": [
             "Renewable Energy Systems",
@@ -3351,7 +3560,10 @@
           "synonyms": [
             "self-taught",
             "autodidactic",
-            "self-directed learning"
+            "self-directed learning",
+            "self-taught developer",
+            "self taught",
+            "self-educated"
           ]
         },
         "mentorship_apprenticeship": {
@@ -3495,7 +3707,10 @@
           "canonical_name": "Communication & Multimedia Design",
           "synonyms": [
             "CMD",
-            "digital communication design"
+            "digital communication design",
+            "communication science",
+            "Communication Science",
+            "communication studies"
           ],
           "isced_code": "024",
           "global_relevance": 0.85
@@ -3520,7 +3735,9 @@
           "canonical_name": "Water Management & Delta Technology",
           "synonyms": [
             "delta management",
-            "flood control"
+            "flood control",
+            "water technology",
+            "Water Technology"
           ],
           "isced_code": "052",
           "global_relevance": 0.85
@@ -3529,7 +3746,10 @@
           "canonical_name": "Logistics Engineering",
           "synonyms": [
             "supply chain engineering",
-            "logistics technology"
+            "logistics technology",
+            "transport infrastructure and logistics",
+            "Transport Infrastructure and Logistics",
+            "transport infrastructure"
           ],
           "isced_code": "0413",
           "global_relevance": 0.85

@@ -60,12 +60,22 @@
             "chief information officer",
             "vp engineering",
             "vp of engineering",
+            "vp eng",
             "director of engineering",
             "head of engineering",
             "head of product",
             "vp product",
             "cpo",
-            "chief product officer"
+            "chief product officer",
+            "founder",
+            "co-founder",
+            "cofounder",
+            "startup founder",
+            "entrepreneur",
+            "coo",
+            "chief operating officer",
+            "cfo",
+            "chief financial officer"
           ]
         },
         "administrative_managers": {
@@ -162,7 +172,10 @@
           "isco_unit_group": "1221",
           "synonyms": [
             "BD manager",
-            "biz dev"
+            "biz dev",
+            "BDR",
+            "business development representative",
+            "business development rep"
           ]
         },
         "operations_manager": {
@@ -299,7 +312,11 @@
           "synonyms": [
             "power trader",
             "gas trader",
-            "commodity trader"
+            "commodity trader",
+            "trader",
+            "financial trader",
+            "day trader",
+            "derivatives trader"
           ]
         },
         "agri_commodity_trader": {
@@ -889,7 +906,9 @@
           "synonyms": [
             "design strategist",
             "strategic designer",
-            "design consultant"
+            "design consultant",
+            "brand strategist",
+            "brand strategy"
           ]
         },
         "visual_designers": {
@@ -983,7 +1002,12 @@
             "account executive",
             "ae",
             "account manager",
-            "pre-sales engineer"
+            "pre-sales engineer",
+            "sales operations director",
+            "sales operations manager",
+            "VP sales",
+            "VP of sales",
+            "sales operations"
           ]
         },
         "marketing_managers": {
@@ -1000,7 +1024,14 @@
             "growth marketer",
             "product marketing",
             "product marketing manager",
-            "pmm"
+            "pmm",
+            "senior marketing manager",
+            "sr marketing manager",
+            "head of marketing",
+            "marketing head",
+            "marketing lead",
+            "VP marketing",
+            "VP of marketing"
           ]
         },
         "business_executives": {
@@ -1051,7 +1082,15 @@
             "applied scientist",
             "research engineer",
             "ml researcher",
-            "ai researcher"
+            "ai researcher",
+            "PhD candidate",
+            "PhD student",
+            "doctoral candidate",
+            "postdoc",
+            "postdoctoral researcher",
+            "post-doctoral researcher",
+            "research fellow",
+            "lab technician"
           ]
         },
         "chemists": {
@@ -2359,7 +2398,10 @@
           "synonyms": [
             "front-end developer",
             "UI developer",
-            "web developer"
+            "web developer",
+            "frontend dev",
+            "front-end dev",
+            "frontend eng"
           ]
         },
         "backend_developer": {
@@ -2368,7 +2410,11 @@
           "isco_unit_group": "2512",
           "synonyms": [
             "back-end developer",
-            "server developer"
+            "server developer",
+            "backend dev",
+            "back-end dev",
+            "backend eng",
+            "api developer"
           ]
         },
         "full_stack_developer": {
@@ -2377,7 +2423,10 @@
           "isco_unit_group": "2512",
           "synonyms": [
             "fullstack developer",
-            "full-stack dev"
+            "full-stack dev",
+            "full stack",
+            "full stack dev",
+            "full-stack developer"
           ]
         },
         "devops_engineer": {
@@ -2561,7 +2610,10 @@
           "description": "Define product strategy and roadmap",
           "isco_unit_group": "1221",
           "synonyms": [
-            "product lead"
+            "product lead",
+            "product person",
+            "product owner",
+            "PdM"
           ]
         },
         "ux_designer": {
@@ -2759,7 +2811,12 @@
           "description": "Lead internal and external communications",
           "isco_unit_group": "2432",
           "synonyms": [
-            "comms manager"
+            "comms manager",
+            "communications specialist",
+            "communications coordinator",
+            "communications officer",
+            "PR specialist",
+            "public relations specialist"
           ]
         },
         "market_research_analyst": {
@@ -2843,7 +2900,10 @@
           "description": "Monitor clinical trials",
           "isco_unit_group": "2131",
           "synonyms": [
-            "CRA"
+            "CRA",
+            "clinical researcher",
+            "clinical research scientist",
+            "clinical trial manager"
           ]
         },
         "regulatory_affairs_specialist": {
@@ -2907,7 +2967,19 @@
           "description": "Design and implement quality systems",
           "isco_unit_group": "2141",
           "synonyms": [
-            "QA engineer"
+            "QA engineer",
+            "quality control",
+            "QC engineer",
+            "supplier quality",
+            "supplier quality engineer",
+            "SQE",
+            "NC/CAPA Specialist",
+            "CAPA specialist",
+            "QMS Specialist",
+            "quality systems engineer",
+            "quality control engineer",
+            "incoming quality",
+            "quality inspector"
           ]
         },
         "industrial_engineer": {
@@ -2916,7 +2988,13 @@
           "isco_unit_group": "2141",
           "synonyms": [
             "IE",
-            "process engineer"
+            "process engineer",
+            "continuous improvement",
+            "continuous improvement engineer",
+            "CI engineer",
+            "kaizen engineer",
+            "process improvement engineer",
+            "lean engineer"
           ]
         },
         "manufacturing_engineer": {
@@ -2924,7 +3002,13 @@
           "description": "Design and improve manufacturing processes",
           "isco_unit_group": "2141",
           "synonyms": [
-            "production engineer"
+            "production engineer",
+            "industrialization",
+            "industrialization engineer",
+            "NPI engineer",
+            "new product introduction",
+            "mechanical manufacturing engineering",
+            "manufacturing quality engineer"
           ]
         },
         "supply_chain_manager": {
@@ -2948,7 +3032,11 @@
           "description": "Manage purchasing and vendor relationships",
           "isco_unit_group": "1324",
           "synonyms": [
-            "purchasing manager"
+            "purchasing manager",
+            "procurement",
+            "procurement specialist",
+            "procurement officer",
+            "buyer"
           ]
         },
         "architect": {
@@ -3236,7 +3324,11 @@
             "customer success",
             "csm",
             "customer success manager",
-            "client success"
+            "client success",
+            "customer support",
+            "customer care",
+            "help desk",
+            "support agent"
           ]
         },
         "numerical_clerks": {
@@ -4277,7 +4369,10 @@
             "account executive",
             "AE",
             "sales executive",
-            "account exec"
+            "account exec",
+            "SDR",
+            "sales development representative",
+            "sales development rep"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -5192,7 +5287,8 @@
             "growth hacker",
             "growth marketer",
             "growth specialist",
-            "growth engineer"
+            "growth engineer",
+            "growth"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -5315,7 +5411,10 @@
             "information security analyst",
             "infosec analyst",
             "IT security analyst",
-            "cybersecurity analyst"
+            "cybersecurity analyst",
+            "SOC analyst",
+            "security operations center analyst",
+            "security operations analyst"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -5700,7 +5799,8 @@
             "mobile developer",
             "mobile app developer",
             "mobile engineer",
-            "app developer"
+            "app developer",
+            "mobile dev"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -6227,7 +6327,11 @@
             "robotics engineer",
             "robot engineer",
             "automation engineer",
-            "robotics developer"
+            "robotics developer",
+            "AGV engineer",
+            "AMR engineer",
+            "mobile robotics engineer",
+            "robotics software engineer"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -6670,7 +6774,10 @@
             "technical program manager",
             "TPM",
             "tech program manager",
-            "engineering program manager"
+            "engineering program manager",
+            "program director",
+            "technical project manager",
+            "technical PM"
           ],
           "status": "stub",
           "added_date": "2025-12-26",

@@ -217,7 +217,10 @@
         "utilities",
         "power",
         "water",
-        "energy"
+        "energy",
+        "nuclear",
+        "nuclear energy",
+        "nuclear power"
       ],
       "subcategories": {
         "electric_power": {
@@ -430,7 +433,9 @@
           "synonyms": [
             "food processing",
             "food production",
-            "food manufacturing"
+            "food manufacturing",
+            "food",
+            "food industry"
           ]
         },
         "beverage_tobacco": {
@@ -536,7 +541,9 @@
           ],
           "synonyms": [
             "chemicals",
-            "chemical products"
+            "chemical products",
+            "chemical",
+            "chemical industry"
           ]
         },
         "plastics_rubber": {
@@ -624,7 +631,11 @@
             "hardware",
             "computer hardware",
             "electronic hardware",
-            "tech hardware"
+            "tech hardware",
+            "high-tech",
+            "high tech",
+            "advanced manufacturing",
+            "ASML"
           ]
         },
         "electrical_equipment": {
@@ -677,7 +688,12 @@
             "electric car",
             "electric cars",
             "bev",
-            "battery electric vehicle"
+            "battery electric vehicle",
+            "electric vehicle",
+            "EV charging",
+            "ev charging",
+            "electric vehicle charging",
+            "charging infrastructure"
           ],
           "keywords": [
             "electric vehicles",
@@ -822,7 +838,9 @@
             "pharma",
             "pharmaceutical",
             "biopharma",
-            "biopharmaceutical"
+            "biopharmaceutical",
+            "life sciences",
+            "life science"
           ],
           "keywords": [
             "biotech",
@@ -1087,7 +1105,11 @@
             "online retail",
             "digital commerce",
             "online marketplace",
-            "commerce"
+            "commerce",
+            "D2C",
+            "DTC",
+            "direct to consumer",
+            "direct-to-consumer"
           ],
           "keywords": [
             "e-commerce",
@@ -1122,6 +1144,10 @@
         "Rail Transportation",
         "Truck Transportation",
         "Urban Transit Services",
+        "traffic management",
+        "traffic systems",
+        "intelligent transportation",
+        "ITS",
         "Transportation, Logistics, Supply Chain and Storage",
         "Transportation/Trucking/Railroad",
         "Transportation Programs",
@@ -1336,7 +1362,14 @@
         "Book and Periodical Publishing",
         "Newspaper Publishing",
         "Movies, Videos, and Sound",
-        "Broadcast Media Production and Distribution"
+        "Broadcast Media Production and Distribution",
+        "FAANG",
+        "MAANG",
+        "Big Tech",
+        "big tech",
+        "MANGA",
+        "tech giants",
+        "silicon valley companies"
       ],
       "subcategories": {
         "publishing": {
@@ -1599,6 +1632,7 @@
             "insurance companies",
             "insurers",
             "insurtech",
+            "insuretech",
             "insurance technology"
           ]
         },
@@ -2075,7 +2109,11 @@
             "management consulting",
             "advisory services",
             "strategy consulting",
-            "business consulting"
+            "business consulting",
+            "MBB",
+            "mckinsey",
+            "bain",
+            "bcg"
           ]
         },
         "scientific_rd": {
@@ -2088,7 +2126,9 @@
             "R&D",
             "research",
             "scientific research",
-            "development"
+            "development",
+            "deep tech",
+            "deeptech"
           ]
         },
         "advertising": {
@@ -2238,6 +2278,12 @@
         "Human Resources",
         "Human Resources Services",
         "Staffing and Recruiting",
+        "staffing",
+        "recruiting",
+        "recruitment",
+        "talent acquisition",
+        "temp agency",
+        "employment agency",
         "Security Guards and Patrol Services",
         "Security and Investigations",
         "Landscaping Services",
@@ -2537,7 +2583,9 @@
             "ehealth",
             "mhealth",
             "healthcare technology",
-            "health"
+            "health",
+            "femtech",
+            "women's health tech"
           ],
           "keywords": [
             "telemedicine",
@@ -2980,7 +3028,12 @@
         "Philanthropic Fundraising Services",
         "Philanthropy",
         "Political Organizations",
-        "Think Tanks"
+        "Think Tanks",
+        "international development",
+        "development sector",
+        "humanitarian",
+        "aid organizations",
+        "development aid"
       ],
       "subcategories": {
         "social_impact": {
@@ -3021,7 +3074,12 @@
         "creator economy",
         "digital content",
         "content creation",
-        "influencer marketing"
+        "influencer marketing",
+        "gig economy",
+        "sharing economy",
+        "platform economy",
+        "freelance economy",
+        "passion economy"
       ],
       "subcategories": {
         "youtube_creators": {
@@ -4059,7 +4117,14 @@
         "environmental",
         "green",
         "clean tech",
-        "climate"
+        "climate",
+        "weather",
+        "meteorology",
+        "weather services",
+        "atmospheric",
+        "atmospheric science",
+        "weather technology",
+        "climate tech"
       ],
       "keywords": [
         "sustainability",
@@ -5247,7 +5312,16 @@
         "machine learning",
         "ml",
         "automation",
-        "robotics"
+        "robotics",
+        "AGV",
+        "automated guided vehicles",
+        "automated guided vehicle",
+        "mobile robotics",
+        "warehouse automation",
+        "logistics automation",
+        "industrial automation",
+        "autonomous mobile robots",
+        "AMR"
       ],
       "subcategories": {
         "machine_learning": {
@@ -5351,6 +5425,7 @@
       ],
       "synonyms": [
         "space tech",
+        "spacetech",
         "aerospace",
         "space industry",
         "satellites",
@@ -5952,7 +6027,11 @@
           "synonyms": [
             "autonomous defense",
             "military drones",
-            "unmanned systems"
+            "unmanned systems",
+            "autonomous vehicles",
+            "self-driving",
+            "AV",
+            "autonomous systems"
           ],
           "keywords": [
             "drone",
@@ -6240,7 +6319,11 @@
         "marketplace",
         "online retail",
         "digital commerce",
-        "b2c"
+        "b2c",
+        "D2C",
+        "DTC",
+        "direct to consumer",
+        "direct-to-consumer"
       ],
       "description": "Online retail and marketplace platforms"
     },
@@ -6608,6 +6691,7 @@
       ],
       "synonyms": [
         "architecture",
+        "engineering",
         "engineering services",
         "structural engineering",
         "civil engineering"

@@ -434,6 +434,39 @@
             "dallas texas"
           ]
         },
+        "houston": {
+          "canonical_name": "Houston",
+          "cities": [
+            "Houston"
+          ],
+          "synonyms": [
+            "houston",
+            "houston texas",
+            "houston tx"
+          ]
+        },
+        "nashville": {
+          "canonical_name": "Nashville",
+          "cities": [
+            "Nashville"
+          ],
+          "synonyms": [
+            "nashville",
+            "nashville tennessee",
+            "nashville tn"
+          ]
+        },
+        "pittsburgh": {
+          "canonical_name": "Pittsburgh",
+          "cities": [
+            "Pittsburgh"
+          ],
+          "synonyms": [
+            "pittsburgh",
+            "pittsburgh pa",
+            "pittsburgh pennsylvania"
+          ]
+        },
         "raleigh_durham": {
           "canonical_name": "Raleigh",
           "cities": [
@@ -794,7 +827,9 @@
             "munich",
             "münchen",
             "bavaria",
-            "heidelberg"
+            "heidelberg",
+            "stuttgart",
+            "Stuttgart"
           ],
           "keywords": [
             "munich",
@@ -916,7 +951,9 @@
       "synonyms": [
         "holland",
         "nl",
-        "the netherlands"
+        "the netherlands",
+        "Dutch",
+        "Nederland"
       ],
       "regions": {
         "amsterdam_region": {
@@ -954,12 +991,16 @@
             "the hague",
             "den haag",
             "south holland",
-            "zuid-holland"
+            "zuid-holland",
+            "delft",
+            "leiden"
           ],
           "keywords": [
             "rotterdam",
             "hague",
-            "zuid-holland"
+            "zuid-holland",
+            "delft",
+            "leiden"
           ]
         },
         "utrecht_region": {
@@ -986,11 +1027,68 @@
           "synonyms": [
             "eindhoven",
             "brainport",
-            "north brabant"
+            "north brabant",
+            "breda",
+            "tilburg"
           ],
           "keywords": [
             "eindhoven",
-            "brainport"
+            "brainport",
+            "breda"
+          ]
+        },
+        "east_netherlands": {
+          "canonical_name": "East Netherlands",
+          "description": "Overijssel and Gelderland regions",
+          "database_locations": [
+            "Enschede, Netherlands",
+            "Nijmegen, Netherlands",
+            "Arnhem, Netherlands",
+            "Apeldoorn, Netherlands"
+          ],
+          "synonyms": [
+            "enschede",
+            "nijmegen",
+            "arnhem",
+            "overijssel",
+            "gelderland",
+            "twente"
+          ],
+          "keywords": [
+            "enschede",
+            "nijmegen",
+            "twente"
+          ]
+        },
+        "north_netherlands": {
+          "canonical_name": "North Netherlands",
+          "description": "Groningen, Friesland and Drenthe",
+          "database_locations": [
+            "Groningen, Netherlands",
+            "Leeuwarden, Netherlands"
+          ],
+          "synonyms": [
+            "groningen",
+            "friesland",
+            "drenthe"
+          ],
+          "keywords": [
+            "groningen"
+          ]
+        },
+        "south_netherlands": {
+          "canonical_name": "South Netherlands",
+          "description": "Limburg region",
+          "database_locations": [
+            "Maastricht, Netherlands",
+            "Heerlen, Netherlands"
+          ],
+          "synonyms": [
+            "maastricht",
+            "limburg"
+          ],
+          "keywords": [
+            "maastricht"
           ]
         }
       },

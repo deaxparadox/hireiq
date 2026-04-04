@@ -783,9 +783,17 @@
               "synonyms": [
                 "REST API Design",
                 "REST",
+                "REST API",
+                "rest api",
                 "RESTful",
                 "RESTful APIs",
-                "API Architecture"
+                "API Architecture",
+                "gRPC",
+                "grpc",
+                "WebSocket",
+                "websocket",
+                "websockets",
+                "WebSockets"
               ],
               "description": "Designing robust and scalable APIs",
               "proficiency_levels": [
@@ -2442,6 +2450,9 @@
                 "GPT",
                 "ChatGPT",
                 "Claude",
+                "Claude API",
+                "claude api",
+                "Anthropic",
                 "Gemini",
                 "gen ai",
                 "generative ai",
@@ -4223,7 +4234,11 @@
               "type": "domain",
               "synonyms": [
                 "GAAP",
-                "IFRS"
+                "IFRS",
+                "accounting",
+                "bookkeeping",
+                "financial reporting",
+                "auditing"
               ],
               "description": "Recording and reporting financial transactions",
               "proficiency_levels": [
@@ -4289,7 +4304,12 @@
               "type": "domain",
               "synonyms": [
                 "Internal Audit",
-                "External Audit"
+                "External Audit",
+                "audit management",
+                "supplier audit",
+                "quality audit",
+                "compliance audit",
+                "regulatory audit"
               ],
               "description": "Examining financial records and controls",
               "proficiency_levels": [
@@ -5148,7 +5168,13 @@
               "type": "technical",
               "synonyms": [
                 "Online Marketing",
-                "Internet Marketing"
+                "Internet Marketing",
+                "B2B Marketing",
+                "B2B marketing",
+                "b2b marketing",
+                "B2C Marketing",
+                "content marketing",
+                "inbound marketing"
               ],
               "description": "Marketing through digital channels",
               "proficiency_levels": [
@@ -5469,7 +5495,12 @@
               "name": "Revenue Operations",
               "type": "domain",
               "synonyms": [
-                "RevOps"
+                "RevOps",
+                "sales operations",
+                "Sales Operations",
+                "sales ops",
+                "SalesOps",
+                "GTM operations"
               ],
               "description": "Aligning sales, marketing, and CS operations",
               "proficiency_levels": [
@@ -5789,7 +5820,12 @@
               "name": "Leadership",
               "type": "soft",
               "synonyms": [
-                "Team Leadership"
+                "Team Leadership",
+                "cross-functional leadership",
+                "cross functional leadership",
+                "executive leadership",
+                "organizational leadership",
+                "people leadership"
               ],
               "description": "Leading teams and organizations",
               "proficiency_levels": [
@@ -7545,7 +7581,11 @@
               "synonyms": [
                 "6 Sigma",
                 "DMAIC",
-                "process improvement"
+                "process improvement",
+                "Lean Six Sigma Black Belt",
+                "Black Belt",
+                "Green Belt",
+                "continuous improvement"
               ],
               "description": "Data-driven approach to eliminate defects",
               "proficiency_levels": [
@@ -9005,7 +9045,11 @@
                 "sass",
                 "scss",
                 "less",
-                "stylesheets"
+                "stylesheets",
+                "Tailwind",
+                "tailwind css",
+                "tailwindcss",
+                "Tailwind CSS"
               ],
               "related_skills": [
                 "HTML",
@@ -9472,6 +9516,58 @@
                 "NumPy",
                 "Pandas"
               ]
+            },
+            {
+              "id": "data_science_general",
+              "name": "Data Science",
+              "synonyms": [
+                "data science",
+                "data analytics",
+                "data analysis",
+                "predictive analytics",
+                "statistical analysis"
+              ],
+              "related_skills": ["Machine Learning", "Python", "Statistics"]
+            },
+            {
+              "id": "artificial_intelligence",
+              "name": "Artificial Intelligence",
+              "synonyms": [
+                "artificial intelligence",
+                "AI",
+                "ai",
+                "AI/ML",
+                "intelligent systems"
+              ],
+              "related_skills": ["Machine Learning", "Deep Learning"]
+            },
+            {
+              "id": "statistical_modeling",
+              "name": "Statistical Modeling",
+              "synonyms": [
+                "statistical modeling",
+                "statistical modelling",
+                "statistics",
+                "statistical methods",
+                "regression analysis",
+                "hypothesis testing",
+                "Bayesian statistics"
+              ],
+              "related_skills": ["Data Science", "R"]
+            },
+            {
+              "id": "operations_research",
+              "name": "Operations Research",
+              "synonyms": [
+                "operations research",
+                "OR",
+                "optimization",
+                "mathematical optimization",
+                "linear programming",
+                "discrete optimization",
+                "combinatorial optimization"
+              ],
+              "related_skills": ["Data Science", "Applied Mathematics"]
             }
           ]
         },
@@ -11207,6 +11303,31 @@
                 "FDA Compliance"
               ],
               "demand_trend": "stable"
+            },
+            {
+              "id": "epidemiology",
+              "name": "Epidemiology",
+              "synonyms": [
+                "epidemiology",
+                "epidemiological research",
+                "disease surveillance",
+                "outbreak investigation",
+                "public health research"
+              ],
+              "related_skills": ["Biostatistics", "Public Health"]
+            },
+            {
+              "id": "biostatistics",
+              "name": "Biostatistics",
+              "synonyms": [
+                "biostatistics",
+                "biostatistical analysis",
+                "clinical statistics",
+                "medical statistics",
+                "survival analysis",
+                "clinical trial statistics"
+              ],
+              "related_skills": ["Epidemiology", "Statistical Modeling"]
             }
           ]
         },
@@ -11711,6 +11832,16 @@
                 "asana"
               ],
               "related_skills": []
+            },
+            {
+              "id": "SK626b",
+              "name": "Linear",
+              "synonyms": [
+                "linear",
+                "linear app",
+                "linear.app"
+              ],
+              "related_skills": ["Jira", "Asana"]
             },
             {
               "id": "SK627",
@@ -12933,6 +13064,18 @@
                 "grant writing"
               ],
               "related_skills": []
+            },
+            {
+              "id": "public_policy_skill",
+              "name": "Public Policy",
+              "synonyms": [
+                "public policy",
+                "government policy",
+                "policy making",
+                "policy development",
+                "public affairs"
+              ],
+              "related_skills": ["Policy Research"]
             }
           ]
         },
@@ -13143,6 +13286,29 @@
         "research_skills": {
           "name": "Research Skills",
           "skills": [
+            {
+              "id": "research_skills_general",
+              "name": "Research Skills",
+              "synonyms": [
+                "research skills",
+                "research methodology",
+                "research methods",
+                "scientific research"
+              ],
+              "related_skills": ["SK751", "SK752"]
+            },
+            {
+              "id": "academic_writing",
+              "name": "Academic Writing",
+              "synonyms": [
+                "academic writing",
+                "scientific writing",
+                "scholarly writing",
+                "research writing",
+                "thesis writing"
+              ],
+              "related_skills": []
+            },
             {
               "id": "SK751",
               "name": "Qualitative Research",
@@ -13554,7 +13720,11 @@
               "synonyms": [
                 "fda",
                 "fda compliance",
-                "fda guidelines"
+                "fda guidelines",
+                "FDA 21 CFR",
+                "21 CFR",
+                "CFR 820",
+                "FDA 21 CFR Part 820"
               ],
               "related_skills": []
             },
@@ -14757,6 +14927,341 @@
                 "failure mode effects analysis"
               ],
               "related_skills": []
+            },
+            {
+              "id": "capa",
+              "name": "CAPA",
+              "synonyms": [
+                "corrective and preventive action",
+                "corrective action",
+                "preventive action",
+                "NC/CAPA",
+                "nonconformance",
+                "non-conformance",
+                "NCR",
+                "nonconformance report"
+              ],
+              "related_skills": ["Root Cause Analysis", "QMS"]
+            },
+            {
+              "id": "root_cause_analysis",
+              "name": "Root Cause Analysis",
+              "synonyms": [
+                "RCA",
+                "root cause",
+                "8D",
+                "8D methodology",
+                "5 whys",
+                "fishbone diagram",
+                "ishikawa",
+                "cause and effect analysis"
+              ],
+              "related_skills": ["CAPA", "Six Sigma"]
+            },
+            {
+              "id": "process_validation",
+              "name": "Process Validation",
+              "synonyms": [
+                "IQ OQ PQ",
+                "IQ/OQ/PQ",
+                "installation qualification",
+                "operational qualification",
+                "performance qualification",
+                "equipment validation",
+                "validation protocol"
+              ],
+              "related_skills": ["QMS", "GMP"]
+            },
+            {
+              "id": "npi",
+              "name": "New Product Introduction",
+              "synonyms": [
+                "NPI",
+                "new product development",
+                "NPD",
+                "product launch",
+                "design transfer",
+                "industrialization"
+              ],
+              "related_skills": ["Process Validation", "APQP"]
+            },
+            {
+              "id": "eu_mdr",
+              "name": "EU MDR",
+              "synonyms": [
+                "EU MDR 2017/745",
+                "medical device regulation",
+                "MDR",
+                "european medical device regulation",
+                "CE marking medical devices"
+              ],
+              "related_skills": ["ISO 13485", "FDA Regulations"]
+            },
+            {
+              "id": "cost_of_quality",
+              "name": "Cost of Quality",
+              "synonyms": [
+                "cost of poor quality",
+                "COPQ",
+                "COQ",
+                "quality costs",
+                "cost of nonconformance"
+              ],
+              "related_skills": ["Quality Metrics", "Six Sigma"]
+            },
+            {
+              "id": "supplier_quality_management",
+              "name": "Supplier Quality Management",
+              "synonyms": [
+                "supplier quality",
+                "SQM",
+                "vendor quality",
+                "supplier quality assurance",
+                "SQA",
+                "incoming inspection",
+                "supplier development"
+              ],
+              "related_skills": ["Audit", "QMS"]
+            },
+            {
+              "id": "welding_engineering",
+              "name": "Welding",
+              "synonyms": [
+                "welding",
+                "welding engineering",
+                "weld inspection",
+                "welding technology",
+                "AWS certified",
+                "MIG welding",
+                "TIG welding"
+              ],
+              "related_skills": ["Manufacturing"]
+            }
+          ]
+        },
+        "robotics_automation": {
+          "name": "Robotics & Automation",
+          "skills": [
+            {
+              "id": "robotics",
+              "name": "Robotics",
+              "synonyms": [
+                "robotics engineering",
+                "robot programming",
+                "robotic systems",
+                "industrial robotics",
+                "mobile robotics",
+                "collaborative robots",
+                "cobot"
+              ],
+              "related_skills": ["Embedded Systems", "PLC"]
+            },
+            {
+              "id": "embedded_systems",
+              "name": "Embedded Systems",
+              "synonyms": [
+                "embedded software",
+                "embedded programming",
+                "firmware",
+                "firmware development",
+                "RTOS",
+                "real-time operating systems",
+                "microcontroller",
+                "MCU programming"
+              ],
+              "related_skills": ["Robotics", "PLC"]
+            },
+            {
+              "id": "plc_programming",
+              "name": "PLC Programming",
+              "synonyms": [
+                "PLC",
+                "programmable logic controller",
+                "ladder logic",
+                "Siemens PLC",
+                "Allen Bradley",
+                "SCADA",
+                "industrial controls",
+                "automation controls"
+              ],
+              "related_skills": ["Embedded Systems", "Robotics"]
+            },
+            {
+              "id": "slam",
+              "name": "SLAM",
+              "synonyms": [
+                "simultaneous localization and mapping",
+                "visual SLAM",
+                "lidar SLAM",
+                "robot navigation",
+                "autonomous navigation"
+              ],
+              "related_skills": ["Robotics", "Computer Vision"]
+            },
+            {
+              "id": "ros",
+              "name": "ROS",
+              "synonyms": [
+                "Robot Operating System",
+                "ROS2",
+                "ROS 2",
+                "robot middleware"
+              ],
+              "related_skills": ["Robotics", "Embedded Systems"]
+            },
+            {
+              "id": "systems_engineering",
+              "name": "Systems Engineering",
+              "synonyms": [
+                "systems design",
+                "system architecture",
+                "systems integration",
+                "system engineering",
+                "V-model",
+                "requirements engineering",
+                "MBSE",
+                "model-based systems engineering"
+              ],
+              "related_skills": ["Engineering Management"]
+            },
+            {
+              "id": "solidworks",
+              "name": "SolidWorks",
+              "synonyms": [
+                "Solid Works",
+                "SOLIDWORKS",
+                "SolidWorks CAD",
+                "3D CAD",
+                "mechanical CAD",
+                "CAD design",
+                "CATIA",
+                "AutoCAD",
+                "Inventor"
+              ],
+              "related_skills": ["Mechanical Engineering"]
+            },
+            {
+              "id": "mechanical_engineering",
+              "name": "Mechanical Engineering",
+              "synonyms": [
+                "mechanical engineering",
+                "mech eng",
+                "mechanical design",
+                "machine design",
+                "thermodynamics",
+                "fluid mechanics"
+              ],
+              "related_skills": ["SolidWorks", "CAD"]
+            },
+            {
+              "id": "control_systems",
+              "name": "Control Systems",
+              "synonyms": [
+                "control systems",
+                "control engineering",
+                "control theory",
+                "feedback control",
+                "PID control",
+                "process control",
+                "automatic control"
+              ],
+              "related_skills": ["Embedded Systems", "MATLAB"]
+            },
+            {
+              "id": "signal_processing",
+              "name": "Signal Processing",
+              "synonyms": [
+                "signal processing",
+                "digital signal processing",
+                "DSP",
+                "image processing",
+                "audio processing",
+                "FFT"
+              ],
+              "related_skills": ["MATLAB", "Python"]
+            },
+            {
+              "id": "digital_electronics",
+              "name": "Digital Electronics",
+              "synonyms": [
+                "digital electronics",
+                "digital circuits",
+                "logic design",
+                "VHDL",
+                "Verilog",
+                "digital design"
+              ],
+              "related_skills": ["FPGA", "Embedded Systems"]
+            },
+            {
+              "id": "fpga",
+              "name": "FPGA",
+              "synonyms": [
+                "FPGA",
+                "field programmable gate array",
+                "FPGA programming",
+                "Xilinx",
+                "Altera",
+                "Intel FPGA",
+                "FPGA design"
+              ],
+              "related_skills": ["Digital Electronics", "VHDL"]
+            },
+            {
+              "id": "finite_element_analysis",
+              "name": "Finite Element Analysis",
+              "synonyms": [
+                "finite element analysis",
+                "FEA",
+                "FEM",
+                "finite element method",
+                "structural simulation",
+                "ANSYS",
+                "Abaqus",
+                "COMSOL"
+              ],
+              "related_skills": ["Mechanical Engineering", "SolidWorks"]
+            },
+            {
+              "id": "cfd",
+              "name": "CFD",
+              "synonyms": [
+                "CFD",
+                "computational fluid dynamics",
+                "fluid simulation",
+                "OpenFOAM",
+                "ANSYS Fluent",
+                "flow simulation"
+              ],
+              "related_skills": ["Finite Element Analysis", "Mechanical Engineering"]
+            },
+            {
+              "id": "gis",
+              "name": "GIS",
+              "synonyms": [
+                "GIS",
+                "geographic information systems",
+                "geographic information system",
+                "geospatial",
+                "ArcGIS",
+                "QGIS",
+                "geospatial analysis",
+                "spatial analysis"
+              ],
+              "related_skills": ["Remote Sensing", "Data Science"]
+            },
+            {
+              "id": "remote_sensing",
+              "name": "Remote Sensing",
+              "synonyms": [
+                "remote sensing",
+                "satellite imagery",
+                "earth observation",
+                "LiDAR",
+                "photogrammetry",
+                "aerial surveying"
+              ],
+              "related_skills": ["GIS"]
             }
           ]
         }
@@ -17900,7 +18405,11 @@
               "type": "tool",
               "synonyms": [
                 "SAP ERP",
-                "SAP S/4HANA"
+                "SAP S/4HANA",
+                "ERP",
+                "enterprise resource planning",
+                "SAP HANA",
+                "Oracle ERP"
               ],
               "description": "Enterprise resource planning system",
               "proficiency_levels": [
