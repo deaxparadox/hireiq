@@ -237,6 +237,30 @@ async def extract_and_normalize_node(
         context = state.get("conversation_context", {})
         logger.info(f"[{thread_id}]   Context updated: turn={context.get('turn_count', 0)}")
 
+        # =====================================================================
+        # CI-1: Extract implicit preferences from user message
+        # Runs after main extraction to capture career preferences
+        # =====================================================================
+        if state.get("user_id") and state.get("current_message"):
+            try:
+                from services.conversation.preference_extractor import extract_preferences
+                from services.conversation.preference_store import store_preferences
+
+                preferences = await extract_preferences(
+                    user_message=state["current_message"],
+                    conversation_context=state.get("conversation_context", {}),
+                    existing_profile=state.get("profile", {}),
+                )
+                if preferences:
+                    stored_count = await store_preferences(
+                        user_id=state["user_id"],
+                        preferences=preferences,
+                        session_id=state.get("thread_id"),
+                    )
+                    logger.info(f"[{thread_id}] CI-1: Extracted and stored {stored_count} preference(s)")
+            except Exception as e:
+                logger.warning(f"[{thread_id}] Preference extraction skipped: {e}")
+
         logger.info(f"[{thread_id}] EXTRACT_AND_NORMALIZE: Complete")
 
         if node_tracker:
