@@ -36,9 +36,9 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
 
   return (
     <div
-      className="w-full flex flex-col overflow-hidden"
+      className="w-full flex flex-col"
       style={{
-        height: '100vh',
+        minHeight: '100vh',
         backgroundColor: 'var(--landing-bg)',
       }}
     >

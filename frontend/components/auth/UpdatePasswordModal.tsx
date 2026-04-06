@@ -65,9 +65,6 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
 
       <div className="relative z-10 w-full max-w-[420px] transform transition-all animate-modalFadeIn">
         <div className="bg-white rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 overflow-hidden">
-          {/* Decorative Header Gradient */}
-          <div className="h-2 w-full bg-gradient-to-r from-[var(--color-accent)] to-[#4F46E5] opacity-80" />
-          
           <div className="p-8">
             {/* Action Bar */}
             {!isSuccess && (

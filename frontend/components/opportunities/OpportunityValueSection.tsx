@@ -80,7 +80,7 @@ export default function OpportunityValueSection({
               </p>
             </>
           ) : (
-             <div className="flex items-center justify-center h-full opacity-30 italic text-[11px] text-gray-400">
+             <div className="flex items-center justify-start h-full opacity-30 italic text-[11px] text-gray-400 ml-5">
                No specific match reason provided
              </div>
           )}

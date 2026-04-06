@@ -131,7 +131,7 @@ export default function OpportunityJobsSection({
       {isExpanded && (
         <div className="mt-3 space-y-2">
           {tierViewJobsDisabled ? (
-            <div className="space-y-3">
+            <div className="space-y-3 pl-8">
               <p
                 className={`leading-relaxed text-gray-500 font-medium ${compact ? 'text-[11px]' : 'text-[12px]'}`}
                 style={{ fontFamily: 'var(--font-family-card)' }}
@@ -139,7 +139,7 @@ export default function OpportunityJobsSection({
                 {blockedHint}
               </p>
               {(onConnectAnyway || onSaveForAlerts) && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2 mt-1">
                   {onConnectAnyway && (
                     <button
                       type="button"
@@ -181,15 +181,15 @@ export default function OpportunityJobsSection({
               )}
             </div>
           ) : jobsLoading ? (
-            <div className="flex items-center justify-center py-4 text-gray-500">
-              <Loader2 className="w-5 h-5 animate-spin mr-2" />
+            <div className="flex items-center justify-start py-4 pl-8 text-gray-500">
+              <Loader2 className="w-4 h-4 animate-spin mr-2" />
               <span className="text-sm">Loading jobs...</span>
             </div>
           ) : jobCount === 0 ? (
-            <div className="text-center py-4">
+            <div className="text-left py-4 pl-8">
               <p className="text-sm text-gray-500 mb-3">No matching jobs found right now</p>
               {(onConnectAnyway || onSaveForAlerts) && (
-                <div className="flex items-center justify-center gap-2">
+                <div className="flex items-center justify-start gap-2">
                   {onConnectAnyway && (
                     <button
                       type="button"

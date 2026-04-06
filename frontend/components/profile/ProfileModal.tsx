@@ -120,7 +120,6 @@ const PROFILE_FIELDS = {
     title: "Private notes",
     description: "For your eyes and your agent only. Never shared with employers or in outreach.",
     fields: [
-      { key: 'private_header', label: 'Private notes', type: 'header', hint: 'Lock icon: this data is never shared with employers.', bold: true },
       { key: 'urgency_level', label: 'How urgently you need a new role', type: 'text', required: false, placeholder: 'e.g. In the next month, Not in a rush', hint: 'Helps your agent prioritize' },
       { key: 'personal_context', label: 'Personal context for job change', type: 'textarea', required: false, placeholder: 'e.g. Relocating, family reasons, burnout', hint: 'Private context only your agent sees' },
       { key: 'negotiation_notes', label: 'Salary/negotiation notes', type: 'textarea', required: false, placeholder: 'e.g. Must meet X, flexible on equity', hint: 'Never shared' },
