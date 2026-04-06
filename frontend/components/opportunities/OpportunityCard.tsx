@@ -212,7 +212,7 @@ export default function OpportunityCard({
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-3 right-3 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-gray-400 opacity-0 shadow-sm transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100"
+          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-gray-400 opacity-0 shadow-sm transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>

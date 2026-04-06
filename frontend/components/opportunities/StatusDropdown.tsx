@@ -17,51 +17,51 @@ interface StatusConfig {
 const STATUS_CONFIG: Record<CompanyStatus, StatusConfig> = {
   interested: {
     label: 'Interested',
-    color: 'text-gray-700',
-    bgColor: 'bg-gray-100',
-    borderColor: 'border-gray-300',
+    color: 'text-slate-500',
+    bgColor: 'bg-slate-50',
+    borderColor: 'border-slate-200',
   },
   contacted: {
     label: 'Contacted',
-    color: 'text-violet-700',
-    bgColor: 'bg-violet-100',
-    borderColor: 'border-violet-300',
+    color: 'text-cyan-600',
+    bgColor: 'bg-cyan-50',
+    borderColor: 'border-cyan-200',
   },
   applied: {
     label: 'Applied',
-    color: 'text-blue-700',
-    bgColor: 'bg-blue-100',
-    borderColor: 'border-blue-300',
+    color: 'text-blue-600',
+    bgColor: 'bg-blue-50',
+    borderColor: 'border-blue-200',
   },
   interviewing: {
     label: 'Interviewing',
-    color: 'text-amber-700',
-    bgColor: 'bg-amber-100',
-    borderColor: 'border-amber-300',
+    color: 'text-purple-600',
+    bgColor: 'bg-purple-50',
+    borderColor: 'border-purple-200',
   },
   offer: {
     label: 'Offer',
-    color: 'text-green-700',
-    bgColor: 'bg-green-100',
-    borderColor: 'border-green-300',
+    color: 'text-emerald-600',
+    bgColor: 'bg-emerald-50',
+    borderColor: 'border-emerald-200',
   },
   rejected: {
     label: 'Rejected',
-    color: 'text-red-700',
-    bgColor: 'bg-red-100',
-    borderColor: 'border-red-300',
+    color: 'text-rose-500',
+    bgColor: 'bg-rose-50',
+    borderColor: 'border-rose-200',
   },
   withdrawn: {
     label: 'Withdrawn',
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-200',
-    borderColor: 'border-gray-400',
+    color: 'text-zinc-500',
+    bgColor: 'bg-zinc-50',
+    borderColor: 'border-zinc-200',
   },
   accepted: {
     label: 'Accepted',
-    color: 'text-emerald-700',
-    bgColor: 'bg-emerald-100',
-    borderColor: 'border-emerald-300',
+    color: 'text-green-600',
+    bgColor: 'bg-green-50',
+    borderColor: 'border-green-200',
   },
 };
 
@@ -121,26 +121,26 @@ export default function StatusDropdown({
 
   const sizeClasses =
     size === 'xs'
-      ? 'gap-0.5 text-[7px] leading-none px-1 py-0.5'
+      ? 'gap-1 text-[10px] uppercase tracking-wider px-2 py-0.5'
       : size === 'sm'
-        ? 'gap-1 text-xs px-2 py-1'
-        : 'gap-1 text-sm px-3 py-1.5';
+        ? 'gap-1 text-[11px] uppercase tracking-wide px-2.5 py-1'
+        : 'gap-1.5 text-[12px] uppercase tracking-wide px-3 py-1.5';
 
   const chevronClass =
     size === 'xs'
-      ? 'h-2.5 w-2.5 shrink-0'
+      ? 'h-4 w-4 shrink-0'
       : size === 'sm'
-        ? 'h-3 w-3 shrink-0'
-        : 'h-3.5 w-3.5 shrink-0';
+        ? 'h-2.5 w-2.5 shrink-0'
+        : 'h-3 w-3 shrink-0';
 
   const menuItemClasses =
     size === 'xs'
-      ? 'px-2 py-1.5 text-left text-[7px] leading-tight'
+      ? 'px-1 py-1.5 text-left text-[10px] leading-tight uppercase tracking-wider'
       : size === 'sm'
-        ? 'px-2.5 py-2 text-left text-xs'
-        : 'px-3 py-2 text-left text-sm';
+        ? 'px-2.5 py-2 text-left text-[11px] uppercase tracking-wide'
+        : 'px-3 py-2 text-left text-[12px] uppercase tracking-wide';
 
-  const menuWidthClass = size === 'xs' ? 'w-[7.25rem]' : size === 'sm' ? 'w-32' : 'w-36';
+  const menuWidthClass = size === 'xs' ? 'w-32' : size === 'sm' ? 'w-36' : 'w-42';
 
   const dotClass = size === 'xs' ? 'h-1 w-1' : 'h-1.5 w-1.5';
 
@@ -157,22 +157,40 @@ export default function StatusDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={`
-          flex items-center rounded-md border font-medium transition-colors
+          flex items-center rounded-full border font-bold transition-all
           ${sizeClasses}
           ${config.bgColor} ${config.color} ${config.borderColor}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-80 cursor-pointer'}
+          ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-sm active:scale-95 cursor-pointer'}
         `}
+        style={{ 
+          fontFamily: 'var(--font-family-card)',
+          transform: size === 'xs' ? 'scale(0.8)' : size === 'sm' ? 'scale(0.9)' : undefined,
+          transformOrigin: 'right center'
+        }}
       >
-        {config.label}
-        <ChevronDown className={`${chevronClass} transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+        <span className={`shrink-0 rounded-full border ${dotClass} ${config.bgColor} ${config.borderColor} shadow-inner opacity-70`} />
+        <span 
+          className="truncate"
+          style={{ 
+            transform: size === 'xs' ? 'scale(0.8)' : size === 'sm' ? 'scale(0.9)' : 'none', 
+            transformOrigin: 'left center',
+            display: 'inline-block'
+          }}
+        >
+          {config.label}
+        </span>
+        <ChevronDown className={`${chevronClass} transition-transform duration-200 ${isOpen ? 'rotate-180' : ''} opacity-40`} />
       </button>
 
       {isOpen && (
         <div
           role="listbox"
           aria-label="Status options"
-          className={`absolute z-[500] mt-1 ${menuWidthClass} rounded-lg border py-0.5 shadow-lg`}
-          style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}
+          className={`absolute z-[500] mt-1 right-0 ${menuWidthClass} rounded-xl border py-1 shadow-xl animate-in fade-in zoom-in-95 duration-200`}
+          style={{ 
+            backgroundColor: 'var(--color-card)', 
+            borderColor: 'var(--color-border)',
+          }}
         >
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
@@ -191,7 +209,16 @@ export default function StatusDropdown({
               >
                 <span className={`flex items-center ${size === 'xs' ? 'gap-1' : 'gap-2'}`}>
                   <span className={`shrink-0 rounded-full border ${dotClass} ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
-                  <span className={statusConfig.color}>{statusConfig.label}</span>
+                  <span 
+                    className={statusConfig.color}
+                    style={{ 
+                      transform: size === 'xs' ? 'scale(0.8)' : size === 'sm' ? 'scale(0.9)' : 'none', 
+                      transformOrigin: 'left center',
+                      display: 'inline-block'
+                    }}
+                  >
+                    {statusConfig.label}
+                  </span>
                 </span>
                 {isSelected && <Check className={`${checkClass} shrink-0`} style={{ color: 'var(--color-accent)' }} />}
               </button>

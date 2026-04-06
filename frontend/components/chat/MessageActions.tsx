@@ -222,7 +222,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       <button
         onClick={handleThumbsUp}
         className={`
-          p-2 rounded-lg transition-all duration-200 active:scale-90
+          p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
           ${feedback === 'up'
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -242,7 +242,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       <button
         onClick={handleThumbsDown}
         className={`
-          p-2 rounded-lg transition-all duration-200 active:scale-90
+          p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
           ${feedback === 'down'
             ? 'bg-red-50 text-red-500'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -262,7 +262,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       <button
         onClick={handleCopy}
         className={`
-          p-2 rounded-lg transition-all duration-200 relative active:scale-90
+          p-2 rounded-lg transition-all duration-200 relative active:scale-90 cursor-pointer
           ${copied
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -291,7 +291,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         <button
           onClick={() => setShowMenu(!showMenu)}
           className={`
-            p-2 rounded-lg transition-all duration-200 active:scale-90
+            p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
             ${showMenu
               ? 'bg-stone-100 text-stone-700'
               : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'

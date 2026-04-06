@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { debugLog, debugError } from '@/lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import {
   Users,
   ArrowLeft,
+  ArrowRight,
   RefreshCw,
   Shield,
   ShieldCheck,
@@ -18,9 +20,12 @@ import {
   MoreVertical,
   Search,
   AlertTriangle,
-  CheckCircle
+  CheckCircle,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
 interface UserData {
   id: string;
@@ -135,25 +140,12 @@ export default function AdminUsersPage() {
     return matchesSearch && matchesRole;
   });
 
-  // Format date helper
-  const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'Never';
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
   // Show loading while auth is being checked
   if (authLoading || !authChecked) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex items-center gap-3">
-          <RefreshCw className="w-5 h-5 animate-spin text-[var(--color-accent)]" />
-          <span className="text-gray-500">Verifying admin access...</span>
+        <div className="flex flex-col items-center gap-6 text-center">
+          <LoadingSpinner text="Connecting to Command Center..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-[var(--color-accent)]" />
         </div>
       </div>
     );
@@ -162,225 +154,233 @@ export default function AdminUsersPage() {
   if (userRole !== 'admin') {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-500">Access denied. Redirecting...</div>
+        <div className="flex flex-col items-center gap-4 text-center max-w-md p-8 border border-gray-200 rounded-2xl bg-white shadow-sm">
+          <Shield className="w-8 h-8 text-red-500" strokeWidth={1.5} />
+          <h2 className="text-lg font-semibold tracking-wide text-gray-900">Clearance Required</h2>
+          <p className="text-sm text-gray-500">Access denied. Your credentials do not possess the required clearance level for this sector.</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-4">
-              <Link
-                href="/admin"
-                className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
-              >
-                <ArrowLeft className="w-5 h-5" />
-                <span>Admin</span>
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-[var(--color-accent)]/20">
+      <div className="relative z-10 flex flex-col min-h-screen">
+        {/* Header */}
+        <header className="sticky top-0 bg-white border-b border-gray-200 z-50">
+          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center">
+                <Image
+                  src="/Tlogo1.png"
+                  alt="Trajectry Logo"
+                  width={28}
+                  height={28}
+                  className="w-7 h-7 object-contain hover:opacity-90 transition-opacity"
+                  priority
+                />
               </Link>
-              <div className="h-6 w-px bg-gray-300" />
+              <div className="h-4 w-px bg-gray-300" />
               <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-[var(--color-accent)]" />
-                <h1 className="text-xl font-semibold text-gray-900">User Management</h1>
+                <Users className="w-4 h-4 text-gray-400" />
+                <h1 className="text-[15px] font-semibold tracking-wide text-gray-900">User Directory</h1>
               </div>
             </div>
-            <button
-              onClick={fetchUsers}
-              disabled={loading}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
-          </div>
-        </div>
-      </header>
+            
+            <div className="flex items-center gap-3">
+              <button
+                onClick={fetchUsers}
+                disabled={loading}
+                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all active:scale-95 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={2} />
+                {loading ? 'Syncing...' : 'Sync Data'}
+              </button>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Messages */}
-        {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-red-600" />
-            <span className="text-red-800">{error}</span>
+              <Link
+                href="/admin"
+                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} />
+                <span>Back</span>
+              </Link>
+            </div>
           </div>
-        )}
+        </header>
 
-        {successMessage && (
-          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            <span className="text-green-800">{successMessage}</span>
-          </div>
-        )}
+        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-10">
+          {/* Messages */}
+          {error && (
+            <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3 shadow-sm">
+              <AlertTriangle className="w-5 h-5 text-red-600" />
+              <span className="text-red-800 text-sm">{error}</span>
+            </div>
+          )}
 
-        {/* Filters */}
-        <div className="bg-white rounded-xl border border-gray-200 p-4 mb-6">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+          {successMessage && (
+            <div className="mb-8 p-4 bg-green-50 border border-green-200 rounded-xl flex items-center gap-3 shadow-sm">
+              <CheckCircle className="w-5 h-5 text-green-600" />
+              <span className="text-green-800 text-sm">{successMessage}</span>
+            </div>
+          )}
+
+          {/* Filters */}
+          <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4 items-center">
+            <div className="relative flex-1 w-full">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
               <input
                 type="text"
                 placeholder="Search by email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)]/30 transition-all"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-1.5 p-1 bg-gray-50 border border-gray-100 rounded-xl">
               <button
                 onClick={() => setRoleFilter('all')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   roleFilter === 'all'
-                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-white text-[var(--color-accent)] shadow-sm'
+                    : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                All ({users.length})
+                All
               </button>
               <button
                 onClick={() => setRoleFilter('admin')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   roleFilter === 'admin'
-                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-white text-[var(--color-accent)] shadow-sm'
+                    : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Admins ({users.filter(u => u.role === 'admin').length})
+                Admins
               </button>
               <button
                 onClick={() => setRoleFilter('user')}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   roleFilter === 'user'
-                    ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-white text-[var(--color-accent)] shadow-sm'
+                    : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
-                Users ({users.filter(u => u.role === 'user').length})
+                Regular Users
               </button>
             </div>
           </div>
-        </div>
 
-        {/* Users Table */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-          {loading ? (
-            <div className="p-8 text-center text-gray-500">Loading users...</div>
-          ) : filteredUsers.length === 0 ? (
-            <div className="p-8 text-center text-gray-500">No users found</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead className="bg-gray-50 border-b border-gray-200">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      User
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Role
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Created
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Last Sign In
-                    </th>
-                    <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                      Actions
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredUsers.map((user) => (
-                    <tr key={user.id} className={user.is_current_user ? 'bg-[var(--color-accent-subtle)]' : 'hover:bg-gray-50'}>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-full ${user.role === 'admin' ? 'bg-[var(--color-accent-light)]' : 'bg-gray-100'}`}>
-                            {user.role === 'admin' ? (
-                              <ShieldCheck className="w-5 h-5 text-[var(--color-accent)]" />
+          {/* Users Table */}
+          <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+            {loading ? (
+              <div className="p-12 text-center text-gray-500">
+                <RefreshCw className="w-8 h-8 text-[var(--color-accent)] animate-spin mx-auto mb-3" />
+                <div className="text-sm font-medium">Syncing directory...</div>
+              </div>
+            ) : filteredUsers.length === 0 ? (
+              <div className="p-16 text-center shadow-sm">
+                <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100">
+                  <User className="w-8 h-8 text-gray-300" />
+                </div>
+                <p className="text-base font-semibold text-gray-900 mb-1">No users found</p>
+                <p className="text-sm text-gray-500 max-w-sm mx-auto">Either no users have signed up yet or they don't match your filters.</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] text-gray-500 uppercase tracking-widest">
+                      <th className="px-6 py-4 font-semibold">User Profile</th>
+                      <th className="px-6 py-4 font-semibold">Access Level</th>
+                      <th className="px-6 py-4 font-semibold">Registration</th>
+                      <th className="px-6 py-4 font-semibold">Last Access</th>
+                      <th className="px-6 py-4 font-semibold text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {filteredUsers.map((u) => (
+                      <tr key={u.id} className={`${u.is_current_user ? 'bg-[var(--color-accent)]/5' : 'hover:bg-gray-50/80'} transition-all group`}>
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-9 h-9 rounded-full flex items-center justify-center border text-sm font-bold shadow-sm transition-transform group-hover:scale-105 ${u.role === 'admin' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
+                              {u.email.charAt(0).toUpperCase()}
+                            </div>
+                            <div className="flex flex-col">
+                              <div className="flex items-center gap-2">
+                                <span className="text-[13px] font-semibold text-gray-900 tracking-tight">{u.email}</span>
+                                {u.is_current_user && (
+                                  <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[var(--color-accent)] text-white rounded">You</span>
+                                )}
+                              </div>
+                              <span className="text-[10px] text-gray-400 font-mono mt-0.5">ID: {u.id.slice(0, 8)}...</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
+                            u.role === 'admin'
+                              ? 'bg-amber-50 text-amber-600 border-amber-100/50'
+                              : 'bg-blue-50 text-blue-600 border-blue-100/50'
+                          }`}>
+                            {u.role === 'admin' ? <ShieldCheck className="w-3 h-3" /> : <User className="w-3 h-3" />}
+                            {u.role}
+                          </span>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex flex-col">
+                            <span className="text-[12px] font-medium text-gray-700">{new Date(u.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            <span className="text-[10px] text-gray-400 mt-0.5 tracking-tight">{new Date(u.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                          </div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="flex flex-col">
+                            {u.last_sign_in_at ? (
+                              <>
+                                <span className="text-[12px] font-medium text-gray-700">{new Date(u.last_sign_in_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                <span className="text-[10px] text-gray-400 mt-0.5 tracking-tight">{new Date(u.last_sign_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                              </>
                             ) : (
-                              <User className="w-5 h-5 text-gray-600" />
+                                <span className="text-[11px] text-gray-400 italic">Never</span>
                             )}
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-gray-900">{user.email}</span>
-                              {user.is_current_user && (
-                                <span className="px-2 py-0.5 text-xs bg-[var(--color-accent-light)] text-[var(--color-accent)] rounded-full">You</span>
+                        </td>
+                        <td className="px-6 py-4 text-right">
+                          {changingRole === u.id ? (
+                            <div className="flex items-center justify-end gap-2 text-[11px] font-medium text-gray-400">
+                              <RefreshCw className="w-3 h-3 animate-spin" />
+                              Applying...
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-end gap-2">
+                              {!u.is_current_user && (
+                                <button
+                                  onClick={() => changeUserRole(u.id, u.role === 'user' ? 'admin' : 'user')}
+                                  className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all active:scale-95 cursor-pointer ${
+                                    u.role === 'user'
+                                      ? 'text-[var(--color-accent)] bg-[var(--color-accent)]/10 hover:bg-[var(--color-accent)]/20 shadow-sm'
+                                      : 'text-gray-600 bg-gray-100 hover:bg-gray-200 border border-gray-200/50'
+                                  }`}
+                                >
+                                  {u.role === 'user' ? 'Promote' : 'Demote'}
+                                </button>
                               )}
                             </div>
-                            <div className="text-xs text-gray-500 font-mono">{user.id.slice(0, 8)}...</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${
-                          user.role === 'admin'
-                            ? 'bg-[var(--color-accent-light)] text-[var(--color-accent)]'
-                            : 'bg-gray-100 text-gray-700'
-                        }`}>
-                          {user.role === 'admin' ? (
-                            <Shield className="w-3 h-3" />
-                          ) : (
-                            <User className="w-3 h-3" />
                           )}
-                          {user.role}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Calendar className="w-4 h-4" />
-                          {formatDate(user.created_at)}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Clock className="w-4 h-4" />
-                          {formatDate(user.last_sign_in_at)}
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        {changingRole === user.id ? (
-                          <div className="flex items-center justify-end gap-2 text-sm text-gray-500">
-                            <RefreshCw className="w-4 h-4 animate-spin" />
-                            Updating...
-                          </div>
-                        ) : (
-                          <div className="flex items-center justify-end gap-2">
-                            {user.role === 'user' ? (
-                              <button
-                                onClick={() => changeUserRole(user.id, 'admin')}
-                                disabled={user.is_current_user}
-                                className="px-3 py-1.5 text-xs font-medium text-[var(--color-accent)] bg-[var(--color-accent-subtle)] hover:bg-[var(--color-accent-light)] rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                Make Admin
-                              </button>
-                            ) : (
-                              <button
-                                onClick={() => changeUserRole(user.id, 'user')}
-                                disabled={user.is_current_user}
-                                className="px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                Remove Admin
-                              </button>
-                            )}
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
 
-        {/* Stats */}
-        <div className="mt-6 text-sm text-gray-500 text-center">
-          Showing {filteredUsers.length} of {users.length} users
-        </div>
-      </main>
+          {/* Stats */}
+          <div className="mt-8 text-[11px] font-medium text-gray-400 uppercase tracking-widest text-center">
+            Showing {filteredUsers.length} of {users.length} registered accounts
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

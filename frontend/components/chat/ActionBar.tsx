@@ -107,7 +107,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       disabled={state === 'loading'}
       className={`
         group/btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg
-        text-xs font-medium transition-all duration-200
+        text-xs font-medium transition-all duration-200 cursor-pointer
         ${state === 'success'
           ? 'bg-green-50 text-green-600'
           : 'hover:bg-stone-100 text-stone-500 hover:text-stone-700'
