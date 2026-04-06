@@ -1,0 +1,147 @@
+"""
+Background assessment scoring — runs on a cheap text model after voice session ends. (M0d VC-4)
+
+Replaces the assess_candidate_performance Realtime function_tool.
+Saves ~15-20 seconds of Realtime audio cost per session (~$0.01-0.02).
+
+Called as fire-and-forget from voice_agent.py after session disconnect:
+    asyncio.create_task(run_background_assessment(user_id, transcript))
+
+Falls back gracefully — assessment is nice-to-have, not critical path.
+"""
+
+import json
+import logging
+from typing import Optional
+
+logger = logging.getLogger(__name__)
+
+ASSESSMENT_DIMENSIONS = [
+    "communication_clarity",
+    "technical_depth",
+    "domain_expertise",
+    "problem_solving_rigor",
+    "ownership_accountability",
+    "experience_consistency",
+    "impact_evidence",
+    "overall_credibility",
+]
+
+ASSESSMENT_PROMPT = """
+Based on this voice onboarding conversation transcript, score the candidate
+on 8 dimensions (0.0 to 1.0). For EACH score, cite the specific evidence from
+the conversation that supports your rating. If there is no evidence for a
+dimension, score it 0.5 (neutral) and note "No evidence — not discussed."
+
+Transcript:
+{transcript}
+
+Score each dimension:
+1. communication_clarity — How clearly did they communicate?
+2. technical_depth — How deep was their technical knowledge?
+3. domain_expertise — How strong is their industry knowledge?
+4. problem_solving_rigor — How did they approach problems?
+5. ownership_accountability — Did they demonstrate initiative and ownership?
+6. experience_consistency — Were their claims consistent with their CV?
+7. impact_evidence — Did they provide quantified outcomes?
+8. overall_credibility — Overall impression.
+
+Respond with JSON only:
+{{
+  "scores": {{
+    "communication_clarity": 0.0,
+    "technical_depth": 0.0,
+    "domain_expertise": 0.0,
+    "problem_solving_rigor": 0.0,
+    "ownership_accountability": 0.0,
+    "experience_consistency": 0.0,
+    "impact_evidence": 0.0,
+    "overall_credibility": 0.0
+  }},
+  "evidence": {{
+    "communication_clarity": "specific evidence or 'No evidence — not discussed'",
+    "technical_depth": "...",
+    "domain_expertise": "...",
+    "problem_solving_rigor": "...",
+    "ownership_accountability": "...",
+    "experience_consistency": "...",
+    "impact_evidence": "...",
+    "overall_credibility": "..."
+  }},
+  "confidence": "high|medium|low",
+  "assessment_summary": "2-3 sentence overall candidate assessment"
+}}
+"""
+
+
+async def run_background_assessment(
+    user_id: str,
+    transcript: str,
+    resume_email: str = "",
+    model: str = "gpt-4o-mini",
+) -> None:
+    """
+    Score candidate on 8 dimensions using a cheap text model.
+
+    Called as fire-and-forget after Realtime session ends.
+    On failure: logs warning and returns — does not propagate exceptions.
+    """
+    if not transcript or len(transcript.strip()) < 100:
+        logger.info("BACKGROUND_ASSESSMENT: skipping — transcript too short (user=%s)", user_id[:8])
+        return
+
+    try:
+        import openai as openai_lib
+        client = openai_lib.AsyncOpenAI()
+
+        response = await client.chat.completions.create(
+            model=model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": "You are an expert recruiter assessing candidates. Respond with valid JSON only.",
+                },
+                {
+                    "role": "user",
+                    "content": ASSESSMENT_PROMPT.format(transcript=transcript[:8000]),
+                },
+            ],
+            response_format={"type": "json_object"},
+            temperature=0.3,
+        )
+
+        raw = response.choices[0].message.content or "{}"
+        result = json.loads(raw)
+        scores = result.get("scores", {})
+        evidence = result.get("evidence", {})
+        confidence = result.get("confidence", "medium")
+        assessment_summary = result.get("assessment_summary", "")
+
+        # Validate all scores in [0.0, 1.0]
+        validated_scores: dict = {}
+        for dim in ASSESSMENT_DIMENSIONS:
+            val = scores.get(dim, 0.5)
+            validated_scores[dim] = round(max(0.0, min(1.0, float(val))), 4)
+
+        payload: dict = {
+            "user_id": user_id,
+            **validated_scores,
+            "evidence": json.dumps(evidence) if evidence else None,
+            "confidence": confidence,
+            "assessment_summary": assessment_summary,
+        }
+        if resume_email:
+            payload["resume_email"] = resume_email
+
+        from agents.database import supabase_client
+        supabase_client.table("user_assessments").upsert(
+            payload, on_conflict="user_id"
+        ).execute()
+
+        logger.info(
+            "BACKGROUND_ASSESSMENT: completed user=%s confidence=%s summary_len=%d",
+            user_id[:8], confidence, len(assessment_summary),
+        )
+
+    except Exception as e:
+        logger.warning("BACKGROUND_ASSESSMENT: failed for user=%s: %s", user_id[:8], e)

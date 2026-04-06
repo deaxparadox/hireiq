@@ -75,6 +75,14 @@ async def create_token(
     Requires authentication. Uses the authenticated user's ID as LiveKit identity
     so the voice agent can associate the session with the correct user for saving profile/assessment.
     """
+    # VC-7: Budget gate — block token issuance if user has exceeded daily voice spend
+    from agents.cost_tracker import check_user_daily_budget
+    if not await check_user_daily_budget(current_user.id):
+        raise HTTPException(
+            status_code=429,
+            detail="Daily voice session limit reached. Please use the chat interface or try again tomorrow.",
+        )
+
     try:
         # Use authenticated user ID as identity (ignore body for security)
         identity = current_user.id
@@ -109,6 +117,32 @@ async def create_token(
             room,
             expiry_ts.isoformat(),
         )
+
+        # Log profile data that will be available to the voice agent
+        try:
+            from utils.db_auth import get_user_profile
+            profile = await get_user_profile(identity)
+            if profile:
+                known = {k: profile.get(k) for k in (
+                    "current_role", "target_role", "target_industry",
+                    "resume_full_name", "resume_email", "working_language_pref",
+                    "target_location",
+                ) if profile.get(k)}
+                skill_count = len(profile.get("resume_skills") or [])
+                job_count = len(profile.get("resume_work_experience") or [])
+                edu_count = len(profile.get("resume_education") or [])
+                has_raw_cv = bool(profile.get("raw_cv_text"))
+                logger.info(
+                    "VOICE AGENT PROFILE: known_fields=%s | skills=%d | jobs=%d | edu=%d | has_raw_cv=%s",
+                    list(known.keys()), skill_count, job_count, edu_count, has_raw_cv,
+                )
+                if known:
+                    logger.info("VOICE AGENT PROFILE VALUES: %s", known)
+            else:
+                logger.info("VOICE AGENT PROFILE: no profile found — agent will start in NEW mode")
+        except Exception as _pe:
+            logger.warning("VOICE AGENT PROFILE: could not fetch profile: %s", _pe)
+
         return TokenResponse(token=token, identity=identity, room=room)
         
     except HTTPException:

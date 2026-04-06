@@ -27,20 +27,30 @@ function AppPage() {
         });
         const profile = data.profile || {};
 
-        const hasBasicProfile = Boolean(
+        // 3-path user journey routing
+        const hasAnyProfile = Boolean(
           profile.target_role ||
-          profile.target_industry ||
           profile.current_role ||
-          profile.skills?.length > 0
+          (profile.resume_work_experience?.length > 0) ||
+          (profile.resume_skills?.length > 0)
+        );
+        const hasRequiredFields = Boolean(
+          profile.target_role &&
+          (profile.resume_skills?.length > 0 || typeof profile.resume_skills === 'string' && profile.resume_skills.trim())
         );
 
-        if (hasBasicProfile) {
-          router.replace('/app/chat');
+        if (!hasAnyProfile) {
+          // New user — send to onboarding (CV upload + voice)
+          router.replace('/app/onboarding');
+        } else if (hasRequiredFields) {
+          // Returning complete user — send straight to matches
+          router.replace('/app/matches');
         } else {
-          router.replace('/app/profile?view=profile');
+          // Returning incomplete — show profile form with missing fields highlighted
+          router.replace('/app/profile?incomplete=true');
         }
       } catch {
-        router.replace('/app/profile?view=profile');
+        router.replace('/app/profile?incomplete=true');
       } finally {
         setChecking(false);
       }

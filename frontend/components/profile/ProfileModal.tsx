@@ -16,6 +16,7 @@ import {
   FileUser,
   UserPen,
   LockKeyhole,
+  AlertTriangle,
   type LucideIcon,
 } from 'lucide-react';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
@@ -39,6 +40,8 @@ interface ProfileModalProps {
   startWithVoice?: boolean;
   embedInPage?: boolean;
   backRoute?: string;
+  /** When true, highlight required empty fields in red and show an incomplete banner */
+  highlightRequired?: boolean;
 }
 
 // All profile fields for completion (post 012 schema - 20 fields)
@@ -220,6 +223,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   userToken,
   startWithVoice = true,
   embedInPage,
+  highlightRequired = false,
 }) => {
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
@@ -446,11 +450,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       );
     }
     const value = profileData[field.key];
+    const isEmpty = value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
+    const fieldInputClass = (highlightRequired && field.required && isEmpty)
+      ? inputBaseClass + ' !border-red-400 !ring-2 !ring-red-100'
+      : inputBaseClass;
     const common = {
       id: field.key,
       value: value ?? '',
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => handleFieldChange(field.key, e.target.value),
-      className: inputBaseClass,
+      className: fieldInputClass,
     };
     if (field.type === 'rating') {
       const numValue = typeof value === 'number' ? value : Number(value) || 3;
@@ -796,6 +804,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
+              {highlightRequired && (
+                <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
+                  <p className="text-[13px] text-amber-800 leading-snug">
+                    Some required fields are missing (shown in red). Fill them in below, or click <strong>Talk to Akira</strong> to complete your profile by voice.
+                  </p>
+                </div>
+              )}
               {activeTab === 'resume' && (
                 <div className="max-w-3xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
 

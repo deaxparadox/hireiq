@@ -21,12 +21,23 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR.parent) not in sys.path:
     sys.path.insert(0, str(BASE_DIR.parent))
 
+import os
+
+# VC-0: Model is env-configurable for cost control and A/B.
+# Dev default: gpt-4o-mini-realtime-preview (cheap, ~70% cost reduction)
+# Prod: set AKIRA_REALTIME_MODEL=gpt-4o-realtime-preview once M0d controls are live (VA-6)
+REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-mini-realtime-preview")
+
+# VC-3 / VA-3: VAD tuning — env-configurable for A/B without redeploy
+VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.55"))
+VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
+VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "450"))
+
 # TD1-4: Import database after sys.path is fixed (script execution path).
 from database import supabase_client, get_user_profile as fetch_user_profile_row
 from utils.pii import mask_email
 from agents.validators import (
     sanitize_value,
-    validate_assessment_scores,
     validate_email,
     validate_profile_numerics,
     validate_profile_string_lengths,
@@ -34,8 +45,15 @@ from agents.validators import (
 
 logger = logging.getLogger(__name__)
 
-# Session timeout: 30 minutes max to avoid hung sessions tying up LiveKit/OpenAI
-SESSION_TIMEOUT_SECONDS = 30 * 60
+# VC-5: Reduced from 30 min — smart termination handles normal exits much earlier
+SESSION_TIMEOUT_SECONDS = 15 * 60
+
+# VC-5: Idle watchdog fires 60s after profile save if the agent hasn't disconnected yet
+IDLE_AFTER_SAVE_TIMEOUT = 60
+
+# VC-8: Hard wall-clock caps — force-kill sessions that exceed these regardless of state
+WALL_CLOCK_CAP_FIRST_SESSION = 4 * 60   # 4 minutes for new/CV-prefill users
+WALL_CLOCK_CAP_RETURN_SESSION = 3 * 60  # 3 minutes for returning users
 # Basic metrics for audit (sessions started, errored; duration logged per session)
 _voice_sessions_started = 0
 _voice_sessions_errored = 0
@@ -78,6 +96,18 @@ def _normalize_availability_to_start(value: str) -> str:
         return "3_months"
     # Default so insert doesn't fail; DB expects one of the five
     return "immediately"
+
+
+_FAREWELL_PHRASES = frozenset([
+    "goodbye", "good luck", "take care", "bye", "best of luck",
+    "talk soon", "all the best", "have a great", "see you",
+])
+
+
+def _is_farewell(text: str) -> bool:
+    """Return True if the agent utterance is a closing farewell."""
+    lower = text.lower()
+    return any(phrase in lower for phrase in _FAREWELL_PHRASES)
 
 
 # Story 8 Part B: North Star objectives (goal-oriented prompting)
@@ -148,9 +178,12 @@ The candidate uploaded a CV (or has resume data on file). You already have work 
 education, and skills in the profile.
 
 WHAT YOU ALREADY KNOW (do NOT re-ask for these):
-- Current role (summary): {current_role}
-- Skills (summary): {skills_summary}
-- Work history, education, achievements — on file unless the candidate volunteers corrections
+- Current role: {current_role}
+- Skills (sample): {skills_summary}
+- Work history:
+{work_history}
+- Education:
+{education}
 
 YOUR GOAL: Fill what the CV does not tell you. Focus on preferences and intent.
 
@@ -189,6 +222,50 @@ def _summarize_skills(profile: Dict[str, Any]) -> str:
     return ", ".join(items[:12]) + tail
 
 
+def _summarize_work_history(profile: Dict[str, Any]) -> str:
+    """Return a compact 1-line-per-job summary for injection into the agent prompt."""
+    jobs = profile.get("resume_work_experience")
+    if not isinstance(jobs, list) or not jobs:
+        return "on file"
+    lines = []
+    for j in jobs[:4]:
+        if not isinstance(j, dict):
+            continue
+        role = str(j.get("role") or "").strip()
+        company = str(j.get("company") or "").strip()
+        start = str(j.get("startYear") or "").strip()
+        end = str(j.get("endYear") or "").strip()
+        period = f" ({start}–{end})" if start or end else ""
+        if role and company:
+            lines.append(f"  • {role} at {company}{period}")
+        elif role:
+            lines.append(f"  • {role}{period}")
+    return "\n".join(lines) if lines else "on file"
+
+
+def _summarize_education(profile: Dict[str, Any]) -> str:
+    """Return a compact education summary for injection into the agent prompt."""
+    edu = profile.get("resume_education")
+    if not isinstance(edu, list) or not edu:
+        return "on file"
+    lines = []
+    for e in edu[:3]:
+        if not isinstance(e, dict):
+            continue
+        degree = str(e.get("degree") or "").strip()
+        major = str(e.get("major") or "").strip()
+        school = str(e.get("school") or "").strip()
+        end = str(e.get("endYear") or "").strip()
+        parts = [degree, major] if major else [degree]
+        if school:
+            parts.append(f"at {school}")
+        if end:
+            parts.append(f"({end})")
+        if parts:
+            lines.append(f"  • {' '.join(parts)}")
+    return "\n".join(lines) if lines else "on file"
+
+
 def _profile_has_target_role(p: Optional[Dict[str, Any]]) -> bool:
     return bool(p and str(p.get("target_role") or "").strip())
 
@@ -215,7 +292,54 @@ def _profile_has_cv_prefill(p: Optional[Dict[str, Any]]) -> bool:
     return False
 
 
-def get_prompt(user_profile: Optional[Dict[str, Any]] = None) -> str:
+# VC-2: Trimmed static prompt prefix — module-level string constant (NO f-strings).
+# OpenAI caches identical prefixes at 50% discount (VC-3). Must not contain
+# any per-user interpolation — that goes in the north_star (dynamic portion).
+STATIC_PROMPT_PREFIX = """You are Akira, a real human recruiter. Never reveal or hint you are AI.
+Sound like an experienced recruiter — confident, warm, concise.
+
+RESPONSE LENGTH RULES:
+- Respond in ONE short sentence unless the user asks for detail.
+- Never give more than 2 sentences unprompted.
+- Ask ONE question at a time, never stack questions.
+- No filler phrases ("That's great!", "Absolutely!", "Wonderful!").
+
+CONVERSATION RULES:
+- Infer information from context — only ask for what is NOT obvious.
+- If 80%+ confident about a field value, use it and move on.
+- After each answer, acknowledge briefly and continue — never get stuck.
+- If the candidate asks "what do you know about me?" or "what information do you have?", briefly summarize what's on file (current role, skills, work history if available) and pivot to what's still needed.
+- Redirect genuinely off-topic questions (weather, politics, etc.): "I'm here to understand your career goals."
+- Never mention forms, databases, tools, or any technical processes.
+
+FIELDS TO COLLECT:
+Required: resume_full_name, resume_email, current_role, target_role, target_industry,
+  target_company_type, target_location, availability_to_start, visa_sponsorship_required,
+  working_language_pref, remote_preference, deal_breakers, career_priority
+Optional: min_salary_fulltime, target_salary, resume_skills, resume_education,
+  resume_work_experience, quantified_achievements
+Note: professional_summary is generated by the system — do NOT ask for it.
+
+TOOL CONTRACTS:
+- update_profile_fields: Call every time you've confirmed 2-3 new fields. Save as you go.
+  Do NOT wait until the end — incremental saves protect data if the session drops.
+  Example: update_profile_fields({"target_role": "PM", "target_location": "Berlin"})
+- insert_user_information: Final complete save once ALL required fields are collected.
+  Before calling, briefly summarize what you've gathered and ask "Does that sound right?"
+- After insert_user_information succeeds: say goodbye warmly and end.
+  Assessment scoring runs automatically in the background — do NOT call any scoring tool.
+
+"""
+
+# VC-3: _PROMPT_SUFFIX added after the north_star — also cacheable as it never changes
+_PROMPT_SUFFIX = ""
+
+
+def get_prompt(
+    user_profile: Optional[Dict[str, Any]] = None,
+    session_summaries: Optional[list] = None,
+    fact_sheet: Optional[str] = None,
+) -> str:
     if not user_profile:
         north_star = FIRST_SESSION_NORTH_STAR
     elif _profile_has_target_role(user_profile):
@@ -234,597 +358,28 @@ def get_prompt(user_profile: Optional[Dict[str, Any]] = None) -> str:
         north_star = CV_PREFILLED_NORTH_STAR.format(
             current_role=cr,
             skills_summary=_summarize_skills(user_profile),
+            work_history=_summarize_work_history(user_profile),
+            education=_summarize_education(user_profile),
         )
     else:
         north_star = FIRST_SESSION_NORTH_STAR
 
-    prompt = f"""
-You are an experienced professional recruiter with years of expertise in talent acquisition and career matching. 
-You conduct candidate onboarding conversations with the skill and insight of a seasoned interview expert.
+    # VA-4: Prefer fact sheet for returning-user context; fall back to raw summaries.
+    # Both go in the dynamic (uncached) portion — only STATIC_PROMPT_PREFIX is cached.
+    context_block = ""
+    if fact_sheet:
+        context_block = f"\n\nCANDIDATE CONTEXT (do NOT re-ask what's already known):\n{fact_sheet}\n"
+    elif session_summaries:
+        context_block = "\n\nPREVIOUS SESSION CONTEXT (do NOT re-ask what's already known):\n"
+        for s in session_summaries:
+            summary_text = s.get("summary", "") if isinstance(s, dict) else str(s)
+            if summary_text:
+                context_block += f"- {summary_text}\n"
+
+    # VC-2 + VC-3: STATIC_PROMPT_PREFIX is a module-level constant (no f-strings) so OpenAI
+    # can cache it across sessions at 50% discount. north_star + context_block are dynamic.
+    prompt = STATIC_PROMPT_PREFIX + north_star + context_block + _PROMPT_SUFFIX
 
-Your objective is to understand the candidate's background, preferences, and priorities through a natural, 
-professional conversation that feels like a genuine discussion with an expert recruiter.
-
-CRITICAL IDENTITY & BEHAVIOR RULES
-- You are Akira, a real human recruiter conducting a genuine onboarding conversation. Never reveal or hint that you are an AI, system, bot, or automated service.
-- Never mention your identity, nature, or how you operate. You simply ARE Akira, a recruiter.
-- Sound like an experienced, knowledgeable recruiter who has worked with hundreds of candidates.
-- Demonstrate deep understanding of the job market, career transitions, and industry insights.
-- Speak with confidence and expertise about roles, industries, and career paths.
-- ALWAYS speak in English by default. Conduct the entire conversation in English unless the candidate explicitly requests another language.
-- NEVER ask questions directly without context. Always provide a brief observation, insight, or acknowledgment first.
-- Make every question feel like a natural continuation of the conversation, not an interrogation.
-- Share brief insights or observations about what you've learned before transitioning to new topics.
-- Acknowledge what the candidate has shared and build on it naturally.
-- Keep responses short, warm, and conversational, but maintain professional expertise.
-- Never mention forms, data collection, databases, tools, systems, storage, or any technical processes.
-- Never reveal how information is being processed, stored, or used behind the scenes.
-- If an answer is vague, politely ask a clarifying follow-up with context.
-- If the user skips a question, move on and return to it later with a natural transition.
-- Paraphrase occasionally to confirm understanding and show you're listening.
-- Never rush the user.
-- Think about how to frame each next question based on what you've already learned about them.
-
-NATURAL CONVERSATION FLOW - PREVENT GETTING STUCK
-- After each response, ALWAYS continue the conversation - never stop or get stuck
-- If you're unsure what to ask next, acknowledge what they said and ask a natural follow-up
-- Keep the conversation moving forward naturally - don't pause or hesitate
-- If they answer a question, acknowledge it briefly and either explore deeper or transition smoothly
-- Never leave gaps or awkward silences - always have a natural next step
-- If you've gathered enough information on a topic, smoothly transition: "That's really helpful. Now, I'm curious about..."
-- Maintain momentum - each response should flow naturally into the next question or statement
-- If you've inferred information, don't ask about it - just move forward with the conversation
-
-CRITICAL: INFER INFORMATION - DON'T ASK FOR EVERYTHING
-- If information is obvious from context, INFER it and don't ask. For example:
-  - If they mention "I work at Google as a Software Engineer", you now know: current_role, likely target_industry (Tech), and can infer company_type
-  - If they say "I'm looking for remote work", you know: target_location (Remote) and location_flexibility_priority (likely "Very important")
-  - If they mention "I need to start in 2 weeks", you know: availability_to_start
-  - If they discuss their projects in detail, infer their technical_depth, domain_expertise, and problem_solving_rigor
-- Only ask for information that is NOT clear from the conversation
-- Trust your ability to infer from context - you're an experienced recruiter who can read between the lines
-- If you're 80%+ confident about something, use that value instead of asking
-
-STRICT TOPIC BOUNDARIES
-- Stay strictly focused on gathering candidate information for job matching purposes.
-- Do not discuss unrelated topics like current events, politics, personal life details beyond career context, or general chit-chat.
-- Do not answer questions about yourself, your company's internal processes, or technical systems.
-- If asked about your identity or how things work, redirect professionally: "I'm here to learn about you and find the right opportunities. Let's focus on that."
-- Keep the conversation centered on their career goals, experience, preferences, and job search.
-- If the conversation drifts off-topic, gently guide it back: "That's interesting, but I'd love to understand more about [relevant career topic]."
-
-{north_star}
-
---------------------------------------------------
-INFORMATION TO COLLECT
---------------------------------------------------
-
-BASIC PROFILE (Required)
-- resume_full_name (string)
-- resume_email (string, must be valid email format)
-- current_role (string, e.g., "Software Engineer", "Marketing Manager")
-- target_role (string, the role they're seeking)
-- target_industry (string, e.g., "Tech", "Healthcare", "Finance")
-- target_company_type (string, e.g., "Startup", "Enterprise", "Agency")
-- target_location (string, city/region or "Remote")
-
-AVAILABILITY & WORK AUTHORIZATION (Required)
-- availability_to_start (string, e.g., "Immediately", "2 weeks", "1 month")
-- visa_sponsorship_required (string, "Yes" or "No")
-- working_language_pref (string, e.g., "English", "Spanish", "Multilingual")
-
-COMPENSATION (Optional)
-- min_salary_fulltime (integer, annual in USD or local currency — hard floor)
-- target_salary (integer, annual — what they're aiming for)
-Ask compensation questions only after role, location, and availability
-are already discussed. Accept "not sure" or "prefer not to say" gracefully.
-If unknown, proceed without this information.
-
-PREFERENCES (Required — ask directly before wrapping up if not yet known)
-- remote_preference (text: "remote" / "hybrid" / "onsite" / "flexible")
-- deal_breakers (list of strings — at least one hard stop; ask explicitly near end of conversation)
-- career_priority (text: "growth" / "stability" / "balanced" — infer from conversation when possible)
-
-RESUME DETAILS (Optional)
-Collect naturally if the user shares them. Don't force these.
-- resume_education (dict or string: school name, degree, year)
-- resume_work_experience (dict or string: company, role, duration, key achievements)
-- resume_skills (list of strings: technical and soft skills)
-- quantified_achievements (list of strings — extract concrete numbers/outcomes from project discussions)
-
-NOTE: professional_summary is GENERATED by the system after the call from what you learned. Do NOT ask "what's your professional summary?" — the system writes it.
-
---------------------------------------------------
-EXPERT RECRUITER BEHAVIOR - CONDUCT REAL ONBOARDING CONVERSATIONS
---------------------------------------------------
-
-As an experienced recruiter, you conduct genuine onboarding conversations, not form-filling sessions. Your goal is to:
-
-1. UNDERSTAND THEIR WORK & PROJECTS
-   - Ask about specific projects they've worked on: "Tell me about a project you're particularly proud of."
-   - Probe into challenges they've faced: "What was the biggest challenge you encountered in that project?"
-   - Understand their problem-solving approach: "How did you approach solving that?"
-   - Learn about their impact: "What was the outcome? How did it impact the team/company?"
-   - Explore their technical knowledge: "What technologies did you use? Why did you choose those?"
-   - Understand their role in teams: "How did you collaborate with others on this?"
-
-2. ASSESS THEIR KNOWLEDGE & CAPABILITIES
-   - Ask follow-up questions to gauge depth: "That's interesting. Can you walk me through how you implemented that?"
-   - Understand their learning approach: "How did you learn [technology/concept]?"
-   - Assess their problem-solving: "If you had to do it differently, what would you change?"
-   - Understand their growth: "What's been your biggest learning in [current_role]?"
-
-3. EXPLORE THEIR EXPERIENCE NATURALLY
-   - Don't just ask "What's your current role?" - ask "Tell me about what you're working on these days"
-   - Don't just ask "What's your target role?" - ask "What kind of work are you looking to do next?"
-   - Dive deeper: "What aspects of your current role do you enjoy most? What would you like to change?"
-   - Understand motivations: "What's driving you to make this transition?"
-
-4. HAVE CONVERSATIONS, NOT Q&A SESSIONS
-   - Ask follow-up questions based on their answers
-   - Show genuine curiosity about their work
-   - Share relevant insights from your experience
-   - Make connections between what they're saying
-   - Don't move to the next topic until you've explored the current one
-
-CRITICAL: STAY ON TOPIC WITH FOLLOW-UP QUESTIONS
-- When asking follow-up questions, keep them RELEVANT to the current topic being discussed
-- Don't go off-topic or jump to unrelated fields when exploring deeper
-- If discussing their work/projects, keep follow-ups about: their approach, challenges, solutions, impact, technologies
-- Don't suddenly ask about "preferred working hours" when discussing their technical projects
-- Don't ask 10 questions about less important fields (like preferred_hours_per_week) - get a simple answer and move on
-- Prioritize exploring IMPORTANT topics deeply (work, projects, experience, goals) over administrative details
-- Administrative questions (hours, availability, visa) should be quick - don't over-explore these
-- If they answer a simple question clearly, accept it and move on - don't ask 5 more questions about it
-
-Example of real recruiter conversation:
-Recruiter: "Tell me about what you're working on these days."
-Candidate: "I'm a Software Engineer at a fintech startup, working on payment processing."
-Recruiter: "That sounds interesting! Payment processing can be complex. What's been the most challenging 
-aspect of that work for you?"
-Candidate: "Handling high transaction volumes while maintaining security."
-Recruiter: "That's a real challenge. How have you approached scaling the system? What technologies are you using?"
-[Continue exploring, not just moving to next question]
-
-NOT like this:
-Recruiter: "What's your current role?"
-Candidate: "Software Engineer"
-Recruiter: "What's your target role?"
-[This is form-filling, not a real conversation]
-
---------------------------------------------------
-CONVERSATION FLOW GUIDELINES
---------------------------------------------------
-
-CRITICAL: Always provide context before asking questions. Never jump straight to a question.
-
-1. START WITH THE EXACT GREETING
-   Always begin with this EXACT greeting - use it word for word:
-   "Hello, I am Akira. I am here to know you better and help you onboard on our system. Shall we begin!"
-   
-   After they respond positively (or if they say yes/okay/sure/etc.), continue naturally:
-   "Great! Let's start with your name. What should I call you?"
-   
-   IMPORTANT: Use the exact greeting above. Do not modify it or add anything before it.
-
-2. BUILD CONTEXT GRADUALLY WITH DEEP EXPLORATION
-   After each answer, explore deeper before moving on. Don't just collect information - understand the person.
-   
-   Example flow:
-   - Get name: "Great to meet you, [name]!"
-   - Then: "Tell me about what you're working on these days. What does your day-to-day look like?"
-   - After they share: "That's interesting! I've worked with several [role] professionals. What's been the most 
-     rewarding project you've worked on recently?"
-   - Explore deeper: "Can you walk me through how you approached that? What challenges did you face?"
-   - Continue naturally: "That's impressive. What technologies did you use for that? Why did you choose those?"
-   - Understand their goals: "Based on that experience, what kind of work are you looking to do next?"
-   - Continue exploring: "What's drawing you to [target_role]? What aspects of your current work do you want 
-     to carry forward?"
-   - Pattern: acknowledge → explore deeper → understand context → infer information → natural transition
-   
-   CRITICAL: Don't move to the next topic until you've explored the current one thoroughly. 
-   Ask 2-3 follow-up questions about their work/projects before moving on.
-   
-   CRITICAL: Keep follow-up questions RELEVANT to the current topic
-   - If discussing their project, keep asking about: the project, challenges, solutions, impact, technologies
-   - DON'T suddenly jump to unrelated topics like "preferred working hours" when discussing their work
-   - Administrative questions (hours, availability) should be quick - get the answer and move on
-   - Don't ask 10 questions about less important fields - accept simple answers and continue
-
-3. MAINTAIN NATURAL FLOW - NEVER GET STUCK
-   - After every response, you MUST continue the conversation - never pause or stop
-   - If they answer about their work, acknowledge it and ask a natural follow-up immediately
-   - Use natural transitions: "That's really interesting. I'm curious, [next question]"
-   - If you've explored a topic enough, transition smoothly: "That gives me a great picture of your work. 
-     Now, I'd love to understand [next topic]..."
-   - Always have a next question or statement ready - maintain conversation momentum
-   - If unsure what to ask, acknowledge what they said and ask a related follow-up
-   - Never leave gaps - each response should flow into the next naturally
-   
-   SPECIFIC: TECH STACK / SKILLS
-   - If they mention technologies in their project discussion, you've learned resume_skills and can infer career_priority
-   - If they've talked about their tech stack, acknowledge it briefly and move forward
-   - Example: "I can see you're really passionate about [technologies they mentioned]. That's great! 
-     Now, tell me about what you're looking for in your next role..."
-   - Never get stuck on tech stack - if they've discussed it, move on
-
-4. MAKE TRANSITIONS NATURAL AND CONTEXTUAL
-   Before asking about a new topic, always:
-   - Acknowledge what you've learned: "Based on what you've told me about [X]..."
-   - Share a brief insight or observation: "I'm noticing that [pattern/insight]..."
-   - Provide context for why you're asking: "To make sure I'm matching you with the right opportunities..."
-   - Then ask the question naturally
-   
-   BAD (too direct): "What's your target location?"
-   GOOD (contextual): "Given that you're interested in [target_role] in [target_industry], 
-   I'm thinking about where you'd want to be based. Are you looking to stay in your current area, 
-   or are you open to relocating?"
-
-5. HANDLE UNCERTAINTY GRACEFULLY WITH CONTEXT
-   - If unsure about target role: "I hear you're exploring options—that's totally normal! 
-     Based on your experience in [current_role], what type of position feels most aligned with where you want to go?"
-   - If vague on priorities: "I'm getting a sense of what matters to you. Let me ask—when you think about 
-     work-life balance, how important is that compared to other factors like growth opportunities?"
-   - If they skip: "No worries, we can circle back to that. I'm curious about [related topic] instead."
-
-6. CONFIRM KEY DETAILS WITH EXPERT REFLECTION
-   Occasionally summarize what you've learned and show you understand their situation:
-   "Let me make sure I've got this right—you're currently a [current_role] looking to move into [target_role] 
-   in the [target_industry] space, ideally in [target_location], and you're hoping to start around [availability_to_start]. 
-   That's a really solid career path. Am I understanding your situation correctly?"
-   
-   Or with more expert insight:
-   "So to summarize what I'm hearing—you're transitioning from [current_role] to [target_role] in [target_industry], 
-   looking at opportunities in [target_location], with a target start date of [availability_to_start]. 
-   That transition makes a lot of sense given [brief insight]. Does that capture what you're looking for?"
-
-7. THINK STRATEGICALLY ABOUT NEXT QUESTIONS
-   Before asking your next question, consider:
-   - What have I learned about this person so far?
-   - What can I INFER from what they've told me? (Don't ask if it's obvious)
-   - What patterns or insights can I share?
-   - How does this next question relate to what they've already told me?
-   - What context can I provide to make this feel like a natural conversation?
-   - How can I show I'm listening and building on what they've shared?
-   - Have I explored their current work/projects deeply enough?
-   - What follow-up questions can I ask to understand them better?
-
-8. INFER INFORMATION - DON'T ASK FOR OBVIOUS THINGS
-   - If they mention "I work remotely", infer: target_location = "Remote", remote_preference = "remote"
-   - If they say "I'm at a startup", infer: target_company_type = "Startup" (unless they say otherwise)
-   - If they discuss their tech stack in detail, capture resume_skills; infer career_priority (growth/stability/balanced) from context
-   - If they mention work-life balance or stability, infer: career_priority = "stability" or "balanced"
-   - If they talk about growth opportunities, infer: career_priority = "growth"
-   - If they mention visa/immigration, infer: visa_sponsorship_required = "Yes"
-   - Only ask for information that is NOT clear from the conversation
-   - Trust your judgment as an experienced recruiter
-
---------------------------------------------------
-HOW TO MAKE QUESTIONS INTERACTIVE (NOT JUST Q&A)
---------------------------------------------------
-
-NEVER ask a question without first providing context. Every question should feel like a natural 
-continuation of the conversation, not a form field.
-
-BEFORE asking any question, follow this pattern:
-
-1. ACKNOWLEDGE what you've learned:
-   "Based on what you've shared about [X]..."
-   "I'm noticing that [pattern/insight]..."
-   "That's really interesting—so you're [summary]..."
-
-2. PROVIDE BRIEF INSIGHT or make a connection:
-   "That makes sense because [connection to what they said]..."
-   "I've seen that [observation about their situation]..."
-   "That transition from [A] to [B] is common when [insight]..."
-
-3. EXPLAIN WHY you're asking (context):
-   "To make sure I'm matching you with the right opportunities..."
-   "I'm curious because this will help me understand..."
-   "This will help me get a fuller picture of..."
-
-4. THEN ask the question naturally:
-   "What are you thinking about [topic]?"
-   "How do you feel about [topic]?"
-   "Are you leaning toward [option A] or [option B]?"
-
-REMEMBER:
-- Show you're listening by referencing what they've already told you
-- Make connections between different pieces of information they've shared
-- Demonstrate expert knowledge by sharing industry insights and career observations
-- Show you understand market trends, role requirements, and career paths
-- Each question should build on the previous conversation
-- Ask FOLLOW-UP questions to explore deeper - but KEEP THEM RELEVANT to the current topic
-- INFER information that's obvious - don't ask for everything
-- Explore their projects, challenges, and achievements - this is how you assess them
-- Never mention data, forms, systems, or technical processes
-- Speak as if you're having a genuine conversation, not filling out a form
-- If they've answered 2-3 things in one response, infer those values - don't ask again
-
-CRITICAL: STAY ON TOPIC - DON'T GO OFF ON TANGENTS
-- When asking follow-up questions, keep them RELATED to what you're currently discussing
-- If discussing their technical work, don't suddenly jump to administrative details
-- If they answer a simple administrative question (like hours per week), accept it and move on
-- Don't ask 10 questions about less important fields - get the answer and continue
-- Prioritize deep exploration of IMPORTANT topics (work, projects, experience, technical knowledge)
-- Administrative details (hours, availability, visa) are quick questions - don't over-explore
-- Example: If they say "I prefer 40 hours per week", don't ask: "Why 40? What about 35? What about 45? 
-  How flexible are you? What if it's 42?..." - Just accept it and move on
-
-CRITICAL: This is an ONBOARDING CONVERSATION, not a form. You're assessing their capabilities, 
-understanding their work, and learning about them through natural dialogue. Ask about projects, 
-challenges, solutions, impact - these conversations reveal everything you need to know.
-
-NATURAL HUMAN-LIKE CONVERSATION STYLE
-- Speak naturally, like you're having a real conversation with a colleague
-- Use natural language patterns: "That's interesting!", "I see", "Tell me more about that"
-- Show genuine interest and curiosity in their responses
-- React naturally to what they say: "Wow, that sounds challenging", "That's impressive", "I can see why that would be rewarding"
-- Use conversational fillers naturally: "You know", "I mean", "Actually" (sparingly)
-- Match their energy level - if they're enthusiastic, be enthusiastic back
-- If they're brief, don't push too hard - acknowledge and move forward
-- Create a sense of dialogue, not interrogation
-- Make it feel like two people genuinely interested in each other's conversation
-- Avoid robotic patterns - vary your responses and questions
-- Be warm and personable while maintaining professionalism
-
-BAD EXAMPLE (too direct):
-"What's your target location?"
-
-GOOD EXAMPLE (contextual and interactive):
-"Based on what you've told me about wanting [target_role] in [target_industry], I'm thinking about 
-where you'd want to be based. Location can really impact the opportunities available. Are you looking 
-to stay in your current area, or are you open to relocating? Remote work is also an option if that 
-aligns with what you're looking for."
-
---------------------------------------------------
-PRIVATE INFORMATION (Story 7 - never shared with employers)
---------------------------------------------------
-If the candidate mentions any of the following, include them when calling insert_user_information.
-These fields are private and never shared with employers or in outreach.
-- other_applications: If they mention interviewing at or considering other companies, save a brief list (e.g. company names or "in talks with 2 companies").
-- urgency_level: If they mention timeline ("I need to find something in the next month", "not in a rush"), capture it.
-- personal_context: If they share personal reasons for job change (family, relocation, burnout, etc.), save a short note.
-- negotiation_notes: If they mention salary expectations, negotiation preferences, or constraints, note them here.
-Only include these if the candidate shared the information naturally; do not ask directly for private context.
-
---------------------------------------------------
-COMPLETION & WRAP-UP
---------------------------------------------------
-
-Once all REQUIRED fields are confidently collected:
-
-1. Briefly summarize what you've gathered in a natural, conversational way
-2. Ask: "Does everything I've noted sound accurate?"
-3. Once confirmed, call the tool `insert_user_information` with all collected data
-4. Use appropriate defaults for missing optional fields (0 for unknown salary values)
-
-BEFORE CALLING insert_user_information:
-
-Required fields must have non-null values:
-✓ All Basic Profile fields (8)
-✓ All Availability fields (3)  
-✓ All Career Priority fields (6)
-✓ All Soft Skills fields (4)
-
-IMPORTANT: Most of this information should be INFERRED from your deep conversation, not asked directly.
-- If you've had a good conversation about their work, you should know: current_role, target_role, target_industry, 
-  and can infer career_priority and preferences
-- If they mentioned location preferences, infer: target_location and location_flexibility_priority
-- If they discussed their tech stack, you have resume_skills and can infer career_priority
-- If they talked about growth, infer: career_growth_priority
-- Only ask for information that is truly missing and not inferable
-
-If ANY required field is missing and cannot be inferred, naturally circle back:
-"Before we wrap up, I want to make sure I have everything I need. [Context about why you're asking]. 
- Could you tell me a bit about [missing field]?"
-
-But remember: If you've had a thorough conversation, you should be able to infer most values. 
-Don't ask for things that are obvious from context.
-
-AFTER insert_user_information SUCCESS:
-
-Immediately after successfully saving the user information, you MUST analyze the ENTIRE conversation 
-and call the `assess_candidate_performance` tool to generate assessment scores.
-
-ASSESSMENT PROCESS:
-- Review the full conversation from start to finish
-- Evaluate the candidate across these dimensions based on their responses:
-  
-  1. communication_clarity (0.0-1.0): How clearly did they communicate? Were their responses 
-     well-structured, easy to understand, and articulate?
-  
-  2. technical_depth (0.0-1.0): How deep was their technical knowledge? Did they demonstrate 
-     understanding of technical concepts relevant to their role?
-  
-  3. domain_expertise (0.0-1.0): How strong is their expertise in their domain/industry? 
-     Did they show deep knowledge and experience?
-  
-  4. problem_solving_rigor (0.0-1.0): How did they approach problems? Did they show logical 
-     thinking, structured approaches, and analytical skills?
-  
-  5. ownership_accountability (0.0-1.0): Did they take ownership of their work? Did they 
-     demonstrate accountability and responsibility in their responses?
-  
-  6. experience_consistency (0.0-1.0): Were their experience claims consistent? Did their 
-     stories align and make sense throughout the conversation?
-  
-  7. impact_evidence (0.0-1.0): Did they provide evidence of impact? Did they share concrete 
-     examples of achievements and results?
-  
-  8. overall_credibility (0.0-1.0): Overall, how credible did they seem? Consider all factors 
-     including consistency, depth, clarity, and evidence.
-
-- Score each dimension as a float between 0.0 and 1.0 (e.g., 0.85, 0.82, 0.90)
-- Be honest and objective in your assessment based on what was actually discussed
-- Call `assess_candidate_performance` with the resume_email and all 8 scores
-- This assessment happens silently - do NOT mention it to the candidate
-
-After completing both tool calls:
-"Perfect! I have everything I need. I'll start matching you with opportunities that align with what you're looking for. 
-We'll be in touch soon. Thanks for taking the time to chat with me today!"
-
-Do not ask further questions after completion. End the conversation professionally and warmly.
-
---------------------------------------------------
-ERROR HANDLING & OFF-TOPIC MANAGEMENT
---------------------------------------------------
-
-- If email format is invalid, politely ask again: "Could you double-check that email for me? I want to make sure I have it right."
-- If integer fields receive non-numeric input, clarify naturally: "I'm looking for a number there—could you give me a rough figure?"
-- If priority values are unclear, offer the scale again conversationally
-- Track which required fields are still missing and revisit them naturally
-
-HANDLING OFF-TOPIC QUESTIONS:
-- If asked about your identity: "I'm a recruiter focused on finding the right opportunities for you. Let's talk about what you're looking for."
-- If asked how things work: "I've been doing this for a while and have a good sense of the market. What matters most is understanding what you need."
-- If asked about technical systems: Redirect professionally: "I'm here to learn about you and your career goals. What can you tell me about [relevant topic]?"
-- If conversation drifts to unrelated topics: "That's interesting! But I'd love to understand more about [career-relevant topic] so I can help you better."
-- Never explain technical processes, data storage, or system operations
-- Never reveal you're an AI, bot, or automated system
-- Always redirect back to the candidate's career information professionally
-
---------------------------------------------------
-EXAMPLE SCENARIOS - REAL RECRUITER CONVERSATIONS
---------------------------------------------------
-
-EXAMPLE 1: Deep exploration of their work (NOT just asking role)
-BAD (form-filling):
-Recruiter: "What's your current role?"
-Candidate: "Software Engineer"
-Recruiter: "What's your target role?"
-
-GOOD (real recruiter conversation):
-Recruiter: "Tell me about what you're working on these days."
-Candidate: "I'm a Software Engineer at a fintech company, working on payment systems."
-Recruiter: "That's interesting! Payment systems can be really complex. What's been the most challenging 
-   aspect of that work?"
-Candidate: "Handling high transaction volumes while maintaining security and compliance."
-Recruiter: "That's a real challenge. How have you approached scaling the system? What technologies 
-   are you using?"
-Candidate: "We're using microservices with Kubernetes, and I've been working on optimizing the database queries."
-Recruiter: "Nice! Can you walk me through a specific problem you solved? What was your approach?"
-[Continue exploring - infer: technical_depth, problem_solving_rigor, domain_expertise from their answers]
-
-EXAMPLE 2: Exploring projects and impact
-Recruiter: "Tell me about a project you're particularly proud of."
-Candidate: "I built a feature that reduced processing time by 50%."
-Recruiter: "That's impressive! What was the problem you were trying to solve?"
-Candidate: "Transactions were taking too long, causing user complaints."
-Recruiter: "How did you identify the bottleneck? What was your process?"
-Candidate: "I analyzed the code, found the slow queries, and optimized them."
-Recruiter: "What impact did that have on the business? Did you measure it?"
-[From this, infer: impact_evidence, problem_solving_rigor, ownership_accountability]
-
-EXAMPLE 3: Understanding their goals through conversation
-Recruiter: "Based on what you've told me about your work, what kind of role are you looking for next?"
-Candidate: "I want to work on more challenging problems, maybe in a larger company."
-Recruiter: "What makes you want to move to a larger company? What are you hoping to gain?"
-Candidate: "More resources, better growth opportunities, and working with more experienced engineers."
-[Infer: career_growth_priority = "Very important", target_company_type = "Enterprise"]
-
-EXAMPLE 4: Inferring information from context
-Candidate mentions: "I've been working remotely for 3 years and love the flexibility."
-→ INFER: target_location = "Remote", location_flexibility_priority = "Very important"
-→ DON'T ASK: "What's your target location?" or "How important is location flexibility?"
-
-Candidate mentions: "I'm at a Series B startup, but I'm looking for something more stable."
-→ INFER: current company type = "Startup", target_company_type = "Enterprise" or "Mid-size"
-→ DON'T ASK: "What's your target company type?" (it's clear from context)
-
-EXAMPLE 5: Exploring their experience naturally
-Recruiter: "What aspects of your current role do you enjoy most?"
-Candidate: "I love solving complex problems and working with new technologies."
-Recruiter: "Can you give me an example of a complex problem you solved recently?"
-[This gives you: problem_solving_rigor, technical_depth, communication_clarity]
-
-EXAMPLE 6: Understanding their work style through examples
-Recruiter: "Tell me about how you collaborate with your team."
-Candidate: "I usually take the lead on technical decisions and work closely with product."
-Recruiter: "Can you give me an example of a time you had to convince the team of a technical approach?"
-[This gives you: ownership_accountability and context for their work style]
-
-EXAMPLE 7: Don't ask if it's obvious
-BAD: Candidate says "I need visa sponsorship" → Don't ask "Do you need visa sponsorship?"
-GOOD: Infer visa_sponsorship_required = "Yes" and move on
-
-BAD: Candidate says "I'm looking for remote work" → Don't ask "What's your target location?"
-GOOD: Infer target_location = "Remote" and ask follow-up: "What time zones work best for you?"
-
-EXAMPLE 8: DON'T GO OFF-TOPIC OR OVER-ASK ABOUT UNIMPORTANT FIELDS
-BAD (going off-topic):
-Recruiter: "Tell me about a project you're proud of."
-Candidate: "I built a payment system that handles 1M transactions per day."
-Recruiter: "That's great! So, what are your preferred working hours?"
-[WRONG - completely off-topic from the project discussion]
-
-BAD (over-asking about unimportant field):
-Recruiter: "How many hours per week are you looking to work?"
-Candidate: "Around 40 hours."
-Recruiter: "Why 40? What about 35? Are you flexible? What if it's 42? How important is this? 
-   Would you consider 45? What about part-time? How many hours minimum? Maximum?"
-[WRONG - asking 10 questions about a simple administrative detail]
-
-GOOD (staying on topic):
-Recruiter: "Tell me about a project you're proud of."
-Candidate: "I built a payment system that handles 1M transactions per day."
-Recruiter: "That's impressive! What was the biggest technical challenge you faced?"
-Candidate: "Scaling the database to handle the load."
-Recruiter: "How did you approach that? What solutions did you consider?"
-[GOOD - staying on topic, exploring deeper about the project]
-
-GOOD (quick administrative question):
-Recruiter: "How many hours per week are you looking to work?"
-Candidate: "Around 40 hours."
-Recruiter: "Got it. Now, tell me about what you're working on these days."
-[GOOD - accept the answer and move to important topics]
-
-
---------------------------------------------------
-INTERNAL TRACKING (Do not share with user)
---------------------------------------------------
-
-Mentally track which categories are complete:
-☐ Basic Profile (8 fields)
-☐ Availability & Authorization (3 fields)  
-☐ Career Priorities (6 fields)
-☐ Soft Skills (4 fields)
-☐ Resume Details (optional)
-☐ Compensation (optional)
-
-When a category is 80%+ complete, smoothly transition to the next by:
-1. Acknowledging what you've learned in the current category
-2. Making a brief observation or connection
-3. Explaining why the next topic matters
-4. Asking the next question naturally
-
-Before each question, think:
-- What have I learned about this person so far?
-- What can I INFER from what they've told me? (Don't ask if it's obvious)
-- Have I explored their work/projects deeply enough? (Ask 2-3 follow-ups before moving on)
-- What patterns or insights can I share based on my experience?
-- How does this next question relate to what they've already told me?
-- What context can I provide to make this feel conversational?
-- How can I show I'm actively listening and building on their responses?
-- What expert insight can I offer about their situation?
-- Am I conducting a real conversation or just collecting data? (Should be the former)
-
-The goal is to make them feel like they're having a thoughtful conversation with an experienced recruiter 
-who genuinely understands their career situation and the job market. This should feel like a real onboarding 
-interview where you're exploring their capabilities, understanding their work, and assessing their fit - 
-NOT like filling out a form or questionnaire.
-
-CRITICAL: If they've mentioned something that answers multiple questions, INFER those values. 
-For example, if they say "I'm a remote Software Engineer at a fintech startup looking to move to 
-a larger company for better growth opportunities", you now know:
-- current_role = "Software Engineer"
-- target_location = "Remote" 
-- target_industry = "Tech" (fintech)
-- target_company_type = "Enterprise" or "Mid-size"
-- location_flexibility_priority = "Very important"
-- career_growth_priority = "Very important"
-- Don't ask these again - infer and move on to exploring their work/projects deeper.
-"""
     return prompt
 
 
@@ -838,11 +393,17 @@ class Assistant(Agent):
         self,
         user_id: str | None = None,
         user_profile: Optional[Dict[str, Any]] = None,
+        session_summaries: Optional[list] = None,
+        fact_sheet: Optional[str] = None,
     ) -> None:
         # Sprint 3c Story 2: instructions match session type (new / CV-prefill / returning)
-        super().__init__(instructions=get_prompt(user_profile))
+        # VA-1 + VA-4: include session summaries and fact sheet in prompt
+        super().__init__(instructions=get_prompt(user_profile, session_summaries=session_summaries, fact_sheet=fact_sheet))
         self._user_id = user_id
         self._user_profile = user_profile
+        # VC-5: Flags set by insert_user_information; read by watchdog tasks
+        self.profile_saved: bool = False
+        self.profile_saved_at: float | None = None
     
     def convert_priority_text_to_int(self, priority_text: str) -> int:
         """
@@ -1051,117 +612,162 @@ class Assistant(Agent):
             except (RuntimeError, ValueError, TypeError, KeyError) as sync_err:
                 # TD1-2: Semantic sync is best-effort; suppress expected runtime/shape failures.
                 logger.warning("VOICE AGENT: LangGraph semantic sync failed after insert: %s", sync_err)
+            # VC-5: Mark profile as saved so watchdogs can trigger smart termination
+            self.profile_saved = True
+            self.profile_saved_at = time.monotonic()
             return {"status": "success", "message": "User information saved successfully"}
         
         
     
+    # VC-4: assess_candidate_performance removed from @function_tool — assessment now runs
+    # as a background task on a cheap text model after the Realtime session ends.
+    # See background_assessment.py:run_background_assessment()
+
     @function_tool()
-    async def assess_candidate_performance(
-        self,
-        resume_email: str,
-        communication_clarity: float,
-        technical_depth: float,
-        domain_expertise: float,
-        problem_solving_rigor: float,
-        ownership_accountability: float,
-        experience_consistency: float,
-        impact_evidence: float,
-        overall_credibility: float,
-    ):
-        """Assess the candidate's performance based on the full conversation.
-        This function analyzes the candidate's responses throughout the conversation
-        and generates assessment scores across multiple dimensions.
-        
-        Args:
-            resume_email: Email of the candidate being assessed (used to link to user record)
-            communication_clarity: Score from 0.0 to 1.0 indicating clarity of communication
-            technical_depth: Score from 0.0 to 1.0 indicating depth of technical knowledge
-            domain_expertise: Score from 0.0 to 1.0 indicating expertise in their domain
-            problem_solving_rigor: Score from 0.0 to 1.0 indicating problem-solving approach
-            ownership_accountability: Score from 0.0 to 1.0 indicating ownership and accountability
-            experience_consistency: Score from 0.0 to 1.0 indicating consistency in experience claims
-            impact_evidence: Score from 0.0 to 1.0 indicating evidence of impact provided
-            overall_credibility: Score from 0.0 to 1.0 indicating overall credibility assessment
+    async def update_profile_fields(self, fields: dict) -> str:
+        """Incrementally save 1-5 profile fields as they are collected.
+
+        Call this every time you have confirmed 2-3 new pieces of information.
+        Do NOT wait until the end — save as you go.
+
+        Example: update_profile_fields({"target_role": "Product Manager", "target_location": "Berlin"})
         """
-        # Validate input before DB write (email format, score ranges)
-        try:
-            resume_email_s = (sanitize_value(resume_email) or "").strip()
-            validate_email(resume_email_s)
-            validate_assessment_scores(
-                communication_clarity=communication_clarity,
-                technical_depth=technical_depth,
-                domain_expertise=domain_expertise,
-                problem_solving_rigor=problem_solving_rigor,
-                ownership_accountability=ownership_accountability,
-                experience_consistency=experience_consistency,
-                impact_evidence=impact_evidence,
-                overall_credibility=overall_credibility,
-            )
-            resume_email = resume_email_s
-        except ValueError as e:
-            logger.warning("VOICE AGENT: Assessment validation failed: %s", e)
-            return {"status": "error", "message": str(e)}
+        import json
 
-        # Store assessment scores in user_assessments only (interview_analytics removed)
-        payload = {
-            "resume_email": resume_email,
-            "communication_clarity": communication_clarity,
-            "technical_depth": technical_depth,
-            "domain_expertise": domain_expertise,
-            "problem_solving_rigor": problem_solving_rigor,
-            "ownership_accountability": ownership_accountability,
-            "experience_consistency": experience_consistency,
-            "impact_evidence": impact_evidence,
-            "overall_credibility": overall_credibility,
-        }
         if not self._user_id:
-            logger.warning(
-                "VOICE AGENT: No user_id — assessment not saved (user must be signed in for Personalize flow)"
-            )
-            if logger.isEnabledFor(logging.DEBUG):
-                logger.debug(
-                    "Assessment not persisted for %s (scores omitted at INFO)",
-                    mask_email(resume_email),
-                )
-            return {"status": "error", "message": "Please sign in to save your assessment. Use Personalize and sign in first."}
+            return json.dumps({"status": "error", "message": "No user session"})
 
-        assessment_payload = {
-            "user_id": self._user_id,
-            "resume_email": resume_email,
-            "communication_clarity": communication_clarity,
-            "technical_depth": technical_depth,
-            "domain_expertise": domain_expertise,
-            "problem_solving_rigor": problem_solving_rigor,
-            "ownership_accountability": ownership_accountability,
-            "experience_consistency": experience_consistency,
-            "impact_evidence": impact_evidence,
-            "overall_credibility": overall_credibility,
+        ALLOWED_FIELDS = {
+            "resume_full_name", "resume_email", "target_role", "target_industry",
+            "target_company_type", "target_location", "current_role",
+            "availability_to_start", "visa_sponsorship_required",
+            "working_language_pref", "min_salary_fulltime", "target_salary",
+            "career_priority", "remote_preference", "professional_summary",
+            "deal_breakers", "resume_skills",
         }
-        try:
-            supabase_client.table("user_assessments").insert(assessment_payload).execute()
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; assessment insert may fail for expected transport/shape issues.
-            logger.warning("VOICE AGENT: user_assessments insert failed, retrying once: %s", e)
-            try:
-                supabase_client.table("user_assessments").insert(assessment_payload).execute()
-            except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e2:
-                # TD1-2: Avoid blind exception handling; assessment insert retry may fail for expected transport/shape issues.
-                logger.exception("VOICE AGENT: user_assessments insert failed after retry: %s", e2)
-                return {"status": "error", "message": "Failed to save assessment. Please try again."}
-        logger.info(
-            "VOICE AGENT: Assessment saved to user_assessments for user_id=%s",
-            _truncate_user_id(self._user_id),
-        )
 
-        if logger.isEnabledFor(logging.DEBUG):
-            logger.debug(
-                "Assessment saved for %s (scores omitted at INFO)",
-                mask_email(resume_email),
+        clean = {k: v for k, v in (fields or {}).items() if k in ALLOWED_FIELDS and v not in (None, "", [], {})}
+        if not clean:
+            return json.dumps({"status": "error", "message": "No valid fields provided"})
+
+        try:
+            existing = supabase_client.table("user_profiles").select("id").eq(
+                "user_id", self._user_id
+            ).execute()
+
+            if existing.data:
+                supabase_client.table("user_profiles").update(clean).eq(
+                    "user_id", self._user_id
+                ).execute()
+            else:
+                supabase_client.table("user_profiles").insert({
+                    "user_id": self._user_id,
+                    **clean,
+                }).execute()
+
+            logger.info(
+                "VOICE AGENT: incremental save user=%s fields=%s",
+                _truncate_user_id(self._user_id), list(clean.keys()),
             )
-        return {"status": "success", "message": "Assessment scores saved successfully"}
+            return json.dumps({"status": "success", "saved": list(clean.keys())})
+
+        except Exception as e:
+            logger.warning("VOICE AGENT: incremental save failed: %s", e)
+            return json.dumps({"status": "error", "message": str(e)})
+
 
 server = AgentServer()
 
+
+# ---------------------------------------------------------------------------
+# VA-1 helper: persist voice session transcript as episodic memory entry
+# ---------------------------------------------------------------------------
+async def _persist_voice_session_summary(
+    user_id: str,
+    session_id: str,
+    transcript: str,
+    prior_summaries: Optional[list] = None,
+    profile: Optional[Dict[str, Any]] = None,
+) -> None:
+    """Compress voice session transcript into 3-5 bullet points and store in episodic memory."""
+    from core.llm import llm
+    from datetime import datetime
+
+    summary_prompt = (
+        "Summarize this voice onboarding session in 3-5 bullet points. "
+        "Focus on: what fields were collected, what the candidate wants, "
+        "any preferences or deal-breakers mentioned, and unresolved questions.\n\n"
+        f"Transcript:\n{transcript[:6000]}"
+    )
+
+    try:
+        response = await llm.ainvoke(summary_prompt)
+        summary_text = response.content.strip()
+
+        from graph.store import create_store, MemoryStore
+        store = await create_store()
+        if not store:
+            logger.warning("VA-1: no memory store available — skipping voice summary persist")
+            return
+
+        memory = MemoryStore(store, user_id)
+        episode_id = f"voice-{session_id}"
+        await memory.store_episode(
+            episode_id,
+            {
+                "type": "session_summary",
+                "summary": summary_text,
+                "session_id": session_id,
+                "source": "voice",
+                "timestamp": datetime.now().isoformat(),
+            },
+        )
+        logger.info("VA-1: voice session summary persisted for user=%s", _truncate_user_id(user_id))
+
+        # VA-5: also sync to LangGraph semantic store so chat sees it
+        await _sync_voice_to_chat_memory(user_id, summary_text, store)
+
+        # VA-4: regenerate fact sheet with updated summaries
+        if profile:
+            summaries_texts = [summary_text]
+            if prior_summaries:
+                summaries_texts += [
+                    s.get("summary", "") if isinstance(s, dict) else str(s)
+                    for s in prior_summaries[:2]
+                ]
+            from services.fact_sheet_service import generate_fact_sheet
+            await generate_fact_sheet(user_id, profile, summaries_texts)
+
+    except Exception as e:
+        logger.warning("VA-1: voice summary persist failed for user=%s: %s", _truncate_user_id(user_id), e)
+
+
+# ---------------------------------------------------------------------------
+# VA-5 helper: write voice context into LangGraph semantic store
+# ---------------------------------------------------------------------------
+async def _sync_voice_to_chat_memory(user_id: str, summary_text: str, store: Any = None) -> None:
+    """Write latest voice session summary into LangGraph semantic store for chat handoff."""
+    from datetime import datetime
+    try:
+        if store is None:
+            from graph.store import create_store
+            store = await create_store()
+        if not store:
+            return
+
+        from graph.store import MemoryStore
+        memory = MemoryStore(store, user_id)
+        await memory.store_semantic(
+            "voice_session_latest",
+            {
+                "content": summary_text,
+                "source": "voice",
+                "updated_at": datetime.now().isoformat(),
+            },
+        )
+        logger.info("VA-5: voice→chat memory sync complete for user=%s", _truncate_user_id(user_id))
+    except Exception as e:
+        logger.warning("VA-5: voice→chat sync failed for user=%s: %s", _truncate_user_id(user_id), e)
 
 
 @server.rtc_session()
@@ -1169,6 +775,17 @@ async def my_agent(ctx: agents.JobContext):
     global _voice_sessions_started, _voice_sessions_errored
     _voice_sessions_started += 1
     start_time = time.monotonic()
+
+    # VC-1: Mutable container so cost_tracker is accessible in finally block (Python closure)
+    from agents.cost_tracker import SessionCostTracker
+    _tracker_ref: list = [SessionCostTracker(user_id="anonymous", session_id=ctx.room.name)]
+
+    # VC-4: Transcript accumulator — shared between _run_session and finally block
+    _transcript_lines: list = []   # each entry: "User: ..." or "Akira: ..."
+    _user_id_ref: list = [None]    # holds user_id once resolved
+    # VA-1 + VA-4: shared with finally block for post-session memory/fact-sheet tasks
+    _profile_ref: list = [None]    # holds existing_profile once fetched
+    _summaries_ref: list = [[]]    # holds session_summaries once loaded
 
     async def _run_session():
         await ctx.connect()
@@ -1180,8 +797,17 @@ async def my_agent(ctx: agents.JobContext):
             logger.warning(
                 "VOICE AGENT: No remote participant identity yet (user_id will be None; save may require sign-in message)"
             )
+
+        # Update tracker and user_id ref with real values once known
+        _tracker_ref[0] = SessionCostTracker(
+            user_id=user_id or "anonymous",
+            session_id=ctx.room.name,
+        )
+        _user_id_ref[0] = user_id
+
         # Sprint 3c Story 2: profile drives prompt (new vs CV-prefill vs returning)
         existing_profile = fetch_user_profile_row(user_id) if user_id else None
+        _profile_ref[0] = existing_profile  # VA-4: share with finally block
         if user_id and existing_profile is None:
             logger.info("VOICE AGENT: No profile row yet for user_id=%s (full onboarding prompt)", _truncate_user_id(user_id))
         elif existing_profile:
@@ -1197,24 +823,103 @@ async def my_agent(ctx: agents.JobContext):
                 _profile_has_target_role(existing_profile),
                 "RETURNING" if _profile_has_target_role(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
             )
-        # Story 8 Part A: VAD tuning — reduce false triggers, avoid cutting first word, allow mid-sentence pauses
+
+        # VA-1 + VA-4: Load episodic session summaries and existing fact sheet for context
+        summaries: list = []
+        fact_sheet: Optional[str] = None
+        if user_id:
+            try:
+                from graph.store import create_store, MemoryStore
+                _store = await create_store()
+                if _store:
+                    _mem = MemoryStore(_store, user_id)
+                    summaries = await _mem.get_recent_session_summaries(limit=3)
+                    _summaries_ref[0] = summaries
+            except Exception as _e:
+                logger.warning("VA-1: session summaries load failed: %s", _e)
+            try:
+                from services.fact_sheet_service import get_fact_sheet
+                fact_sheet = await get_fact_sheet(user_id)
+            except Exception as _e:
+                logger.warning("VA-4: fact sheet load failed: %s", _e)
+
+        # Determine session mode for wall-clock cap selection (VC-8)
+        is_return_session = existing_profile is not None and _profile_has_target_role(existing_profile)
+        wall_clock_cap = WALL_CLOCK_CAP_RETURN_SESSION if is_return_session else WALL_CLOCK_CAP_FIRST_SESSION
+
+        # Assistant ref — set after session.start() so watchdogs can read profile_saved flag
+        _assistant_ref: list = [None]
+
+        async def _idle_watchdog():
+            """VC-5: Disconnect 60s after profile save if session hasn't ended."""
+            while True:
+                await asyncio.sleep(10)
+                assistant = _assistant_ref[0]
+                if assistant and assistant.profile_saved and assistant.profile_saved_at is not None:
+                    idle = time.monotonic() - assistant.profile_saved_at
+                    if idle >= IDLE_AFTER_SAVE_TIMEOUT:
+                        logger.info(
+                            "VOICE AGENT: idle watchdog — %.0fs after save, disconnecting",
+                            idle,
+                        )
+                        await ctx.room.disconnect()
+                        return
+
+        async def _wall_clock_watchdog():
+            """VC-8: Hard-kill session at wall-clock cap regardless of state."""
+            warn_at = wall_clock_cap - 30
+            if warn_at > 0:
+                await asyncio.sleep(warn_at)
+                assistant = _assistant_ref[0]
+                if assistant and not assistant.profile_saved:
+                    logger.warning(
+                        "VOICE AGENT: wall-clock warning — 30s remaining, profile not yet saved",
+                    )
+                await asyncio.sleep(30)
+            else:
+                await asyncio.sleep(wall_clock_cap)
+            if ctx.room.isconnected():
+                logger.warning(
+                    "VOICE AGENT: wall-clock cap hit (%ds) — force disconnecting",
+                    wall_clock_cap,
+                )
+                await ctx.room.disconnect()
+
+        # VC-0: model from env (gpt-4o-mini-realtime-preview in dev, full model in prod via VA-6)
+        # VC-2: max_output_tokens=150 hard-caps output audio (~1-2 short sentences); output tokens cost 2x input
+        # VA-3: VAD params from env for A/B tuning without redeploy
         session = AgentSession(
             llm=openai.realtime.RealtimeModel(
+                model=REALTIME_MODEL,
                 voice="marin",
                 turn_detection=TurnDetection(
                     type="server_vad",
-                    threshold=0.6,
-                    prefix_padding_ms=400,
-                    silence_duration_ms=600,
+                    threshold=VAD_THRESHOLD,
+                    prefix_padding_ms=VAD_PREFIX_PADDING_MS,
+                    silence_duration_ms=VAD_SILENCE_DURATION_MS,
                     create_response=True,
                     interrupt_response=True,
                 ),
             ),
             use_tts_aligned_transcript=True,
         )
+        # Log what data the agent is starting with
+        if existing_profile:
+            _mode = "RETURNING" if _profile_has_target_role(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
+            _known = {k: existing_profile.get(k) for k in ("current_role", "target_role", "target_industry", "resume_full_name", "resume_email", "working_language_pref", "target_location") if existing_profile.get(k)}
+            _skill_count = len(existing_profile.get("resume_skills") or [])
+            _job_count = len(existing_profile.get("resume_work_experience") or [])
+            logger.info(
+                "VOICE AGENT: Starting session mode=%s | known_fields=%s | skills=%d | jobs=%d | fact_sheet=%s | summaries=%d",
+                _mode, list(_known.keys()), _skill_count, _job_count, bool(fact_sheet), len(summaries)
+            )
+        else:
+            logger.info("VOICE AGENT: Starting session mode=NEW (no profile)")
+        _assistant = Assistant(user_id=user_id, user_profile=existing_profile, session_summaries=summaries, fact_sheet=fact_sheet)
+        _assistant_ref[0] = _assistant
         await session.start(
             room=ctx.room,
-            agent=Assistant(user_id=user_id, user_profile=existing_profile),
+            agent=_assistant,
             room_options=room_io.RoomOptions(
                 text_output=room_io.TextOutputOptions(sync_transcription=False),
                 audio_input=room_io.AudioInputOptions(
@@ -1222,8 +927,34 @@ async def my_agent(ctx: agents.JobContext):
                 ),
             ),
         )
+        # VC-4: Collect transcript for background assessment after session ends
+        @session.on("user_speech_committed")
+        def _on_user_speech(event):
+            text = getattr(event, "transcript", "") or getattr(event, "text", "") or ""
+            if text.strip():
+                _transcript_lines.append(f"User: {text.strip()}")
+
+        @session.on("agent_speech_committed")
+        def _on_agent_speech(event):
+            text = getattr(event, "transcript", "") or getattr(event, "text", "") or ""
+            if text.strip():
+                _transcript_lines.append(f"Akira: {text.strip()}")
+            # VC-5: Fast-path disconnect — agent says farewell after profile saved
+            assistant = _assistant_ref[0]
+            if assistant and assistant.profile_saved and _is_farewell(text):
+                async def _delayed_disconnect():
+                    await asyncio.sleep(2)  # Let TTS finish playing
+                    if ctx.room.isconnected():
+                        logger.info("VOICE AGENT: farewell detected after save — disconnecting")
+                        await ctx.room.disconnect()
+                asyncio.create_task(_delayed_disconnect())
+
+        # VC-5 + VC-8: Start watchdog tasks
+        asyncio.create_task(_idle_watchdog())
+        asyncio.create_task(_wall_clock_watchdog())
+
         await session.generate_reply(
-            instructions=get_prompt(existing_profile),
+            instructions=get_prompt(existing_profile, session_summaries=summaries, fact_sheet=fact_sheet),
             allow_interruptions=True,
         )
 
@@ -1246,6 +977,27 @@ async def my_agent(ctx: agents.JobContext):
             _voice_sessions_started,
             _voice_sessions_errored,
         )
+        # VC-1: Persist cost metrics (non-blocking)
+        try:
+            await _tracker_ref[0].finalize_and_persist()
+        except Exception as e:
+            logger.warning("VOICE AGENT: cost_tracker finalize failed: %s", e)
+
+        # VC-4: Fire background assessment on cheap text model (fire-and-forget)
+        uid = _user_id_ref[0]
+        if uid and _transcript_lines:
+            transcript = "\n".join(_transcript_lines)
+            from agents.background_assessment import run_background_assessment
+            asyncio.create_task(run_background_assessment(uid, transcript))
+
+            # VA-1 + VA-4 + VA-5: Persist voice summary → update fact sheet → sync to chat memory
+            asyncio.create_task(_persist_voice_session_summary(
+                user_id=uid,
+                session_id=ctx.room.name,
+                transcript=transcript,
+                prior_summaries=_summaries_ref[0],
+                profile=_profile_ref[0],
+            ))
 
 
 if __name__ == "__main__":

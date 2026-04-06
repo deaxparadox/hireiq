@@ -71,6 +71,53 @@ async def get_user_profile_endpoint(request: Request):
         raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
 
 
+@router.get("/user/profile-completeness")
+async def get_profile_completeness(request: Request):
+    """
+    Return which profile fields are filled/missing and whether the user can proceed to matches.
+
+    Required for matching (blocks /app/matches if absent):
+      - target_role, resume_skills
+
+    Optional (shown red in profile form if absent):
+      - target_industry, target_location, min_salary_fulltime,
+        availability_to_start, remote_preference, deal_breakers
+    """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    try:
+        profile = await get_user_profile(current_user.id) or {}
+
+        def _has(field: str) -> bool:
+            v = profile.get(field)
+            if v is None:
+                return False
+            if isinstance(v, list):
+                return len(v) > 0
+            return bool(str(v).strip())
+
+        required_fields = ["target_role", "resume_skills"]
+        optional_fields = [
+            "target_industry", "target_location", "min_salary_fulltime",
+            "availability_to_start", "remote_preference", "deal_breakers",
+        ]
+
+        missing_required = [f for f in required_fields if not _has(f)]
+        missing_optional = [f for f in optional_fields if not _has(f)]
+
+        return {
+            "can_proceed_to_matches": len(missing_required) == 0,
+            "missing_required": missing_required,
+            "missing_optional": missing_optional,
+            "is_complete": len(missing_required) == 0 and len(missing_optional) == 0,
+        }
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.error("GET_PROFILE_COMPLETENESS FAILED: %s", e)
+        raise HTTPException(status_code=500, detail="Failed to check profile completeness")
+
+
 @router.get("/user/public-profile")
 async def get_public_profile_endpoint(request: Request):
     """Return CandidateProfile only (for future employer agent / outreach). Story 7."""

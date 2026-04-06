@@ -66,6 +66,14 @@ class Settings(BaseSettings):
     
     # OpenAI (required when voice/LiveKit is enabled, for voice agent)
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
+
+    # Voice agent model + VAD tuning (env-configurable for A/B and cost control)
+    # Dev: AKIRA_REALTIME_MODEL=gpt-4o-mini-realtime-preview
+    # Prod: AKIRA_REALTIME_MODEL=gpt-4o-realtime-preview (VA-6 default once M0d is live)
+    AKIRA_REALTIME_MODEL: str = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-mini-realtime-preview")
+    AKIRA_VAD_THRESHOLD: float = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.55"))
+    AKIRA_VAD_PREFIX_MS: int = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
+    AKIRA_VAD_SILENCE_MS: int = int(os.getenv("AKIRA_VAD_SILENCE_MS", "450"))
     
     # App Settings
     app_name: str = "Career Advisor Platform"
