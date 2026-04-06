@@ -205,7 +205,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   const generateProfileHash = (profile: Record<string, any>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
-    return btoa(profileString).slice(0, 16);
+    return btoa(encodeURIComponent(profileString)).slice(0, 16);
   };
 
   const getCacheKey = (sid?: string, token?: string) => {

@@ -1,8 +1,6 @@
 # backend/routes/resume_routes.py
 """Sprint 3 Story 15: GDPR-safe resume upload + merge-after-review."""
 
-from __future__ import annotations
-
 import logging
 from typing import Annotated, Any, Dict
 
@@ -20,7 +18,7 @@ from services.resume_parser import (
 )
 from services.resume_refresh import schedule_match_warm
 from utils.cv_pii import detect_pii, extract_contact_pii, redact_pii
-from utils.db_auth import apply_resume_merge_and_save, is_database_available
+from utils.db_auth import apply_resume_merge_and_save, is_database_available, get_user_profile
 
 logger = logging.getLogger(__name__)
 
@@ -29,13 +27,15 @@ router = APIRouter(tags=["user"])
 
 class ApplyResumeMergeBody(BaseModel):
     candidate_profile: Dict[str, Any] = Field(default_factory=dict)
+    raw_cv_text: str = Field(default="", description="Raw extracted CV text for cover letter generation")
+    raw_cv_filename: str = Field(default="", description="Original uploaded filename")
 
 
 @router.post("/user/upload-resume")
 @limiter.limit("5/minute")  # SEC-9: File parsing is CPU-intensive
 async def upload_resume(
     request: Request,
-    file: Annotated[UploadFile, File(description="Resume file (PDF or DOCX)")]
+    file: Annotated[UploadFile, File(description="Resume file (PDF or DOCX)")],
 ):
     """
     Parse PDF/DOCX resume: local PII extract + redact, then Gemini structural extraction.
@@ -102,6 +102,8 @@ async def upload_resume(
         "parsed_profile": parsed_profile,
         "confidence": confidence,
         "raw_text_length": len(raw_text),
+        "raw_cv_text": raw_text,
+        "raw_cv_filename": file.filename or "",
     }
 
 
@@ -114,7 +116,13 @@ async def apply_resume_merge(request: Request, body: ApplyResumeMergeBody):
     if not is_database_available():
         raise HTTPException(status_code=503, detail="Database unavailable")
 
-    ok = await apply_resume_merge_and_save(user.id, user.email, body.candidate_profile or {})
+    ok = await apply_resume_merge_and_save(
+        user.id,
+        user.email,
+        body.candidate_profile or {},
+        raw_cv_text=body.raw_cv_text,
+        raw_cv_filename=body.raw_cv_filename,
+    )
     if not ok:
         raise HTTPException(status_code=500, detail="Failed to save profile")
 

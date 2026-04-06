@@ -177,6 +177,7 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
+
 # Add middleware in correct order (last added = runs first on request)
 # Security headers: outermost so all responses get headers
 app.add_middleware(SecurityHeadersMiddleware)

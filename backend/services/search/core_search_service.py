@@ -152,7 +152,7 @@ async def execute_core_search(
     """
     try:
         return await asyncio.wait_for(
-            _execute_core_search_impl(search_input, mode, user_profile, limit, thread_id),
+            _execute_core_search_impl(search_input, mode, user_profile, user_preferences, limit, thread_id),
             timeout=_SEARCH_PIPELINE_TIMEOUT,
         )
     except asyncio.TimeoutError:
@@ -171,6 +171,7 @@ async def _execute_core_search_impl(
     search_input: CoreSearchInput,
     mode: Literal["chat", "browse"],
     user_profile: Optional[Dict] = None,
+    user_preferences: Optional[List[Dict[str, Any]]] = None,
     limit: int = 10,
     thread_id: str = "unknown"
 ) -> CoreSearchResult:

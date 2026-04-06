@@ -309,6 +309,8 @@ class DatabaseAuthManager:
                 'resume_education': profile_data.get('resume_education'),
                 'resume_work_experience': profile_data.get('resume_work_experience'),
                 'resume_skills': profile_data.get('resume_skills', []),
+                'raw_cv_text': profile_data.get('raw_cv_text'),
+                'raw_cv_filename': profile_data.get('raw_cv_filename'),
 
                 # Story 7: PrivateFactSheet (never shared with employers)
                 'other_applications': profile_data.get('other_applications'),
@@ -838,10 +840,13 @@ async def apply_resume_merge_and_save(
     user_id: str,
     email: str,
     candidate_profile_patch: Dict[str, Any],
+    raw_cv_text: str = "",
+    raw_cv_filename: str = "",
 ) -> bool:
     """
     Sprint 3 Story 15: load stored profile, merge resume CandidateProfile fields only, persist.
     SearchBrief / PrivateFactSheet are preserved from existing row.
+    raw_cv_text / raw_cv_filename are stored directly for cover letter generation (M1/M2).
     """
     from models.profile import merge_resume_candidate_fields, split_profile, merge_profile
 
@@ -850,6 +855,10 @@ async def apply_resume_merge_and_save(
     cp, sb, pf, _ = split_profile(merged_flat)
     full = merge_profile(cp, sb, pf)
     cleaned = {k: v for k, v in full.items() if v is not None}
+    if raw_cv_text:
+        cleaned["raw_cv_text"] = raw_cv_text
+    if raw_cv_filename:
+        cleaned["raw_cv_filename"] = raw_cv_filename
     return await sync_profile_to_database(user_id, email, cleaned)
 
 
