@@ -93,6 +93,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const [uploadStatus, setUploadStatus] = React.useState<CvUploadStatus>('idle');
   const [uploadMessage, setUploadMessage] = React.useState('');
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
+  const savedResumeFilename = String(
+    profileData.raw_cv_filename || profileData.resume_file_name || ''
+  ).trim();
+  const savedRawCvLength =
+    typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text.trim().length : 0;
 
   // Local state for skills input to allow free typing with spaces
   const [skillsInput, setSkillsInput] = React.useState<string>('');
@@ -415,9 +420,24 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>Resume file</h3>
         <p className="text-sm text-[var(--color-text-secondary)] mb-3">
-          PDF or DOCX, max 5 MB. Contact details are processed on our servers before AI reads the text.
-          Nothing is stored until you click Save on your profile.
+          PDF or DOCX, max 5 MB. Uploading here fills the form for review before you save.
+          If you already uploaded a CV during onboarding, its saved file details are shown below.
         </p>
+        {savedResumeFilename && (
+          <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <div className="flex items-start gap-3">
+              <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
+              <div>
+                <p className="text-sm font-semibold text-emerald-800">Saved CV on file</p>
+                <p className="text-sm text-emerald-700 break-all">{savedResumeFilename}</p>
+                <p className="mt-1 text-xs text-emerald-700/80">
+                  Parsed resume fields below were derived from this file.
+                  {savedRawCvLength > 0 ? ` Raw text is stored for later document generation (${savedRawCvLength.toLocaleString()} characters).` : ''}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
         <div
           role="button"
           tabIndex={0}

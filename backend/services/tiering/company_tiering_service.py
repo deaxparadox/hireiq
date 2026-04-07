@@ -864,6 +864,7 @@ class CompanyTieringService:
             try:
                 from services.user.portfolio_service import portfolio_service
                 from core.ontology_cache import get_ontology_cache
+                from services.hiring_signals_service import get_hiring_signals_service
 
                 cache = get_ontology_cache()
                 _, role_meta = cache.normalize_term(target_role_for_market, "professions")
@@ -872,7 +873,8 @@ class CompanyTieringService:
                     profession_key = str(target_role_for_market).lower().replace(" ", "_")
                 story2_profession_key = profession_key
                 market_view = portfolio_service._build_market_view(
-                    target_role_for_market, profession_key, target_role_for_market
+                    target_role_for_market, profession_key, target_role_for_market,
+                    hs_service=get_hiring_signals_service(),
                 )
                 story2_market_view = market_view
                 if market_view and market_view.industries:

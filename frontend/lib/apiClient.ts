@@ -85,7 +85,8 @@ export async function apiClient<T = unknown>(
     ...fetchOptions,
     headers: {
       ...getAuthHeaders(extraHeaders ?? {}),
-      ...(fetchOptions.body ? { 'Content-Type': 'application/json' } : {}),
+      // Don't set Content-Type for FormData — browser must set it with the multipart boundary
+      ...(fetchOptions.body && !(fetchOptions.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
     },
   });
 

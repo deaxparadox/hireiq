@@ -177,6 +177,7 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
+
 # Add middleware in correct order (last added = runs first on request)
 # Security headers: outermost so all responses get headers
 app.add_middleware(SecurityHeadersMiddleware)
@@ -538,7 +539,7 @@ if __name__ == "__main__":
     import os
     import multiprocessing
 
-    port = int(os.getenv("PORT", 8000))
+    port = int(os.getenv("PORT", 8024))
     # Story 9: multi-worker when Postgres checkpointer is used — but single worker in DEBUG dev
     # (otherwise cpu_count()*2+1 spawns many processes and confuses local debugging).
     workers = 1

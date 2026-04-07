@@ -9,7 +9,7 @@ import logging
 import re
 from typing import Any, Dict, List, Tuple
 
-from core.llm import structured_llm
+from core.llm import llm as _resume_llm
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +87,7 @@ RESUME TEXT:
 ---
 """
 
-    response = await structured_llm.ainvoke(prompt)
+    response = await _resume_llm.ainvoke(prompt)
     raw = response.content if hasattr(response, "content") else str(response)
     m = re.search(r"\{[\s\S]*\}", raw)
     if not m:

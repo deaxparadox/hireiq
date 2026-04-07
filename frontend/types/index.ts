@@ -155,6 +155,9 @@ export interface ProfileData {
   current_role?: string;
   resume_full_name?: string;
   resume_email?: string;
+  resume_file_name?: string;
+  raw_cv_filename?: string;
+  raw_cv_text?: string;
   resume_education?: Array<{
     id: string;
     school: string;

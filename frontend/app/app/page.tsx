@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
+import { getAppEntryRoute } from '@/lib/profileJourney';
 
 function AppPage() {
   const router = useRouter();
@@ -26,21 +27,9 @@ function AppPage() {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
         const profile = data.profile || {};
-
-        const hasBasicProfile = Boolean(
-          profile.target_role ||
-          profile.target_industry ||
-          profile.current_role ||
-          profile.skills?.length > 0
-        );
-
-        if (hasBasicProfile) {
-          router.replace('/app/chat');
-        } else {
-          router.replace('/app/profile?view=profile');
-        }
+        router.replace(getAppEntryRoute(profile));
       } catch {
-        router.replace('/app/profile?view=profile');
+        router.replace('/app/profile?incomplete=true');
       } finally {
         setChecking(false);
       }
