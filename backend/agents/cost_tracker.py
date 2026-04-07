@@ -113,7 +113,7 @@ class SessionCostTracker:
                 "voice_audio_out_sec": round(self.audio_output_seconds, 1),
                 "voice_tokens_in": self.input_tokens,
                 "voice_tokens_out": self.output_tokens,
-            }).eq("id", self.session_id).execute()
+            }).eq("thread_id", self.session_id).execute()
         except Exception as e:
             logger.warning("VOICE_COST: persist failed (non-critical): %s", e)
 

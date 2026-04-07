@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
+import { getAppEntryRoute } from '@/lib/profileJourney';
 
 function AppPage() {
   const router = useRouter();
@@ -26,29 +27,7 @@ function AppPage() {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
         const profile = data.profile || {};
-
-        // 3-path user journey routing
-        const hasAnyProfile = Boolean(
-          profile.target_role ||
-          profile.current_role ||
-          (profile.resume_work_experience?.length > 0) ||
-          (profile.resume_skills?.length > 0)
-        );
-        const hasRequiredFields = Boolean(
-          profile.target_role &&
-          (profile.resume_skills?.length > 0 || typeof profile.resume_skills === 'string' && profile.resume_skills.trim())
-        );
-
-        if (!hasAnyProfile) {
-          // New user — send to onboarding (CV upload + voice)
-          router.replace('/app/onboarding');
-        } else if (hasRequiredFields) {
-          // Returning complete user — send straight to matches
-          router.replace('/app/matches');
-        } else {
-          // Returning incomplete — show profile form with missing fields highlighted
-          router.replace('/app/profile?incomplete=true');
-        }
+        router.replace(getAppEntryRoute(profile));
       } catch {
         router.replace('/app/profile?incomplete=true');
       } finally {

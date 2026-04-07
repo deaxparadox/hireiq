@@ -1,5 +1,6 @@
 import asyncio
 import logging
+import re
 import sys
 import time
 from pathlib import Path
@@ -32,6 +33,8 @@ REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-mini-realtime-preview
 VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.55"))
 VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
 VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "450"))
+REALTIME_INTERRUPT_RESPONSE = False
+REALTIME_PREEMPTIVE_GENERATION = False
 
 # TD1-4: Import database after sys.path is fixed (script execution path).
 from database import supabase_client, get_user_profile as fetch_user_profile_row
@@ -44,6 +47,10 @@ from agents.validators import (
 )
 
 logger = logging.getLogger(__name__)
+logging.getLogger("hpack").setLevel(logging.WARNING)
+logging.getLogger("httpcore").setLevel(logging.WARNING)
+logging.getLogger("httpx").setLevel(logging.WARNING)
+VOICE_SESSION_LOG_DIR = BASE_DIR.parent / "logs" / "voice_sessions"
 
 # VC-5: Reduced from 30 min — smart termination handles normal exits much earlier
 SESSION_TIMEOUT_SECONDS = 15 * 60
@@ -98,6 +105,49 @@ def _normalize_availability_to_start(value: str) -> str:
     return "immediately"
 
 
+_REMOTE_PREF_ALIASES = {
+    "remote": "remote",
+    "hybrid": "hybrid",
+    "onsite": "onsite",
+    "on-site": "onsite",
+    "flexible": "flexible",
+    "remote or hybrid": "flexible",
+    "hybrid or remote": "flexible",
+    "remote/hybrid": "flexible",
+    "hybrid/remote": "flexible",
+}
+
+
+def _normalize_remote_preference(value: str) -> str:
+    """Normalize work-style phrases to the DB enum values."""
+    if not value or not isinstance(value, str):
+        return ""
+    normalized = value.strip().lower()
+    return _REMOTE_PREF_ALIASES.get(normalized, "")
+
+
+def _normalize_location_and_remote_preference(
+    target_location: str,
+    remote_preference: str,
+) -> tuple[str, str]:
+    """
+    Keep physical location and work-style preference separate.
+
+    If the model stuffs a remote/hybrid answer into target_location, move it
+    into remote_preference and leave target_location blank.
+    """
+    normalized_remote = _normalize_remote_preference(remote_preference)
+    normalized_location = (target_location or "").strip()
+
+    location_as_remote = _normalize_remote_preference(normalized_location)
+    if location_as_remote:
+        if not normalized_remote:
+            normalized_remote = location_as_remote
+        normalized_location = ""
+
+    return normalized_location, normalized_remote
+
+
 _FAREWELL_PHRASES = frozenset([
     "goodbye", "good luck", "take care", "bye", "best of luck",
     "talk soon", "all the best", "have a great", "see you",
@@ -124,11 +174,11 @@ MUST-HAVE (do not end the session without these):
 - target_industry (where they want to work)
 - target_salary AND min_salary_fulltime (what they want AND the hard floor)
 - deal_breakers (at least one hard stop)
-- remote_preference (remote/hybrid/onsite)
+- remote_preference (remote/hybrid/onsite/flexible) — ask "Do you prefer remote, hybrid, or on-site?" — NEVER put this in target_location
 
 SHOULD-HAVE (gather if conversation allows):
 - resume_skills (their key skills)
-- target_location (where they want to work)
+- target_location (city or country they want to work IN — e.g. "Berlin", "India", "London") — ONLY a physical location, not "remote"
 - quantified_achievements (at least one concrete number/outcome)
 - availability_to_start (when can they start)
 
@@ -195,7 +245,9 @@ MUST-HAVE (collect all of these in this session):
 - availability_to_start: when they can start
 
 SHOULD-HAVE:
-- target_location, target_company_type, remote_preference, career_priority, deal_breakers
+- remote_preference: ask "Remote, hybrid, or on-site?" — save as remote_preference, NEVER as target_location
+- target_location: physical city/country only (e.g. "Berlin", "Singapore") — NOT "remote"
+- target_company_type, career_priority, deal_breakers
 
 CONVERSATION STRATEGY:
 - Open by acknowledging their background: you've seen their CV — mention current role and a few skills briefly, then pivot to what's next
@@ -266,13 +318,70 @@ def _summarize_education(profile: Dict[str, Any]) -> str:
     return "\n".join(lines) if lines else "on file"
 
 
+_PLACEHOLDER_EXACT_VALUES = {
+    "your name",
+    "your email",
+    "your preferred company type",
+    "your preferred location",
+    "your current role",
+    "your availability",
+    "your visa requirement",
+    "your language preference",
+}
+
+
+def _is_placeholder_text(value: str) -> bool:
+    if not value or not isinstance(value, str):
+        return False
+    stripped = value.strip()
+    if not stripped:
+        return False
+    if re.fullmatch(r"\[\s*your [^\]]+\]", stripped, flags=re.IGNORECASE):
+        return True
+    normalized = stripped.lower()
+    return normalized in _PLACEHOLDER_EXACT_VALUES
+
+
+def _sanitize_loaded_profile(profile: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Treat synthetic placeholder values as missing when hydrating voice context."""
+    if not profile:
+        return profile
+
+    sanitized: Dict[str, Any] = {}
+    for key, value in profile.items():
+        if isinstance(value, str) and _is_placeholder_text(value):
+            sanitized[key] = ""
+        else:
+            sanitized[key] = value
+    return sanitized
+
+
 def _profile_has_target_role(p: Optional[Dict[str, Any]]) -> bool:
-    return bool(p and str(p.get("target_role") or "").strip())
+    return bool(p and _has_profile_value(p.get("target_role")))
+
+
+def _profile_is_returning_session(p: Optional[Dict[str, Any]]) -> bool:
+    """Require meaningful prior profile data before using the lightweight returning flow."""
+    if not p or not _profile_has_target_role(p):
+        return False
+
+    evidence_fields = (
+        "resume_full_name",
+        "resume_skills",
+        "resume_work_experience",
+        "resume_education",
+        "deal_breakers",
+        "remote_preference",
+        "career_priority",
+        "target_salary",
+        "min_salary_fulltime",
+    )
+    return any(_has_profile_value(p.get(field)) for field in evidence_fields)
 
 
 def _profile_has_cv_prefill(p: Optional[Dict[str, Any]]) -> bool:
     """True when resume-like data exists but we are not in returning-user mode."""
-    if not p or _profile_has_target_role(p):
+    if not p or _profile_is_returning_session(p):
         return False
     skills = p.get("resume_skills")
     if isinstance(skills, list) and len(skills) > 0:
@@ -292,6 +401,232 @@ def _profile_has_cv_prefill(p: Optional[Dict[str, Any]]) -> bool:
     return False
 
 
+def _has_profile_value(value: Any) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, list):
+        return len(value) > 0
+    if isinstance(value, str):
+        return bool(value.strip()) and not _is_placeholder_text(value)
+    return True
+
+
+def _get_missing_profile_fields(profile: Optional[Dict[str, Any]]) -> tuple[list[str], list[str]]:
+    """Return required and optional profile fields still missing for recovery."""
+    if not profile:
+        return [], []
+
+    required_fields = [
+        "resume_full_name",
+        "resume_email",
+        "current_role",
+        "target_role",
+        "target_industry",
+        "target_company_type",
+        "target_location",
+        "availability_to_start",
+        "visa_sponsorship_required",
+        "working_language_pref",
+        "resume_skills",
+    ]
+    optional_fields = [
+        "min_salary_fulltime",
+        "target_salary",
+        "availability_to_start",
+        "remote_preference",
+        "deal_breakers",
+        "career_priority",
+    ]
+
+    missing_required = [field for field in required_fields if not _has_profile_value(profile.get(field))]
+    missing_optional = [field for field in optional_fields if not _has_profile_value(profile.get(field))]
+    return missing_required, missing_optional
+
+
+def _build_missing_fields_prompt_block(profile: Optional[Dict[str, Any]]) -> str:
+    """
+    Inject a concrete recovery checklist into the prompt for incomplete profiles.
+
+    This keeps returning/incomplete users in completion mode instead of treating
+    them like fully onboarded users who only need a quick check-in.
+    """
+    missing_required, missing_optional = _get_missing_profile_fields(profile)
+    if not missing_required and not missing_optional:
+        return ""
+
+    lines = ["\n\nPROFILE STILL MISSING"]
+    if missing_required:
+        lines.append(f"- Required before final save: {', '.join(missing_required)}")
+    if missing_optional:
+        lines.append(f"- Helpful to collect in this session: {', '.join(missing_optional)}")
+    lines.extend([
+        "- The profile is not complete enough for a final save yet.",
+        "- Prioritize missing required fields first before wrapping up.",
+        "- Do not call insert_user_information until those required fields are actually known.",
+        "- If the candidate asks what is still missing, answer briefly and collect the next missing field.",
+        "- Do not assume an existing profile means these fields are already complete.",
+    ])
+    return "\n".join(lines) + "\n"
+
+
+def _build_incremental_profile_update_payload(
+    *,
+    resume_full_name: str = "",
+    resume_email: str = "",
+    target_role: str = "",
+    target_industry: str = "",
+    target_company_type: str = "",
+    target_location: str = "",
+    current_role: str = "",
+    availability_to_start: str = "",
+    visa_sponsorship_required: str = "",
+    working_language_pref: str = "",
+    min_salary_fulltime: int | None = None,
+    target_salary: int | None = None,
+    career_priority: str = "",
+    remote_preference: str = "",
+    professional_summary: str = "",
+    deal_breakers: list[str] | None = None,
+    resume_skills: list[str] | None = None,
+) -> Dict[str, Any]:
+    """Normalize flat incremental-save tool arguments into a DB payload."""
+    clean: Dict[str, Any] = {
+        key: value for key, value in {
+            "resume_full_name": resume_full_name,
+            "resume_email": resume_email,
+            "target_role": target_role,
+            "target_industry": target_industry,
+            "target_company_type": target_company_type,
+            "target_location": target_location,
+            "current_role": current_role,
+            "availability_to_start": availability_to_start,
+            "visa_sponsorship_required": visa_sponsorship_required,
+            "working_language_pref": working_language_pref,
+            "min_salary_fulltime": min_salary_fulltime,
+            "target_salary": target_salary,
+            "career_priority": career_priority,
+            "remote_preference": remote_preference,
+            "professional_summary": professional_summary,
+            "deal_breakers": deal_breakers,
+            "resume_skills": resume_skills,
+        }.items()
+        if value not in (None, "", [], {})
+    }
+
+    if "remote_preference" in clean:
+        normalized_remote = _normalize_remote_preference(str(clean.get("remote_preference")))
+        if normalized_remote:
+            clean["remote_preference"] = normalized_remote
+        else:
+            clean.pop("remote_preference", None)
+
+    if "availability_to_start" in clean:
+        clean["availability_to_start"] = _normalize_availability_to_start(
+            str(clean.get("availability_to_start") or "")
+        )
+
+    if "target_location" in clean:
+        location, remote = _normalize_location_and_remote_preference(
+            str(clean.get("target_location") or ""),
+            str(clean.get("remote_preference") or ""),
+        )
+        if location:
+            clean["target_location"] = location
+        else:
+            clean.pop("target_location", None)
+        if remote:
+            clean["remote_preference"] = remote
+
+    return clean
+
+
+def _write_voice_session_log(
+    *,
+    log_dir: Path,
+    session_id: str,
+    user_id: Optional[str],
+    session_mode: str,
+    transcript_lines: list[str],
+    event_lines: list[str],
+) -> Path:
+    """Persist a readable per-session transcript/event log to disk."""
+    log_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = time.strftime("%Y%m%d-%H%M%S")
+    safe_session_id = "".join(ch if ch.isalnum() or ch in ("-", "_") else "_" for ch in session_id)[:80]
+    output_path = log_dir / f"{timestamp}-{safe_session_id}.log"
+
+    lines = [
+        f"session_id: {session_id}",
+        f"user_id: {_truncate_user_id(user_id)}",
+        f"mode: {session_mode}",
+        "",
+        "Transcript:",
+        *transcript_lines,
+        "",
+        "Events:",
+        *event_lines,
+        "",
+    ]
+    output_path.write_text("\n".join(lines), encoding="utf-8")
+    return output_path
+
+
+def _extract_transcript_line(event_type: str, payload: Any) -> Optional[str]:
+    """Convert LiveKit voice events into readable transcript lines."""
+    if event_type == "user_input_transcribed":
+        transcript = getattr(payload, "transcript", None)
+        is_final = getattr(payload, "is_final", None)
+        if transcript is None and isinstance(payload, dict):
+            transcript = payload.get("transcript")
+            is_final = payload.get("is_final")
+        text = str(transcript or "").strip()
+        if text and is_final:
+            return f"User: {text}"
+        return None
+
+    if event_type == "conversation_item_added":
+        item = getattr(payload, "item", None)
+        if item is None and isinstance(payload, dict):
+            item = payload.get("item")
+
+        role = getattr(item, "role", None)
+        content = getattr(item, "content", None)
+        text_content = getattr(item, "text_content", None)
+        if isinstance(item, dict):
+            role = item.get("role")
+            content = item.get("content")
+            text_content = item.get("text_content")
+
+        text = ""
+        if isinstance(text_content, str):
+            text = text_content.strip()
+        elif isinstance(content, str):
+            text = content.strip()
+        elif isinstance(content, list):
+            parts: list[str] = []
+            for entry in content:
+                if isinstance(entry, str) and entry.strip():
+                    parts.append(entry.strip())
+                elif isinstance(entry, dict):
+                    for key in ("text", "transcript", "content"):
+                        value = entry.get(key)
+                        if isinstance(value, str) and value.strip():
+                            parts.append(value.strip())
+                            break
+            text = " ".join(parts).strip()
+
+        role_value = str(role or "").lower()
+        if not text:
+            return None
+        if role_value == "user":
+            return None
+        if role_value == "assistant":
+            return f"Akira: {text}"
+        return None
+
+    return None
+
+
 # VC-2: Trimmed static prompt prefix — module-level string constant (NO f-strings).
 # OpenAI caches identical prefixes at 50% discount (VC-3). Must not contain
 # any per-user interpolation — that goes in the north_star (dynamic portion).
@@ -308,6 +643,9 @@ CONVERSATION RULES:
 - Infer information from context — only ask for what is NOT obvious.
 - If 80%+ confident about a field value, use it and move on.
 - After each answer, acknowledge briefly and continue — never get stuck.
+- Do not repeatedly say "Got it", "Okay", or "Sure" as a complete response.
+- When acknowledging, mention one concrete detail or ask the next useful question in the same sentence.
+- Never invent placeholder values like "[Your Name]" or "[Your Email]"; if a field is unknown, ask for it before saving.
 - If the candidate asks "what do you know about me?" or "what information do you have?", briefly summarize what's on file (current role, skills, work history if available) and pivot to what's still needed.
 - Redirect genuinely off-topic questions (weather, politics, etc.): "I'm here to understand your career goals."
 - Never mention forms, databases, tools, or any technical processes.
@@ -323,9 +661,11 @@ Note: professional_summary is generated by the system — do NOT ask for it.
 TOOL CONTRACTS:
 - update_profile_fields: Call every time you've confirmed 2-3 new fields. Save as you go.
   Do NOT wait until the end — incremental saves protect data if the session drops.
-  Example: update_profile_fields({"target_role": "PM", "target_location": "Berlin"})
+  Pass direct field arguments, not a nested "fields" object.
+  Example: update_profile_fields(target_role="PM", target_location="Berlin")
 - insert_user_information: Final complete save once ALL required fields are collected.
-  Before calling, briefly summarize what you've gathered and ask "Does that sound right?"
+  Before calling: say "Great, let me save all of that for you — just a moment." THEN call the tool.
+  This avoids silence during the save. After it succeeds: say a warm goodbye and end.
 - After insert_user_information succeeds: say goodbye warmly and end.
   Assessment scoring runs automatically in the background — do NOT call any scoring tool.
 
@@ -342,7 +682,7 @@ def get_prompt(
 ) -> str:
     if not user_profile:
         north_star = FIRST_SESSION_NORTH_STAR
-    elif _profile_has_target_role(user_profile):
+    elif _profile_is_returning_session(user_profile):
         tr = str(user_profile.get("target_role") or "your target").strip()
         user_name = str(user_profile.get("resume_full_name") or "").strip()
         target_industry = str(user_profile.get("target_industry") or "your target industry").strip()
@@ -376,9 +716,11 @@ def get_prompt(
             if summary_text:
                 context_block += f"- {summary_text}\n"
 
+    missing_fields_block = _build_missing_fields_prompt_block(user_profile)
+
     # VC-2 + VC-3: STATIC_PROMPT_PREFIX is a module-level constant (no f-strings) so OpenAI
     # can cache it across sessions at 50% discount. north_star + context_block are dynamic.
-    prompt = STATIC_PROMPT_PREFIX + north_star + context_block + _PROMPT_SUFFIX
+    prompt = STATIC_PROMPT_PREFIX + north_star + context_block + missing_fields_block + _PROMPT_SUFFIX
 
     return prompt
 
@@ -395,12 +737,14 @@ class Assistant(Agent):
         user_profile: Optional[Dict[str, Any]] = None,
         session_summaries: Optional[list] = None,
         fact_sheet: Optional[str] = None,
+        session_event_logger: Optional[Any] = None,
     ) -> None:
         # Sprint 3c Story 2: instructions match session type (new / CV-prefill / returning)
         # VA-1 + VA-4: include session summaries and fact sheet in prompt
         super().__init__(instructions=get_prompt(user_profile, session_summaries=session_summaries, fact_sheet=fact_sheet))
         self._user_id = user_id
         self._user_profile = user_profile
+        self._session_event_logger = session_event_logger
         # VC-5: Flags set by insert_user_information; read by watchdog tasks
         self.profile_saved: bool = False
         self.profile_saved_at: float | None = None
@@ -474,9 +818,11 @@ class Assistant(Agent):
             career_priority_s = (sanitize_value(career_priority) or "").strip().lower()
             if career_priority_s and career_priority_s not in ("growth", "stability", "balanced"):
                 career_priority_s = ""
-            remote_preference_s = (sanitize_value(remote_preference) or "").strip().lower()
-            if remote_preference_s and remote_preference_s not in ("remote", "hybrid", "onsite", "flexible"):
-                remote_preference_s = ""
+            remote_preference_s = _normalize_remote_preference(sanitize_value(remote_preference) or "")
+            target_location, remote_preference_s = _normalize_location_and_remote_preference(
+                target_location,
+                remote_preference_s,
+            )
             professional_summary_s = sanitize_value(professional_summary) or ""
             validate_email(resume_email_s)
             validate_profile_string_lengths(
@@ -581,6 +927,10 @@ class Assistant(Agent):
             except (RuntimeError, ValueError, TypeError, KeyError) as sync_err:
                 # TD1-2: Semantic sync is best-effort; suppress expected runtime/shape failures.
                 logger.warning("VOICE AGENT: LangGraph semantic sync failed after update: %s", sync_err)
+            if self._session_event_logger:
+                self._session_event_logger("EVENT: final_save success=update")
+            self.profile_saved = True
+            self.profile_saved_at = time.monotonic()
             return {"status": "success", "message": "User information updated successfully"}
         else:
             # Insert new profile only when we have authenticated user_id (Personalize flow)
@@ -612,6 +962,8 @@ class Assistant(Agent):
             except (RuntimeError, ValueError, TypeError, KeyError) as sync_err:
                 # TD1-2: Semantic sync is best-effort; suppress expected runtime/shape failures.
                 logger.warning("VOICE AGENT: LangGraph semantic sync failed after insert: %s", sync_err)
+            if self._session_event_logger:
+                self._session_event_logger("EVENT: final_save success=insert")
             # VC-5: Mark profile as saved so watchdogs can trigger smart termination
             self.profile_saved = True
             self.profile_saved_at = time.monotonic()
@@ -624,29 +976,57 @@ class Assistant(Agent):
     # See background_assessment.py:run_background_assessment()
 
     @function_tool()
-    async def update_profile_fields(self, fields: dict) -> str:
-        """Incrementally save 1-5 profile fields as they are collected.
+    async def update_profile_fields(
+        self,
+        resume_full_name: str = "",
+        resume_email: str = "",
+        target_role: str = "",
+        target_industry: str = "",
+        target_company_type: str = "",
+        target_location: str = "",
+        current_role: str = "",
+        availability_to_start: str = "",
+        visa_sponsorship_required: str = "",
+        working_language_pref: str = "",
+        min_salary_fulltime: int | None = None,
+        target_salary: int | None = None,
+        career_priority: str = "",
+        remote_preference: str = "",
+        professional_summary: str = "",
+        deal_breakers: list[str] | None = None,
+        resume_skills: list[str] | None = None,
+    ) -> str:
+        """Incrementally save 1-5 profile fields as direct tool arguments.
 
         Call this every time you have confirmed 2-3 new pieces of information.
         Do NOT wait until the end — save as you go.
 
-        Example: update_profile_fields({"target_role": "Product Manager", "target_location": "Berlin"})
+        Example: update_profile_fields(target_role="Product Manager", target_location="Berlin")
         """
         import json
 
         if not self._user_id:
             return json.dumps({"status": "error", "message": "No user session"})
 
-        ALLOWED_FIELDS = {
-            "resume_full_name", "resume_email", "target_role", "target_industry",
-            "target_company_type", "target_location", "current_role",
-            "availability_to_start", "visa_sponsorship_required",
-            "working_language_pref", "min_salary_fulltime", "target_salary",
-            "career_priority", "remote_preference", "professional_summary",
-            "deal_breakers", "resume_skills",
-        }
-
-        clean = {k: v for k, v in (fields or {}).items() if k in ALLOWED_FIELDS and v not in (None, "", [], {})}
+        clean = _build_incremental_profile_update_payload(
+            resume_full_name=resume_full_name,
+            resume_email=resume_email,
+            target_role=target_role,
+            target_industry=target_industry,
+            target_company_type=target_company_type,
+            target_location=target_location,
+            current_role=current_role,
+            availability_to_start=availability_to_start,
+            visa_sponsorship_required=visa_sponsorship_required,
+            working_language_pref=working_language_pref,
+            min_salary_fulltime=min_salary_fulltime,
+            target_salary=target_salary,
+            career_priority=career_priority,
+            remote_preference=remote_preference,
+            professional_summary=professional_summary,
+            deal_breakers=deal_breakers,
+            resume_skills=resume_skills,
+        )
         if not clean:
             return json.dumps({"status": "error", "message": "No valid fields provided"})
 
@@ -669,10 +1049,14 @@ class Assistant(Agent):
                 "VOICE AGENT: incremental save user=%s fields=%s",
                 _truncate_user_id(self._user_id), list(clean.keys()),
             )
+            if self._session_event_logger:
+                self._session_event_logger(f"EVENT: incremental_save fields={','.join(sorted(clean.keys()))}")
             return json.dumps({"status": "success", "saved": list(clean.keys())})
 
         except Exception as e:
             logger.warning("VOICE AGENT: incremental save failed: %s", e)
+            if self._session_event_logger:
+                self._session_event_logger(f"EVENT: incremental_save error={type(e).__name__}")
             return json.dumps({"status": "error", "message": str(e)})
 
 
@@ -704,13 +1088,13 @@ async def _persist_voice_session_summary(
         response = await llm.ainvoke(summary_prompt)
         summary_text = response.content.strip()
 
-        from graph.store import create_store, MemoryStore
+        from graph.store import create_store, LongTermMemory
         store = await create_store()
         if not store:
             logger.warning("VA-1: no memory store available — skipping voice summary persist")
             return
 
-        memory = MemoryStore(store, user_id)
+        memory = LongTermMemory(store, user_id)
         episode_id = f"voice-{session_id}"
         await memory.store_episode(
             episode_id,
@@ -755,8 +1139,8 @@ async def _sync_voice_to_chat_memory(user_id: str, summary_text: str, store: Any
         if not store:
             return
 
-        from graph.store import MemoryStore
-        memory = MemoryStore(store, user_id)
+        from graph.store import LongTermMemory
+        memory = LongTermMemory(store, user_id)
         await memory.store_semantic(
             "voice_session_latest",
             {
@@ -782,10 +1166,15 @@ async def my_agent(ctx: agents.JobContext):
 
     # VC-4: Transcript accumulator — shared between _run_session and finally block
     _transcript_lines: list = []   # each entry: "User: ..." or "Akira: ..."
+    _session_event_lines: list = []
+    _session_mode_ref: list = ["NEW"]
     _user_id_ref: list = [None]    # holds user_id once resolved
     # VA-1 + VA-4: shared with finally block for post-session memory/fact-sheet tasks
     _profile_ref: list = [None]    # holds existing_profile once fetched
     _summaries_ref: list = [[]]    # holds session_summaries once loaded
+
+    def _record_session_event(message: str) -> None:
+        _session_event_lines.append(message)
 
     async def _run_session():
         await ctx.connect()
@@ -806,7 +1195,7 @@ async def my_agent(ctx: agents.JobContext):
         _user_id_ref[0] = user_id
 
         # Sprint 3c Story 2: profile drives prompt (new vs CV-prefill vs returning)
-        existing_profile = fetch_user_profile_row(user_id) if user_id else None
+        existing_profile = _sanitize_loaded_profile(fetch_user_profile_row(user_id) if user_id else None)
         _profile_ref[0] = existing_profile  # VA-4: share with finally block
         if user_id and existing_profile is None:
             logger.info("VOICE AGENT: No profile row yet for user_id=%s (full onboarding prompt)", _truncate_user_id(user_id))
@@ -821,7 +1210,7 @@ async def my_agent(ctx: agents.JobContext):
                 user_name,
                 target_industry,
                 _profile_has_target_role(existing_profile),
-                "RETURNING" if _profile_has_target_role(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
+                "RETURNING" if _profile_is_returning_session(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
             )
 
         # VA-1 + VA-4: Load episodic session summaries and existing fact sheet for context
@@ -829,10 +1218,10 @@ async def my_agent(ctx: agents.JobContext):
         fact_sheet: Optional[str] = None
         if user_id:
             try:
-                from graph.store import create_store, MemoryStore
+                from graph.store import create_store, LongTermMemory
                 _store = await create_store()
                 if _store:
-                    _mem = MemoryStore(_store, user_id)
+                    _mem = LongTermMemory(_store, user_id)
                     summaries = await _mem.get_recent_session_summaries(limit=3)
                     _summaries_ref[0] = summaries
             except Exception as _e:
@@ -844,7 +1233,7 @@ async def my_agent(ctx: agents.JobContext):
                 logger.warning("VA-4: fact sheet load failed: %s", _e)
 
         # Determine session mode for wall-clock cap selection (VC-8)
-        is_return_session = existing_profile is not None and _profile_has_target_role(existing_profile)
+        is_return_session = existing_profile is not None and _profile_is_returning_session(existing_profile)
         wall_clock_cap = WALL_CLOCK_CAP_RETURN_SESSION if is_return_session else WALL_CLOCK_CAP_FIRST_SESSION
 
         # Assistant ref — set after session.start() so watchdogs can read profile_saved flag
@@ -898,14 +1287,16 @@ async def my_agent(ctx: agents.JobContext):
                     prefix_padding_ms=VAD_PREFIX_PADDING_MS,
                     silence_duration_ms=VAD_SILENCE_DURATION_MS,
                     create_response=True,
-                    interrupt_response=True,
+                    interrupt_response=REALTIME_INTERRUPT_RESPONSE,
                 ),
             ),
             use_tts_aligned_transcript=True,
+            preemptive_generation=REALTIME_PREEMPTIVE_GENERATION,
         )
         # Log what data the agent is starting with
         if existing_profile:
-            _mode = "RETURNING" if _profile_has_target_role(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
+            _mode = "RETURNING" if _profile_is_returning_session(existing_profile) else ("CV_PREFILL" if _profile_has_cv_prefill(existing_profile) else "NEW")
+            _session_mode_ref[0] = _mode
             _known = {k: existing_profile.get(k) for k in ("current_role", "target_role", "target_industry", "resume_full_name", "resume_email", "working_language_pref", "target_location") if existing_profile.get(k)}
             _skill_count = len(existing_profile.get("resume_skills") or [])
             _job_count = len(existing_profile.get("resume_work_experience") or [])
@@ -914,8 +1305,18 @@ async def my_agent(ctx: agents.JobContext):
                 _mode, list(_known.keys()), _skill_count, _job_count, bool(fact_sheet), len(summaries)
             )
         else:
+            _session_mode_ref[0] = "NEW"
             logger.info("VOICE AGENT: Starting session mode=NEW (no profile)")
-        _assistant = Assistant(user_id=user_id, user_profile=existing_profile, session_summaries=summaries, fact_sheet=fact_sheet)
+        _record_session_event(f"EVENT: session_start mode={_session_mode_ref[0]}")
+        session_closed = asyncio.get_running_loop().create_future()
+
+        _assistant = Assistant(
+            user_id=user_id,
+            user_profile=existing_profile,
+            session_summaries=summaries,
+            fact_sheet=fact_sheet,
+            session_event_logger=_record_session_event,
+        )
         _assistant_ref[0] = _assistant
         await session.start(
             room=ctx.room,
@@ -927,27 +1328,36 @@ async def my_agent(ctx: agents.JobContext):
                 ),
             ),
         )
-        # VC-4: Collect transcript for background assessment after session ends
-        @session.on("user_speech_committed")
-        def _on_user_speech(event):
-            text = getattr(event, "transcript", "") or getattr(event, "text", "") or ""
-            if text.strip():
-                _transcript_lines.append(f"User: {text.strip()}")
+        # VC-4: Collect transcript using actual LiveKit voice events
+        @session.on("user_input_transcribed")
+        def _on_user_input_transcribed(event):
+            line = _extract_transcript_line("user_input_transcribed", event)
+            if line:
+                _transcript_lines.append(line)
 
-        @session.on("agent_speech_committed")
-        def _on_agent_speech(event):
-            text = getattr(event, "transcript", "") or getattr(event, "text", "") or ""
-            if text.strip():
-                _transcript_lines.append(f"Akira: {text.strip()}")
+        @session.on("conversation_item_added")
+        def _on_conversation_item_added(event):
+            line = _extract_transcript_line("conversation_item_added", event)
+            if line:
+                _transcript_lines.append(line)
+
+            text = line.removeprefix("Akira: ").strip() if line and line.startswith("Akira: ") else ""
             # VC-5: Fast-path disconnect — agent says farewell after profile saved
             assistant = _assistant_ref[0]
-            if assistant and assistant.profile_saved and _is_farewell(text):
+            if assistant and assistant.profile_saved and text and _is_farewell(text):
                 async def _delayed_disconnect():
                     await asyncio.sleep(2)  # Let TTS finish playing
                     if ctx.room.isconnected():
                         logger.info("VOICE AGENT: farewell detected after save — disconnecting")
                         await ctx.room.disconnect()
                 asyncio.create_task(_delayed_disconnect())
+
+        @session.on("close")
+        def _on_session_close(event):
+            reason = getattr(getattr(event, "reason", None), "value", None) or str(getattr(event, "reason", "unknown"))
+            _record_session_event(f"EVENT: session_close reason={reason}")
+            if not session_closed.done():
+                session_closed.set_result(event)
 
         # VC-5 + VC-8: Start watchdog tasks
         asyncio.create_task(_idle_watchdog())
@@ -957,6 +1367,7 @@ async def my_agent(ctx: agents.JobContext):
             instructions=get_prompt(existing_profile, session_summaries=summaries, fact_sheet=fact_sheet),
             allow_interruptions=True,
         )
+        await session_closed
 
     try:
         await asyncio.wait_for(_run_session(), timeout=SESSION_TIMEOUT_SECONDS)
@@ -985,10 +1396,25 @@ async def my_agent(ctx: agents.JobContext):
 
         # VC-4: Fire background assessment on cheap text model (fire-and-forget)
         uid = _user_id_ref[0]
+        if _transcript_lines or _session_event_lines:
+            try:
+                output_path = _write_voice_session_log(
+                    log_dir=VOICE_SESSION_LOG_DIR,
+                    session_id=ctx.room.name,
+                    user_id=uid,
+                    session_mode=_session_mode_ref[0],
+                    transcript_lines=_transcript_lines,
+                    event_lines=_session_event_lines,
+                )
+                logger.info("VOICE AGENT: session log written to %s", output_path)
+            except Exception as e:
+                logger.warning("VOICE AGENT: failed to write session log: %s", e)
         if uid and _transcript_lines:
             transcript = "\n".join(_transcript_lines)
             from agents.background_assessment import run_background_assessment
+            from agents.post_voice_tasks import run_post_voice_tasks
             asyncio.create_task(run_background_assessment(uid, transcript))
+            asyncio.create_task(run_post_voice_tasks(uid))
 
             # VA-1 + VA-4 + VA-5: Persist voice summary → update fact sheet → sync to chat memory
             asyncio.create_task(_persist_voice_session_summary(

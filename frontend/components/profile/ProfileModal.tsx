@@ -3,6 +3,7 @@
 
 
 import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import {
@@ -29,6 +30,7 @@ import { Spinner } from '../ui/ios-spinner';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { canProceedToMatches as canProfileProceedToMatches } from '@/lib/profileJourney';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -63,7 +65,7 @@ const PROFILE_FIELDS = {
       { key: 'target_role', label: 'Target Role', type: 'text', required: true, placeholder: 'e.g., Senior Product Manager, Software Engineer', hint: 'Job title or role you are targeting' },
       { key: 'target_industry', label: 'Target Industry', type: 'text', required: true, placeholder: 'e.g., FinTech, Healthcare, SaaS', hint: 'Industry or sector you want to work in' },
       { key: 'target_company_type', label: 'Preferred Company Type', type: 'text', required: false, placeholder: 'e.g., Startup, Scaleup, Enterprise', hint: 'Company size/stage' },
-      { key: 'target_location', label: 'Preferred Location(s)', type: 'text', required: false, placeholder: 'e.g., Amsterdam OR Remote (Europe)', hint: 'Where you want to work' },
+      { key: 'target_location', label: 'Preferred Location(s)', type: 'text', required: false, placeholder: 'e.g., Amsterdam, Netherlands', hint: 'Physical city, country, or region only' },
       { key: 'compensation_header', label: 'Compensation', type: 'header', hint: "Stays private; we won't reach out below this." },
       { key: 'min_salary_fulltime', label: 'Min full-time salary', type: 'currency', suffix: '/ year' },
       { key: 'target_salary', label: 'Target salary', type: 'currency', suffix: '/ year', hint: 'What you aim for (min is your floor)' },
@@ -78,7 +80,7 @@ const PROFILE_FIELDS = {
         ]
       },
       {
-        key: 'remote_preference', label: 'Remote preference', type: 'select', required: false, options: [
+        key: 'remote_preference', label: 'Work style preference', type: 'select', required: false, hint: 'Choose remote, hybrid, onsite, or flexible here instead of using location', options: [
           { value: '', label: 'Select...' },
           { value: 'remote', label: 'Remote' },
           { value: 'hybrid', label: 'Hybrid' },
@@ -225,6 +227,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   embedInPage,
   highlightRequired = false,
 }) => {
+  const router = useRouter();
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
@@ -362,6 +365,42 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     setProfileData(prev => ({ ...prev, [fieldKey]: value }));
   };
 
+  const fetchLatestProfile = async (): Promise<Record<string, unknown> | null> => {
+    if (!userToken) return null;
+
+    try {
+      const data: any = await apiClient('/user/profile', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${userToken}` },
+      });
+      return data.profile || {};
+    } catch (error) {
+      debugError('Error fetching latest profile:', error);
+      return null;
+    }
+  };
+
+  const handleVoiceClose = async () => {
+    const latestProfile = await fetchLatestProfile();
+    const mergedProfile = latestProfile || profileData;
+
+    setShowFormView(true);
+    setProfileCheckDone(true);
+    setActiveTab('essential');
+
+    if (latestProfile) {
+      setProfileData({ ...latestProfile });
+      onProfileUpdateRef.current?.(latestProfile as ProfileData);
+    }
+
+    if (canProfileProceedToMatches(mergedProfile as Record<string, unknown>)) {
+      router.push('/app/matches');
+      return;
+    }
+
+    toast.info('Profile still incomplete', 'Add your target role and skills, or continue with Akira to unlock matches.');
+  };
+
   // Get missing required fields for current section
   const getMissingFields = (section: keyof typeof PROFILE_FIELDS) => {
     const fields = PROFILE_FIELDS[section].fields;
@@ -405,15 +444,28 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
   };
 
+  // Gate check: incomplete users need target_role + resume_skills before proceeding
+  const canProceedToMatches = canProfileProceedToMatches(profileData as Record<string, unknown>);
+  const visibleTabs = highlightRequired
+    ? TABS.filter(tab => tab.key !== 'persona' && tab.key !== 'private')
+    : TABS;
+
   // Handle next tab
   const handleNext = () => {
-    const currentIndex = TABS.findIndex(tab => tab.key === activeTab);
-    if (currentIndex < TABS.length - 1) {
-      setActiveTab(TABS[currentIndex + 1].key);
+    const currentIndex = visibleTabs.findIndex(tab => tab.key === activeTab);
+    if (currentIndex < visibleTabs.length - 1) {
+      setActiveTab(visibleTabs[currentIndex + 1].key);
       // Scroll to top of the content area
       const modalContent = document.querySelector('.flex-1.overflow-auto');
       if (modalContent) modalContent.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
+      // Gate: incomplete users must have target_role + resume_skills before matches
+      if (highlightRequired && !canProceedToMatches) {
+        setActiveTab('essential');
+        const modalContent = document.querySelector('.flex-1.overflow-auto');
+        if (modalContent) modalContent.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       onClose();
     }
   };
@@ -633,7 +685,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   if (!isOpen) return null;
 
   const isCheckingProfile = startWithVoice && !profileCheckDone;
-  const isVoiceView = startWithVoice && profileCheckDone && !showFormView;
+  const isVoiceView = profileCheckDone && !showFormView;
 
   const wrapperClass = embedInPage
     ? 'flex-1 flex flex-col min-h-0 overflow-hidden bg-[var(--color-background)]'
@@ -731,7 +783,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       ) : isVoiceView ? (
         <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-background)]">
           <div className="w-full max-w-2xl animate-fade-in">
-            <AkiraOnboarding onClose={() => { }} />
+            <AkiraOnboarding onClose={() => { void handleVoiceClose(); }} />
           </div>
         </div>
       ) : (
@@ -746,7 +798,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
                   }}
                 >
-                  {TABS.map((tab) => {
+                  {visibleTabs.map((tab) => {
                     const isActive = activeTab === tab.key;
                     const TabIcon = PROFILE_TAB_ICONS[tab.key];
                     return (
@@ -775,7 +827,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
               </nav>
 
-              {/* Voice Interview Button with Tooltip */}
+              {/* Voice Interview Button with persistent incomplete cue */}
               <div className="relative group shrink-0 sm:pl-1">
                 <button
                   type="button"
@@ -788,13 +840,17 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   <span className="sm:hidden text-[11px]">Talk to Akira</span>
                 </button>
 
-                {/* Tooltip */}
-                <div className="absolute top-full right-0 mt-3 w-56 px-4 py-3 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-50 shadow-2xl translate-y-2 group-hover:translate-y-0">
+                <div className={`absolute top-full right-0 mt-3 w-56 px-4 py-3 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
+                  highlightRequired
+                    ? 'opacity-100 visible translate-y-0'
+                    : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
+                }`}>
                   <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
                   <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
-                    You can also complete your profile by talking to Akira.
+                    {highlightRequired
+                      ? 'Finish the missing fields faster by talking to Akira now.'
+                      : 'You can also complete your profile by talking to Akira.'}
                   </p>
-                  {/* Arrow */}
                   <div className="absolute -top-1.5 right-8 w-3 h-3 bg-white border-t border-l border-[var(--color-border)] rotate-45 rounded-sm" />
                 </div>
               </div>
@@ -807,9 +863,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {highlightRequired && (
                 <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
-                  <p className="text-[13px] text-amber-800 leading-snug">
-                    Some required fields are missing (shown in red). Fill them in below, or click <strong>Talk to Akira</strong> to complete your profile by voice.
-                  </p>
+                  <div className="text-[13px] text-amber-800 leading-snug">
+                    <p>
+                      Some required fields are missing and are shown in red. Fill them in below, or click <strong>Talk to Akira</strong> to complete your profile by voice.
+                    </p>
+                    <p className="mt-1 text-[12px] text-amber-700">
+                      You need at least a target role and skills before you can unlock matches.
+                    </p>
+                  </div>
                 </div>
               )}
               {activeTab === 'resume' && (
@@ -867,10 +928,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px]"
+                disabled={highlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches}
+                title={highlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
+                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
               >
-                {TABS.findIndex(tab => tab.key === activeTab) === TABS.length - 1 ? 'Finish' : 'Next'}
+                {visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
               </button>
             </div>
           </div>

@@ -1,11 +1,9 @@
 # backend/routes/portfolio_routes.py
 
 import logging
-import hashlib
-import json
-from datetime import datetime, timedelta
+from datetime import datetime
 from fastapi import APIRouter, HTTPException, Request
-from typing import Dict, Any
+from typing import Any, Dict, Optional
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 from models.portfolio_schemas import (
@@ -22,49 +20,75 @@ from middleware.rate_limit import limiter
 
 logger = logging.getLogger(__name__)
 
-# Simple in-memory cache for persona summaries
-persona_cache: Dict[str, Dict[str, Any]] = {}
-CACHE_EXPIRY_HOURS = 168  # 7 days
+# SC-13: L1 in-process cache (avoids DB round-trip on repeated requests within the same server process)
+# L2 is persona_summary_json in user_profiles (survives restarts)
+_persona_l1_cache: Dict[str, Dict[str, Any]] = {}
+_L1_CACHE_TTL_SECONDS = 300  # 5 minutes — short, DB is source of truth
 
 
-def get_cache_key(user_id: str, profile_data: Dict[str, Any]) -> str:
-    """Generate cache key based on user ID and profile hash"""
-    profile_json = json.dumps(profile_data, sort_keys=True)
-    profile_hash = hashlib.md5(profile_json.encode()).hexdigest()[:8]
-    return f"persona_{user_id}_{profile_hash}"
-
-
-def get_cached_response(cache_key: str, cache_store: Dict[str, Dict[str, Any]], response_cls: type):
-    """Get cached response if not expired"""
-    if cache_key not in cache_store:
+def _l1_get(user_id: str) -> Optional[PersonaSummaryResponse]:
+    """Read from L1 in-process cache."""
+    entry = _persona_l1_cache.get(user_id)
+    if not entry:
         return None
-
-    cached_data = cache_store[cache_key]
-    cached_at = datetime.fromisoformat(cached_data['cached_at'])
-    expiry_time = cached_at + timedelta(hours=CACHE_EXPIRY_HOURS)
-
-    if datetime.now() > expiry_time:
-        logger.info("Cache expired for: %s", cache_key)
-        del cache_store[cache_key]
+    age = (datetime.now() - datetime.fromisoformat(entry["cached_at"])).total_seconds()
+    if age > _L1_CACHE_TTL_SECONDS:
+        del _persona_l1_cache[user_id]
         return None
-
-    logger.info("Cache hit for: %s", cache_key)
     try:
-        return response_cls(**cached_data['response'])
+        return PersonaSummaryResponse(**entry["response"])
     except (TypeError, ValueError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; cached response payload may be invalid.
-        logger.warning("Failed to deserialize cached response: %s", e)
-        del cache_store[cache_key]
+        logger.warning("SC-13: L1 cache deserialization failed: %s", e)
+        del _persona_l1_cache[user_id]
         return None
 
 
-def cache_response(cache_key: str, response: Any, cache_store: Dict[str, Dict[str, Any]]) -> None:
-    """Cache a response"""
-    cache_store[cache_key] = {
-        'response': response.dict(),
-        'cached_at': datetime.now().isoformat(),
+def _l1_put(user_id: str, response: PersonaSummaryResponse) -> None:
+    """Write to L1 in-process cache."""
+    _persona_l1_cache[user_id] = {
+        "response": response.dict(),
+        "cached_at": datetime.now().isoformat(),
     }
-    logger.info("Cached response: %s", cache_key)
+
+
+async def _save_persona_to_db(user_id: str, response: PersonaSummaryResponse) -> None:
+    """SC-13: Persist persona to user_profiles.persona_summary_json (L2 cache)."""
+    try:
+        from utils.db_auth import get_shared_supabase
+        client, err = get_shared_supabase()
+        if not client:
+            logger.warning("SC-13: DB unavailable, persona not persisted (%s)", err)
+            return
+        client.table("user_profiles").update(
+            {"persona_summary_json": response.dict()}
+        ).eq("user_id", user_id).execute()
+        logger.info("SC-13: persona persisted to DB for user=%s", user_id[:8])
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.warning("SC-13: persona DB save failed for user=%s: %s", user_id[:8], e)
+
+
+async def _load_persona_from_db(user_id: str) -> Optional[PersonaSummaryResponse]:
+    """SC-13: Load persona from user_profiles.persona_summary_json (L2 cache)."""
+    try:
+        from utils.db_auth import get_shared_supabase
+        client, err = get_shared_supabase()
+        if not client:
+            return None
+        result = (
+            client.table("user_profiles")
+            .select("persona_summary_json")
+            .eq("user_id", user_id)
+            .execute()
+        )
+        row = result.data[0] if result.data else None
+        if not row or not row.get("persona_summary_json"):
+            return None
+        persona = PersonaSummaryResponse(**row["persona_summary_json"])
+        logger.info("SC-13: persona loaded from DB for user=%s", user_id[:8])
+        return persona
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.warning("SC-13: persona DB load failed for user=%s: %s", user_id[:8], e)
+        return None
 
 
 async def _get_merged_profile(request: Request, provided_data: Dict[str, Any]):
@@ -124,15 +148,15 @@ async def generate_portfolio(
 
         user_id = current_user.id if current_user else None
 
-        # Check cache (authenticated users only)
-        cached = None
-        cache_key = None
-        if current_user:
-            cache_key = get_cache_key(current_user.id, profile_data)
-            cached = get_cached_response(cache_key, persona_cache, PersonaSummaryResponse)
-
-        if cached:
-            return cached
+        # SC-13: Check L1 (in-process) then L2 (DB) cache for authenticated users
+        if user_id:
+            cached = _l1_get(user_id)
+            if cached:
+                return cached
+            cached = await _load_persona_from_db(user_id)
+            if cached:
+                _l1_put(user_id, cached)
+                return cached
 
         # Generate fresh persona summary (Story 7: persona uses Candidate + SearchBrief only)
         logger.info("Generating new persona summary...")
@@ -142,9 +166,10 @@ async def generate_portfolio(
             user_id=user_id,
         )
 
-        # Cache result
-        if current_user and cache_key:
-            cache_response(cache_key, result, persona_cache)
+        # SC-13: Persist to DB (L2) and warm L1 cache
+        if user_id:
+            _l1_put(user_id, result)
+            await _save_persona_to_db(user_id, result)
 
         logger.info(
             "Persona summary generated: has_assessment=%s, llm_calls=%d, elapsed=%dms",
@@ -177,12 +202,10 @@ async def regenerate_portfolio(
         )
         user_id = current_user.id if current_user else None
 
-        # Clear cache
-        if current_user:
-            cache_key = get_cache_key(current_user.id, profile_data)
-            if cache_key in persona_cache:
-                del persona_cache[cache_key]
-                logger.info("Cleared persona cache for regeneration")
+        # SC-13: Clear L1 cache on forced regeneration
+        if user_id and user_id in _persona_l1_cache:
+            del _persona_l1_cache[user_id]
+            logger.info("SC-13: L1 persona cache cleared for regeneration")
 
         # Force fresh generation (Story 7: Candidate + SearchBrief only)
         profile_for_persona = get_candidate_and_brief_from_profile(profile_data)
@@ -191,9 +214,10 @@ async def regenerate_portfolio(
             user_id=user_id,
         )
 
-        # Cache new result
-        if current_user:
-            cache_response(cache_key, result, persona_cache)
+        # SC-13: Persist to DB (L2) and warm L1 cache
+        if user_id:
+            _l1_put(user_id, result)
+            await _save_persona_to_db(user_id, result)
 
         return result
 

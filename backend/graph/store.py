@@ -317,6 +317,9 @@ class LongTermMemory:
 
         try:
             namespace = self.ns.episodic(self.user_id)
+            if not hasattr(self.store, "alist"):
+                logger.info("Store does not support alist; returning no session summaries")
+                return []
             items = await self.store.alist(namespace)
             session_rows: List[Dict[str, Any]] = []
             for item in items:
@@ -354,6 +357,9 @@ class LongTermMemory:
 
         try:
             namespace = self.ns.episodic(self.user_id)
+            if not hasattr(self.store, "alist"):
+                logger.info("Store does not support alist; returning no recent episodes")
+                return []
             items = await self.store.alist(namespace)
 
             # Sort by timestamp (newest first) and limit

@@ -964,14 +964,18 @@ class PortfolioGeneratorService:
         # 5. Transferable industries — skipped; "Best Odds" (market_view) replaces this section
         transferable_industries = None
 
-        # 5b. Market view: demand vs competition heatmap (KG-only, no LLM)
+        # 5b. Market view: demand vs competition heatmap
+        # SC-13: HS-LITE enriches KG-based market view with real job data where available
         market_view: Optional[MarketView] = None
         if target_role and resolved_profession_key:
             try:
+                from services.hiring_signals_service import get_hiring_signals_service
+                hs_service = get_hiring_signals_service()
                 market_view = self._build_market_view(
                     target_role=target_role,
                     profession_key=resolved_profession_key,
                     display_role=target_role,
+                    hs_service=hs_service,
                 )
             except (ValueError, TypeError, KeyError) as e:
                 # TD1-2: Avoid blind exception handling; market_view is best-effort.
@@ -1305,10 +1309,15 @@ class PortfolioGeneratorService:
         target_role: str,
         profession_key: str,
         display_role: str,
+        hs_service: Any = None,
     ) -> Optional[MarketView]:
-        """Build MarketView from KG: demand (P→I weight) vs competition (I→P count).
+        """Build MarketView from KG taxonomy + optional HS-LITE real demand data.
 
-        Deterministic, no LLM calls. Uses KnowledgeGraph edges directly.
+        KG determines WHICH industries are relevant (taxonomy).
+        HS-LITE (SC-13) provides real job counts / demand level where available.
+        Falls back to KG edge weights when HS-LITE is unavailable.
+
+        Deterministic, no LLM calls.
         Returns None if no P→I edges exist for the profession.
         """
         try:
@@ -1349,6 +1358,17 @@ class PortfolioGeneratorService:
                 )
                 competition_count = len(i2p_edges)
 
+                # SC-13 / HS-LITE: override demand classification with real job data
+                hs_demand = None
+                if hs_service is not None:
+                    try:
+                        hs_demand = hs_service.compute_industry_demand(
+                            target_role=display_role,
+                            target_industry=display_name,
+                        )
+                    except Exception as hs_err:
+                        logger.debug("HS-LITE demand failed for %s: %s", display_name, hs_err)
+
                 item = self._build_market_item(
                     industry_key=ind_key,
                     industry_name=display_name,
@@ -1356,6 +1376,7 @@ class PortfolioGeneratorService:
                     competition_count=competition_count,
                     role_type=role_type,
                     target_role=display_role,
+                    hs_demand=hs_demand,
                 )
                 items.append(item)
 
@@ -1371,8 +1392,8 @@ class PortfolioGeneratorService:
             recommendation = _generate_recommendation(items, display_role)
 
             logger.info(
-                "market_view built: role=%s, industries=%d",
-                display_role, len(items),
+                "market_view built: role=%s, industries=%d, hs_lite=%s",
+                display_role, len(items), "yes" if hs_service else "no (KG fallback)",
             )
 
             return MarketView(
@@ -1394,18 +1415,36 @@ class PortfolioGeneratorService:
         competition_count: int,
         role_type: str,
         target_role: str,
+        hs_demand: Any = None,
     ) -> MarketViewItem:
-        """Classify a single industry into a MarketViewItem. Pure function."""
-        demand_level = _classify_demand(demand_weight)
+        """Classify a single industry into a MarketViewItem.
+
+        SC-13 / HS-LITE: when hs_demand is provided, uses real job-count-based
+        demand_level and competition_hint instead of static KG thresholds.
+        Falls back to KG classification when hs_demand is None.
+        Pure function (no I/O, deterministic for same inputs).
+        """
+        # Demand level: prefer real HS-LITE data, fall back to KG edge weight
+        if hs_demand is not None and hs_demand.total_open_jobs > 0:
+            demand_level = hs_demand.demand_level
+        else:
+            demand_level = _classify_demand(demand_weight)
+
         competition_level = _classify_competition(competition_count)
         opportunity_label = _classify_opportunity(demand_level, competition_level, role_type)
-        market_hint = _generate_market_hint(
-            label=opportunity_label,
-            role=target_role,
-            industry_name=industry_name,
-            competition_count=competition_count,
-            demand_level=demand_level,
-        )
+
+        # Market hint: prefer HS-LITE real numbers, fall back to template
+        if hs_demand is not None and hs_demand.competition_hint:
+            market_hint = hs_demand.competition_hint
+        else:
+            market_hint = _generate_market_hint(
+                label=opportunity_label,
+                role=target_role,
+                industry_name=industry_name,
+                competition_count=competition_count,
+                demand_level=demand_level,
+            )
+
         return MarketViewItem(
             industry_key=industry_key,
             industry_name=industry_name,
