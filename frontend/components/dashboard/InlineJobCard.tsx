@@ -203,13 +203,13 @@ export default function InlineJobCard({
           <>
             <button
               onClick={() => onConnectFirst(job)}
-              className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors font-bold shadow-sm"
+              className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors font-bold shadow-sm"
             >
               Connect First
             </button>
             <button
               onClick={() => onApplyTrack(job)}
-              className="flex-1 text-[12px] bg-[var(--color-accent)] text-white px-3 py-2 rounded-lg hover:opacity-90 transition-colors font-bold shadow-md"
+              className="flex-1 text-[12px] bg-[var(--color-accent)] text-white px-3 py-2 rounded-xl hover:opacity-90 transition-colors font-bold shadow-md"
             >
               Apply & Track
             </button>

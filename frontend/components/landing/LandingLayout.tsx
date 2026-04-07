@@ -84,7 +84,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               </Link>
               <Link
                 href="/app"
-                className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
+                className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--landing-accent)',
                   color: 'var(--landing-cta-text)',
@@ -97,7 +97,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           ) : (
             <Link
               href="/app"
-              className="px-[18px] py-[9px] rounded-full text-[14px] font-medium no-underline whitespace-nowrap"
+              className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--landing-accent)',
                 color: 'var(--landing-cta-text)',
