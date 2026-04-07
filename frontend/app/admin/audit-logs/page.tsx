@@ -159,7 +159,7 @@ function AuditLogsPage() {
       <div className="relative z-10 flex flex-col min-h-screen">
         {/* Header */}
         <header className="sticky top-0 bg-white border-b border-gray-200 z-50">
-          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="max-w-full mx-auto px-6 h-16 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center">
                 <Image
@@ -167,14 +167,13 @@ function AuditLogsPage() {
                   alt="Trajectry Logo"
                   width={28}
                   height={28}
-                  className="w-7 h-7 object-contain hover:opacity-90 transition-opacity"
+                  className="w-10 h-10 object-contain hover:opacity-90 transition-opacity"
                   priority
                 />
               </Link>
               <div className="h-4 w-px bg-gray-300" />
               <div className="flex items-center gap-2">
-                <ScrollText className="w-4 h-4 text-gray-400" />
-                <h1 className="text-[15px] font-semibold tracking-wide text-gray-900">Audit Logs</h1>
+                <h1 className="section-header-title">Audit Logs</h1>
               </div>
             </div>
             
@@ -190,7 +189,7 @@ function AuditLogsPage() {
 
               <Link
                 href="/admin"
-                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
+                className="flex items-center justify-center h-8 gap-2 px-[18px] py-[9px] text-[14px] font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} />
                 <span>Back</span>

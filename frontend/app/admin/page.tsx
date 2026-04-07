@@ -110,6 +110,14 @@ export default function AdminDashboard() {
       fetchAnalytics();
     }
   }, [authChecked, userRole, session]);
+  
+  // Time-of-day greeting
+  const getGreeting = (): string => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
+  };
 
   // Show loading while auth is being checked
   if (authLoading || !authChecked) {
@@ -139,7 +147,7 @@ export default function AdminDashboard() {
       <div className="relative z-10 flex flex-col min-h-screen">
         {/* Header */}
         <header className="sticky top-0 bg-white border-b border-gray-200 z-50">
-          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="max-w-full mx-auto px-6 h-16 py-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center">
                 <Image
@@ -147,12 +155,12 @@ export default function AdminDashboard() {
                   alt="Trajectry Logo"
                   width={28}
                   height={28}
-                  className="w-7 h-7 object-contain hover:opacity-90 transition-opacity"
+                  className="w-10 h-10 object-contain hover:opacity-90 transition-opacity"
                   priority
                 />
               </Link>
               <div className="h-4 w-px bg-gray-300" />
-              <h1 className="text-[15px] font-semibold tracking-wide text-gray-900">Command Center</h1>
+              <h1 className="section-header-title">Admin Dashboard</h1>
             </div>
             
             <div className="flex items-center gap-3">
@@ -167,7 +175,7 @@ export default function AdminDashboard() {
 
               <Link
                 href="/app"
-                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
+                className="flex items-center justify-center h-8 gap-2 px-[18px] py-[9px] text-[14px] font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
               >
                 <span>Exit Admin</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
@@ -184,19 +192,20 @@ export default function AdminDashboard() {
               <span className="text-red-800 text-sm">{error}</span>
             </div>
           )}
-
           {/* Top Level Metrics */}
           <div className="mb-12">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Platform Metrics</h2>
+            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+              Platform Metrics
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Card 1 */}
               <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-[var(--color-accent)]/10 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-sm font-medium text-gray-500">Total Pipeline Users</span>
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Total Pipeline Users</span>
                   <Users className="w-4 h-4 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
                 </div>
-                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                   {loading ? '--' : analytics?.users.total || 0}
                 </div>
                 <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
@@ -209,10 +218,10 @@ export default function AdminDashboard() {
               <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-green-100 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-sm font-medium text-gray-500">Weekly Active</span>
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Weekly Active</span>
                   <CheckCircle2 className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
                 </div>
-                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                    {loading ? '--' : analytics?.users.active_last_7_days || 0}
                 </div>
                 <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
@@ -225,10 +234,10 @@ export default function AdminDashboard() {
               <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-blue-100 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-sm font-medium text-gray-500">New Sign-ups</span>
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">New Sign-ups</span>
                   <UserPlus className="w-4 h-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
                 </div>
-                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                    {loading ? '--' : analytics?.users.new_last_7_days || 0}
                 </div>
                 <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
@@ -241,10 +250,10 @@ export default function AdminDashboard() {
               <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-amber-100 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-sm font-medium text-gray-500">Access Logs</span>
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Access Logs</span>
                   <ScrollText className="w-4 h-4 text-gray-400 group-hover:text-amber-600 transition-colors" />
                 </div>
-                <div className="relative z-10 text-4xl font-light tracking-tight text-gray-900 mb-1">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                    {loading ? '--' : analytics?.audit_logs.total_events || 0}
                 </div>
                 <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
@@ -258,8 +267,10 @@ export default function AdminDashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
             {/* Quick Links (2 columns) */}
             <div className="lg:col-span-2">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest">Control Modules</h2>
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+                  Control Modules
+                </h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Link
@@ -269,7 +280,7 @@ export default function AdminDashboard() {
                   <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-[var(--color-accent)]/10 group-hover:border-[var(--color-accent)]/20 transition-colors group-hover:scale-110 duration-300">
                     <Users className="w-5 h-5 text-gray-400 group-hover:text-[var(--color-accent)]" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-semibold text-gray-900 mb-1">User Directory</h3>
+                  <h3 className="text-base font-figtree font-semibold text-gray-900 mb-1">User Directory</h3>
                   <p className="text-sm text-gray-500 line-clamp-2">Manage accounts, assign roles, and handle user support requests.</p>
                 </Link>
 
@@ -280,7 +291,7 @@ export default function AdminDashboard() {
                   <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-amber-50 group-hover:border-amber-200 transition-colors group-hover:scale-110 duration-300">
                     <ScrollText className="w-5 h-5 text-gray-400 group-hover:text-amber-600" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-semibold text-gray-900 mb-1">Security Ledger</h3>
+                  <h3 className="text-base font-figtree font-semibold text-gray-900 mb-1">Security Ledger</h3>
                   <p className="text-sm text-gray-500 line-clamp-2">Review comprehensive audit trails of all administrative actions.</p>
                 </Link>
 
@@ -288,7 +299,7 @@ export default function AdminDashboard() {
                   <div className="mb-2 w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center">
                     <BarChart3 className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-semibold text-gray-500 mb-1">Deep Analytics</h3>
+                  <h3 className="text-base font-figtree font-semibold text-gray-500 mb-1">Deep Analytics</h3>
                   <p className="text-sm text-gray-400 line-clamp-2">Advanced reporting and forecasting. (Module inactive)</p>
                 </div>
               </div>
@@ -296,8 +307,12 @@ export default function AdminDashboard() {
 
             {/* System Status (1 column) */}
             <div className="lg:col-span-1">
-               <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Infrastructure</h2>
-               <div className="bg-white border border-gray-200 shadow-sm rounded-2xl px-6 py-1 h-[calc(100%-3rem)] flex flex-col justify-center gap-6">
+               <div className="flex items-center justify-between mb-8">
+                 <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+                   Infrastructure
+                 </h3>
+               </div>
+               <div className="bg-white border border-gray-200 shadow-sm rounded-2xl px-6 py-3 h-[calc(100%-4rem)] flex flex-col justify-center gap-6">
                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={`flex items-center justify-center w-8 h-8 rounded-full ${analytics?.system.database_configured ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
@@ -338,7 +353,11 @@ export default function AdminDashboard() {
           {/* Recent Activity */}
           {analytics?.audit_logs.recent_actions && analytics.audit_logs.recent_actions.length > 0 && (
             <div>
-              <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-widest mb-4">Live Event Stream</h2>
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-[12px] font-figtree tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+                  Live Event Stream
+                </h3>
+              </div>
               <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
@@ -394,7 +413,7 @@ export default function AdminDashboard() {
                   </table>
                 </div>
                 <div className="bg-gray-50/50 p-3 text-center border-t border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                   <Link href="/admin/audit-logs" className="block text-xs text-[var(--color-accent)] hover:text-[var(--color-accent)]/80 transition-colors font-medium">
+                   <Link href="/admin/audit-logs" className="block text-[14px] text-[var(--color-accent)] hover:text-[var(--color-accent)]/80 transition-colors font-medium">
                       View Full History &rarr;
                    </Link>
                 </div>

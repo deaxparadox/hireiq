@@ -152,7 +152,7 @@ export default function LandingPage() {
             <div className="flex-1 space-y-10">
               <div className="space-y-4">
                 <h3 className="text-5xl md:text-7xl font-normal leading-tight" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--landing-text)', lineHeight: 0.95 }}>
-                  Deep Ontology <br />Matching. 
+                  Deep Ontology Matching. 
                 </h3>
                 <p className="text-xl md:text-2xl text-[var(--landing-text-muted)] font-normal leading-relaxed">
                   Keywords are for robots. Akira builds a custom graph of your personality, skills, and values to find companies that share your DNA.

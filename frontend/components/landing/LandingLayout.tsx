@@ -43,10 +43,10 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       }}
     >
       <header
-        className="shrink-0 border-b flex items-center justify-between"
+        className="sticky top-0 z-50 border-b flex items-center justify-between backdrop-blur-md"
         style={{
           height: 'var(--landing-header-height)',
-          backgroundColor: 'var(--landing-bg)',
+          backgroundColor: 'rgba(255, 255, 255, 0.85)',
           borderColor: 'var(--landing-border)',
           paddingLeft: 'var(--landing-pad)',
           paddingRight: 'var(--landing-pad)',
