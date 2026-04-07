@@ -179,26 +179,37 @@ export default function InlineJobCard({
  
       {/* CTAs */}
       <div className="mt-4 ml-8 flex items-center gap-2">
-        <button
-          onClick={() => onConnectFirst(job)}
-          className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors font-bold shadow-sm"
-        >
-          Connect First
-        </button>
         {isApplied ? (
-          <button
-            onClick={() => onConnectFirst(job)}
-            className="flex-1 text-[12px] bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 transition-colors font-bold shadow-sm"
-          >
-            Track
-          </button>
+          <>
+            <button
+              onClick={() => onTrackProgress?.(job)}
+              className="flex-1 text-[12px] bg-white border border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-50 transition-colors font-bold shadow-sm"
+            >
+              Track Progress
+            </button>
+            <button
+              onClick={() => onFollowUpHelp?.(job)}
+              className="flex-1 text-[12px] bg-[var(--color-accent)] text-white px-3 py-2 rounded-lg hover:opacity-90 transition-colors font-bold flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <Users className="w-3.5 h-3.5" />
+              Get Help
+            </button>
+          </>
         ) : (
-          <button
-            onClick={() => onApplyTrack(job)}
-            className="flex-1 text-[12px] bg-[var(--color-accent)] text-white px-3 py-2 rounded-lg hover:opacity-90 transition-colors font-bold shadow-md"
-          >
-            Apply & Track
-          </button>
+          <>
+            <button
+              onClick={() => onConnectFirst(job)}
+              className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors font-bold shadow-sm"
+            >
+              Connect First
+            </button>
+            <button
+              onClick={() => onApplyTrack(job)}
+              className="flex-1 text-[12px] bg-[var(--color-accent)] text-white px-3 py-2 rounded-xl hover:opacity-90 transition-colors font-bold shadow-md"
+            >
+              Apply & Track
+            </button>
+          </>
         )}
       </div>
     </div>
