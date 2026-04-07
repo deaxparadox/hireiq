@@ -42,6 +42,17 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   const [progress, setProgress] = useState(0);
   const [voiceConsent, setVoiceConsent] = useState(false);
   const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
+  const [wasConnected, setWasConnected] = useState(false);
+
+  // Bug 2: Detect server-side disconnect (after goodbye) and trigger onClose → navigate to matches
+  useEffect(() => {
+    if (isConnected) {
+      setWasConnected(true);
+    } else if (wasConnected && !isConnected) {
+      // Room was connected and now isn't — server disconnected after saving profile
+      if (onClose) onClose();
+    }
+  }, [isConnected, wasConnected, onClose]);
 
   // Ensure we have a room name once session is available
   useEffect(() => {

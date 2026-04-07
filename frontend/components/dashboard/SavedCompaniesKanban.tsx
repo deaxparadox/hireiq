@@ -429,39 +429,20 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     await fetchNetworkingGuidanceForJob(company, job);
   };
 
-  // Handle [Apply & Track] click - log intent and open external job
+  // Handle [Apply & Track] click - open job URL + persist "applied" status to DB
   const handleApplyTrack = async (company: SavedCompany, job: InlineJob) => {
     debugLog('📝 Apply & Track clicked:', company.company_data.name, job.title);
 
     // Mark job as applied (optimistic UI)
     setAppliedJobs(prev => new Set([...prev, job.id]));
 
-    // Log intent to backend (fire and forget for now)
-    try {
-      await apiClient('/api/jobs/track-intent', {
-        method: 'POST',
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
-        body: JSON.stringify({
-          job_id: job.id,
-          job_title: job.title,
-          company_name: company.company_data.name,
-          company_id: company.company_id,
-          intent_type: 'apply',
-          job_url: job.source_url
-        })
-      });
-      debugLog('✅ Logged apply intent');
-    } catch (err) {
-      debugError('Failed to log apply intent:', err);
-    }
-
-    // Open external job URL
+    // Open external job URL immediately
     if (job.source_url) {
       window.open(job.source_url, '_blank', 'noopener,noreferrer');
     }
 
-    // Show toast or modal for follow-up (simplified for now)
-    // TODO: Add ApplyIntentModal component for Phase 2
+    // BUG-1: Persist company status to "applied" using the same path as StatusDropdown
+    await handleStatusChange(company.id, 'applied');
   };
 
   // Handle [Connect Anyway] click - networking without a specific job (Tier B/C)

@@ -7,6 +7,7 @@ import { apiClient, ApiError } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
 import { debugError } from '@/lib/debugLog';
+import { getPostVoiceRoute } from '@/lib/profileJourney';
 
 type Step = 'upload' | 'voice';
 type UploadStatus = 'idle' | 'uploading' | 'success' | 'error';
@@ -117,7 +118,22 @@ function OnboardingPage() {
 
   const handleSkipUpload = () => setStep('voice');
 
-  const handleVoiceDone = () => router.replace('/app/matches');
+  const handleVoiceDone = async () => {
+    if (!session?.access_token) {
+      router.replace('/auth/login');
+      return;
+    }
+
+    try {
+      const data: any = await apiClient('/user/profile', {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+      });
+      router.replace(getPostVoiceRoute(data.profile || {}));
+    } catch (e) {
+      debugError('Failed to resolve post-voice route:', e);
+      router.replace('/app/profile?incomplete=true');
+    }
+  };
 
   if (authLoading) {
     return (
@@ -264,10 +280,10 @@ function OnboardingPage() {
           <div className="mt-4 text-center">
             <button
               type="button"
-              onClick={handleVoiceDone}
+              onClick={() => void handleVoiceDone()}
               className="text-[13px] text-[var(--color-text-muted)] underline-offset-2 hover:underline"
             >
-              Skip for now — go to matches
+              Skip for now — review profile
             </button>
           </div>
         </div>

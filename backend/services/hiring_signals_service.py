@@ -1,0 +1,521 @@
+# backend/services/hiring_signals_service.py
+"""
+HS-LITE: Real hiring signals computed from PredictLeads jobs + companies tables.
+
+Replaces static KG edge weights in persona Market View with real demand data.
+Zero DB writes, zero schema changes, zero PL API calls — pure computation.
+"""
+
+import logging
+from datetime import datetime, timezone, timedelta
+from typing import Any, Dict, List, Optional
+
+from postgrest.exceptions import APIError as PostgrestAPIError
+
+logger = logging.getLogger(__name__)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Data structures
+# ──────────────────────────────────────────────────────────────────────────────
+
+class HiringSignals:
+    """Per-company hiring intelligence computed from PredictLeads data."""
+
+    __slots__ = (
+        "company_id",
+        "active_job_count",
+        "jobs_posted_30d",
+        "hiring_velocity",       # jobs_posted_30d / max(employees_mid, 1) × 100, capped 0-100
+        "hiring_intensity",      # active_job_count / max(employees_mid, 1) × 100, capped 0-100
+        "freshness_ratio",       # fraction of active jobs seen within last 30 days
+        "fill_rate",             # fraction of jobs that appear closed (last_seen_at > 30d ago)
+        "role_diversity",        # distinct title keywords (rough proxy for team breath)
+        "seniority_distribution", # dict: seniority → count
+        "category_spread",       # number of distinct job categories
+        "hiring_activity_score", # composite 0-100
+    )
+
+    def __init__(
+        self,
+        company_id: str,
+        active_job_count: int = 0,
+        jobs_posted_30d: int = 0,
+        hiring_velocity: float = 0.0,
+        hiring_intensity: float = 0.0,
+        freshness_ratio: float = 0.0,
+        fill_rate: float = 0.0,
+        role_diversity: int = 0,
+        seniority_distribution: Optional[Dict[str, int]] = None,
+        category_spread: int = 0,
+        hiring_activity_score: float = 0.0,
+    ):
+        self.company_id = company_id
+        self.active_job_count = active_job_count
+        self.jobs_posted_30d = jobs_posted_30d
+        self.hiring_velocity = hiring_velocity
+        self.hiring_intensity = hiring_intensity
+        self.freshness_ratio = freshness_ratio
+        self.fill_rate = fill_rate
+        self.role_diversity = role_diversity
+        self.seniority_distribution = seniority_distribution or {}
+        self.category_spread = category_spread
+        self.hiring_activity_score = hiring_activity_score
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "company_id": self.company_id,
+            "active_job_count": self.active_job_count,
+            "jobs_posted_30d": self.jobs_posted_30d,
+            "hiring_velocity": round(self.hiring_velocity, 2),
+            "hiring_intensity": round(self.hiring_intensity, 2),
+            "freshness_ratio": round(self.freshness_ratio, 3),
+            "fill_rate": round(self.fill_rate, 3),
+            "role_diversity": self.role_diversity,
+            "seniority_distribution": self.seniority_distribution,
+            "category_spread": self.category_spread,
+            "hiring_activity_score": round(self.hiring_activity_score, 1),
+        }
+
+
+class IndustryDemand:
+    """Aggregated hiring demand across companies in a given industry."""
+
+    __slots__ = (
+        "target_role",
+        "target_industry",
+        "total_open_jobs",
+        "avg_velocity",
+        "avg_intensity",
+        "avg_activity_score",
+        "jobs_by_seniority",
+        "company_count",
+        "demand_level",     # "high" | "moderate" | "low"
+        "competition_hint", # human-readable string for persona
+    )
+
+    def __init__(
+        self,
+        target_role: str,
+        target_industry: str,
+        total_open_jobs: int = 0,
+        avg_velocity: float = 0.0,
+        avg_intensity: float = 0.0,
+        avg_activity_score: float = 0.0,
+        jobs_by_seniority: Optional[Dict[str, int]] = None,
+        company_count: int = 0,
+        demand_level: str = "low",
+        competition_hint: str = "",
+    ):
+        self.target_role = target_role
+        self.target_industry = target_industry
+        self.total_open_jobs = total_open_jobs
+        self.avg_velocity = avg_velocity
+        self.avg_intensity = avg_intensity
+        self.avg_activity_score = avg_activity_score
+        self.jobs_by_seniority = jobs_by_seniority or {}
+        self.company_count = company_count
+        self.demand_level = demand_level
+        self.competition_hint = competition_hint
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "target_role": self.target_role,
+            "target_industry": self.target_industry,
+            "total_open_jobs": self.total_open_jobs,
+            "avg_velocity": round(self.avg_velocity, 2),
+            "avg_intensity": round(self.avg_intensity, 2),
+            "avg_activity_score": round(self.avg_activity_score, 1),
+            "jobs_by_seniority": self.jobs_by_seniority,
+            "company_count": self.company_count,
+            "demand_level": self.demand_level,
+            "competition_hint": self.competition_hint,
+        }
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Service
+# ──────────────────────────────────────────────────────────────────────────────
+
+_THIRTY_DAYS = timedelta(days=30)
+_SIXTY_DAYS = timedelta(days=60)
+
+# Demand classification thresholds (based on activity score)
+_DEMAND_HIGH_SCORE = 50.0
+_DEMAND_MODERATE_SCORE = 20.0
+
+
+def _parse_ts(value: Any) -> Optional[datetime]:
+    """Parse ISO-8601 timestamp string to timezone-aware datetime, or None."""
+    if not value or not isinstance(value, str):
+        return None
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+    except (ValueError, TypeError):
+        return None
+
+
+def _midpoint_employees(company: Dict[str, Any]) -> int:
+    """Return employee midpoint or 100 as fallback."""
+    lo = company.get("employees_min") or 0
+    hi = company.get("employees_max") or 0
+    if lo and hi:
+        return (lo + hi) // 2
+    if hi:
+        return hi
+    if lo:
+        return lo
+    return 100  # fallback to avoid division-by-zero
+
+
+class HiringSignalsService:
+    """
+    Computes hiring intelligence from PredictLeads jobs + companies tables.
+
+    Design principles:
+    - Pure computation: zero DB writes, zero schema changes, zero PL API calls
+    - Read-only: fetches from `jobs` and `companies` tables via Supabase REST
+    - Fast: <500ms for single company, <2s for batch of 50
+    """
+
+    def __init__(self, supabase_client: Any):
+        self._db = supabase_client
+
+    # ──────────────────────────────────────────────────────────────────────
+    # Public API
+    # ──────────────────────────────────────────────────────────────────────
+
+    def compute_signals(
+        self,
+        company_id: str,
+        jobs: List[Dict[str, Any]],
+        company: Dict[str, Any],
+    ) -> HiringSignals:
+        """
+        Compute hiring signals for a single company from its job list.
+
+        Args:
+            company_id: Supabase company UUID
+            jobs: list of job rows for this company (from `jobs` table)
+            company: company row (from `companies` table) — used for employee count
+        """
+        if not jobs:
+            return HiringSignals(company_id=company_id)
+
+        now = datetime.now(timezone.utc)
+        cutoff_30d = now - _THIRTY_DAYS
+        cutoff_60d = now - _SIXTY_DAYS
+
+        active_job_count = len(jobs)
+        jobs_posted_30d = 0
+        fresh_count = 0
+        stale_count = 0
+        seniority_dist: Dict[str, int] = {}
+        categories_seen: set = set()
+        title_words: set = set()
+
+        for job in jobs:
+            # Freshness: posted/first_seen within 30 days
+            ts_posted = _parse_ts(job.get("first_seen_at")) or _parse_ts(job.get("posted_at"))
+            ts_last = _parse_ts(job.get("last_seen_at"))
+
+            if ts_posted and ts_posted >= cutoff_30d:
+                jobs_posted_30d += 1
+
+            # Freshness ratio: last seen within 30 days
+            if ts_last and ts_last >= cutoff_30d:
+                fresh_count += 1
+            elif ts_last and ts_last < cutoff_60d:
+                stale_count += 1
+
+            # Seniority distribution
+            level = (job.get("seniority") or "unknown").lower().strip()
+            seniority_dist[level] = seniority_dist.get(level, 0) + 1
+
+            # Category spread
+            for cat in (job.get("categories") or []):
+                if cat:
+                    categories_seen.add(str(cat).lower().strip())
+
+            # Role diversity: distinct title words (naive but cheap)
+            title = (job.get("title") or "").lower()
+            for word in title.split():
+                if len(word) > 3:
+                    title_words.add(word)
+
+        freshness_ratio = fresh_count / active_job_count if active_job_count else 0.0
+        fill_rate = stale_count / active_job_count if active_job_count else 0.0
+
+        employees = _midpoint_employees(company)
+        # Velocity: new jobs per 100 employees per 30 days
+        hiring_velocity = min((jobs_posted_30d / employees) * 100, 100.0)
+        # Intensity: total open jobs per 100 employees
+        hiring_intensity = min((active_job_count / employees) * 100, 100.0)
+
+        # Composite activity score (0-100):
+        # - 40% weight on freshness (recent posting = active hiring)
+        # - 30% weight on velocity (how fast they're adding roles)
+        # - 20% weight on job count (absolute volume)
+        # - 10% weight on category spread (how many teams are hiring)
+        volume_score = min(active_job_count / 10, 1.0) * 100  # saturates at 10 jobs
+        spread_score = min(len(categories_seen) / 5, 1.0) * 100  # saturates at 5 categories
+
+        activity_score = (
+            freshness_ratio * 40
+            + min(hiring_velocity, 100) * 0.30
+            + volume_score * 0.20
+            + spread_score * 0.10
+        )
+
+        return HiringSignals(
+            company_id=company_id,
+            active_job_count=active_job_count,
+            jobs_posted_30d=jobs_posted_30d,
+            hiring_velocity=hiring_velocity,
+            hiring_intensity=hiring_intensity,
+            freshness_ratio=freshness_ratio,
+            fill_rate=fill_rate,
+            role_diversity=len(title_words),
+            seniority_distribution=seniority_dist,
+            category_spread=len(categories_seen),
+            hiring_activity_score=round(activity_score, 1),
+        )
+
+    def compute_industry_demand(
+        self,
+        target_role: str,
+        target_industry: str,
+    ) -> IndustryDemand:
+        """
+        Aggregate hiring demand across all companies in a given industry.
+
+        Used by portfolio_service._build_market_view() to replace static KG weights.
+
+        Args:
+            target_role: e.g. "Machine Learning Engineer"
+            target_industry: e.g. "Fintech", "Healthcare"
+        """
+        try:
+            companies = self._fetch_companies_by_industry(target_industry)
+        except (PostgrestAPIError, Exception) as e:
+            logger.warning("HS-LITE: failed to fetch companies for industry=%s: %s", target_industry, e)
+            return IndustryDemand(target_role=target_role, target_industry=target_industry)
+
+        if not companies:
+            return IndustryDemand(target_role=target_role, target_industry=target_industry)
+
+        company_ids = [c["id"] for c in companies if c.get("id")]
+        if not company_ids:
+            return IndustryDemand(target_role=target_role, target_industry=target_industry)
+
+        try:
+            jobs_by_company = self._fetch_jobs_for_companies(company_ids)
+        except (PostgrestAPIError, Exception) as e:
+            logger.warning("HS-LITE: failed to fetch jobs for industry=%s: %s", target_industry, e)
+            return IndustryDemand(target_role=target_role, target_industry=target_industry)
+
+        company_map = {c["id"]: c for c in companies}
+        signals_list: List[HiringSignals] = []
+
+        for cid, jobs in jobs_by_company.items():
+            company = company_map.get(cid, {})
+            sig = self.compute_signals(cid, jobs, company)
+            signals_list.append(sig)
+
+        # Companies with no jobs still count toward company_count
+        company_count = len(companies)
+
+        if not signals_list:
+            return IndustryDemand(
+                target_role=target_role,
+                target_industry=target_industry,
+                company_count=company_count,
+            )
+
+        total_open = sum(s.active_job_count for s in signals_list)
+        avg_velocity = sum(s.hiring_velocity for s in signals_list) / len(signals_list)
+        avg_intensity = sum(s.hiring_intensity for s in signals_list) / len(signals_list)
+        avg_score = sum(s.hiring_activity_score for s in signals_list) / len(signals_list)
+
+        # Aggregate seniority counts
+        jobs_by_seniority: Dict[str, int] = {}
+        for sig in signals_list:
+            for level, count in sig.seniority_distribution.items():
+                jobs_by_seniority[level] = jobs_by_seniority.get(level, 0) + count
+
+        demand_level = _classify_demand_by_score(avg_score)
+        competition_hint = _build_competition_hint(
+            total_open_jobs=total_open,
+            avg_score=avg_score,
+            target_role=target_role,
+            target_industry=target_industry,
+        )
+
+        logger.info(
+            "HS-LITE: industry_demand industry=%s | companies=%d | open_jobs=%d | avg_score=%.1f | demand=%s",
+            target_industry, company_count, total_open, avg_score, demand_level,
+        )
+
+        return IndustryDemand(
+            target_role=target_role,
+            target_industry=target_industry,
+            total_open_jobs=total_open,
+            avg_velocity=avg_velocity,
+            avg_intensity=avg_intensity,
+            avg_activity_score=avg_score,
+            jobs_by_seniority=jobs_by_seniority,
+            company_count=company_count,
+            demand_level=demand_level,
+            competition_hint=competition_hint,
+        )
+
+    def compute_batch(
+        self,
+        company_ids: List[str],
+    ) -> Dict[str, HiringSignals]:
+        """
+        Compute signals for multiple companies in one DB round-trip.
+
+        Returns dict: company_id → HiringSignals
+        """
+        if not company_ids:
+            return {}
+
+        try:
+            result = (
+                self._db.table("companies")
+                .select("id, employees_min, employees_max")
+                .in_("id", company_ids)
+                .execute()
+            )
+            company_map = {c["id"]: c for c in (result.data or [])}
+        except (PostgrestAPIError, Exception) as e:
+            logger.warning("HS-LITE: batch company fetch failed: %s", e)
+            company_map = {}
+
+        try:
+            jobs_by_company = self._fetch_jobs_for_companies(company_ids)
+        except (PostgrestAPIError, Exception) as e:
+            logger.warning("HS-LITE: batch jobs fetch failed: %s", e)
+            jobs_by_company = {}
+
+        out: Dict[str, HiringSignals] = {}
+        for cid in company_ids:
+            jobs = jobs_by_company.get(cid, [])
+            company = company_map.get(cid, {})
+            out[cid] = self.compute_signals(cid, jobs, company)
+
+        return out
+
+    # ──────────────────────────────────────────────────────────────────────
+    # Private helpers
+    # ──────────────────────────────────────────────────────────────────────
+
+    def _fetch_companies_by_industry(self, industry: str) -> List[Dict[str, Any]]:
+        """Fetch companies whose industry matches (case-insensitive contains)."""
+        result = (
+            self._db.table("companies")
+            .select("id, employees_min, employees_max, industry")
+            .ilike("industry", f"%{industry}%")
+            .limit(200)
+            .execute()
+        )
+        return result.data or []
+
+    def _fetch_jobs_for_companies(
+        self,
+        company_ids: List[str],
+    ) -> Dict[str, List[Dict[str, Any]]]:
+        """
+        Fetch active jobs for a list of company IDs.
+        Returns dict: company_id → list of job rows.
+        """
+        if not company_ids:
+            return {}
+
+        result = (
+            self._db.table("jobs")
+            .select(
+                "id, company_id, title, seniority, categories, status, "
+                "first_seen_at, posted_at, last_seen_at"
+            )
+            .in_("company_id", company_ids)
+            .eq("status", "open")
+            .limit(2000)
+            .execute()
+        )
+
+        grouped: Dict[str, List[Dict[str, Any]]] = {}
+        for job in (result.data or []):
+            cid = job.get("company_id")
+            if cid:
+                grouped.setdefault(cid, []).append(job)
+        return grouped
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Pure helper functions
+# ──────────────────────────────────────────────────────────────────────────────
+
+def _classify_demand_by_score(avg_score: float) -> str:
+    if avg_score >= _DEMAND_HIGH_SCORE:
+        return "high"
+    if avg_score >= _DEMAND_MODERATE_SCORE:
+        return "moderate"
+    return "low"
+
+
+def _build_competition_hint(
+    total_open_jobs: int,
+    avg_score: float,
+    target_role: str,
+    target_industry: str,
+) -> str:
+    """Human-readable market hint for the persona Market View."""
+    if total_open_jobs == 0:
+        return f"No open {target_role} roles found in {target_industry} right now."
+
+    role_short = target_role.split(" ")[0] if " " in target_role else target_role
+
+    if avg_score >= _DEMAND_HIGH_SCORE:
+        return (
+            f"{total_open_jobs} open {role_short} roles in {target_industry} — "
+            f"active hiring market."
+        )
+    if avg_score >= _DEMAND_MODERATE_SCORE:
+        return (
+            f"{total_open_jobs} open {role_short} roles in {target_industry} — "
+            f"moderate activity."
+        )
+    return (
+        f"{total_open_jobs} open {role_short} roles in {target_industry} — "
+        f"limited hiring activity."
+    )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Singleton getter
+# ──────────────────────────────────────────────────────────────────────────────
+
+_instance: Optional[HiringSignalsService] = None
+
+
+def get_hiring_signals_service() -> Optional[HiringSignalsService]:
+    """Return the shared HiringSignalsService instance, or None if DB unavailable."""
+    global _instance
+    if _instance is not None:
+        return _instance
+    try:
+        from utils.db_auth import get_shared_supabase
+        client, err = get_shared_supabase()
+        if client is None:
+            logger.warning("HS-LITE: Supabase client unavailable (%s), service disabled", err)
+            return None
+        _instance = HiringSignalsService(client)
+        return _instance
+    except Exception as e:
+        logger.warning("HS-LITE: failed to init HiringSignalsService: %s", e)
+        return None
