@@ -6,6 +6,8 @@ import { MapPin, ExternalLink, ChevronDown, ChevronUp, Briefcase } from 'lucide-
 
 export interface InlineJob {
   id: string;
+  db_job_id?: string;
+  company_id?: string;
   title: string;
   description: string;
   company: string;

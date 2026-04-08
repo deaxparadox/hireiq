@@ -42,6 +42,7 @@ import logging
 
 from routes import (
     auth_routes,  # SEC-4: httpOnly cookie session management
+    application_materials_routes,
     user_interactions_routes,
     portfolio_routes,
     admin_routes,
@@ -223,6 +224,7 @@ api_v1_router = APIRouter(prefix="/apiv1")
 
 # Register routers HERE - AFTER all middleware
 api_v1_router.include_router(auth_routes.router)  # SEC-4: Session management first (no auth required)
+api_v1_router.include_router(application_materials_routes.router)
 api_v1_router.include_router(user_interactions_routes.router)
 api_v1_router.include_router(portfolio_routes.router)
 api_v1_router.include_router(admin_routes.router)

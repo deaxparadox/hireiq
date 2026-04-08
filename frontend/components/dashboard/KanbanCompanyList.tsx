@@ -16,6 +16,8 @@ import type { MatchingJob } from '../opportunities/types';
 function mapMatchingJobToInlineJob(job: MatchingJob, companyName: string): InlineJob {
   return {
     id: job.id,
+    db_job_id: job.id,
+    company_id: job.company_id,
     title: job.title,
     description: job.description || '',
     company: companyName,
