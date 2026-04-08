@@ -330,6 +330,13 @@ _PLACEHOLDER_EXACT_VALUES = {
 }
 
 
+_SYNTHETIC_EMAIL_DOMAINS = {
+    "example.com",
+    "example.org",
+    "example.net",
+}
+
+
 def _is_placeholder_text(value: str) -> bool:
     if not value or not isinstance(value, str):
         return False
@@ -340,6 +347,40 @@ def _is_placeholder_text(value: str) -> bool:
         return True
     normalized = stripped.lower()
     return normalized in _PLACEHOLDER_EXACT_VALUES
+
+
+def _is_synthetic_email(email: str) -> bool:
+    """Detect obviously fake placeholder emails the model should never invent."""
+    if not email or not isinstance(email, str):
+        return False
+    normalized = email.strip().lower()
+    if not normalized or _is_placeholder_text(normalized):
+        return True
+    if "@" not in normalized:
+        return False
+    domain = normalized.rsplit("@", 1)[-1]
+    return domain in _SYNTHETIC_EMAIL_DOMAINS or domain.endswith(".example.com")
+
+
+def _resolve_resume_email_for_save(provided_email: str, existing_profile_email: str) -> str:
+    """
+    Pick the safest email for final profile save.
+
+    Rules:
+    - Reuse the stored profile email when the model omits email.
+    - Never write obviously synthetic example-domain emails.
+    - Allow a newly provided real email to replace the stored one.
+    """
+    provided = (provided_email or "").strip()
+    existing = (existing_profile_email or "").strip()
+
+    if provided and not _is_placeholder_text(provided) and not _is_synthetic_email(provided):
+        return provided
+    if existing and not _is_placeholder_text(existing) and not _is_synthetic_email(existing):
+        return existing
+    if provided and _is_synthetic_email(provided):
+        raise ValueError("Please provide a real email address.")
+    raise ValueError("Email is required")
 
 
 def _sanitize_loaded_profile(profile: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
@@ -803,7 +844,21 @@ class Assistant(Agent):
         rejection_history: list[dict] | None = None,
     ):
         """Insert or update user profile (post 012 schema). Mandatory: resume_full_name, resume_email, target_role, target_industry, target_company_type, target_location, current_role, availability_to_start, visa_sponsorship_required, working_language_pref. Optional: resume_education, resume_work_experience, resume_skills, min_salary_fulltime, target_salary, career_priority (growth/stability/balanced), remote_preference (remote/hybrid/onsite/flexible), deal_breakers, quantified_achievements, professional_summary. Private (Story 7): other_applications, negotiation_notes, urgency_level, personal_context, rejection_history — never shared with employers."""
-        # Validate and sanitize input before any DB access
+        # Prefer authenticated user_id from room participant (Personalize flow)
+        user_id = self._user_id
+        existing = None
+        existing_profile_email = ""
+        if user_id:
+            existing = (
+                supabase_client.table("user_profiles")
+                .select("id, user_id, resume_email")
+                .eq("user_id", user_id)
+                .execute()
+            )
+            if existing and existing.data:
+                existing_profile_email = str(existing.data[0].get("resume_email") or "").strip()
+
+        # Validate and sanitize input after loading any stored profile context we can reuse.
         try:
             resume_full_name = sanitize_value(resume_full_name) or ""
             resume_email_s = (sanitize_value(resume_email) or "").strip()
@@ -824,6 +879,10 @@ class Assistant(Agent):
                 remote_preference_s,
             )
             professional_summary_s = sanitize_value(professional_summary) or ""
+            resume_email_s = _resolve_resume_email_for_save(
+                provided_email=resume_email_s,
+                existing_profile_email=existing_profile_email,
+            )
             validate_email(resume_email_s)
             validate_profile_string_lengths(
                 resume_full_name=resume_full_name,
@@ -848,16 +907,13 @@ class Assistant(Agent):
         except ValueError as e:
             logger.warning("VOICE AGENT: Profile validation failed: %s", e)
             return {"status": "error", "message": str(e)}
-
-        # Prefer authenticated user_id from room participant (Personalize flow)
-        user_id = self._user_id
-
-        # Look up existing profile by user_id first (auth), then by resume_email
-        existing = None
-        if user_id:
-            existing = supabase_client.table("user_profiles").select("id, user_id, resume_email").eq("user_id", user_id).execute()
         if not existing or not existing.data:
-            existing = supabase_client.table("user_profiles").select("id, user_id, resume_email").eq("resume_email", resume_email).execute()
+            existing = (
+                supabase_client.table("user_profiles")
+                .select("id, user_id, resume_email")
+                .eq("resume_email", resume_email)
+                .execute()
+            )
 
         profile_data = {
             "resume_email": resume_email,

@@ -1160,6 +1160,8 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
             )
 
             formatted_jobs.append({
+                "id": job.get("id"),
+                "company_id": job.get("company_id"),
                 "title": job.get("title", ""),
                 "description": job.get("description", ""),
                 # SC-1: prefer extracted_skills (real skills from description) for requirements display

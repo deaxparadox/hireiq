@@ -42,6 +42,7 @@ import logging
 
 from routes import (
     auth_routes,  # SEC-4: httpOnly cookie session management
+    application_materials_routes,
     user_interactions_routes,
     portfolio_routes,
     admin_routes,
@@ -59,6 +60,7 @@ from routes import (
     resume_routes,
     core_routes,
     schema_routes,
+    billing_routes,
 )
 
 # Core imports
@@ -125,6 +127,7 @@ from slowapi.errors import RateLimitExceeded
 from middleware.rate_limit import limiter, GlobalRateLimitMiddleware, rate_limit_exceeded_handler
 from middleware.security_headers import SecurityHeadersMiddleware
 from middleware.request_size import RequestSizeMiddleware
+from middleware.subscription import SubscriptionMiddleware
 
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
@@ -211,6 +214,7 @@ app.add_middleware(
 )
 app.add_middleware(GlobalRateLimitMiddleware)  # 100 req/min per IP
 app.add_middleware(ErrorHandlerMiddleware)
+app.add_middleware(SubscriptionMiddleware)
 app.add_middleware(AuthenticationMiddleware)
 
 # SEC-3: OptionsPreflightMiddleware removed - CORSMiddleware handles OPTIONS with correct origins
@@ -220,6 +224,7 @@ api_v1_router = APIRouter(prefix="/apiv1")
 
 # Register routers HERE - AFTER all middleware
 api_v1_router.include_router(auth_routes.router)  # SEC-4: Session management first (no auth required)
+api_v1_router.include_router(application_materials_routes.router)
 api_v1_router.include_router(user_interactions_routes.router)
 api_v1_router.include_router(portfolio_routes.router)
 api_v1_router.include_router(admin_routes.router)
@@ -237,6 +242,7 @@ api_v1_router.include_router(user_routes.router)
 api_v1_router.include_router(resume_routes.router)
 api_v1_router.include_router(core_routes.router)
 api_v1_router.include_router(schema_routes.router)
+api_v1_router.include_router(billing_routes.router)
 
 app.include_router(api_v1_router)
 

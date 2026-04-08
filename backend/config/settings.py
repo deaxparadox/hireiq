@@ -135,6 +135,27 @@ class Settings(BaseSettings):
     # Feature Flags for UI Elements
     enable_graph_enrich: bool = os.getenv("ENABLE_GRAPH_ENRICH", "True").lower() == "true"
 
+    @property
+    def subscription_gating_enabled(self) -> bool:
+        """Enable paid-access gating for authenticated app features."""
+        return os.getenv("SUBSCRIPTION_GATING_ENABLED", "False").lower() == "true"
+
+    @property
+    def stripe_secret_key(self) -> str:
+        return os.getenv("STRIPE_SECRET_KEY", "")
+
+    @property
+    def stripe_webhook_secret(self) -> str:
+        return os.getenv("STRIPE_WEBHOOK_SECRET", "")
+
+    @property
+    def stripe_price_monthly_id(self) -> str:
+        return os.getenv("STRIPE_PRICE_MONTHLY_ID", "")
+
+    @property
+    def stripe_price_annual_id(self) -> str:
+        return os.getenv("STRIPE_PRICE_ANNUAL_ID", "")
+
     # ==========================================================================
     # GRAPH RANKING FEATURE FLAGS (Week 1: Ontology-Powered Ranking)
     # ==========================================================================

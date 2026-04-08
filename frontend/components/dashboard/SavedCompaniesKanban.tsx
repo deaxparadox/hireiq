@@ -10,6 +10,7 @@ import { debugLog, debugError } from '../../lib/debugLog';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import KanbanCompanyList from './KanbanCompanyList';
 import KanbanNetworkingPanel from './KanbanNetworkingPanel';
+import ApplicationMaterialsModal from './ApplicationMaterialsModal';
 import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
@@ -96,6 +97,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
   // Email draft state
   const [selectedContactForEmail, setSelectedContactForEmail] = useState<Contact | null>(null);
   const [showClearAllConfirm, setShowClearAllConfirm] = useState(false);
+  const [applicationModalContext, setApplicationModalContext] = useState<{
+    companyId: string | null;
+    companyName: string;
+    jobId: string | null;
+    jobTitle: string;
+  } | null>(null);
 
   const { session } = useAuth();
   const toast = useToast();
@@ -207,7 +214,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         if (data.structured_jobs && data.structured_jobs.jobs) {
           debugLog('🤖 Using LLM-structured job data for:', companyName);
           jobs = data.structured_jobs.jobs.map((job: any, index: number) => ({
-            id: `${companyName}-llm-${index + 1}`,
+            id: job.id || `${companyName}-llm-${index + 1}`,
+            db_job_id: job.id || undefined,
+            company_id: job.company_id || company.company_id,
             title: job.title || 'Position Available',
             description: job.description || '',
             company: companyName,
@@ -400,13 +409,14 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
       });
 
       debugLog(`✅ Status updated and activity logged`);
+      return true;
     } catch (err) {
       debugError('Failed to update status:', err);
       // Revert on failure
       setCompanies(prev => prev.map(c =>
         c.id === companyId ? { ...c, status: oldStatus } : c
       ));
-      return;
+      return false;
     }
   };
 
@@ -433,16 +443,42 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
   const handleApplyTrack = async (company: SavedCompany, job: InlineJob) => {
     debugLog('📝 Apply & Track clicked:', company.company_data.name, job.title);
 
-    // Mark job as applied (optimistic UI)
-    setAppliedJobs(prev => new Set([...prev, job.id]));
-
     // Open external job URL immediately
     if (job.source_url) {
       window.open(job.source_url, '_blank', 'noopener,noreferrer');
     }
 
     // BUG-1: Persist company status to "applied" using the same path as StatusDropdown
-    await handleStatusChange(company.id, 'applied');
+    const persisted = await handleStatusChange(company.id, 'applied');
+    if (!persisted) {
+      setAppliedJobs(prev => {
+        const next = new Set(prev);
+        next.delete(job.id);
+        return next;
+      });
+      toast.error('Could not update application status', 'The company was not marked as applied.');
+      return;
+    }
+
+    setAppliedJobs(prev => new Set([...prev, job.id]));
+
+    const companyId = company.company_id || company.company_data.id || job.company_id || null;
+    const jobId = job.db_job_id || null;
+
+    if (!companyId || !jobId) {
+      toast.info(
+        'Cover letter unavailable for this job',
+        'This card does not have a canonical job record yet, so application materials cannot be generated.'
+      );
+      return;
+    }
+
+    setApplicationModalContext({
+      companyId,
+      companyName: company.company_data.name,
+      jobId,
+      jobTitle: job.title,
+    });
   };
 
   // Handle [Connect Anyway] click - networking without a specific job (Tier B/C)
@@ -938,6 +974,15 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         cancelLabel="Cancel"
         variant="danger"
         onConfirm={handleConfirmClearAll}
+      />
+
+      <ApplicationMaterialsModal
+        isOpen={Boolean(applicationModalContext)}
+        onClose={() => setApplicationModalContext(null)}
+        companyId={applicationModalContext?.companyId ?? null}
+        companyName={applicationModalContext?.companyName ?? ''}
+        jobId={applicationModalContext?.jobId ?? null}
+        jobTitle={applicationModalContext?.jobTitle ?? ''}
       />
     </div>
   );

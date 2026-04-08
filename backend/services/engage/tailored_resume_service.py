@@ -1,0 +1,623 @@
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import logging
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any, Dict, Optional
+
+import httpx
+from postgrest.exceptions import APIError as PostgrestAPIError
+
+from core.llm import llm
+from utils.db_auth import get_shared_supabase
+
+logger = logging.getLogger(__name__)
+
+_CACHE_TTL = timedelta(hours=1)
+_resume_cache: dict[str, dict[str, Any]] = {}
+
+_STOPWORDS = {
+    "and", "the", "with", "for", "from", "that", "this", "into", "your", "their",
+    "role", "team", "work", "will", "you", "our", "are", "have", "has", "job",
+    "experience", "years", "using", "build", "building", "about", "across", "within",
+    "plus", "who", "what", "when", "where", "which", "also", "able", "into", "per",
+}
+
+
+@dataclass
+class ResumeContext:
+    profile: Dict[str, Any]
+    company: Dict[str, Any]
+    job: Dict[str, Any]
+    content_fingerprint: str
+
+
+class TailoredResumeService:
+    """Generate per-application tailored resumes from canonical DB records."""
+
+    async def _load_context(self, *, user_id: str, company_id: str, job_id: str) -> ResumeContext:
+        client, err = get_shared_supabase()
+        if not client:
+            raise RuntimeError(err or "Database unavailable")
+
+        profile_result = (
+            client.table("user_profiles")
+            .select(
+                "resume_full_name, current_role, target_role, working_language_pref, "
+                "resume_education, resume_work_experience, resume_skills, quantified_achievements, "
+                "raw_cv_text, persona_summary_json"
+            )
+            .eq("user_id", user_id)
+            .limit(1)
+            .execute()
+        )
+        company_result = (
+            client.table("companies")
+            .select("*")
+            .eq("id", company_id)
+            .limit(1)
+            .execute()
+        )
+        job_result = (
+            client.table("jobs")
+            .select("*")
+            .eq("id", job_id)
+            .limit(1)
+            .execute()
+        )
+
+        profile = profile_result.data[0] if profile_result.data else None
+        company = company_result.data[0] if company_result.data else None
+        job = job_result.data[0] if job_result.data else None
+
+        if not profile:
+            raise ValueError("User profile not found")
+        if not company:
+            raise ValueError("Company not found")
+        if not job:
+            raise ValueError("Job not found")
+        if str(job.get("company_id")) != str(company_id):
+            raise ValueError("Job does not belong to the requested company")
+
+        fingerprint_payload = {
+            "raw_cv_text": profile.get("raw_cv_text") or "",
+            "resume_work_experience": profile.get("resume_work_experience") or [],
+            "resume_education": profile.get("resume_education") or [],
+            "resume_skills": profile.get("resume_skills") or [],
+            "quantified_achievements": profile.get("quantified_achievements") or [],
+            "company": {
+                "id": company.get("id"),
+                "name": company.get("name"),
+                "industry": company.get("industry"),
+                "description": company.get("description"),
+            },
+            "job": {
+                "id": job.get("id"),
+                "company_id": job.get("company_id"),
+                "title": job.get("title"),
+                "description": job.get("description"),
+                "requirements": job.get("requirements"),
+                "tags": job.get("tags"),
+                "categories": job.get("categories"),
+                "required_skills": job.get("required_skills"),
+                "extracted_skills": job.get("extracted_skills"),
+            },
+        }
+        content_fingerprint = hashlib.sha256(
+            json.dumps(fingerprint_payload, sort_keys=True, default=str).encode("utf-8")
+        ).hexdigest()
+
+        return ResumeContext(
+            profile=profile,
+            company=company,
+            job=job,
+            content_fingerprint=content_fingerprint,
+        )
+
+    def _cache_key(self, *, user_id: str, company_id: str, job_id: str, content_fingerprint: str) -> str:
+        return f"{user_id}:{company_id}:{job_id}:{content_fingerprint}"
+
+    def _cache_get(self, key: str) -> Optional[Dict[str, Any]]:
+        entry = _resume_cache.get(key)
+        if not entry:
+            return None
+        if datetime.utcnow() - entry["cached_at"] > _CACHE_TTL:
+            _resume_cache.pop(key, None)
+            return None
+        return entry["payload"]
+
+    def _cache_put(self, key: str, payload: Dict[str, Any]) -> None:
+        _resume_cache[key] = {
+            "cached_at": datetime.utcnow(),
+            "payload": payload,
+        }
+
+    def _persona_pitch(self, profile: Dict[str, Any]) -> str:
+        persona = profile.get("persona_summary_json") or {}
+        if not isinstance(persona, dict):
+            return ""
+        persona_block = persona.get("persona") or {}
+        if isinstance(persona_block, dict):
+            return str(persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
+        return ""
+
+    def _normalize_skill_list(self, skills: Any) -> list[str]:
+        if isinstance(skills, str):
+            skills = [part.strip() for part in skills.split(",")]
+        if not isinstance(skills, list):
+            return []
+        return [str(skill).strip() for skill in skills if str(skill).strip()]
+
+    def _job_skill_targets(self, job: Dict[str, Any]) -> list[str]:
+        raw = []
+        for key in ("required_skills", "extracted_skills", "tags", "categories"):
+            value = job.get(key)
+            if isinstance(value, list):
+                raw.extend(str(item).strip() for item in value if str(item).strip())
+        requirements = str(job.get("requirements") or "")
+        raw.extend(part.strip() for part in re.split(r"[,/\n]", requirements) if part.strip())
+
+        deduped: list[str] = []
+        seen: set[str] = set()
+        for item in raw:
+            normalized = item.lower()
+            if normalized in seen or len(item) < 2:
+                continue
+            seen.add(normalized)
+            deduped.append(item)
+        return deduped[:12]
+
+    def _tokenize(self, text: str) -> set[str]:
+        return {
+            token
+            for token in re.findall(r"[a-z0-9\+\#\.]{3,}", text.lower())
+            if token not in _STOPWORDS
+        }
+
+    def _skill_overlap(self, profile: Dict[str, Any], job: Dict[str, Any]) -> tuple[list[str], list[str]]:
+        resume_skills = self._normalize_skill_list(profile.get("resume_skills") or [])
+        job_targets = self._job_skill_targets(job)
+        haystack = " ".join(
+            [
+                str(job.get("title") or ""),
+                str(job.get("description") or ""),
+                str(job.get("requirements") or ""),
+                " ".join(job_targets),
+            ]
+        ).lower()
+
+        highlighted = [
+            skill for skill in resume_skills if str(skill).strip().lower() in haystack
+        ]
+        highlighted = highlighted[:12]
+        missing = [
+            target for target in job_targets
+            if target.lower() not in {skill.lower() for skill in resume_skills}
+        ]
+        return highlighted, missing[:8]
+
+    def _rank_experience(self, profile: Dict[str, Any], job: Dict[str, Any]) -> list[Dict[str, Any]]:
+        experiences = profile.get("resume_work_experience") or []
+        if not isinstance(experiences, list):
+            return []
+
+        job_tokens = self._tokenize(
+            " ".join(
+                [
+                    str(job.get("title") or ""),
+                    str(job.get("description") or ""),
+                    str(job.get("requirements") or ""),
+                    " ".join(self._job_skill_targets(job)),
+                ]
+            )
+        )
+
+        ranked: list[Dict[str, Any]] = []
+        for index, experience in enumerate(experiences):
+            if not isinstance(experience, dict):
+                continue
+            text = " ".join(
+                str(experience.get(key) or "")
+                for key in ("role", "title", "company", "description", "city", "country")
+            )
+            overlap = len(self._tokenize(text) & job_tokens)
+            ranked.append(
+                {
+                    **experience,
+                    "_source_index": index,
+                    "_overlap_score": overlap,
+                }
+            )
+
+        ranked.sort(
+            key=lambda item: (
+                item.get("_overlap_score", 0),
+                1 if item.get("endYear") in (None, "", "Present", "present", "Current", "current") else 0,
+                -(item.get("_source_index", 0)),
+            ),
+            reverse=True,
+        )
+        return ranked
+
+    async def _generate_summary(
+        self,
+        *,
+        profile: Dict[str, Any],
+        company: Dict[str, Any],
+        job: Dict[str, Any],
+        highlighted_skills: list[str],
+        ranked_experience: list[Dict[str, Any]],
+    ) -> str:
+        top_roles = [
+            f"{entry.get('role') or entry.get('title') or 'Role'} at {entry.get('company') or 'Company'}"
+            for entry in ranked_experience[:2]
+        ]
+        prompt = f"""Write a concise tailored resume summary in 2-3 sentences.
+
+Rules:
+- Do not fabricate skills, employers, metrics, or degrees.
+- Frame the candidate for this specific role.
+- Keep it plain text only.
+
+Candidate context:
+- Current role: {profile.get('current_role') or ''}
+- Target role: {profile.get('target_role') or ''}
+- Persona elevator pitch: {self._persona_pitch(profile)}
+- Top matching skills: {', '.join(highlighted_skills)}
+- Relevant experience: {', '.join(top_roles)}
+
+Job context:
+- Job title: {job.get('title') or ''}
+- Company: {company.get('name') or ''}
+- Requirements: {job.get('requirements') or ''}
+"""
+        try:
+            response = await llm.ainvoke(prompt)
+            content = getattr(response, "content", response)
+            if isinstance(content, list):
+                content = "".join(
+                    part.get("text", "") if isinstance(part, dict) else str(part)
+                    for part in content
+                )
+            summary = str(content).strip()
+            return summary[:600]
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as exc:
+            logger.warning("TAILORED_RESUME_SUMMARY_FAILED: %s", exc)
+            headline_role = job.get("title") or profile.get("target_role") or profile.get("current_role") or "this role"
+            skill_text = ", ".join(highlighted_skills[:4])
+            return (
+                f"{profile.get('current_role') or 'Experienced professional'} aligned for {headline_role} roles "
+                f"with emphasis on {skill_text or 'relevant delivery and execution skills'}. "
+                f"Brings experience from {', '.join(top_roles) or 'recent professional work'} and is positioned for impact at "
+                f"{company.get('name') or 'this company'}."
+            )
+
+    def _match_score(
+        self,
+        *,
+        job_targets: list[str],
+        highlighted_skills: list[str],
+        ranked_experience: list[Dict[str, Any]],
+        job: Dict[str, Any],
+        profile: Dict[str, Any],
+    ) -> int:
+        skill_ratio = len(highlighted_skills) / max(len(job_targets), 1)
+        top_experience_overlap = ranked_experience[0].get("_overlap_score", 0) if ranked_experience else 0
+        experience_ratio = min(top_experience_overlap / 8, 1.0)
+
+        title_match = 0.0
+        title_text = " ".join(
+            [str(job.get("title") or ""), str(profile.get("current_role") or ""), str(profile.get("target_role") or "")]
+        ).lower()
+        if any(term in title_text for term in ("engineer", "manager", "analyst", "designer", "developer", "specialist")):
+            title_match = 0.6
+
+        score = int(round((skill_ratio * 55 + experience_ratio * 30 + title_match * 15) * 100 / 100))
+        return max(28, min(score, 96))
+
+    def _changes(
+        self,
+        *,
+        ranked_experience: list[Dict[str, Any]],
+        highlighted_skills: list[str],
+        missing_skills: list[str],
+    ) -> list[str]:
+        changes: list[str] = []
+        if ranked_experience:
+            top = ranked_experience[0]
+            source_index = int(top.get("_source_index", 0))
+            if source_index > 0:
+                changes.append(
+                    f"Moved {top.get('role') or top.get('title') or 'the most relevant role'} to the top based on job alignment."
+                )
+        if highlighted_skills:
+            changes.append(
+                f"Reordered skills to lead with {' ,'.join(highlighted_skills[:4]).replace(' ,', ', ')}."
+            )
+        if missing_skills:
+            changes.append(
+                f"Flagged likely gaps for review: {', '.join(missing_skills[:4])}."
+            )
+        if not changes:
+            changes.append("Kept the original ordering because the current resume already aligns closely with this role.")
+        return changes[:4]
+
+    def _format_date_range(self, item: Dict[str, Any]) -> str:
+        start = str(item.get("startYear") or item.get("start") or "").strip()
+        end = str(item.get("endYear") or item.get("end") or "").strip()
+        if start and end:
+            return f"{start} - {end}"
+        return start or end
+
+    def _experience_html(self, ranked_experience: list[Dict[str, Any]]) -> str:
+        blocks: list[str] = []
+        for item in ranked_experience:
+            title = html.escape(str(item.get("role") or item.get("title") or "Experience"))
+            company = html.escape(str(item.get("company") or ""))
+            location = ", ".join(
+                part for part in [str(item.get("city") or "").strip(), str(item.get("country") or "").strip()] if part
+            )
+            date_range = html.escape(self._format_date_range(item))
+            description = str(item.get("description") or "").strip()
+            description_lines = [line.strip(" -•") for line in re.split(r"[\n•]+", description) if line.strip()]
+            bullets = "".join(
+                f"<li>{html.escape(line)}</li>" for line in description_lines[:4]
+            )
+            blocks.append(
+                f"""
+                <section class="resume-item">
+                  <div class="row">
+                    <div>
+                      <h3>{title}</h3>
+                      <p class="meta">{company}</p>
+                    </div>
+                    <div class="meta right">{date_range}</div>
+                  </div>
+                  {f'<p class="meta">{html.escape(location)}</p>' if location else ''}
+                  {f'<ul>{bullets}</ul>' if bullets else ''}
+                </section>
+                """
+            )
+        return "".join(blocks) or "<p class=\"muted\">No work experience available.</p>"
+
+    def _education_html(self, education: Any) -> str:
+        if not isinstance(education, list) or not education:
+            return "<p class=\"muted\">No education details available.</p>"
+        rows: list[str] = []
+        for item in education[:4]:
+            if not isinstance(item, dict):
+                continue
+            degree = html.escape(str(item.get("degree") or "Education"))
+            major = html.escape(str(item.get("major") or ""))
+            school = html.escape(str(item.get("school") or ""))
+            date_range = html.escape(
+                " - ".join(part for part in [str(item.get("startYear") or "").strip(), str(item.get("endYear") or "").strip()] if part)
+            )
+            subtitle = " · ".join(part for part in [major, school] if part)
+            rows.append(
+                f"""
+                <section class="resume-item">
+                  <div class="row">
+                    <div>
+                      <h3>{degree}</h3>
+                      {f'<p class="meta">{subtitle}</p>' if subtitle else ''}
+                    </div>
+                    {f'<div class="meta right">{date_range}</div>' if date_range else ''}
+                  </div>
+                </section>
+                """
+            )
+        return "".join(rows) or "<p class=\"muted\">No education details available.</p>"
+
+    def _skills_html(self, highlighted_skills: list[str], all_skills: list[str]) -> str:
+        ordered = highlighted_skills + [skill for skill in all_skills if skill not in highlighted_skills]
+        if not ordered:
+            return "<p class=\"muted\">No skills available.</p>"
+        return "".join(
+            f'<span class="chip{" chip-highlighted" if skill in highlighted_skills else ""}">{html.escape(skill)}</span>'
+            for skill in ordered[:24]
+        )
+
+    def _render_html(
+        self,
+        *,
+        profile: Dict[str, Any],
+        company: Dict[str, Any],
+        job: Dict[str, Any],
+        summary: str,
+        highlighted_skills: list[str],
+        ranked_experience: list[Dict[str, Any]],
+    ) -> str:
+        full_name = html.escape(str(profile.get("resume_full_name") or "Candidate"))
+        current_role = html.escape(str(job.get("title") or profile.get("current_role") or "Target Role"))
+        all_skills = self._normalize_skill_list(profile.get("resume_skills") or [])
+        language = html.escape(str(profile.get("working_language_pref") or ""))
+        company_name = html.escape(str(company.get("name") or ""))
+        return f"""<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Tailored Resume</title>
+    <style>
+      body {{
+        font-family: Inter, Arial, sans-serif;
+        color: #0f172a;
+        background: #ffffff;
+        margin: 0;
+        padding: 32px;
+        line-height: 1.5;
+      }}
+      .page {{
+        max-width: 860px;
+        margin: 0 auto;
+      }}
+      h1 {{
+        font-size: 28px;
+        margin: 0 0 4px;
+      }}
+      h2 {{
+        font-size: 13px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin: 24px 0 12px;
+        color: #475569;
+      }}
+      h3 {{
+        margin: 0;
+        font-size: 16px;
+      }}
+      .muted, .meta {{
+        color: #64748b;
+        font-size: 13px;
+      }}
+      .header {{
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 18px;
+      }}
+      .row {{
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+      }}
+      .right {{
+        text-align: right;
+      }}
+      .summary {{
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 18px;
+      }}
+      .chips {{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }}
+      .chip {{
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        border: 1px solid #cbd5e1;
+        background: #f8fafc;
+      }}
+      .chip-highlighted {{
+        background: #eef2ff;
+        border-color: #c7d2fe;
+        color: #4338ca;
+      }}
+      .resume-item {{
+        border-bottom: 1px solid #f1f5f9;
+        padding: 12px 0;
+      }}
+      ul {{
+        margin: 10px 0 0 18px;
+        padding: 0;
+      }}
+      li {{
+        margin-bottom: 6px;
+      }}
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="header">
+        <h1>{full_name}</h1>
+        <div class="row">
+          <p>{current_role}</p>
+          <p class="meta right">{company_name}</p>
+        </div>
+        {f'<p class="meta">{language}</p>' if language else ''}
+      </header>
+
+      <section>
+        <h2>Summary</h2>
+        <div class="summary">{html.escape(summary)}</div>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {self._experience_html(ranked_experience)}
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <div class="chips">{self._skills_html(highlighted_skills, all_skills)}</div>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        {self._education_html(profile.get("resume_education"))}
+      </section>
+    </div>
+  </body>
+</html>"""
+
+    async def generate_tailored_resume(
+        self,
+        *,
+        user_id: str,
+        company_id: str,
+        job_id: str,
+    ) -> Dict[str, Any]:
+        ctx = await self._load_context(user_id=user_id, company_id=company_id, job_id=job_id)
+        cache_key = self._cache_key(
+            user_id=user_id,
+            company_id=company_id,
+            job_id=job_id,
+            content_fingerprint=ctx.content_fingerprint,
+        )
+        cached = self._cache_get(cache_key)
+        if cached:
+            return {**cached, "from_cache": True}
+
+        highlighted_skills, missing_skills = self._skill_overlap(ctx.profile, ctx.job)
+        ranked_experience = self._rank_experience(ctx.profile, ctx.job)
+        job_targets = self._job_skill_targets(ctx.job)
+        summary = await self._generate_summary(
+            profile=ctx.profile,
+            company=ctx.company,
+            job=ctx.job,
+            highlighted_skills=highlighted_skills,
+            ranked_experience=ranked_experience,
+        )
+        html_resume = self._render_html(
+            profile=ctx.profile,
+            company=ctx.company,
+            job=ctx.job,
+            summary=summary,
+            highlighted_skills=highlighted_skills,
+            ranked_experience=ranked_experience,
+        )
+        payload = {
+            "company_id": company_id,
+            "job_id": job_id,
+            "company_name": ctx.company.get("name"),
+            "job_title": ctx.job.get("title"),
+            "match_score": self._match_score(
+                job_targets=job_targets,
+                highlighted_skills=highlighted_skills,
+                ranked_experience=ranked_experience,
+                job=ctx.job,
+                profile=ctx.profile,
+            ),
+            "changes": self._changes(
+                ranked_experience=ranked_experience,
+                highlighted_skills=highlighted_skills,
+                missing_skills=missing_skills,
+            ),
+            "highlighted_skills": highlighted_skills,
+            "missing_skills": missing_skills,
+            "rendered_html": html_resume,
+            "from_cache": False,
+        }
+        self._cache_put(cache_key, payload)
+        return payload
+
+
+tailored_resume_service = TailoredResumeService()

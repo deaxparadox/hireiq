@@ -178,6 +178,41 @@ def test_missing_profile_fields_include_required_save_fields():
     assert "remote_preference" in missing_optional
 
 
+def test_final_save_email_uses_existing_profile_email_when_missing():
+    """Returning users should not be forced to re-provide an email we already have."""
+    voice_agent = _import_voice_agent()
+
+    resolved = voice_agent._resolve_resume_email_for_save(
+        provided_email="",
+        existing_profile_email="ritesh@realmail.com",
+    )
+
+    assert resolved == "ritesh@realmail.com"
+
+
+def test_final_save_email_rejects_synthetic_example_domain():
+    """Model-invented example.com emails should never be written to the profile."""
+    voice_agent = _import_voice_agent()
+
+    with pytest.raises(ValueError, match="real email"):
+        voice_agent._resolve_resume_email_for_save(
+            provided_email="ritesh@example.com",
+            existing_profile_email="",
+        )
+
+
+def test_final_save_email_prefers_existing_over_synthetic_generated_value():
+    """If a fake email appears while a real stored email exists, keep the stored value."""
+    voice_agent = _import_voice_agent()
+
+    resolved = voice_agent._resolve_resume_email_for_save(
+        provided_email="ritesh@example.com",
+        existing_profile_email="ritesh@realmail.com",
+    )
+
+    assert resolved == "ritesh@realmail.com"
+
+
 def test_placeholder_profile_does_not_use_returning_prompt():
     """Placeholder-only identity data should not trigger the returning-user prompt."""
     voice_agent = _import_voice_agent()

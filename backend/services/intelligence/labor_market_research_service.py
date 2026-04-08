@@ -20,6 +20,14 @@ from utils.db_auth import db_auth_manager
 logger = logging.getLogger(__name__)
 
 
+def _profession_entries(cache: Any) -> Dict[str, Any]:
+    return getattr(cache, "profession_taxonomy", {}).get("professions", {})
+
+
+def _industry_entries(cache: Any) -> Dict[str, Any]:
+    return getattr(cache, "industry_taxonomy", {}).get("industries", {})
+
+
 async def generate_labor_market_research(
     profile: Dict[str, Any],
 ) -> Dict[str, Any]:
@@ -66,7 +74,7 @@ async def generate_labor_market_research(
         normalized_role = target_role.lower().strip().replace(" ", "_").replace("-", "_")
         
         # Try to find profession in ontology
-        professions = cache.get("professions", {})
+        professions = _profession_entries(cache)
         if normalized_role in professions:
             profession_key = normalized_role
         else:
@@ -85,7 +93,7 @@ async def generate_labor_market_research(
         }
 
     # Get P->I edge weights (which industries employ this profession)
-    profession_data = cache.get("professions", {}).get(profession_key, {})
+    profession_data = _profession_entries(cache).get(profession_key, {})
     industry_weights = profession_data.get("industries", {})
 
     if not industry_weights:
@@ -106,7 +114,7 @@ async def generate_labor_market_research(
     top_industries = []
     recommended_categories = set()
 
-    industries = cache.get("industries", {})
+    industries = _industry_entries(cache)
 
     for industry_key, weight in sorted_industries:
         # Get industry display name
