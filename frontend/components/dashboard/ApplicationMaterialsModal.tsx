@@ -9,6 +9,8 @@ import {
   type CoverLetterSections,
   type CoverLetterTone,
   generateCoverLetter,
+  generateTailoredResume,
+  type TailoredResumeResponse,
 } from '@/lib/applicationMaterialsApi';
 import { debugError, debugLog } from '@/lib/debugLog';
 
@@ -63,6 +65,9 @@ export default function ApplicationMaterialsModal({
   const [isLoading, setIsLoading] = useState(false);
   const [activeSection, setActiveSection] = useState<CoverLetterSectionKey | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [resumeData, setResumeData] = useState<TailoredResumeResponse | null>(null);
+  const [resumeLoading, setResumeLoading] = useState(false);
+  const [resumeError, setResumeError] = useState<string | null>(null);
 
   const preview = useMemo(() => buildPreview(sections), [sections]);
 
@@ -74,6 +79,9 @@ export default function ApplicationMaterialsModal({
       setError(null);
       setIsLoading(false);
       setActiveSection(null);
+      setResumeData(null);
+      setResumeLoading(false);
+      setResumeError(null);
     }
   }, [isOpen]);
 
@@ -116,6 +124,42 @@ export default function ApplicationMaterialsModal({
       cancelled = true;
     };
   }, [isOpen, companyId, jobId, tone]);
+
+  useEffect(() => {
+    if (!isOpen || !companyId || !jobId) return;
+    let cancelled = false;
+    const activeCompanyId = companyId;
+    const activeJobId = jobId;
+
+    async function loadResume() {
+      try {
+        setResumeLoading(true);
+        setResumeError(null);
+        setResumeData(null);
+        const result = await generateTailoredResume({
+          companyId: activeCompanyId,
+          jobId: activeJobId,
+        });
+        if (cancelled) return;
+        setResumeData(result);
+      } catch (err) {
+        debugError('Failed to load tailored resume', err);
+        if (!cancelled) {
+          setResumeError(err instanceof ApiError ? err.message : 'Failed to generate tailored resume.');
+          setResumeData(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setResumeLoading(false);
+        }
+      }
+    }
+
+    loadResume();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, companyId, jobId]);
 
   if (!isOpen) return null;
 
@@ -183,6 +227,36 @@ export default function ApplicationMaterialsModal({
     URL.revokeObjectURL(url);
   };
 
+  const handleCopyResume = async () => {
+    if (!resumeData?.rendered_html) return;
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(resumeData.rendered_html, 'text/html');
+      await navigator.clipboard.writeText((doc.body.textContent || '').trim());
+      debugLog('Copied tailored resume preview');
+    } catch (err) {
+      debugError('Failed to copy tailored resume', err);
+      setResumeError('Failed to copy tailored resume.');
+    }
+  };
+
+  const handleDownloadResumePdf = () => {
+    if (!resumeData?.rendered_html) return;
+    const blob = new Blob([resumeData.rendered_html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const win = window.open(url, '_blank', 'noopener,noreferrer,width=900,height=1200');
+    if (!win) {
+      URL.revokeObjectURL(url);
+      setResumeError('Popup blocked while opening resume print preview.');
+      return;
+    }
+    win.focus();
+    window.setTimeout(() => {
+      win.print();
+      URL.revokeObjectURL(url);
+    }, 400);
+  };
+
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/40 p-4">
       <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl">
@@ -195,7 +269,7 @@ export default function ApplicationMaterialsModal({
               Application Materials
             </h2>
             <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-              Cover letter for <span className="font-medium">{jobTitle}</span> at{' '}
+              Cover letter and tailored resume for <span className="font-medium">{jobTitle}</span> at{' '}
               <span className="font-medium">{companyName}</span>
             </p>
           </div>
@@ -264,6 +338,12 @@ export default function ApplicationMaterialsModal({
           </div>
         )}
 
+        {resumeError && (
+          <div className="mx-6 mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            {resumeError}
+          </div>
+        )}
+
         <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[1.1fr_0.9fr]">
           <div className="min-h-0 overflow-y-auto border-r border-[var(--color-border)] px-6 py-5">
             {isLoading ? (
@@ -275,9 +355,7 @@ export default function ApplicationMaterialsModal({
               </div>
             ) : (
               <div className="space-y-5">
-                {(
-                  Object.keys(SECTION_LABELS) as CoverLetterSectionKey[]
-                ).map((key) => (
+                {(Object.keys(SECTION_LABELS) as CoverLetterSectionKey[]).map((key) => (
                   <section
                     key={key}
                     className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4"
@@ -314,20 +392,137 @@ export default function ApplicationMaterialsModal({
           </div>
 
           <div className="min-h-0 overflow-y-auto bg-[var(--color-background)] px-6 py-5">
-            <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-sm">
-              <h3 className="mb-4 text-sm font-semibold text-[var(--color-text-primary)]">
-                Full Preview
-              </h3>
-              <div className="space-y-4 text-sm leading-7 text-[var(--color-text-primary)]">
-                {preview ? (
-                  preview.split('\n\n').map((paragraph, index) => (
-                    <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>
-                  ))
+            <div className="space-y-5">
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-sm">
+                <div className="mb-4 flex items-start justify-between gap-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                      Tailored Resume
+                    </h3>
+                    <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+                      Generated from fresh profile, company, and job records.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleCopyResume}
+                      disabled={!resumeData?.rendered_html}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] disabled:opacity-50"
+                    >
+                      <Copy className="h-4 w-4" />
+                      Copy
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadResumePdf}
+                      disabled={!resumeData?.rendered_html}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] disabled:opacity-50"
+                    >
+                      <Download className="h-4 w-4" />
+                      Download PDF
+                    </button>
+                  </div>
+                </div>
+
+                {resumeLoading ? (
+                  <div className="flex min-h-[220px] items-center justify-center text-sm text-[var(--color-text-secondary)]">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating tailored resume...
+                  </div>
+                ) : resumeData ? (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[var(--color-accent-subtle)] px-3 py-1 text-sm font-semibold text-[var(--color-accent)]">
+                        Match score: {resumeData.match_score}
+                      </span>
+                      {resumeData.from_cache && (
+                        <span className="rounded-full border border-[var(--color-border)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">
+                          Cached
+                        </span>
+                      )}
+                    </div>
+
+                    {resumeData.highlighted_skills.length > 0 && (
+                      <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                          Highlighted skills
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {resumeData.highlighted_skills.map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded-full bg-[var(--color-accent-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--color-accent)]"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {resumeData.missing_skills.length > 0 && (
+                      <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                          Missing skills
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {resumeData.missing_skills.map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {resumeData.changes.length > 0 && (
+                      <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                          Changes made
+                        </p>
+                        <ul className="space-y-1 text-sm text-[var(--color-text-secondary)]">
+                          {resumeData.changes.map((change) => (
+                            <li key={change}>- {change}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white">
+                      <iframe
+                        title="Tailored resume preview"
+                        srcDoc={resumeData.rendered_html}
+                        sandbox=""
+                        className="h-[540px] w-full bg-white"
+                      />
+                    </div>
+                  </div>
                 ) : (
-                  <p className="text-[var(--color-text-secondary)]">
-                    Generate a cover letter to preview it here.
+                  <p className="text-sm text-[var(--color-text-secondary)]">
+                    Generate a tailored resume to preview it here.
                   </p>
                 )}
+              </div>
+
+              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-sm">
+                <h3 className="mb-4 text-sm font-semibold text-[var(--color-text-primary)]">
+                  Cover Letter Preview
+                </h3>
+                <div className="space-y-4 text-sm leading-7 text-[var(--color-text-primary)]">
+                  {preview ? (
+                    preview.split('\n\n').map((paragraph, index) => (
+                      <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>
+                    ))
+                  ) : (
+                    <p className="text-[var(--color-text-secondary)]">
+                      Generate a cover letter to preview it here.
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           </div>

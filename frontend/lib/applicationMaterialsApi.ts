@@ -17,6 +17,19 @@ export interface CoverLetterResponse {
   sections: CoverLetterSections;
 }
 
+export interface TailoredResumeResponse {
+  company_id: string;
+  job_id: string;
+  company_name?: string | null;
+  job_title?: string | null;
+  match_score: number;
+  changes: string[];
+  highlighted_skills: string[];
+  missing_skills: string[];
+  rendered_html: string;
+  from_cache: boolean;
+}
+
 export async function generateCoverLetter(params: {
   companyId: string;
   jobId: string;
@@ -32,6 +45,19 @@ export async function generateCoverLetter(params: {
       tone: params.tone,
       section_key: params.sectionKey,
       feedback: params.feedback ?? '',
+    }),
+  });
+}
+
+export async function generateTailoredResume(params: {
+  companyId: string;
+  jobId: string;
+}): Promise<TailoredResumeResponse> {
+  return apiClient<TailoredResumeResponse>('/api/application-materials/resume', {
+    method: 'POST',
+    body: JSON.stringify({
+      company_id: params.companyId,
+      job_id: params.jobId,
     }),
   });
 }
