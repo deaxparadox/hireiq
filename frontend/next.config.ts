@@ -8,6 +8,17 @@ const nextConfig: NextConfig = {
   devIndicators: {
     position: "top-right",
   },
+  images: {
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'api.dicebear.com',
+        pathname: '/**',
+      },
+    ],
+  },
 };
 
 // Sentry: source map upload and build-time instrumentation (uses SENTRY_AUTH_TOKEN when set)

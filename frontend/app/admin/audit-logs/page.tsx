@@ -181,7 +181,7 @@ function AuditLogsPage() {
               <button
                 onClick={fetchLogs}
                 disabled={loading}
-                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-lg transition-all active:scale-95 cursor-pointer"
+                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-xl transition-all active:scale-95 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={2} />
                 {loading ? 'Syncing...' : 'Sync Data'}
@@ -189,7 +189,7 @@ function AuditLogsPage() {
 
               <Link
                 href="/admin"
-                className="flex items-center justify-center h-8 gap-2 px-[18px] py-[9px] text-[14px] font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-lg shadow-sm transition-all active:scale-95 cursor-pointer"
+                className="flex items-center justify-center h-8 gap-2 px-[18px] py-[9px] text-[14px] font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2.5} />
                 <span>Back</span>

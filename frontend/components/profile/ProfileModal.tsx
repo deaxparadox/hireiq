@@ -729,7 +729,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
                 <button
                   onClick={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/?auth=signup'; }}
-                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
+                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
                   style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-family-card)' }}
                 >
                   <User className="w-4 h-4" />
@@ -737,7 +737,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 </button>
                 <button
                   onClick={() => { onClose(); window.location.href = '/app/chat'; }}
-                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
+                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
                   style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}
                 >
                   <MessageSquare className="w-4 h-4" />
