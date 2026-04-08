@@ -40,7 +40,9 @@ PHASE 3 REFACTOR:
 
 from graph.state import ConversationState
 from core.llm import llm
-from core.embeddings import get_embedding_generator
+# REMOVED: get_embedding_generator — not used in search retrieval or scoring.
+# Embeddings (core/embeddings.py) are used only in ontology_cache.py (fallback),
+# reference_resolver.py (multi-turn), and extraction_dimensions.py (parsing).
 from core.metrics import metrics_collector, track_node_execution
 from middleware.error_handler import get_error_handler
 from core.search_context import get_search_context
@@ -117,8 +119,6 @@ from graph.components.search.utils import (
     log_search_completion,
     MAX_FALLBACK_TERMS,
     JOB_LEVEL_CONSTRAINT_FIELDS,
-    calculate_semantic_similarity_batch,
-    build_semantic_query,
     # NOTE: normalize_company_name and deduplicate_companies imported from post_processing.py
 )
 
@@ -191,8 +191,9 @@ _escape_supabase_term = escape_supabase_term
 _build_text_fallback_conditions = build_text_fallback_conditions
 _log_search_context = log_search_context
 _log_search_completion = log_search_completion
-_calculate_semantic_similarity_batch = calculate_semantic_similarity_batch
-_build_semantic_query = build_semantic_query
+# REMOVED: _calculate_semantic_similarity_batch, _build_semantic_query aliases
+# These were never called in search_engine.py. The functions exist in utils.py
+# but are only used by scoring.py (dead code, not in production pipeline).
 # Phase 3: Filter aliases (now imported from filters.py)
 _apply_location_filter = apply_location_filter
 _apply_enriched_filters = apply_enriched_filters
@@ -230,10 +231,9 @@ _apply_cross_industry_filter_enrichment = apply_cross_industry_filter_enrichment
 # - _build_text_fallback_conditions -> build_text_fallback_conditions
 # - _log_search_context -> log_search_context
 # - _log_search_completion -> log_search_completion
-# - _calculate_semantic_similarity_batch -> calculate_semantic_similarity_batch
-# - _build_semantic_query -> build_semantic_query
+# REMOVED: _calculate_semantic_similarity_batch, _build_semantic_query (never called)
 #
-# Aliases are defined above for backward compatibility.
+# Remaining aliases are defined above for backward compatibility.
 
 # ============================================
 # ONTOLOGY-DRIVEN FALLBACK TERMS (MOVED TO UTILS.PY)
@@ -249,14 +249,13 @@ _apply_cross_industry_filter_enrichment = apply_cross_industry_filter_enrichment
 # See lines 146-157 for the backward compatibility alias definitions.
 
 # ============================================
-# SEMANTIC SIMILARITY SCORING (MOVED TO UTILS.PY)
+# SEMANTIC SIMILARITY SCORING (IN UTILS.PY — NOT USED IN PRODUCTION PIPELINE)
 # ============================================
-# REFACTOR PHASE 2: These functions have been moved to utils.py:
-# - _calculate_semantic_similarity_batch() -> utils.calculate_semantic_similarity_batch()
-# - _build_semantic_query() -> utils.build_semantic_query()
-# - SEMANTIC_SIMILARITY_WEIGHT -> utils.SEMANTIC_SIMILARITY_WEIGHT
-#
-# Aliases are defined at the top of this file for backward compatibility.
+# These functions exist in utils.py but are NOT called by any production code path:
+# - calculate_semantic_similarity_batch() — only used by scoring.py (dead code)
+# - build_semantic_query() — only used by scoring.py (dead code)
+# - SEMANTIC_SIMILARITY_WEIGHT — only used by scoring.py (dead code)
+# The production scoring path is apply_now_composite_scoring.py, not scoring.py.
 
 # ============================================
 # SUPABASE CLIENT MANAGEMENT

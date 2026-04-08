@@ -704,14 +704,12 @@ async def _search_companies_core(
     """
     Core company retrieval - used by both /chat and /browse.
 
-    This is the SHARED multi-strategy search cascade:
-    1. Exact match on runtime-translated jobs categories / O*NET
-    2. Fuzzy match on translated categories
-    3. Semantic search (if pgvector available)
-    4. LLM grounded search (fallback - skipped for browse mode)
+    This is the SHARED multi-strategy search cascade (all SQL, no vector search):
+    1. text_search — runtime-translated jobs categories / O*NET via ontology_translator
+    2. exact_match — same SQL approach, stricter (returns empty if no job-backed IDs)
+    3. fuzzy_match — LLM generates industry variations, translates to categories, then SQL
 
     CRITICAL: This function uses the SAME scoring logic for both modes.
-    The only difference is that LLM fallback may be skipped for browse.
 
     Returns:
         CoreSearchRetrieval with companies and metadata (hard_filter_fields, soft_preferences)

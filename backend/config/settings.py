@@ -253,10 +253,10 @@ class Settings(BaseSettings):
         """Skip LLM-based match reason generation in enrichment (saves ~14s)"""
         return os.getenv("SKIP_LLM_ENRICHMENT", "False").lower() == "true"
 
-    @property
-    def skip_semantic_search(self) -> bool:
-        """Skip embedding-based semantic search (saves ~8s)"""
-        return os.getenv("SKIP_SEMANTIC_SEARCH", "False").lower() == "true"
+    # REMOVED: skip_semantic_search — no semantic/vector search exists in retrieval.
+    # All 3 strategies (text_search, exact_match, fuzzy_match) are SQL queries.
+    # Embeddings (core/embeddings.py) are used only for ontology fallback,
+    # chat reference resolution, and extraction dimensions — not retrieval.
 
     @property
     def min_companies_for_context_tests(self) -> int:
