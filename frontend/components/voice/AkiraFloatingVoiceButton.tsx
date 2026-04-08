@@ -1,0 +1,202 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import Image from "next/image";
+import { MessageSquare, Mic, X, PhoneOff, Loader2 } from "lucide-react";
+import { useLiveKit } from "@/hooks/useLiveKit";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/components/ui/Toast";
+import { FluidOrb } from "./FluidOrb";
+import AudioVisualizer from "./AudioVisualizer";
+
+function generateUniqueRoomName(): string {
+  const prefix = "voice";
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+}
+
+export const AkiraFloatingVoiceButton: React.FC = () => {
+  const pathname = usePathname();
+  const { user, session } = useAuth();
+  const toast = useToast();
+  const {
+    room,
+    isConnected,
+    isConnecting,
+    error,
+    connect,
+    disconnect,
+    toggleMicrophone,
+    isMuted,
+    isSpeaking,
+    isAgentSpeaking,
+  } = useLiveKit();
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [showCallUI, setShowCallUI] = useState(false);
+  const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
+
+  // Hide on Landing (/), Explore pages (/app and /app/chat) and Profile page
+  const isExcludedPage = pathname === "/" || pathname === "/app" || pathname === "/app/chat" || pathname === "/app/profile";
+
+  // Only show for logged in users on non-excluded pages
+  if (!user || isExcludedPage) {
+    return null;
+  }
+
+  const handleToggleCall = async () => {
+    if (isConnected) {
+      try {
+        await disconnect();
+        setShowCallUI(false);
+        toast.success("Call Ended", "Voice session disconnected");
+      } catch (err) {
+        toast.error("Error", "Failed to end call");
+      }
+    } else {
+      if (!session?.access_token) {
+        toast.error("Authentication required", "Please sign in to talk to Akira.");
+        return;
+      }
+
+      setShowCallUI(true);
+      const uniqueRoom = generateUniqueRoomName();
+      try {
+        await connect(uniqueRoom);
+      } catch (err: any) {
+        setShowCallUI(false);
+        // Error is handled by useLiveKit and displayed via useEffect below if needed
+      }
+    }
+  };
+
+  return (
+    <div className="fixed bottom-8 right-8 z-[100] flex flex-col items-end gap-4">
+      {/* Call UI Overlay */}
+      <AnimatePresence>
+        {showCallUI && (isConnected || isConnecting) && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            className="mb-4 p-6 rounded-[32px] bg-white/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
+          >
+            <div className="flex justify-between w-full items-center mb-2">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[#3b82f6]">
+                {isConnecting ? "Connecting..." : "Live with Akira"}
+              </span>
+              <button 
+                onClick={() => {
+                  disconnect();
+                  setShowCallUI(false);
+                }}
+                className="p-1 hover:bg-black/5 rounded-full transition-colors"
+              >
+                <X className="w-4 h-4 text-gray-400" />
+              </button>
+            </div>
+
+            <div className="relative h-32 w-32 flex items-center justify-center scale-75">
+               <FluidOrb
+                isSpeaking={isSpeaking}
+                isAgentSpeaking={isAgentSpeaking}
+                audioLevel={isAgentSpeaking ? audioLevels.remoteLevel : audioLevels.micLevel}
+              />
+            </div>
+
+            {isConnected && (
+              <>
+                <div className="w-full">
+                  <AudioVisualizer
+                    room={room}
+                    isConnected={isConnected}
+                    onLevelsChange={setAudioLevels}
+                    showBars={false}
+                  />
+                </div>
+
+                <div className="flex items-center gap-4 mt-2">
+                   <button
+                    onClick={toggleMicrophone}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                      isMuted 
+                        ? "bg-red-500 text-white" 
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    }`}
+                  >
+                    <Mic className={`w-5 h-5 ${isMuted ? "opacity-100" : "opacity-70"}`} />
+                  </button>
+                  <button
+                    onClick={handleToggleCall}
+                    className="h-10 px-6 rounded-full bg-red-500 text-white font-medium flex items-center gap-2 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20"
+                  >
+                    <PhoneOff className="w-4 h-4" />
+                    <span className="text-sm">End</span>
+                  </button>
+                </div>
+              </>
+            )}
+
+            {isConnecting && (
+              <div className="flex flex-col items-center gap-2 py-4">
+                <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+                <p className="text-sm text-gray-500">Connecting to voice...</p>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* The Floating Button */}
+      <motion.button
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        onClick={handleToggleCall}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className={`relative group h-14 rounded-full flex items-center transition-all duration-500 ease-out shadow-lg overflow-hidden ${
+          isConnected 
+            ? "w-14 bg-white/90 backdrop-blur-md" 
+            : isHovered 
+              ? "px-4 w-44 bg-gradient-to-r from-[#2589C9] to-[#4296CD]" 
+              : "w-14 bg-[#2589C9]"
+        }`}
+      >
+        <div className="flex items-center justify-center w-14 h-14 shrink-0">
+          {isConnected ? (
+             <div className="relative flex h-3 w-3">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+            </div>
+          ) : (
+            <div className="relative w-8 h-8 flex items-center justify-center">
+              <Image 
+                src="/Twhite.png" 
+                alt="Akira" 
+                fill 
+                className="object-contain p-0.5"
+              />
+            </div>
+          )}
+        </div>
+
+        <AnimatePresence>
+          {isHovered && !isConnected && (
+            <motion.span
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 10 }}
+              className="text-white font-semibold whitespace-nowrap"
+            >
+              Talk to Akira
+            </motion.span>
+          )}
+        </AnimatePresence>
+
+        {/* Ambient Glow */}
+        <div className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-white`}></div>
+      </motion.button>
+    </div>
+  );
+};
