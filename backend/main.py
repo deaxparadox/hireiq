@@ -59,6 +59,7 @@ from routes import (
     resume_routes,
     core_routes,
     schema_routes,
+    billing_routes,
 )
 
 # Core imports
@@ -239,6 +240,7 @@ api_v1_router.include_router(user_routes.router)
 api_v1_router.include_router(resume_routes.router)
 api_v1_router.include_router(core_routes.router)
 api_v1_router.include_router(schema_routes.router)
+api_v1_router.include_router(billing_routes.router)
 
 app.include_router(api_v1_router)
 

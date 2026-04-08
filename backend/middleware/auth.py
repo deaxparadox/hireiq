@@ -30,6 +30,7 @@ PUBLIC_ROUTES = {
     "/apiv1/health",
     "/apiv1/ready",
     "/apiv1/livekit/health",
+    "/apiv1/api/billing/webhook",
     # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
 }
 

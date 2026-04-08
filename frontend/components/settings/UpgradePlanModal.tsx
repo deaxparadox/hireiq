@@ -1,11 +1,11 @@
-// frontend/components/settings/UpgradePlanModal.tsx
-// Full-screen upgrade plan modal matching ProfileModal structure
-
 "use client";
 
-import React, { useState } from 'react';
-import { X, Check, User, Users, Gift } from 'lucide-react';
-import { debugLog } from '../../lib/debugLog';
+import React, { useEffect, useMemo, useState } from 'react';
+import { X, Check, Gift, Loader2, CreditCard } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
+import { ApiError } from '@/lib/apiClient';
+import { BillingPlan, createBillingPortalSession, createCheckoutSession, getBillingStatus, type BillingStatus } from '@/lib/billingApi';
+import { debugError, debugLog } from '../../lib/debugLog';
 
 interface UpgradePlanModalProps {
   isOpen: boolean;
@@ -16,116 +16,88 @@ interface UpgradePlanModalProps {
   embedInPage?: boolean;
 }
 
-type PlanCategory = 'personal' | 'teams';
-
 interface Plan {
-  id: string;
+  id: BillingPlan;
   name: string;
-  price: number;
-  period: string;
+  priceLabel: string;
   description: string;
   features: string[];
   popular?: boolean;
-  buttonText: string;
-  buttonStyle: 'primary' | 'secondary';
-  footerNote?: string;
 }
 
-const PERSONAL_PLANS: Plan[] = [
+const PLANS: Plan[] = [
   {
-    id: 'pro',
-    name: 'Pro',
-    price: 15,
-    period: 'USD / month',
-    description: 'Unlock personal career coaching and unlimited searches.',
+    id: 'monthly',
+    name: 'Monthly',
+    priceLabel: '$29 / month',
+    description: 'Flexible monthly billing with full access to paid features.',
     popular: true,
-    buttonText: 'Upgrade to Pro',
-    buttonStyle: 'primary',
-    footerNote: 'Existing subscriber? See billing help',
     features: [
-      'Unlimited job searches',
-      '1-on-1 career coaching sessions',
-      'Personalized resume feedback',
-      'Interview preparation guides',
-      'Salary negotiation tips',
-      'Priority email support',
-      'Advanced company insights',
-      'Export search results',
+      'Voice onboarding access after trial',
+      'Browse, chat, save, and apply tools',
+      'Persona generation and market insights',
+      'Cover letter and resume tooling as it ships',
+      'Manage or cancel anytime in Stripe portal',
     ],
   },
   {
-    id: 'max',
-    name: 'Max',
-    price: 50,
-    period: 'USD / month',
-    description: 'Full access with dedicated career advisor support.',
-    buttonText: 'Upgrade to Max',
-    buttonStyle: 'secondary',
-    footerNote: 'For personal use only and subject to our policies',
+    id: 'annual',
+    name: 'Annual',
+    priceLabel: '$19 / month billed yearly',
+    description: 'Lower monthly cost with an annual commitment.',
     features: [
-      'Everything in Pro',
-      'Dedicated career advisor',
-      'Weekly check-in calls',
-      'Custom job search strategy',
-      'Direct recruiter introductions',
-      'LinkedIn profile optimization',
-      'Unlimited resume reviews',
-      'Priority support',
+      'Everything in Monthly',
+      'Best effective price for long-term users',
+      'Full subscription access restored immediately',
+      'Manage billing from the customer portal',
     ],
   },
-];
-
-const TEAMS_PLANS: Plan[] = [
-  {
-    id: 'team',
-    name: 'Team',
-    price: 25,
-    period: 'USD / user / month',
-    description: 'Career development tools for your entire team.',
-    popular: true,
-    buttonText: 'Get Started',
-    buttonStyle: 'primary',
-    footerNote: 'Minimum 3 users required',
-    features: [
-      'All Pro features for each user',
-      'Team analytics dashboard',
-      'Shared company watchlists',
-      'Admin controls & permissions',
-      'Bulk user management',
-      'Priority support',
-    ],
-  },
-  {
-    id: 'enterprise',
-    name: 'Enterprise',
-    price: 0,
-    period: 'Custom pricing',
-    description: 'Tailored solutions for large organizations.',
-    buttonText: 'Contact Sales',
-    buttonStyle: 'secondary',
-    footerNote: 'For organizations with 50+ employees',
-    features: [
-      'Everything in Team',
-      'Custom integrations',
-      'Dedicated account manager',
-      'SSO & advanced security',
-      'Custom reporting & analytics',
-      'SLA guarantees',
-      'Onboarding & training',
-      'API access',
-    ],
-  },
-];
-
-const TABS: { key: PlanCategory; label: string; icon: typeof User }[] = [
-  { key: 'personal', label: 'Personal', icon: User },
-  { key: 'teams', label: 'Teams', icon: Users },
 ];
 
 const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hideHeader, embedInPage }) => {
-  const [activeTab, setActiveTab] = useState<PlanCategory>('personal');
+  const searchParams = useSearchParams();
+  const [billingStatus, setBillingStatus] = useState<BillingStatus | null>(null);
+  const [isLoadingStatus, setIsLoadingStatus] = useState(true);
+  const [activeAction, setActiveAction] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const plans = activeTab === 'personal' ? PERSONAL_PLANS : TEAMS_PLANS;
+  const checkoutState = searchParams.get('checkout');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+
+    async function loadBillingStatus() {
+      try {
+        setIsLoadingStatus(true);
+        setError(null);
+        const status = await getBillingStatus();
+        if (!cancelled) {
+          setBillingStatus(status);
+        }
+      } catch (err) {
+        debugError('Failed to load billing status', err);
+        if (!cancelled) {
+          setError(err instanceof ApiError ? err.message : 'Failed to load billing status.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoadingStatus(false);
+        }
+      }
+    }
+
+    loadBillingStatus();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  const bannerMessage = useMemo(() => {
+    if (checkoutState === 'success') return 'Subscription started successfully. Billing status will refresh shortly.';
+    if (checkoutState === 'cancelled') return 'Checkout was cancelled. You can choose a plan anytime.';
+    return null;
+  }, [checkoutState]);
 
   if (!isOpen) return null;
 
@@ -159,61 +131,83 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
       </div>
       )}
 
-      {/* Tab Navigation */}
-      <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)]">
-        <nav className="flex px-4 sm:px-6 gap-1 overflow-x-auto" aria-label="Plan categories">
-          {TABS.map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setActiveTab(tab.key)}
-              className={`shrink-0 py-3.5 px-3 text-sm cursor-pointer font-medium rounded-t-lg transition-colors border-b-2 -mb-px flex items-center gap-2 ${
-                activeTab === tab.key
-                  ? 'border-[var(--color-accent)] text-[var(--color-accent)] bg-[var(--color-background)]'
-                  : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-border-light)]/50'
-              }`}
-            >
-              <tab.icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          ))}
-        </nav>
-      </div>
-
       {/* Main Content */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         <div className="shrink-0 w-full lg:w-72 p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-[var(--color-border)] bg-[var(--color-card)]">
           <h2 className="text-base font-semibold text-[var(--color-text-primary)] mb-1.5" style={{ fontFamily: 'var(--font-family-serif)' }}>
-            {activeTab === 'personal' ? 'Personal Plans' : 'Team Plans'}
+            Billing & Access
           </h2>
           <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">
-            {activeTab === 'personal'
-              ? 'Unlock your career potential with personalized coaching and unlimited searches.'
-              : 'Empower your team with collaborative career development tools.'}
+            After the 7-day trial, billing restores full access to the authenticated app experience.
           </p>
 
           <div className="p-4 rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] shadow-sm mb-5">
             <div className="flex items-center gap-2 mb-2">
               <Gift className="w-4 h-4 text-[var(--color-accent)]" />
-              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Free Tier</h3>
+              <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">Current Access</h3>
             </div>
-            <p className="text-sm text-[var(--color-text-secondary)]">
-              50 searches per month included. Upgrade for unlimited searches and personal career help.
-            </p>
+            {isLoadingStatus ? (
+              <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Loading billing status...
+              </div>
+            ) : (
+              <>
+                <p className="text-sm text-[var(--color-text-secondary)] capitalize">
+                  Status: {billingStatus?.subscription_status ?? 'unknown'}
+                </p>
+                {billingStatus?.trial_expires_at && (
+                  <p className="text-xs text-[var(--color-text-muted)] mt-2">
+                    Trial expires: {new Date(billingStatus.trial_expires_at).toLocaleDateString()}
+                  </p>
+                )}
+                {billingStatus?.current_period_end && (
+                  <p className="text-xs text-[var(--color-text-muted)] mt-2">
+                    Current period ends: {new Date(billingStatus.current_period_end).toLocaleDateString()}
+                  </p>
+                )}
+              </>
+            )}
           </div>
 
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Questions?{' '}
-            <a href="#" className="text-[var(--color-accent)] hover:underline focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-1 rounded">
-              Contact support
-            </a>
-          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                setActiveAction('portal');
+                setError(null);
+                const { url } = await createBillingPortalSession();
+                window.location.href = url;
+              } catch (err) {
+                debugError('Failed to open billing portal', err);
+                setError(err instanceof ApiError ? err.message : 'Failed to open billing portal.');
+              } finally {
+                setActiveAction(null);
+              }
+            }}
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--color-border)] text-sm font-medium text-[var(--color-text-primary)] bg-[var(--color-background)] hover:border-[var(--color-accent)]/40 transition-colors"
+          >
+            {activeAction === 'portal' ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+            Manage Billing
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="max-w-3xl mx-auto">
+            {bannerMessage && (
+              <div className="mb-5 rounded-xl border border-[var(--color-accent-light)] bg-[var(--color-accent-subtle)] px-4 py-3 text-sm text-[var(--color-text-primary)]">
+                {bannerMessage}
+              </div>
+            )}
+
+            {error && (
+              <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {error}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-              {plans.map((plan) => (
+              {PLANS.map((plan) => (
                 <div
                   key={plan.id}
                   className={`flex flex-col rounded-2xl border overflow-hidden transition-shadow hover:shadow-md ${
@@ -235,20 +229,9 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                     </div>
 
                     <div className="mb-4">
-                      {plan.price > 0 ? (
-                        <div className="flex items-baseline flex-wrap gap-1">
-                          <span className="text-2xl font-bold text-[var(--color-text-primary)]">
-                            ${plan.price}
-                          </span>
-                          <span className="text-sm text-[var(--color-text-secondary)]">
-                            {plan.period}
-                          </span>
-                        </div>
-                      ) : (
-                        <span className="text-lg font-semibold text-[var(--color-text-secondary)]">
-                          {plan.period}
-                        </span>
-                      )}
+                      <span className="text-lg font-semibold text-[var(--color-text-secondary)]">
+                        {plan.priceLabel}
+                      </span>
                     </div>
 
                     <p className="text-sm text-[var(--color-text-secondary)] mb-6 leading-relaxed">
@@ -274,43 +257,26 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
 
                     <button
                       type="button"
-                      onClick={() => {
-                        debugLog('Selected plan:', plan.id);
-                        onClose();
+                      onClick={async () => {
+                        try {
+                          setActiveAction(plan.id);
+                          setError(null);
+                          debugLog('Selected billing plan:', plan.id);
+                          const { url } = await createCheckoutSession(plan.id);
+                          window.location.href = url;
+                        } catch (err) {
+                          debugError('Failed to create checkout session', err);
+                          setError(err instanceof ApiError ? err.message : 'Failed to start checkout.');
+                        } finally {
+                          setActiveAction(null);
+                        }
                       }}
-                      className={`w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 ${
-                        plan.buttonStyle === 'primary'
-                          ? 'bg-[var(--color-accent)] text-white hover:opacity-90 shadow-sm cursor-pointer'
-                          : 'bg-[var(--color-background)] text-[var(--color-text-primary)] border cursor-pointer border-[var(--color-border)] hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)]/30'
-                      }`}
+                      disabled={activeAction !== null}
+                      className="w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-2 bg-[var(--color-accent)] text-white hover:opacity-90 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                     >
-                      {plan.buttonText}
+                      {activeAction === plan.id ? 'Opening checkout...' : `Choose ${plan.name}`}
                     </button>
                   </div>
-
-                  {plan.footerNote && (
-                    <div className="px-5 sm:px-6 py-3.5 border-t border-[var(--color-border)] bg-[var(--color-background)]">
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        {plan.footerNote.includes('billing') ? (
-                          <>
-                            Existing subscriber?{' '}
-                            <a href="#" className="text-[var(--color-accent)] underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-1 rounded">
-                              See billing help
-                            </a>
-                          </>
-                        ) : plan.footerNote.includes('policies') ? (
-                          <>
-                            For personal use only and subject to our{' '}
-                            <a href="#" className="text-[var(--color-accent)] underline hover:no-underline focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:ring-offset-1 rounded">
-                              policies
-                            </a>
-                          </>
-                        ) : (
-                          plan.footerNote
-                        )}
-                      </p>
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
