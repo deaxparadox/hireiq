@@ -128,7 +128,6 @@ async def run_background_assessment(
             **validated_scores,
             "evidence": json.dumps(evidence) if evidence else None,
             "confidence": confidence,
-            "assessment_summary": assessment_summary,
         }
         if resume_email:
             payload["resume_email"] = resume_email
