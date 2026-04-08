@@ -43,7 +43,7 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-4">
               <Link
-                href="/app"
+                href="/auth/signup"
                 className="rounded-xl font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
                 style={{
                   fontSize: '18px',
@@ -193,15 +193,15 @@ export default function LandingPage() {
             </p>
             <div className="pt-10">
               <Link
-                href="/app"
-                className="inline-flex items-center gap-4 px-12 py-6 bg-black text-white rounded-full font-semibold text-xl hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_20px_50px_rgba(0,0,0,0.2)] hover:shadow-[0_40px_80px_rgba(0,0,0,0.3)] group-hover/pipeline:translate-y-[-4px]"
+                href="/auth/signup"
+                className="inline-flex items-center gap-4 px-[18px] py-[9px] bg-black text-white rounded-xl font-semibold text-[14px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_20px_50px_rgba(0,0,0,0.2)] hover:shadow-[0_40px_80px_rgba(0,0,0,0.3)] group-hover/pipeline:translate-y-[-4px]"
               >
                 Launch Your Agent
                 <svg className="w-5 h-5 transition-transform group-hover/pipeline:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
               </Link>
             </div>
             
-            <div className="pt-32 grid grid-cols-2 md:grid-cols-4 gap-12 border-t border-black/10">
+            <div className="pt-32 grid grid-cols-2 md:grid-cols-3 gap-12 border-t border-black/10">
                <div className="space-y-2 group/stat cursor-default">
                   <p className="text-5xl font-normal font-serif transition-transform group-hover/stat:scale-110">10k+</p>
                   <p className="text-[10px] uppercase tracking-widest opacity-50 font-black">Companies Scanned</p>
@@ -213,10 +213,6 @@ export default function LandingPage() {
                <div className="space-y-2 group/stat cursor-default">
                   <p className="text-5xl font-normal font-serif transition-transform group-hover/stat:scale-110">24/7</p>
                   <p className="text-[10px] uppercase tracking-widest opacity-50 font-black">Market Vigilance</p>
-               </div>
-               <div className="space-y-2 group/stat cursor-default">
-                  <p className="text-5xl font-normal font-serif transition-transform group-hover/stat:scale-110">0</p>
-                  <p className="text-[10px] uppercase tracking-widest opacity-50 font-black">Cold Outreach</p>
                </div>
             </div>
           </div>

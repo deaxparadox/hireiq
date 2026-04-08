@@ -3,11 +3,7 @@
 import React, { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams, useRouter } from 'next/navigation';
-import LoginModal from '@/components/auth/LoginModal';
-import SignupModal from '@/components/auth/SignupModal';
-import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
-import UpdatePasswordModal from '@/components/auth/UpdatePasswordModal';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 
 export type LandingCurrentPage = 'home' | 'about';
@@ -18,20 +14,12 @@ interface LandingLayoutProps {
 }
 
 function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
-  const searchParams = useSearchParams();
   const router = useRouter();
   const { user } = useAuth();
-  const authMode = searchParams.get('auth'); // 'login' | 'signup'
-  const returnUrl = searchParams.get('returnUrl') || '/app';
-
-  const closeAuthModal = () => router.push('/');
-  const openLogin = () => router.push(returnUrl !== '/app' ? `/?auth=login&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=login');
-  const openSignup = () => router.push(returnUrl !== '/app' ? `/?auth=signup&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=signup');
-  const openForgotPassword = () => router.push(returnUrl !== '/app' ? `/?auth=forgot-password&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=forgot-password');
 
   const handlePasswordResetSuccess = () => {
     // Redirect to login after successful password update
-    router.push('/?auth=login');
+    router.push('/auth/login');
   };
 
   return (
@@ -79,11 +67,11 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           )}
           {!user ? (
             <>
-              <Link href="/?auth=login" className="text-[14px] no-underline leading-none font-medium" style={{ color: 'var(--landing-text)' }}>
+              <Link href="/auth/login" className="text-[14px] no-underline leading-none font-medium" style={{ color: 'var(--landing-text)' }}>
                 Sign in
               </Link>
               <Link
-                href="/app"
+                href="/auth/signup"
                 className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--landing-accent)',
@@ -125,30 +113,6 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       </header>
 
       {children}
-
-      <LoginModal
-        isOpen={authMode === 'login'}
-        onClose={closeAuthModal}
-        returnUrl={returnUrl}
-        onSwitchToSignup={openSignup}
-        onSwitchToForgotPassword={openForgotPassword}
-      />
-      <SignupModal
-        isOpen={authMode === 'signup'}
-        onClose={closeAuthModal}
-        returnUrl={returnUrl}
-        onSwitchToLogin={openLogin}
-      />
-      <ForgotPasswordModal
-        isOpen={authMode === 'forgot-password'}
-        onClose={closeAuthModal}
-        onBackToLogin={openLogin}
-      />
-      <UpdatePasswordModal
-        isOpen={authMode === 'update-password'}
-        onClose={closeAuthModal}
-        onSuccess={handlePasswordResetSuccess}
-      />
 
       <footer
         className="landing-footer-bg shrink-0 min-[900px]:bg-transparent min-[900px]:border-t"
