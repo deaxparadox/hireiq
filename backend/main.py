@@ -125,6 +125,7 @@ from slowapi.errors import RateLimitExceeded
 from middleware.rate_limit import limiter, GlobalRateLimitMiddleware, rate_limit_exceeded_handler
 from middleware.security_headers import SecurityHeadersMiddleware
 from middleware.request_size import RequestSizeMiddleware
+from middleware.subscription import SubscriptionMiddleware
 
 # Import ontology system for profession detection
 from ontologies.schema_manager import CrossIndustrySchemaManager
@@ -211,6 +212,7 @@ app.add_middleware(
 )
 app.add_middleware(GlobalRateLimitMiddleware)  # 100 req/min per IP
 app.add_middleware(ErrorHandlerMiddleware)
+app.add_middleware(SubscriptionMiddleware)
 app.add_middleware(AuthenticationMiddleware)
 
 # SEC-3: OptionsPreflightMiddleware removed - CORSMiddleware handles OPTIONS with correct origins

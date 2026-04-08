@@ -20,6 +20,49 @@ from config.settings import settings
 
 logger = logging.getLogger(__name__)
 
+# All API routes are under /apiv1 prefix (nginx + FastAPI api_v1_router)
+# Root /health is used by load balancers and unit tests
+PUBLIC_ROUTES = {
+    "/",
+    "/health",
+    "/apiv1",
+    "/apiv1/",
+    "/apiv1/health",
+    "/apiv1/ready",
+    "/apiv1/livekit/health",
+    # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
+}
+
+# SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
+# 3h-1: Browse stays free forever for anonymous landing-page Explore.
+OPTIONAL_AUTH_ROUTES = {
+    "/apiv1/chat/initialize",          # Initialize can work without auth (creates anon session)
+    "/apiv1/api/feedback",             # Anonymous feedback allowed
+    "/apiv1/portfolio/templates",      # Template list is public reference data
+    "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
+    "/apiv1/api/schema/industries",    # Industry list is public reference data
+    "/apiv1/api/schema/normalize",     # Normalization is public reference data
+    "/apiv1/auth/session",             # SEC-4: Session creation endpoint (needs JWT in body)
+    "/apiv1/auth/session/verify",      # SEC-4: Session verification (will check cookie)
+    "/apiv1/api/companies/browse",     # 3h-1: Free Explore search remains anonymous
+}
+
+
+def is_public_route(path: str) -> bool:
+    """Return True when the request path is fully public."""
+    return path in PUBLIC_ROUTES
+
+
+def is_optional_auth_route(path: str) -> bool:
+    """Return True when auth is optional for the request path."""
+    return path in OPTIONAL_AUTH_ROUTES
+
+
+def is_auth_exempt_route(path: str) -> bool:
+    """Return True when the route should bypass strict auth enforcement."""
+    return is_public_route(path) or is_optional_auth_route(path)
+
+
 # JWKS cache lifespan: 24 hours (refresh so key rotation is picked up)
 JWKS_CACHE_LIFESPAN_SEC = 86400
 
@@ -191,33 +234,8 @@ jwt_validator = SupabaseJWTValidator()
 class AuthenticationMiddleware(BaseHTTPMiddleware):
     """Middleware to handle JWT authentication"""
 
-    # All API routes are under /apiv1 prefix (nginx + FastAPI api_v1_router)
-    # Root /health is used by load balancers and unit tests
-    PUBLIC_ROUTES = {
-        "/",
-        "/health",
-        "/apiv1",
-        "/apiv1/",
-        "/apiv1/health",
-        "/apiv1/ready",
-        "/apiv1/livekit/health",
-        # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
-    }
-
-    # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
-    OPTIONAL_AUTH_ROUTES = {
-        "/apiv1/chat/initialize",         # Initialize can work without auth (creates anon session)
-        "/apiv1/api/feedback",            # Anonymous feedback allowed
-        "/apiv1/portfolio/templates",     # Template list is public reference data
-        "/apiv1/portfolio/field-mappings", # Field mappings are public reference data
-        "/apiv1/api/schema/industries",   # Industry list is public reference data
-        "/apiv1/api/schema/normalize",    # Normalization is public reference data
-        "/apiv1/auth/session",            # SEC-4: Session creation endpoint (needs JWT in body)
-        "/apiv1/auth/session/verify",     # SEC-4: Session verification (will check cookie)
-    }
-
     async def dispatch(self, request: Request, call_next):
-        if request.url.path in self.PUBLIC_ROUTES:
+        if is_public_route(request.url.path):
             return await call_next(request)
 
         # CORS preflight: browser sends OPTIONS without Authorization; let it through so CORS can respond with 200 + headers
@@ -263,7 +281,7 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
 
         # SEC-9: Removed /apiv1/chat wildcard and /apiv1/api/ wildcard
         # Only explicit routes in OPTIONAL_AUTH_ROUTES are now optional-auth
-        if request.url.path in self.OPTIONAL_AUTH_ROUTES:
+        if is_optional_auth_route(request.url.path):
             request.state.user = user
             request.state.authenticated = user is not None
             return await call_next(request)

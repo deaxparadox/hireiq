@@ -135,6 +135,11 @@ class Settings(BaseSettings):
     # Feature Flags for UI Elements
     enable_graph_enrich: bool = os.getenv("ENABLE_GRAPH_ENRICH", "True").lower() == "true"
 
+    @property
+    def subscription_gating_enabled(self) -> bool:
+        """Enable paid-access gating for authenticated app features."""
+        return os.getenv("SUBSCRIPTION_GATING_ENABLED", "False").lower() == "true"
+
     # ==========================================================================
     # GRAPH RANKING FEATURE FLAGS (Week 1: Ontology-Powered Ranking)
     # ==========================================================================
