@@ -4,7 +4,7 @@
 import logging
 from typing import Annotated, Any, Dict
 
-from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, HTTPException, Request, Response, UploadFile
 from pydantic import BaseModel, Field
 
 from middleware.auth import get_current_user
@@ -128,3 +128,31 @@ async def apply_resume_merge(request: Request, body: ApplyResumeMergeBody):
 
     schedule_match_warm(user.id)
     return {"success": True}
+
+
+@router.get("/user/raw-cv")
+async def download_raw_cv(request: Request):
+    """Download stored raw CV text as a plain-text file."""
+    user = get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    profile = await get_user_profile(user.id)
+    if not profile:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    raw_cv_text = str(profile.get("raw_cv_text") or "").strip()
+    if not raw_cv_text:
+        raise HTTPException(status_code=404, detail="No raw CV is available for download")
+
+    filename = str(profile.get("raw_cv_filename") or "resume").strip() or "resume"
+    safe_base = filename.rsplit(".", 1)[0].strip() or "resume"
+    download_name = f"{safe_base}-raw.txt"
+
+    return Response(
+        content=raw_cv_text,
+        media_type="text/plain; charset=utf-8",
+        headers={
+            "Content-Disposition": f'attachment; filename="{download_name}"',
+        },
+    )

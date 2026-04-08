@@ -9,9 +9,12 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
   ArrowPathIcon,
+  ArrowDownTrayIcon,
 } from '@heroicons/react/24/outline';
 import { useToast } from '../ui/Toast';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { getAuthHeaders } from '@/lib/authHeaders';
+import { API_URL } from '@/lib/config';
 
 // Types for resume data structures
 interface Education {
@@ -93,6 +96,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const [uploadStatus, setUploadStatus] = React.useState<CvUploadStatus>('idle');
   const [uploadMessage, setUploadMessage] = React.useState('');
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
+  const [isDownloadingRawCv, setIsDownloadingRawCv] = React.useState(false);
   const savedResumeFilename = String(
     profileData.raw_cv_filename || profileData.resume_file_name || ''
   ).trim();
@@ -346,6 +350,57 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     }
   };
 
+  const downloadRawCv = async () => {
+    if (!savedRawCvLength) {
+      toast.info('No raw CV available', 'Upload and save a resume before downloading raw CV text.');
+      return;
+    }
+
+    setIsDownloadingRawCv(true);
+    try {
+      const response = await fetch(`${API_URL}/user/raw-cv`, {
+        method: 'GET',
+        headers: getAuthHeaders(),
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        let message = `HTTP ${response.status}`;
+        try {
+          const body = await response.json();
+          if (typeof body?.detail === 'string') {
+            message = body.detail;
+          }
+        } catch {
+          try {
+            message = await response.text();
+          } catch {
+            // ignore
+          }
+        }
+        throw new Error(message);
+      }
+
+      const blob = await response.blob();
+      const disposition = response.headers.get('content-disposition') || '';
+      const match = disposition.match(/filename="([^"]+)"/i);
+      const fallback = `${(savedResumeFilename || 'resume').replace(/\.[^.]+$/, '') || 'resume'}-raw.txt`;
+      const filename = match?.[1] || fallback;
+
+      const url = window.URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = filename;
+      anchor.click();
+      window.URL.revokeObjectURL(url);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : 'Failed to download raw CV';
+      toast.error('Raw CV download failed', message);
+    } finally {
+      setIsDownloadingRawCv(false);
+    }
+  };
+
   const onDropZone = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -393,26 +448,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               placeholder="your@email.com"
             />
           </div>
-          <div>
-            <label className={labelClass}>Phone</label>
-            <input
-              type="tel"
-              className={inputClass}
-              value={profileData.resume_phone || ''}
-              onChange={(e) => onFieldChange('resume_phone', e.target.value)}
-              placeholder="+1 234 567 8900"
-            />
-          </div>
-          <div>
-            <label className={labelClass}>LinkedIn URL</label>
-            <input
-              type="url"
-              className={inputClass}
-              value={profileData.resume_linkedin || ''}
-              onChange={(e) => onFieldChange('resume_linkedin', e.target.value)}
-              placeholder="https://linkedin.com/in/yourprofile"
-            />
-          </div>
         </div>
       </div>
 
@@ -434,6 +469,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   Parsed resume fields below were derived from this file.
                   {savedRawCvLength > 0 ? ` Raw text is stored for later document generation (${savedRawCvLength.toLocaleString()} characters).` : ''}
                 </p>
+                {savedRawCvLength > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => void downloadRawCv()}
+                    disabled={isDownloadingRawCv}
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
+                  >
+                    {isDownloadingRawCv ? (
+                      <ArrowPathIcon className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ArrowDownTrayIcon className="h-4 w-4" />
+                    )}
+                    Download raw CV text
+                  </button>
+                )}
               </div>
             </div>
           </div>
