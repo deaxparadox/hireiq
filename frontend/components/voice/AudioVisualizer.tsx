@@ -11,12 +11,7 @@ interface AudioVisualizerProps {
   showBars?: boolean;
 }
 
-export default function AudioVisualizer({
-  room,
-  isConnected,
-  onLevelsChange,
-  showBars = true,
-}: AudioVisualizerProps) {
+export default function AudioVisualizer({ room, isConnected, onLevelsChange, showBars = true }: AudioVisualizerProps) {
   const audioContextRef = useRef<AudioContext | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const micAnalyserRef = useRef<AnalyserNode | null>(null);
@@ -338,9 +333,7 @@ export default function AudioVisualizer({
     };
   }, []);
 
-  if (!showBars) {
-    return null;
-  }
+  if (!showBars) return null;
 
   return (
     <div className="flex justify-between gap-6">

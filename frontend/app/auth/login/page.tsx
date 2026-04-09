@@ -8,12 +8,14 @@ import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, LockIcon, ArrowLeft } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
+import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 
 function LoginContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
 
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
@@ -47,39 +49,47 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative" style={{ backgroundColor: '#FFFFFF' }}>
-      {/* Header elements */}
-      <div className="absolute top-8 left-8 flex items-center gap-3">
-        <Link 
-          href="/" 
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-[#2589C9]/10 to-[#2589C9]/30 backdrop-blur-xl border border-[#2589C9]/20 shadow-sm hover:scale-100 cursor-pointer active:scale-95 transition-all group"
-          aria-label="Go to home"
-        >
-          <ArrowLeft size={14} className="text-[#1a1a1a] transition-transform group-hover:-translate-x-0.5" />
-        </Link>
+    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative" style={{ backgroundColor: '#FAFAFA' }}>
+      {/* Header element - Logo */}
+      <div className="absolute top-8 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0">
         <Link href="/">
-           <Image src="/Trajectry.png" alt="Trajectry" width={90} height={28} className="h-12 w-auto transition-all" />
+           <Image src="/Trajectry.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
         </Link>
       </div>
       
-      <main className="w-full max-w-[480px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="mb-12">
-          {/* Logo or small indicator could go here if needed, but for now we'll just use spacing */}
+      <main className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+        
+        {/* Title and Subheading */}
+        <div className="text-center mb-10">
+          <div className="flex justify-center mb-4">
+             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
+                <Image 
+                  src="/akira.png" 
+                  alt="Akira" 
+                  width={64} 
+                  height={64}
+                  className="object-cover"
+                />
+             </div>
+          </div>
+          <h1 className="text-[32px] font-bold text-[#1a1a1a] mb-3 tracking-tight">
+            Welcome back
+          </h1>
+          <p className="text-[15px] text-[#444444] font-medium max-w-[400px] mx-auto leading-relaxed px-4">
+            Sign in to view your latest matches and continue your conversations with Trajectry.
+          </p>
         </div>
 
         {/* Login Card */}
-        <div className="w-full bg-white rounded-[32px] p-8 shadow-[0_8px_40px_rgb(0,0,0,0.20)]">
-          <h2 className="text-[20px] font-bold text-[#1a1a1a] mb-8 text-center uppercase tracking-[0.15em] text-[12px]" style={{ fontFamily: 'var(--font-family-system)' }}>
-             Sign in
-          </h2>
-
+        <div className="w-full bg-white rounded-[32px] p-6 md:p-10 shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-[#f0f0f0]">
+          
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-semibold text-center">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-4">
               {/* Email */}
               <div className="relative group">
@@ -88,7 +98,7 @@ function LoginContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="w-full px-5 py-4 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium placeholder:text-gray-400"
+                  className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#0A66C2]/20 focus:border-[#0A66C2] transition-all text-[15px] font-medium placeholder:text-gray-400"
                   required
                 />
               </div>
@@ -100,15 +110,26 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full px-5 py-4 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium placeholder:text-gray-400"
+                  className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium placeholder:text-gray-400"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-2"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-2 cursor-pointer transition-colors"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+
+              {/* Forgot Password Link */}
+              <div className="flex justify-end pr-1">
+                <button
+                  type="button"
+                  onClick={() => setIsForgotPasswordOpen(true)}
+                  className="text-[13px] font-bold text-[#2589C9] hover:underline underline-offset-4"
+                >
+                  Forgot password?
                 </button>
               </div>
             </div>
@@ -116,35 +137,43 @@ function LoginContent() {
             <button
               type="submit"
               disabled={isSubmitting || !email || !password}
-              className="w-full py-4 bg-black hover:bg-[#2589C9] text-white rounded-xl font-bold text-[16px] transition-all shadow-sm hover:shadow-md disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
+              className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[16px] transition-all shadow-sm active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
             >
-              {isSubmitting ? <Spinner size="sm" /> : "Continue with email"}
+              {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
             </button>
           </form>
+
+          <div className="mt-8 pt-8 border-t border-[#f0f0f0] text-center">
+             <p className="text-[14px] text-[#444444]">
+               Don't have an account?{' '}
+               <Link href="/auth/signup" className="text-[#2589C9] font-bold hover:underline">
+                 Create profile
+               </Link>
+             </p>
+          </div>
         </div>
 
-        <div className="mt-10 text-center space-y-4">
-           <p className="text-[14px] text-gray-500">
-             Don't have an account?{' '}
-             <Link href="/auth/signup" className="text-[#2589C9] font-bold hover:underline underline-offset-4">
-               Create profile
-             </Link>
+        {/* Footer */}
+        <div className="mt-8 text-center">
+           <p className="text-[12px] text-gray-400">
+             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
            </p>
-           
-           <div className="flex items-center justify-center gap-4 text-[12px] text-gray-400">
-             <Link href="/terms" className="hover:text-gray-600">Terms</Link>
-             <span>and</span>
-             <Link href="/privacy" className="hover:text-gray-600">Privacy Policy</Link>
-           </div>
         </div>
       </main>
+
+      {/* Forgot Password Modal */}
+      <ForgotPasswordModal 
+        isOpen={isForgotPasswordOpen} 
+        onClose={() => setIsForgotPasswordOpen(false)} 
+        onBackToLogin={() => setIsForgotPasswordOpen(false)}
+      />
     </div>
   );
 }
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center"><Spinner /></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center"><Spinner /></div>}>
       <LoginContent />
     </Suspense>
   );

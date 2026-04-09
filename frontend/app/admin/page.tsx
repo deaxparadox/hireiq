@@ -119,72 +119,9 @@ export default function AdminDashboard() {
     return 'Good evening';
   };
 
-  // Show loading while auth is being checked
-  if (authLoading || !authChecked) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-6 text-center">
-          <LoadingSpinner text="Connecting to Command Center..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-[var(--color-accent)]" />
-        </div>
-      </div>
-    );
-  }
-
-  if (userRole !== 'admin') {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="flex flex-col items-center gap-4 text-center max-w-md p-8 border border-gray-200 rounded-2xl bg-white shadow-sm">
-          <Shield className="w-8 h-8 text-red-500" strokeWidth={1.5} />
-          <h2 className="text-lg font-semibold tracking-wide text-gray-900">Clearance Required</h2>
-          <p className="text-sm text-gray-500">Access denied. Your credentials do not possess the required clearance level for this sector.</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans selection:bg-[var(--color-accent)]/20">
-      <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Header */}
-        <header className="sticky top-0 bg-white border-b border-gray-200 z-50">
-          <div className="max-w-full mx-auto px-6 h-16 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Link href="/" className="flex items-center">
-                <Image
-                  src="/Tlogo1.png"
-                  alt="Trajectry Logo"
-                  width={28}
-                  height={28}
-                  className="w-10 h-10 object-contain hover:opacity-90 transition-opacity"
-                  priority
-                />
-              </Link>
-              <div className="h-4 w-px bg-gray-300" />
-              <h1 className="section-header-title">Admin Dashboard</h1>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <button
-                onClick={fetchAnalytics}
-                disabled={loading}
-                className="flex items-center justify-center h-8 gap-2 px-3 text-xs font-medium text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 border border-gray-200 rounded-xl transition-all active:scale-95 cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} strokeWidth={2} />
-                {loading ? 'Syncing...' : 'Sync Data'}
-              </button>
-
-              <Link
-                href="/app"
-                className="flex items-center justify-center h-8 gap-2 px-[18px] py-[9px] text-[14px] font-medium text-white bg-[var(--color-accent)] hover:opacity-90 border border-transparent rounded-xl shadow-sm transition-all active:scale-95 cursor-pointer"
-              >
-                <span>Exit Admin</span>
-                <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.5} />
-              </Link>
-            </div>
-          </div>
-        </header>
-
-        <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-10">
+    <div className="flex-1">
+      <main className="max-w-7xl w-full mx-auto px-6 py-10">
           {/* Error Banner */}
           {error && (
             <div className="mb-8 p-4 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3 shadow-sm">
@@ -422,6 +359,5 @@ export default function AdminDashboard() {
           )}
         </main>
       </div>
-    </div>
-  );
-}
+    );
+  }

@@ -10,6 +10,10 @@ import {
   ExclamationTriangleIcon,
   ArrowPathIcon,
   ArrowDownTrayIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  DocumentTextIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useToast } from '../ui/Toast';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -98,12 +102,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const [uploadStatus, setUploadStatus] = React.useState<CvUploadStatus>('idle');
   const [uploadMessage, setUploadMessage] = React.useState('');
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
+  const [recentUploadName, setRecentUploadName] = React.useState('');
   const [isDownloadingRawCv, setIsDownloadingRawCv] = React.useState(false);
   const savedResumeFilename = String(
     profileData.raw_cv_filename || profileData.resume_file_name || ''
   ).trim();
   const savedRawCvLength =
     typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text.trim().length : 0;
+  const [showRawCvPreview, setShowRawCvPreview] = React.useState(false);
 
   // Local state for skills input to allow free typing with spaces
   const [skillsInput, setSkillsInput] = React.useState<string>('');
@@ -336,6 +342,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       }
       const n = countParsedResumeFields(parsed);
       setParsedFieldCount(n);
+      setRecentUploadName(file.name);
       setUploadStatus('success');
       setUploadMessage(
         n > 0
@@ -470,138 +477,188 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
             <div className="flex items-start gap-3">
               <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden />
-              <div>
+              <div className="flex-1">
                 <p className="text-sm font-semibold text-emerald-800">Saved CV on file</p>
                 <p className="text-sm text-emerald-700 break-all">{savedResumeFilename}</p>
                 <p className="mt-1 text-xs text-emerald-700/80">
                   Parsed resume fields below were derived from this file.
-                  {savedRawCvLength > 0 ? ` Raw text is stored for later document generation (${savedRawCvLength.toLocaleString()} characters).` : ''}
+                  {savedRawCvLength > 0 ? ` Document is stored for context.` : ''}
                 </p>
-                {savedRawCvLength > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => void downloadRawCv()}
-                    disabled={isDownloadingRawCv}
-                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
-                  >
-                    {isDownloadingRawCv ? (
-                      <ArrowPathIcon className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <ArrowDownTrayIcon className="h-4 w-4" />
-                    )}
-                    Download raw CV text
-                  </button>
-                )}
-                {savedRawCvLength > 0 && (
-                  <div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-                      Raw resume text
-                    </p>
-                    <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-emerald-900">
-                      {profileData.raw_cv_text}
-                    </pre>
-                  </div>
-                )}
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {savedRawCvLength > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowRawCvPreview(!showRawCvPreview)}
+                      className="inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 transition-all hover:bg-emerald-100 active:scale-95"
+                    >
+                      {showRawCvPreview ? <EyeSlashIcon className="h-3.5 w-3.5" /> : <EyeIcon className="h-3.5 w-3.5" />}
+                      {showRawCvPreview ? 'Hide document' : 'View document'}
+                    </button>
+                  )}
+                  {savedRawCvLength > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => void downloadRawCv()}
+                      disabled={isDownloadingRawCv}
+                      className="inline-flex items-center gap-2 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-bold text-emerald-800 transition-all hover:bg-emerald-100 active:scale-95 disabled:opacity-60"
+                    >
+                      {isDownloadingRawCv ? (
+                        <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <ArrowDownTrayIcon className="h-3.5 w-3.5" />
+                      )}
+                      Download as text
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         )}
-        <div
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
-          }}
-          onDragOver={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-          }}
-          onDrop={onDropZone}
-          className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-            uploadStatus === 'success'
-              ? 'border-emerald-400/70 bg-emerald-50/40 dark:bg-emerald-950/20'
-              : uploadStatus === 'error'
+
+        {/* Document Preview Window */}
+        {showRawCvPreview && profileData.raw_cv_text && (
+          <div className="mb-8 overflow-hidden rounded-2xl border border-gray-200 bg-[#FAFAFA] shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300">
+            <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50/80 px-5 py-3.5">
+              <div className="flex items-center gap-2">
+                <DocumentTextIcon className="h-4 w-4 text-gray-500" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Document Reader</span>
+              </div>
+              <button 
+                onClick={() => setShowRawCvPreview(false)}
+                className="text-gray-400 hover:text-gray-600"
+              >
+                <XMarkIcon className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="relative max-h-[600px] overflow-y-auto bg-white p-8 md:p-12">
+              {/* Paper effect */}
+              <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-[#1a1a1a] whitespace-pre-wrap">
+                {profileData.raw_cv_text}
+              </div>
+              
+              {/* Decorative side margins */}
+              <div className="absolute left-0 top-0 h-full w-4 bg-gray-50/30 border-r border-gray-100/50"></div>
+              <div className="absolute right-0 top-0 h-full w-4 bg-gray-50/30 border-l border-gray-100/50"></div>
+            </div>
+          </div>
+        )}
+        {uploadStatus === 'success' ? (
+          <div className="space-y-4">
+            {/* AI-Generated Success Card */}
+            <div className="relative overflow-hidden rounded-2xl border border-emerald-100 bg-white p-6 shadow-[0_4px_20px_rgba(16,185,129,0.08)] animate-in fade-in zoom-in-95 duration-500">
+              {/* Subtle AI gradient background */}
+              <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-emerald-500/5 blur-3xl" />
+              <div className="absolute -left-8 -bottom-8 h-32 w-32 rounded-full bg-blue-500/5 blur-3xl" />
+              
+              <div className="relative flex items-center gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-0.5">
+                    <p className="text-sm font-bold text-[#1a1a1a]">File Processed Successfully</p>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[10px] font-black uppercase tracking-widest text-emerald-700">AI Verified</span>
+                  </div>
+                  <p className="text-xs text-emerald-700/80 truncate font-medium">{recentUploadName}</p>
+                </div>
+              </div>
+              
+
+              <div className="mt-4 pt-4 border-t border-emerald-50">
+                <p className="text-[11px] text-[#444444] leading-relaxed">
+                  Your CV has been parsed and applied to the fields below. Please review before saving.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => resetCvUploadUi()}
+                className="flex items-center gap-2 text-[13px] font-bold text-[#444444] hover:text-[#1a1a1a] transition-all group"
+              >
+                <div className="p-1.5 rounded-lg border border-gray-200 bg-white group-hover:border-gray-300 transition-colors">
+                  <DocumentArrowUpIcon className="w-3.5 h-3.5" />
+                </div>
+                Upload a new resume
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
+            }}
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDrop={onDropZone}
+            className={`border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
+              uploadStatus === 'error'
                 ? 'border-red-300 dark:border-red-800 bg-red-50/30 dark:bg-red-950/10'
                 : 'border-[var(--color-border)] hover:border-[var(--color-accent-light)]'
-          }`}
-        >
-          {uploadStatus === 'uploading' && (
-            <>
-              <ArrowPathIcon className="w-10 h-10 text-[var(--color-accent)] mx-auto mb-3 animate-spin" aria-hidden />
-              <p className="text-sm font-medium text-[var(--color-text-primary)] mb-1">Parsing your CV…</p>
-              <p className="text-xs text-[var(--color-text-secondary)]">This usually takes a few seconds</p>
-            </>
-          )}
+            }`}
+          >
+            {uploadStatus === 'uploading' && (
+              <>
+                <ArrowPathIcon className="w-10 h-10 text-[var(--color-accent)] mx-auto mb-3 animate-spin" aria-hidden />
+                <p className="text-sm font-medium text-[var(--color-text-primary)] mb-1">Parsing your CV…</p>
+                <p className="text-xs text-[var(--color-text-secondary)]">This usually takes a few seconds</p>
+              </>
+            )}
 
-          {uploadStatus === 'success' && (
-            <>
-              <CheckCircleIcon className="w-10 h-10 text-emerald-600 dark:text-emerald-400 mx-auto mb-3" aria-hidden />
-              <p className="text-sm font-medium text-emerald-800 dark:text-emerald-200 mb-1">
-                {parsedFieldCount > 0
-                  ? `Parsed ${parsedFieldCount} field group${parsedFieldCount === 1 ? '' : 's'} from your CV`
-                  : 'CV processed'}
-              </p>
-              <p className="text-xs text-[var(--color-text-secondary)] mb-4">{uploadMessage}</p>
-              <button
-                type="button"
-                onClick={() => resetCvUploadUi()}
-                className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+            {uploadStatus === 'error' && (
+              <>
+                <ExclamationTriangleIcon className="w-10 h-10 text-red-600 dark:text-red-400 mx-auto mb-3" aria-hidden />
+                <p className="text-sm font-medium text-red-800 dark:text-red-200 mb-1">Could not parse this file</p>
+                <p className="text-xs text-[var(--color-text-secondary)] mb-4">{uploadMessage}</p>
+                <button
+                  type="button"
+                  onClick={() => resetCvUploadUi()}
+                  className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+                >
+                  Try again
+                </button>
+              </>
+            )}
+
+            {uploadStatus === 'idle' && (
+              <>
+                <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" aria-hidden />
+                <p className="text-sm text-[var(--color-text-secondary)] mb-2">
+                  Drag and drop your resume here, or choose a file
+                </p>
+              </>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              className="hidden"
+              id="resume-upload"
+              disabled={uploadStatus === 'uploading'}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void validateAndUpload(file);
+                e.target.value = '';
+              }}
+            />
+            {uploadStatus === 'idle' && (
+              <label
+                htmlFor="resume-upload"
+                className={`inline-block mt-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  bearerToken
+                    ? 'bg-[var(--color-accent)] text-white cursor-pointer hover:bg-[var(--color-accent-hover)]'
+                    : 'bg-[var(--color-border)] text-[var(--color-text-muted)] cursor-not-allowed'
+                }`}
               >
-                Upload a different CV
-              </button>
-            </>
-          )}
-
-          {uploadStatus === 'error' && (
-            <>
-              <ExclamationTriangleIcon className="w-10 h-10 text-red-600 dark:text-red-400 mx-auto mb-3" aria-hidden />
-              <p className="text-sm font-medium text-red-800 dark:text-red-200 mb-1">Could not parse this file</p>
-              <p className="text-xs text-[var(--color-text-secondary)] mb-4">{uploadMessage}</p>
-              <button
-                type="button"
-                onClick={() => resetCvUploadUi()}
-                className="text-sm font-medium text-[var(--color-accent)] hover:underline"
-              >
-                Try again
-              </button>
-            </>
-          )}
-
-          {uploadStatus === 'idle' && (
-            <>
-              <DocumentArrowUpIcon className="w-10 h-10 text-[var(--color-text-muted)] mx-auto mb-3" aria-hidden />
-              <p className="text-sm text-[var(--color-text-secondary)] mb-2">
-                Drag and drop your resume here, or choose a file
-              </p>
-            </>
-          )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            className="hidden"
-            id="resume-upload"
-            disabled={uploadStatus === 'uploading'}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void validateAndUpload(file);
-              e.target.value = '';
-            }}
-          />
-          {uploadStatus === 'idle' && (
-            <label
-              htmlFor="resume-upload"
-              className={`inline-block mt-2 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-                bearerToken
-                  ? 'bg-[var(--color-accent)] text-white cursor-pointer hover:bg-[var(--color-accent-hover)]'
-                  : 'bg-[var(--color-border)] text-[var(--color-text-muted)] cursor-not-allowed'
-              }`}
-            >
-              Choose file
-            </label>
-          )}
-        </div>
+                Choose file
+              </label>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Current Role */}

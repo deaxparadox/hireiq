@@ -24,7 +24,12 @@ import {
   RefreshCw,
   Sparkles,
   User,
-  MessageSquare
+  MessageSquare,
+  Compass,
+  SendHorizontal,
+  Zap,
+  CalendarClock,
+  Orbit
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugLog, debugError } from '../../lib/debugLog';
@@ -333,8 +338,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Saved</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'rgba(37,137,201,0.12)' }}>
-                        <Building2 className="w-5 h-5 text-[var(--color-accent)]" aria-hidden />
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
+                        <Compass className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -361,8 +366,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Submitted</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'rgba(16,185,129,0.14)' }}>
-                        <Briefcase className="w-5 h-5 text-emerald-600" aria-hidden />
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
+                        <SendHorizontal className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -389,8 +394,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">This week</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-accent-subtle)' }}>
-                        <Activity className="w-5 h-5 text-[var(--color-accent)]" aria-hidden />
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
+                        <Orbit className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -422,12 +427,9 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                       </div>
                       <div
-                        className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center"
-                        style={{
-                          backgroundColor: summary.overdue_reminders > 0 ? 'rgba(239,68,68,0.14)' : 'rgba(245,158,11,0.14)',
-                        }}
+                        className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5"
                       >
-                        <Bell className={`w-5 h-5 ${summary.overdue_reminders > 0 ? 'text-red-600' : 'text-amber-600'}`} aria-hidden />
+                        <CalendarClock className={`w-4 h-4 ${summary.overdue_reminders > 0 ? 'text-red-600' : 'text-black'}`} aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -568,8 +570,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
                             <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-[var(--color-border-light)] group cursor-default">
-                              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border bg-white/70 group-hover:bg-white transition-colors" style={{ borderColor: 'var(--color-border-light)' }}>
-                                <Icon className="w-4 h-4 text-[var(--color-text-muted)] group-hover:text-[var(--color-accent)] transition-colors" />
+                              <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-white shadow-sm border-black/5 hover:border-[var(--color-accent)] transition-colors">
+                                <Icon className="w-3.5 h-3.5 text-black group-hover:text-[var(--color-accent)] transition-colors" strokeWidth={1.5} />
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-[13px] font-semibold text-[var(--color-text-primary)] leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>
@@ -636,15 +638,12 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           >
                             <div className="flex items-start gap-3.5">
                               <div
-                                className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0"
-                                style={{
-                                  backgroundColor: reminder.is_overdue ? 'rgba(239,68,68,0.14)' : 'rgba(245,158,11,0.14)',
-                                }}
+                                className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white shadow-sm border border-black/5"
                               >
                                 {reminder.is_overdue ? (
-                                  <AlertCircle className="w-5 h-5 text-red-600" />
+                                  <AlertCircle className="w-4 h-4 text-red-600" strokeWidth={1.5} />
                                 ) : (
-                                  <Clock className="w-5 h-5 text-amber-600" />
+                                  <Clock className="w-4 h-4 text-black" strokeWidth={1.5} />
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">

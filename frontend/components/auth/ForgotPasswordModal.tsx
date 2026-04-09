@@ -112,7 +112,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 <button
                   type="submit"
                   disabled={!email || isSubmitting}
-                  className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
+                  className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />
@@ -129,7 +129,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] transition-all shadow-md"
+                  className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[15px] transition-all shadow-md"
                 >
                   Return to app
                 </button>
@@ -137,7 +137,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                   <span className="text-sm text-gray-400 font-medium">Didn't get the email? </span>
                   <button
                     onClick={() => { setIsSent(false); clearError(); }}
-                    className="text-sm font-bold text-[var(--color-accent)] hover:underline underline-offset-4 decoration-2"
+                    className="text-sm font-bold text-[#2589C9] hover:underline underline-offset-4 decoration-2 cursor-pointer"
                   >
                     Try another address
                   </button>

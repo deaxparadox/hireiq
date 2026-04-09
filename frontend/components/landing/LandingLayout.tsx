@@ -1,10 +1,12 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import Lenis from 'lenis';
+import UpdatePasswordModal from '@/components/auth/UpdatePasswordModal';
 
 export type LandingCurrentPage = 'home' | 'about';
 
@@ -15,7 +17,42 @@ interface LandingLayoutProps {
 
 function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useAuth();
+  const [isUpdatePasswordOpen, setIsUpdatePasswordOpen] = React.useState(false);
+
+  // Check for auth messages/redirects
+  useEffect(() => {
+    const authAction = searchParams.get('auth');
+    if (authAction === 'update-password') {
+      setIsUpdatePasswordOpen(true);
+    }
+  }, [searchParams]);
+
+  // Initialize Lenis smooth scroll
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+      infinite: false,
+    });
+
+    function raf(time: number) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    requestAnimationFrame(raf);
+
+    return () => {
+      lenis.destroy();
+    };
+  }, []);
 
   const handlePasswordResetSuccess = () => {
     // Redirect to login after successful password update
@@ -51,7 +88,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
             width={140}
             height={48}
             priority
-            className="h-12 w-auto"
+            className="h-12 w-auto cursor-pointer"
           />
         </Link>
 
@@ -65,24 +102,20 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               Our story
             </Link>
           )}
-          {!user ? (
-            <>
-              <Link href="/auth/login" className="text-[14px] no-underline leading-none font-medium" style={{ color: 'var(--landing-text)' }}>
-                Sign in
-              </Link>
-              <Link
-                href="/auth/signup"
-                className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
-                style={{
-                  backgroundColor: 'var(--landing-accent)',
-                  color: 'var(--landing-cta-text)',
-                  boxShadow: '0 10px 24px rgba(37, 137, 201, 0.18)',
-                }}
-              >
-                Get started
-              </Link>
-            </>
-          ) : (
+          {!user && (
+            <Link
+              href="/auth/login"
+              className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
+              style={{
+                backgroundColor: 'var(--landing-accent)',
+                color: 'var(--landing-cta-text)',
+                boxShadow: '0 10px 24px rgba(37, 137, 201, 0.18)',
+              }}
+            >
+              Sign in
+            </Link>
+          )}
+          {user && (
             <Link
               href="/app"
               className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
@@ -99,7 +132,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
 
         <div className="flex md:hidden items-center">
           <Link
-            href={user ? "/app" : "/auth/signup"}
+            href={user ? "/app" : "/auth/login"}
             className="px-4 py-2 rounded-full text-[14px] font-medium no-underline"
             style={{
               backgroundColor: 'var(--landing-accent)',
@@ -107,7 +140,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
               boxShadow: '0 10px 24px rgba(37, 137, 201, 0.18)',
             }}
           >
-            {user ? 'Go to app' : 'Get started'}
+            {user ? 'Go to app' : 'Sign in'}
           </Link>
         </div>
       </header>
@@ -167,6 +200,13 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
         </div>
       </footer>
+
+      {/* Auth Modals */}
+      <UpdatePasswordModal
+        isOpen={isUpdatePasswordOpen}
+        onClose={() => setIsUpdatePasswordOpen(false)}
+        onSuccess={handlePasswordResetSuccess}
+      />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 export default function TestimonialSection() {
   return (
     <section className="relative z-20 px-[var(--landing-pad)] pointer-events-none !border-t-0">
-      <div className="max-w-5xl mx-auto -mt-5 -mb-20">
+      <div className="max-w-7xl mx-auto -mt-10 -mb-30">
         <motion.div 
           whileHover={{ scale: 1.01, borderColor: 'rgba(0,0,0,0.1)' }}
           className="relative aspect-[21/11] md:aspect-[4.2/1] rounded-[40px] overflow-hidden border border-transparent transition-all duration-500 shadow-[0_40px_100px_rgba(0,0,0,0.15)] group cursor-default pointer-events-auto"

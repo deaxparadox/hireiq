@@ -232,6 +232,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 }) => {
   const router = useRouter();
   const toast = useToast();
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -276,6 +277,16 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   // Personalize flow: on open, check if profile is already complete → show form; else show voice agent
   useEffect(() => {
     if (!isOpen || !startWithVoice || !userToken) return;
+
+    // Skip redundant fetch if parent already provided populated profile data
+    const isProfileAlreadyPopulated = currentProfile && Object.keys(currentProfile).length > 0;
+    if (isProfileAlreadyPopulated) {
+      setProfileCheckDone(true);
+      if (isProfileComplete(currentProfile)) {
+        setShowFormView(true);
+      }
+      return;
+    }
 
     let cancelled = false;
     const check = async () => {
@@ -353,8 +364,30 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   // Handle field change - strings, numbers, arrays (career_priority is string)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const handleFieldChange = (fieldKey: string, value: any) => {
-    setProfileData(prev => ({ ...prev, [fieldKey]: value }));
+    setProfileData(prev => {
+      const next = { ...prev, [fieldKey]: value };
+      // Story: Persist to localStorage to prevent loss on refresh
+      if (user?.id) {
+        localStorage.setItem(`profile_draft_${user.id}`, JSON.stringify(next));
+      }
+      return next;
+    });
   };
+
+  // Rehydrate draft from localStorage on mount or user change
+  useEffect(() => {
+    if (user?.id && isOpen) {
+      const saved = localStorage.getItem(`profile_draft_${user.id}`);
+      if (saved) {
+        const draft = JSON.parse(saved);
+        // Only rehydrate if draft has content
+        if (Object.keys(draft).length > 0) {
+          setProfileData(prev => ({ ...prev, ...draft }));
+          debugLog('Rehydrated profile draft from localStorage');
+        }
+      }
+    }
+  }, [user?.id, isOpen]);
 
   const fetchLatestProfile = async (): Promise<Record<string, unknown> | null> => {
     if (!userToken) return null;
@@ -426,6 +459,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
         toast.success('Profile saved', 'Your changes have been saved.');
         trackEvent('profile_saved');
+        
+        // Clear draft after successful save
+        if (user?.id) {
+          localStorage.removeItem(`profile_draft_${user.id}`);
+        }
       } else {
         if (onProfileUpdate) {
           onProfileUpdate(profileData);
@@ -441,11 +479,20 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   // Gate check: incomplete users need target_role + resume_skills before proceeding
   const canProceedToMatches = canProfileProceedToMatches(profileData as Record<string, unknown>);
-  const visibleTabs = TABS;
+  // Reactively determine if we should still highlight required fields based on internal state
+  const isActuallyIncomplete = !canProceedToMatches;
+  const effectiveHighlightRequired = highlightRequired && isActuallyIncomplete;
+
   const missingMatchFields = getMissingMatchFieldDetails(profileData as Record<string, unknown>);
   const missingMatchSummary = missingMatchFields
     .map((field) => `${field.label} on ${field.tab} tab`)
     .join(', ');
+
+  // Hiding tabs (Persona/Private) is only for the restricted onboarding popup.
+  // When embedded in the full Profile Page, we always show all 5 tabs for better UX.
+  const visibleTabs = (effectiveHighlightRequired && !embedInPage)
+    ? TABS.filter(tab => tab.key !== 'persona' && tab.key !== 'private')
+    : TABS;
 
   // Handle next tab
   const handleNext = () => {
@@ -500,7 +547,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
     const value = profileData[field.key];
     const isEmpty = value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
-    const fieldInputClass = (highlightRequired && field.required && isEmpty)
+    const fieldInputClass = (effectiveHighlightRequired && field.required && isEmpty)
       ? inputBaseClass + ' !border-red-400 !ring-2 !ring-red-100'
       : inputBaseClass;
     const common = {
@@ -837,18 +884,24 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   <span className="sm:hidden text-[11px]">Talk to Akira</span>
                 </button>
 
-                <div className={`absolute top-full right-0 mt-3 w-56 px-4 py-3 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
-                  highlightRequired
+                <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
+                  effectiveHighlightRequired
                     ? 'opacity-100 visible translate-y-0'
                     : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
                 }`}>
                   <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
                   <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+<<<<<<< HEAD
                     {highlightRequired
                       ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
+=======
+                    {effectiveHighlightRequired
+                      ? 'Finish the missing fields faster by talking to Akira now.'
+>>>>>>> cc95510 (UI changes and fixes)
                       : 'You can also complete your profile by talking to Akira.'}
                   </p>
-                  <div className="absolute -top-1.5 right-8 w-3 h-3 bg-white border-t border-l border-[var(--color-border)] rotate-45 rounded-sm" />
+                  {/* Arrow pointing down */}
+                  <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-b border-r border-[var(--color-border)] rotate-45 rounded-sm" />
                 </div>
               </div>
             </div>
@@ -857,6 +910,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
+<<<<<<< HEAD
               {highlightRequired && (
                 <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
@@ -868,7 +922,42 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     <p className="mt-1 text-[12px] text-amber-700">
                       Everything else is optional, but adding more details helps Akira improve your matches.
                     </p>
+=======
+              {effectiveHighlightRequired && (
+                <div className="mb-6 rounded-xl border border-[var(--color-border)] bg-[#f9fafb] px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                  <div className="flex items-center gap-3">
+                    <div className="flex -space-x-1">
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-emerald-500' : 'bg-red-500 animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-emerald-500' : 'bg-red-500 animate-pulse'}`} />
+                    </div>
+                    <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
+                      {canProceedToMatches 
+                        ? 'All core details ready.' 
+                        : 'Unlock profile matches by completing your core details.'}
+                    </span>
+>>>>>>> cc95510 (UI changes and fixes)
                   </div>
+
+                  {!canProceedToMatches && (
+                    <div className="flex items-center gap-2">
+                      {!profileData.target_role && (
+                        <button 
+                          onClick={() => setActiveTab('essential')}
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          Add Role
+                        </button>
+                      )}
+                      {(!profileData.resume_skills || (Array.isArray(profileData.resume_skills) && profileData.resume_skills.length === 0)) && (
+                        <button 
+                          onClick={() => setActiveTab('resume')}
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          Add Skills
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
               {activeTab === 'resume' && (
@@ -938,8 +1027,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               <button
                 type="button"
                 onClick={handleNext}
-                disabled={highlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches}
-                title={highlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
+                disabled={effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches}
+                title={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
                 className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
               >

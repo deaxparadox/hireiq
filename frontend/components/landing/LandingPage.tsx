@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { Suspense } from 'react';
 import { TextScramble } from '@/components/ui/text-scramble';
 import LandingLayout from './LandingLayout';
+import UnderstandingSection from './UnderstandingSection';
+import TestimonialSection from './TestimonialSection';
 
 export default function LandingPage() {
   return (
@@ -43,7 +45,7 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-4">
               <Link
-                href="/app/chat"
+                href="/app"
                 className="rounded-xl font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
                 style={{
                   fontSize: '18px',
@@ -136,68 +138,30 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* ────────── SECTION 3: INTELLIGENCE ────────── */}
-        <section className="py-32 px-[var(--landing-pad)] border-t border-black bg-white group/intel overflow-hidden">
-          <div className="max-w-7xl mx-auto flex flex-col-reverse md:flex-row items-center gap-16 md:gap-32">
-            <div className="flex-1 relative w-full aspect-[4/3] md:aspect-auto md:h-[600px] rounded-3xl overflow-hidden border border-black/5 shadow-2xl">
-               <Image src="/graph_ui.png" alt="Intelligence Graph" fill className="object-cover transition-transform duration-700 group-hover/intel:scale-[1.02]" />
-               <div className="absolute top-8 left-8 bg-white/90 backdrop-blur-sm border border-black/5 p-4 rounded-xl shadow-lg animate-bounce-slow">
-                 <div className="flex items-center gap-3">
-                    <div className="p-2 bg-emerald-50 rounded-lg"><svg className="w-5 h-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg></div>
-                    <div className="space-y-0.5"><p className="text-xs font-bold uppercase tracking-tight opacity-40">Match Quality</p><p className="text-sm font-semibold">9.4/10 Intelligence Score</p></div>
-                 </div>
-               </div>
-            </div>
-            
-            <div className="flex-1 space-y-10">
-              <div className="space-y-4">
-                <h3 className="text-5xl md:text-7xl font-normal leading-tight" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--landing-text)', lineHeight: 0.95 }}>
-                  Deep Ontology Matching. 
-                </h3>
-                <p className="text-xl md:text-2xl text-[var(--landing-text-muted)] font-normal leading-relaxed">
-                  Keywords are for robots. Akira builds a custom graph of your personality, skills, and values to find companies that share your DNA.
-                </p>
-              </div>
+         {/* ────────── SECTION 3: UNDERSTANDING STORY ────────── */}
+         <UnderstandingSection />
 
-              <div className="space-y-6">
-                <div className="flex gap-4 p-6 rounded-2xl hover:bg-[#F6F4ED] transition-colors group/item cursor-default">
-                  <span className="text-2xl opacity-20 transition-opacity group-hover/item:opacity-100 italic" style={{ fontFamily: 'var(--font-family-serif)' }}>01</span>
-                  <div>
-                    <h4 className="text-lg font-semibold pb-1">Contextual Awareness</h4>
-                    <p className="text-[var(--landing-text-muted)]">Mapping your history to current market gaps that standard job boards miss.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4 p-6 rounded-2xl hover:bg-[#F6F4ED] transition-colors group/item cursor-default">
-                  <span className="text-2xl opacity-20 transition-opacity group-hover/item:opacity-100 italic" style={{ fontFamily: 'var(--font-family-serif)' }}>02</span>
-                  <div>
-                    <h4 className="text-lg font-semibold pb-1">Cultural Pulse</h4>
-                    <p className="text-[var(--landing-text-muted)]">Evaluating company mission and team dynamics against your personal drivers.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+         {/* ────────── SECTION 4: TESTIMONIAL STORY ────────── */}
+         <TestimonialSection />
 
         {/* ────────── SECTION 4: PIPELINE ────────── */}
-        <section className="py-40 bg-[#F6F4ED] px-[var(--landing-pad)] border-t border-black relative overflow-hidden group/pipeline">
+        <section className="pb-40 pt-50 bg-[#F6F4ED] px-[var(--landing-pad)] relative overflow-hidden group/pipeline">
           {/* Background pattern */}
           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, black 1px, transparent 0)', backgroundSize: '40px 40px' }} />
           
           <div className="max-w-4xl mx-auto text-center space-y-8 relative z-10">
             <h3 className="text-5xl md:text-8xl font-normal leading-tight" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--landing-text)', lineHeight: 0.95 }}>
-              From First Look <br />to Signed Offer.
+              From First Look to Signed Offer.
             </h3>
             <p className="text-xl md:text-2xl text-[var(--landing-text-muted)] max-w-2xl mx-auto leading-relaxed">
               Trajectry isn't just about discovery. It's a full-lifecycle tool to track your target companies, manage outreach, and log interview progress.
             </p>
             <div className="pt-10">
               <Link
-                href="/auth/signup"
-                className="inline-flex items-center gap-4 px-[18px] py-[9px] bg-black text-white rounded-xl font-semibold text-[14px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_20px_50px_rgba(0,0,0,0.2)] hover:shadow-[0_40px_80px_rgba(0,0,0,0.3)] group-hover/pipeline:translate-y-[-4px]"
+                href="/app"
+                className="inline-flex items-center gap-4 px-[18px] py-[14px] bg-black text-white rounded-xl font-semibold text-[14px] hover:scale-[1.02] active:scale-[0.98] transition-all shadow-[0_20px_50px_rgba(0,0,0,0.2)] hover:shadow-[0_40px_80px_rgba(0,0,0,0.3)] group-hover/pipeline:translate-y-[-4px]"
               >
                 Launch Your Agent
-                <svg className="w-5 h-5 transition-transform group-hover/pipeline:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
               </Link>
             </div>
             

@@ -236,7 +236,7 @@ function OnboardingPage() {
 
           {/* Actions */}
           <div className="mt-5 flex flex-col gap-3">
-            {uploadStatus === 'success' ? (
+            {uploadStatus === 'success' && (
               <button
                 type="button"
                 onClick={handleContinueToVoice}
@@ -245,7 +245,7 @@ function OnboardingPage() {
                 <Mic className="h-4 w-4" />
                 Continue to Akira
               </button>
-            ) : null}
+            )}
           </div>
 
           <p className="mt-4 text-center text-[12px] text-[var(--color-text-muted)]">
@@ -266,15 +266,6 @@ function OnboardingPage() {
             </p>
           </div>
           <AkiraOnboarding onClose={handleVoiceDone} />
-          <div className="mt-4 text-center">
-            <button
-              type="button"
-              onClick={() => void handleVoiceDone()}
-              className="text-[13px] text-[var(--color-text-muted)] underline-offset-2 hover:underline"
-            >
-              Skip for now — review profile
-            </button>
-          </div>
         </div>
       )}
     </div>

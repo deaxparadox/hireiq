@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useRef, useEffect, useState } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Mic } from 'lucide-react';
 
 interface ChatInputProps {
   value: string;
   onChange: (value: string) => void;
   onSend: () => void;
   onKeyPress: (e: React.KeyboardEvent) => void;
+  onVoiceClick?: () => void;
   disabled?: boolean;
   placeholder?: string;
   isLarge?: boolean;
@@ -18,6 +19,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
   onChange,
   onSend,
   onKeyPress,
+  onVoiceClick,
   disabled = false,
   placeholder = "Type your message...",
   isLarge = false
@@ -35,6 +37,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
   }, [value, isLarge]);
 
   const hasContent = value.trim().length > 0;
+  const [dismissVoiceTip, setDismissVoiceTip] = useState(false);
+  const showTooltip = !dismissVoiceTip && !hasContent && !disabled;
 
   return (
     <div className="relative w-full">
@@ -75,31 +79,75 @@ const ChatInput: React.FC<ChatInputProps> = ({
           />
         </div>
 
-        {/* Enhanced Send Button with micro-interactions */}
-        <button
-          onClick={onSend}
-          disabled={disabled || !hasContent}
-          className={`
-            flex-shrink-0 rounded-full cursor-pointer
-            transition-all duration-300 ease-out
-            transform active:scale-95
-            ${isLarge ? 'p-3' : 'p-2.5'}
-            ${hasContent && !disabled
-              ? 'send-button-upward hover:shadow-lg hover:-translate-y-0.5'
-              : 'send-button-upward-inactive cursor-default'
-            }
-          `}
-          title="Send message (Enter)"
-          aria-label="Send message"
-        >
-          <ArrowUp
+        {/* Action Buttons */}
+        <div className="flex items-center gap-2">
+          <div className="relative flex items-center">
+            {/* Talk to Akira Button */}
+            <button
+              onClick={() => {
+                setDismissVoiceTip(true);
+                onVoiceClick?.();
+              }}
+              disabled={disabled}
+              className={`
+                flex-shrink-0 rounded-full cursor-pointer
+                transition-all duration-300 ease-out
+                transform active:scale-95
+                ${isLarge ? 'p-3' : 'p-2.5'}
+                bg-black/5 hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]
+                text-gray-500 hover:shadow-md
+              `}
+              aria-label="Talk to Akira"
+            >
+              <Mic
+                className={`
+                  transition-all duration-300
+                  ${isLarge ? 'w-5 h-5' : 'w-4 h-4'}
+                `}
+              />
+            </button>
+
+            {/* Persistent SaaS-Grade Callout */}
+            <div className={`
+              absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 
+              bg-gray-900 text-white text-[12px] font-bold rounded-lg 
+              transition-all duration-300 whitespace-nowrap z-50 shadow-xl pointer-events-none
+              ${showTooltip 
+                ? 'opacity-100 visible translate-y-0' 
+                : 'opacity-0 invisible translate-y-2'
+              }
+            `}>
+              Talk to Akira
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45" />
+            </div>
+          </div>
+
+          {/* Enhanced Send Button with micro-interactions */}
+          <button
+            onClick={onSend}
+            disabled={disabled || !hasContent}
             className={`
-              transition-all duration-300
-              ${isLarge ? 'w-5 h-5' : 'w-4 h-4'}
-              ${hasContent && !disabled ? 'stroke-[2.5]' : 'stroke-2'}
+              flex-shrink-0 rounded-full cursor-pointer
+              transition-all duration-300 ease-out
+              transform active:scale-95
+              ${isLarge ? 'p-3' : 'p-2.5'}
+              ${hasContent && !disabled
+                ? 'send-button-upward hover:shadow-lg hover:-translate-y-0.5'
+                : 'send-button-upward-inactive cursor-default'
+              }
             `}
-          />
-        </button>
+            title="Send message (Enter)"
+            aria-label="Send message"
+          >
+            <ArrowUp
+              className={`
+                transition-all duration-300
+                ${isLarge ? 'w-5 h-5' : 'w-4 h-4'}
+                ${hasContent && !disabled ? 'stroke-[2.5]' : 'stroke-2'}
+              `}
+            />
+          </button>
+        </div>
       </div>
 
       {/* Character count indicator for large input */}

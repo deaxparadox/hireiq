@@ -38,7 +38,7 @@ return (
       <motion.div
         animate={{ scale }}
         transition={{ type: "spring", stiffness: 200, damping: 25 }}
-        className="relative w-[85%] h-[85%] rounded-full z-10 flex items-center justify-center overflow-hidden"
+        className="relative w-[85%] h-[85%] rounded-full z-10 flex items-center justify-center overflow-hidden animate-orb-rotate"
       >
         {/* Morphing Blob Path (Visual only) */}
         <svg viewBox="0 0 200 200" className="absolute inset-0 w-full h-full opacity-40">
@@ -91,16 +91,6 @@ return (
         }}
       />
 
-      {/* Rotation Animation (Pure CSS) */}
-      <style jsx>{`
-        @keyframes orb-rotate {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        .animate-orb-rotate {
-          animation: orb-rotate 8s linear infinite;
-        }
-      `}</style>
     </div>
   );
 };

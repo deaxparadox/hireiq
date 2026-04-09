@@ -13,24 +13,39 @@ function ProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { setProfile, sessionId } = useAppShell();
-  const { session } = useAuth();
+  const { session, loading: authLoading } = useAuth();
   const [currentProfile, setCurrentProfile] = useState<ProfileData>({});
+  const [isLoading, setIsLoading] = useState(true);
 
-  const isIncomplete = searchParams.get('incomplete') === 'true';
+  const isIncompleteParam = searchParams.get('incomplete') === 'true';
+  const isProfileDataIncomplete = !canProceedToMatches(currentProfile);
+  // If we have loaded profile data, trust it more than the initial URL param.
+  // If no data loaded yet, default to the param.
+  const isIncomplete = Object.keys(currentProfile).length > 0 ? isProfileDataIncomplete : isIncompleteParam;
 
   useEffect(() => {
-    if (!session?.access_token || !session?.user?.id) return;
+    if (authLoading) return;
+    if (!session?.access_token) {
+      setIsLoading(false);
+      return;
+    }
+
     (async () => {
       try {
         const data: any = await apiClient('/user/profile', {
           headers: { Authorization: `Bearer ${session.access_token}` },
         });
-        setCurrentProfile(data.profile || {});
-      } catch {
+        const profile = data.profile || {};
+        setCurrentProfile(profile);
+        setProfile(profile as Record<string, unknown>);
+      } catch (err) {
+        console.error("Error fetching profile:", err);
         setCurrentProfile({});
+      } finally {
+        setIsLoading(false);
       }
     })();
-  }, [session?.user?.id]);
+  }, [session?.access_token, authLoading, setProfile]);
 
   const onProfileUpdate = useCallback((p: ProfileData) => {
     setCurrentProfile(prev => ({ ...prev, ...p }));
@@ -44,6 +59,27 @@ function ProfilePage() {
   const handleBack = useCallback(() => {
     router.push(closeRoute);
   }, [closeRoute, router]);
+
+  // Loading state with high-fidelity spinner
+  if (isLoading || authLoading) {
+    return (
+      <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
+        <div className="flex flex-col items-center gap-6 text-center animate-fade-in">
+          <div className="relative flex justify-center">
+            <div className="w-10 h-10 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+              Preparing your profile
+            </h3>
+            <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
+              Fetching your latest career data...
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
