@@ -25,7 +25,7 @@ import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { getAppEntryRoute } from '@/lib/profileJourney';
+import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -196,8 +196,11 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
   };
 
-  const profileCompletion = calculateProfileCompletion(databaseProfile);
+  const mergedProfile = { ...databaseProfile, ...profile };
+  const profileCompletion = calculateProfileCompletion(mergedProfile);
   const isAdmin = userRole === 'admin';
+  const isComplete = canProceedToMatches(mergedProfile);
+  const profileHref = isComplete ? "/app/profile" : "/app/profile?incomplete=true";
 
   const getNavIndex = () => {
     switch (activeNav) {
@@ -307,7 +310,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
 
           <Link
             ref={profileButtonRef}
-            href="/app/profile"
+            href={profileHref}
             className={`${navItemClass(activeNav === 'profile')} relative`}
             style={navItemStyle(activeNav === 'profile')}
             onMouseEnter={handleMouseEnterProfile}
@@ -362,17 +365,9 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                       <div className="px-4 py-1.5">
                         <span className="text-xs font-semibold text-[var(--color-text-muted)] uppercase">Admin</span>
                       </div>
-                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
                         <BarChart3 className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Admin Dashboard
-                      </button>
-                      <button onClick={() => handleAdminAction('manage-users')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
-                        <User className="w-4 h-4 text-[var(--color-text-muted)]" />
-                        Manage Users
-                      </button>
-                      <button onClick={() => handleAdminAction('audit-logs')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
-                        <ClipboardList className="w-4 h-4 text-[var(--color-text-muted)]" />
-                        Audit Logs
                       </button>
                     </div>
                     <div className="border-t border-[var(--color-border-light)]"></div>

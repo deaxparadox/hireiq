@@ -26,6 +26,7 @@ const manrope = Manrope({
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
+import { AkiraFloatingVoiceButton } from "@/components/voice/AkiraFloatingVoiceButton";
 
 export const metadata: Metadata = {
   title: "Trajectry",
@@ -50,6 +51,7 @@ export default function RootLayout({
           <SettingsProvider>
             <ToastProvider>
               {children}
+              <AkiraFloatingVoiceButton />
             </ToastProvider>
           </SettingsProvider>
         </PostHogProvider>

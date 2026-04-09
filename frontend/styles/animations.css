@@ -416,3 +416,25 @@
   50% { opacity: 0.25; }
   100% { opacity: 0.25; }
 }
+
+@keyframes orb-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-orb-rotate {
+  animation: orb-rotate 8s linear infinite;
+}
+
+.animate-orb-rotate-slow {
+  animation: orb-rotate 12s linear infinite;
+}
+
+@keyframes orb-rotate-reverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+.animate-orb-rotate-reverse {
+  animation: orb-rotate-reverse 10s linear infinite;
+}

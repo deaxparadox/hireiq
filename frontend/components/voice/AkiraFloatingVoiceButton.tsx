@@ -37,8 +37,14 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
   const [showCallUI, setShowCallUI] = useState(false);
   const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
 
-  // Hide on Landing (/), Explore pages (/app and /app/chat) and Profile page
-  const isExcludedPage = pathname === "/" || pathname === "/app" || pathname === "/app/chat" || pathname === "/app/profile";
+  // Hide on Landing (/), About (/about), Explore pages (/app and /app/chat), Profile page, and Onboarding
+  const isExcludedPage = 
+    pathname === "/" || 
+    pathname === "/about" || 
+    pathname === "/app" || 
+    pathname === "/app/chat" || 
+    pathname === "/app/profile" ||
+    pathname === "/app/onboarding";
 
   // Only show for logged in users on non-excluded pages
   if (!user || isExcludedPage) {

@@ -5,34 +5,36 @@ import Link from 'next/link';
 import Image from 'next/image';
 import LandingLayout from './LandingLayout';
 import { LandingAccordionItem } from '../ui/interactive-image-accordion';
+import { VerticalSteps } from '../ui/vertical-steps';
 
-const ABOUT_STEPS = [
+const TRAJECTRY_ADVANTAGES = [
   {
     number: '01',
-    title: 'Define your profile',
-    tag: 'Skills & goals',
-    description: "Tell us your experience, skills, and preferences. We normalise to industries and roles so every search is precise.",
+    title: 'High-Fidelity Match',
+    tag: 'Real-time',
+    description: "We map your skills, values, and ambitions to build a high-dimensional career portfolio that highlights your true value.",
   },
   {
     number: '02',
-    title: 'Search in plain English',
-    tag: 'Natural language',
-    description: "Ask for companies, roles, or industries. Our AI finds matches and ranks them by how well they fit you.",
+    title: 'Market Intelligence',
+    tag: 'Always-on',
+    description: "Akira scans thousands of roles hourly to find the 1% that truly fit your personal and professional growth goals.",
   },
   {
     number: '03',
-    title: 'Get actionable results',
+    title: 'Strategic Narrative',
     tag: 'Ongoing',
-    description: "See companies and roles with fit scores. Refine with filters, save favourites, and use the same system for portfolios and career moves.",
+    description: "Stay ahead with continuous market monitoring and persistent support from your personally trained AI strategist.",
   },
 ] as const;
 
 export default function AboutPage() {
   return (
     <LandingLayout currentPage="about">
-      <main className="flex-1 min-h-0 overflow-auto md:overflow-hidden">
-        <div className="container mx-auto px-4 h-full flex flex-col md:flex-row items-center gap-12 py-12 md:py-0">
-          
+      <main className="flex-1 overflow-y-auto overflow-x-hidden selection:bg-[var(--landing-accent)]/30" style={{ backgroundColor: 'var(--landing-bg)' }}>
+        
+        {/* SECTION 1: Current Story */}
+        <div className="container mx-auto px-4 min-h-[90vh] flex flex-col md:flex-row items-center gap-12 py-16">
           {/* Left Side: Our Story Content */}
           <section className="w-full md:w-1/2 flex flex-col justify-center gap-6">
             <div className="flex flex-col gap-5 max-w-xl">
@@ -55,23 +57,6 @@ export default function AboutPage() {
               >
                 We apply large-scale recommender principles to hiring. We model what makes candidates succeed and rank companies and roles by how well they fit you—so you spend time on opportunities that match, not on noise.
               </p>
-              
-              <div className="flex items-center gap-4 mt-4">
-                <Link
-                  href="/app"
-                  className="inline-flex items-center justify-center rounded-xl text-base font-bold px-[18px] py-[9px] hover:opacity-90 transition-all shadow-lg hover:shadow-xl active:scale-95 no-underline"
-                  style={{ backgroundColor: 'var(--landing-cta-bg)', color: 'var(--landing-cta-text)' }}
-                >
-                  Start your journey
-                </Link>
-                <Link
-                  href="/app?view=profile"
-                  className="inline-flex items-center justify-center rounded-xl text-[#000000] font-bold px-[18px] py-[9px] hover:opacity-90 transition-all shadow-lg hover:shadow-xl active:scale-95 no-underline"
-                  style={{color: 'var(--landing-text)' }}
-                >
-                  Meet Akira
-                </Link>
-              </div>
             </div>
           </section>
 
@@ -82,6 +67,36 @@ export default function AboutPage() {
             </div>
           </section>
         </div>
+
+        {/* SECTION 2: Flipped Layout (Steps Left, Content Right) */}
+        <section className="bg-[#F8F7F3] border-t border-black/5 py-24 md:py-32">
+          <div className="container mx-auto px-4 flex flex-col-reverse md:flex-row items-center gap-16 md:gap-32">
+            
+            {/* Left Side: Vertical Steps (Mirrored layout) */}
+            <div className="w-full md:w-1/2 flex justify-center md:justify-end">
+              <VerticalSteps steps={TRAJECTRY_ADVANTAGES} />
+            </div>
+
+            {/* Right Side: Advantage Content */}
+            <div className="w-full md:w-1/2 flex flex-col gap-6">
+               <div className="flex flex-col gap-5 max-w-xl">
+                  <span className="text-[12px] font-bold uppercase tracking-[0.2em] text-[var(--landing-accent)]">
+                    The Trajectry Advantage
+                  </span>
+                  <h2 
+                    className="text-4xl md:text-6xl font-normal leading-[0.95]" 
+                    style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--landing-text)' }}
+                  >
+                    Precision-engineered <br/>professional growth.
+                  </h2>
+                  <p className="text-xl text-[var(--landing-text-muted)] font-normal leading-relaxed">
+                    While you focus on your current work, Trajectry builds a unique graph of your personality, skills, and values to find companies that share your DNA.
+                  </p>
+               </div>
+            </div>
+
+          </div>
+        </section>
       </main>
     </LandingLayout>
   );

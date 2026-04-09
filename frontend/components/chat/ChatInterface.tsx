@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Search, Sparkles, Building2 } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
@@ -14,6 +15,8 @@ import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
 import { Spinner } from '../ui/ios-spinner';
 import { deriveIndustryDisplay } from '../opportunities/industryTranslator';
+import { AkiraOnboarding } from '../voice/AkiraOnboarding';
+import { X } from 'lucide-react';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -83,6 +86,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+  const [isVoiceOpen, setIsVoiceOpen] = useState(false);
+
+  const handleVoiceClick = useCallback(() => {
+    setIsVoiceOpen(true);
+    trackEvent('voice_session_started', { source: 'chat_input' });
+  }, []);
 
   // Landing page prompt cycling
   const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
@@ -438,6 +447,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 onChange={setInputValue}
                 onSend={handleSend}
                 onKeyPress={handleKeyPress}
+                onVoiceClick={handleVoiceClick}
                 disabled={!sessionId}
                 isLarge={false}
                 placeholder={
@@ -481,6 +491,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 onChange={setInputValue}
                 onSend={handleSend}
                 onKeyPress={handleKeyPress}
+                onVoiceClick={handleVoiceClick}
                 disabled={!sessionId || isTransitioning}
                 isLarge={!isTransitioning}
                 placeholder={
@@ -522,6 +533,35 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           </div>
         </div>
       )}
+
+      <AnimatePresence>
+        {isVoiceOpen && (
+          <div className="fixed bottom-8 right-8 z-[100] flex flex-col items-end">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.9, y: 20 }}
+              className="p-6 rounded-[32px] bg-white/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
+            >
+              <div className="flex justify-between w-full items-center mb-2">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#3b82f6]">
+                  Akira Voice Session
+                </span>
+                <button 
+                  onClick={() => setIsVoiceOpen(false)}
+                  className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                >
+                  <X className="w-4 h-4 text-gray-400" />
+                </button>
+              </div>
+
+              <div className="w-full h-full min-h-[300px]">
+                 <AkiraOnboarding onClose={() => setIsVoiceOpen(false)} isCompact={true} />
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Removed old profile indicator - now handled in sidebar */}
     </div>

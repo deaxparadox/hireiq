@@ -1,0 +1,148 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { usePathname, useRouter } from 'next/navigation';
+import { 
+  LayoutDashboard, 
+  Users, 
+  ScrollText, 
+  ArrowLeft,
+  ChevronRight,
+  Shield,
+  Menu,
+  X,
+  BarChart3
+} from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { apiClient } from '@/lib/apiClient';
+import { debugLog, debugError } from '@/lib/debugLog';
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { session, loading: authLoading } = useAuth();
+  const [userRole, setUserRole] = useState<string>('user');
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
+  useEffect(() => {
+    const verifyAdmin = async () => {
+      if (authLoading) return;
+
+      if (!session?.access_token) {
+        router.push('/');
+        return;
+      }
+
+      try {
+        const data: any = await apiClient('/user/role', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        if (data.role !== 'admin') {
+          router.push('/');
+          return;
+        }
+        setUserRole(data.role);
+        setAuthChecked(true);
+      } catch (err) {
+        debugError('AdminLayout: Error verifying admin:', err);
+        router.push('/');
+      }
+    };
+
+    verifyAdmin();
+  }, [session, router, authLoading]);
+
+  if (authLoading || !authChecked) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <LoadingSpinner text="Connecting to Admin Portal..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-[var(--color-accent)]" />
+      </div>
+    );
+  }
+
+  const navItems = [
+    { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { name: 'User Directory', href: '/admin/users', icon: Users },
+    { name: 'Security Ledger', href: '/admin/audit-logs', icon: ScrollText },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex">
+      {/* Admin Sidebar */}
+      <aside 
+        className={`fixed inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transition-all duration-300 ease-in-out ${
+          isSidebarOpen ? 'w-64' : 'w-20'
+        } hidden md:flex flex-col`}
+      >
+        <div className="h-16 flex items-center px-6 border-b border-gray-100">
+          <Link href="/" className="flex items-center gap-3 overflow-hidden">
+            <Image
+              src="/Tlogo1.png"
+              alt="Logo"
+              width={28}
+              height={28}
+              className="w-8 h-8 object-contain shrink-0"
+            />
+            {isSidebarOpen && (
+              <span className="font-bold text-lg tracking-tight whitespace-nowrap">Admin Portal</span>
+            )}
+          </Link>
+        </div>
+
+        <nav className="flex-1 px-3 py-6 space-y-1">
+          {navItems.map((item) => {
+            const isActive = pathname === item.href;
+            const Icon = item.icon;
+            
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group ${
+                  isActive 
+                    ? 'bg-[var(--color-accent)] text-white shadow-sm' 
+                    : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-[inherit] cursor-pointer'
+                }`}
+              >
+                <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                {isSidebarOpen && (
+                  <span className="text-sm font-semibold whitespace-nowrap">{item.name}</span>
+                )}
+                {isActive && isSidebarOpen && (
+                  <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t border-gray-100">
+          <Link
+            href="/app"
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-600 transition-all group font-[inherit] cursor-pointer`}
+          >
+            <ArrowLeft className="w-5 h-5 shrink-0 group-hover:-translate-x-1 transition-transform" />
+            {isSidebarOpen && <span className="text-sm font-semibold">Exit Admin</span>}
+          </Link>
+        </div>
+        
+        {/* Toggle Button */}
+        <button 
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+          className="absolute -right-3 top-13 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer"
+        >
+          <ChevronRight className={`w-3 h-3 text-gray-400 transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
+        </button>
+      </aside>
+
+      {/* Main Content */}
+      <main className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${isSidebarOpen ? 'md:pl-64' : 'md:pl-20'}`}>
+        {children}
+      </main>
+    </div>
+  );
+}

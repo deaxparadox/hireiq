@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -16,6 +16,7 @@ function SignupContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+  const [showEmailForm, setShowEmailForm] = useState(false);
 
   const { signUp, error, clearError } = useAuth();
   const router = useRouter();
@@ -47,133 +48,184 @@ function SignupContent() {
   const canSubmit = email && password && confirmPassword && passwordsMatch && !isSubmitting;
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative" style={{ backgroundColor: '#FFFFFF' }}>
-      {/* Header elements */}
-      <div className="absolute top-8 left-8 flex items-center gap-3">
-        <Link 
-          href="/" 
-          className="flex items-center justify-center w-10 h-10 rounded-full bg-gradient-to-br from-[#2589C9]/10 to-[#2589C9]/30 backdrop-blur-xl border border-[#2589C9]/20 shadow-sm hover:scale-100 cursor-pointer active:scale-95 transition-all group"
-          aria-label="Go to home"
-        >
-          <ArrowLeft size={14} className="text-[#1a1a1a] transition-transform group-hover:-translate-x-0.5" />
-        </Link>
+    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative" style={{ backgroundColor: '#FAFAFA' }}>
+      {/* Header element - Logo */}
+      <div className="absolute top-8 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0">
         <Link href="/">
-           <Image src="/Trajectry.png" alt="Trajectry" width={90} height={28} className="h-12 w-auto transition-all" />
+           <Image src="/Trajectry.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
         </Link>
       </div>
       
-      <main className="w-full max-w-[480px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-        {/* Avatar/Icon Section */}
-        <div className="mb-8 relative">
-           <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-white shadow-sm bg-white">
-              <Image 
-                src="/akira.png" 
-                alt="AI Assistant" 
-                width={112} 
-                height={112}
-                className="object-cover"
-              />
-           </div>
-        </div>
-
-        <h1 className="text-[42px] font-bold text-[#1a1a1a] mb-2 tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
-          Meet Akira
-        </h1>
-        <p className="text-[16px] text-gray-500 mb-10 font-medium text-center">
-          Land the perfect role for your future
-        </p>
+      <main className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700 mt-16 md:mt-0">
+        {/* Title and Subheading */}
+        {/* Title - Only on Sign up main page (Step 2) */}
+        {showEmailForm && !successMessage && (
+          <div className="text-center mb-5">
+            <div className="flex justify-center mb-4">
+               <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
+                  <Image 
+                    src="/akira.png" 
+                    alt="Akira" 
+                    width={64} 
+                    height={64}
+                    className="object-cover"
+                  />
+               </div>
+            </div>
+            <h1 className="text-[32px] md:text-[38px] font-bold text-[#1a1a1a] tracking-tight leading-tight">
+              Meet Akira
+            </h1>
+          </div>
+        )}
 
         {/* Signup Card */}
-        <div className="w-full bg-white rounded-[32px] p-8 shadow-[0_8px_40px_rgb(0,0,0,0.20)]">
-          <h2 className="text-[20px] font-bold text-[#1a1a1a] mb-8 text-center uppercase tracking-[0.15em] text-[12px]" style={{ fontFamily: 'var(--font-family-system)' }}>
-             Join Trajectry
-          </h2>
-
-          {successMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-semibold flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-              <span>{successMessage}</span>
+        <div className={`w-full bg-white rounded-[32px] p-6 md:p-10 shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-[#f0f0f0] ${showEmailForm ? 'mt-8' : ''}`}>
+          
+          {/* Subheading moved inside card head - Info Step only */}
+          {!showEmailForm && !successMessage && (
+            <div className="text-center mb-8">
+              <p className="text-[13.5px] leading-relaxed text-[#444444] font-medium max-w-[340px] mx-auto">
+                Connect directly with hiring teams at exceptional companies. Fewer roles, fewer candidates. Only the best opportunities.
+              </p>
+            </div>
+          )}
+          
+          {/* Confidentiality Box - Only on Info Step */}
+          {!showEmailForm && !successMessage && (
+            <div className="mb-8 p-4 rounded-2xl bg-[#F4FBFF] border border-[#E5F6FF] flex items-start gap-3">
+              <div className="mt-0.5 p-1.5 rounded-lg bg-white shadow-sm border border-[#E5F6FF]">
+                 <LockIcon size={16} className="text-[#2589C9]" />
+              </div>
+              <p className="text-[13px] leading-relaxed text-[#1E2C3B]">
+                <span className="font-bold">100% confidential.</span> Your current employer will never know. We start the matching process by verifying your LinkedIn profile.
+              </p>
             </div>
           )}
 
-          {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-semibold text-center">
-              {error}
-            </div>
-          )}
-
-          {!successMessage && (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-4">
-                {/* Email */}
-                <div className="relative group">
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email address"
-                    className="w-full px-5 py-4 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium placeholder:text-gray-400"
-                    required
-                  />
+          {!showEmailForm && !successMessage && (
+            <>
+              {/* Steps */}
+              <div className="space-y-6 mb-10 pl-2">
+                <div className="flex items-start gap-5">
+                  <div className="w-8 h-8 rounded-full border border-[#2589C9]/30 bg-[#F4FBFF] flex items-center justify-center shrink-0 text-[#2589C9] font-bold text-[14px]">1</div>
+                  <div className="pt-1">
+                    <p className="text-[15px] text-[#444444] font-medium">Sign up securely with your email</p>
+                  </div>
                 </div>
-
-                {/* Password Fields Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                   <div className="relative group">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Password"
-                        className="w-full px-5 py-4 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium placeholder:text-gray-400"
-                        required
-                        minLength={6}
-                      />
-                   </div>
-                   <div className="relative group">
-                      <input
-                        type={showPassword ? "text" : "password"}
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="Confirm"
-                        className={`w-full px-5 py-4 bg-white border ${!passwordsMatch ? 'border-red-300 focus:ring-red-100 focus:border-red-400' : 'border-[#E5E5E5] focus:ring-[#2589C9]/20 focus:border-[#2589C9]'} rounded-xl transition-all text-[15px] font-medium placeholder:text-gray-400`}
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-2"
-                      >
-                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                      </button>
-                   </div>
+                <div className="flex items-start gap-5 relative">
+                  <div className="absolute left-4 top-8 bottom-0 w-[1px] bg-[#E5F6FF] -translate-y-8 h-8"></div>
+                  <div className="w-8 h-8 rounded-full border border-[#2589C9]/30 bg-[#F4FBFF] flex items-center justify-center shrink-0 text-[#2589C9] font-bold text-[14px]">2</div>
+                  <div className="pt-1">
+                    <p className="text-[15px] text-[#444444] font-medium">Set your role preferences with Trajectry</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-5 relative">
+                  <div className="absolute left-4 top-8 bottom-0 w-[1px] bg-[#E5F6FF] -translate-y-8 h-8"></div>
+                  <div className="w-8 h-8 rounded-full border border-[#2589C9]/30 bg-[#F4FBFF] flex items-center justify-center shrink-0 text-[#2589C9] font-bold text-[14px]">3</div>
+                  <div className="pt-1">
+                    <p className="text-[15px] text-[#444444] font-medium">Review your opportunities and apply</p>
+                  </div>
                 </div>
               </div>
 
               <button
-                type="submit"
-                disabled={!canSubmit}
-                className="w-full py-4 bg-black hover:bg-[#2589C9] text-white rounded-xl font-bold text-[16px] transition-all shadow-sm hover:shadow-md disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
+                onClick={() => setShowEmailForm(true)}
+                className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[16px] transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-3 active:scale-[0.98] cursor-pointer"
               >
-                {isSubmitting ? <Spinner size="sm" /> : "Continue with email"}
+                Sign up
               </button>
-            </form>
+            </>
           )}
+
+          {showEmailForm && !successMessage && (
+            <div className="animate-in fade-in duration-300">           
+               <h2 className="text-[18px] font-bold text-[#1a1a1a] mb-6">Create your account</h2>
+
+               {error && (
+                <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-semibold">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email address"
+                  className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium"
+                  required
+                />
+                
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Create password"
+                    className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium"
+                    required
+                    minLength={6}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 p-2 cursor-pointer hover:text-gray-600 transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm password"
+                  className={`w-full px-5 py-3.5 bg-white border ${!passwordsMatch ? 'border-red-300' : 'border-[#E5E5E5]'} rounded-xl transition-all text-[15px] font-medium`}
+                  required
+                />
+
+                <button
+                  type="submit"
+                  disabled={!canSubmit}
+                  className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[16px] transition-all shadow-sm disabled:opacity-50 mt-2"
+                >
+                  {isSubmitting ? <Spinner size="sm" /> : "Continue"}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {successMessage && (
+            <div className="text-center py-6 animate-in zoom-in-95 duration-300">
+               <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                 <CheckCircle2 className="w-8 h-8 text-emerald-600" />
+               </div>
+               <h3 className="text-[20px] font-bold text-[#1a1a1a] mb-3">Check your email</h3>
+               <p className="text-[15px] text-[#444444] leading-relaxed mb-8">
+                 {successMessage}
+               </p>
+               <Link href="/auth/login" className="text-[#2589C9] font-bold hover:underline">
+                 Return to Sign In
+               </Link>
+            </div>
+          )}
+
+          <div className="mt-8 pt-8 border-t border-[#f0f0f0] text-center">
+             <p className="text-[14px] text-[#444444]">
+               Already have an account?{' '}
+               <Link href="/auth/login" className="text-[#2589C9] font-bold hover:underline">
+                 Log In
+               </Link>
+             </p>
+          </div>
         </div>
 
-        <div className="mt-10 text-center space-y-4">
-           <p className="text-[14px] text-gray-500">
-             Already have an account?{' '}
-             <Link href="/auth/login" className="text-[#2589C9] font-bold hover:underline underline-offset-4">
-               Sign in
-             </Link>
+        {/* Footer */}
+        <div className="mt-8 text-center">
+           <p className="text-[12px] text-gray-400">
+             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
            </p>
-           
-           <div className="flex items-center justify-center gap-4 text-[12px] text-gray-400">
-             <Link href="/terms" className="hover:text-gray-600">Terms</Link>
-             <span>and</span>
-             <Link href="/privacy" className="hover:text-gray-600">Privacy Policy</Link>
-           </div>
         </div>
       </main>
     </div>
@@ -182,7 +234,7 @@ function SignupContent() {
 
 export default function SignupPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center"><Spinner /></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center"><Spinner /></div>}>
       <SignupContent />
     </Suspense>
   );

@@ -2,7 +2,7 @@
 // Individual job card displayed inline under a company with dual CTAs
 
 import React, { useState } from 'react';
-import { MapPin, ExternalLink, ChevronDown, ChevronUp, Briefcase } from 'lucide-react';
+import { MapPin, ExternalLink, ChevronDown, ChevronUp, Briefcase, Users } from 'lucide-react';
 
 export interface InlineJob {
   id: string;
@@ -32,6 +32,8 @@ interface InlineJobCardProps {
   isApplied?: boolean;
   onConnectFirst: (job: InlineJob) => void;
   onApplyTrack: (job: InlineJob) => void;
+  onTrackProgress?: (job: InlineJob) => void;
+  onFollowUpHelp?: (job: InlineJob) => void;
 }
 
 export default function InlineJobCard({
@@ -40,6 +42,8 @@ export default function InlineJobCard({
   isApplied = false,
   onConnectFirst,
   onApplyTrack,
+  onTrackProgress,
+  onFollowUpHelp,
 }: InlineJobCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 

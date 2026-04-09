@@ -1,205 +1,150 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence, useInView, useScroll, useTransform, useSpring } from 'framer-motion';
-import { ShieldCheck, CheckCircle2, UserCheck, BriefcaseBusiness, Compass } from 'lucide-react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 
-const SIGNALS = [
-  'Python', 'Product thinking', 'Leadership', 'Mission-driven',
-  'Prefers autonomy', 'B2B SaaS', 'Commercial mindset', 'Analytical',
-  'Rapid prototyping', 'Systems architecture', 'Cross-functional alignment', 'Growth mindset'
-];
-
-const CLUSTERS = [
-  { label: 'Strengths', icon: <ShieldCheck size={14} />, signals: ['Python', 'Systems architecture', 'Analytical'] },
-  { label: 'Work style', icon: <UserCheck size={14} />, signals: ['Leadership', 'Prefers autonomy', 'Cross-functional alignment'] },
-  { label: 'Motivators', icon: <Compass size={14} />, signals: ['Mission-driven', 'Growth mindset'] },
-  { label: 'Environment fit', icon: <BriefcaseBusiness size={14} />, signals: ['B2B SaaS', 'Rapid prototyping', 'Commercial mindset'] }
-];
-
-const MATCHES = [
+const POINTS = [
   {
-    company: 'Linear',
-    tag: 'Product Engineer',
-    match: '9.8',
-    reasons: ['High ownership culture', 'Builder environment', 'Growth-stage fit'],
-    logo: 'L'
+    title: 'Signals, not just keywords',
+    body: "We capture the patterns behind your profile: what you're good at, what drives you, and what kind of environment helps you do your best.",
   },
   {
-    company: 'Ramp',
-    tag: 'ML Lead',
-    match: '9.4',
-    reasons: ['Product + commercial crossover', 'Analytical mindset match', 'Fast-paced environment'],
-    logo: 'R'
-  }
+    title: 'Structured understanding',
+    body: 'Those signals are organized into a decision graph that reflects your strengths, motivations, work style, and career direction.',
+  },
+  {
+    title: 'Precision Matching',
+    body: 'Instead of throwing jobs at you, Akira identifies companies that fit and shows why they fit — from culture to ownership to trajectory.',
+  },
 ];
 
-function AnimatedStep({ children, containerRef }: { children: React.ReactNode, containerRef: React.RefObject<HTMLDivElement> }) {
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start end", "end start"]
-  });
-
-  // Strict 90-degree entry from the right, stay, and sweep back up-right
-  const x = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [600, 0, 0, 600]);
-  const y = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [0, 0, 0, -400]);
-  const opacity = useTransform(scrollYProgress, [0, 0.1, 0.9, 1], [0, 1, 1, 0]);
-  const scale = useTransform(scrollYProgress, [0, 0.15, 0.85, 1], [0.9, 1, 1, 0.9]);
-
-  return (
-    <motion.div style={{ x, y, opacity, scale }} className="space-y-6 max-w-lg">
-      {children}
-    </motion.div>
-  );
+// Bezier alpha: 0 → peak → 0 across [start, mid, end]
+function useCardAlpha(
+  smooth: ReturnType<typeof useSpring>,
+  start: number,
+  mid: number,
+  end: number
+) {
+  return useTransform(smooth, [start, mid, end], [0, 0.055, 0]);
 }
 
 export default function UnderstandingSection() {
   const containerRef = useRef<HTMLDivElement>(null);
-  
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end end"]
+    offset: ['start start', 'end end'],
   });
 
-  // Liquid spring for a premium, heavy feel
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 30,
-    restDelta: 0.0001
+  // High-response spring for "instant" scroll tracking (removes lag/ping feel)
+  const smooth = useSpring(scrollYProgress, {
+    stiffness: 300,
+    damping: 40,
+    mass: 0.5,
   });
 
-  // STEP 1 TRANSFORMS: Smooth fade starting at 0.28
-  const s1Opacity = useTransform(smoothProgress, [0, 0.28, 0.33], [1, 1, 0]);
-  const s1Y = useTransform(smoothProgress, [0, 0.28, 0.33], [0, 0, -60]);
-  const s1Scale = useTransform(smoothProgress, [0, 0.28, 0.33], [1, 1, 0.95]);
+  // Calculate high-performance shared highlighter position
+  // Re-calculated for h-[180px] + gap-4 (16px) -> offset = 196/180 = 1.0888 -> 108.9%
+  const highlightY = useTransform(smooth, 
+    [0, 0.38, 0.42, 0.68, 0.72, 1], 
+    ["0%", "0%", "108.9%", "108.9%", "217.8%", "217.8%"]
+  );
 
-  // STEP 2 TRANSFORMS: Smooth entry till 0.33, stays till 0.63, fades by 0.68
-  const s2Opacity = useTransform(smoothProgress, [0.28, 0.33, 0.63, 0.68], [0, 1, 1, 0]);
-  const s2Y = useTransform(smoothProgress, [0.28, 0.33, 0.63, 0.68], [60, 0, 0, -60]);
-  const s2Scale = useTransform(smoothProgress, [0.28, 0.33, 0.63, 0.68], [0.95, 1, 1, 0.95]);
+  const highlightOpacity = useTransform(smooth, 
+    [0, 0.1, 0.9, 1], 
+    [0.06, 0.06, 0.06, 0.06]
+  );
 
-  // STEP 3 TRANSFORMS: Smooth entry from 0.63 to 0.68
-  const s3Opacity = useTransform(smoothProgress, [0.63, 0.68, 1], [0, 1, 1]);
-  const s3Y = useTransform(smoothProgress, [0.63, 0.68, 1], [60, 0, 0]);
-  const s3Scale = useTransform(smoothProgress, [0.63, 0.68, 1], [0.95, 1, 1]);
+  // Each card gets a subtle content fade - also tightened for snappiness
+  const contentAlpha0 = useTransform(smooth, [0, 0.1, 0.38, 0.42], [1, 1, 1, 0.3]);
+  const contentAlpha1 = useTransform(smooth, [0.38, 0.42, 0.68, 0.72], [0.3, 1, 1, 0.3]);
+  const contentAlpha2 = useTransform(smooth, [0.68, 0.72, 1, 1], [0.3, 1, 1, 1]);
+
+  const contentAlphas = [contentAlpha0, contentAlpha1, contentAlpha2];
 
   return (
     <section className="relative w-full !border-t-0" id="how-it-works" ref={containerRef}>
-      {/* 400vh for generous scroll runway */}
-      <div className="max-w-7xl mx-auto px-[var(--landing-pad)] relative" style={{ height: '400vh' }}>
-        <div className="sticky top-0 h-screen flex flex-col md:flex-row gap-16 md:gap-32 items-stretch py-24 md:py-32">
-          
-          {/* Left Column: Visual Container */}
-          <div className="hidden md:block w-1/2 relative h-full">
-            <div className="relative h-full w-full max-w-md mx-auto flex items-center justify-center">
-              
-              {/* Step 1 Visual */}
-              <motion.div 
-                style={{ opacity: s1Opacity, scale: s1Scale, y: s1Y }}
-                className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              >
-                <div className="relative w-full h-[60vh] rounded-[32px] overflow-hidden">
-                  <Image 
-                    src="/landing/step1.png" 
-                    alt="Signals Intelligence" 
-                    fill 
-                    className="object-cover scale-110"
-                    priority
-                  />
-                </div>
-              </motion.div>
+      <div className="max-w-7xl mx-auto px-[20px] relative" style={{ height: '280vh' }}>
+        <div className="sticky top-0 h-screen flex mb-30 flex-col md:flex-row gap-16 md:gap-32 items-center py-24 md:py-32">
 
-              {/* Step 2 Visual */}
-              <motion.div 
-                style={{ opacity: s2Opacity, scale: s2Scale, y: s2Y }}
-                className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              >
-                <div className="relative w-full h-[60vh] rounded-[32px] overflow-hidden">
-                  <Image 
-                    src="/landing/step2.png" 
-                    alt="Structured Understanding" 
-                    fill 
-                    className="object-cover"
-                  />
-                </div>
-              </motion.div>
-
-              {/* Step 3 Visual */}
-              <motion.div 
-                style={{ opacity: s3Opacity, scale: s3Scale, y: s3Y }}
-                className="absolute inset-0 flex items-center justify-center pointer-events-none"
-              >
-                <div className="relative w-full h-[60vh] rounded-[32px] overflow-hidden">
-                  <Image 
-                    src="/landing/step3.png" 
-                    alt="Perfect Matches" 
-                    fill 
-                    className="object-cover"
-                  />
-                </div>
-              </motion.div>
-
-               {/* Background Decorative */}
-               <div className="absolute inset-0 pointer-events-none opacity-[0.03]" style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, black 1px, transparent 0)', backgroundSize: '24px 24px' }} />
+          {/* Left: Visual */}
+          <div className="hidden md:block w-1/2 relative h-[65vh]">
+            <div className="relative h-full w-full max-w-lg mx-auto overflow-hidden rounded-[48px] shadow-[0_40px_120px_-20px_rgba(0,0,0,0.18)] bg-white border border-black/5 group">
+              <Image
+                src="/landing/understanding-visual.png"
+                alt="AI Career Intelligence"
+                fill
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+                priority
+              />
+              <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-white/10" />
             </div>
+            <div className="absolute -top-10 -left-10 w-40 h-40 bg-[var(--landing-accent)]/5 rounded-full blur-3xl opacity-50" />
+            <div
+              className="absolute inset-0 -z-10 pointer-events-none opacity-[0.03]"
+              style={{ backgroundImage: 'radial-gradient(circle at 1px 1px, black 1px, transparent 0)', backgroundSize: '32px 32px' }}
+            />
           </div>
 
-          {/* Right Column: Narrative Storyboard */}
-          <div className="w-full md:w-1/2 flex flex-col justify-center h-full relative">
-            
-            {/* Step 1 Text */}
-            <motion.div
-              style={{ opacity: s1Opacity, y: s1Y, pointerEvents: s1Opacity.get() > 0.5 ? 'auto' : 'none' }}
-              className="absolute inset-0 flex flex-col justify-center space-y-8"
-            >
-              <div className="space-y-6">
-                <h3 className="text-5xl md:text-7xl font-normal tracking-tight" style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--landing-text)', lineHeight: 0.95 }}>
-                  We understand you before we match you.
-                </h3>
-                <p className="text-xl md:text-2xl text-[var(--landing-text-muted)] font-normal leading-relaxed max-w-xl">
-                  Akira turns your experience, preferences, values, and working style into a living profile graph.
-                </p>
-              </div>
-              <div className="space-y-6 max-w-lg">
-                <div className="flex items-center gap-4">
-                  <span className="flex-none w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow-lg">01</span>
-                  <h4 className="text-2xl font-bold tracking-tight">Signals, not just keywords</h4>
-                </div>
-                <p className="text-lg text-gray-600 leading-relaxed font-medium pl-14">
-                  We capture the patterns behind your profile: what you’re good at, what drives you, and what kind of environment helps you do your best.
-                </p>
-              </div>
-            </motion.div>
+          {/* Right: Fixed points */}
+          <div className="w-full md:w-1/2 flex flex-col h-full justify-center">
 
-            {/* Step 2 Text */}
-            <motion.div
-              style={{ opacity: s2Opacity, y: s2Y, pointerEvents: s2Opacity.get() > 0.5 ? 'auto' : 'none' }}
-              className="absolute inset-0 flex flex-col justify-center space-y-6 max-w-lg"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex-none w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow-lg">02</span>
-                <h4 className="text-2xl font-bold tracking-tight">Structured understanding</h4>
-              </div>
-              <p className="text-lg text-gray-600 leading-relaxed font-medium pl-14">
-                Those signals are organized into a decision graph that reflects your strengths, motivations, work style, and career direction.
-              </p>
-            </motion.div>
+            {/* Header - Aligned with Section 2 */}
+            <div className="mb-4 max-w-2xl pb-6 border-b border-black/5">
+              <h3
+                className="text-6xl md:text-8xl font-normal tracking-tight"
+                style={{
+                  fontFamily: 'var(--font-family-serif)',
+                  color: 'var(--landing-text)',
+                  lineHeight: 0.95,
+                }}
+              >
+                We understand you before we match you.
+              </h3>
+            </div>
 
-            {/* Step 3 Text */}
-            <motion.div
-              style={{ opacity: s3Opacity, y: s3Y, pointerEvents: s3Opacity.get() > 0.5 ? 'auto' : 'none' }}
-              className="absolute inset-0 flex flex-col justify-center space-y-6 max-w-lg"
-            >
-              <div className="flex items-center gap-4">
-                <span className="flex-none w-10 h-10 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm shadow-lg">03</span>
-                <h4 className="text-2xl font-bold tracking-tight">Matching with reasons</h4>
-              </div>
-              <p className="text-lg text-gray-600 leading-relaxed font-medium pl-14">
-                Instead of throwing jobs at you, Akira identifies companies that fit and shows why they fit — from culture to ownership to growth trajectory.
-              </p>
-            </motion.div>
+            {/* Points Container */}
+            <div className="flex flex-col gap-4 max-w-2xl relative">
+              
+              {/* Shared Highlighter Pill - Polished with border/glass */}
+              <motion.div 
+                className="absolute left-0 w-full h-[180px] bg-black rounded-2xl -z-10 border border-black/[0.03] shadow-[0_8px_30px_rgb(0,0,0,0.02)]"
+                style={{ 
+                  y: highlightY,
+                  opacity: highlightOpacity,
+                }}
+              />
 
+              {POINTS.map((pt, i) => {
+                const alpha = contentAlphas[i];
+                // Map alpha range to a slight vertical glide (10px -> 0px)
+                const yOffset = useTransform(alpha, [0.3, 1], [10, 0]);
+                
+                return (
+                  <motion.div
+                    key={i}
+                    style={{ 
+                      opacity: alpha,
+                      y: yOffset
+                    }}
+                    className="relative px-6 py-8 rounded-2xl h-[180px] flex flex-col justify-center"
+                  >
+                    <div className="flex flex-col gap-3">
+                      <h4
+                        className="text-2xl md:text-[32px] font-bold tracking-tight"
+                        style={{ color: 'var(--landing-text)', lineHeight: 1.1 }}
+                      >
+                        {pt.title}
+                      </h4>
+                      <p className="text-base md:text-[19px] text-[var(--landing-text-muted)] leading-relaxed font-medium max-w-xl">
+                        {pt.body}
+                      </p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
 
         </div>

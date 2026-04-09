@@ -11,7 +11,7 @@ interface Step {
 }
 
 interface VerticalStepsProps {
-  steps: Step[];
+  steps: readonly Step[];
 }
 
 function StepConnector({ index, totalSteps, scrollYProgress }: { index: number, totalSteps: number, scrollYProgress: MotionValue<number> }) {
@@ -62,8 +62,9 @@ export function VerticalSteps({ steps }: VerticalStepsProps) {
 
   // Add spring physics to make the line "glide" smoothly
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+    stiffness: 45,  // Significantly lowered for fluid movement
+    damping: 25,
+    mass: 0.8,
     restDelta: 0.001
   });
 
