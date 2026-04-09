@@ -53,7 +53,7 @@ export default function MatchesPage() {
         isOpen={true}
         onClose={() => router.push('/app/chat')}
         onNewChat={onNewChat}
-        onNavigateToAuth={() => router.push('/?auth=signup')}
+        onNavigateToAuth={() => router.push('/auth/signup')}
         embedInPage={true}
         backRoute="/app/chat"
       />

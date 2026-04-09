@@ -34,10 +34,10 @@ def _import_voice_agent():
 
 
 def test_session_timeout_constant():
-    """Session timeout is 30 minutes."""
+    """Session timeout matches the current 15-minute guardrail."""
     SESSION_TIMEOUT_SECONDS = _import_voice_agent().SESSION_TIMEOUT_SECONDS
 
-    assert SESSION_TIMEOUT_SECONDS == 30 * 60
+    assert SESSION_TIMEOUT_SECONDS == 15 * 60
 
 
 def test_voice_session_metrics_exist():
@@ -56,6 +56,8 @@ def test_remote_preference_aliases_are_normalized():
 
     assert voice_agent._normalize_remote_preference("Remote") == "remote"
     assert voice_agent._normalize_remote_preference("remote or hybrid") == "flexible"
+    assert voice_agent._normalize_remote_preference("work from home") == "remote"
+    assert voice_agent._normalize_remote_preference("WFH") == "remote"
     assert voice_agent._normalize_remote_preference("Berlin") == ""
 
 
@@ -131,6 +133,17 @@ def test_build_incremental_profile_update_payload_normalizes_availability():
     assert payload == {"availability_to_start": "immediately"}
 
 
+def test_build_incremental_profile_update_payload_drops_unknown_availability():
+    """Unknown availability should not be coerced into a false immediate-start value."""
+    voice_agent = _import_voice_agent()
+
+    payload = voice_agent._build_incremental_profile_update_payload(
+        availability_to_start="whenever needed",
+    )
+
+    assert payload == {}
+
+
 def test_write_voice_session_log_persists_transcript(tmp_path):
     """Session logger should write a readable transcript file for inspection."""
     voice_agent = _import_voice_agent()
@@ -176,6 +189,42 @@ def test_missing_profile_fields_include_required_save_fields():
     assert "resume_full_name" in missing_required
     assert "resume_skills" in missing_required
     assert "remote_preference" in missing_optional
+    assert "availability_to_start" not in missing_optional
+
+
+def test_incremental_payload_validation_reuses_bulk_validators():
+    """Incremental saves should reject malformed values instead of bypassing validation."""
+    voice_agent = _import_voice_agent()
+
+    with pytest.raises(ValueError):
+        voice_agent._validate_incremental_profile_update_payload(
+            {"resume_email": "not-an-email"},
+            {},
+        )
+
+
+def test_bulk_save_merge_preserves_existing_incremental_values():
+    """Final bulk save should not wipe previously saved optional fields with None."""
+    voice_agent = _import_voice_agent()
+
+    merged = voice_agent._merge_profile_update_with_existing(
+        {
+            "remote_preference": "hybrid",
+            "deal_breakers": ["No fully onsite"],
+            "availability_to_start": "2_weeks",
+        },
+        {
+            "remote_preference": None,
+            "deal_breakers": None,
+            "availability_to_start": None,
+            "target_role": "Product Manager",
+        },
+    )
+
+    assert merged["remote_preference"] == "hybrid"
+    assert merged["deal_breakers"] == ["No fully onsite"]
+    assert merged["availability_to_start"] == "2_weeks"
+    assert merged["target_role"] == "Product Manager"
 
 
 def test_final_save_email_uses_existing_profile_email_when_missing():

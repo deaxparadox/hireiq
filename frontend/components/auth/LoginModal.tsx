@@ -182,7 +182,7 @@ export default function LoginModal({ isOpen, onClose, returnUrl = '/app', onSwit
                     Create your profile
                   </button>
                 ) : (
-                  <a href={returnUrl ? `/?auth=signup&returnUrl=${encodeURIComponent(returnUrl)}` : '/?auth=signup'} className="font-bold text-[var(--color-accent)] hover:underline underline-offset-4 decoration-2">
+                  <a href={returnUrl ? `/auth/signup?returnUrl=${encodeURIComponent(returnUrl)}` : '/auth/signup'} className="font-bold text-[var(--color-accent)] hover:underline underline-offset-4 decoration-2">
                     Create your profile
                   </a>
                 )}

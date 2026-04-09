@@ -55,7 +55,7 @@ export default function LandingPage() {
                 Explore
               </Link>
               <Link
-                href="/?auth=signup"
+                href="/auth/signup"
                 className="rounded-xl font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
                 style={{
                   fontSize: '18px',

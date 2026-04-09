@@ -8,9 +8,15 @@ interface AudioVisualizerProps {
   room: Room | null;
   isConnected: boolean;
   onLevelsChange?: (levels: { micLevel: number; remoteLevel: number }) => void;
+  showBars?: boolean;
 }
 
-export default function AudioVisualizer({ room, isConnected, onLevelsChange }: AudioVisualizerProps) {
+export default function AudioVisualizer({
+  room,
+  isConnected,
+  onLevelsChange,
+  showBars = true,
+}: AudioVisualizerProps) {
   const audioContextRef = useRef<AudioContext | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const micAnalyserRef = useRef<AnalyserNode | null>(null);
@@ -331,6 +337,10 @@ export default function AudioVisualizer({ room, isConnected, onLevelsChange }: A
       void cleanupAudio();
     };
   }, []);
+
+  if (!showBars) {
+    return null;
+  }
 
   return (
     <div className="flex justify-between gap-6">

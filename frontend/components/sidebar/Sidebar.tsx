@@ -400,7 +400,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
                         <LogIn className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
                         Log in
                       </Link>
-                      <Link href="/?auth=signup" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                      <Link href="/auth/signup" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
                         <User className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
                         Sign up
                       </Link>

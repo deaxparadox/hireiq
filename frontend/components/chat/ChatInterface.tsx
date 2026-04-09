@@ -423,7 +423,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   );
                 }}
                 components={{
-                  Footer: () => <div className="pb-4" />,
+                  Footer: () => <div className="pb-20" />,
                 }}
                 style={{ height: '100%' }}
               />

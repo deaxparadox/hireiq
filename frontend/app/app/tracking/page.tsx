@@ -14,7 +14,7 @@ export default function TrackingPage() {
       <TrackingModal
         isOpen={true}
         onClose={() => router.push('/app/chat')}
-        onNavigateToAuth={() => router.push('/?auth=signup')}
+        onNavigateToAuth={() => router.push('/auth/signup')}
         onNewChat={onNewChat}
         embedInPage={true}
         backRoute="/app/chat"

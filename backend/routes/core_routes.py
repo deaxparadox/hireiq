@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 
 import httpx
 from config.settings import settings
+from core.llm import genai as configured_genai
 from middleware.rate_limit import limiter
 from utils.db_auth import is_database_available, db_auth_manager, get_shared_supabase
 from postgrest.exceptions import APIError as PostgrestAPIError
@@ -111,10 +112,8 @@ async def ready_check():
             checks["gemini"] = "not_configured"
             all_ok = False
         else:
-            import google.generativeai as genai
             def _list_models():
-                genai.configure(api_key=settings.google_api_key)
-                list(genai.list_models())
+                list(configured_genai.list_models())
             await asyncio.wait_for(asyncio.to_thread(_list_models), timeout=3.0)
             checks["gemini"] = "ok"
     except asyncio.TimeoutError:
