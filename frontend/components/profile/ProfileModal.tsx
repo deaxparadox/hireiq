@@ -891,13 +891,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 }`}>
                   <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
                   <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
-<<<<<<< HEAD
-                    {highlightRequired
-                      ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
-=======
                     {effectiveHighlightRequired
-                      ? 'Finish the missing fields faster by talking to Akira now.'
->>>>>>> cc95510 (UI changes and fixes)
+                      ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
                       : 'You can also complete your profile by talking to Akira.'}
                   </p>
                   {/* Arrow pointing down */}
@@ -910,19 +905,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
-<<<<<<< HEAD
-              {highlightRequired && (
-                <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
-                  <div className="text-[13px] text-amber-800 leading-snug">
-                    <p>
-                      Missing: <strong>{missingMatchSummary || 'Target Role on Goal tab, Skills on Resume tab'}</strong>.
-                      Fill these in below, or click <strong>Talk to Akira</strong> to prioritize them first.
-                    </p>
-                    <p className="mt-1 text-[12px] text-amber-700">
-                      Everything else is optional, but adding more details helps Akira improve your matches.
-                    </p>
-=======
               {effectiveHighlightRequired && (
                 <div className="mb-6 rounded-xl border border-[var(--color-border)] bg-[#f9fafb] px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
                   <div className="flex items-center gap-3">
@@ -935,7 +917,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         ? 'All core details ready.' 
                         : 'Unlock profile matches by completing your core details.'}
                     </span>
->>>>>>> cc95510 (UI changes and fixes)
                   </div>
 
                   {!canProceedToMatches && (
