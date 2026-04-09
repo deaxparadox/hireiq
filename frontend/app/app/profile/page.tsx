@@ -37,15 +37,15 @@ function ProfilePage() {
   }, [setProfile]);
 
   const handleBack = useCallback(() => {
-    router.push(isIncomplete ? '/app/matches' : '/app/chat');
-  }, [router, isIncomplete]);
+    router.push('/app/chat');
+  }, [router]);
 
   return (
     <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
       <ProfileModal
         isOpen={true}
         onClose={handleBack}
-        backRoute={isIncomplete ? '/app/matches' : '/app/chat'}
+        backRoute="/app/chat"
         sessionId={sessionId}
         currentProfile={currentProfile}
         onProfileUpdate={onProfileUpdate}

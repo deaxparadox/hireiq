@@ -90,15 +90,15 @@ export default function InlineJobCard({
  
           {/* Location & Salary */}
           <div className="flex items-center gap-3 ml-8 text-[11px] text-gray-500 font-medium">
-            {job.location && (
+            {displayLocation && (
               <span className="flex items-center gap-1">
                 <MapPin className="w-3 h-3 opacity-70" />
-                {job.location}
+                {displayLocation}
               </span>
             )}
-            {job.salary && (
+            {displaySalary && (
               <span className="text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-100/50">
-                {job.salary}
+                {displaySalary}
               </span>
             )}
           </div>
@@ -181,15 +181,9 @@ export default function InlineJobCard({
  
       {/* CTAs */}
       <div className="mt-4 ml-8 flex items-center gap-2">
-        <button
-          onClick={() => onConnectFirst(job)}
-          className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-50 transition-colors font-bold shadow-sm"
-        >
-          Connect First
-        </button>
         {isApplied ? (
           <button
-            onClick={() => onConnectFirst(job)}
+            onClick={() => onApplyTrack(job)}
             className="flex-1 text-[12px] bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 transition-colors font-bold shadow-sm"
           >
             Track

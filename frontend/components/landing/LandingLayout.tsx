@@ -71,7 +71,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
                 Sign in
               </Link>
               <Link
-                href="/auth/signup"
+                href="/?auth=signup"
                 className="px-[18px] py-[9px] rounded-xl text-[14px] font-medium no-underline whitespace-nowrap"
                 style={{
                   backgroundColor: 'var(--landing-accent)',
@@ -99,7 +99,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
 
         <div className="flex md:hidden items-center">
           <Link
-            href="/app"
+            href={user ? "/app" : "/?auth=signup"}
             className="px-4 py-2 rounded-full text-[14px] font-medium no-underline"
             style={{
               backgroundColor: 'var(--landing-accent)',

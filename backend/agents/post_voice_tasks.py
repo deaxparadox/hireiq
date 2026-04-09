@@ -47,11 +47,11 @@ async def _generate_persona_summary(profile: Dict[str, Any], user_id: str):
 
 
 async def _persist_persona_summary(user_id: str, persona_payload: Dict[str, Any]) -> None:
-    from utils.db_auth import get_shared_supabase
+    from utils.db_auth import get_shared_supabase_service_role
 
-    client, err = get_shared_supabase()
+    client, err = get_shared_supabase_service_role()
     if not client:
-        raise RuntimeError(f"shared supabase unavailable: {err}")
+        raise RuntimeError(f"service-role supabase unavailable: {err}")
 
     client.table("user_profiles").update(
         {"persona_summary_json": persona_payload}

@@ -13,7 +13,12 @@ export default function MatchesPage() {
   const { session, loading: authLoading } = useAuth();
 
   useEffect(() => {
-    if (authLoading || !session?.access_token) {
+    if (authLoading) {
+      return;
+    }
+
+    if (!session?.access_token) {
+      router.replace(`/auth/login?returnUrl=${encodeURIComponent('/app/matches')}`);
       return;
     }
 
@@ -30,7 +35,7 @@ export default function MatchesPage() {
         }
       } catch {
         if (!cancelled) {
-          router.replace('/app/profile?incomplete=true');
+          router.replace('/app');
         }
       }
     };

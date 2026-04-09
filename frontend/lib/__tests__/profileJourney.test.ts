@@ -51,10 +51,18 @@ describe('profileJourney', () => {
     it('returns true when CV-prefill data exists without target_role', () => {
       expect(
         hasAnyProfileData({
-          current_role: 'Software Engineer',
+          raw_cv_text: 'Experienced software engineer...',
           resume_work_experience: [{ company: 'Acme' }],
         })
       ).toBe(true);
+    });
+
+    it('returns false when only current_role exists', () => {
+      expect(
+        hasAnyProfileData({
+          current_role: 'Software Engineer',
+        })
+      ).toBe(false);
     });
   });
 

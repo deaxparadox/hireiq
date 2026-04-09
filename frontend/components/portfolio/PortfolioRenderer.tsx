@@ -321,13 +321,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       return value && value !== '' && (!Array.isArray(value) || value.length > 0);
     }).length;
 
-    if (filledFields >= 5 && hasTriggered) {
+    if (filledFields >= 5 && (!hasTriggered || !personaData)) {
       generatePortfolio(false);
     } else if (filledFields < 5 && personaData) {
       setPersonaData(null);
       setLastProfileHash('');
     }
-  }, [JSON.stringify(profileData), hasTriggered]);
+  }, [JSON.stringify(profileData), hasTriggered, manualTrigger, personaData]);
 
   // Expose clearCache
   useEffect(() => {

@@ -107,6 +107,19 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
   const { session } = useAuth();
   const toast = useToast();
 
+  useEffect(() => {
+    const appliedJobIds = companies.flatMap((company) => {
+      if (company.status !== 'applied') return [];
+      const matchingJobs = company.company_data.matching_jobs || [];
+      return matchingJobs
+        .map((job: any) => String(job.id || ''))
+        .filter(Boolean);
+    });
+    if (appliedJobIds.length > 0) {
+      setAppliedJobs((prev) => new Set([...prev, ...appliedJobIds]));
+    }
+  }, [companies]);
+
   // Fetch saved companies from backend
   const fetchSavedCompanies = async () => {
     if (!session?.access_token) {
@@ -442,6 +455,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
   // Handle [Apply & Track] click - open job URL + persist "applied" status to DB
   const handleApplyTrack = async (company: SavedCompany, job: InlineJob) => {
     debugLog('📝 Apply & Track clicked:', company.company_data.name, job.title);
+
+    if (appliedJobs.has(job.id)) {
+      router.push('/app/tracking');
+      return;
+    }
 
     // Open external job URL immediately
     if (job.source_url) {

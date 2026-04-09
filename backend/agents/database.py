@@ -7,6 +7,8 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 from dotenv import load_dotenv
 
+logger = logging.getLogger(__name__)
+
 # Load .env from project root (two levels up from agents/)
 _project_root = pathlib.Path(__file__).resolve().parent.parent.parent
 load_dotenv(_project_root / ".env")
@@ -19,8 +21,6 @@ supabase_client, _supabase_err = get_shared_supabase_service_role()
 if supabase_client is None:
     logger.warning("agents.database: service-role client unavailable (%s), falling back to anon client", _supabase_err)
     supabase_client, _supabase_err = get_shared_supabase()
-
-logger = logging.getLogger(__name__)
 
 
 def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:

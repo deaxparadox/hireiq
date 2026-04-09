@@ -25,6 +25,7 @@ import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { getAppEntryRoute } from '@/lib/profileJourney';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -121,6 +122,14 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
       debugError('Error fetching user role:', error);
       setUserRole('user');
     }
+  };
+
+  const handleMatchesNavigation = () => {
+    if (!session?.access_token) {
+      router.push(`/auth/login?returnUrl=${encodeURIComponent('/app/matches')}`);
+      return;
+    }
+    router.push(Object.keys(databaseProfile).length > 0 ? getAppEntryRoute(databaseProfile) : '/app');
   };
 
   // Fetch profile/role when user identity is known; use user id so token refresh doesn't retrigger (avoids GET /user/profile storm and 429s)
@@ -248,14 +257,15 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             }}
           />
 
-          <Link
-            href="/app/matches"
-            className={navItemClass(activeNav === 'discover')}
+          <button
+            type="button"
+            onClick={handleMatchesNavigation}
+            className={`${navItemClass(activeNav === 'discover')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
             style={navItemStyle(activeNav === 'discover')}
           >
             <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
             <span className={navLabelClass}>Matches</span>
-          </Link>
+          </button>
 
           <button
             type="button"

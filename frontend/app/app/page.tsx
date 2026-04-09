@@ -29,7 +29,7 @@ function AppPage() {
         const profile = data.profile || {};
         router.replace(getAppEntryRoute(profile));
       } catch {
-        router.replace('/app/profile?incomplete=true');
+        router.replace('/app/chat');
       } finally {
         setChecking(false);
       }
