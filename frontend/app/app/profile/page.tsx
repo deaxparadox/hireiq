@@ -6,6 +6,7 @@ import ProfileModal from '@/components/profile/ProfileModal';
 import { useAppShell } from '@/contexts/AppShellContext';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
+import { canProceedToMatches } from '@/lib/profileJourney';
 import type { ProfileData } from '@/types';
 
 function ProfilePage() {
@@ -36,16 +37,20 @@ function ProfilePage() {
     setProfile(p as Record<string, unknown>);
   }, [setProfile]);
 
+  const closeRoute = canProceedToMatches(currentProfile as Record<string, unknown>)
+    ? '/app/matches'
+    : '/app/chat';
+
   const handleBack = useCallback(() => {
-    router.push('/app/chat');
-  }, [router]);
+    router.push(closeRoute);
+  }, [closeRoute, router]);
 
   return (
     <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
       <ProfileModal
         isOpen={true}
         onClose={handleBack}
-        backRoute="/app/chat"
+        backRoute={closeRoute}
         sessionId={sessionId}
         currentProfile={currentProfile}
         onProfileUpdate={onProfileUpdate}

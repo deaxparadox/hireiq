@@ -236,12 +236,7 @@ async def _execute_core_search_impl(
         profile = user_profile or {}
         profile_fallback_fields = []  # Track fields that came from profile
 
-        # Note: profile snapshot for graph ranking (LOG_LEVEL=DEBUG)
-        print(f"[PROFILE_DEBUG] user_profile is {'set' if user_profile else 'None'}")
-        if profile:
-            print(f"[PROFILE_DEBUG] profile keys: {list(profile.keys())[:10]}")
-            print(f"[PROFILE_DEBUG] profile.target_role = {profile.get('target_role')}")
-            print(f"[PROFILE_DEBUG] profile.current_role = {profile.get('current_role')}")
+        logger.debug("[%s] Profile fallback source available=%s", thread_id, bool(user_profile))
 
         # target_role: extracted > profile.target_role > profile.current_role
         if not query_context.get("target_role"):
@@ -434,14 +429,12 @@ async def _execute_core_search_impl(
                         logger.info(f"[{thread_id}] STEP 3.5: Normalized '{raw_role}' → '{profession_key}'")
 
             if profession_key:
-                # Note: profession_key and first company graph inputs
-                print(f"[GRAPH_DEBUG] profession_key='{profession_key}'")
-                if companies:
-                    print(
-                        f"[GRAPH_DEBUG] First company: {companies[0].get('name')}, "
-                        f"categories='{companies[0].get('categories')}', "
-                        f"location_data='{companies[0].get('location_data')}'"
-                    )
+                logger.debug(
+                    "[%s] Graph ranking inputs available profession=%s companies=%d",
+                    thread_id,
+                    bool(profession_key),
+                    len(companies),
+                )
 
                 ranking_result = apply_graph_ranking(
                     companies=companies,
@@ -451,10 +444,12 @@ async def _execute_core_search_impl(
                 companies = ranking_result.companies
                 graph_ranking_applied = ranking_result.applied
 
-                # Note: graph ranking result
-                print(f"[GRAPH_DEBUG] Applied: {ranking_result.applied}, Matched: {ranking_result.matched_count}")
-                if companies:
-                    print(f"[GRAPH_DEBUG] First company after ranking: graph_score={companies[0].get('graph_score')}, graph_why={companies[0].get('graph_why')}")
+                logger.debug(
+                    "[%s] Graph ranking applied=%s matched=%d",
+                    thread_id,
+                    ranking_result.applied,
+                    ranking_result.matched_count,
+                )
 
                 if ranking_result.applied:
                     logger.info(
@@ -462,7 +457,6 @@ async def _execute_core_search_impl(
                         f"{ranking_result.matched_count}/{len(companies)} matched"
                     )
             else:
-                print(f"[GRAPH_DEBUG] No profession_key found. normalized_keys={normalized_keys}, query_context target_role={query_context.get('target_role')}")
                 logger.info(f"[{thread_id}] STEP 3.5: Graph ranking skipped - no profession_key")
         else:
             logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking disabled (feature flag)")

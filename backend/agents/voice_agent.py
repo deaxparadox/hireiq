@@ -86,7 +86,7 @@ def _normalize_availability_to_start(value: str) -> str:
     Constraint allows only: immediately, 2_weeks, 1_month, 2_months, 3_months.
     """
     if not value or not isinstance(value, str):
-        return "immediately"
+        return ""
     v = value.strip().lower().replace(" ", "_")
     if v in AVAILABILITY_DB_VALUES:
         return v
@@ -101,8 +101,8 @@ def _normalize_availability_to_start(value: str) -> str:
         return "2_months"
     if v in ("3_months", "3months", "in_3_months", "three_months"):
         return "3_months"
-    # Default so insert doesn't fail; DB expects one of the five
-    return "immediately"
+    # Unknown phrasing should not be coerced into a false "immediately" value.
+    return ""
 
 
 _REMOTE_PREF_ALIASES = {
@@ -110,11 +110,24 @@ _REMOTE_PREF_ALIASES = {
     "hybrid": "hybrid",
     "onsite": "onsite",
     "on-site": "onsite",
+    "on site": "onsite",
     "flexible": "flexible",
     "remote or hybrid": "flexible",
     "hybrid or remote": "flexible",
     "remote/hybrid": "flexible",
     "hybrid/remote": "flexible",
+    "wfh": "remote",
+    "work from home": "remote",
+    "working from home": "remote",
+    "fully remote": "remote",
+    "mostly remote": "remote",
+    "remote only": "remote",
+    "prefer remote": "remote",
+    "i prefer remote": "remote",
+    "prefer hybrid": "hybrid",
+    "i prefer hybrid": "hybrid",
+    "hybrid preferred": "hybrid",
+    "onsite only": "onsite",
 }
 
 
@@ -123,7 +136,20 @@ def _normalize_remote_preference(value: str) -> str:
     if not value or not isinstance(value, str):
         return ""
     normalized = value.strip().lower()
-    return _REMOTE_PREF_ALIASES.get(normalized, "")
+    direct = _REMOTE_PREF_ALIASES.get(normalized)
+    if direct:
+        return direct
+    if "remote" in normalized and "hybrid" in normalized:
+        return "flexible"
+    if "work from home" in normalized or "wfh" in normalized:
+        return "remote"
+    if "remote" in normalized:
+        return "remote"
+    if "hybrid" in normalized:
+        return "hybrid"
+    if "onsite" in normalized or "on-site" in normalized or "on site" in normalized:
+        return "onsite"
+    return ""
 
 
 def _normalize_location_and_remote_preference(
@@ -473,7 +499,6 @@ def _get_missing_profile_fields(profile: Optional[Dict[str, Any]]) -> tuple[list
     optional_fields = [
         "min_salary_fulltime",
         "target_salary",
-        "availability_to_start",
         "remote_preference",
         "deal_breakers",
         "career_priority",
@@ -532,7 +557,7 @@ def _build_incremental_profile_update_payload(
 ) -> Dict[str, Any]:
     """Normalize flat incremental-save tool arguments into a DB payload."""
     clean: Dict[str, Any] = {
-        key: value for key, value in {
+        key: sanitize_value(value) for key, value in {
             "resume_full_name": resume_full_name,
             "resume_email": resume_email,
             "target_role": target_role,
@@ -562,9 +587,13 @@ def _build_incremental_profile_update_payload(
             clean.pop("remote_preference", None)
 
     if "availability_to_start" in clean:
-        clean["availability_to_start"] = _normalize_availability_to_start(
+        normalized_availability = _normalize_availability_to_start(
             str(clean.get("availability_to_start") or "")
         )
+        if normalized_availability:
+            clean["availability_to_start"] = normalized_availability
+        else:
+            clean.pop("availability_to_start", None)
 
     if "target_location" in clean:
         location, remote = _normalize_location_and_remote_preference(
@@ -579,6 +608,61 @@ def _build_incremental_profile_update_payload(
             clean["remote_preference"] = remote
 
     return clean
+
+
+def _safe_int_or_zero(value: Any) -> int:
+    if value in (None, ""):
+        return 0
+    if isinstance(value, bool):
+        raise ValueError("Numeric profile fields must be integers")
+    return int(value)
+
+
+def _validate_incremental_profile_update_payload(
+    clean: Dict[str, Any],
+    existing_profile: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Apply the same basic validation rules to incremental saves as bulk saves."""
+    sanitized = sanitize_value(clean)
+    merged = {**(existing_profile or {}), **sanitized}
+
+    if "resume_email" in sanitized:
+        validate_email(str(sanitized.get("resume_email") or ""))
+
+    validate_profile_string_lengths(
+        resume_full_name=str(merged.get("resume_full_name") or ""),
+        resume_email=str(merged.get("resume_email") or ""),
+        target_role=str(merged.get("target_role") or ""),
+        target_industry=str(merged.get("target_industry") or ""),
+        target_company_type=str(merged.get("target_company_type") or ""),
+        target_location=str(merged.get("target_location") or ""),
+        current_role=str(merged.get("current_role") or ""),
+        availability_to_start=str(merged.get("availability_to_start") or ""),
+        visa_sponsorship_required=str(merged.get("visa_sponsorship_required") or ""),
+        working_language_pref=str(merged.get("working_language_pref") or ""),
+        career_priority=str(merged.get("career_priority") or ""),
+        remote_preference=str(merged.get("remote_preference") or ""),
+        professional_summary=str(merged.get("professional_summary") or ""),
+    )
+    validate_profile_numerics(
+        min_salary_fulltime=_safe_int_or_zero(merged.get("min_salary_fulltime")),
+        target_salary=_safe_int_or_zero(merged.get("target_salary")),
+    )
+    return sanitized
+
+
+def _merge_profile_update_with_existing(
+    existing_profile: Optional[Dict[str, Any]],
+    profile_data: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Preserve already-saved values when the final bulk save omits optional fields."""
+    if not existing_profile:
+        return profile_data
+    merged = dict(profile_data)
+    for key, value in profile_data.items():
+        if value is None and existing_profile.get(key) is not None:
+            merged[key] = existing_profile.get(key)
+    return merged
 
 
 def _write_voice_session_log(
@@ -847,16 +931,18 @@ class Assistant(Agent):
         # Prefer authenticated user_id from room participant (Personalize flow)
         user_id = self._user_id
         existing = None
+        existing_profile_row: Dict[str, Any] = {}
         existing_profile_email = ""
         if user_id:
             existing = (
                 supabase_client.table("user_profiles")
-                .select("id, user_id, resume_email")
+                .select("*")
                 .eq("user_id", user_id)
                 .execute()
             )
             if existing and existing.data:
-                existing_profile_email = str(existing.data[0].get("resume_email") or "").strip()
+                existing_profile_row = dict(existing.data[0] or {})
+                existing_profile_email = str(existing_profile_row.get("resume_email") or "").strip()
 
         # Validate and sanitize input after loading any stored profile context we can reuse.
         try:
@@ -910,10 +996,12 @@ class Assistant(Agent):
         if not existing or not existing.data:
             existing = (
                 supabase_client.table("user_profiles")
-                .select("id, user_id, resume_email")
+                .select("*")
                 .eq("resume_email", resume_email)
                 .execute()
             )
+            if existing and existing.data:
+                existing_profile_row = dict(existing.data[0] or {})
 
         profile_data = {
             "resume_email": resume_email,
@@ -925,7 +1013,7 @@ class Assistant(Agent):
             "current_role": current_role,
             "min_salary_fulltime": min_salary_fulltime,
             "target_salary": target_salary if target_salary else None,
-            "availability_to_start": availability_to_start,
+            "availability_to_start": availability_to_start or None,
             "visa_sponsorship_required": visa_sponsorship_required,
             "working_language_pref": working_language_pref,
             "career_priority": career_priority_s or None,
@@ -954,6 +1042,7 @@ class Assistant(Agent):
             row = existing.data[0]
             existing_id = row.get("id")
             existing_user_id = row.get("user_id")
+            profile_data = _merge_profile_update_with_existing(existing_profile_row, profile_data)
             if user_id and not existing_user_id:
                 profile_data["user_id"] = user_id
             if not existing_id:
@@ -1087,9 +1176,11 @@ class Assistant(Agent):
             return json.dumps({"status": "error", "message": "No valid fields provided"})
 
         try:
-            existing = supabase_client.table("user_profiles").select("id").eq(
+            existing = supabase_client.table("user_profiles").select("*").eq(
                 "user_id", self._user_id
             ).execute()
+            existing_profile = dict(existing.data[0] or {}) if existing.data else {}
+            clean = _validate_incremental_profile_update_payload(clean, existing_profile)
 
             if existing.data:
                 supabase_client.table("user_profiles").update(clean).eq(
@@ -1294,6 +1385,7 @@ async def my_agent(ctx: agents.JobContext):
 
         # Assistant ref — set after session.start() so watchdogs can read profile_saved flag
         _assistant_ref: list = [None]
+        watchdog_tasks: list[asyncio.Task[Any]] = []
 
         async def _idle_watchdog():
             """VC-5: Disconnect 60s after profile save if session hasn't ended."""
@@ -1416,14 +1508,22 @@ async def my_agent(ctx: agents.JobContext):
                 session_closed.set_result(event)
 
         # VC-5 + VC-8: Start watchdog tasks
-        asyncio.create_task(_idle_watchdog())
-        asyncio.create_task(_wall_clock_watchdog())
+        watchdog_tasks = [
+            asyncio.create_task(_idle_watchdog()),
+            asyncio.create_task(_wall_clock_watchdog()),
+        ]
 
-        await session.generate_reply(
-            instructions=get_prompt(existing_profile, session_summaries=summaries, fact_sheet=fact_sheet),
-            allow_interruptions=True,
-        )
-        await session_closed
+        try:
+            await session.generate_reply(
+                instructions=get_prompt(existing_profile, session_summaries=summaries, fact_sheet=fact_sheet),
+                allow_interruptions=True,
+            )
+            await session_closed
+        finally:
+            for task in watchdog_tasks:
+                task.cancel()
+            if watchdog_tasks:
+                await asyncio.gather(*watchdog_tasks, return_exceptions=True)
 
     try:
         await asyncio.wait_for(_run_session(), timeout=SESSION_TIMEOUT_SECONDS)

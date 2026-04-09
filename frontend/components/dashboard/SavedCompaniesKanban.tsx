@@ -149,7 +149,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
   // ===== Phase 1 Tracking: Status Change Handler =====
 
   const handleSignUp = () => {
-    router.push('/?auth=signup');
+    router.push('/auth/signup');
   };
 
   const handleExplore = () => {
