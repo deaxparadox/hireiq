@@ -123,8 +123,8 @@ async def add_job_to_shortlist(shortlist_request: ShortlistJobRequest, request: 
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; shortlist writes can fail for expected transport/DB issues.
-        logger.error(f"❌ SHORTLIST_ADD_ERROR: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to add job to shortlist: {str(e)}")
+        logger.exception("SHORTLIST_ADD_ERROR")
+        raise HTTPException(status_code=500, detail="Failed to add job to shortlist")
 
 @router.get("/api/jobs/shortlist")
 async def get_shortlisted_jobs(request: Request):
@@ -173,8 +173,8 @@ async def get_shortlisted_jobs(request: Request):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; shortlist reads can fail for expected transport/DB issues.
-        logger.error(f"❌ SHORTLIST_GET_ERROR: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to retrieve shortlisted jobs: {str(e)}")
+        logger.exception("SHORTLIST_GET_ERROR")
+        raise HTTPException(status_code=500, detail="Failed to retrieve shortlisted jobs")
 
 @router.delete("/api/jobs/shortlist/{job_id}")
 async def remove_job_from_shortlist(job_id: str, request: Request):
@@ -234,8 +234,8 @@ async def remove_job_from_shortlist(job_id: str, request: Request):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; shortlist deletes can fail for expected transport/DB issues.
-        logger.error(f"❌ SHORTLIST_REMOVE_ERROR: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to remove job from shortlist: {str(e)}")
+        logger.exception("SHORTLIST_REMOVE_ERROR")
+        raise HTTPException(status_code=500, detail="Failed to remove job from shortlist")
 
 @router.delete("/api/jobs/shortlist")
 async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request: Request):
@@ -272,8 +272,8 @@ async def bulk_delete_shortlisted_jobs(bulk_request: BulkDeleteRequest, request:
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; shortlist bulk deletes can fail for expected transport/DB issues.
-        logger.error(f"❌ SHORTLIST_CLEAR_ALL_ERROR: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to clear shortlisted jobs: {str(e)}")
+        logger.exception("SHORTLIST_CLEAR_ALL_ERROR")
+        raise HTTPException(status_code=500, detail="Failed to clear shortlisted jobs")
 
 # ============================================
 def _determine_seniority_level(current_role: str, target_role: str) -> str:
@@ -1128,8 +1128,8 @@ You will follow the logic demonstrated in the example below to map the user's ta
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; connect-engage can fail for expected transport/DB/LLM issues.
-        logger.error(f"❌ CONNECT_ENGAGE_ERROR: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to generate networking guidance: {str(e)}")
+        logger.exception("CONNECT_ENGAGE_ERROR")
+        raise HTTPException(status_code=500, detail="Failed to generate networking guidance")
 
 
 # ============================================
@@ -1211,11 +1211,11 @@ async def track_job_intent(intent_request: TrackIntentRequest, request: Request)
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; intent tracking is best-effort and should not fail the request.
-        logger.error(f"❌ INTENT_TRACK_ERROR: {str(e)}")
+        logger.exception("INTENT_TRACK_ERROR")
         # Don't fail the request - intent tracking is not critical
         return {
             "message": "Intent logging failed but request succeeded",
             "job_id": intent_request.job_id,
-            "error": str(e)
+            "error": "Intent tracking failed"
         }
 

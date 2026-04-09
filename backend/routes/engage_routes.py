@@ -107,10 +107,12 @@ async def generate_email_draft(
 
     Returns subject line (max 60 chars) and body (70-120 words).
     """
-    # Get current user for personalization
+    # SEC-08: Require authentication — prevents anonymous LLM token abuse
     current_user = get_current_user(http_request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
 
-    # Build user context from authenticated user or fallback
+    # Build user context from authenticated user
     if current_user:
         user_context = {
             "name": getattr(current_user, 'full_name', None),
@@ -162,10 +164,10 @@ async def generate_email_draft(
 
     except ValueError as e:
         # Input validation errors
-        logger.warning(f"EMAIL_DRAFT_VALIDATION_ERROR: {e}")
+        logger.warning("EMAIL_DRAFT_VALIDATION_ERROR: %s", e)
         raise HTTPException(
             status_code=400,
-            detail=str(e),
+            detail="Invalid email draft request",
         )
     except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; email draft should fail only on expected transport/shape errors.

@@ -269,7 +269,7 @@ async def root_health_check():
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; health probe can fail for expected dependency/transport/state issues.
         logger.exception("Root health check failed")
-        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": str(e)[:200]})
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "Service unavailable"})
 
 
 # ============================================
@@ -280,19 +280,22 @@ async def root_health_check():
 async def run_cleanup_tasks(request: Request):
     """
     SC-12: Run data cleanup tasks manually.
-    
+
     Performs two cleanup operations:
     1. Remove expired contacts (expires_at < now)
     2. Refresh companies.has_active_jobs based on actual open job count
-    
+
     This endpoint is for manual execution. Automated execution will be
     handled by M2 agent cron (3h-4).
-    
+
     Returns:
         Summary of cleanup results.
     """
+    from routes.admin_routes import require_admin
+    require_admin(request)
+
     from services.sync.cleanup_service import cleanup_service
-    
+
     try:
         result = await cleanup_service.run_all()
         return {
@@ -308,7 +311,7 @@ async def run_cleanup_tasks(request: Request):
         logger.exception("Cleanup tasks failed")
         raise HTTPException(
             status_code=500,
-            detail={"status": "error", "message": f"Cleanup failed: {str(e)}"}
+            detail={"status": "error", "message": "Cleanup failed"}
         )
 
 # ============================================
@@ -545,7 +548,7 @@ if __name__ == "__main__":
     import os
     import multiprocessing
 
-    port = int(os.getenv("PORT", 8024))
+    port = int(os.getenv("PORT", 8000))
     # Story 9: multi-worker when Postgres checkpointer is used — but single worker in DEBUG dev
     # (otherwise cpu_count()*2+1 spawns many processes and confuses local debugging).
     workers = 1

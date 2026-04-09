@@ -82,7 +82,7 @@ async def validate_session(thread_id: str, user_id: Optional[str] = None):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; session validation can fail for expected transport/state issues.
         logger.error(f"Session validation error for thread_id {thread_id}: {e}")
-        return False, f"Session validation error: {str(e)}"
+        return False, "Session validation error"
 
 
 async def recover_or_create_session(thread_id: str, user_id: Optional[str]):
@@ -108,7 +108,7 @@ async def recover_or_create_session(thread_id: str, user_id: Optional[str]):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; session recovery can fail for expected transport/state issues.
         logger.error(f"Session recovery error: {e}")
-        return None, "error", f"Session recovery failed: {str(e)}"
+        return None, "error", "Session recovery failed"
 
 
 # ============================================
@@ -342,18 +342,14 @@ async def get_feedback_analytics(
     Get feedback analytics for the user or global analytics
     """
     try:
+        # SEC-09: Require auth — anonymous users must not see global feedback
+        if not user_info:
+            raise HTTPException(status_code=401, detail="Authentication required")
+
         db = get_db_connection()
-        
-        # Get user ID (null for anonymous users)
-        user_id = user_info.id if user_info else None
-        
-        # Build query - if user is authenticated, show only their data
-        # If anonymous, show global public analytics
-        query = db.table('user_feedback').select('*')
-        
-        if user_id:
-            query = query.eq('user_id', user_id)
-        
+        user_id = user_info.id
+
+        query = db.table('user_feedback').select('*').eq('user_id', user_id)
         result = query.execute()
         
         # Process analytics
@@ -1082,7 +1078,7 @@ async def validate_session_endpoint(
         logger.error(f"Session validation endpoint error: {e}")
         return {
             "valid": False,
-            "message": f"Validation error: {str(e)}",
+            "message": "Validation error",
             "requires_refresh": True
         }
 
@@ -1114,5 +1110,5 @@ async def interactions_health_check():
         return {
             "status": "unhealthy",
             "timestamp": datetime.utcnow().isoformat(),
-            "error": str(e)
+            "error": "Service unavailable"
         }

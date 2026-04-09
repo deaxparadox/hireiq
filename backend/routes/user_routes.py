@@ -68,7 +68,7 @@ async def get_user_profile_endpoint(request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; user profile fetch can fail for expected transport/DB issues.
         logger.error(f"❌ GET_USER_PROFILE FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get profile: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get profile")
 
 
 @router.get("/user/profile-completeness")
@@ -212,7 +212,7 @@ async def update_user_profile_endpoint(request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; profile update can fail for expected transport/DB issues.
         logger.error(f"❌ UPDATE_USER_PROFILE FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to update profile: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to update profile")
 
 
 @router.get("/user/role")
@@ -259,7 +259,7 @@ async def get_user_conversations_endpoint(request: Request, limit: int = 10):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; conversations fetch can fail for expected transport/DB issues.
         logger.error(f"❌ GET_USER_CONVERSATIONS FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get conversations: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get conversations")
 
 
 @router.delete("/user/delete-all-data")
@@ -284,13 +284,20 @@ async def delete_all_user_data(request: Request):
             raise HTTPException(status_code=500, detail="Database not available")
 
         tables_to_delete = [
-            "user_profiles",
+            # DB-02: Delete from child tables first (FK-safe order)
+            "activities",
+            "reminders",
+            "sent_emails",
+            "user_feedback",
+            "user_bookmarks",
+            "user_reports",
+            "shortlisted_jobs",
+            "saved_companies",
             "conversation_sessions",
             "interaction_logs",
             "user_behavior_summary",
             "user_industry_patterns",
-            "saved_companies",
-            "shortlisted_jobs",
+            "user_profiles",
         ]
 
         for table in tables_to_delete:
@@ -307,7 +314,7 @@ async def delete_all_user_data(request: Request):
                 deletion_results[table] = {
                     "deleted": 0,
                     "success": False,
-                    "error": str(e)
+                    "error": "deletion failed"
                 }
                 logger.error(f"   - {table}: deletion failed - {e}")
 
@@ -351,7 +358,7 @@ async def delete_all_user_data(request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; GDPR delete can fail for expected transport/DB issues.
         logger.error(f"❌ GDPR DELETE FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Data deletion failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Data deletion failed")
 
 
 @router.get("/user/data-summary")
@@ -386,7 +393,7 @@ async def get_user_data_summary(request: Request):
                 data_summary[table] = result.count or 0
             except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
                 # TD1-2: Avoid blind exception handling; per-table counts can fail for expected transport/DB issues.
-                data_summary[table] = f"Error: {str(e)}"
+                data_summary[table] = "Error: query failed"
 
         return {
             "user_email": current_user.email,
@@ -398,7 +405,7 @@ async def get_user_data_summary(request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; data summary can fail for expected transport/DB issues.
         logger.error(f"❌ DATA SUMMARY FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get data summary: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get data summary")
 
 
 # ============================================
@@ -446,7 +453,7 @@ async def update_persona(
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         logger.error(f"❌ PERSONA UPDATE FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Persona update failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Persona update failed")
 
 
 @router.get("/user/persona")
@@ -483,4 +490,4 @@ async def get_persona(request: Request):
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         logger.error(f"❌ PERSONA GET FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Persona retrieval failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Persona retrieval failed")

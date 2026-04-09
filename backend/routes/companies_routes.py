@@ -226,7 +226,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
                 elif "valid_search_context" in str(db_error).lower():
                     raise HTTPException(status_code=400, detail="Search context must include 'query' and 'intent' fields")
             
-            raise HTTPException(status_code=500, detail=f"Database error: {str(db_error)}")
+            logger.exception("Database error saving company")
+            raise HTTPException(status_code=500, detail="Database error")
         
         if result.data:
             logger.info(f"✅ Company saved successfully: {company_name}")
@@ -245,13 +246,8 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"❌ SAVE_COMPANY FAILED: {str(e)}")
-        logger.error(f"❌ SAVE_COMPANY ERROR TYPE: {type(e).__name__}")
-        import traceback
-        traceback.print_exc()
-        # Return more detailed error information
-        error_detail = f"Save failed: {type(e).__name__}: {str(e)}"
-        raise HTTPException(status_code=500, detail=error_detail)
+        logger.exception("SAVE_COMPANY FAILED")
+        raise HTTPException(status_code=500, detail="Save failed")
 
 
 # SC-11: Refresh stale saved-company snapshots from live companies table
@@ -411,10 +407,8 @@ async def get_saved_companies(request: Request, limit: int = 100):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"❌ GET_SAVED_COMPANIES FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to get saved companies: {str(e)}")
+        logger.exception("GET_SAVED_COMPANIES FAILED")
+        raise HTTPException(status_code=500, detail="Failed to get saved companies")
 
 @router.get("/api/companies/browse")
 async def browse_companies(
@@ -496,10 +490,8 @@ async def browse_companies(
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"❌ BROWSE_COMPANIES FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to browse companies: {str(e)}")
+        logger.exception("BROWSE_COMPANIES FAILED")
+        raise HTTPException(status_code=500, detail="Failed to browse companies")
 
 
 @router.get("/api/companies/{company_id}/enrichment")
@@ -813,10 +805,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"❌ PROFILE_MATCHES [{request_id}] FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to get profile matches: {str(e)}")
+        logger.exception("PROFILE_MATCHES FAILED")
+        raise HTTPException(status_code=500, detail="Failed to get profile matches")
 
 
 @router.patch("/api/companies/saved/{company_id}/status")
@@ -909,10 +899,8 @@ async def update_company_status(company_id: str, request: Request):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"❌ UPDATE_COMPANY_STATUS FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to update status: {str(e)}")
+        logger.exception("UPDATE_COMPANY_STATUS FAILED")
+        raise HTTPException(status_code=500, detail="Failed to update status")
 
 @router.delete("/api/companies/saved/remove")
 async def delete_saved_company(request: Request):
@@ -1014,10 +1002,8 @@ async def delete_saved_company(request: Request):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"❌ DELETE_SAVED_COMPANY FAILED: {str(e)}")
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Failed to delete company: {str(e)}")
+        logger.exception("DELETE_SAVED_COMPANY FAILED")
+        raise HTTPException(status_code=500, detail="Failed to delete company")
 
 
 # ============================================
@@ -1218,6 +1204,6 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
-        logger.error(f"Error fetching jobs for {company_name}: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to fetch jobs: {str(e)}")
+        logger.exception("Error fetching jobs")
+        raise HTTPException(status_code=500, detail="Failed to fetch jobs")
 

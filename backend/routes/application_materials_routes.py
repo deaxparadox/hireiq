@@ -77,7 +77,8 @@ async def generate_cover_letter(body: CoverLetterGenerateRequest, request: Reque
     except HTTPException:
         raise
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        logger.warning("COVER_LETTER_VALIDATION: %s", exc)
+        raise HTTPException(status_code=400, detail="Invalid cover letter request") from exc
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, TypeError, KeyError) as exc:
         logger.error("COVER_LETTER_ROUTE_FAILED: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to generate cover letter") from exc
@@ -100,7 +101,8 @@ async def generate_tailored_resume(body: TailoredResumeRequest, request: Request
     except HTTPException:
         raise
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
+        logger.warning("TAILORED_RESUME_VALIDATION: %s", exc)
+        raise HTTPException(status_code=400, detail="Invalid tailored resume request") from exc
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, TypeError, KeyError) as exc:
         logger.error("TAILORED_RESUME_ROUTE_FAILED: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to generate tailored resume") from exc

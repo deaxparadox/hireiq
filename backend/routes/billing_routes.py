@@ -56,7 +56,8 @@ async def create_checkout_session(request: Request, body: CheckoutRequest):
         )
         return {"url": result.url, "session_id": result.session_id}
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        logger.warning("BILLING_CHECKOUT_VALIDATION: %s", exc)
+        raise HTTPException(status_code=400, detail="Invalid checkout request")
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, TypeError, KeyError) as exc:
         logger.error("BILLING_CHECKOUT_FAILED: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to create checkout session")
@@ -75,7 +76,8 @@ async def create_billing_portal_session(request: Request):
         )
         return {"url": url}
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        logger.warning("BILLING_PORTAL_VALIDATION: %s", exc)
+        raise HTTPException(status_code=400, detail="Invalid billing portal request")
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, TypeError, KeyError) as exc:
         logger.error("BILLING_PORTAL_FAILED: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to create billing portal session")
@@ -90,7 +92,8 @@ async def stripe_webhook(request: Request):
         stripe_billing_service.handle_webhook_event(event)
         return {"status": "ok"}
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        logger.warning("STRIPE_WEBHOOK_VALIDATION: %s", exc)
+        raise HTTPException(status_code=400, detail="Invalid webhook payload")
     except Exception as exc:
         logger.error("STRIPE_WEBHOOK_FAILED: %s", exc)
         raise HTTPException(status_code=400, detail="Invalid Stripe webhook")

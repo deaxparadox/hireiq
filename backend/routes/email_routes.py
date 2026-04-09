@@ -161,7 +161,7 @@ async def send_email(
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; email send can fail for expected transport/DB issues.
         logger.exception(f"SEND_EMAIL failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to send email: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to send email")
 
 
 @router.get("/sent", response_model=ApiListResponse[SentEmail])
@@ -217,7 +217,7 @@ async def get_sent_emails(
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; email listing can fail for expected transport/DB issues.
         logger.exception(f"GET_SENT_EMAILS failed: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to get sent emails: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get sent emails")
 
 
 @router.get("/status")

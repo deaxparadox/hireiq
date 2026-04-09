@@ -342,6 +342,16 @@ def validate_startup_config() -> None:
             missing=missing,
         )
 
+    # SEC-04: Block DEBUG=true in production — prevents JWT bypass and admin escalation
+    _env = os.getenv("SENTRY_ENVIRONMENT", os.getenv("ENVIRONMENT", "")).strip().lower()
+    if settings.debug and _env == "production":
+        raise ConfigValidationError(
+            "FATAL: DEBUG=True is not allowed when SENTRY_ENVIRONMENT=production. "
+            "This would disable JWT verification and admin checks. "
+            "Set DEBUG=False or remove it from the environment.",
+            missing=["DEBUG=False"],
+        )
+
     # Log config summary with masked values (INFO)
     summary = [
         "Config summary (values masked):",

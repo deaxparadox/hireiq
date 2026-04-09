@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
+import { debugError } from '@/lib/debugLog';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, LockIcon, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 
@@ -36,7 +37,7 @@ function SignupContent() {
         setSuccessMessage('Welcome! Please check your email for a verification link to activate your account.');
       }
     } catch (err) {
-      console.error('Signup error:', err);
+      debugError('Signup error:', err);
     } finally {
       setIsSubmitting(false);
     }

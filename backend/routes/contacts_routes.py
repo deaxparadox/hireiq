@@ -284,7 +284,7 @@ async def get_company_contacts(
         logger.exception("Error fetching contacts for company_id=%s", company_id)
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to fetch contacts: {str(e)}",
+            detail="Failed to fetch contacts",
         )
 
 
@@ -366,7 +366,7 @@ async def get_llm_company_contacts(
         logger.exception("Error fetching contacts for LLM company %s", company_name)
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to fetch contacts: {str(e)}",
+            detail="Failed to fetch contacts",
         )
 
 
@@ -415,7 +415,7 @@ async def seed_contacts(
         logger.exception("Error seeding contacts")
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to seed contacts: {str(e)}",
+            detail="Failed to seed contacts",
         )
 
 

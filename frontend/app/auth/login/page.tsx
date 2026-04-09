@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
+import { debugError } from '@/lib/debugLog';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, LockIcon, ArrowLeft } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 
@@ -39,7 +40,7 @@ function LoginContent() {
         router.replace(returnUrl);
       }
     } catch (err) {
-      console.error('Login error:', err);
+      debugError('Login error:', err);
     } finally {
       setIsSubmitting(false);
     }

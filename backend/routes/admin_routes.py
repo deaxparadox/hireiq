@@ -91,8 +91,8 @@ async def get_migration_status(request: Request):
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; migration status can fail for expected transport/DB issues.
-        logger.error(f"❌ MIGRATION_STATUS FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get status: {str(e)}")
+        logger.exception("MIGRATION_STATUS FAILED")
+        raise HTTPException(status_code=500, detail="Failed to get status")
 
 
 @router.get("/admin/deprecation-report")
@@ -133,8 +133,8 @@ async def get_deprecation_report_endpoint(request: Request):
         }
     except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; deprecation report is best-effort and can fail for expected dependency/shape issues.
-        logger.error(f"❌ DEPRECATION_REPORT FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get report: {str(e)}")
+        logger.exception("DEPRECATION_REPORT FAILED")
+        raise HTTPException(status_code=500, detail="Failed to get report")
 
 
 @router.post("/admin/set-role")
@@ -221,8 +221,8 @@ async def get_all_users(request: Request):
         raise
     except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; user listing can fail for expected dependency/transport issues.
-        logger.error(f"❌ ADMIN GET_USERS FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get users: {str(e)}")
+        logger.exception("ADMIN GET_USERS FAILED")
+        raise HTTPException(status_code=500, detail="Failed to get users")
 
 
 # ============================================
@@ -324,8 +324,8 @@ async def get_admin_analytics(request: Request):
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; analytics can fail for expected transport/DB issues.
-        logger.error(f"❌ ADMIN GET_ANALYTICS FAILED: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Failed to get analytics: {str(e)}")
+        logger.exception("ADMIN GET_ANALYTICS FAILED")
+        raise HTTPException(status_code=500, detail="Failed to get analytics")
 
 
 # ============================================
@@ -466,7 +466,8 @@ def get_fallback_status(request: Request):
                 skill_fill_details["status"] = "measured"
     except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; DB measurement is best-effort.
-        skill_fill_details["db_error"] = str(e)
+        logger.exception("Skill fill rate measurement failed")
+        skill_fill_details["db_error"] = "measurement failed"
 
     skill_coverage = skill_fill_rate if skill_fill_rate is not None else 0
     status = check_coverage_and_update_mode(
@@ -556,6 +557,6 @@ async def debug_get_context(thread_id: str):
         # TD1-2: Avoid blind exception handling; debug context fetch can fail for expected transport/state issues.
         return {
             "thread_id": thread_id,
-            "error": f"Failed to retrieve context: {str(e)}",
+            "error": "Failed to retrieve context",
             "timestamp": datetime.utcnow().isoformat()
         }

@@ -246,7 +246,7 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
             db_profile = await get_user_profile(user_id)
             if db_profile:
                 # Remove metadata fields that shouldn't be in workflow profile
-                metadata_fields = ['id', 'created_at', 'updated_at']
+                metadata_fields = ['id', 'created_at', 'updated_at', 'user_id']
                 initial_profile = {k: v for k, v in db_profile.items() if k not in metadata_fields and v is not None}
                 logger.info(f"   - Database profile loaded: {list(initial_profile.keys())}")
             else:
@@ -315,7 +315,7 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
         logger.exception("❌ INIT FAILED")
         import traceback
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Initialization failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Initialization failed")
 
 # ============================================
 # CHAT PROCESSING WITH COMPREHENSIVE DEBUGGING (MODIFIED: REMOVED AUTO-SYNC)
@@ -765,7 +765,7 @@ async def chat(message: ChatMessage, request: Request):
         logger.exception("❌ CHAT FAILED")
         import traceback
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Chat processing failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Chat processing failed")
 
 
 # ============================================
@@ -837,7 +837,7 @@ async def get_conversation(thread_id: str, request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.exception("❌ GET_CONVERSATION FAILED")
-        raise HTTPException(status_code=500, detail=f"Failed to get conversation: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to get conversation")
 
 @router.delete("/conversation/{thread_id}")
 async def clear_conversation(thread_id: str, request: Request):
@@ -873,7 +873,7 @@ async def clear_conversation(thread_id: str, request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.exception("❌ CLEAR_CONVERSATION FAILED")
-        raise HTTPException(status_code=500, detail=f"Failed to clear conversation: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to clear conversation")
 
 
 # ============================================
@@ -922,7 +922,7 @@ async def get_user_preferences(request: Request):
         raise
     except Exception as e:
         logger.exception("❌ GET_PREFERENCES FAILED")
-        raise HTTPException(status_code=500, detail=f"Failed to fetch preferences: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch preferences")
 
 
 @router.delete("/api/user/preferences/{preference_id}")
@@ -971,4 +971,4 @@ async def delete_user_preference(preference_id: str, request: Request):
         raise
     except Exception as e:
         logger.exception("❌ DELETE_PREFERENCE FAILED")
-        raise HTTPException(status_code=500, detail=f"Failed to delete preference: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to delete preference")

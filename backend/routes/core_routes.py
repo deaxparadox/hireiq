@@ -72,7 +72,7 @@ async def health_check():
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; health probe can fail for expected dependency/transport/state issues.
         logger.exception("Health check failed")
-        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": str(e)[:200]})
+        raise HTTPException(status_code=503, detail={"status": "unhealthy", "database": "Service unavailable"})
 
 
 @router.get("/ready")
@@ -104,7 +104,8 @@ async def ready_check():
         all_ok = False
     except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; readiness checks can fail for expected transport/state issues.
-        checks["supabase"] = str(e)[:100]
+        logger.exception("Readiness check: Supabase failed")
+        checks["supabase"] = "Service unavailable"
         all_ok = False
 
     try:
@@ -121,7 +122,8 @@ async def ready_check():
         all_ok = False
     except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; readiness checks can fail for expected dependency/transport issues.
-        checks["gemini"] = str(e)[:100]
+        logger.exception("Readiness check: Gemini failed")
+        checks["gemini"] = "Service unavailable"
         all_ok = False
 
     livekit_url = (settings.LIVEKIT_URL or "").strip()
@@ -143,7 +145,8 @@ async def ready_check():
             all_ok = False
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; LiveKit readiness check can fail for expected transport/state issues.
-            checks["livekit"] = str(e)[:100]
+            logger.exception("Readiness check: LiveKit failed")
+            checks["livekit"] = "Service unavailable"
             all_ok = False
 
     if all_ok:

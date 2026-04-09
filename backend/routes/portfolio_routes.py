@@ -184,7 +184,7 @@ async def generate_portfolio(
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; persona generation can fail for expected transport/state issues.
         logger.error("Persona summary generation failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to generate persona summary: {e}")
+        raise HTTPException(status_code=500, detail="Failed to generate persona summary")
 
 
 @router.post("/regenerate", response_model=PersonaSummaryResponse)
@@ -226,7 +226,7 @@ async def regenerate_portfolio(
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; persona regeneration can fail for expected transport/state issues.
         logger.error("Persona summary regeneration failed: %s", e, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Failed to regenerate persona summary: {e}")
+        raise HTTPException(status_code=500, detail="Failed to regenerate persona summary")
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -279,4 +279,4 @@ async def preview_portfolio(user_id: str, request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; portfolio preview can fail for expected transport/state issues.
         logger.error("Portfolio preview failed: %s", e)
-        raise HTTPException(status_code=500, detail=f"Failed to preview portfolio: {e}")
+        raise HTTPException(status_code=500, detail="Failed to preview portfolio")
