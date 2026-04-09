@@ -234,7 +234,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
             {/* Action bar */}
             {showActions && (
-              <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[var(--color-border-light)]">
+              <div className="relative z-10 flex items-center justify-between mt-3 pt-2.5 border-t border-[var(--color-border-light)]">
                 <ActionBar
                   messageId={message.id}
                   messageContent={message.content}

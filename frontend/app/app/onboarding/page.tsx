@@ -116,8 +116,6 @@ function OnboardingPage() {
 
   const handleContinueToVoice = () => setStep('voice');
 
-  const handleSkipUpload = () => setStep('voice');
-
   const handleVoiceDone = async () => {
     if (!session?.access_token) {
       router.replace('/auth/login');
@@ -247,16 +245,7 @@ function OnboardingPage() {
                 <Mic className="h-4 w-4" />
                 Continue to Akira
               </button>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSkipUpload}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-border)] bg-white/80 px-6 py-3 text-[14px] font-semibold text-[var(--color-text-secondary)] transition-all hover:bg-white hover:shadow-sm active:scale-95"
-              >
-                <Mic className="h-4 w-4" />
-                Skip — talk to Akira instead
-              </button>
-            )}
+            ) : null}
           </div>
 
           <p className="mt-4 text-center text-[12px] text-[var(--color-text-muted)]">

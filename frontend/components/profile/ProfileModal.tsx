@@ -30,7 +30,10 @@ import { Spinner } from '../ui/ios-spinner';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { canProceedToMatches as canProfileProceedToMatches } from '@/lib/profileJourney';
+import {
+  canProceedToMatches as canProfileProceedToMatches,
+  getMissingMatchFieldDetails,
+} from '@/lib/profileJourney';
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -63,7 +66,7 @@ const PROFILE_FIELDS = {
     fields: [
       { key: 'goal_essentials_header', label: 'Career Goal', type: 'header', hint: 'Define your target career path', bold: true },
       { key: 'target_role', label: 'Target Role', type: 'text', required: true, placeholder: 'e.g., Senior Product Manager, Software Engineer', hint: 'Job title or role you are targeting' },
-      { key: 'target_industry', label: 'Target Industry', type: 'text', required: true, placeholder: 'e.g., FinTech, Healthcare, SaaS', hint: 'Industry or sector you want to work in' },
+      { key: 'target_industry', label: 'Target Industry', type: 'text', required: false, placeholder: 'e.g., FinTech, Healthcare, SaaS', hint: 'Industry or sector you want to work in' },
       { key: 'target_company_type', label: 'Preferred Company Type', type: 'text', required: false, placeholder: 'e.g., Startup, Scaleup, Enterprise', hint: 'Company size/stage' },
       { key: 'target_location', label: 'Preferred Location(s)', type: 'text', required: false, placeholder: 'e.g., Amsterdam, Netherlands', hint: 'Physical city, country, or region only' },
       { key: 'compensation_header', label: 'Compensation', type: 'header', hint: "Stays private; we won't reach out below this." },
@@ -71,7 +74,7 @@ const PROFILE_FIELDS = {
       { key: 'target_salary', label: 'Target salary', type: 'currency', suffix: '/ year', hint: 'What you aim for (min is your floor)' },
       { key: 'availability_header', label: 'Availability', type: 'header' },
       {
-        key: 'availability_to_start', label: 'When can you start?', type: 'select', required: true, options: [
+        key: 'availability_to_start', label: 'When can you start?', type: 'select', required: false, options: [
           { value: 'immediately', label: 'Immediately' },
           { value: '2_weeks', label: '2 weeks' },
           { value: '1_month', label: '1 month' },
@@ -251,18 +254,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   onProfileUpdateRef.current = onProfileUpdate;
   toastRef.current = toast;
 
-  const REQUIRED_PROFILE_FIELDS = [
-    'resume_full_name', 'resume_email', 'target_role', 'target_industry',
-    'target_location', 'current_role', 'availability_to_start',
-    'visa_sponsorship_required', 'working_language_pref'
-  ];
-
   const isProfileComplete = (profile: Record<string, unknown>) =>
-    REQUIRED_PROFILE_FIELDS.every(f => {
-      const v = profile[f];
-      if (Array.isArray(v)) return v.length > 0;
-      return v !== null && v !== undefined && v !== '';
-    });
+    canProfileProceedToMatches(profile);
 
   useEffect(() => {
     if (!isOpen) {
@@ -335,8 +328,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         setProfileComplete(true);
         setProfileData({ ...profile });
         setShowFormView(true);
-        if (onProfileUpdate) onProfileUpdate(profile);
-        toast.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
         trackEvent('profile_saved');
         onProfileUpdateRef.current?.(profile);
         toastRef.current?.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
@@ -422,11 +413,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         });
 
         // Clear portfolio cache so Your Persona tab can regenerate with new profile data
-        (portfolioCacheClearRef as any).clearCache?.();
+        portfolioCacheClearRef.current?.clearCache?.();
 
         // Notify parent
         if (onProfileUpdate) {
           onProfileUpdate(profileData);
+        }
+
+        if (highlightRequired && canProfileProceedToMatches(profileData as Record<string, unknown>)) {
+          router.replace('/app/profile');
         }
 
         toast.success('Profile saved', 'Your changes have been saved.');
@@ -446,9 +441,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   // Gate check: incomplete users need target_role + resume_skills before proceeding
   const canProceedToMatches = canProfileProceedToMatches(profileData as Record<string, unknown>);
-  const visibleTabs = highlightRequired
-    ? TABS.filter(tab => tab.key !== 'persona' && tab.key !== 'private')
-    : TABS;
+  const visibleTabs = TABS;
+  const missingMatchFields = getMissingMatchFieldDetails(profileData as Record<string, unknown>);
+  const missingMatchSummary = missingMatchFields
+    .map((field) => `${field.label} on ${field.tab} tab`)
+    .join(', ');
 
   // Handle next tab
   const handleNext = () => {
@@ -848,7 +845,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
                   <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
                     {highlightRequired
-                      ? 'Finish the missing fields faster by talking to Akira now.'
+                      ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
                       : 'You can also complete your profile by talking to Akira.'}
                   </p>
                   <div className="absolute -top-1.5 right-8 w-3 h-3 bg-white border-t border-l border-[var(--color-border)] rotate-45 rounded-sm" />
@@ -865,10 +862,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden />
                   <div className="text-[13px] text-amber-800 leading-snug">
                     <p>
-                      Some required fields are missing and are shown in red. Fill them in below, or click <strong>Talk to Akira</strong> to complete your profile by voice.
+                      Missing: <strong>{missingMatchSummary || 'Target Role on Goal tab, Skills on Resume tab'}</strong>.
+                      Fill these in below, or click <strong>Talk to Akira</strong> to prioritize them first.
                     </p>
                     <p className="mt-1 text-[12px] text-amber-700">
-                      You need at least a target role and skills before you can unlock matches.
+                      Everything else is optional, but adding more details helps Akira improve your matches.
                     </p>
                   </div>
                 </div>
@@ -880,6 +878,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     profileData={profileData}
                     onFieldChange={handleFieldChange}
                     userToken={userToken}
+                    highlightSkillsRequired={highlightRequired && missingMatchFields.some((field) => field.key === 'resume_skills')}
                   />
                 </div>
               )}
@@ -896,13 +895,24 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {activeTab === 'private' && renderFormSection('private')}
               {activeTab === 'persona' && (
                 <div className="min-h-[400px]">
-                  <PortfolioRenderer
-                    profileData={profileData}
-                    sessionId={sessionId}
-                    userToken={userToken}
-                    manualTrigger={true}
-                    onCacheClear={portfolioCacheClearRef as any}
-                  />
+                  {canProceedToMatches ? (
+                    <PortfolioRenderer
+                      profileData={profileData}
+                      sessionId={sessionId}
+                      userToken={userToken}
+                      manualTrigger={false}
+                      onCacheClear={portfolioCacheClearRef as any}
+                    />
+                  ) : (
+                    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-center">
+                      <p className="text-base font-semibold text-[var(--color-text-primary)]">
+                        Complete your target role and skills to generate your persona.
+                      </p>
+                      <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+                        Missing: {missingMatchSummary || 'Target Role on Goal tab, Skills on Resume tab'}.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

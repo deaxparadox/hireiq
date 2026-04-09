@@ -43,7 +43,7 @@ export default function LandingPage() {
 
             <div className="flex flex-wrap items-center gap-4">
               <Link
-                href="/auth/signup"
+                href="/app/chat"
                 className="rounded-xl font-medium border-0 cursor-pointer hover:opacity-90 transition-opacity inline-block text-center no-underline"
                 style={{
                   fontSize: '18px',
@@ -55,7 +55,7 @@ export default function LandingPage() {
                 Explore
               </Link>
               <Link
-                href="/app?view=profile"
+                href="/?auth=signup"
                 className="rounded-xl font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
                 style={{
                   fontSize: '18px',

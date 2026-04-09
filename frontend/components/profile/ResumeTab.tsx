@@ -47,6 +47,7 @@ interface ResumeTabProps {
   userToken?: string | null;
   /** @deprecated use userToken */
   authToken?: string | null;
+  highlightSkillsRequired?: boolean;
 }
 
 // Generate unique IDs
@@ -89,6 +90,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   onFieldChange,
   userToken,
   authToken,
+  highlightSkillsRequired = false,
 }) => {
   const toast = useToast();
   const bearerToken = (userToken ?? authToken)?.trim() ?? '';
@@ -326,6 +328,12 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       );
       const parsed = data.parsed_profile || {};
       applyParsedCvToForm(parsed);
+      if (typeof (data as any).raw_cv_text === 'string' && (data as any).raw_cv_text.trim()) {
+        onFieldChange('raw_cv_text', (data as any).raw_cv_text);
+      }
+      if (typeof (data as any).raw_cv_filename === 'string' && (data as any).raw_cv_filename.trim()) {
+        onFieldChange('raw_cv_filename', (data as any).raw_cv_filename);
+      }
       const n = countParsedResumeFields(parsed);
       setParsedFieldCount(n);
       setUploadStatus('success');
@@ -483,6 +491,16 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     )}
                     Download raw CV text
                   </button>
+                )}
+                {savedRawCvLength > 0 && (
+                  <div className="mt-3 rounded-lg border border-emerald-200 bg-white p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
+                      Raw resume text
+                    </p>
+                    <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-emerald-900">
+                      {profileData.raw_cv_text}
+                    </pre>
+                  </div>
                 )}
               </div>
             </div>
@@ -849,8 +867,15 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       </div>
 
       {/* Skills */}
-      <div className={sectionClass}>
-        <h3 className={sectionTitleClass}>Skills</h3>
+      <div className={`${sectionClass} ${highlightSkillsRequired && getSkillsArray().length === 0 ? 'border-red-300 ring-2 ring-red-100' : ''}`}>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h3 className={sectionTitleClass}>Skills</h3>
+          {highlightSkillsRequired && getSkillsArray().length === 0 && (
+            <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
+              Required for Matches
+            </span>
+          )}
+        </div>
         <div>
           <label className={labelClass}>Enter skills separated by commas</label>
           <input
