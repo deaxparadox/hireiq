@@ -5,11 +5,13 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Suspense } from 'react';
 import { TextScramble } from '@/components/ui/text-scramble';
+import { useAuth } from '@/hooks/useAuth';
 import LandingLayout from './LandingLayout';
 import UnderstandingSection from './UnderstandingSection';
 import TestimonialSection from './TestimonialSection';
 
 export default function LandingPage() {
+  const { user } = useAuth();
   return (
     <LandingLayout currentPage="home">
       <main className="flex flex-col flex-1 selection:bg-[var(--landing-accent)]/30" style={{ backgroundColor: 'var(--landing-bg)' }}>
@@ -57,7 +59,7 @@ export default function LandingPage() {
                 Explore
               </Link>
               <Link
-                href="/auth/signup"
+                href={user ? "/app" : "/auth/signup"}
                 className="rounded-xl font-medium border cursor-pointer hover:opacity-90 transition-colors inline-block text-center no-underline"
                 style={{
                   fontSize: '18px',
