@@ -34,6 +34,16 @@ export type ApiListResponse<T> = {
   error?: string | null;
 };
 
+function stripAuthorizationHeader(headers: Record<string, string>): Record<string, string> {
+  const sanitized = { ...headers };
+  for (const key of Object.keys(sanitized)) {
+    if (key.toLowerCase() === 'authorization') {
+      delete sanitized[key];
+    }
+  }
+  return sanitized;
+}
+
 function buildUrl(path: string): string {
   if (!path) return API_URL;
   if (path.startsWith('http://') || path.startsWith('https://')) return path;
@@ -70,7 +80,8 @@ function extractErrorMessage(body: unknown, fallback: string): string {
 /**
  * Centralized backend API client for the frontend (TD1-5).
  * - Uses `API_URL` (includes `/apiv1`)
- * - Adds Bearer auth from `localStorage` via `getAuthHeaders`
+ * - Sends backend session cookies with `credentials: 'include'`
+ * - Ignores caller-supplied bearer headers so shared requests stay cookie-first
  * - Parses JSON when possible; falls back to text
  * - Throws `ApiError` on non-2xx by default
  */
@@ -80,11 +91,13 @@ export async function apiClient<T = unknown>(
 ): Promise<T> {
   const { headers: extraHeaders, noThrow, ...fetchOptions } = options;
   const url = buildUrl(path);
+  const sanitizedHeaders = stripAuthorizationHeader(extraHeaders ?? {});
 
   const response = await fetch(url, {
     ...fetchOptions,
+    credentials: fetchOptions.credentials ?? 'include',
     headers: {
-      ...getAuthHeaders(extraHeaders ?? {}),
+      ...getAuthHeaders(sanitizedHeaders),
       // Don't set Content-Type for FormData — browser must set it with the multipart boundary
       ...(fetchOptions.body && !(fetchOptions.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
     },
@@ -97,15 +110,6 @@ export async function apiClient<T = unknown>(
     const message = extractErrorMessage(body, `HTTP ${response.status}`);
     const err = new ApiError(message, response.status, body);
     debugError('apiClient error', { url, status: response.status, body });
-
-    // TD1-5: If backend returns 401, clear stale token to avoid infinite loops.
-    if (response.status === 401 && typeof window !== 'undefined') {
-      try {
-        localStorage.removeItem('auth_token');
-      } catch {
-        // ignore
-      }
-    }
 
     throw err;
   }

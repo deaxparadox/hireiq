@@ -12,7 +12,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Dict
 
-from utils.db_auth import db_auth_manager
+from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,10 @@ class CleanupService:
             logger.warning("CLEANUP: Database not available, skipping expired contacts cleanup")
             return 0
 
-        sb = db_auth_manager.supabase
+        sb, _ = get_shared_supabase_service_role()
+        if sb is None:
+            logger.warning("CLEANUP: Service-role client unavailable, skipping expired contacts cleanup")
+            return 0
         now = datetime.now(timezone.utc).isoformat()
 
         try:
@@ -75,7 +78,10 @@ class CleanupService:
             logger.warning("CLEANUP: Database not available, skipping has_active_jobs refresh")
             return {"companies_with_jobs": 0, "companies_without_jobs": 0}
 
-        sb = db_auth_manager.supabase
+        sb, _ = get_shared_supabase_service_role()
+        if sb is None:
+            logger.warning("CLEANUP: Service-role client unavailable, skipping has_active_jobs refresh")
+            return {"companies_with_jobs": 0, "companies_without_jobs": 0}
 
         try:
             # Get all company_ids that have at least one open job

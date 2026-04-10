@@ -5,6 +5,11 @@
  */
 const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const normalized = base.replace(/\/$/, '');
+
+export const BACKEND_URL = normalized.endsWith('/apiv1')
+  ? normalized.replace(/\/apiv1$/, '')
+  : normalized;
+
 export const API_URL = normalized.endsWith('/apiv1')
   ? normalized
   : `${normalized}/apiv1`;

@@ -7,6 +7,7 @@ When DEBUG=true, uses unverified decode for local development.
 
 import logging
 import time
+from contextvars import ContextVar
 from datetime import datetime
 from typing import Optional, Dict, Any
 
@@ -19,6 +20,9 @@ from starlette.responses import Response
 from config.settings import settings
 
 logger = logging.getLogger(__name__)
+
+_request_access_token: ContextVar[Optional[str]] = ContextVar("request_access_token", default=None)
+_request_context_active: ContextVar[bool] = ContextVar("request_context_active", default=False)
 
 # All API routes are under /apiv1 prefix (nginx + FastAPI api_v1_router)
 # Root /health is used by load balancers and unit tests
@@ -236,68 +240,75 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
     """Middleware to handle JWT authentication"""
 
     async def dispatch(self, request: Request, call_next):
-        if is_public_route(request.url.path):
-            return await call_next(request)
+        request_context_token = _request_context_active.set(True)
+        request_access_token = _request_access_token.set(None)
+        try:
+            if is_public_route(request.url.path):
+                return await call_next(request)
 
-        # CORS preflight: browser sends OPTIONS without Authorization; let it through so CORS can respond with 200 + headers
-        if request.method == "OPTIONS":
-            return await call_next(request)
+            # CORS preflight: browser sends OPTIONS without Authorization; let it through so CORS can respond with 200 + headers
+            if request.method == "OPTIONS":
+                return await call_next(request)
 
-        # SEC-4: Check for JWT in either Authorization header or httpOnly cookie
-        auth_header = request.headers.get("Authorization")
-        cookie_token = request.cookies.get("session_token")
-        
-        # Prefer Authorization header (backward compatibility), fallback to cookie
-        token = None
-        if auth_header and auth_header.startswith("Bearer "):
-            token = auth_header[7:]
-        elif cookie_token:
-            token = cookie_token
-        
-        user = None
-        if token:
-            user = await jwt_validator.validate_token(token)
-            if user:
-                logger.info("Authenticated request: %s -> %s", user.email, request.url.path)
-                # Audit auth for state-changing or admin paths (avoid logging every GET)
-                method = request.method.upper()
-                path = request.url.path or ""
-                if method != "GET" or "/admin/" in path or "/user/" in path:
-                    try:
-                        from utils.audit_log import log_audit_event
-                        log_audit_event(
-                            action="AUTH_SUCCESS",
-                            actor_id=user.id,
-                            actor_email=user.email,
-                            target_type="api",
-                            target_id=None,
-                            details={"path": path, "method": method},
-                            ip_address=request.client.host if request.client else None,
-                        )
-                    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
-                        # TD1-2: Avoid blind exception handling; audit logging is best-effort.
-                        pass
-            else:
-                logger.warning("Invalid token for request: %s", request.url.path)
+            # SEC-4: Check for JWT in either Authorization header or httpOnly cookie
+            auth_header = request.headers.get("Authorization")
+            cookie_token = request.cookies.get("session_token")
 
-        # SEC-9: Removed /apiv1/chat wildcard and /apiv1/api/ wildcard
-        # Only explicit routes in OPTIONAL_AUTH_ROUTES are now optional-auth
-        if is_optional_auth_route(request.url.path):
+            # Prefer Authorization header (backward compatibility), fallback to cookie
+            token = None
+            if auth_header and auth_header.startswith("Bearer "):
+                token = auth_header[7:]
+            elif cookie_token:
+                token = cookie_token
+
+            user = None
+            if token:
+                user = await jwt_validator.validate_token(token)
+                if user:
+                    _request_access_token.set(token)
+                    logger.info("Authenticated request: %s -> %s", user.email, request.url.path)
+                    # Audit auth for state-changing or admin paths (avoid logging every GET)
+                    method = request.method.upper()
+                    path = request.url.path or ""
+                    if method != "GET" or "/admin/" in path or "/user/" in path:
+                        try:
+                            from utils.audit_log import log_audit_event
+                            log_audit_event(
+                                action="AUTH_SUCCESS",
+                                actor_id=user.id,
+                                actor_email=user.email,
+                                target_type="api",
+                                target_id=None,
+                                details={"path": path, "method": method},
+                                ip_address=request.client.host if request.client else None,
+                            )
+                        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+                            # TD1-2: Avoid blind exception handling; audit logging is best-effort.
+                            pass
+                else:
+                    logger.warning("Invalid token for request: %s", request.url.path)
+
+            # SEC-9: Removed /apiv1/chat wildcard and /apiv1/api/ wildcard
+            # Only explicit routes in OPTIONAL_AUTH_ROUTES are now optional-auth
+            if is_optional_auth_route(request.url.path):
+                request.state.user = user
+                request.state.authenticated = user is not None
+                return await call_next(request)
+
+            if not user:
+                logger.warning("Unauthenticated access attempt to: %s", request.url.path)
+                return Response(
+                    content='{"error": "Authentication required"}',
+                    status_code=401,
+                    headers={"Content-Type": "application/json"},
+                )
+
             request.state.user = user
-            request.state.authenticated = user is not None
+            request.state.authenticated = True
             return await call_next(request)
-
-        if not user:
-            logger.warning("Unauthenticated access attempt to: %s", request.url.path)
-            return Response(
-                content='{"error": "Authentication required"}',
-                status_code=401,
-                headers={"Content-Type": "application/json"},
-            )
-
-        request.state.user = user
-        request.state.authenticated = True
-        return await call_next(request)
+        finally:
+            _request_access_token.reset(request_access_token)
+            _request_context_active.reset(request_context_token)
 
 
 def get_current_user(request: Request) -> Optional[AuthenticatedUser]:
@@ -316,3 +327,13 @@ def require_auth(request: Request) -> AuthenticatedUser:
 def is_authenticated(request: Request) -> bool:
     """Return whether the request is authenticated."""
     return getattr(request.state, "authenticated", False)
+
+
+def get_request_access_token() -> Optional[str]:
+    """Return the validated Supabase JWT for the current request context, if any."""
+    return _request_access_token.get()
+
+
+def is_request_context_active() -> bool:
+    """Return whether code is running inside an HTTP request middleware scope."""
+    return _request_context_active.get()

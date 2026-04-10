@@ -40,6 +40,7 @@ from .exceptions import (
     EmailStorageError,
 )
 from config.settings import settings
+from utils.db_auth import get_shared_supabase_service_role
 from utils.tokens import generate_unsubscribe_token
 
 logger = logging.getLogger(__name__)
@@ -71,6 +72,11 @@ class EmailService:
             from utils.db_auth import db_auth_manager
             self._db_manager = db_auth_manager
         return self._db_manager
+
+    def _get_service_client(self):
+        """Get explicit service-role client for shared/compliance tables."""
+        client, _ = get_shared_supabase_service_role()
+        return client
 
     def _get_resend(self):
         """Lazy-load resend to avoid import errors if not installed."""
@@ -114,11 +120,13 @@ class EmailService:
             return True, None  # No contact = can't check, allow send
 
         db = self._get_db_manager()
-        if not db.is_available():
-            return True, None  # Can't check, allow send
+        service_client = self._get_service_client()
+        if not db.is_available() or service_client is None:
+            logger.warning("CONTACT_VALIDITY_CHECK_UNAVAILABLE")
+            return False, "Email safety check unavailable"
 
         try:
-            result = db.supabase.table('company_contacts')\
+            result = service_client.table('company_contacts')\
                 .select('email_status, bounce_reason')\
                 .eq('id', contact_id)\
                 .execute()
@@ -132,12 +140,12 @@ class EmailService:
             return True, None
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; DB lookups can fail for expected transport/shape issues.
+            # TD1-2: Fail closed when bounce-safety checks cannot be completed.
             logger.error(
                 "CHECK_CONTACT_VALID_ERROR",
                 extra={"error": str(e), "contact_id": contact_id}
             )
-            return True, None  # On error, allow send
+            return False, "Email safety check unavailable"
 
     async def _is_contact_suppressed(
         self,
@@ -147,18 +155,21 @@ class EmailService:
         Block sends to globally suppressed emails (unsubscribe/bounce abuse control).
         """
         db = self._get_db_manager()
-        if not db.is_available():
-            return False, None
+        service_client = self._get_service_client()
+        if not db.is_available() or service_client is None:
+            logger.warning("SUPPRESSION_CHECK_UNAVAILABLE")
+            return True, "Suppression check unavailable"
 
         email_hash = hashlib.sha256((to_email or "").strip().lower().encode("utf-8")).hexdigest()
         try:
-            suppression = db.supabase.table("suppression_list").select("reason").eq("email_hash", email_hash).limit(1).execute()
+            suppression = service_client.table("suppression_list").select("reason").eq("email_hash", email_hash).limit(1).execute()
             if suppression.data:
                 reason = suppression.data[0].get("reason") or "suppressed"
                 return True, reason
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; suppression check is best-effort.
+            # TD1-2: Fail closed when suppression checks cannot be completed.
             logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": to_email})
+            return True, "Suppression check unavailable"
         return False, None
 
     def _append_unsubscribe_footer(self, to_email: str, body_html: str) -> tuple[str, str]:
@@ -322,15 +333,16 @@ class EmailService:
     async def _store_sent_email(self, record: SentEmailRecord) -> None:
         """Store sent email record in database."""
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping sent_email storage")
             return
 
         try:
             now = datetime.utcnow().isoformat()
 
-            db.supabase.table('sent_emails').insert({
+            service_client.table('sent_emails').insert({
                 'id': record.id,
                 'user_id': record.user_id,
                 'contact_id': record.contact_id,
@@ -367,13 +379,14 @@ class EmailService:
     ) -> None:
         """Log email_sent activity to activities table."""
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping activity log")
             return
 
         try:
-            db.supabase.table('activities').insert({
+            service_client.table('activities').insert({
                 'user_id': user_id,
                 'contact_id': contact_id,
                 'company_id': company_id,
@@ -405,13 +418,14 @@ class EmailService:
         - Otherwise: User sends second email → status flips again → confusing
         """
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             return
 
         try:
             # Check if any prior email_sent activity exists for this company
-            prior_emails = db.supabase.table('activities')\
+            prior_emails = service_client.table('activities')\
                 .select('id')\
                 .eq('user_id', user_id)\
                 .eq('company_id', company_id)\
@@ -431,7 +445,7 @@ class EmailService:
                 return
 
             # Check current status - only update if 'interested'
-            result = db.supabase.table('saved_companies')\
+            result = service_client.table('saved_companies')\
                 .select('status')\
                 .eq('id', company_id)\
                 .eq('user_id', user_id)\
@@ -440,7 +454,7 @@ class EmailService:
             if result.data and result.data[0].get('status') == 'interested':
                 now = datetime.utcnow().isoformat()
 
-                db.supabase.table('saved_companies')\
+                service_client.table('saved_companies')\
                     .update({
                         'status': 'contacted',
                         'contacted_at': now,
@@ -481,12 +495,13 @@ class EmailService:
             List of SentEmailRecord objects
         """
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             return []
 
         try:
-            query = db.supabase.table('sent_emails')\
+            query = service_client.table('sent_emails')\
                 .select('*')\
                 .eq('user_id', user_id)\
                 .order('sent_at', desc=True)\

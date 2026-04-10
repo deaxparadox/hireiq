@@ -117,6 +117,7 @@ from utils.db_auth import (
     update_conversation_session,
     db_auth_manager,
 )
+from routes.admin_routes import require_admin
 
 # Enhanced error handling
 from middleware.error_handler import ErrorHandlerMiddleware

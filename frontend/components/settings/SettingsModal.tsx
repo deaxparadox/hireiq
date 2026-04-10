@@ -4,6 +4,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { X, Bell, Palette, Shield, Download, Check, ArrowLeft } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -62,9 +63,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
     }
 
     try {
-      const data = await apiClient('/user/data-summary', {
-        headers: { Authorization: `Bearer ${userToken}` },
-      });
+      const data = await apiClient('/user/data-summary');
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -233,10 +232,25 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
 
                 <SettingToggle
                   title="Analytics & Improvement"
-                  description="Help us improve by sharing anonymous usage data"
+                  description="Allow anonymous product analytics. Disabled by default until you opt in."
                   checked={settings.allowDataCollection}
                   onChange={(value) => handleSettingChange('allowDataCollection', value)}
                 />
+
+                <div className="p-6 rounded-xl border border-gray-200 bg-white">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Legal Information</h3>
+                  <p className="text-sm text-gray-500 mb-4">
+                    Review how we process your data, analytics preferences, and voice interactions before enabling optional tracking.
+                  </p>
+                  <div className="flex flex-wrap gap-4 text-sm">
+                    <Link href="/privacy" className="font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+                      Privacy Policy
+                    </Link>
+                    <Link href="/terms" className="font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+                      Terms of Service
+                    </Link>
+                  </div>
+                </div>
 
                 <div className="p-6 rounded-xl border border-gray-200 bg-white">
                   <h3 className="text-sm font-semibold text-gray-900 mb-2">Data Management</h3>

@@ -31,7 +31,7 @@ export interface TokenResponse {
  * Generate a LiveKit access token (requires authenticated user).
  * @param identity - User identity (Supabase user ID)
  * @param room - Room name to join
- * @param accessToken - Optional Supabase session access_token; if provided, sent as Bearer for backend auth
+ * @param accessToken - Deprecated. Backend auth now flows through the session cookie.
  * @returns Token response with JWT token
  */
 export async function getLiveKitToken(
@@ -43,7 +43,6 @@ export async function getLiveKitToken(
     // TD1-5: Centralize fetch wrapper + error handling.
     return await apiClient<TokenResponse>('/livekit/token', {
       method: 'POST',
-      headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
       body: JSON.stringify({ identity, room }),
     });
   } catch (error) {

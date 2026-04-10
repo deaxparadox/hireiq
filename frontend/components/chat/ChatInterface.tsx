@@ -111,9 +111,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     if (!session?.access_token) return;
 
     try {
-      const data: any = await apiClient('/api/companies/saved', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
+      const data: any = await apiClient('/api/companies/saved');
       // TD1-7: List endpoints return {data, count}.
       const list = data.data || [];
       const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
@@ -247,7 +245,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         try {
           await apiClient('/api/companies/saved/remove', {
             method: 'DELETE',
-            headers: { Authorization: `Bearer ${session.access_token}` },
             body: JSON.stringify({
               company_name: company.name,
               chat_id: sessionId || 'unknown',
@@ -347,7 +344,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         try {
           const result: any = await apiClient('/api/companies/save', {
             method: 'POST',
-            headers: { Authorization: `Bearer ${session.access_token}` },
             body: JSON.stringify(saveData),
           });
 

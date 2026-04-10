@@ -27,6 +27,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from config.settings import settings
+from middleware.auth import get_current_user
 from middleware.rate_limit import limiter
 from services.contacts import ContactService, ContactsResponse, get_contact_service
 from models.apply_now import MatchQualityPublic
@@ -200,6 +201,10 @@ async def get_company_contacts(
     - explore: founder/dept head + external recruiter (pass employee_count / is_startup when relevant)
     """
     # Validate company_id is a valid UUID
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
     validate_uuid(company_id, "company_id")
 
     # Validate job_id if provided
@@ -290,6 +295,7 @@ async def get_company_contacts(
 
 @router.get("/api/companies/by-name/{company_name}/contacts", response_model=ApiResponse[ContactsListResponse])
 async def get_llm_company_contacts(
+    request: Request,
     company_name: str,
     match_quality: MatchQualityPublic = Query(
         "explore",
@@ -310,6 +316,10 @@ async def get_llm_company_contacts(
 
     Default match_quality is explore. Pass is_startup for startup vs established contact mix.
     """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
     internal_tier = internal_tier_from_public_match_quality(match_quality)
 
     logger.info(

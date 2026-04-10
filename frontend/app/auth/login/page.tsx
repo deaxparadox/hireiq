@@ -93,7 +93,9 @@ function LoginContent() {
             <div className="space-y-4">
               {/* Email */}
               <div className="relative group">
+                <label htmlFor="login-email" className="sr-only">Email address</label>
                 <input
+                  id="login-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -105,7 +107,9 @@ function LoginContent() {
 
               {/* Password */}
               <div className="relative group">
+                <label htmlFor="login-password" className="sr-only">Password</label>
                 <input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -141,6 +145,13 @@ function LoginContent() {
             >
               {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
             </button>
+
+            <p className="text-center text-[12px] text-gray-400">
+              By continuing, you agree to our{' '}
+              <Link href="/terms" className="hover:text-gray-600 underline underline-offset-4">Terms</Link>
+              {' '}and acknowledge our{' '}
+              <Link href="/privacy" className="hover:text-gray-600 underline underline-offset-4">Privacy Policy</Link>.
+            </p>
           </form>
 
           <div className="mt-8 pt-8 border-t border-[#f0f0f0] text-center">

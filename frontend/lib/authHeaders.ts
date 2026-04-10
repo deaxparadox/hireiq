@@ -1,12 +1,12 @@
 /**
- * SEC-4: Auth headers for backend calls.
- * 
+ * Auth headers for backend calls.
+ *
  * Security model:
- * - Primary: httpOnly session cookie (set by POST /auth/session)
- * - Fallback: Authorization header with localStorage token (backward compatibility)
- * 
+ * - Primary: httpOnly backend session cookie
+ * - Shared helpers intentionally do not attach bearer tokens
+ *
  * IMPORTANT: Always use credentials: 'include' with fetch() to send cookies.
- * 
+ *
  * Usage:
  *   fetch(url, {
  *     headers: getAuthHeaders(),
@@ -14,18 +14,7 @@
  *   })
  */
 export function getAuthHeaders(extra: Record<string, string> = {}): HeadersInit {
-  const headers: Record<string, string> = { ...extra };
-  
-  // SEC-4: Include Authorization header as fallback
-  // The backend will prefer the httpOnly cookie if present
-  if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('auth_token');
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
-  }
-  
-  return headers;
+  return { ...extra };
 }
 
 /**

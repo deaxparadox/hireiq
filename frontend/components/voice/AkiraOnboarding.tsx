@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { Play, Mic, MicOff, PhoneOff, Loader2 } from "lucide-react";
 import { useLiveKit } from "../../hooks/useLiveKit";
@@ -192,7 +193,14 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           />
           <span className={isCompact ? 'text-[11px] leading-tight' : ''}>
             I agree that my voice and conversation may be processed by our AI providers (e.g. speech and language
-            models) to run this call and improve the service, as described in the privacy policy.
+            models) to run this call and improve the service, as described in the{" "}
+            <Link href="/privacy" className="underline underline-offset-4 hover:opacity-80">
+              Privacy Policy
+            </Link>
+            {" "}and{" "}
+            <Link href="/terms" className="underline underline-offset-4 hover:opacity-80">
+              Terms of Service
+            </Link>.
           </span>
         </label>
 

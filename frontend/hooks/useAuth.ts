@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { debugLog, debugError } from '../lib/debugLog'
+import { BACKEND_URL } from '../lib/config'
 
 interface AuthState {
   user: User | null
@@ -29,6 +30,34 @@ export const useAuth = (): UseAuthReturn => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
+    const syncBackendSessionCookie = async (token?: string | null) => {
+      const endpoint = `${BACKEND_URL}/apiv1/auth/session`
+
+      if (token && typeof token === 'string' && token.trim()) {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify({ supabase_jwt: token }),
+        })
+
+        if (!response.ok) {
+          throw new Error(await response.text())
+        }
+
+        debugLog('SEC-4: Session cookie created successfully')
+        return
+      }
+
+      await fetch(endpoint, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+      debugLog('SEC-4: Session cookie deleted')
+    }
+
     // Get initial session
     const getInitialSession = async () => {
       try {
@@ -58,49 +87,10 @@ export const useAuth = (): UseAuthReturn => {
       try {
         if (typeof window !== 'undefined') {
           const token = session?.access_token
-          if (token && typeof token === 'string' && token.trim()) {
-            // Store in localStorage as backup (for backward compatibility)
-            localStorage.setItem('auth_token', token)
-            
-            // SEC-4: Exchange JWT for httpOnly cookie
-            const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
-            try {
-              const response = await fetch(`${backendUrl}/apiv1/auth/session`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                },
-                credentials: 'include', // Required to receive cookies
-                body: JSON.stringify({ supabase_jwt: token }),
-              })
-              
-              if (response.ok) {
-                debugLog('SEC-4: Session cookie created successfully')
-              } else {
-                debugError('SEC-4: Failed to create session cookie:', await response.text())
-              }
-            } catch (cookieError) {
-              debugError('SEC-4: Error creating session cookie:', cookieError)
-              // Non-fatal - API calls can still use localStorage token
-            }
-          } else {
-            localStorage.removeItem('auth_token')
-            
-            // SEC-4: Delete session cookie on logout
-            const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:8000'
-            try {
-              await fetch(`${backendUrl}/apiv1/auth/session`, {
-                method: 'DELETE',
-                credentials: 'include',
-              })
-              debugLog('SEC-4: Session cookie deleted')
-            } catch (deleteCookieError) {
-              debugError('SEC-4: Error deleting session cookie:', deleteCookieError)
-            }
-          }
+          await syncBackendSessionCookie(token)
         }
       } catch (e) {
-        debugError('Failed to update auth_token in localStorage:', e)
+        debugError('Failed to sync backend session cookie:', e)
       }
 
       // Clear any previous errors on successful auth

@@ -6,9 +6,23 @@
 import posthog from 'posthog-js';
 
 const isClient = typeof window !== 'undefined';
+const USER_SETTINGS_STORAGE_KEY = 'user-settings';
+
+function hasAnalyticsConsent(): boolean {
+  if (!isClient) return false;
+
+  try {
+    const stored = window.localStorage.getItem(USER_SETTINGS_STORAGE_KEY);
+    if (!stored) return false;
+    const parsed = JSON.parse(stored) as { allowDataCollection?: boolean };
+    return parsed.allowDataCollection === true;
+  } catch {
+    return false;
+  }
+}
 
 export function isAnalyticsEnabled(): boolean {
-  return isClient && !!process.env.NEXT_PUBLIC_POSTHOG_KEY;
+  return isClient && !!process.env.NEXT_PUBLIC_POSTHOG_KEY && hasAnalyticsConsent();
 }
 
 export function getPostHog(): typeof posthog | null {

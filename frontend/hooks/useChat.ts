@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { useAuth } from './useAuth';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient } from '@/lib/apiClient';
@@ -34,9 +33,6 @@ export const useChat = () => {
 
   // Track if we're in initial load vs active conversation
   const [hasInitialized, setHasInitialized] = useState(false);
-
-  // Get authentication context
-  const { session } = useAuth();
 
   // Save messages to sessionStorage (simplified - no artifacts/panel)
   useEffect(() => {
@@ -74,7 +70,6 @@ export const useChat = () => {
       
       const result = await apiClient<{ valid: boolean }>('/api/session/validate', {
         method: 'POST',
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
         body: JSON.stringify({ thread_id: threadId }),
       });
       debugLog('Session validation result:', result);
@@ -194,7 +189,6 @@ export const useChat = () => {
       
       const data = await apiClient<any>('/chat/initialize', {
         method: 'POST',
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
         body: JSON.stringify({ session_id: existingSessionId }),
       });
       debugLog('Initialization response');
@@ -339,7 +333,6 @@ export const useChat = () => {
       debugLog('Sending message');
       const data = await apiClient<any>('/chat', {
         method: 'POST',
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
         body: JSON.stringify({
           content: userMessage.content,
           session_id: sessionId,
@@ -415,15 +408,8 @@ export const useChat = () => {
       };
       setMessages(prev => [...prev, userMessage]);
 
-      // Create headers for file upload (FormData handles Content-Type)
-      const headers: Record<string, string> = {};
-      if (session?.access_token) {
-        headers['Authorization'] = `Bearer ${session.access_token}`;
-      }
-
       const data = await apiClient<any>('/chat/upload', {
         method: 'POST',
-        headers,
         body: formData,
       });
       debugLog('File upload response');

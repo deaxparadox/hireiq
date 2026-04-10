@@ -32,14 +32,11 @@ function ProfilePage() {
 
     (async () => {
       try {
-        const data: any = await apiClient('/user/profile', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        });
+        const data: any = await apiClient('/user/profile');
         const profile = data.profile || {};
         setCurrentProfile(profile);
         setProfile(profile as Record<string, unknown>);
-      } catch (err) {
-        console.error("Error fetching profile:", err);
+      } catch {
         setCurrentProfile({});
       } finally {
         setIsLoading(false);
