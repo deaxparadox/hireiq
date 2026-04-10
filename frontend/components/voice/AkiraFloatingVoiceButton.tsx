@@ -37,10 +37,11 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
   const [showCallUI, setShowCallUI] = useState(false);
   const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
 
-  // Hide on Landing (/), About (/about), Explore pages (/app and /app/chat), Profile page, and Onboarding
+  // Hide on Landing (/), About (/about), Auth pages, Explore pages (/app and /app/chat), Profile page, and Onboarding
   const isExcludedPage = 
     pathname === "/" || 
     pathname === "/about" || 
+    pathname.startsWith("/auth") ||
     pathname === "/app" || 
     pathname === "/app/chat" || 
     pathname === "/app/profile" ||
@@ -178,7 +179,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
           ) : (
             <div className="relative w-8 h-8 flex items-center justify-center">
               <Image 
-                src="/Twhite.png" 
+                src="/Tlogo2.png" 
                 alt="Akira" 
                 fill 
                 className="object-contain p-0.5"

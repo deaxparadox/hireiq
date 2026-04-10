@@ -53,7 +53,7 @@ function LoginContent() {
       {/* Header element - Logo */}
       <div className="absolute top-8 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0">
         <Link href="/">
-           <Image src="/Trajectry.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
+           <Image src="/Trajectry1.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
         </Link>
       </div>
       

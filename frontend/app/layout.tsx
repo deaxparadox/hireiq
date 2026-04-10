@@ -32,9 +32,9 @@ export const metadata: Metadata = {
   title: "Trajectry",
   description: "AI-powered career discovery platform",
   icons: {
-    icon: '/Twhite.png',
-    shortcut: '/Twhite.png',
-    apple: '/Twhite.png',
+    icon: '/Tlogo2.png',
+    shortcut: '/Tlogo2.png',
+    apple: '/Tlogo2.png',
   },
 };
 

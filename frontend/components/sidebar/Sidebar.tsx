@@ -237,7 +237,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
             aria-label="Go to home"
           >
             <Image
-              src="/Tlogo1.png"
+              src="/TBlack.png"
               alt="Trajectry"
               width={40}
               height={40}

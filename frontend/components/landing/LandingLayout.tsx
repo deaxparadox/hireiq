@@ -83,7 +83,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           aria-label="Trajectry"
         >
           <Image
-            src="/Trajectry.png"
+            src="/Trajectry1.png"
             alt="Trajectry"
             width={140}
             height={48}

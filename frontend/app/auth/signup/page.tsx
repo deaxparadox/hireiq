@@ -52,7 +52,7 @@ function SignupContent() {
       {/* Header element - Logo */}
       <div className="absolute top-8 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0">
         <Link href="/">
-           <Image src="/Trajectry.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
+           <Image src="/Trajectry1.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
         </Link>
       </div>
       
@@ -105,14 +105,12 @@ function SignupContent() {
                   </div>
                 </div>
                 <div className="flex items-start gap-5 relative">
-                  <div className="absolute left-4 top-8 bottom-0 w-[1px] bg-[#E5F6FF] -translate-y-8 h-8"></div>
                   <div className="w-8 h-8 rounded-full border border-[#2589C9]/30 bg-[#F4FBFF] flex items-center justify-center shrink-0 text-[#2589C9] font-bold text-[14px]">2</div>
                   <div className="pt-1">
                     <p className="text-[15px] text-[#444444] font-medium">Set your role preferences with Trajectry</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-5 relative">
-                  <div className="absolute left-4 top-8 bottom-0 w-[1px] bg-[#E5F6FF] -translate-y-8 h-8"></div>
                   <div className="w-8 h-8 rounded-full border border-[#2589C9]/30 bg-[#F4FBFF] flex items-center justify-center shrink-0 text-[#2589C9] font-bold text-[14px]">3</div>
                   <div className="pt-1">
                     <p className="text-[15px] text-[#444444] font-medium">Review your opportunities and apply</p>
