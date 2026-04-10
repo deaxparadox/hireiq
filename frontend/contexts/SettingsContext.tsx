@@ -31,7 +31,7 @@ const defaultSettings: Settings = {
   weeklyDigest: false,
   profileVisibility: 'recruiters_only',
   showActivityStatus: true,
-  allowDataCollection: true,
+  allowDataCollection: false,
 };
 
 const SettingsContext = createContext<SettingsContextType | undefined>(undefined);

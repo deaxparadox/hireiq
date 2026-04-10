@@ -266,11 +266,9 @@ class Settings(BaseSettings):
     @property
     def backend_database_key(self) -> str:
         """
-        Return the appropriate key for backend database operations
-        Priority: service_role_key > anon_key
+        Return the non-privileged key for normal backend database operations.
+        Service-role access must use explicit admin code paths.
         """
-        if self.supabase_service_key:
-            return self.supabase_service_key
         return self.supabase_key
 
     class Config:

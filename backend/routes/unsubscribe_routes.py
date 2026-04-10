@@ -10,7 +10,7 @@ from fastapi.responses import HTMLResponse
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
-from utils.db_auth import db_auth_manager
+from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 from utils.tokens import decode_unsubscribe_token
 
 router = APIRouter(prefix="/api/unsubscribe", tags=["unsubscribe"])
@@ -26,11 +26,15 @@ async def unsubscribe(token: str = Query(..., description="Signed unsubscribe to
     if not db_auth_manager.is_available():
         return HTMLResponse("<h3>Unsubscribe temporarily unavailable. Please try later.</h3>", status_code=503)
 
+    service_client, _ = get_shared_supabase_service_role()
+    if service_client is None:
+        return HTMLResponse("<h3>Unsubscribe temporarily unavailable. Please try later.</h3>", status_code=503)
+
     email_hash = hashlib.sha256(email.encode("utf-8")).hexdigest()
     now = datetime.now(timezone.utc).isoformat()
 
     try:
-        db_auth_manager.supabase.table("suppression_list").upsert(
+        service_client.table("suppression_list").upsert(
             {
                 "email_hash": email_hash,
                 "reason": "user_unsubscribe",
@@ -40,7 +44,7 @@ async def unsubscribe(token: str = Query(..., description="Signed unsubscribe to
             on_conflict="email_hash",
         ).execute()
 
-        db_auth_manager.supabase.table("company_contacts").update(
+        service_client.table("company_contacts").update(
             {
                 "email_status": "unsubscribed",
                 "updated_at": now,

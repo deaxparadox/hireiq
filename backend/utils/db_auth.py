@@ -5,12 +5,14 @@ Profile sync uses 20 profile fields (post 012 profile schema migration).
 """
 
 import logging
+from contextvars import ContextVar
 from typing import Dict, Any, Optional, List
 from datetime import datetime, timedelta
 from supabase import create_client, Client
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 from config.settings import settings
+from middleware.auth import get_request_access_token, is_request_context_active
 
 # Story 9: optional ClientOptions for timeout (supabase-py)
 try:
@@ -20,30 +22,51 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
+
+def _legacy_debug_print(*_args: Any, **_kwargs: Any) -> None:
+    """Suppress legacy stdout debugging in privacy-sensitive DB code paths."""
+    return None
+
+
+# Silence historical print-based debugging without rewriting every legacy call site.
+print = _legacy_debug_print  # type: ignore[assignment]
+
 # TD1-4: Share a single Supabase client (and underlying httpx AsyncClient) across backend operations.
 _shared_supabase_client: Optional[Client] = None
 _shared_supabase_init_error: Optional[str] = None
 _shared_supabase_service_client: Optional[Client] = None
 _shared_supabase_service_init_error: Optional[str] = None
+_request_scoped_supabase_client: ContextVar[tuple[Optional[str], Optional[Client]]] = ContextVar(
+    "request_scoped_supabase_client",
+    default=(None, None),
+)
+
+
+def _build_supabase_client(api_key: str, bearer_token: Optional[str] = None) -> Client:
+    """Create a Supabase client and optionally scope PostgREST to a user JWT."""
+    opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
+    client = (
+        create_client(settings.supabase_url, api_key, options=opts)
+        if opts
+        else create_client(settings.supabase_url, api_key)
+    )
+    if bearer_token:
+        client.postgrest.auth(bearer_token)
+    return client
 
 
 def get_shared_supabase() -> tuple[Optional[Client], Optional[str]]:
-    """Get or create a shared Supabase client singleton for backend operations."""
+    """Get or create the shared anon-key Supabase client singleton."""
     global _shared_supabase_client, _shared_supabase_init_error
     if _shared_supabase_client is not None or _shared_supabase_init_error is not None:
         return _shared_supabase_client, _shared_supabase_init_error
 
     try:
-        if settings.supabase_url and settings.backend_database_key:
-            opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
-            _shared_supabase_client = (
-                create_client(settings.supabase_url, settings.backend_database_key, options=opts)
-                if opts
-                else create_client(settings.supabase_url, settings.backend_database_key)
-            )
+        if settings.supabase_url and settings.supabase_key:
+            _shared_supabase_client = _build_supabase_client(settings.supabase_key)
             return _shared_supabase_client, None
 
-        _shared_supabase_init_error = "Supabase credentials not available"
+        _shared_supabase_init_error = "Supabase anon credentials not available"
         return None, _shared_supabase_init_error
     except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
         # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
@@ -60,12 +83,7 @@ def get_shared_supabase_service_role() -> tuple[Optional[Client], Optional[str]]
 
     try:
         if settings.supabase_url and settings.supabase_service_key:
-            opts = ClientOptions(postgrest_client_timeout=30) if ClientOptions else None
-            _shared_supabase_service_client = (
-                create_client(settings.supabase_url, settings.supabase_service_key, options=opts)
-                if opts
-                else create_client(settings.supabase_url, settings.supabase_service_key)
-            )
+            _shared_supabase_service_client = _build_supabase_client(settings.supabase_service_key)
             return _shared_supabase_service_client, None
 
         _shared_supabase_service_init_error = "Supabase service role credentials not available"
@@ -75,6 +93,24 @@ def get_shared_supabase_service_role() -> tuple[Optional[Client], Optional[str]]
         _shared_supabase_service_init_error = str(e)
         logger.error("Failed to initialize shared Supabase service-role client: %s", e)
         return None, _shared_supabase_service_init_error
+
+
+def get_request_scoped_supabase(access_token: str) -> tuple[Optional[Client], Optional[str]]:
+    """Create or reuse a per-request anon client authenticated as the current user."""
+    cached_token, cached_client = _request_scoped_supabase_client.get()
+    if cached_client is not None and cached_token == access_token:
+        return cached_client, None
+
+    try:
+        if settings.supabase_url and settings.supabase_key:
+            client = _build_supabase_client(settings.supabase_key, bearer_token=access_token)
+            _request_scoped_supabase_client.set((access_token, client))
+            return client, None
+
+        return None, "Supabase anon credentials not available"
+    except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
+        logger.error("Failed to initialize request-scoped Supabase client: %s", e)
+        return None, str(e)
 
 
 # Priority rating mappings for career priorities (1-5 scale)
@@ -105,25 +141,58 @@ class DatabaseAuthManager:
     """Manages authentication-related database operations (ENHANCED for expanded schema)"""
     
     def __init__(self):
-        self.supabase: Optional[Client] = None
+        self._supabase_override: Optional[Client] = None
+        self._anon_supabase: Optional[Client] = None
+        self._service_supabase: Optional[Client] = None
         self._initialize_client()
+
+    @property
+    def supabase(self) -> Optional[Client]:
+        """Return the least-privileged client suitable for the current execution context."""
+        if self._supabase_override is not None:
+            return self._supabase_override
+
+        access_token = get_request_access_token()
+        if access_token:
+            request_client, err = get_request_scoped_supabase(access_token)
+            if request_client:
+                return request_client
+            logger.warning("Falling back from request-scoped Supabase client: %s", err)
+
+        if is_request_context_active():
+            return self._anon_supabase
+
+        return self._service_supabase or self._anon_supabase
+
+    @supabase.setter
+    def supabase(self, value: Optional[Client]) -> None:
+        """Allow tests to override the resolved Supabase client."""
+        self._supabase_override = value
     
     def _initialize_client(self):
         """Initialize Supabase client (PRESERVED)"""
         try:
             print(f"🔍 DEBUG DB: Initializing Supabase client...")
             print(f"🔍 DEBUG DB: Supabase URL: {settings.supabase_url[:30]}..." if settings.supabase_url else "None")
-            print(f"🔍 DEBUG DB: Supabase Key: {'✓ Set' if settings.backend_database_key else '✗ Missing'}")
-            
-            # TD1-4: Use shared Supabase client singleton (prevents per-request AsyncClient creation).
-            client, err = get_shared_supabase()
-            if client:
-                self.supabase = client
-                print("✅ DB: Supabase client initialized for auth operations")
-                logger.info("Supabase client initialized for auth operations")
+            print(f"🔍 DEBUG DB: Supabase anon key: {'✓ Set' if settings.supabase_key else '✗ Missing'}")
+
+            # Use anon-key clients for request-scoped RLS, and a service-role fallback for
+            # trusted background/backend jobs that run outside an authenticated request context.
+            anon_client, anon_err = get_shared_supabase()
+            service_client, service_err = get_shared_supabase_service_role()
+            self._anon_supabase = anon_client
+            self._service_supabase = service_client
+
+            if self._anon_supabase or self._service_supabase:
+                print("✅ DB: Supabase clients initialized for request-aware auth operations")
+                logger.info("Supabase clients initialized for request-aware auth operations")
             else:
                 print("❌ DB: Supabase credentials not available - auth operations will be skipped")
-                logger.warning("Supabase client unavailable - auth operations will be skipped: %s", err)
+                logger.warning(
+                    "Supabase clients unavailable - auth operations will be skipped: anon=%s service=%s",
+                    anon_err,
+                    service_err,
+                )
         except (ValueError, TypeError, AttributeError, PostgrestAPIError, httpx.HTTPError) as e:
             # TD1-2: Avoid blind exception handling; init failures are usually config/transport issues.
             print(f"❌ DB: Failed to initialize Supabase client: {e}")
@@ -232,7 +301,7 @@ class DatabaseAuthManager:
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
             # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to get user profile {user_id}: {e}")
-            logger.error(f"Failed to get user profile {user_id}: {e}")
+            logger.error("Failed to get user profile: %s", e)
             return None
     
     async def get_user_assessments(self, user_id: str) -> Optional[Dict[str, Any]]:
@@ -272,12 +341,12 @@ class DatabaseAuthManager:
         
         if not self.supabase:
             print(f"❌ DB: Skipping profile sync - no Supabase client")
-            logger.warning(f"Skipping profile sync - no Supabase client")
+            logger.warning("Skipping profile sync - no Supabase client")
             return False
         
         try:
             print(f"🔄 DB: Syncing expanded profile for user {email}")
-            logger.info(f"Syncing expanded profile for user {email}")
+            logger.info("Syncing expanded profile for authenticated user")
             
             # Map profile_data to DB columns (post 012 profile schema: 20 profile fields + user_id)
             db_profile_data = {
@@ -384,17 +453,20 @@ class DatabaseAuthManager:
             if result.data and len(result.data) > 0:
                 print(f"✅ DB: Successfully synced expanded profile for {email}")
                 print(f"   - Fields updated: {len(cleaned_profile_data)}")
-                logger.info(f"Successfully synced expanded profile for {email} with {len(cleaned_profile_data)} fields")
+                logger.info(
+                    "Successfully synced expanded profile with %s fields",
+                    len(cleaned_profile_data),
+                )
                 return True
             else:
                 print(f"❌ DB: Failed to sync profile for {email} - no data returned")
-                logger.error(f"Failed to sync profile for {email}")
+                logger.error("Failed to sync profile")
                 return False
                 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as e:
             # TD1-2: Restrict exception handling to expected Supabase/network failures.
             print(f"❌ DB: Failed to sync expanded profile for {email}: {e}")
-            logger.error(f"Failed to sync expanded profile for {email}: {e}")
+            logger.error("Failed to sync expanded profile: %s", e)
             import traceback
             traceback.print_exc()
             return False

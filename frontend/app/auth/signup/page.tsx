@@ -1,12 +1,11 @@
 'use client';
 
 import React, { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
-import { Mail, Lock, Eye, EyeOff, ShieldCheck, LockIcon, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, LockIcon, CheckCircle2 } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 
 function SignupContent() {
@@ -19,9 +18,6 @@ function SignupContent() {
   const [showEmailForm, setShowEmailForm] = useState(false);
 
   const { signUp, error, clearError } = useAuth();
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const returnUrl = searchParams.get('returnUrl') || '/app';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,17 +136,23 @@ function SignupContent() {
               )}
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium"
-                  required
-                />
+                <div className="space-y-2">
+                  <label htmlFor="signup-email" className="sr-only">Email address</label>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Email address"
+                    className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium"
+                    required
+                  />
+                </div>
                 
                 <div className="relative">
+                  <label htmlFor="signup-password" className="sr-only">Create password</label>
                   <input
+                    id="signup-password"
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -168,14 +170,18 @@ function SignupContent() {
                   </button>
                 </div>
 
-                <input
-                  type={showPassword ? "text" : "password"}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Confirm password"
-                  className={`w-full px-5 py-3.5 bg-white border ${!passwordsMatch ? 'border-red-300' : 'border-[#E5E5E5]'} rounded-xl transition-all text-[15px] font-medium`}
-                  required
-                />
+                <div className="space-y-2">
+                  <label htmlFor="signup-confirm-password" className="sr-only">Confirm password</label>
+                  <input
+                    id="signup-confirm-password"
+                    type={showPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Confirm password"
+                    className={`w-full px-5 py-3.5 bg-white border ${!passwordsMatch ? 'border-red-300' : 'border-[#E5E5E5]'} rounded-xl transition-all text-[15px] font-medium`}
+                    required
+                  />
+                </div>
 
                 <button
                   type="submit"

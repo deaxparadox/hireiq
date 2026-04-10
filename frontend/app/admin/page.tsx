@@ -66,9 +66,7 @@ export default function AdminDashboard() {
 
       try {
         debugLog('Admin: Fetching user role...');
-        const data: any = await apiClient('/user/role', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        });
+        const data: any = await apiClient('/user/role');
           debugLog('Admin: Role fetched');
           if (data.role !== 'admin') {
             debugLog('Admin: User is not admin, redirecting');
@@ -94,9 +92,7 @@ export default function AdminDashboard() {
     setError(null);
 
     try {
-      const data: any = await apiClient('/admin/analytics', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
+      const data: any = await apiClient('/admin/analytics');
       setAnalytics(data.analytics);
     } catch (err) {
       setError('Failed to connect to server');

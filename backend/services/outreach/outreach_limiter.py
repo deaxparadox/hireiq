@@ -3,11 +3,14 @@ Outreach limiter and compliance helpers for Story 12.
 """
 
 from datetime import datetime, timedelta, timezone
+import logging
 from typing import Dict, List, Optional, Set, Tuple
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
-from utils.db_auth import db_auth_manager
+from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
+
+logger = logging.getLogger(__name__)
 
 
 class OutreachLimiterService:
@@ -19,16 +22,21 @@ class OutreachLimiterService:
     def _available(self) -> bool:
         return self._db.is_available()
 
+    def _service_client(self):
+        client, _ = get_shared_supabase_service_role()
+        return client
+
     async def get_blacklisted_company_ids(self) -> Set[str]:
         """Return globally blacklisted company IDs."""
-        if not self._available():
-            return set()
+        service_client = self._service_client()
+        if not self._available() or service_client is None:
+            raise RuntimeError("Blacklist check unavailable")
         try:
-            result = self._db.supabase.table("company_blacklist").select("company_id").execute()
+            result = service_client.table("company_blacklist").select("company_id").execute()
             return {str(row.get("company_id")) for row in (result.data or []) if row.get("company_id")}
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
-            # TD1-2: Avoid blind exception handling; blacklist checks are best-effort.
-            return set()
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.warning("BLACKLIST_CHECK_UNAVAILABLE: %s", e)
+            raise RuntimeError("Blacklist check unavailable") from e
 
     async def can_send_outreach(
         self,
@@ -42,17 +50,22 @@ class OutreachLimiterService:
         - max 5 per company/week
         - stop if reply received for same company/user
         """
-        if not self._available():
-            return True, None
+        service_client = self._service_client()
+        if not self._available() or service_client is None:
+            return False, "Outreach safety checks unavailable"
 
         now = datetime.now(timezone.utc)
         day_ago = (now - timedelta(days=1)).isoformat()
         week_ago = (now - timedelta(days=7)).isoformat()
 
         try:
+            blacklisted_company_ids = await self.get_blacklisted_company_ids()
+            if company_id in blacklisted_company_ids:
+                return False, "Company outreach blocked by compliance rules"
+
             if contact_id:
                 by_contact = (
-                    self._db.supabase.table("outreach_log")
+                    service_client.table("outreach_log")
                     .select("id")
                     .eq("user_id", user_id)
                     .eq("contact_id", contact_id)
@@ -63,7 +76,7 @@ class OutreachLimiterService:
                     return False, "Daily contact outreach limit reached"
 
             by_company = (
-                self._db.supabase.table("outreach_log")
+                service_client.table("outreach_log")
                 .select("id")
                 .eq("user_id", user_id)
                 .eq("company_id", company_id)
@@ -74,7 +87,7 @@ class OutreachLimiterService:
                 return False, "Weekly company outreach limit reached"
 
             replies = (
-                self._db.supabase.table("activities")
+                service_client.table("activities")
                 .select("id")
                 .eq("user_id", user_id)
                 .eq("company_id", company_id)
@@ -84,9 +97,9 @@ class OutreachLimiterService:
             )
             if replies.data:
                 return False, "Reply already received for this company"
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
-            # TD1-2: Avoid blind exception handling; outreach caps should degrade safely on expected transport/DB errors.
-            return True, None
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.warning("OUTREACH_SAFETY_CHECK_UNAVAILABLE: %s", e)
+            return False, "Outreach safety checks unavailable"
 
         return True, None
 
@@ -98,10 +111,11 @@ class OutreachLimiterService:
         channel: str = "email",
     ) -> None:
         """Write outreach attempt for frequency controls."""
-        if not self._available():
+        service_client = self._service_client()
+        if not self._available() or service_client is None:
             return
         try:
-            self._db.supabase.table("outreach_log").insert(
+            service_client.table("outreach_log").insert(
                 {
                     "user_id": user_id,
                     "company_id": company_id,

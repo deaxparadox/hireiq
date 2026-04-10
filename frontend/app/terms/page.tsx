@@ -1,74 +1,69 @@
-'use client';
+import Link from 'next/link';
 
-import React from 'react';
-import LandingLayout from '@/components/landing/LandingLayout';
+const sections = [
+  {
+    title: 'Using The Service',
+    body: 'You may use Trajectry to manage your job search, profile, saved opportunities, outreach drafts, and AI-assisted conversations. You are responsible for the accuracy of the information you submit and for how you use generated content.',
+  },
+  {
+    title: 'Accounts And Security',
+    body: 'Keep your sign-in credentials secure and do not share your account. You are responsible for activity that occurs through your account unless you report unauthorized access promptly.',
+  },
+  {
+    title: 'AI And Third-Party Services',
+    body: 'Some features rely on third-party infrastructure and AI systems. Results may be incomplete or inaccurate and should be reviewed before you rely on them for applications, outreach, or career decisions.',
+  },
+  {
+    title: 'Acceptable Use',
+    body: 'Do not use the platform to violate laws, scrape or abuse third-party systems, send unlawful outreach, impersonate others, interfere with service availability, or upload malicious content.',
+  },
+  {
+    title: 'Suspension And Termination',
+    body: 'We may suspend or terminate access for fraud, abuse, security issues, legal risk, or material violations of these terms.',
+  },
+  {
+    title: 'Liability',
+    body: 'Trajectry is provided on an as-is basis. To the extent permitted by law, we disclaim warranties and are not liable for indirect, incidental, or consequential damages arising from your use of the service.',
+  },
+];
 
 export default function TermsPage() {
   return (
-    <LandingLayout>
-      <main className="flex-1 bg-white py-20 px-[var(--landing-pad)]">
-        <div className="max-w-3xl mx-auto">
-          <h1 
-            className="text-4xl md:text-6xl font-normal mb-8" 
-            style={{ fontFamily: 'var(--font-family-serif)', color: 'var(--landing-text)' }}
-          >
-            Terms of Service
-          </h1>
-          
-          <div className="prose prose-lg max-w-none text-[var(--landing-text-muted)] leading-relaxed space-y-8" style={{ fontFamily: 'var(--font-family-manrope)' }}>
-            <p className="text-sm uppercase tracking-widest font-bold text-[var(--landing-accent)]">Last Updated: April 10, 2026</p>
-            
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>1. Acceptance of Terms</h2>
-              <p>
-                By accessing or using Trajectry ("the Platform"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our services.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>2. Description of Service</h2>
-              <p>
-                Trajectry is an AI-powered career discovery platform. We provide tools for career strategy, labor market analysis, and job search management. While we strive for accuracy, our AI-generated insights are for informational purposes.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>3. User Accounts</h2>
-              <p>
-                To access certain features, you must create an account. You are responsible for maintaining the confidentiality of your credentials and for all activities that occur under your account.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>4. Privacy & Data</h2>
-              <p>
-                Your use of Trajectry is also governed by our Privacy Policy. By using the Platform, you consent to the collection and use of information as described therein.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>5. Intellectual Property</h2>
-              <p>
-                All content, features, and functionality on the Platform are the exclusive property of Trajectry. You may not use our branding or content without express permission.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>6. Limitation of Liability</h2>
-              <p>
-                Trajectry provides services "as is" without any warranties. We are not liable for any career decisions, outcomes, or financial losses resulting from the use of our platform.
-              </p>
-            </section>
-
-            <section className="space-y-4">
-              <h2 className="text-2xl font-bold text-[var(--landing-text)]" style={{ fontFamily: 'var(--font-family)' }}>7. Changes to Terms</h2>
-              <p>
-                We reserve the right to modify these terms at any time. We will notify users of significant changes, but continued use of the platform constitutes acceptance of the new terms.
-              </p>
-            </section>
+    <main className="min-h-screen bg-white px-6 py-12 text-slate-900">
+      <div className="mx-auto max-w-4xl space-y-10">
+        <div className="space-y-4">
+          <Link href="/" className="text-sm font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+            Back to Trajectry
+          </Link>
+          <div className="space-y-3">
+            <p className="text-sm uppercase tracking-[0.18em] text-slate-500">Terms of Service</p>
+            <h1 className="text-4xl font-semibold tracking-tight">Terms for using Trajectry</h1>
+            <p className="max-w-3xl text-base leading-7 text-slate-600">
+              These terms govern access to Trajectry, including Akira chat, saved companies, resume tooling, voice
+              onboarding, and outreach support features.
+            </p>
+            <p className="text-sm text-slate-500">Effective date: April 10, 2026</p>
           </div>
         </div>
-      </main>
-    </LandingLayout>
+
+        <div className="grid gap-5">
+          {sections.map((section) => (
+            <section key={section.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+              <h2 className="text-lg font-semibold">{section.title}</h2>
+              <p className="mt-3 text-sm leading-7 text-slate-600">{section.body}</p>
+            </section>
+          ))}
+        </div>
+
+        <section className="rounded-2xl border border-slate-200 p-6">
+          <h2 className="text-lg font-semibold">Contact And Updates</h2>
+          <p className="mt-3 text-sm leading-7 text-slate-600">
+            We may update these terms as the product changes. Material updates should be communicated in-product or
+            through the contact details associated with your account. Continued use after an update means you accept the
+            revised terms where permitted by law.
+          </p>
+        </section>
+      </div>
+    </main>
   );
 }

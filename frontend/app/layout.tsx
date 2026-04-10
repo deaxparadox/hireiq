@@ -46,15 +46,15 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${figtree.variable} ${sourceSerif.variable} ${manrope.variable}`}>
       <body className="antialiased">
-        <PostHogProvider>
-          <PostHogPageView />
-          <SettingsProvider>
+        <SettingsProvider>
+          <PostHogProvider>
+            <PostHogPageView />
             <ToastProvider>
               {children}
               <AkiraFloatingVoiceButton />
             </ToastProvider>
-          </SettingsProvider>
-        </PostHogProvider>
+          </PostHogProvider>
+        </SettingsProvider>
       </body>
     </html>
   );

@@ -133,7 +133,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     try {
       const data: any = await apiClient('/api/companies/saved', {
         method: 'GET',
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       // TD1-7: List endpoints return {data, count}.
       setCompanies(data.data || []);
@@ -174,7 +173,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     try {
       await apiClient('/api/companies/saved/remove', {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           company_name: company.company_data.name,
           chat_id: company.chat_id,
@@ -219,7 +217,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     try {
       const data: any = await apiClient(`/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ search_context: searchContext }),
       });
         let jobs: InlineJob[] = [];
@@ -397,7 +394,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
       // Update status via API
       await apiClient(`/api/companies/saved/${companyId}/status`, {
         method: 'PATCH',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           status: newStatus,
           rejection_reason,
@@ -408,7 +404,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
       // Log activity for status change
       await apiClient('/api/tracking/activities', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           activity_type: 'company_status_changed',
           company_id: companyId,
@@ -535,7 +530,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     try {
       const data: any = await apiClient('/api/jobs/connect-engage', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ shortlisted_job_ids: [job.id] }),
       });
       const guidance = Array.isArray(data) ? data : [data];
@@ -569,7 +563,6 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     try {
       const data: any = await apiClient('/api/jobs/connect-engage', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ shortlisted_job_ids: [] }),
       });
       const guidance = Array.isArray(data) ? data : [data];

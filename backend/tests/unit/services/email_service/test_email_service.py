@@ -97,7 +97,10 @@ async def test_send_email_not_configured_returns_error():
 @pytest.mark.asyncio
 async def test_send_email_success_returns_email_id(email_service, mock_resend):
     """send_email returns email_id on successful send."""
-    with patch.object(email_service, '_get_resend', return_value=mock_resend):
+    with (
+        patch.object(email_service, '_get_resend', return_value=mock_resend),
+        patch.object(email_service, '_is_contact_suppressed', new_callable=AsyncMock, return_value=(False, None)),
+    ):
         # Mock DB operations to not fail
         email_service._db_manager.supabase.table.return_value.insert.return_value.execute.return_value = Mock(data=[])
         email_service._db_manager.supabase.table.return_value.select.return_value.eq.return_value.eq.return_value.eq.return_value.execute.return_value = Mock(data=[])
@@ -119,7 +122,10 @@ async def test_send_email_success_returns_email_id(email_service, mock_resend):
 @pytest.mark.asyncio
 async def test_send_email_calls_resend_with_correct_params(email_service, mock_resend):
     """send_email passes correct parameters to Resend API."""
-    with patch.object(email_service, '_get_resend', return_value=mock_resend):
+    with (
+        patch.object(email_service, '_get_resend', return_value=mock_resend),
+        patch.object(email_service, '_is_contact_suppressed', new_callable=AsyncMock, return_value=(False, None)),
+    ):
         email_service._db_manager.supabase.table.return_value.insert.return_value.execute.return_value = Mock(data=[])
         email_service._db_manager.supabase.table.return_value.select.return_value.eq.return_value.eq.return_value.eq.return_value.execute.return_value = Mock(data=[])
 
@@ -148,7 +154,10 @@ async def test_send_email_resend_error_returns_failure(email_service, mock_resen
     """send_email returns failure when Resend API throws error."""
     mock_resend.Emails.send.side_effect = RuntimeError("Resend API error")
 
-    with patch.object(email_service, '_get_resend', return_value=mock_resend):
+    with (
+        patch.object(email_service, '_get_resend', return_value=mock_resend),
+        patch.object(email_service, '_is_contact_suppressed', new_callable=AsyncMock, return_value=(False, None)),
+    ):
         result = await email_service.send_email(
             user_id="user-123",
             user_name="Test User",
@@ -160,6 +169,26 @@ async def test_send_email_resend_error_returns_failure(email_service, mock_resen
 
         assert result.success is False
         assert "Resend API error" in result.error
+
+
+@pytest.mark.asyncio
+async def test_contact_validity_check_blocks_when_database_unavailable(email_service):
+    email_service._db_manager.is_available.return_value = False
+
+    is_valid, reason = await email_service._is_contact_email_valid("contact-123")
+
+    assert is_valid is False
+    assert reason == "Email safety check unavailable"
+
+
+@pytest.mark.asyncio
+async def test_suppression_check_blocks_when_database_unavailable(email_service):
+    email_service._db_manager.is_available.return_value = False
+
+    suppressed, reason = await email_service._is_contact_suppressed("recipient@example.com")
+
+    assert suppressed is True
+    assert reason == "Suppression check unavailable"
 
 
 # ============================================

@@ -49,6 +49,7 @@ from .exceptions import (
     WebhookEventTypeError,
     EmailNotFoundError,
 )
+from utils.db_auth import get_shared_supabase_service_role
 
 logger = logging.getLogger(__name__)
 
@@ -86,6 +87,11 @@ class WebhookService:
             from utils.db_auth import db_auth_manager
             self._db_manager = db_auth_manager
         return self._db_manager
+
+    def _get_service_client(self):
+        """Get explicit service-role client for webhook-managed tables."""
+        client, _ = get_shared_supabase_service_role()
+        return client
 
     def verify_signature(self, payload: bytes, signature: str) -> bool:
         """
@@ -144,11 +150,12 @@ class WebhookService:
             return False  # No ID = can't dedupe, accept it
 
         db = self._get_db_manager()
-        if not db.is_available():
+        service_client = self._get_service_client()
+        if not db.is_available() or service_client is None:
             return False  # Can't check, accept it
 
         try:
-            result = db.supabase.table('email_events')\
+            result = service_client.table('email_events')\
                 .select('id')\
                 .eq('resend_event_id', resend_event_id)\
                 .limit(1)\
@@ -203,11 +210,12 @@ class WebhookService:
             return
 
         db = self._get_db_manager()
-        if not db.is_available():
+        service_client = self._get_service_client()
+        if not db.is_available() or service_client is None:
             return
 
         try:
-            db.supabase.table('company_contacts')\
+            service_client.table('company_contacts')\
                 .update({
                     'email_status': 'invalid',
                     'bounce_reason': bounce_reason,
@@ -559,13 +567,14 @@ class WebhookService:
             SentEmailRecord if found, None otherwise
         """
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: cannot find email")
             return None
 
         try:
-            result = db.supabase.table('sent_emails')\
+            result = service_client.table('sent_emails')\
                 .select('*')\
                 .eq('external_id', external_id)\
                 .execute()
@@ -623,8 +632,9 @@ class WebhookService:
             resend_event_id: Resend's unique event ID for idempotency
         """
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping event storage")
             return
 
@@ -641,7 +651,7 @@ class WebhookService:
             if resend_event_id:
                 insert_data['resend_event_id'] = resend_event_id
 
-            db.supabase.table('email_events').insert(insert_data).execute()
+            service_client.table('email_events').insert(insert_data).execute()
 
             logger.debug(
                 "STORED_EMAIL_EVENT",
@@ -672,8 +682,9 @@ class WebhookService:
             update: Fields to update
         """
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             logger.warning("DB_UNAVAILABLE: skipping engagement update")
             return
 
@@ -682,7 +693,7 @@ class WebhookService:
             return
 
         try:
-            db.supabase.table('sent_emails')\
+            service_client.table('sent_emails')\
                 .update(update_dict)\
                 .eq('id', email_id)\
                 .execute()
@@ -723,8 +734,9 @@ class WebhookService:
             metadata: Webhook payload for activity metadata
         """
         db = self._get_db_manager()
+        service_client = self._get_service_client()
 
-        if not db.is_available():
+        if not db.is_available() or service_client is None:
             return
 
         # Determine activity type
@@ -743,7 +755,7 @@ class WebhookService:
             return
 
         try:
-            db.supabase.table('activities').insert({
+            service_client.table('activities').insert({
                 'user_id': email.user_id,
                 'contact_id': email.contact_id,
                 'company_id': email.company_id,

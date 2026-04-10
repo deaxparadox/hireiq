@@ -295,7 +295,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       try {
         const data: any = await apiClient('/user/profile', {
           method: 'GET',
-          headers: { Authorization: `Bearer ${userToken}` },
         });
         if (cancelled) {
           setProfileCheckDone(true);
@@ -330,7 +329,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       try {
         const data: any = await apiClient('/user/profile', {
           method: 'GET',
-          headers: { Authorization: `Bearer ${userToken}` },
         });
         const profile = data.profile || {};
         if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
@@ -395,7 +393,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     try {
       const data: any = await apiClient('/user/profile', {
         method: 'GET',
-        headers: { Authorization: `Bearer ${userToken}` },
       });
       return data.profile || {};
     } catch (error) {
@@ -441,7 +438,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       if (userToken) {
         await apiClient('/user/profile', {
           method: 'PUT',
-          headers: { Authorization: `Bearer ${userToken}` },
           body: JSON.stringify({ session_id: sessionId, profile_data: profileData }),
         });
 

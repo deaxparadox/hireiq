@@ -251,7 +251,7 @@ class ContactService:
             ContactsResponse with contacts or LinkedIn search fallback
         """
         # Import here to avoid circular imports
-        from utils.db_auth import db_auth_manager
+        from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 
         # Determine if this is a startup (affects Tier C contact types)
         is_startup = False
@@ -260,17 +260,18 @@ class ContactService:
             is_startup = check_startup(company_data)
 
         # Check cache first
-        if db_auth_manager.is_available():
+        service_client, _ = get_shared_supabase_service_role()
+        if db_auth_manager.is_available() and service_client is not None:
             try:
                 cached_contacts = await self._get_cached_contacts(
-                    db_auth_manager.supabase,
+                    service_client,
                     company_id=company_id,
                     company_name=company_name,
                 )
 
                 if cached_contacts:
                     cached_contacts = await self._filter_suppressed_contacts(
-                        db_auth_manager.supabase, cached_contacts
+                        service_client, cached_contacts
                     )
                     logger.info(
                         f"CONTACTS_CACHE_HIT company_id={company_id} "
@@ -328,14 +329,14 @@ class ContactService:
 
             # Check result status - NO exception catching!
             if result.status == ProviderStatus.OK and contacts:
-                if db_auth_manager.is_available():
+                if db_auth_manager.is_available() and service_client is not None:
                     contacts = await self._filter_suppressed_contacts(
-                        db_auth_manager.supabase, contacts
+                        service_client, contacts
                     )
                 # Store in cache (non-blocking)
-                if db_auth_manager.is_available():
+                if db_auth_manager.is_available() and service_client is not None:
                     await self._store_contacts_to_cache(
-                        db_auth_manager.supabase,
+                        service_client,
                         company_id=company_id,
                         company_name=company_name,
                         contacts=contacts,
@@ -1222,9 +1223,10 @@ class ContactService:
         Returns:
             Number of contacts stored
         """
-        from utils.db_auth import db_auth_manager
+        from utils.db_auth import db_auth_manager, get_shared_supabase_service_role
 
-        if not db_auth_manager.is_available():
+        service_client, _ = get_shared_supabase_service_role()
+        if not db_auth_manager.is_available() or service_client is None:
             logger.warning("Database unavailable, cannot store contacts")
             return 0
 
@@ -1251,7 +1253,7 @@ class ContactService:
 
             person_id = contact.get("apollo_person_id") or contact.get("prospeo_person_id")
             if await self._store_contact_to_db(
-                db_auth_manager.supabase, insert_data, company_id, person_id
+                service_client, insert_data, company_id, person_id
             ):
                 stored += 1
 

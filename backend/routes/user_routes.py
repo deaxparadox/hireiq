@@ -5,7 +5,7 @@ Extracted from main.py to slim main and group user-related API (client feedback 
 """
 
 from fastapi import APIRouter, HTTPException, Request
-from typing import Optional
+from typing import Any, Optional
 import logging
 
 import httpx
@@ -33,6 +33,78 @@ from utils.db_auth import (
 logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["user"])
+
+GDPR_DELETE_OPERATIONS: list[dict[str, Any]] = [
+    {"table": "user_feedback", "filter_column": "user_id"},
+    {"table": "user_reports", "filter_column": "user_id"},
+    {"table": "user_bookmarks", "filter_column": "user_id"},
+    {"table": "email_events", "relation": "sent_email_ids", "filter_column": "email_id"},
+    {"table": "outreach_log", "filter_column": "user_id"},
+    {"table": "activities", "filter_column": "user_id"},
+    {"table": "reminders", "filter_column": "user_id"},
+    {"table": "interaction_logs", "filter_column": "user_id"},
+    {"table": "user_preferences", "filter_column": "user_id"},
+    {"table": "user_assessments", "filter_column": "user_id"},
+    {"table": "conversation_sessions", "filter_column": "user_id"},
+    {"table": "sent_emails", "filter_column": "user_id"},
+    {"table": "saved_companies", "filter_column": "user_id"},
+    {"table": "shortlisted_jobs", "filter_column": "user_id"},
+    {"table": "user_behavior_summary", "filter_column": "user_id"},
+    {"table": "user_industry_patterns", "filter_column": "user_id"},
+    {"table": "user_profiles", "filter_column": "user_id"},
+]
+
+GDPR_RETENTION_EXCEPTIONS: dict[str, str] = {
+    "company_contacts": "Shared professional contact cache; not scoped to a single user record.",
+    "suppression_list": "Retained as a hashed compliance suppression list to honor unsubscribe and bounce controls.",
+}
+
+
+def _get_user_sent_email_ids(user_id: str) -> list[str]:
+    result = (
+        db_auth_manager.supabase.table("sent_emails")
+        .select("id")
+        .eq("user_id", user_id)
+        .execute()
+    )
+    return [row["id"] for row in (result.data or []) if row.get("id")]
+
+
+def _get_operation_filter_value(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> Any:
+    relation = operation.get("relation")
+    if relation:
+        return context.get(relation, [])
+    return user_id
+
+
+def _count_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
+    filter_value = _get_operation_filter_value(operation, user_id, context)
+    if operation.get("relation") and not filter_value:
+        return 0
+
+    query = db_auth_manager.supabase.table(operation["table"]).select("id", count="exact")
+    if operation.get("relation"):
+        query = query.in_(operation["filter_column"], filter_value)
+    else:
+        query = query.eq(operation["filter_column"], filter_value)
+
+    result = query.execute()
+    return result.count or 0
+
+
+def _delete_operation_rows(operation: dict[str, Any], user_id: str, context: dict[str, Any]) -> int:
+    filter_value = _get_operation_filter_value(operation, user_id, context)
+    if operation.get("relation") and not filter_value:
+        return 0
+
+    query = db_auth_manager.supabase.table(operation["table"]).delete()
+    if operation.get("relation"):
+        query = query.in_(operation["filter_column"], filter_value)
+    else:
+        query = query.eq(operation["filter_column"], filter_value)
+
+    result = query.execute()
+    return len(result.data) if result.data else 0
 
 
 @router.get("/user/profile")
@@ -279,31 +351,22 @@ async def delete_all_user_data(request: Request):
         logger.info(f"🗑️ GDPR DELETE: Starting complete data deletion for {email}")
 
         deletion_results = {}
+        retained_tables = {
+            table: {"retained": True, "reason": reason}
+            for table, reason in GDPR_RETENTION_EXCEPTIONS.items()
+        }
 
         if not db_auth_manager.is_available():
             raise HTTPException(status_code=500, detail="Database not available")
 
-        tables_to_delete = [
-            # DB-02: Delete from child tables first (FK-safe order)
-            "activities",
-            "reminders",
-            "sent_emails",
-            "user_feedback",
-            "user_bookmarks",
-            "user_reports",
-            "shortlisted_jobs",
-            "saved_companies",
-            "conversation_sessions",
-            "interaction_logs",
-            "user_behavior_summary",
-            "user_industry_patterns",
-            "user_profiles",
-        ]
+        operation_context = {
+            "sent_email_ids": _get_user_sent_email_ids(user_id),
+        }
 
-        for table in tables_to_delete:
+        for operation in GDPR_DELETE_OPERATIONS:
+            table = operation["table"]
             try:
-                result = db_auth_manager.supabase.table(table).delete().eq("user_id", user_id).execute()
-                deleted_count = len(result.data) if result.data else 0
+                deleted_count = _delete_operation_rows(operation, user_id, operation_context)
                 deletion_results[table] = {
                     "deleted": deleted_count,
                     "success": True
@@ -329,7 +392,12 @@ async def delete_all_user_data(request: Request):
                 actor_email=email,
                 target_type="user",
                 target_id=user_id,
-                details={"tables": tables_to_delete, "total_deleted": total_deleted, "success_count": success_count},
+                details={
+                    "tables": [operation["table"] for operation in GDPR_DELETE_OPERATIONS],
+                    "retained_tables": list(GDPR_RETENTION_EXCEPTIONS.keys()),
+                    "total_deleted": total_deleted,
+                    "success_count": success_count,
+                },
                 ip_address=request.client.host if request.client else None,
             )
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as audit_err:
@@ -345,11 +413,13 @@ async def delete_all_user_data(request: Request):
             "message": "User data deletion completed",
             "user_email": email,
             "deletion_results": deletion_results,
+            "retained_tables": retained_tables,
             "summary": {
-                "tables_processed": len(tables_to_delete),
+                "tables_processed": len(GDPR_DELETE_OPERATIONS),
+                "retained_tables_reviewed": len(GDPR_RETENTION_EXCEPTIONS),
                 "successful_deletions": success_count,
                 "total_records_deleted": total_deleted,
-                "gdpr_compliant": success_count == len(tables_to_delete)
+                "gdpr_compliant": success_count == len(GDPR_DELETE_OPERATIONS)
             }
         }
 
@@ -377,20 +447,18 @@ async def get_user_data_summary(request: Request):
             raise HTTPException(status_code=500, detail="Database not available")
 
         data_summary = {}
-        tables_to_check = [
-            "user_profiles",
-            "conversation_sessions",
-            "interaction_logs",
-            "user_behavior_summary",
-            "user_industry_patterns",
-            "saved_companies",
-            "shortlisted_jobs",
-        ]
+        retained_tables = {
+            table: {"retained": True, "reason": reason}
+            for table, reason in GDPR_RETENTION_EXCEPTIONS.items()
+        }
+        operation_context = {
+            "sent_email_ids": _get_user_sent_email_ids(user_id),
+        }
 
-        for table in tables_to_check:
+        for operation in GDPR_DELETE_OPERATIONS:
+            table = operation["table"]
             try:
-                result = db_auth_manager.supabase.table(table).select("*", count="exact").eq("user_id", user_id).execute()
-                data_summary[table] = result.count or 0
+                data_summary[table] = _count_operation_rows(operation, user_id, operation_context)
             except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
                 # TD1-2: Avoid blind exception handling; per-table counts can fail for expected transport/DB issues.
                 data_summary[table] = "Error: query failed"
@@ -398,6 +466,7 @@ async def get_user_data_summary(request: Request):
         return {
             "user_email": current_user.email,
             "data_summary": data_summary,
+            "retained_tables": retained_tables,
             "total_records": sum(v for v in data_summary.values() if isinstance(v, int)),
             "gdpr_note": "You can delete all this data using DELETE /user/delete-all-data"
         }

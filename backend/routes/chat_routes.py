@@ -45,6 +45,23 @@ class InitializeRequest(BaseModel):
     """Request model for conversation initialization"""
     session_id: Optional[str] = None
 
+
+def _enforce_conversation_ownership(
+    thread_id: str,
+    conversation_context: Dict[str, Any],
+    current_user_id: Optional[str],
+) -> None:
+    """Reject access when an existing conversation belongs to another user."""
+    conversation_user_id = conversation_context.get("user_id")
+    if conversation_user_id and conversation_user_id != current_user_id:
+        logger.warning(
+            "Rejected conversation access for thread %s: requester=%s owner=%s",
+            thread_id,
+            current_user_id,
+            conversation_user_id,
+        )
+        raise HTTPException(status_code=403, detail="Access denied")
+
 # ============================================
 # PROFILE SANITIZER AVAILABILITY CHECK
 # ============================================
@@ -136,7 +153,6 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
         logger.info(f"🎬 Authenticated: {is_auth}")
         if current_user:
             logger.info(f"🎬 User ID: {user_id}")
-            logger.info(f"🎬 User Email: {current_user.email}")
         logger.info(f"{'🎬' * 80}")
 
         # Get workflow instance
@@ -153,6 +169,7 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
             if existing_state and existing_state.values:
                 # Log existing state for debugging
                 context = existing_state.values.get('conversation_context', {})
+                _enforce_conversation_ownership(init_req.session_id, context, user_id)
                 current_search = context.get('current_search')
                 shown_companies = context.get('shown_companies', [])
 
@@ -187,7 +204,7 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
                         # Remove metadata fields and use database profile (most current)
                         metadata_fields = ['id', 'created_at', 'updated_at', 'user_id']
                         raw_profile = {k: v for k, v in db_profile.items() if k not in metadata_fields and v is not None}
-                        logger.info(f"   - Database profile loaded: {list(raw_profile.keys())}")
+                        logger.info(f"   - Database profile loaded with {len(raw_profile)} fields")
                     else:
                         logger.info(f"   - No database profile, using checkpoint profile")
 
@@ -198,7 +215,7 @@ async def initialize_chat(init_req: InitializeRequest, request: Request):
                     sanitized_profile = raw_profile
 
                 logger.info(f"🎬 RETURNING USER PROFILE:")
-                logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
+                logger.info(f"   - Profile field count: {len(raw_profile)}")
                 logger.info(f"   - Previous messages: {len(messages)}")
                 logger.info(f"   - Last interaction: {last_interaction}")
 
@@ -340,9 +357,8 @@ async def chat(message: ChatMessage, request: Request):
         logger.info(f"\n{'💬' * 80}")
         logger.info(f"💬 CHAT MESSAGE PROCESSING - PENDING SUGGESTIONS MODE")
         logger.info(f"💬 Session ID: {message.session_id}")
-        logger.info(f"💬 Message: '{message.content[:100]}...' ({len(message.content)} chars)")
+        logger.info(f"💬 Message length: {len(message.content)} chars")
         logger.info(f"💬 Authenticated: {is_auth}")
-        logger.info(f"💬 User: {current_user.email}")
         logger.info(f"💬 User ID: {user_id}")
         logger.info(f"{'💬' * 80}")
 
@@ -365,6 +381,7 @@ async def chat(message: ChatMessage, request: Request):
 
             # Debug existing state
             context = existing_state.values.get('conversation_context', {})
+            _enforce_conversation_ownership(thread_id, context, user_id)
             current_search = context.get('current_search')
             shown_companies = context.get('shown_companies', [])
 
@@ -413,8 +430,7 @@ async def chat(message: ChatMessage, request: Request):
                     metadata_fields = ['id', 'created_at', 'updated_at', 'user_id']
                     profile = {k: v for k, v in db_profile.items() if k not in metadata_fields and v is not None}
                     logger.info(f"💬 FRESH PROFILE: Loaded from database for tiering")
-                    logger.info(f"   - target_role: {profile.get('target_role')}")
-                    logger.info(f"   - target_location: {profile.get('target_location')}")
+                    logger.info(f"   - Profile field count: {len(profile)}")
 
             # Update context with current user info
             context["user_id"] = user_id
@@ -422,7 +438,7 @@ async def chat(message: ChatMessage, request: Request):
 
             logger.info(f"💬 CONVERSATION CONTEXT:")
             logger.info(f"   - Previous messages: {len(messages)}")
-            logger.info(f"   - Profile fields: {list(profile.keys())}")
+            logger.info(f"   - Profile field count: {len(profile)}")
             logger.info(f"   - Turn count: {context.get('turn_count', 0)}")
             logger.info(f"   - Search context: {bool(search_context)}")
 
@@ -585,7 +601,6 @@ async def chat(message: ChatMessage, request: Request):
             logger.info(f"   - Panel data: NO")
 
         logger.info(f"💬 PROFILE STATUS:")
-        logger.info(f"   - Profile fields: {list(raw_profile.keys())}")
         logger.info(f"   - Profile field count: {len(raw_profile)}")
         logger.info(f"   - NO AUTO-SYNC PERFORMED ✅")
 
