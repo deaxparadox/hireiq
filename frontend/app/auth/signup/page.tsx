@@ -58,8 +58,8 @@ function SignupContent() {
       
       <main className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700 mt-16 md:mt-0">
         {/* Title and Subheading */}
-        {/* Title - Only on Sign up main page (Step 2) */}
-        {showEmailForm && !successMessage && (
+        {/* Title - Akira Intro (Step 1 and Step 2) */}
+        {!successMessage && (
           <div className="text-center mb-5">
             <div className="flex justify-center mb-4">
                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
@@ -81,14 +81,6 @@ function SignupContent() {
         {/* Signup Card */}
         <div className={`w-full bg-white rounded-[32px] p-6 md:p-10 shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-[#f0f0f0] ${showEmailForm ? 'mt-8' : ''}`}>
           
-          {/* Subheading moved inside card head - Info Step only */}
-          {!showEmailForm && !successMessage && (
-            <div className="text-center mb-8">
-              <p className="text-[13.5px] leading-relaxed text-[#444444] font-medium max-w-[340px] mx-auto">
-                Connect directly with hiring teams at exceptional companies. Fewer roles, fewer candidates. Only the best opportunities.
-              </p>
-            </div>
-          )}
           
           {/* Confidentiality Box - Only on Info Step */}
           {!showEmailForm && !successMessage && (
@@ -97,7 +89,7 @@ function SignupContent() {
                  <LockIcon size={16} className="text-[#2589C9]" />
               </div>
               <p className="text-[13px] leading-relaxed text-[#1E2C3B]">
-                <span className="font-bold">100% confidential.</span> Your current employer will never know. We start the matching process by verifying your LinkedIn profile.
+                <span className="font-bold">100% confidential.</span> Find companies, roles with the best odds and connect directly with hiring teams
               </p>
             </div>
           )}
@@ -222,9 +214,9 @@ function SignupContent() {
         </div>
 
         {/* Footer */}
-        <div className="mt-8 text-center">
-           <p className="text-[12px] text-gray-400">
-             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
+        <div className="mt-8 text-center px-4">
+           <p className="text-[12px] text-gray-400 leading-relaxed">
+             By continuing, you agree to our <Link href="/terms" className="underline hover:text-gray-600">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
            </p>
         </div>
       </main>

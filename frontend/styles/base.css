@@ -78,11 +78,16 @@ input, textarea, select {
   letter-spacing: 0;
 }
 
-button {
+button, select, [role="button"] {
   font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: 1.6;
   letter-spacing: 0;
+  cursor: pointer;
+}
+
+label {
+  cursor: pointer;
 }
 
 textarea {
