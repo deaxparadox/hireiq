@@ -189,6 +189,13 @@ export default function SignupModal({ isOpen, onClose, returnUrl = '/app', onSwi
                     </>
                   )}
                 </button>
+
+                <p className="text-[12px] text-gray-400 text-center px-4 leading-relaxed">
+                  By joining, you agree to our{' '}
+                  <a href="/terms" target="_blank" className="font-semibold text-gray-600 hover:text-[var(--color-accent)] underline underline-offset-2">Terms</a>
+                  {' '}and{' '}
+                  <a href="/privacy" target="_blank" className="font-semibold text-gray-600 hover:text-[var(--color-accent)] underline underline-offset-2">Privacy Policy</a>.
+                </p>
               </form>
             )}
 

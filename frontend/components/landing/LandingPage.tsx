@@ -87,7 +87,7 @@ export default function LandingPage() {
                 src="/Untitled.png"
                 alt="Career intelligence: from your inputs to structured opportunities"
                 fill
-                className="object-contain object-right-bottom mix-blend-multiply opacity-90"
+                className="object-contain object-right-bottom mix-blend-multiply opacity-90 brightness-[1] contrast-[1.8] saturate-[1.1]"
                 sizes="40vw"
               />
             </div>
