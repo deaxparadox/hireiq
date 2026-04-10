@@ -6,8 +6,9 @@ Handles session creation (JWT → cookie) and deletion (logout).
 
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
-from typing import Optional
+from typing import Any, Optional
 import logging
+from urllib.parse import urlparse
 
 from middleware.auth import get_current_user, jwt_validator
 
@@ -29,6 +30,31 @@ class SessionResponse(BaseModel):
     """Response after session creation"""
     success: bool
     message: str
+
+
+def _is_local_hostname(hostname: Optional[str]) -> bool:
+    return hostname in {"localhost", "127.0.0.1"}
+
+
+def _get_session_cookie_settings(request: Request) -> dict[str, Any]:
+    """
+    Use a strict local-dev cookie, but switch to cross-site-safe cookies when the
+    frontend is calling the API from a different production origin.
+    """
+    request_hostname = request.url.hostname
+    secure = not _is_local_hostname(request_hostname)
+    same_site = "lax"
+
+    origin = request.headers.get("origin")
+    if secure and origin:
+        parsed_origin = urlparse(origin)
+        if parsed_origin.scheme in {"http", "https"} and parsed_origin.hostname and parsed_origin.hostname != request_hostname:
+            same_site = "none"
+
+    return {
+        "secure": secure,
+        "samesite": same_site,
+    }
 
 
 # ============================================
@@ -54,7 +80,7 @@ async def create_session(
     Security:
     - Cookie is httpOnly (not accessible to JavaScript)
     - Cookie is secure (HTTPS only in production)
-    - Cookie is SameSite=Lax (CSRF protection)
+    - Cookie is SameSite=Lax locally, or SameSite=None for cross-origin production frontends
     """
     try:
         # SEC-4: Validate the JWT directly without mutating request headers
@@ -62,15 +88,17 @@ async def create_session(
         current_user = await jwt_validator.validate_token(request_body.supabase_jwt)
         if not current_user:
             raise HTTPException(status_code=401, detail="Invalid JWT token")
-        
+
+        cookie_settings = _get_session_cookie_settings(request)
+
         # Set httpOnly cookie with the JWT
         # SEC-4: Cookie security settings
         response.set_cookie(
             key="session_token",
             value=request_body.supabase_jwt,
             httponly=True,  # Cannot be accessed by JavaScript
-            secure=not request.url.hostname in ["localhost", "127.0.0.1"],  # HTTPS only in production
-            samesite="lax",  # CSRF protection (allow top-level navigation)
+            secure=cookie_settings["secure"],
+            samesite=cookie_settings["samesite"],
             max_age=7 * 24 * 60 * 60,  # 7 days (match Supabase session duration)
             path="/",  # Available for all routes
         )
@@ -79,7 +107,8 @@ async def create_session(
             "SESSION_COOKIE_CREATED",
             extra={
                 "user_id": current_user.id,
-                "secure": not request.url.hostname in ["localhost", "127.0.0.1"],
+                "secure": cookie_settings["secure"],
+                "samesite": cookie_settings["samesite"],
             }
         )
         
@@ -113,12 +142,15 @@ async def delete_session(response: Response, request: Request):
         # Check if user is authenticated (optional - can logout even if not authenticated)
         current_user = get_current_user(request)
         user_id = current_user.id if current_user else "anonymous"
-        
+
+        cookie_settings = _get_session_cookie_settings(request)
+
         # Delete the session cookie
         response.delete_cookie(
             key="session_token",
             path="/",
-            samesite="lax",
+            secure=cookie_settings["secure"],
+            samesite=cookie_settings["samesite"],
         )
         
         logger.info(
@@ -134,7 +166,13 @@ async def delete_session(response: Response, request: Request):
     except Exception as e:
         logger.error(f"SESSION_DELETE_ERROR: {e}")
         # Don't fail - always return success for logout
-        response.delete_cookie(key="session_token", path="/")
+        cookie_settings = _get_session_cookie_settings(request)
+        response.delete_cookie(
+            key="session_token",
+            path="/",
+            secure=cookie_settings["secure"],
+            samesite=cookie_settings["samesite"],
+        )
         return SessionResponse(
             success=True,
             message="Session cookie deleted"

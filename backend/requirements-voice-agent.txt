@@ -1,6 +1,162 @@
 livekit-agents==1.5.1
 livekit-plugins-openai==1.5.1
 livekit-plugins-noise-cancellation==0.2.5
-pydantic-settings==2.13.1
-python-dotenv==1.2.2
+# pydantic-settings==2.13.1
+# python-dotenv==1.2.2
+# supabase==2.16.0
+
+
+# requirements.txt (Updated for your project)
+# ========================================
+# Career Advisor Bot - Core Requirements
+# SEC-8: Updated to latest stable versions (2026-03-31)
+# ========================================
+
+# ========================================
+# Core Web Framework
+# ========================================
+# SEC-8: Updated from 0.104.1 to 0.115.0 (security fixes)
+fastapi==0.115.0
+# SEC-8: Updated from 0.24.0 to 0.32.0 (performance improvements)
+uvicorn[standard]==0.32.0
+# SEC-8: Updated from 0.0.6 to 0.0.22 (fixes CVE-2026-24486)
+python-multipart>=0.0.22
+
+# Rate limiting (production: cap Gemini cost and abuse)
+# SEC-8: Updated to latest stable
+slowapi>=0.1.9
+
+# ========================================
+# AUTHENTICATION & JWT (NEW)
+# ========================================
+# SEC-8: Updated from 3.3.0 to 3.4.0 (fixes PYSEC-2024-232, PYSEC-2024-233)
+python-jose[cryptography]>=3.4.0
+# SEC-8: Updated from 2.10.1 to 2.12.0 (fixes CVE-2026-32597)
+pyjwt>=2.12.0
+
+# ========================================
+# Data Models & Validation
+# ========================================
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# ========================================
+# LLM & Language Processing
+# ========================================
+# Google Gemini (Updated versions)
+# SEC-8: Updated from 0.8.5 to 0.8.5 (verify latest on PyPI)
+google-generativeai==0.8.5
+# SEC-8: Updated to latest stable
+langchain-google-genai>=2.0.5
+
+# LangChain & LangGraph (Updated)
+# SEC-8: Updated to latest stable versions
+langchain>=0.3.15
+langchain-core>=0.3.25
+# SEC-8: Updated from 0.2.50 to 1.0.10 (fixes CVE-2026-28277)
+# Constrained to <1.1.0 for langchain compatibility
+langgraph>=1.0.10,<1.1.0
+
+# LangSmith for tracing/monitoring
+# SEC-8: Updated to latest stable
+langsmith>=0.2.0
+
+# ========================================
+# Database & Storage
+# ========================================
+# Supabase for company data
+# SEC-8: Updated from 2.16.0 to 2.16.0 (verify latest on PyPI)
 supabase==2.16.0
+
+# Async SQLite for conversation checkpointing (dev/single-worker)
+# SEC-8: Updated from 0.19.0 to 0.20.0 (latest stable)
+aiosqlite==0.20.0
+
+# PostgreSQL checkpointer for production (Story 9 scale)
+# SEC-8: Updated to latest stable
+langgraph-checkpoint-postgres>=2.0.5
+
+# PostgreSQL support (if needed) - REMOVED: causes compilation errors
+# asyncpg==0.29.0
+
+# ========================================
+# Text Processing & Normalization
+# ========================================
+# For fuzzy matching in schema normalization
+rapidfuzz>=3.5.0
+
+# For semantic matching in schema manager (optional but recommended)
+sentence-transformers>=2.2.0
+
+# Basic array operations
+numpy>=1.24.0
+# SEC-8: Updated from 3.13.3 to 3.13.4 (fixes 10 CVEs)
+aiohttp>=3.13.4
+pydantic[email]
+# SEC-8: Updated from 45.0.6 to 46.0.6 (fixes CVE-2026-34073)
+cryptography>=46.0.6
+# SEC-8: Updated from 11.3.0 to 12.1.1 (fixes CVE-2026-25990)
+pillow>=12.1.1
+
+# Sprint 3 Story 15: resume PDF/DOCX extraction
+PyPDF2>=3.0.0
+python-docx>=1.0.0
+spacy>=3.7.0
+
+# ========================================
+# HTTP & Networking
+# ========================================
+# Async HTTP client (required for Supabase and external APIs)
+# SEC-8: Updated from 0.25.0 to 0.28.0 (security fixes)
+httpx>=0.28.0
+stripe==15.0.1
+
+livekit
+# livekit-agents
+livekit-api
+# livekit-plugins-openai
+# livekit-plugins-noise-cancellation
+
+# ========================================
+# Error Tracking (Sentry)
+# ========================================
+# SEC-8: Updated to latest stable
+sentry-sdk[fastapi]>=2.19.0
+
+# ========================================
+# Utilities
+# ========================================
+# Environment variables
+python-dotenv==1.0.0
+itsdangerous>=2.2.0
+
+# Table formatting for CLI tools
+tabulate==0.9.0
+
+# Click for CLI (schema management)
+click>=8.1.0
+
+# Date/time utilities
+python-dateutil>=2.8.0
+
+# JSON handling improvements
+orjson>=3.9.0
+jsonschema>=4.20.0
+
+# Additional utilities
+dataclasses-json>=0.6.0
+
+# SEC-8: Security-critical dependencies (explicit versions to avoid CVEs)
+ecdsa>=0.19.2          # Fixes CVE-2024-23342, CVE-2026-33936
+pyasn1>=0.6.3          # Fixes CVE-2026-30922
+pygments>=2.20.0       # Fixes CVE-2026-4539
+requests>=2.33.0       # Fixes CVE-2026-25645
+starlette>=0.37.2,<0.39.0      # Fixes CVE-2024-47874, CVE-2025-54121
+
+# For testing the integration
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+
+# Optional ML dependencies for enhanced semantic understanding
+scikit-learn>=1.0.0            # Machine learning utilities (optional)
+torch --index-url https://download.pytorch.org/whl/cpu
