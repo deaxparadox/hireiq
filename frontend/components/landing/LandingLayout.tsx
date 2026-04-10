@@ -175,11 +175,11 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           <span className="opacity-30">·</span>
           <Link href="#blog" className="no-underline text-inherit hover:text-white transition-colors">Blog</Link>
           <span className="opacity-30">·</span>
-          <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
+          <Link href="/privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
           <span className="opacity-30">·</span>
           <Link href="#rules" className="no-underline text-inherit hover:text-white transition-colors">Rules</Link>
           <span className="opacity-30">·</span>
-          <Link href="#terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
+          <Link href="/terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
           <span className="opacity-30">·</span>
           <Link href="#tts" className="no-underline text-inherit hover:text-white transition-colors">Text to speech</Link>
         </div>
@@ -195,9 +195,9 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
           <span className="opacity-30">·</span>
           <Link href="#help" className="no-underline text-inherit hover:text-white transition-colors">Help</Link>
           <span className="opacity-30">·</span>
-          <Link href="#terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
+          <Link href="/terms" className="no-underline text-inherit hover:text-white transition-colors">Terms</Link>
           <span className="opacity-30">·</span>
-          <Link href="#privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
+          <Link href="/privacy" className="no-underline text-inherit hover:text-white transition-colors">Privacy</Link>
         </div>
       </footer>
 
