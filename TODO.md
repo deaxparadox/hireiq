@@ -52,18 +52,29 @@ _(nothing currently)_
 
 ## TODO
 
+### Voice Agent — Critical Bugs (from validation report)
+
+- [ ] **#V1 Fix deal_breakers/resume_skills save** — Function accepts str, LLM may pass list. Ensure both types handled. deal_breakers is REQUIRED field that agent can't reliably save.
+- [ ] **#V2 Fix session summary persistence** — Summaries only go to log files, never to DB/store. RETURNING mode never activates because session_summaries is always empty. Need lightweight Supabase persistence.
+- [ ] **#V3 Wire cost tracker** — SessionCostTracker exists but is never instantiated in voice_agent.py. No cost visibility, budget gate ($1/day) is useless.
+
 ### Voice Agent — Remaining Polish
 
 - [ ] **Test with fresh user (no profile)** — Verify full NEW user flow end-to-end: greeting, 8 fields collected, confirmation loop, goodbye, clean exit
-- [ ] **Test returning user with session memory** — Verify RETURNING mode triggers when prior voice sessions exist (currently InMemoryStore doesn't persist)
-- [ ] **Voice agent architecture doc update** — Update `docs/System/ARCHITECTURE.md` section 12 to reflect new modular architecture
-- [ ] **User flow doc alignment** — Verify USER_FLOW.md Journey A matches the new voice agent behaviour (CV_PREFILL greeting, confirmation loop)
+- [ ] **Test returning user with session memory** — Verify RETURNING mode triggers after #V2 is fixed
+- [ ] **Verify user_assessments table columns** — Table exists but column schema may be stale (confidence/evidence removed from code but may still exist in DB)
+
+### Voice Agent — Documentation Fixes
+
+- [ ] **Update ARCHITECTURE.md §12** — Currently references old monolithic structure. Need to document modular architecture, 3 tools, dynamic prompts, session logger
+- [ ] **Update USER_FLOW.md** — Fix: gate is enforced not bypassed for Journey A. Clarify voice collects 16 fields not 27 (11 are form-only by design)
+- [ ] **Document post-voice tasks deferral** — Persona/LMR not run in voice worker (too heavy). Need to explain where they run instead
 
 ### Voice Agent — Known Gaps
 
-- [ ] **Session memory persistence** — InMemoryStore doesn't persist across restarts. Session summaries need durable storage (Supabase or Redis) for RETURNING mode to work properly
+- [ ] **Session memory persistence** — InMemoryStore doesn't persist across restarts. Blocked until #V2 is fixed. [BLOCKED BY: #V2]
 - [ ] **Post-voice tasks (persona, LMR)** — Currently skipped in voice worker to avoid heavy imports. Need a mechanism to trigger these from the main backend after voice session
-- [ ] **Cost tracker accumulators** — Still not wired to actual OpenAI Realtime token/audio usage events. Need to hook into RealtimeModel events.
+- [ ] **Cost tracker accumulators** — Need to hook into RealtimeModel events. [BLOCKED BY: #V3]
 - [ ] **Frontend voice tests** — Zero test coverage for useLiveKit, AkiraOnboarding, AudioVisualizer, FluidOrb
 
 ### Frontend — From Competitive Analysis
@@ -84,5 +95,6 @@ _(nothing currently)_
 
 ## BLOCKERS
 
-- **RETURNING voice mode** blocked by session memory persistence (InMemoryStore resets on restart)
+- **RETURNING voice mode** blocked by #V2 (session summary persistence)
+- **Cost tracker accumulators** blocked by #V3 (tracker not instantiated)
 - **Post-voice persona/LMR** blocked by heavy backend imports in voice worker — needs API endpoint or background job trigger
