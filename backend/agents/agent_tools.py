@@ -1,0 +1,385 @@
+"""
+Agent tools for the Akira voice agent.
+
+Three tools replacing the old insert_user_information + update_profile_fields:
+  1. get_profile_status  -- read what's saved, what's missing
+  2. save_profile_fields -- write confirmed fields (all optional kwargs)
+  3. get_platform_info   -- answer platform questions (lookup, no LLM call)
+"""
+
+import json
+import logging
+import time
+from typing import Any, Optional
+
+from livekit.agents import Agent, function_tool
+
+from agents.conversation_state import (
+    ConversationState,
+    FIELD_DISPLAY_NAMES,
+    ALL_PROFILE_FIELDS,
+)
+from agents.session_logger import SessionLogger
+from agents.validators import (
+    sanitize_value,
+    validate_email,
+    validate_profile_numerics,
+    validate_profile_string_lengths,
+)
+
+logger = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Normalization helpers (reused from old voice_agent.py)
+# ---------------------------------------------------------------------------
+
+_REMOTE_PREF_ALIASES = {
+    "remote": "remote", "hybrid": "hybrid", "onsite": "onsite",
+    "on-site": "onsite", "on site": "onsite", "flexible": "flexible",
+    "remote or hybrid": "flexible", "hybrid or remote": "flexible",
+    "remote/hybrid": "flexible", "hybrid/remote": "flexible",
+    "wfh": "remote", "work from home": "remote", "fully remote": "remote",
+    "mostly remote": "remote", "remote only": "remote",
+    "prefer remote": "remote", "prefer hybrid": "hybrid",
+    "hybrid preferred": "hybrid", "onsite only": "onsite",
+}
+
+AVAILABILITY_DB_VALUES = frozenset({
+    "immediately", "2_weeks", "1_month", "2_months", "3_months",
+})
+
+_AVAILABILITY_ALIASES = {
+    "asap": "immediately", "right_away": "immediately", "now": "immediately",
+    "2weeks": "2_weeks", "in_2_weeks": "2_weeks", "two_weeks": "2_weeks",
+    "1month": "1_month", "in_1_month": "1_month", "one_month": "1_month",
+    "in_a_month": "1_month",
+    "2months": "2_months", "in_2_months": "2_months", "two_months": "2_months",
+    "3months": "3_months", "in_3_months": "3_months", "three_months": "3_months",
+}
+
+
+def _normalize_remote_preference(value: str) -> str:
+    if not value or not isinstance(value, str):
+        return ""
+    normalized = value.strip().lower()
+    direct = _REMOTE_PREF_ALIASES.get(normalized)
+    if direct:
+        return direct
+    if "remote" in normalized and "hybrid" in normalized:
+        return "flexible"
+    if "remote" in normalized:
+        return "remote"
+    if "hybrid" in normalized:
+        return "hybrid"
+    if "onsite" in normalized or "on-site" in normalized:
+        return "onsite"
+    return ""
+
+
+def _normalize_availability(value: str) -> str:
+    if not value or not isinstance(value, str):
+        return ""
+    v = value.strip().lower().replace(" ", "_")
+    if v in AVAILABILITY_DB_VALUES:
+        return v
+    return _AVAILABILITY_ALIASES.get(v, "")
+
+
+def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
+    """Apply normalization rules to profile fields before saving."""
+    clean = {}
+    for key, value in data.items():
+        if key not in ALL_PROFILE_FIELDS:
+            continue
+        sanitized = sanitize_value(value)
+        if sanitized in (None, "", [], {}):
+            continue
+        clean[key] = sanitized
+
+    # Normalize remote_preference
+    if "remote_preference" in clean:
+        norm = _normalize_remote_preference(str(clean["remote_preference"]))
+        if norm:
+            clean["remote_preference"] = norm
+        else:
+            clean.pop("remote_preference", None)
+
+    # Normalize availability
+    if "availability_to_start" in clean:
+        norm = _normalize_availability(str(clean["availability_to_start"]))
+        if norm:
+            clean["availability_to_start"] = norm
+        else:
+            clean.pop("availability_to_start", None)
+
+    # Fix location/remote confusion
+    if "target_location" in clean:
+        loc = str(clean["target_location"]).strip().lower()
+        remote_check = _normalize_remote_preference(loc)
+        if remote_check:
+            if "remote_preference" not in clean:
+                clean["remote_preference"] = remote_check
+            clean.pop("target_location", None)
+
+    return clean
+
+
+def _validate_fields(data: dict[str, Any]) -> None:
+    """Validate field values. Raises ValueError on failure."""
+    if "resume_email" in data:
+        validate_email(str(data["resume_email"]))
+
+    # String length checks
+    str_fields = {}
+    for field in (
+        "resume_full_name", "resume_email", "target_role", "target_industry",
+        "target_company_type", "target_location", "current_role",
+        "availability_to_start", "visa_sponsorship_required",
+        "working_language_pref", "career_priority", "remote_preference",
+        "professional_summary",
+    ):
+        str_fields[field] = str(data.get(field) or "")
+    validate_profile_string_lengths(**str_fields)
+
+    # Numeric checks
+    validate_profile_numerics(
+        min_salary_fulltime=int(data.get("min_salary_fulltime") or 0),
+        target_salary=int(data.get("target_salary") or 0),
+    )
+
+
+# ---------------------------------------------------------------------------
+# Platform info responses (canned, no LLM call)
+# ---------------------------------------------------------------------------
+
+PLATFORM_FAQ: dict[str, str] = {
+    "what_is_trajectry": (
+        "Trajectry is a career platform that matches you with companies "
+        "and roles based on your skills, preferences, and career goals. "
+        "We use AI to find the best opportunities for you."
+    ),
+    "how_matching_works": (
+        "Once your profile is complete, we match you with companies and "
+        "job openings that fit your target role, industry, location, and "
+        "salary expectations. The more detail we have, the better the matches."
+    ),
+    "after_onboarding": (
+        "After we've captured your profile, you'll be able to browse matched "
+        "companies, save them to your pipeline, and reach out to contacts. "
+        "You can also chat with me any time to refine your search."
+    ),
+    "data_privacy": (
+        "Your data is stored securely and only used to match you with "
+        "opportunities. You can view, update, or delete your data at any time "
+        "through the platform settings."
+    ),
+    "default": (
+        "I'm your career advisor at Trajectry. I can help you with your "
+        "job search, profile, and finding the right opportunities. "
+        "What specifically would you like to know?"
+    ),
+}
+
+def _match_faq(question: str) -> str:
+    """Simple keyword matching for platform questions."""
+    q = question.lower()
+    if "what is" in q and "trajectry" in q:
+        return PLATFORM_FAQ["what_is_trajectry"]
+    if "match" in q or "how does" in q:
+        return PLATFORM_FAQ["how_matching_works"]
+    if "after" in q or "next" in q or "then what" in q:
+        return PLATFORM_FAQ["after_onboarding"]
+    if "data" in q or "privacy" in q or "delete" in q or "secure" in q:
+        return PLATFORM_FAQ["data_privacy"]
+    return PLATFORM_FAQ["default"]
+
+
+# ---------------------------------------------------------------------------
+# AkiraAgent: the Agent subclass with 3 tools
+# ---------------------------------------------------------------------------
+
+class AkiraAgent(Agent):
+    """Akira voice agent with 3 function tools."""
+
+    def __init__(
+        self,
+        state: ConversationState,
+        slog: SessionLogger,
+        instructions: str = "",
+    ) -> None:
+        super().__init__(instructions=instructions)
+        self._state = state
+        self._slog = slog
+
+    @function_tool()
+    async def get_profile_status(self) -> str:
+        """Check what information is saved for this user and what's still missing.
+        Call this when the user asks about their profile, what you know about them,
+        or when you need to decide what to ask next."""
+
+        self._slog.system("tool_called", tool="get_profile_status")
+
+        # Refresh from DB to get latest
+        await self._state.load_profile()
+        summary = self._state.get_profile_summary()
+
+        present = summary["present"]
+        missing_req = summary["missing_required"]
+        missing_opt = summary["missing_optional"]
+
+        lines = []
+        if present:
+            lines.append("Information on file:")
+            for field, value in present.items():
+                display = FIELD_DISPLAY_NAMES.get(field, field)
+                if isinstance(value, list):
+                    lines.append(f"  {display}: {', '.join(str(v) for v in value[:5])}")
+                else:
+                    lines.append(f"  {display}: {value}")
+
+        if missing_req:
+            display_names = [FIELD_DISPLAY_NAMES.get(f, f) for f in missing_req]
+            lines.append(f"\nStill needed: {', '.join(display_names)}")
+
+        if missing_opt:
+            display_names = [FIELD_DISPLAY_NAMES.get(f, f) for f in missing_opt]
+            lines.append(f"Nice to have: {', '.join(display_names)}")
+
+        if summary["is_complete"]:
+            lines.append("\nProfile is complete! All required information has been collected.")
+
+        result = "\n".join(lines) if lines else "No profile data on file yet."
+        return result
+
+    @function_tool()
+    async def save_profile_fields(
+        self,
+        resume_full_name: str = "",
+        resume_email: str = "",
+        current_role: str = "",
+        target_role: str = "",
+        target_industry: str = "",
+        target_company_type: str = "",
+        target_location: str = "",
+        availability_to_start: str = "",
+        visa_sponsorship_required: str = "",
+        working_language_pref: str = "",
+        min_salary_fulltime: int = 0,
+        target_salary: int = 0,
+        career_priority: str = "",
+        remote_preference: str = "",
+        deal_breakers: str = "",
+        resume_skills: str = "",
+    ) -> str:
+        """Save confirmed profile fields to the database.
+        Only call this AFTER you have confirmed the values with the user.
+        Pass only the fields you want to save -- all are optional.
+        Example: save_profile_fields(target_role="Software Engineer", target_industry="Fintech")"""
+
+        if not self._state.user_id:
+            self._slog.system("tool_called", tool="save_profile_fields", result="error", reason="no_user_id")
+            return json.dumps({"status": "error", "message": "No user session. Please sign in first."})
+
+        # Build payload from non-empty args
+        raw: dict[str, Any] = {}
+        for field, value in {
+            "resume_full_name": resume_full_name,
+            "resume_email": resume_email,
+            "current_role": current_role,
+            "target_role": target_role,
+            "target_industry": target_industry,
+            "target_company_type": target_company_type,
+            "target_location": target_location,
+            "availability_to_start": availability_to_start,
+            "visa_sponsorship_required": visa_sponsorship_required,
+            "working_language_pref": working_language_pref,
+            "min_salary_fulltime": min_salary_fulltime,
+            "target_salary": target_salary,
+            "career_priority": career_priority,
+            "remote_preference": remote_preference,
+        }.items():
+            if value not in (None, "", 0, [], {}):
+                raw[field] = value
+
+        # Handle list-like fields passed as strings
+        if deal_breakers and isinstance(deal_breakers, str):
+            raw["deal_breakers"] = [s.strip() for s in deal_breakers.split(",") if s.strip()]
+        if resume_skills and isinstance(resume_skills, str):
+            raw["resume_skills"] = [s.strip() for s in resume_skills.split(",") if s.strip()]
+
+        if not raw:
+            self._slog.system("tool_called", tool="save_profile_fields", result="error", reason="no_fields")
+            return json.dumps({"status": "error", "message": "No fields provided to save."})
+
+        # Normalize
+        clean = _normalize_fields(raw)
+        if not clean:
+            self._slog.system("tool_called", tool="save_profile_fields", result="error", reason="normalization_empty")
+            return json.dumps({"status": "error", "message": "Fields could not be normalized. Please try again."})
+
+        # Validate
+        try:
+            _validate_fields({**self._state.profile, **clean})
+        except ValueError as e:
+            self._slog.system("tool_called", tool="save_profile_fields", result="error", reason=str(e))
+            return json.dumps({"status": "error", "message": str(e)})
+
+        # Save to DB
+        try:
+            from agents.database import async_upsert_profile
+            success = await async_upsert_profile(self._state.user_id, clean)
+            if not success:
+                self._slog.system("tool_called", tool="save_profile_fields", result="error", reason="db_upsert_failed")
+                return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+        except Exception as e:
+            self._slog.system("tool_called", tool="save_profile_fields", result="error", reason=str(e))
+            logger.warning("save_profile_fields DB error: %s", e)
+            return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+
+        # Update conversation state
+        saved_fields = list(clean.keys())
+        for field, value in clean.items():
+            self._state.mark_confirmed(field, value)
+
+        # Refresh profile from DB
+        await self._state.load_profile()
+
+        # Mark profile saved if all required fields are now present
+        if self._state.is_profile_complete():
+            self._state.profile_saved = True
+            self._state.profile_saved_at = time.monotonic()
+
+        # Log
+        self._slog.system(
+            "tool_called",
+            tool="save_profile_fields",
+            fields=saved_fields,
+            result="success",
+        )
+        self._slog.conversation_event(f"[SAVED: {', '.join(f'{k}={v}' for k, v in clean.items())}]")
+
+        # Build response with updated status
+        missing = self._state.get_missing_required_fields()
+        if missing:
+            display = [FIELD_DISPLAY_NAMES.get(f, f) for f in missing]
+            return json.dumps({
+                "status": "success",
+                "saved": saved_fields,
+                "still_missing": display,
+            })
+        return json.dumps({
+            "status": "success",
+            "saved": saved_fields,
+            "profile_complete": True,
+        })
+
+    @function_tool()
+    async def get_platform_info(self, question: str) -> str:
+        """Answer questions about the Trajectry platform, job matching,
+        how the service works, or what happens with user data.
+        Call this when the user asks about the platform rather than providing profile information."""
+
+        self._slog.system("tool_called", tool="get_platform_info", question=question[:100])
+        answer = _match_faq(question)
+        return answer

@@ -12,7 +12,6 @@ Falls back gracefully — assessment is nice-to-have, not critical path.
 
 import json
 import logging
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -113,7 +112,6 @@ async def run_background_assessment(
         raw = response.choices[0].message.content or "{}"
         result = json.loads(raw)
         scores = result.get("scores", {})
-        evidence = result.get("evidence", {})
         confidence = result.get("confidence", "medium")
         assessment_summary = result.get("assessment_summary", "")
 
@@ -126,16 +124,28 @@ async def run_background_assessment(
         payload: dict = {
             "user_id": user_id,
             **validated_scores,
-            "evidence": json.dumps(evidence) if evidence else None,
-            "confidence": confidence,
+            # NOTE: 'confidence' and 'evidence' columns do not exist in
+            # user_assessments table. Scores are stored directly.
         }
         if resume_email:
             payload["resume_email"] = resume_email
 
         from agents.database import supabase_client
-        supabase_client.table("user_assessments").upsert(
-            payload, on_conflict="user_id"
-        ).execute()
+
+        # Use select-then-insert/update instead of upsert to avoid
+        # ON CONFLICT errors when user_id has no unique constraint.
+        existing = supabase_client.table("user_assessments").select(
+            "id"
+        ).eq("user_id", user_id).execute()
+
+        if existing.data:
+            supabase_client.table("user_assessments").update(
+                payload
+            ).eq("user_id", user_id).execute()
+        else:
+            supabase_client.table("user_assessments").insert(
+                payload
+            ).execute()
 
         logger.info(
             "BACKGROUND_ASSESSMENT: completed user=%s confidence=%s summary_len=%d",

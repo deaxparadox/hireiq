@@ -1,6 +1,7 @@
-import os
+import asyncio
 import logging
 import pathlib
+from functools import partial
 from typing import Any, Dict, Optional
 
 import httpx
@@ -23,6 +24,10 @@ if supabase_client is None:
     supabase_client, _supabase_err = get_shared_supabase()
 
 
+# ---------------------------------------------------------------------------
+# Sync methods (kept for backward compatibility)
+# ---------------------------------------------------------------------------
+
 def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
     """
     Fetch user profile row for voice session (Sprint 3c Story 2).
@@ -42,9 +47,41 @@ def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
             logger.info("agents.database: profile fetched user_id=%s | skills=%d | jobs=%d | current_role=%s",
                         user_id[:8], skill_count, job_count, row.get("current_role"))
         else:
-            logger.warning("agents.database: no profile row found for user_id=%s", user_id[:8])
+            logger.info("agents.database: no profile row found for user_id=%s", user_id[:8])
         return row
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError):
-        # TD1-2: Avoid blind exception handling; Supabase read is best-effort for voice session hydration.
         logger.exception("agents.database.get_user_profile failed for user_id=%r", user_id)
         return None
+
+
+def _sync_upsert_profile(user_id: str, data: Dict[str, Any]) -> bool:
+    """Upsert profile fields for a user. Returns True on success."""
+    if not user_id or not supabase_client:
+        return False
+    try:
+        existing = supabase_client.table("user_profiles").select("id").eq("user_id", user_id).execute()
+        if existing.data:
+            supabase_client.table("user_profiles").update(data).eq("user_id", user_id).execute()
+        else:
+            supabase_client.table("user_profiles").insert({"user_id": user_id, **data}).execute()
+        logger.info("agents.database: upserted profile user_id=%s fields=%s", user_id[:8], list(data.keys()))
+        return True
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.warning("agents.database: upsert failed user_id=%s: %s", user_id[:8], e)
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Async wrappers (non-blocking for voice agent event loop)
+# ---------------------------------------------------------------------------
+
+async def async_get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
+    """Non-blocking profile fetch. Runs sync call in thread executor."""
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(None, partial(get_user_profile, user_id))
+
+
+async def async_upsert_profile(user_id: str, data: Dict[str, Any]) -> bool:
+    """Non-blocking profile upsert. Runs sync call in thread executor."""
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(None, partial(_sync_upsert_profile, user_id, data))
