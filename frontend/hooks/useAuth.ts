@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { User, Session, AuthError } from '@supabase/supabase-js'
 import { debugLog, debugError } from '../lib/debugLog'
 import { BACKEND_URL } from '../lib/config'
+import { signOutCurrentSession, syncBackendSessionCookie } from '../lib/authSession'
 
 interface AuthState {
   user: User | null
@@ -30,34 +31,6 @@ export const useAuth = (): UseAuthReturn => {
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const syncBackendSessionCookie = async (token?: string | null) => {
-      const endpoint = `${BACKEND_URL}/apiv1/auth/session`
-
-      if (token && typeof token === 'string' && token.trim()) {
-        const response = await fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify({ supabase_jwt: token }),
-        })
-
-        if (!response.ok) {
-          throw new Error(await response.text())
-        }
-
-        debugLog('SEC-4: Session cookie created successfully')
-        return
-      }
-
-      await fetch(endpoint, {
-        method: 'DELETE',
-        credentials: 'include',
-      })
-      debugLog('SEC-4: Session cookie deleted')
-    }
-
     // Get initial session
     const getInitialSession = async () => {
       try {
@@ -87,7 +60,8 @@ export const useAuth = (): UseAuthReturn => {
       try {
         if (typeof window !== 'undefined') {
           const token = session?.access_token
-          await syncBackendSessionCookie(token)
+          await syncBackendSessionCookie(token, BACKEND_URL)
+          debugLog(token ? 'SEC-4: Session cookie created successfully' : 'SEC-4: Session cookie deleted')
         }
       } catch (e) {
         debugError('Failed to sync backend session cookie:', e)
@@ -222,13 +196,15 @@ export const useAuth = (): UseAuthReturn => {
       setLoading(true)
       setError(null)
 
-      const { error } = await supabase.auth.signOut()
+      const { error } = await signOutCurrentSession(supabase.auth, BACKEND_URL)
 
       if (error) {
         setError(error.message)
         return { error }
       }
 
+      setSession(null)
+      setUser(null)
       return {}
     } catch (err) {
       const errorMessage = 'An unexpected error occurred during logout'
