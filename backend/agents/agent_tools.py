@@ -318,9 +318,9 @@ class AkiraAgent(Agent):
             self._slog.system("tool_called", tool="save_profile_fields", result="error", reason="normalization_empty")
             return json.dumps({"status": "error", "message": "Fields could not be normalized. Please try again."})
 
-        # Validate
+        # Validate only the fields being saved (not the entire profile)
         try:
-            _validate_fields({**self._state.profile, **clean})
+            _validate_fields(clean)
         except ValueError as e:
             self._slog.system("tool_called", tool="save_profile_fields", result="error", reason=str(e))
             return json.dumps({"status": "error", "message": str(e)})

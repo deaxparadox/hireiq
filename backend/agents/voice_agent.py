@@ -38,7 +38,7 @@ from livekit.agents import AgentServer, AgentSession, room_io
 from livekit.plugins import openai, noise_cancellation
 from openai.types.beta.realtime.session import TurnDetection
 
-from agents.conversation_state import ConversationState
+from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
 from agents.agent_tools import AkiraAgent
 from agents.prompts import build_prompt
 from agents.greeting import build_greeting
@@ -62,8 +62,9 @@ VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "500"))
 
 SESSION_TIMEOUT_SECONDS = 15 * 60      # 15 min hard cap
 IDLE_AFTER_SAVE_TIMEOUT = 60            # disconnect 60s after profile save
-WALL_CLOCK_CAP_FIRST = 5 * 60          # 5 min for new users
-WALL_CLOCK_CAP_RETURN = 4 * 60         # 4 min for returning users
+WALL_CLOCK_CAP_FIRST = 8 * 60          # 8 min for new users (need ~6-8 min for 8 fields)
+WALL_CLOCK_CAP_RETURN = 5 * 60         # 5 min for returning users
+WALL_CLOCK_WARN_BEFORE = 60            # warn 60s before cap
 
 VOICE_SESSION_LOG_DIR = BASE_DIR.parent / "logs" / "voice_sessions"
 
@@ -136,14 +137,50 @@ async def _wall_clock_watchdog(
     wall_clock_cap: float,
     state: ConversationState,
     slog: SessionLogger,
+    session: Optional[AgentSession] = None,
 ) -> None:
-    """Force-disconnect at wall-clock cap regardless of state."""
-    warn_at = wall_clock_cap - 30
+    """Warn the user before time runs out, then disconnect at wall-clock cap."""
+    warn_at = wall_clock_cap - WALL_CLOCK_WARN_BEFORE
     if warn_at > 0:
         await asyncio.sleep(warn_at)
-        if not state.profile_saved:
-            slog.system("wall_clock_warning", remaining_sec=30, profile_saved=False)
-        await asyncio.sleep(30)
+
+        # Make the agent tell the user time is running out
+        if ctx.room.isconnected() and session:
+            fields_collected = len(state.collected_this_session)
+            missing = state.get_missing_required_fields()
+            missing_display = [
+                FIELD_DISPLAY_NAMES.get(f, f)
+                for f in missing[:3]
+            ]
+
+            if missing_display:
+                wrap_up = (
+                    f"We're running short on time. I've saved {fields_collected} "
+                    f"{'field' if fields_collected == 1 else 'fields'} so far. "
+                    f"We still need your {', '.join(missing_display)}. "
+                    f"We can pick up where we left off next time you call."
+                )
+            else:
+                wrap_up = (
+                    f"We're running short on time. I've saved everything we discussed. "
+                    f"Thanks for your time! Feel free to call back any time."
+                )
+
+            slog.system("wall_clock_warning", remaining_sec=WALL_CLOCK_WARN_BEFORE, profile_saved=state.profile_saved)
+            slog.conversation_event(f"[WALL CLOCK WARNING: {WALL_CLOCK_WARN_BEFORE}s remaining]")
+
+            try:
+                await session.generate_reply(
+                    instructions=f"Say this to the user (naturally, in your own words): {wrap_up}",
+                    allow_interruptions=False,
+                )
+                # Give TTS time to finish speaking
+                await asyncio.sleep(8)
+            except Exception as e:
+                logger.warning("VOICE: wall clock wrap-up message failed: %s", e)
+                await asyncio.sleep(WALL_CLOCK_WARN_BEFORE)
+        else:
+            await asyncio.sleep(WALL_CLOCK_WARN_BEFORE)
     else:
         await asyncio.sleep(wall_clock_cap)
 
@@ -360,7 +397,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
         # 8. Start watchdogs and wait for session to end
         watchdog_tasks = [
             asyncio.create_task(_idle_watchdog(ctx, state, slog)),
-            asyncio.create_task(_wall_clock_watchdog(ctx, wall_clock_cap, state, slog)),
+            asyncio.create_task(_wall_clock_watchdog(ctx, wall_clock_cap, state, slog, session)),
         ]
 
         try:
