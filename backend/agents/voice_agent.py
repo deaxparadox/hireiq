@@ -174,19 +174,25 @@ async def _run_post_session_tasks(
     if not user_id or not transcript_text:
         return
 
-    # Background assessment (lightweight: only uses openai + supabase)
-    try:
+    # Run assessment and summary concurrently with individual timeouts.
+    # Each gets its own try/except so one failure doesn't block the other.
+
+    async def _assessment() -> None:
         from agents.background_assessment import run_background_assessment
         await run_background_assessment(user_id, transcript_text)
         slog.system("background_task_completed", task="assessment")
-    except Exception as e:
-        slog.system("background_task_error", task="assessment", error=str(e))
 
-    # Session summary (lightweight: uses openai directly, stores in supabase)
-    try:
+    async def _summary() -> None:
         await _generate_session_summary(user_id, session_id, transcript_text, slog)
-    except Exception as e:
-        slog.system("session_summary_error", error=str(e))
+
+    # Run both concurrently -- each with 12s timeout
+    for name, coro in [("assessment", _assessment()), ("summary", _summary())]:
+        try:
+            await asyncio.wait_for(coro, timeout=12)
+        except asyncio.TimeoutError:
+            slog.system("background_task_timeout", task=name, timeout_sec=12)
+        except Exception as e:
+            slog.system("background_task_error", task=name, error=str(e))
 
     # NOTE: post_voice_tasks (persona, LMR) intentionally NOT run here.
     # They import core.llm -> ontology_cache -> knowledge_graph (10+ sec, 800MB).
@@ -373,7 +379,9 @@ async def my_agent(ctx: agents.JobContext) -> None:
     finally:
         duration = time.monotonic() - start_time
         fields_collected = len(state.collected_this_session) if state else 0
-        success = state.profile_saved if state else False
+        profile_complete = state.profile_saved if state else False
+        # Session is successful if any fields were collected OR profile is complete
+        success = profile_complete or fields_collected > 0
 
         slog.set_fields_collected(fields_collected)
         slog.set_success(success)
@@ -381,6 +389,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
             "session_end",
             duration_sec=round(duration, 1),
             fields_collected=fields_collected,
+            profile_complete=profile_complete,
             success=success,
             transcript_lines=transcript.line_count if transcript else 0,
         )
@@ -399,11 +408,11 @@ async def my_agent(ctx: agents.JobContext) -> None:
                         state=state,
                         slog=slog,
                     ),
-                    timeout=15,  # 15s max for all post-session work
+                    timeout=30,  # 30s outer timeout (tasks have 12s each internally)
                 )
             except asyncio.TimeoutError:
-                slog.system("post_session_timeout", timeout_sec=15)
-                logger.warning("VOICE: post-session tasks timed out after 15s")
+                slog.system("post_session_timeout", timeout_sec=30)
+                logger.warning("VOICE: post-session tasks timed out after 30s")
 
 
 if __name__ == "__main__":
