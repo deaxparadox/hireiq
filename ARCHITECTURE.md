@@ -1,6 +1,6 @@
 # Career Advisor Bot — System Architecture
 
-**Version:** 8.1 | **Last Updated:** 2026-04-04 | **Status:** Production-Ready
+**Version:** 8.5 | **Last Updated:** 2026-04-09 | **Status:** Production-Ready
 
 ---
 
@@ -13,51 +13,58 @@
                                 │
                     ┌───────────▼───────────┐
                     │   Landing Page (/)     │
-                    │   → Login / Signup     │
+                    │   "Personalize" CTA    │
                     └───────────┬───────────┘
                                 │
-                    ┌───────────▼───────────┐
-                    │   /app router          │
-                    │   getAppEntryRoute()   │
-                    └──┬────────┬────────┬──┘
-                       │        │        │
-          ┌────────────▼─┐  ┌──▼──────┐  ┌▼──────────────────────┐
-          │ PATH A        │  │ PATH B  │  │ PATH C                │
-          │ New user      │  │ Partial │  │ Complete profile       │
-          │ (no profile)  │  │ profile │  │ (target_role +         │
-          │               │  │         │  │  resume_skills)        │
-          └──────┬────────┘  └────┬────┘  └───────────┬───────────┘
-                 │                │                    │
-                 ▼                ▼                    ▼
-      ┌──────────────────┐  ┌─────────────┐   ┌──────────────┐
-      │ /app/onboarding  │  │ /app/profile│   │ /app/matches  │
-      │                  │  │ ?incomplete │   │ (Discover)    │
-      │ Step 1: CV Upload│  │ =true       │   │               │
-      │ (PDF/DOCX →      │  │             │   │ Gate check:   │
-      │  Gemini parse →  │  │ Red fields  │   │ target_role + │
-      │  user_profiles)  │  │ highlight   │   │ resume_skills │
-      │        │         │  │ required    │   │ must exist    │
-      │        ▼         │  └─────────────┘   └──────────────┘
-      │ Step 2: Voice    │
-      │ (Akira via       │
-      │  LiveKit)        │
-      │                  │
-      │ CV uploaded?     │
-      │  YES → CV_PREFILL│
-      │  NO  → NEW mode  │
-      │                  │
-      │ → user_profiles  │
-      │ → user_assess-   │
-      │   ments (8 dims) │
-      │        │         │
-      │        ▼         │
-      │ target_role +    │
-      │ resume_skills?   │
-      │ YES → /matches   │
-      │ NO  → /profile   │
-      └──────────────────┘
+              ┌─────────────────┼─────────────────┐
+              │                 │                 │
+       ┌──────▼──────┐   ┌─────▼─────┐    ┌─────▼──────┐
+       │ JOURNEY A   │   │ JOURNEY B │    │ JOURNEY C  │
+       │ New user    │   │ Returning │    │ Returning  │
+       │             │   │ complete  │    │ incomplete │
+       └──────┬──────┘   └─────┬─────┘    └─────┬──────┘
+              │                │                │
+              ▼                ▼                ▼
+   ┌──────────────────┐   ┌─────────┐   ┌─────────────────┐
+   │ Signup (email)   │   │ Log in  │   │ Log in          │
+   │        │         │   └────┬────┘   └────────┬────────┘
+   │        ▼         │        │                 │
+   │ Confirm email    │        ▼                 ▼
+   │        │         │  ┌──────────┐     ┌────────────────┐
+   │        ▼         │  │  GATE    │     │    GATE        │
+   │ CV Upload        │  │  check   │     │    check FAIL  │
+   │ (MANDATORY)      │  │  PASS    │     │                │
+   │  → Gemini parse  │  │          │     │ target_role OR │
+   │  → user_profiles │  │ target_  │     │ resume_skills  │
+   │    (resume_*)    │  │ role +   │     │ missing        │
+   │        │         │  │ resume_  │     │       │        │
+   │        ▼         │  │ skills   │     │       ▼        │
+   │ Voicebot Akira   │  │ present  │     │ /app/profile  │
+   │ Path B           │  └────┬─────┘     │ ?incomplete    │
+   │ (CV_PREFILL mode)│       │           │ =true          │
+   │ → target_role,   │       │           │                │
+   │   salary, prefs  │       │           │ Missing fields │
+   │ → user_profiles  │       │           │ highlighted RED│
+   │ → user_assess-   │       │           │                │
+   │   ments (8 dims) │       │           │ User fills →   │
+   │        │         │       │           └────────┬───────┘
+   │ GATE:BYPASSED    │       │                    │
+   │        │         │       │                    │
+   └────────┼─────────┘       │                    │
+            │                 │                    │
+            └─────────────────┼────────────────────┘
+                              ▼
+                   ┌────────────────────┐
+                   │  /app/matches      │
+                   │  (Discover)        │
+                   │                    │
+                   │  Core Search A–J   │
+                   └────────────────────┘
 
   MINIMUM FOR MATCHES: target_role + resume_skills (both non-empty)
+  GATE BYPASS:         Journey A never sees the profile form —
+                       CV parse + voicebot are assumed to have populated
+                       both gate fields. User lands directly on Matches.
   FULL COMPLETENESS:   9 fields (resume_full_name, resume_email,
                        target_role, target_industry, target_location,
                        current_role, availability_to_start,
@@ -81,10 +88,11 @@
 │  └─────────────────────────┬─────────────────────────────────┘   │
 │                             ▼                                     │
 │  ┌───────────────────────────────────────────────────────────┐   │
-│  │  18 Route Files                                             │   │
+│  │  20 Route Files                                             │   │
 │  │  /auth · /chat · /user · /resume · /companies · /jobs      │   │
 │  │  /contacts · /engage · /email · /tracking · /portfolio     │   │
-│  │  /schema · /unsubscribe · /admin · /livekit + webhooks     │   │
+│  │  /application-materials · /billing · /schema · /admin      │   │
+│  │  /unsubscribe · /livekit · /webhooks · /interactions        │   │
 │  └─────────────────────────┬─────────────────────────────────┘   │
 │                             ▼                                     │
 │  ┌───────────────────────────────────────────────────────────┐   │
@@ -94,10 +102,12 @@
 │  └─────────────────────────┬─────────────────────────────────┘   │
 │                             ▼                                     │
 │  ┌───────────────────────────────────────────────────────────┐   │
-│  │  Services Layer (13 domains)                                │   │
+│  │  Services Layer (13 domains + 5 standalones)               │   │
 │  │  conversation · search · tiering · intelligence             │   │
 │  │  enrichment · extraction · filtering · contacts             │   │
-│  │  engage · email · outreach · user · hiring_signals          │   │
+│  │  engage · email · outreach · user · sync                    │   │
+│  │  + standalones: hiring_signals · fact_sheet · resume_parser │   │
+│  │                 resume_refresh · saved_companies_refresh    │   │
 │  └─────────────────────────┬─────────────────────────────────┘   │
 │                             ▼                                     │
 │  ┌───────────────────────────────────────────────────────────┐   │
@@ -111,13 +121,13 @@
        ┌──────────────────────┼──────────────────────┐
        ▼                      ▼                      ▼
 ┌────────────────┐  ┌──────────────────┐  ┌──────────────────┐
-│  Supabase      │  │  SQLite          │  │  JSON (13 files) │
-│  (PostgreSQL)  │  │  (checkpoints)   │  │  (ontology)      │
-│  26+ tables    │  │  Conversation    │  │  industries      │
-│  companies     │  │  state per       │  │  professions     │
-│  jobs          │  │  session         │  │  skills          │
-│  user_profiles │  │                  │  │  + 5 cross-maps  │
-│  + CRM tables  │  │                  │  │  + 5 more        │
+│  Supabase      │  │  LangGraph       │  │  JSON (13 files) │
+│  (PostgreSQL)  │  │  checkpointer    │  │  (ontology)      │
+│  26+ tables    │  │  Postgres (prod) │  │  industries      │
+│  companies     │  │  → SQLite        │  │  professions     │
+│  jobs          │  │  → Memory        │  │  skills          │
+│  user_profiles │  │  (3-tier         │  │  + 5 cross-maps  │
+│  + CRM tables  │  │   fallback)      │  │  + 5 more        │
 │  + outreach    │  │                  │  │                  │
 │  + analytics   │  │                  │  │                  │
 └────────────────┘  └──────────────────┘  └──────────────────┘
@@ -140,8 +150,10 @@
 
 ## Table of Contents
 
+0. [System Overview](#0-system-overview)
 1. [Technology Stack](#1-technology-stack)
 2. [System Layers](#2-system-layers)
+    - 2.5 [Data Flow Hub](#25-data-flow-hub)
 3. [LangGraph Workflow](#3-langgraph-workflow)
 4. [Ontology & Graph System](#4-ontology--graph-system)
 5. [Services Architecture](#5-services-architecture)
@@ -160,6 +172,94 @@
 
 ---
 
+## 0. System Overview
+
+### What Trajectry Is
+
+Trajectry is an AI-powered career discovery and outreach platform for
+job seekers. A candidate uploads their CV and completes a short voice
+interview with Akira (the voice agent); the system builds a structured
+profile, matches them to companies and jobs ranked by fit, finds
+hiring-team contacts, and helps them send personalized outreach and
+track their pipeline.
+
+The goal: *"never apply to a random job again."* Instead of mass-applying,
+candidates work through a curated, tier-ranked set of companies where
+they have the best odds, and contact hiring managers directly.
+
+### Users
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  PERSONA         PRIMARY USE CASE                             │
+│  ───────         ──────────────────                            │
+│  Candidate       Discover companies + jobs, build profile,    │
+│                  reach out to hiring teams, track pipeline    │
+│                                                               │
+│  Employer        (Planned / M2b) Post roles, manage candidates│
+│  (planned)       — sprint docs in docs/employer-sprints/      │
+│                                                               │
+│  Admin           Observe usage, manage users, view audit logs │
+│                  via /admin dashboard                         │
+└──────────────────────────────────────────────────────────────┘
+```
+
+### Core Capabilities
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  1. Onboarding           CV upload (Gemini parse) + voice interview  │
+│                          (Akira / LiveKit) populate 36-col profile + │
+│                          8-dimension capability assessment           │
+│                                                                       │
+│  2. Company + Job Match  Unified core search pipeline (Blocks A–J,   │
+│                          §8.5) over ~6.5K companies + ~414K jobs,    │
+│                          ranked by 8-component composite into A/B/C  │
+│                          tiers                                        │
+│                                                                       │
+│  3. Graph Ranking        Taxonomy-backed knowledge graph with 10K+   │
+│                          synonyms (P→I, E→P, S→P walks) produces     │
+│                          explainable match reasons                   │
+│                                                                       │
+│  4. Contact Discovery    Waterfall provider stack                    │
+│                          (Apollo → Prospeo → LinkedIn fallback)      │
+│                          finds hiring managers + recruiters          │
+│                                                                       │
+│  5. Outreach             LLM-generated personalized emails via       │
+│                          Resend, with rate limiting, blacklist,      │
+│                          suppression list, delivery webhooks          │
+│                                                                       │
+│  6. Pipeline Tracking    Kanban saved companies, shortlisted jobs,   │
+│                          activity timeline, reminders                │
+│                                                                       │
+│  7. Conversational UI    LangGraph workflow handles multi-turn chat  │
+│                          over the same search pipeline, with         │
+│                          elliptical query resolution ("the second    │
+│                          one", "filter for remote")                  │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+### Non-Goals (Explicitly Out of Scope)
+
+- No mass-apply / auto-apply / spray-and-pray job submissions
+- No ATS / resume auto-submission to job boards
+- No live job-board scraping (PredictLeads data is refreshed in batch)
+- No peer-to-peer messaging between candidates
+- No in-app payment processing — billing is subscription-only via an
+  external payment provider (see `/api/billing` routes)
+
+### How This Document Is Organized
+
+§1–§2 describe the tech stack and layered architecture. §2.5 is the
+data-flow hub showing how user input, external data, and responses
+move through the system. §3–§9 go deep on individual subsystems
+(workflow, ontology, services, APIs, frontend, tiering, data).
+§10–§22 cover cross-cutting concerns (user journey, middleware, voice,
+observability, directory structure, hard constraints, historical
+decisions).
+
+---
+
 ## 1. Technology Stack
 
 ```
@@ -172,12 +272,15 @@
 │                  Tailwind CSS v4      Design system        │
 │                                                            │
 │  Backend         FastAPI              REST API + SSE       │
-│                  Python 3.9+          Runtime              │
-│                  LangGraph v3         Workflow engine       │
+│                  Python 3.11+         Runtime (3.13 prod)  │
+│                  LangGraph 1.0        Lib (workflow v3)    │
 │                  Google Gemini 2.5    LLM (Flash)          │
 │                                                            │
 │  Data            Supabase (Postgres)  Companies, profiles  │
-│                  SQLite               Conversation state   │
+│                  LangGraph ckpt       Conversation state   │
+│                    Postgres (prod)     via POSTGRES_      │
+│                    → SQLite (dev+fb)   CHECKPOINT_URL     │
+│                    → Memory (last)                          │
 │                  JSON files (13)      Ontology taxonomies  │
 │                                                            │
 │  Auth            Supabase Auth        JWT + JWKS (RS256)   │
@@ -188,8 +291,8 @@
 │  Observability   Sentry               Error tracking       │
 │                  PostHog              Product analytics    │
 │                                                            │
-│  External        Prospeo              Contact discovery    │
-│                  Apollo               Contact fallback     │
+│  External        Apollo               Contact discovery    │
+│                  Prospeo              Contact fallback     │
 │                  Resend               Transactional email  │
 │                  PredictLeads         Company/job data     │
 └────────────────────────────────────────────────────────────┘
@@ -207,20 +310,22 @@
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │ REST + SSE
 ┌───────────────────────────────▼──────────────────────────────────────┐
-│                     MIDDLEWARE STACK (6 layers)                        │
-│   Security Headers → Request Size (1MB) → Rate Limiting (100/min)    │
-│   → CORS → Error Handler (Sentry) → JWT Auth (JWKS RS256)           │
+│                     MIDDLEWARE STACK (8 layers, request order)         │
+│   CORS → JWT Auth (JWKS RS256) → Subscription Gating →                │
+│   Error Handler (Sentry) → Global Rate Limit (100/min) →              │
+│   SlowAPI (per-route limits) → Request Size (1MB) → Security Headers  │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │
 ┌───────────────────────────────▼──────────────────────────────────────┐
 │                         API LAYER (FastAPI)                            │
-│   18 route files · liveness + readiness probes                       │
-│   /chat · /companies · /jobs · /contacts · /email · /resume · ...    │
+│   20 route files · liveness + readiness probes                       │
+│   /chat · /companies · /jobs · /contacts · /email · /resume          │
+│   /application-materials · /billing · /portfolio · /tracking · ...   │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │
 ┌───────────────────────────────▼──────────────────────────────────────┐
 │                      WORKFLOW LAYER (LangGraph)                        │
-│   7 composite nodes · StatGraph v3 · conditional routing              │
+│   7 composite nodes · StateGraph (workflow v3) · conditional routing  │
 │   Thin wrappers: read state → call service → write state              │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │
@@ -242,10 +347,120 @@
 ┌───────────────────────────────▼──────────────────────────────────────┐
 │                         DATA LAYER                                    │
 │   Supabase (companies, jobs, profiles, saved, shortlisted)            │
-│   SQLite (conversation checkpoints)                                   │
+│   LangGraph checkpointer (Postgres prod → SQLite → Memory fallback)    │
 │   JSON (13 ontology files)                                            │
 └──────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## 2.5 Data Flow Hub
+
+Data moves through Trajectry along four paths. This section is a
+single-glance summary — each arrow points to the detailed section that
+covers the step.
+
+### 2.5.1 Write Path: User Input → Database
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  USER INPUT              BACKEND PROCESSING            DATABASE       │
+│  ──────────              ──────────────────            ────────       │
+│                                                                       │
+│  CV Upload (PDF)    ──►  resume_parser (Gemini)   ──►  user_profiles  │
+│                          §9.1b                         (resume_*)      │
+│                                                                       │
+│  Voicebot audio     ──►  LiveKit room             ──►  user_profiles  │
+│  (LiveKit)               → Akira agent                 user_assessments│
+│                          → extraction service          (8 dims)        │
+│                          §9.1b, §12                                    │
+│                                                                       │
+│  ProfileModal       ──►  /api/user/profile        ──►  user_profiles  │
+│  (manual edit)           PATCH                         (merged)        │
+│                                                                       │
+│  Chat message       ──►  /chat → LangGraph        ──►  Checkpointer   │
+│                          workflow_v3 §3                (Postgres/SQLite│
+│                                                         /Memory)       │
+│                                                    ──► user_preferences│
+│                                                                       │
+│  Save company       ──►  /api/saved-companies     ──►  saved_companies│
+│                          POST                          (kanban state)  │
+│                                                                       │
+│  Send email         ──►  /api/email/send          ──►  sent_emails    │
+│                          → email_service §5           outreach_log     │
+│                          → Resend API                  (audit trail)   │
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+Detail: §3 (LangGraph), §9.1b (CV + voicebot), §12 (voice agent),
+§11 (auth middleware on every write).
+
+### 2.5.2 Read Path: Database → User
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  USER REQUEST           BACKEND LOOKUP             FRONTEND RENDER    │
+│  ────────────           ──────────────             ───────────────    │
+│                                                                       │
+│  /app/matches      ──►  /api/browse/companies ──► OpportunityCard     │
+│                         → core_search (§8.5)       grid + TierBadge   │
+│                         → company_tiering          + match reasons    │
+│                         → company_enrichment       §7.2               │
+│                                                                       │
+│  /app/pipeline     ──►  /api/saved-companies  ──► SavedCompaniesKanban│
+│                         → Supabase query          + InlineJobCard     │
+│                         → enrichment_cache §5.3    §7.2               │
+│                                                                       │
+│  /app/profile      ──►  /api/user/profile     ──► ProfileModal        │
+│                         → user_profiles read      (Essential / Prio / │
+│                                                    Resume / Skills)   │
+│                                                                       │
+│  Chat message      ──►  /chat → workflow      ──► MessageBubble + SSE │
+│                         → SSE progress stream     TypingIndicator §7.5│
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+Detail: §6 (API surface), §7 (frontend components), §17 (full request
+flow walkthrough).
+
+### 2.5.3 Search Path: The Unified A–J Pipeline
+
+Both `/chat` and `/browse` route into the same 10-block pipeline
+defined in §8.5. At a glance:
+
+```
+  query + profile  ──►  A  Normalize
+                        B  Profile Fallback Merge
+                        C  Expand (ontology synonyms)
+                        D  Retrieve (3 SQL strategies)
+                        E  Post-Process
+                        F  Graph Ranking (P→I walks)
+                        G  Blacklist
+                        H  Tiering + 8-component Scoring
+                        I  Filter (hard + soft)
+                        J  Limit + Return  ──►  ranked companies
+```
+
+Side inputs: ontology JSON (§4), user assessments (§9), enrichment
+cache (§5.3), company_blacklist (§9.5). Detail: §8.5 (pipeline),
+§17 (walkthrough).
+
+### 2.5.4 External Data Ingestion (Offline / Batch)
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  PredictLeads Excel    ──►  company-enrichment-tool  ──►  Supabase    │
+│  (~6.5K companies,          (separate repo)               companies   │
+│   ~414K jobs)                                             jobs        │
+│                                                                       │
+│                        ──►  backfill_ontology_keys   ──►  industry_key│
+│                             (scripts/)                    skill_ids   │
+│                                                           location_key│
+└──────────────────────────────────────────────────────────────────────┘
+```
+
+No live PredictLeads API calls in the request path. Data is static
+between batch refreshes. Detail: §9.1, §9.4.
 
 ---
 
@@ -563,8 +778,8 @@ User: "Show me fintech companies"
 │                                                                           │
 │  CONTACTS (7 services)                                                    │
 │  ├── contact_service         orchestrator with waterfall logic           │
-│  ├── prospeo_provider        primary contact provider                    │
-│  ├── apollo_provider         fallback contact provider                   │
+│  ├── apollo_provider         primary contact provider                    │
+│  ├── prospeo_provider        fallback contact provider                   │
 │  ├── linkedin_fallback       LinkedIn search URL generation              │
 │  ├── contact_inference       infer relevant contacts from signals        │
 │  ├── job_signals             extract hiring signals from descriptions    │
@@ -588,12 +803,13 @@ User: "Show me fintech companies"
 │  ├── portfolio               portfolio generation (LLM)                  │
 │  └── user_service            user management                             │
 │                                                                           │
-│  STANDALONE                                                               │
-│  ├── hiring_signals_service  per-company hiring metrics (11 signals)     │
-│  ├── resume_parser           CV → structured profile (Gemini)            │
-│  ├── resume_refresh          refresh stale resume data                   │
-│  ├── fact_sheet_service      company fact sheet generation                │
-│  └── sync/cleanup_service    data cleanup tasks                          │
+│  STANDALONE (5 files in services/ + sync/ subdomain)                      │
+│  ├── hiring_signals_service    per-company hiring metrics (11 signals)   │
+│  ├── resume_parser             CV → structured profile (Gemini)          │
+│  ├── resume_refresh            refresh stale resume data                 │
+│  ├── fact_sheet_service        company fact sheet generation             │
+│  ├── saved_companies_refresh   refresh enrichment on saved companies     │
+│  └── sync/cleanup_service      data cleanup tasks                        │
 │                                                                           │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -629,8 +845,8 @@ User: "Show me fintech companies"
 │       └──► ontology JSON   (13 files, read-only)                     │
 │                                                                       │
 │  contact_service                                                      │
-│  ├──► prospeo_provider     (primary)                                 │
-│  ├──► apollo_provider      (fallback)                                │
+│  ├──► apollo_provider      (primary)                                 │
+│  ├──► prospeo_provider     (fallback)                                │
 │  └──► linkedin_fallback    (last resort)                             │
 │                                                                       │
 │  email_service                                                        │
@@ -672,11 +888,11 @@ GET  /apiv1/health   →  Liveness (200 if process alive, no dependency checks)
 GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
 ```
 
-### 6.2 Route Files (18)
+### 6.2 Route Files (20)
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                          API ROUTES (18 files)                             │
+│                          API ROUTES (20 files)                             │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                                                                           │
 │  core_routes.py                                                           │
@@ -784,6 +1000,16 @@ GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
 │  unsubscribe_routes.py                                                    │
 │  └── GET    /api/unsubscribe            email unsubscribe (public)       │
 │                                                                           │
+│  application_materials_routes.py                                          │
+│  ├── POST   /api/application-materials/cover-letter  tailored CL         │
+│  └── POST   /api/application-materials/resume        tailored resume     │
+│                                                                           │
+│  billing_routes.py                                                        │
+│  ├── GET    /api/billing/status         current subscription status      │
+│  ├── POST   /api/billing/checkout       create checkout session          │
+│  ├── POST   /api/billing/portal         open customer portal             │
+│  └── POST   /api/billing/webhook        payment provider webhook         │
+│                                                                           │
 │  admin_routes.py                                                          │
 │  ├── GET    /admin/migration-status     DB migration status              │
 │  ├── GET    /admin/deprecation-report   deprecated field report          │
@@ -831,6 +1057,32 @@ GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
 
 Auth modals overlay on landing page instead of separate pages.
 /app/* routes share AppLayout with fixed sidebar + main content.
+```
+
+### 7.1b Component Directory Inventory
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│  frontend/components/ (16 directories)                                │
+│                                                                       │
+│  analytics/      PostHog event wrappers, funnel tracking              │
+│  auth/           LoginModal, SignupModal, protected-route helpers     │
+│  chat/           ChatInterface, MessageBubble, ChatInput, ActionBar   │
+│  contacts/       ContactCard, SuggestedContacts, contact UI           │
+│  dashboard/      Admin dashboard panels                               │
+│  engage/         EmailDraftPanel, outreach composition UI             │
+│  landing/        LandingLayout, Hero, footer, marketing sections      │
+│  opportunities/  OpportunityCard, TierBadge, OpportunityDetails       │
+│  portfolio/      Portfolio generation UI (LLM-authored)               │
+│  profile/        ProfileModal tabs (Essential, Priorities, Resume,    │
+│                  Skills), PowerSkillsAssessment, ResumeTab            │
+│  providers/      SettingsProvider, ToastProvider, PostHogProvider     │
+│  settings/       Settings modal, toggles, preference forms            │
+│  sidebar/        Sidebar (fixed 80px), AccountDropdown                │
+│  tracking/       TrackingModal, ActivityTimeline, ReminderWidget      │
+│  ui/             Shared primitives (Spinner, Toast, buttons)          │
+│  voice/          AkiraOnboarding, LiveKit connection, mic controls    │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ### 7.2 Component Hierarchy
@@ -1080,46 +1332,192 @@ PLANNED (M2b SQ-3):
 └──────────────────────────────────────────────────────┘
 ```
 
-### 8.5 Unified Search Pipeline
+### 8.5 Unified Search Pipeline (Blocks A–J)
+
+The `/chat` and `/browse` endpoints converge on a single `CoreSearchService`
+pipeline. Both feed the same 10-block core (A–J); only the pre-search
+extraction and post-search enrichment differ. For the canonical step-by-step
+reference see `docs/SEARCH_PIPELINE_EXPLAINED.md`.
+
+**Naming caveat:** the A–J block labels are a documentation abstraction. Code
+uses numbered STEP labels (12 steps) in `backend/services/search/core_search_service.py`.
+Mapping:
+
+| Doc block | Code step (`core_search_service.py`) | Line |
+|---|---|---|
+| A. NORMALIZE | STEP 1 (normalize) + STEP 2 (build query_context) | 188, 214 |
+| B. PROFILE FALLBACK MERGE | STEP 2.5 | 227 |
+| C. EXPAND | STEP 2.55 (KG transferable) + STEP 2.6 (industry hierarchy) | 284, 308 |
+| D. RETRIEVE | STEP 3 (multi-strategy SQL) | 349 |
+| E. POST-PROCESS | tail of STEP 3 (website/data validation) | ~349 |
+| F. GRAPH RANKING | STEP 3.5 | 392 |
+| G. BLACKLIST | STEP 3.7 (Story 12) | 465 |
+| H. TIERING + SCORING | STEP 4 (tier) + STEP 4.5 (threshold actions, Story 11) | 494, 565 |
+| I. FILTER | part of STEP 4.5 | 565 |
+| J. LIMIT + RETURN | STEP 5 (finalize) + STEP 5.5 (sort by graph_score within tier) | 611, 623 |
 
 ```
-/chat endpoint ──┐
-                 ├──► execute_core_search()  (15s overall timeout)
-/browse endpoint─┘        │
-                          ▼
-              1.  Input Shaping
-                  (normalize fields, merge profile fallback)
-                          │
-                          ▼
-              2.  KG Transferable Industries
-                  (P→I graph edges when no target_industry)
-                          │
-                          ▼
-              2.6 Industry Hierarchy Expansion
-                  (parent → child subcategories)
-                          │
-                          ▼
-              3.  Search Cascade (all SQL, no vector search)
-                  text_search → exact_match → fuzzy_match
-                  (5-min TTL cache, 10s timeout)
-                          │
-                          ▼
-              3.5 Graph-Aware Ranking
-                  (ontology P→I edge weights, sort order only)
-                          │
-                          ▼
-              3.7 Blacklist Enforcement
-                  (company_blacklist table exclusion)
-                          │
-                          ▼
-              4.  Tier Classification (A/B/C)
-                          │
-                          ▼
-              5.  Sort by graph_score within tier
-                          │
-                          ▼
-                  Tiered Results (max 10 companies)
+┌─────────────────────────┐          ┌─────────────────────────┐
+│  /browse                │          │  /chat                  │
+│  ───────                │          │  ─────                  │
+│  UI filters / profile   │          │  Free-text message      │
+│  (dropdowns, search box)│          │                         │
+│     │                   │          │     │                   │
+│     ▼                   │          │     ▼                   │
+│  Direct param mapping   │          │  LangGraph workflow v3  │
+│  (industry, role, loc)  │          │  ├─ extract_normalize   │
+│                         │          │  ├─ decide_route        │
+│                         │          │  └─ execute_search      │
+│                         │          │     (NLU extraction)    │
+└───────────┬─────────────┘          └────────────┬────────────┘
+            │                                     │
+            └──────────────┬──────────────────────┘
+                           ▼
+              ┌────────────────────────────┐
+              │  CoreSearchService         │
+              │  (15s overall timeout)     │
+              │  backend/services/search/  │
+              │    core_search_service.py  │
+              └─────────────┬──────────────┘
+                            ▼
+      ┌─────────────────────────────────────────────────────┐
+      │     UNIFIED CORE SEARCH — Blocks A through J        │
+      │     (identical for /browse and /chat)               │
+      └─────────────────────────────────────────────────────┘
+                            │
+                            ▼
+      ┌──────────────────────────────────┐
+      │  A. NORMALIZE                    │ ◄── Ontology Cache
+      │  Map raw terms → canonical IDs   │     (industries, roles,
+      │                                  │      skills, locations)
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  B. PROFILE FALLBACK MERGE       │ ◄── user_profiles
+      │  Extracted fields WIN.            │     (Supabase — fills
+      │  Profile fills only the gaps.     │      missing fields only)
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  C. EXPAND                       │ ◄── P→I graph
+      │  Transferable industries (P→I)   │     Industry hierarchy
+      │  Parent→children subcategories   │     (ontology_cache)
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  D. RETRIEVE                     │ ◄── Ontology Translator
+      │  Multi-strategy SQL cascade       │     (categories → PL codes,
+      │    1. text_search                │      role → O*NET family)
+      │    2. exact_match                │
+      │    3. fuzzy_match (LLM variants) │ ◄── jobs + companies tables
+      │  5-min TTL cache keyed on MD5    │     (Supabase)
+      │  All SQL — NO vector search       │
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  E. POST-PROCESS                 │
+      │  Validate websites, filter bad   │
+      │  data, cap count                 │
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  F. GRAPH RANKING                │ ◄── P→I employment shares
+      │  Reorder by employment share     │     (static ontology JSON)
+      │  (ordering only — no score)      │
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  G. BLACKLIST                    │ ◄── company_blacklist
+      │  Drop globally blocked companies │     (Supabase)
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  H. TIERING + SCORING            │ ◄── jobs (per company)
+      │  Classify each company:          │ ◄── user_profiles LMR JSONB
+      │    Tier A = role match            │ ◄── Hiring Signals Service
+      │    Tier B = skills match          │ ◄── KG market_view
+      │    Tier C = no matching job       │
+      │  Then 8-component composite       │
+      │  0-100 score (scoring INSIDE      │
+      │  tiering service)                 │
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  I. FILTER                       │
+      │  Keep Tier A + B only             │
+      │  Score ≥ 40 floor                 │
+      │  Confidence bands → agent_action  │
+      │    ≥90 auto_draft  ≥75 recommend  │
+      │    ≥60 watchlist   <60 ignore     │
+      └──────────────┬───────────────────┘
+                     ▼
+      ┌──────────────────────────────────┐
+      │  J. LIMIT + RETURN               │
+      │  Cap to N (default 10)            │
+      │  Packaged as CoreSearchResult     │
+      └──────────────┬───────────────────┘
+                     │
+        ┌────────────┴────────────┐
+        ▼                         ▼
+┌─────────────────────┐   ┌─────────────────────┐
+│  /browse            │   │  /chat              │
+│  post-search        │   │  post-search        │
+│                     │   │                     │
+│  Local skill        │   │  Per-company LLM    │
+│  overlap scoring    │   │  enrichment:        │
+│  (fast, no LLM)     │   │   match_reasons,    │
+│                     │   │   positioning,      │
+│  Transform for      │   │   career_intel      │
+│  grid layout        │   │                     │
+│                     │   │  Conversational     │
+│                     │   │  response + panel   │
+│                     │   │  data               │
+└─────────────────────┘   └─────────────────────┘
 ```
+
+**8-component composite score (Block H):**
+
+| Component | Weight | Signal |
+|-----------|-------:|--------|
+| role_match     | 0.25 | Best job title match to target_role via ontology |
+| market         | 0.20 | Industry hiring demand (sweet_spot / hot_crowded) |
+| location       | 0.10 | User location vs job/company location |
+| freshness      | 0.10 | Recency of the job posting |
+| company_fit    | 0.10 | Size/type alignment with user preferences |
+| logistics      | 0.10 | Remote / visa / salary fit |
+| industry_depth | 0.10 | Depth of match within the industry |
+| category       | 0.05 | Job category alignment |
+
+`score = sum(weight * component_score) * 100`. If 4+ components lack signal
+entirely, score is forced to 0 (not enough evidence to rank). CI-2 preference
+penalties are applied after the base score.
+
+**Tiering rules (Block H):**
+- Each job gets exactly one label: `ROLE > SKILLS > NONE` (priority order)
+- A company inherits the **best** tier across its jobs
+- Tier A = role match, Tier B = skills match, Tier C = industry only
+- Skill matching uses ontology adjacency (Django counts 0.5× as Python)
+- Empty jobs table ⇒ every company becomes Tier C ⇒ filter (I) drops all
+
+**Data sources feeding the pipeline:**
+
+| Block | Data source | Purpose |
+|-------|-------------|---------|
+| A | Ontology Cache | Normalize raw terms to canonical IDs |
+| B | user_profiles | Fill gaps with stored preferences |
+| C | Ontology Cache (P→I + hierarchy) | Expand industries and roles |
+| D | Ontology Translator + jobs + companies | SQL retrieval cascade |
+| E | — | Purely data-quality cleanup |
+| F | Ontology P→I employment shares | Re-sort by real employment data |
+| G | company_blacklist | Global exclusions |
+| H | jobs + user_profiles.lmr + HiringSignalsService + KG market_view | Tier + score |
+| I | — | Cutoffs only |
+| J | — | Packaging |
+
+**Parity invariant (Block A–J identical):** `/chat` and `/browse` must produce
+the same set of companies when given the same constraints. The only legal
+divergence is pre-search extraction (NLU vs direct params) and post-search
+enrichment (LLM vs local).
 
 ---
 
@@ -1271,9 +1669,11 @@ PLANNED (M2b SQ-3):
 │  user_behavior_summary     Aggregated behavior       Analytics       │
 │  user_industry_patterns    Industry preference data  Analytics       │
 │                                                                       │
-│  LOCAL                                                                │
-│  ─────                                                                │
-│  SQLite                 LangGraph conversation checkpoints            │
+│  LANGGRAPH CHECKPOINTER (3-tier fallback, backend/graph/memory.py)    │
+│  ────────────────────────────────────────────────────────────         │
+│  Postgres (prod)        When POSTGRES_CHECKPOINT_URL set              │
+│    → SQLite             Dev default + prod fallback (career_advisor.db)│
+│    → Memory             Last-resort fallback (does NOT persist)       │
 │                                                                       │
 └──────────────────────────────────────────────────────────────────────┘
 ```
@@ -1345,33 +1745,49 @@ PLANNED (M2b SQ-3):
 
 ## 10. User Journey
 
+Three journeys converge on the Matches page. Every onboarding bug maps back
+to one of them breaking. For the user-facing description, see `USER_FLOW.md`.
+
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                       THREE USER JOURNEYS                                 │
+│                       THREE JOURNEYS TO MATCHES                           │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                                                                           │
 │  JOURNEY A — NEW USER                                                     │
-│  Landing → Signup → /app router (no profile data) → /app/onboarding      │
-│    Step 1: CV Upload (PDF/DOCX → Gemini parse → user_profiles)           │
-│            OR skip ("Talk to Akira instead")                              │
-│    Step 2: Voice onboarding (Akira via LiveKit)                          │
-│            CV uploaded? → CV_PREFILL mode (collects preferences only)    │
-│            No CV?      → NEW mode (collects everything)                  │
-│            → user_profiles + user_assessments (8 dimensions)             │
-│    Gate:   target_role + resume_skills present?                          │
-│            YES → /app/matches    NO → /app/profile?incomplete=true       │
+│  (Personalize → Signup → CV → Voicebot → Matches)                         │
 │                                                                           │
-│  JOURNEY B — RETURNING INCOMPLETE USER                                    │
-│  Landing → Login → /app router (has some data, missing target_role       │
-│    or resume_skills) → /app/profile?incomplete=true                      │
-│    Form view with red-highlighted required fields                        │
-│    (NOT voice — startWithVoice=false)                                    │
-│    Must fill target_role + resume_skills to proceed to matches           │
+│  Landing → [Personalize] → SignupModal → email confirm                    │
+│    Step 1: /app/onboarding — CV Upload (MANDATORY, no skip button)        │
+│            PDF/DOCX → Gemini parse → user_profiles                        │
+│              resume_skills, resume_work_experience,                       │
+│              resume_education, raw_cv_text                                │
+│    Step 2: Voicebot Akira Path B (CV_PREFILL mode)                        │
+│            Fewer questions because CV already populated skills:           │
+│              target_role, salary, preferences, visa, location             │
+│            Writes user_profiles + user_assessments (8 dims)               │
+│    Gate:  BYPASSED for Journey A                                          │
+│           CV parse + voicebot are assumed to have populated both          │
+│           target_role AND resume_skills. Go straight to /app/matches.     │
+│           The profile form is NOT shown after onboarding.                 │
 │                                                                           │
-│  JOURNEY C — RETURNING COMPLETE USER                                      │
-│  Landing → Login → /app router (target_role + resume_skills present)     │
-│    → /app/matches directly                                               │
-│    Voice onboarding: RETURNING mode (short check-in, what's changed)    │
+│  JOURNEY B — RETURNING COMPLETE USER                                      │
+│  (Login → Matches)                                                        │
+│                                                                           │
+│  Landing → [Personalize] → LoginModal → /app router                       │
+│    Gate:  target_role AND resume_skills both present? YES                 │
+│           → /app/matches directly (no profile, no voicebot)               │
+│                                                                           │
+│  JOURNEY C — RETURNING INCOMPLETE USER                                    │
+│  (Login → Profile with red fields → Matches)                              │
+│                                                                           │
+│  Landing → [Personalize] → LoginModal → /app router                       │
+│    Gate:  target_role OR resume_skills missing? YES                       │
+│           → /app/profile?incomplete=true                                  │
+│           Form view with RED-highlighted required fields                  │
+│           (NOT voice — startWithVoice=false)                              │
+│           User already uploaded CV + spoke to Akira previously, but       │
+│           data was lost (voicebot miscapture, CV parse miss, or manual    │
+│           delete). Must fill missing gate fields before Matches unlocks.  │
 │                                                                           │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                       POST-ONBOARDING LOOP                                │
@@ -1395,7 +1811,7 @@ PLANNED (M2b SQ-3):
 │                   │                                                       │
 │                   ▼                                                       │
 │  5. CONNECT & ENGAGE                                                      │
-│     Find contacts (Prospeo → Apollo → LinkedIn fallback)                 │
+│     Find contacts (Apollo → Prospeo → LinkedIn fallback)                 │
 │     Generate personalized outreach emails                                │
 │     Send emails via Resend                                               │
 │                   │                                                       │
@@ -1418,10 +1834,10 @@ PLANNED (M2b SQ-3):
 Company domain
     │
     ▼
-Prospeo API ──► found? ──► return contacts
+Apollo API ──► found? ──► return contacts
     │
     ▼ (empty)
-Apollo API ──► found? ──► return contacts
+Prospeo API ──► found? ──► return contacts
     │
     ▼ (empty)
 LinkedIn search URLs (fallback)
@@ -1442,40 +1858,52 @@ Send via Resend
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│                     REQUEST PROCESSING PIPELINE                           │
+│  REQUEST PROCESSING PIPELINE                                              │
+│  (Middleware runs in REVERSE registration order on inbound requests.     │
+│   Registration order in backend/main.py:187-222 is bottom-up here.)      │
 │                                                                           │
 │  Incoming Request                                                        │
 │       │                                                                   │
 │       ▼                                                                   │
 │  ┌─────────────────────────────┐                                         │
-│  │  Security Headers           │  CSP, X-Frame-Options,                  │
-│  │  (security_headers.py)      │  X-Content-Type-Options, HSTS           │
-│  └──────────────┬──────────────┘                                         │
+│  │  1. CORS                    │  Origin: FRONTEND_URL, ADDITIONAL_CORS  │
+│  │  (FastAPI CORSMiddleware)   │  Outermost: clients always get CORS     │
+│  └──────────────┬──────────────┘  headers even on auth/rate-limit errors │
 │                 ▼                                                         │
 │  ┌─────────────────────────────┐                                         │
-│  │  Request Size Validation    │  Reject body > 1MB (HTTP 413)           │
-│  │  (request_size.py)          │                                         │
-│  └──────────────┬──────────────┘                                         │
+│  │  2. JWT Authentication      │  JWKS RS256 (production)                │
+│  │  (auth.py)                  │  Unverified decode (DEBUG=true)         │
+│  └──────────────┬──────────────┘  24h JWKS cache, auto-refresh          │
 │                 ▼                                                         │
 │  ┌─────────────────────────────┐                                         │
-│  │  Rate Limiting              │  Global: 100 req/min per IP             │
-│  │  (rate_limit.py + SlowAPI)  │  /chat/initialize: 10/min              │
-│  └──────────────┬──────────────┘  Other endpoints: 60/min               │
+│  │  3. Subscription Gating     │  Enforces plan limits via Stripe        │
+│  │  (subscription.py)          │  Bypass when                            │
+│  └──────────────┬──────────────┘  SUBSCRIPTION_GATING_ENABLED=false     │
 │                 ▼                                                         │
 │  ┌─────────────────────────────┐                                         │
-│  │  CORS                       │  Origin: FRONTEND_URL                   │
-│  │  (FastAPI CORSMiddleware)   │                                         │
-│  └──────────────┬──────────────┘                                         │
-│                 ▼                                                         │
-│  ┌─────────────────────────────┐                                         │
-│  │  Error Handler              │  Structured logging + Sentry capture    │
+│  │  4. Error Handler           │  Structured logging + Sentry capture    │
 │  │  (error_handler.py)         │  Graceful error responses               │
 │  └──────────────┬──────────────┘                                         │
 │                 ▼                                                         │
 │  ┌─────────────────────────────┐                                         │
-│  │  JWT Authentication         │  JWKS RS256 (production)                │
-│  │  (auth.py)                  │  Unverified decode (DEBUG=true)         │
-│  └──────────────┬──────────────┘  24h JWKS cache, auto-refresh          │
+│  │  5. Global Rate Limit       │  100 req/min per IP (IP-level fuse)     │
+│  │  (rate_limit.py)            │                                         │
+│  └──────────────┬──────────────┘                                         │
+│                 ▼                                                         │
+│  ┌─────────────────────────────┐                                         │
+│  │  6. SlowAPI                 │  Per-route decorator limits             │
+│  │  (SlowAPIMiddleware)        │  /chat/initialize: 10/min, etc.         │
+│  └──────────────┬──────────────┘                                         │
+│                 ▼                                                         │
+│  ┌─────────────────────────────┐                                         │
+│  │  7. Request Size Validation │  Reject body > 1MB (HTTP 413)           │
+│  │  (request_size.py)          │                                         │
+│  └──────────────┬──────────────┘                                         │
+│                 ▼                                                         │
+│  ┌─────────────────────────────┐                                         │
+│  │  8. Security Headers        │  CSP, X-Frame-Options,                  │
+│  │  (security_headers.py)      │  X-Content-Type-Options, HSTS           │
+│  └──────────────┬──────────────┘  (applied to response on way out)       │
 │                 ▼                                                         │
 │  ┌─────────────────────────────┐                                         │
 │  │  Route Handler              │  Business logic                        │
@@ -1507,6 +1935,65 @@ Send via Resend
 │  GET /ready   →  Readiness (checks Supabase, Gemini,       │
 │                             LiveKit; 503 if any down)      │
 └──────────────────────────────────────────────────────────┘
+```
+
+### 11.2 Environment Variables Reference
+
+Source of truth: `backend/config/settings.py`. Grouped by subsystem.
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│  REQUIRED (startup fails without these)                                  │
+│  ────────                                                                 │
+│  GOOGLE_API_KEY              Gemini LLM                                  │
+│  SUPABASE_URL                Supabase project URL                        │
+│  SUPABASE_ANON_KEY           Supabase anon/service key                   │
+│  SECRET_KEY                  JWT / session secret                        │
+│                                                                           │
+│  CHECKPOINTER (LangGraph conversation state)                             │
+│  ────────────                                                             │
+│  POSTGRES_CHECKPOINT_URL     Prod: use AsyncPostgresSaver (Story 9)      │
+│  DATABASE_URL                Fallback SQLite path (dev/prod fallback)    │
+│                                                                           │
+│  AUTH / CORS                                                              │
+│  ───────────                                                              │
+│  FRONTEND_URL                Primary CORS origin                         │
+│  BACKEND_URL                 Same-origin for API docs                    │
+│  ADDITIONAL_CORS_ORIGINS     Comma-separated extra origins (Vercel etc.) │
+│                                                                           │
+│  BILLING / SUBSCRIPTION                                                   │
+│  ──────────────────────                                                   │
+│  STRIPE_SECRET_KEY           Stripe API key                              │
+│  STRIPE_WEBHOOK_SECRET       Stripe webhook signature                    │
+│  STRIPE_PRICE_MONTHLY_ID     Monthly plan price ID                       │
+│  STRIPE_PRICE_ANNUAL_ID      Annual plan price ID                        │
+│  SUBSCRIPTION_GATING_ENABLED Bypass gating when false (dev)              │
+│                                                                           │
+│  CONTACTS / OUTREACH                                                      │
+│  ───────────────────                                                      │
+│  APOLLO_API_KEY              Primary contact provider                    │
+│  PROSPEO_API_KEY             Fallback contact provider                   │
+│  RESEND_API_KEY              Transactional email                         │
+│  PREDICTLEADS_API_KEY        Company + job enrichment                    │
+│                                                                           │
+│  VOICE (Akira)                                                            │
+│  ─────────────                                                            │
+│  LIVEKIT_URL                 LiveKit server URL                          │
+│  LIVEKIT_API_KEY             LiveKit API key                             │
+│  LIVEKIT_API_SECRET          LiveKit API secret                          │
+│  OPENAI_API_KEY              OpenAI Realtime API                         │
+│  AKIRA_REALTIME_MODEL        Model ID (default gpt-4o-mini-realtime)    │
+│  AKIRA_VAD_THRESHOLD         Voice-activity detection threshold          │
+│  AKIRA_VAD_PREFIX_MS         Speech prefix padding                       │
+│  AKIRA_VAD_SILENCE_MS        End-of-speech silence window                │
+│                                                                           │
+│  OBSERVABILITY                                                            │
+│  ─────────────                                                            │
+│  SENTRY_DSN_BACKEND          Backend error tracking                      │
+│  NEXT_PUBLIC_SENTRY_DSN      Frontend error tracking                     │
+│  POSTHOG_API_KEY             Product analytics                           │
+│  LANGSMITH_API_KEY           Optional workflow tracing                   │
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -1645,7 +2132,7 @@ career-advisor-bot/
 │   │   └── security_headers.py           CSP, X-Frame, HSTS
 │   ├── models/                           Pydantic schemas
 │   ├── ontologies/ (13 JSON files)       Taxonomy data
-│   ├── routes/ (18 files)                API endpoints
+│   ├── routes/ (20 files)                API endpoints
 │   │   └── See Section 6.2 for full list
 │   ├── services/ (13 domains, ~27K LOC)  Business logic
 │   ├── utils/
@@ -1813,6 +2300,10 @@ career-advisor-bot/
 | v7.4 | 2026-02-25 | App shell architecture: /app/* routing, auth modals, sidebar rewrite |
 | v8.0 | 2026-03-01 | Observability: Sentry error tracking + PostHog analytics (full-stack) |
 | v8.1 | 2026-04-04 | M2a: CV context in voice (AI-1), incremental saves (VA-2), hiring signals (HS-LITE), persist persona (SC-13) |
+| v8.2 | 2026-04-09 | Documentation alignment: three-journey model (A/B/C), A–J search pipeline in §8.5, §17 walkthrough rewritten, route count 18 → 20 (application-materials, billing) |
+| v8.3 | 2026-04-09 | Comprehensiveness pass: added §0 System Overview (business framing, personas, capabilities, non-goals), §2.5 Data Flow Hub (write/read/search/ingestion paths), §7.1b frontend component directory inventory (16 dirs), fixed §5.1 standalone list (added saved_companies_refresh) |
+| v8.4 | 2026-04-09 | Truth-check pass: checkpointer fix — SQLite is NOT the only option. LangGraph uses 3-tier fallback: Postgres (prod via POSTGRES_CHECKPOINT_URL) → SQLite (dev + prod fallback) → Memory (last resort). Updated §1, §2, §2.5.1, §9.3, and USER_FLOW.md persistence table |
+| v8.5 | 2026-04-09 | Full truth-audit sweep (7 fixes). (1) Contact waterfall reversed in 6 places — actual order is Apollo → Prospeo → LinkedIn (verified contact_service.py:196-201). (2) Middleware stack undercounted (6→8): added `SubscriptionMiddleware` + `SlowAPIMiddleware`, fixed CORS position (outermost) in §2 + §11 pipeline diagram. (3) Services §1 listed `hiring_signals` as domain — it's a standalone file; swapped in `sync/` and added standalone listing. (4) Added §11.2 Environment Variables Reference with Stripe/subscription/VAD/CORS vars previously missing. (5) Python 3.9+ → 3.11+ (venv runs 3.13). (6) Added §8.5 A–J ↔ STEP mapping table (code uses 12 STEPs, doc uses 10 blocks). (7) Typo: "StatGraph" → "StateGraph" |
 
 ### 16.1 M2a / M2b Roadmap
 
@@ -1826,18 +2317,19 @@ career-advisor-bot/
 │  ─────        ─────                                 ──────                │
 │  AI-1         CV context in voice agent prompt       DONE                 │
 │  VA-2         Incremental profile saves (voice)      DONE                 │
-│  SC-13        Persist persona + wire market view     ~40%                 │
-│  HS-LITE      Hiring signals for market view         not started          │
-│  BUG-1        Fix apply button (status + UI)         not started          │
-│  3e-14        Cover letter generation                not started          │
-│  3e-146       Resume tailoring per application       not started          │
-│  3h-1         Subscription status + middleware       not started          │
-│  3h-2         Stripe checkout integration            not started          │
+│  SC-13        Persist persona + wire market view     DONE                 │
+│  HS-LITE      Hiring signals for market view         DONE                 │
+│  BUG-1        Fix apply button (status + UI)         DONE                 │
+│  BUG-2        Voice save recovery + post-voice jobs  DONE                 │
+│  3e-14        Cover letter generation                DONE                 │
+│  3e-146       Resume tailoring per application       DONE                 │
+│  3h-1         Subscription status + middleware       DONE                 │
+│  3h-2         Stripe checkout integration            DONE                 │
 │                                                                           │
 │  Execution order:                                                         │
 │  AI-1 → VA-2 → HS-LITE → SC-13 → BUG-1 → (3e-14 + 3e-146) → 3h-1→3h-2│
-│  ═══════════════                                                          │
-│  (done)                                                                   │
+│  ════════════════════════════════════════════════════════════════════════  │
+│  (all done — M2a complete 2026-04-08)                                    │
 │                                                                           │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                     M2b — TRIAL LIFECYCLE + GEMINI MIGRATION              │
@@ -1861,7 +2353,7 @@ career-advisor-bot/
 │                                                                           │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                                                                           │
-│  PROGRESS:   ██░░░░░░░░░░░░░░  2/16 done, 3 in progress, 11 pending    │
+│  PROGRESS:   ██████████░░░░░░  10/17 done (M2a complete), 7 pending     │
 │                                                                           │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -1870,64 +2362,125 @@ career-advisor-bot/
 
 ## 17. Request Flow: Search Walkthrough
 
-```
-User: "Find me fintech startups in Amsterdam with visa sponsorship"
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 1. EXTRACTION (Gemini LLM)                                          │
-│    Raw terms: fintech, startups, Amsterdam, visa sponsorship        │
-└─────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 2. NORMALIZATION (Ontology Cache)                                    │
-│    fintech → "Financial Technology" + synonyms                      │
-│    Amsterdam → location_id with country/region metadata             │
-│    startups → company_type: "startup"                               │
-└─────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 3. CONTEXT MEMORY                                                    │
-│    Merge with existing SearchContext (accumulated constraints from   │
-│    prior turns). Profile fallback for missing preferences.          │
-└─────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 4. HYBRID ROUTING (Deterministic + LLM)                              │
-│    Intent: search_companies | Confidence: 0.92                      │
-└─────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 5. MULTI-STRATEGY SEARCH (all SQL, no vector search)                 │
-│    text_search → exact_match → fuzzy_match (+ LLM fallback if < 2) │
-│    Deduplicate → Blacklist → Graph Ranking → Tier A/B/C → Rank     │
-└─────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 6. TIERING (CompanyTieringService)                                   │
-│    Tier A: Jobs matching target_role → strong fit                   │
-│    Tier B: Jobs matching skills → potential fit                      │
-│    Tier C: Company in right industry → exploratory                  │
-└─────────────────────────────────────────────────────────────────────┘
-                                │
-                                ▼
-┌─────────────────────────────────────────────────────────────────────┐
-│ 7. ENRICHMENT + RESPONSE                                             │
-│    • Match reasons: "Your Python skills align with their stack"     │
-│    • Positioning advice: "Emphasize your payments experience"       │
-│    • Natural language summary + structured panel_data for UI        │
-└─────────────────────────────────────────────────────────────────────┘
+This walkthrough traces a single user query all the way through the
+Unified Search Pipeline (Blocks A–J, see §8.5). Chat and Browse share
+the same pipeline; only the entry adapters differ.
 
-Refinement Example:
-  Turn 1: "Show me fintech in Europe"    → execute_search → 6 companies
-  Turn 2: "Which ones are in London?"    → filter_context → 3 companies (no DB query)
-  Turn 3: "Tell me more about Wise"      → generate_response → from shown_companies
 ```
+User (chat): "Find me fintech startups in Amsterdam with visa sponsorship"
+                                │
+                                ▼
+╔═══════════════════════════════════════════════════════════════════════╗
+║ FRONT DOOR — LangGraph workflow (chat only)                             ║
+║                                                                         ║
+║  ingest_and_prepare  → user_id, session, turn state                    ║
+║  extract_and_normalize → Gemini → raw extracted terms                  ║
+║         {                                                              ║
+║           industries: ["fintech"],                                     ║
+║           company_types: ["startup"],                                  ║
+║           locations: ["Amsterdam"],                                    ║
+║           requirements: ["visa_sponsorship"]                           ║
+║         }                                                              ║
+║  decide_route → SEARCH (confidence 0.92, deterministic)                ║
+║                                                                         ║
+║  (Browse entry skips the front door: UI filters are passed directly   ║
+║   to Block A as pre-extracted canonical terms.)                       ║
+╚═══════════════════════════════════════════════════════════════════════╝
+                                │
+                                ▼
+              UNIFIED CORE SEARCH PIPELINE (Blocks A–J)
+
+┌───────────────────────────────────────────────────────────────────────┐
+│ A. NORMALIZE  ◄── Ontology Cache                                       │
+│    fintech  → "Financial Technology" (canonical id + synonyms)         │
+│    Amsterdam → location_id (country/region metadata attached)          │
+│    startup  → company_type canonical                                   │
+│    visa sponsorship → requirement flag                                 │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ B. PROFILE FALLBACK MERGE  ◄── user_profiles                           │
+│    Extracted terms WIN. Profile only fills gaps (e.g. user has         │
+│    target_role="backend engineer", salary_min, work_env_type that      │
+│    were not mentioned in this turn).                                   │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ C. EXPAND  ◄── Ontology Cache                                          │
+│    Add parent/child industries, adjacent roles, synonyms for skills    │
+│    and locations — boosts recall before SQL.                           │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ D. RETRIEVE  ◄── Ontology Translator + Supabase (jobs, companies)      │
+│    Translate canonical ids to DB category strings, build SQL WHERE,    │
+│    run multi-strategy cascade:                                         │
+│      text_search  (weight 1.0) ──► exact_match (0.9) ──► fuzzy (0.8)  │
+│    All strategies SQL — no vector retrieval.                           │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ E. POST-PROCESS                                                        │
+│    Deduplicate on company_id, merge jobs under parent companies,       │
+│    attach match reasons from the matched category keys.                │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ F. GRAPH RANKING  ◄── Knowledge Graph + Ontology Cache                 │
+│    Walk P→I, E→P, S→P edges to compute centrality boost for each      │
+│    company relative to the user's profession/industry/skills.          │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ G. BLACKLIST  ◄── company_blacklist                                    │
+│    Remove companies the user has blocked (or that the system has      │
+│    blacklisted for outreach/suppression).                              │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ H. TIERING + SCORING  ◄── user_profiles, jobs+companies,               │
+│                           HiringSignalsService, KG market_view         │
+│    Tier A: at least one job matches target_role                        │
+│    Tier B: at least one job matches skills (no role match)            │
+│    Tier C: company in right industry, no matching job                  │
+│    Composite score (0..1) = weighted sum of 8 components              │
+│    (role_match, market, location, freshness, company_fit,             │
+│     logistics, industry_depth, category).                              │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ I. FILTER                                                              │
+│    Apply hard filters: visa sponsorship required, remote/on-site,     │
+│    freshness thresholds, salary floor, etc. These never relax.        │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+┌───────────────────────────────────────────────────────────────────────┐
+│ J. LIMIT + RETURN                                                      │
+│    Order by (tier, composite_score desc), clip to limit, return to    │
+│    caller with full scoring breakdown and reasons.                     │
+└──────────────────────────────┬────────────────────────────────────────┘
+                               ▼
+╔═══════════════════════════════════════════════════════════════════════╗
+║ BACK DOOR — post-search adapters                                        ║
+║                                                                         ║
+║  /chat:   generate_response → enrich with match reasons, positioning   ║
+║           advice, and a natural-language summary + panel_data          ║
+║  /browse: pass-through to UI (already structured for card grid)        ║
+╚═══════════════════════════════════════════════════════════════════════╝
+
+Refinement Example (chat-only, short-circuits the pipeline):
+  Turn 1: "Show me fintech in Europe"  → execute_search → full A–J → 6 co
+  Turn 2: "Which ones are in London?"  → filter_context → in-memory only
+                                          (no Block D, applies Block I to
+                                           the existing result set)
+  Turn 3: "Tell me more about Wise"    → generate_response → from
+                                          shown_companies in session state
+```
+
+Parity invariant: a /browse request with the same canonical input as a
+/chat request must produce the same (ordered) result set — the only
+difference is the front-door adapter (LangGraph NLU vs UI filters) and
+the back-door adapter (natural-language enrichment vs raw card data).
 
 ---
 

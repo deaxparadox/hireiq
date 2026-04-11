@@ -1,6 +1,143 @@
 # Career Advisor Bot - User Flow
 
-> **Version:** 7.0 | **Last Updated:** March 11, 2026
+> **Version:** 8.1 | **Last Updated:** April 9, 2026
+>
+> **v8.1 truth audit fixes:** contact waterfall corrected (Apollo primary, not Prospeo);
+> Journey A gate behavior corrected (still checks gate via `getPostVoiceRoute`);
+> profile tabs corrected to Goal/Preferences/Resume/Your Persona/Private notes;
+> endpoint paths updated with `/apiv1` global prefix; `user_profiles.persona` →
+> `persona_summary_json`; `tracking_activities` → `activities`; post-voice redirect
+> points to `/app/matches` or `/app/profile?incomplete=true` (not `/app/chat`);
+> 6-factor scoring table replaced with real 8-component apply-now weights;
+> `/app/onboarding` documented as Journey A landing spot after email confirm.
+
+---
+
+## The Three Journeys to Matches
+
+> Every user reaches the Matches page through exactly one of these three journeys.
+> Any bug in onboarding maps back to one of them breaking.
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│                                                                          │
+│  JOURNEY A — NEW USER                                                    │
+│  (Personalize → Signup → CV → Voicebot → Matches)                        │
+│                                                                          │
+│  Landing                                                                 │
+│     │  click [Personalize]                                               │
+│     ▼                                                                    │
+│  Sign up modal                                                           │
+│     │  email + password                                                  │
+│     ▼                                                                    │
+│  Confirm email (Supabase verification link)                              │
+│     │                                                                    │
+│     ▼                                                                    │
+│  CV UPLOAD  ◄── MANDATORY, no skip button                                │
+│     │                                                                    │
+│     │  PDF/DOCX → Gemini parse → user_profiles                           │
+│     │    ├── resume_skills                                               │
+│     │    ├── resume_work_experience                                      │
+│     │    ├── resume_education                                            │
+│     │    └── raw_cv_text                                                 │
+│     ▼                                                                    │
+│  VOICEBOT (Akira, CV_PREFILL mode / Path B)                              │
+│     │                                                                    │
+│     │  Fewer questions — CV already has skills + experience:             │
+│     │    ├── target_role                                                 │
+│     │    ├── salary                                                      │
+│     │    └── other preferences                                           │
+│     ▼                                                                    │
+│  /app/matches   ◄── GO STRAIGHT TO MATCHES                               │
+│                     Do NOT show profile form after CV + voicebot.        │
+│                     All data already collected.                          │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  JOURNEY B — RETURNING COMPLETE USER                                     │
+│  (Login → Matches)                                                       │
+│                                                                          │
+│  Landing                                                                 │
+│     │  click [Personalize]                                               │
+│     ▼                                                                    │
+│  Login modal                                                             │
+│     │  email + password                                                  │
+│     ▼                                                                    │
+│  Gate check:                                                             │
+│     target_role  (Goal tab)  present?                                    │
+│     resume_skills (Resume tab) present?                                  │
+│     │                                                                    │
+│     │  YES to BOTH                                                       │
+│     ▼                                                                    │
+│  /app/matches   ◄── No profile screen, no voicebot                       │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────┤
+│                                                                          │
+│  JOURNEY C — RETURNING INCOMPLETE USER                                   │
+│  (Login → Profile with red fields → Matches)                             │
+│                                                                          │
+│  Landing                                                                 │
+│     │  click [Personalize]                                               │
+│     ▼                                                                    │
+│  Login modal                                                             │
+│     │  email + password                                                  │
+│     ▼                                                                    │
+│  Gate check:                                                             │
+│     target_role  present?                                                │
+│     resume_skills present?                                                │
+│     │                                                                    │
+│     │  NO — one or both missing                                          │
+│     ▼                                                                    │
+│  /app/profile?incomplete=true                                            │
+│     │                                                                    │
+│     │  Show profile form.                                                │
+│     │  Highlight missing fields in RED:                                  │
+│     │    ├── target_role (Goal tab) — if missing                         │
+│     │    └── resume_skills (Resume tab) — if missing                     │
+│     │  Do NOT launch voicebot.                                           │
+│     │                                                                    │
+│     ▼                                                                    │
+│  User fills the red fields and saves                                     │
+│     │                                                                    │
+│     ▼                                                                    │
+│  /app/matches                                                            │
+│                                                                          │
+│  NOTE: This user already uploaded CV + spoke to Akira previously.        │
+│  The data was lost because Akira didn't capture correctly, CV parsing    │
+│  missed skills, or the user manually deleted the fields.                 │
+│                                                                          │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+### Journey Matrix
+
+| Journey | Entry | Auth Action | Required Before Matches | Voicebot Mode | Profile Screen |
+|---------|-------|-------------|-------------------------|---------------|----------------|
+| **A** | [Personalize] (new) | Sign up + email confirm | CV upload (mandatory) + voicebot | CV_PREFILL (Path B) | None — skip straight to matches |
+| **B** | [Personalize] (returning) | Log in | `target_role` + `resume_skills` already set | None | None |
+| **C** | [Personalize] (returning) | Log in | `target_role` or `resume_skills` missing | None | Profile with RED fields |
+
+### The Gate
+
+```
+┌──────────────────────────────────────────────┐
+│  MATCHES GATE — profile completeness check   │
+│                                              │
+│  IF target_role  EXISTS  AND                 │
+│     resume_skills EXISTS       → /app/matches │
+│  ELSE                          → /app/profile?incomplete=true │
+│                                              │
+│  All three journeys run this gate. Journey A │
+│  checks it after voicebot finishes via       │
+│  `getPostVoiceRoute(profile)` in             │
+│  `frontend/lib/profileJourney.ts:49-51`.     │
+│  If CV + voicebot populated both fields →    │
+│  matches. If either is still empty (e.g. CV  │
+│  parse missed skills or voicebot didn't       │
+│  capture target_role) → profile with RED     │
+│  fields.                                     │
+└──────────────────────────────────────────────┘
+```
 
 ---
 
@@ -34,9 +171,12 @@
 │                                                                          │
 │  ─────────────                                                           │
 │  User Avatar ──→ Account dropdown                                        │
-│                  ├── Settings, Language, Tasks                            │
-│                  ├── Admin (if admin role)                                │
-│                  ├── Help, Upgrade plan                                   │
+│                  ├── /app/settings      — Settings page                   │
+│                  ├── /app/language      — Language picker                 │
+│                  ├── /app/tasks         — Task list                       │
+│                  ├── /app/help          — Help / support                  │
+│                  ├── /app/admin         — Admin (if admin role)           │
+│                  ├── Upgrade plan (Stripe)                                │
 │                  └── Logout / Delete Data (GDPR)                         │
 │                                                                          │
 │  MOBILE (< 768px):  Sidebar = overlay with toggle in top header          │
@@ -63,52 +203,68 @@
 │                                                                       │
 │  LANDING PAGE (/)                                                     │
 │  ├── "Never apply to a random job again"                              │
-│  ├── [Explore] → /app  │  [Personalise] → /app?view=profile         │
-│  └── Auth modals (overlay on landing):                               │
-│       ├── ?auth=login → LoginModal                                    │
-│       └── ?auth=signup → SignupModal                                  │
-│                    │                                                  │
-│                    ▼                                                  │
-│  /app (App Shell Entry)                                               │
-│  ├── Profile complete? → /app/chat                                   │
-│  └── Profile incomplete? → /app/profile                              │
-│                    │                                                  │
-│       ┌────────────┴────────────────────────┐                        │
-│       ▼                                     ▼                        │
-│  PROFILE (/app/profile)              VOICE ONBOARD (optional)        │
-│  ├── 27-field manual input           └── Talk to Akira (LiveKit)     │
-│  ├── 5 tabs (Goal · Priorities · Resume · Power Skills · Your Persona)│
-│  └── Generates persona                                               │
-│       │                                                               │
-│       ▼                                                               │
-│  MATCHES (/app/matches) ◄──► EXPLORE CHAT (/app/chat)               │
+│  ├── [Explore] → /app/chat   (works for anonymous, limited features)  │
+│  └── [Personalize] ─────────┐                                         │
+│                             ▼                                         │
+│                    Is user authenticated?                             │
+│                       │                 │                             │
+│                   NO  │                 │  YES                        │
+│                       ▼                 ▼                             │
+│                SignupModal         Gate check:                        │
+│                       │            target_role + resume_skills?       │
+│                       │                  │          │                 │
+│                       ▼                  │ YES      │ NO              │
+│              Email confirm               ▼          ▼                 │
+│                       │             /app/matches   /app/profile?      │
+│                       ▼               (B)           incomplete=true   │
+│              /app/onboarding                        (C, RED fields)   │
+│                       │                                               │
+│                       ▼                                               │
+│              CV upload (MANDATORY, no skip)                           │
+│              Gemini parse → user_profiles                             │
+│                       │                                               │
+│                       ▼                                               │
+│              Voicebot (Akira) Path B (CV_PREFILL)                     │
+│              Collects target_role, salary, preferences                │
+│                       │                                               │
+│                       ▼                                               │
+│              /app/matches    (A — straight to matches,                │
+│                               NO profile form shown)                  │
+│                       │                                               │
+│       ┌───────────────┴───────────────┐                               │
+│       ▼                               ▼                               │
+│  MATCHES (/app/matches) ◄────────► EXPLORE CHAT (/app/chat)           │
 │       │                              │                                │
 │       └──────────┬───────────────────┘                                │
 │                  ▼                                                    │
-│  SAVE COMPANIES → moves to Shortlist                                 │
+│  SAVE COMPANIES → moves to Shortlist                                  │
 │                  │                                                    │
 │                  ▼                                                    │
-│  SHORTLIST (/app/pipeline)                                            │
-│  ├── PROSPECTS (column 1)                                             │
-│  │   └── Inline jobs + status tracking                               │
-│  │        [Connect First] ──────────┐                                │
-│  │        [Apply & Track]           │                                │
-│  │                                  ▼                                │
-│  ├── CONNECT (column 2)                                               │
-│  │   └── Suggested contacts                                          │
-│  │                                  │                                │
-│  │                                  ▼                                │
-│  └── ENGAGE (column 3)                                                │
-│       └── [📧 Email] → AI-generated email draft                      │
+│  SHORTLIST (/app/pipeline) — 3-column kanban                          │
+│  ├── PROSPECTS (col 1)                                                │
+│  │   └── Inline jobs + status tracking                                │
+│  │        [Connect First] ──────────┐                                 │
+│  │        [Apply & Track]           │                                 │
+│  │                                  ▼                                 │
+│  ├── CONNECT (col 2)                                                  │
+│  │   └── Suggested contacts (Apollo → Prospeo → LinkedIn fallback)    │
+│  │                                  │                                 │
+│  │                                  ▼                                 │
+│  └── ENGAGE (col 3)                                                   │
+│       └── [Email] → AI-generated draft via Gemini                     │
 │                  │                                                    │
 │                  ▼                                                    │
 │  TRACKING (/app/tracking)                                             │
 │  ├── Overview (summary stats)                                         │
 │  ├── Activities (timeline)                                            │
-│  └── Reminders (with snooze/complete)                                │
+│  └── Reminders (snooze / complete / delete)                           │
 │                                                                       │
 └───────────────────────────────────────────────────────────────────────┘
 ```
+
+**Three-journey mapping**: the top half of this diagram is the fork described
+above in "The Three Journeys to Matches" — A, B, C. The bottom half
+(Matches → Shortlist → Tracking) is the same for all three journeys.
 
 ---
 
@@ -120,12 +276,20 @@
 - Direct link → `/auth/login` or `/auth/signup` (legacy standalone pages)
 - SignupNudgeModal (triggered when anonymous user tries to save)
 
+**Journey A landing after email confirm:** `/app/onboarding`
+(`frontend/app/app/onboarding/page.tsx`). This page wraps the mandatory
+CV upload + voicebot sequence and calls `getPostVoiceRoute(profile)` at the end
+to decide between `/app/matches` and `/app/profile?incomplete=true`.
+
 **What Happens:**
 - Landing page shows auth modals as overlays (not separate page navigation)
 - Supabase authentication (email/password)
 - Session created, JWT issued
 - Post-auth redirect to `/app` (or returnUrl if specified)
-- `/app` entry: checks profile completion → routes to `/app/profile` or `/app/chat`
+- `/app` entry uses `getAppEntryRoute(profile)` in `frontend/lib/profileJourney.ts:41-47`:
+  - No profile data at all → `/app/onboarding` (Journey A start)
+  - Profile has data AND gate fields present → `/app/matches` (Journey B)
+  - Profile has data AND gate fields missing → `/app/profile?incomplete=true` (Journey C)
 - If anonymous user signs up mid-session → session migrated to authenticated
 
 ---
@@ -134,18 +298,26 @@
 
 **Location:** `/app/profile` (ProfileModal, embedInPage=true)
 
-**Two Paths:**
-- **Manual**: 5-tab form (Goal, Priorities, Resume, Power Skills, Your Persona) + Portfolio
-- **Voice** (optional): Talk to Akira (LiveKit voice agent) for conversational profile building
+**Tabs (verified in `frontend/components/profile/ProfileModal.tsx:215-219`):**
+1. **Goal** — target role, industry, salary, availability, visa, working language
+2. **Preferences** — company types, location preferences, work environment, priorities (1-5 weighting)
+3. **Resume** — CV upload + parsed fields (name, email, education, work experience, skills, certifications)
+4. **Your Persona** — AI-generated persona summary (`persona_summary_json`)
+5. **Private notes** — personal context, constraints never shared with employers
+
+**Voicebot (Akira) entry points:**
+- **Journey A — mandatory**: triggered from `/app/onboarding` after CV upload; collects `target_role` + preferences to fill in anything CV parse missed. User cannot skip.
+- **Returning users — optional**: the "Talk to Akira" launch point inside ProfileModal is an opt-in way to re-run voice extraction.
 
 **27 Fields Across Categories:**
 
 | Category | Fields |
 |----------|--------|
-| Essential | Target role, industry, location, company type, salary, availability, visa, language |
-| Priorities | Purpose & Culture, D&I, Career Growth, Work-Life Balance, Tech Stack, Location (1-5 scale) |
+| Goal | Target role, target industry, target location, salary, availability, visa, working language |
+| Preferences | Company type, work environment, priorities (Purpose & Culture, D&I, Career Growth, WLB, Tech Stack, Location — 1-5 scale) |
 | Resume | Name, email, education, work experience, skills, certifications |
-| Power Skills | Communication style, teamwork/leadership, adaptability/creativity, personality type |
+| Your Persona | AI summary stored in `persona_summary_json` (one-click regenerate) |
+| Private notes | Personal context for job change, constraints — never shared with employers |
 
 ---
 
@@ -154,7 +326,7 @@
 **What Happens:**
 - System analyzes profile inputs
 - AI generates user persona for personalized recommendations
-- Stored in `user_profiles.persona`
+- Stored in `user_profiles.persona_summary_json` (JSONB, verified live 2026-04-01)
 
 **Used For:**
 - Match scoring
@@ -169,7 +341,7 @@
 
 **How It Works:**
 ```
-Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
+Profile criteria → DB query → 8-component composite score → Top 8-10 matches
 ```
 
 **Screen:**
@@ -192,17 +364,21 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 └──────────────────────────────────────────────────────────┘
 ```
 
-**6-Factor Scoring:**
+**Apply-Now Composite Score (8 components, 0-100):**
 
-| Factor | Weight |
-|--------|--------|
-| Industry match | 25% |
-| Location match | 15% |
-| Tech stack overlap | 15% |
-| Review scores | 10% |
-| Work environment | 10% |
-| Company maturity | 5% |
-| Base | 20% |
+Source: `backend/services/tiering/apply_now_composite_scoring.py:27-34`.
+NULL inputs default to 0.5 (neutral). If 3+ components have no usable signal, score is forced to 0.
+
+| Component | Weight | What it measures |
+|-----------|--------|------------------|
+| Role match | 25% | Target role ↔ job title overlap via ontology |
+| Market fit | 20% | Opportunity label (sweet_spot / high_leverage / competitive / …) |
+| Location match | 10% | Target location ↔ job location |
+| Freshness | 10% | Job posting recency |
+| Company fit | 10% | Company size/stage ↔ user preference |
+| Logistics | 10% | Visa sponsorship, remote, work auth compatibility |
+| Industry depth | 10% | Target industry depth match |
+| Category | 5% | PL category ↔ user's profession mapping |
 
 ---
 
@@ -372,8 +548,8 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 
 **Each status change:**
 - Updates `status_updated_at` timestamp
-- Logs activity to `tracking_activities` table
-- Persists to database via PATCH /api/companies/saved/{id}/status
+- Logs activity to `activities` table (verified live — there is no `tracking_activities` table)
+- Persists to database via PATCH `/apiv1/api/companies/saved/{id}/status`
 
 ---
 
@@ -382,13 +558,24 @@ Profile criteria → DB query → 6-factor scoring → Top 8-10 matches
 **Triggered By:** User clicks [Connect First] or [Connect Anyway]
 
 ```
-Company domain → Contact Discovery → Enrich → Display
-                        │
-       ┌────────────────┼────────────────┐
-       ▼                ▼                ▼
-  Prospeo API      Apollo API       LinkedIn
-  (primary)        (fallback)       (fallback URL)
+Company domain → Cache lookup → Contact Discovery → Enrich → Display
+                      │                │
+                 HIT  │                │ MISS
+                      ▼                │
+                 Return cached         ▼
+                                 ┌─────┴──────────┐
+                                 ▼                ▼
+                            Apollo API       Prospeo API
+                            (primary)         (fallback)
+                                 │                │
+                                 └────────┬───────┘
+                                          ▼
+                                   LinkedIn fallback
+                                   (if both empty)
 ```
+
+Cache-first: `company_contacts` table is checked before any external API call.
+Provider waterfall lives in `backend/services/contacts/contact_service.py`.
 
 **Contact Inference by Tier:**
 
@@ -514,13 +701,15 @@ Company domain → Contact Discovery → Enrich → Display
 
 ## Voice Onboarding (Akira)
 
-**Location:** Available within Profile page (optional)
+**Location:**
+- **Journey A (mandatory)**: launched automatically from `/app/onboarding` after CV upload
+- **Returning users (optional)**: "Talk to Akira" button inside ProfileModal
 
 ```
-User clicks "Talk to Akira"
+User clicks "Talk to Akira"  (or lands from /app/onboarding)
      │
      ▼
-LiveKit room created (unique per session)
+POST /apiv1/livekit/token  →  LiveKit room created (unique per session)
      │
      ▼
 Voice conversation (AkiraOnboarding + AudioVisualizer)
@@ -533,7 +722,9 @@ Voice conversation (AkiraOnboarding + AudioVisualizer)
 Profile fields saved to Supabase (user_profiles)
      │
      ▼
-User redirected to /app/chat with populated profile
+getPostVoiceRoute(profile):
+     ├── target_role + resume_skills present → /app/matches
+     └── either missing                       → /app/profile?incomplete=true
 ```
 
 **Requirements:** LiveKit + OpenAI credentials configured
@@ -577,38 +768,59 @@ Landing Page:
 
 ## Backend Endpoints
 
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
+> **Global prefix:** every route below except `/health` is mounted under `/apiv1`
+> via `api_v1_router = APIRouter(prefix="/apiv1")` in `backend/main.py:227`.
+> Full paths therefore start with `/apiv1/...`. `/health` is the one exception
+> and lives at the root for Kubernetes liveness probes.
+
+| Endpoint (after `/apiv1`) | Method | Purpose |
+|---------------------------|--------|---------|
 | `/api/companies/saved` | GET | Fetch all saved companies |
 | `/api/companies/saved/remove` | DELETE | Remove company from saved |
 | `/api/companies/saved/{id}/status` | PATCH | Update company status |
 | `/api/companies/browse` | GET | Profile-driven company matches |
-| `/api/companies/{name}/jobs` | POST | Fetch jobs for company |
-| `/api/companies/{name}/contacts` | GET | Fetch contacts (with tier) |
+| `/api/companies/{company_id}/jobs` | POST | Fetch jobs for company (UUID) |
+| `/api/companies/{company_id}/contacts` | GET | Fetch contacts (UUID, with tier) |
+| `/api/companies/by-name/{company_name}/contacts` | GET | Fallback for LLM-suggested (non-DB) companies |
 | `/api/jobs/track-intent` | POST | Log apply/connect intent |
 | `/api/jobs/connect-engage` | POST | Get networking guidance |
-| `/engage/email-draft` | POST | Generate AI email draft |
+| `/api/engage/email-draft` | POST | Generate AI email draft |
 | `/api/tracking/activities` | GET/POST | Activity timeline |
 | `/api/tracking/reminders` | GET/POST | Reminder management |
 | `/api/tracking/summary` | GET | Tracking dashboard summary |
-| `/api/livekit/token` | POST | LiveKit voice room token |
-| `/health` | GET | Liveness probe |
+| `/livekit/token` | POST | LiveKit voice room token |
+| `/profile-completeness` | GET | Gate-field + completion % check |
+| `/upload-resume` | POST | CV upload + Gemini parse → user_profiles |
+| `/chat` | POST | LangGraph workflow v3 (SSE stream) |
 | `/ready` | GET | Readiness probe |
+| `/health` (root, NOT under `/apiv1`) | GET | Liveness probe |
 
 ---
 
 ## Key Routing Rules
 
-| Scenario | Destination |
-|----------|-------------|
-| Click "Explore" on landing | `/app/chat` — Chat active |
-| Click "Personalize" (not logged in) | `?auth=login` modal on landing |
-| Click "Personalize" (logged in) | `/app/matches` — Matches active |
-| New user completes signup | Voicebot (Akira) → `/app/matches` |
-| Returning user logs in | `/app/matches` |
-| User with incomplete profile hits `/app` | `/app/profile` (forced completion) |
-| User with complete profile hits `/app` | `/app/chat` |
-| Anonymous user tries to save company | SignupNudgeModal → signup → auto-save |
+| Scenario | Destination | Journey |
+|----------|-------------|---------|
+| Click "Explore" on landing | `/app/chat` — Chat active | — |
+| Click "Personalize" (not authed) | `?auth=signup` modal on landing | — |
+| Sign up → email confirmed | `/app/onboarding` → CV (mandatory) → Voicebot (Path B) → `/app/matches` | **A** |
+| Log in, `target_role` + `resume_skills` present | `/app/matches` directly | **B** |
+| Log in, `target_role` or `resume_skills` missing | `/app/profile?incomplete=true` with RED fields → matches after fix | **C** |
+| User with complete profile hits `/app` root | `/app/matches` (via `getAppEntryRoute` gate check) | — |
+| User with no profile data hits `/app` root | `/app/onboarding` → CV + voice | **A** |
+| Anonymous user tries to save company | `SignupNudgeModal` → signup → auto-save | — |
+| Authenticated user hits `/app/matches` with missing gate fields | Redirect to `/app/profile?incomplete=true` | C fallback |
+
+### Gate Fields — `target_role` + `resume_skills`
+
+These two fields are the hard gate for Matches. Anything else missing is soft — Matches still renders, the user is simply nudged to add it via ProfileModal.
+
+| Field | Tab | Source | Populated By |
+|-------|-----|--------|--------------|
+| `target_role` | Goal | Voicebot, ProfileModal manual entry | Voicebot Path B, Form |
+| `resume_skills` | Resume | CV parse, ProfileModal skill picker | Gemini resume parser |
+
+If either is empty after onboarding, Journey C kicks in on the next login.
 
 ---
 
@@ -618,30 +830,40 @@ Landing Page:
 ┌───────────────────────────────────────────────────────────────────┐
 │                     DATA FLOW OVERVIEW                             │
 │                                                                    │
-│  NEW USER SIGNUP                                                   │
-│  ═══════════════                                                   │
+│  NEW USER SIGNUP (Journey A)                                       │
+│  ════════════════════════════                                      │
 │                                                                    │
-│  Landing → Signup Modal → Voicebot (Akira)                        │
-│                               │                                    │
-│                               ├── user_profiles (Supabase)        │
-│                               │   (name, target_role, skills,     │
-│                               │    education, preferences)         │
-│                               │                                    │
-│                               └── user_assessments (Supabase)     │
-│                                   (8 capability scores)            │
-│                               │                                    │
-│                               ▼                                    │
-│                          Matches View                              │
-│                               │                                    │
-│                               ├── Reads user_profiles              │
-│                               ├── Reads user_assessments           │
-│                               └── Queries companies + jobs         │
-│                                   (ranked by fit via tiering)      │
+│  Landing → Personalize → Signup → Email confirm                    │
+│       │                                                            │
+│       ▼                                                            │
+│  CV Upload (mandatory)                                             │
+│       │  Gemini parse → user_profiles                              │
+│       │    ├── resume_skills                                       │
+│       │    ├── resume_work_experience                              │
+│       │    ├── resume_education                                    │
+│       │    └── raw_cv_text                                         │
+│       ▼                                                            │
+│  Voicebot Akira Path B (CV_PREFILL)                                │
+│       │                                                            │
+│       ├── user_profiles (Supabase) updates:                        │
+│       │     target_role, salary, availability, visa,               │
+│       │     target_location, preferences                           │
+│       │                                                            │
+│       └── user_assessments (Supabase)                              │
+│             8 capability scores (background_assessment agent)      │
+│       │                                                            │
+│       ▼                                                            │
+│  /app/matches   (no profile screen — data already collected)       │
+│       │                                                            │
+│       ├── Reads user_profiles                                      │
+│       ├── Reads user_assessments                                   │
+│       └── Queries companies + jobs via /api/companies/browse       │
+│           (ranked by fit via CoreSearchService tiering)            │
 │                                                                    │
 │  CHAT SEARCH FLOW                                                  │
 │  ════════════════                                                  │
 │                                                                    │
-│  User Message → POST /chat                                        │
+│  User Message → POST /apiv1/chat                                   │
 │       │                                                            │
 │       ▼                                                            │
 │  LangGraph Workflow                                                │
@@ -684,7 +906,7 @@ Landing Page:
 | Profile | Supabase DB | Permanent |
 | Saved companies | Supabase DB | Permanent |
 | User settings | localStorage | Per browser |
-| Conversation state | SQLite checkpoint | Backend-managed |
+| Conversation state | LangGraph checkpoint (Postgres/SQLite/Memory) | Backend-managed |
 
 ---
 
