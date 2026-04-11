@@ -184,7 +184,7 @@ async def _run_post_session_tasks(
 
     # Session summary (lightweight: uses openai directly, stores in supabase)
     try:
-        await _persist_session_summary_lightweight(user_id, session_id, transcript_text, slog)
+        await _generate_session_summary(user_id, session_id, transcript_text, slog)
     except Exception as e:
         slog.system("session_summary_error", error=str(e))
 
@@ -193,16 +193,17 @@ async def _run_post_session_tasks(
     # Those tasks will run when the user next accesses their profile via the main backend.
 
 
-async def _persist_session_summary_lightweight(
+async def _generate_session_summary(
     user_id: str,
     session_id: str,
     transcript_text: str,
     slog: SessionLogger,
 ) -> None:
-    """Generate and store a session summary using OpenAI directly (not core.llm).
+    """Generate a session summary using OpenAI directly (not core.llm).
 
     This avoids importing the full Gemini/LangGraph stack into the voice worker.
-    Stores the summary in the user_profiles table as a simple JSON field update.
+    Summary is stored in the session log files (already flushed by this point)
+    and logged to stdout for visibility.
     """
     import openai as openai_lib
 
@@ -228,48 +229,9 @@ async def _persist_session_summary_lightweight(
     if not summary_text:
         return
 
-    # Store summary in supabase (lightweight, no graph.store dependency)
-    from agents.database import supabase_client
-    from datetime import datetime, timezone
-    import json
-
-    summary_entry = {
-        "type": "session_summary",
-        "summary": summary_text,
-        "session_id": session_id,
-        "source": "voice",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-    }
-
-    # Append to voice_session_summaries JSON array on user_profiles
-    # If the column doesn't exist, just log and move on
-    try:
-        # Read existing summaries
-        result = supabase_client.table("user_profiles").select(
-            "voice_session_summaries"
-        ).eq("user_id", user_id).execute()
-
-        existing = []
-        if result.data and result.data[0].get("voice_session_summaries"):
-            raw = result.data[0]["voice_session_summaries"]
-            if isinstance(raw, list):
-                existing = raw
-            elif isinstance(raw, str):
-                existing = json.loads(raw)
-
-        # Keep last 5 summaries
-        existing.append(summary_entry)
-        existing = existing[-5:]
-
-        supabase_client.table("user_profiles").update(
-            {"voice_session_summaries": json.dumps(existing)}
-        ).eq("user_id", user_id).execute()
-
-        slog.system("session_summary_persisted", summary_len=len(summary_text))
-    except Exception as e:
-        # Column may not exist yet -- log the summary to disk at least
-        slog.system("session_summary_db_fallback", error=str(e), summary=summary_text[:200])
-        logger.info("VOICE: session summary (not persisted to DB): %s", summary_text[:300])
+    slog.system("session_summary_generated", summary_len=len(summary_text))
+    slog.conversation_event(f"[SESSION SUMMARY]\n{summary_text}")
+    logger.info("VOICE [%s] session summary: %s", session_id[:20], summary_text[:300])
 
 
 # ---------------------------------------------------------------------------

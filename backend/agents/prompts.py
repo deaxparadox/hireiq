@@ -130,6 +130,24 @@ PRIORITIES:
 5. Keep it shorter than the first session -- about 3 minutes unless they want more.
 """
 
+COMPLETE_PROFILE_OBJECTIVE = """\
+SESSION OBJECTIVE:
+This user's required profile fields are all complete. Your role shifts from \
+data collection to career advising.
+
+WHAT TO DO:
+1. Briefly acknowledge their profile is in good shape.
+2. Ask if anything has changed recently (new target role, different salary expectations, \
+updated location preference, new deal-breakers).
+3. Offer to help with questions about the platform, their matches, or job search strategy.
+4. If they mention optional fields that are still empty (salary, skills, availability), \
+collect those naturally.
+5. If nothing needs updating, keep it brief and friendly. Don't force a long conversation.
+6. You can still collect optional fields if the conversation goes there naturally.
+
+TONE: Helpful advisor, not data collector. They've done the work -- now you're here to help.
+"""
+
 
 # ---------------------------------------------------------------------------
 # Dynamic prompt builder
@@ -214,8 +232,14 @@ def build_prompt(state: ConversationState) -> str:
     """
     from agents.conversation_state import SessionMode
 
-    # Select session objective
-    if state.session_mode == SessionMode.CV_PREFILL:
+    # If profile is already complete, use the advisor objective regardless of mode
+    if state.is_profile_complete():
+        if state.session_mode == SessionMode.RETURNING:
+            session_context = _build_session_context(state)
+            objective = RETURNING_OBJECTIVE.format(session_context=session_context)
+        else:
+            objective = COMPLETE_PROFILE_OBJECTIVE
+    elif state.session_mode == SessionMode.CV_PREFILL:
         cv_context = _build_cv_context(state)
         objective = CV_PREFILL_OBJECTIVE.format(cv_context=cv_context)
     elif state.session_mode == SessionMode.RETURNING:

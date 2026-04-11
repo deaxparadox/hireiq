@@ -126,7 +126,8 @@ async def run_background_assessment(
         payload: dict = {
             "user_id": user_id,
             **validated_scores,
-            "evidence": json.dumps(evidence) if evidence else None,
+            # NOTE: 'confidence' and 'evidence' columns do not exist in
+            # user_assessments table. Scores are stored directly.
         }
         if resume_email:
             payload["resume_email"] = resume_email
