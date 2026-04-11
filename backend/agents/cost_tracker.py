@@ -88,6 +88,20 @@ class SessionCostTracker:
         """Return True if this session has exceeded its cost cap."""
         return self.estimated_cost_usd > PER_SESSION_COST_CAP_USD
 
+    async def create_session_row(self) -> None:
+        """Create a conversation_sessions row at session start so finalize has a row to update."""
+        try:
+            from agents.database import supabase_client
+            supabase_client.table("conversation_sessions").insert({
+                "thread_id": self.session_id,
+                "user_id": self.user_id,
+                "started_at": datetime.now(timezone.utc).isoformat(),
+                "session_type": "voice",
+            }).execute()
+            logger.info("VOICE_COST: session row created session=%s", self.session_id[:20])
+        except Exception as e:
+            logger.warning("VOICE_COST: create session row failed (non-critical): %s", e)
+
     async def finalize_and_persist(self) -> None:
         """Write cost metrics to conversation_sessions at session end."""
         cost = self.estimated_cost_usd
