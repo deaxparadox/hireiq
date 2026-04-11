@@ -58,6 +58,12 @@ _(nothing currently)_
 - [ ] **#V2 Fix session summary persistence** — Summaries only go to log files, never to DB/store. RETURNING mode never activates because session_summaries is always empty. Need lightweight Supabase persistence.
 - [ ] **#V3 Wire cost tracker** — SessionCostTracker exists but is never instantiated in voice_agent.py. No cost visibility, budget gate ($1/day) is useless.
 
+### User Flow — Critical Bugs (from journey validation)
+
+- [ ] **#UF1 Journey A gate NOT bypassed** — USER_FLOW.md says post-voicebot goes straight to /app/matches, but code enforces gate check via `getPostVoiceRoute()`. If voicebot misses target_role or resume_skills, user hits profile form instead of matches.
+- [ ] **#UF2 resume_skills in OPTIONAL not REQUIRED** — Voice agent lists resume_skills as optional, but the frontend gate REQUIRES it for /app/matches. If CV parse misses skills, voice agent won't collect them either → user stuck on incomplete profile. Move resume_skills to REQUIRED_FIELDS.
+- [ ] **#UF3 SignupModal overlay not implemented** — USER_FLOW.md says signup shows as modal on landing page. Code links to `/auth/signup` as separate page. Minor UX divergence.
+
 ### Voice Agent — Remaining Polish
 
 - [ ] **Test with fresh user (no profile)** — Verify full NEW user flow end-to-end: greeting, 8 fields collected, confirmation loop, goodbye, clean exit
@@ -90,6 +96,29 @@ _(nothing currently)_
 - [ ] **Spacing scale** — No spacing tokens defined, ad-hoc padding/margins everywhere
 - [ ] **Dark mode** — Not implemented
 - [ ] **Social login** — Email/password only, no Google/LinkedIn
+
+### Cross-Connectivity — From System Reality Check
+
+- [ ] **#CC1 Shared field contract** — 4 different "required" definitions across frontend gate, backend endpoint, voice agent, and DB function. Need one source of truth.
+- [ ] **#CC2 Voice save → frontend read race condition** — Voice agent saves async, frontend reads immediately. Add retry/poll or make save synchronous.
+- [ ] **#CC3 Two different save/validation paths** — Frontend validates via ontology normalization, voice agent saves raw strings. Matching pipeline expects normalized data.
+- [ ] **#CC4 Field name translations undocumented** — current_role↔user_role, remote_preference↔work_preferences, career_priority↔6 priority columns. Silent translation bugs.
+- [ ] **#CC5 SSE endpoint no auth** — `/chat/progress/{session_id}` is public. Anyone can subscribe to any session.
+- [ ] **#CC6 LiveKit identity not validated against JWT sub** — Voice agent trusts room participant identity without verifying it matches authenticated user.
+
+### Backend — From System Reality Check
+
+- [ ] **Force-reload startup** — main.py reloads 5 modules on every startup to avoid circular imports
+- [ ] **db_auth.py print shadowing** — Global print() override disables all debugging in critical auth module
+- [ ] **Distributed rate limiting** — In-memory dict doesn't work across workers
+- [ ] **No request ID correlation** — 7 middleware layers, no tracing
+
+### Frontend — Code Quality (From Reality Check)
+
+- [ ] **Split ProfileModal.tsx** — 1,400 lines, 5 tabs, 27 fields, 6 refs in one component
+- [ ] **Split Sidebar.tsx** — 1,000+ lines handling nav, auth, profile, admin, dropdown
+- [ ] **Fix useChat.ts** — Module-level EventSource, unbounded storage, message ID collisions
+- [ ] **Company save code duplication** — Same logic in ChatInterface.tsx and DiscoverModal.tsx
 
 ---
 
