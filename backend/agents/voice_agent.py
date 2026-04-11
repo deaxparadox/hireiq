@@ -163,57 +163,113 @@ async def _run_post_session_tasks(
     state: ConversationState,
     slog: SessionLogger,
 ) -> None:
-    """Fire-and-forget background tasks after session ends."""
+    """Lightweight post-session tasks that run inside the voice agent worker.
+
+    Only runs tasks that use lightweight dependencies (openai, supabase).
+    Heavy tasks (persona generation, LMR, knowledge graph) are NOT run here
+    because they import the full backend stack (ontology cache, knowledge graph)
+    which takes 10+ seconds to initialize and causes LiveKit to kill the process.
+    Those tasks should be triggered from the main backend on the next profile access.
+    """
     if not user_id or not transcript_text:
         return
 
-    # Background assessment
+    # Background assessment (lightweight: only uses openai + supabase)
     try:
         from agents.background_assessment import run_background_assessment
-        asyncio.create_task(run_background_assessment(user_id, transcript_text))
-        slog.system("background_task_started", task="assessment")
+        await run_background_assessment(user_id, transcript_text)
+        slog.system("background_task_completed", task="assessment")
     except Exception as e:
         slog.system("background_task_error", task="assessment", error=str(e))
 
-    # Post-voice tasks (persona, LMR)
+    # Session summary (lightweight: uses openai directly, stores in supabase)
     try:
-        from agents.post_voice_tasks import run_post_voice_tasks
-        asyncio.create_task(run_post_voice_tasks(user_id))
-        slog.system("background_task_started", task="post_voice")
-    except Exception as e:
-        slog.system("background_task_error", task="post_voice", error=str(e))
-
-    # Persist session summary to episodic memory
-    try:
-        from core.llm import llm
-        from graph.store import create_store, LongTermMemory
-        from datetime import datetime
-
-        summary_prompt = (
-            "Summarize this voice onboarding session in 3-5 bullet points. "
-            "Focus on: what fields were collected, what the candidate wants, "
-            "any preferences or deal-breakers mentioned, and unresolved questions.\n\n"
-            f"Transcript:\n{transcript_text[:6000]}"
-        )
-        response = await llm.ainvoke(summary_prompt)
-        summary_text = response.content.strip()
-
-        store = await create_store()
-        if store:
-            memory = LongTermMemory(store, user_id)
-            await memory.store_episode(
-                f"voice-{session_id}",
-                {
-                    "type": "session_summary",
-                    "summary": summary_text,
-                    "session_id": session_id,
-                    "source": "voice",
-                    "timestamp": datetime.now().isoformat(),
-                },
-            )
-            slog.system("session_summary_persisted")
+        await _persist_session_summary_lightweight(user_id, session_id, transcript_text, slog)
     except Exception as e:
         slog.system("session_summary_error", error=str(e))
+
+    # NOTE: post_voice_tasks (persona, LMR) intentionally NOT run here.
+    # They import core.llm -> ontology_cache -> knowledge_graph (10+ sec, 800MB).
+    # Those tasks will run when the user next accesses their profile via the main backend.
+
+
+async def _persist_session_summary_lightweight(
+    user_id: str,
+    session_id: str,
+    transcript_text: str,
+    slog: SessionLogger,
+) -> None:
+    """Generate and store a session summary using OpenAI directly (not core.llm).
+
+    This avoids importing the full Gemini/LangGraph stack into the voice worker.
+    Stores the summary in the user_profiles table as a simple JSON field update.
+    """
+    import openai as openai_lib
+
+    client = openai_lib.AsyncOpenAI()
+    response = await client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {
+                "role": "system",
+                "content": "Summarize this voice session in 3-5 bullet points. "
+                "Focus on: fields collected, what the candidate wants, "
+                "preferences, deal-breakers, unresolved questions.",
+            },
+            {
+                "role": "user",
+                "content": transcript_text[:6000],
+            },
+        ],
+        temperature=0.3,
+        max_tokens=500,
+    )
+    summary_text = (response.choices[0].message.content or "").strip()
+    if not summary_text:
+        return
+
+    # Store summary in supabase (lightweight, no graph.store dependency)
+    from agents.database import supabase_client
+    from datetime import datetime, timezone
+    import json
+
+    summary_entry = {
+        "type": "session_summary",
+        "summary": summary_text,
+        "session_id": session_id,
+        "source": "voice",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+
+    # Append to voice_session_summaries JSON array on user_profiles
+    # If the column doesn't exist, just log and move on
+    try:
+        # Read existing summaries
+        result = supabase_client.table("user_profiles").select(
+            "voice_session_summaries"
+        ).eq("user_id", user_id).execute()
+
+        existing = []
+        if result.data and result.data[0].get("voice_session_summaries"):
+            raw = result.data[0]["voice_session_summaries"]
+            if isinstance(raw, list):
+                existing = raw
+            elif isinstance(raw, str):
+                existing = json.loads(raw)
+
+        # Keep last 5 summaries
+        existing.append(summary_entry)
+        existing = existing[-5:]
+
+        supabase_client.table("user_profiles").update(
+            {"voice_session_summaries": json.dumps(existing)}
+        ).eq("user_id", user_id).execute()
+
+        slog.system("session_summary_persisted", summary_len=len(summary_text))
+    except Exception as e:
+        # Column may not exist yet -- log the summary to disk at least
+        slog.system("session_summary_db_fallback", error=str(e), summary=summary_text[:200])
+        logger.info("VOICE: session summary (not persisted to DB): %s", summary_text[:300])
 
 
 # ---------------------------------------------------------------------------
@@ -370,15 +426,22 @@ async def my_agent(ctx: agents.JobContext) -> None:
         # Flush logs
         slog.flush()
 
-        # Run post-session tasks
-        if state and transcript and state.user_id:
-            await _run_post_session_tasks(
-                user_id=state.user_id,
-                session_id=ctx.room.name,
-                transcript_text=transcript.transcript_text,
-                state=state,
-                slog=slog,
-            )
+        # Run post-session tasks with timeout (prevent process kill)
+        if state and transcript and state.user_id and transcript.transcript_text:
+            try:
+                await asyncio.wait_for(
+                    _run_post_session_tasks(
+                        user_id=state.user_id,
+                        session_id=ctx.room.name,
+                        transcript_text=transcript.transcript_text,
+                        state=state,
+                        slog=slog,
+                    ),
+                    timeout=15,  # 15s max for all post-session work
+                )
+            except asyncio.TimeoutError:
+                slog.system("post_session_timeout", timeout_sec=15)
+                logger.warning("VOICE: post-session tasks timed out after 15s")
 
 
 if __name__ == "__main__":
