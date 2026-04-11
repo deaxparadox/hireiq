@@ -54,6 +54,7 @@ backend/agents/
   prompts.py                NEW      Prompt templates + dynamic prompt builder
   greeting.py               NEW      Greeting logic by user type
   transcript_handler.py     NEW      Transcript extraction + dedup
+  session_logger.py         NEW      Dual-stream logging (system JSONL + conversation transcript)
 
   # Keep and fix:
   database.py               FIX      Add async DB methods
@@ -332,7 +333,123 @@ Fixes: duplicate user messages in CV_PREFILL mode.
 
 ---
 
-## Module 6: voice_agent.py (rewritten entry point)
+## Module 6: session_logger.py
+
+### Purpose
+Dual-stream logging for voice sessions. Every entry tagged with session ID so system logs and conversation transcripts can be correlated.
+
+### Two Log Streams
+
+**Stream 1: System Log (structured, JSON-lines `.jsonl`)**
+Machine-parseable. For debugging agent internals, measuring success rates, finding patterns.
+
+```json
+{"sid": "voice-175...", "ts": "2026-04-11T14:23:01Z", "event": "session_start", "mode": "RETURNING", "user_id": "3cb40cf2"}
+{"sid": "voice-175...", "ts": "2026-04-11T14:23:01Z", "event": "profile_loaded", "fields_present": 8, "fields_missing": 4}
+{"sid": "voice-175...", "ts": "2026-04-11T14:23:02Z", "event": "greeting_sent", "mode": "RETURNING"}
+{"sid": "voice-175...", "ts": "2026-04-11T14:23:15Z", "event": "tool_called", "tool": "save_profile_fields", "fields": ["target_role"], "result": "success"}
+{"sid": "voice-175...", "ts": "2026-04-11T14:23:16Z", "event": "confirmation_requested", "field": "target_role", "value": "Software Engineer"}
+{"sid": "voice-175...", "ts": "2026-04-11T14:23:45Z", "event": "unclear_audio", "action": "asked_to_repeat"}
+{"sid": "voice-175...", "ts": "2026-04-11T14:24:30Z", "event": "farewell_detected", "profile_saved": true}
+{"sid": "voice-175...", "ts": "2026-04-11T14:24:32Z", "event": "session_end", "reason": "farewell", "duration_sec": 91, "fields_collected": 5, "success": true}
+```
+
+System events tracked:
+- `session_start` -- mode, user_id, participant detection result
+- `profile_loaded` -- fields present/missing count, mode decision
+- `greeting_sent` -- which greeting type was used
+- `tool_called` -- which tool, arguments, success/error result
+- `field_saved` -- which field, value (PII-masked)
+- `confirmation_requested` -- field name, proposed value
+- `confirmation_result` -- accepted / corrected / rejected
+- `unclear_audio` -- agent asked user to repeat
+- `farewell_detected` -- profile_saved state at farewell time
+- `session_end` -- reason, duration, fields collected count, success boolean
+- `error` -- error type, message, context
+
+**Stream 2: Conversation Log (human-readable `.log`)**
+For reading through conversations and debugging quality.
+
+```
+SESSION: voice-1775645629326-upj45
+USER: 3cb40cf2 (Ritesh)
+MODE: RETURNING
+STARTED: 2026-04-11T14:23:01Z
+
+[14:23:02] Akira: Welcome back, Ritesh! Last time we discussed Software Engineer roles...
+[14:23:08] User: "Yes, still looking at that"
+[14:23:10] Akira: Great. Do you have a salary range in mind?
+[14:23:15] User: "Around 80k"
+[14:23:16] Akira: I heard 80,000 -- is that your target or your minimum?
+[14:23:20] User: "That's my minimum"
+[14:23:21] Akira: Got it, minimum salary 80k. [SAVED: min_salary_fulltime=80000]
+[14:23:25] User: [unclear audio]
+[14:23:26] Akira: Sorry, I didn't catch that. Could you repeat?
+
+RESULT: 5 fields collected, profile saved
+DURATION: 91 seconds
+```
+
+Adds timestamps (current logs have none). Marks tool calls inline with `[SAVED: ...]`. Marks unclear audio.
+
+### File Output
+
+```
+backend/logs/voice_sessions/
+  20260411-142301-voice-175...-system.jsonl
+  20260411-142301-voice-175...-conversation.log
+```
+
+### Class: SessionLogger
+
+```python
+class SessionLogger:
+    """Dual-stream logger for voice sessions. All entries tagged with session_id."""
+
+    def __init__(self, session_id: str, user_id: str | None, log_dir: Path):
+        self.session_id = session_id
+        self.user_id = user_id
+        self.log_dir = log_dir
+        self._system_events: list[dict] = []
+        self._conversation_lines: list[str] = []
+        self._start_time = time.time()
+
+    def system(self, event: str, **data) -> None:
+        """Write structured JSON event to system log buffer."""
+        entry = {
+            "sid": self.session_id,
+            "ts": datetime.now(timezone.utc).isoformat(),
+            "event": event,
+            **data,
+        }
+        self._system_events.append(entry)
+        # Also emit to Python logging for stdout/Railway
+        logger.info("VOICE [%s] %s %s", self.session_id[:20], event, data or "")
+
+    def conversation(self, speaker: str, text: str) -> None:
+        """Write timestamped conversation line to transcript buffer."""
+        ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
+        self._conversation_lines.append(f"[{ts}] {speaker}: {text}")
+
+    def flush(self) -> None:
+        """Write both log files to disk. Called at session end."""
+        # Write system JSONL
+        # Write conversation log with header and summary
+```
+
+Replaces the scattered `logger.info("VOICE AGENT: ...")` calls. Python logging still gets a summary per event for stdout, but detailed session data goes to the files.
+
+### What This Enables
+
+- **Debug a bad session**: open the `.jsonl`, see exactly what happened step-by-step
+- **Measure success rate**: `grep '"success": true' *.jsonl | wc -l`
+- **Find unclear audio patterns**: `grep '"event": "unclear_audio"' *.jsonl`
+- **Read the conversation**: open the `.log`, see the human-readable flow with timestamps
+- **Correlate both streams**: same session ID prefix on both files
+
+---
+
+## Module 7: voice_agent.py (rewritten entry point)
 
 ### Purpose
 Thin orchestrator. Connects to LiveKit, sets up the session, runs watchdogs, handles cleanup.
@@ -503,23 +620,25 @@ For low-stakes fields (working_language_pref, career_priority), the agent can ba
 ## Implementation Order
 
 ### Phase 1: Foundation (do first)
-1. Create `conversation_state.py` with ConversationState class
-2. Create `prompts.py` with all prompt templates and builder
-3. Create `greeting.py` with greeting logic
-4. Create `transcript_handler.py` with dedup
+1. Create `session_logger.py` with dual-stream logging (needed by all other modules)
+2. Create `conversation_state.py` with ConversationState class
+3. Create `prompts.py` with all prompt templates and builder
+4. Create `greeting.py` with greeting logic
+5. Create `transcript_handler.py` with dedup (integrated with session_logger)
 
 ### Phase 2: Tools
-5. Create `agent_tools.py` with 3 tools
-6. Fix `database.py` with async methods
+6. Create `agent_tools.py` with 3 tools
+7. Fix `database.py` with async methods
 
 ### Phase 3: Orchestrator
-7. Rewrite `voice_agent.py` as thin orchestrator
-8. Fix `cost_tracker.py` to wire accumulators and create session row
+8. Rewrite `voice_agent.py` as thin orchestrator (wires everything together)
+9. Fix `cost_tracker.py` to wire accumulators and create session row
 
 ### Phase 4: Testing
-9. Test with a real LiveKit session -- verify greeting, confirmation flow, profile save
-10. Test returning user flow -- verify session memory, greeting context
-11. Test edge cases -- goodbye handling, unclear audio, user corrections
+10. Test with a real LiveKit session -- verify greeting, confirmation flow, profile save
+11. Test returning user flow -- verify session memory, greeting context
+12. Test edge cases -- goodbye handling, unclear audio, user corrections
+13. Compare new session logs against old logs -- verify logging quality
 
 ---
 
