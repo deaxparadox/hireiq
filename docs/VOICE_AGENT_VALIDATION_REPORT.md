@@ -1,11 +1,11 @@
-# Voice Agent Validation Report
+# Voice Agent & User Flow Validation Report
 
 Date: 2026-04-11
 Validated Against: `docs/System/ARCHITECTURE.md` (v8.3) and `docs/System/USER_FLOW.md` (v8.0)
 
 ## Method
 
-Three parallel deep-dives traced every claim in the architecture and user flow docs against the actual codebase. Checked: session modes, profile fields, gate check, navigation, assessment scoring, cost tracking, transcript logging, frontend integration, token endpoint, session memory, and the full data flow from "user clicks start" to "user lands on matches page".
+Five parallel deep-dives traced every claim in the architecture and user flow docs against the actual codebase. Checked: the three user journeys (A/B/C), session modes, profile fields, gate check logic, post-auth routing, navigation, assessment scoring, cost tracking, transcript logging, frontend integration, sidebar structure, profile completeness semantics, and the full data flow end-to-end.
 
 ---
 
@@ -285,3 +285,137 @@ Background assessment writes to `user_assessments` table. No CREATE TABLE migrat
 7. **Check user_assessments columns** -- verify all 8 dimension columns exist
 8. **Check LongTermMemory store in prod** -- verify whether persistent store is configured
 9. **Test deal_breakers end-to-end** -- run a voice session that collects deal-breakers and verify save
+
+---
+
+## 7. USER FLOW VALIDATION (Journey A / B / C)
+
+### 7.1 Journey A: New User (Signup → CV → Voicebot → Matches)
+
+| Step | USER_FLOW.md Says | Code Does | Status |
+|------|-------------------|-----------|--------|
+| Landing [Personalize] | Opens SignupModal overlay | Links to `/auth/signup` page | **DIVERGE** -- separate page, not modal overlay |
+| Signup | Email + password | Full form at `/auth/signup` | CORRECT |
+| Email confirm | Supabase verification | Supabase verification | CORRECT |
+| CV upload | Mandatory, no skip | Mandatory, button disabled until success | CORRECT |
+| Voicebot | CV_PREFILL mode | AkiraOnboarding component | CORRECT |
+| Post-voicebot | GATE BYPASSED → `/app/matches` | Gate ENFORCED via `getPostVoiceRoute()` | **CRITICAL BUG** |
+
+**Critical Bug: Gate is NOT bypassed for Journey A.**
+
+USER_FLOW.md lines 42-44 says: _"GO STRAIGHT TO MATCHES. Do NOT show profile form after CV + voicebot. All data already collected."_
+
+But `frontend/lib/profileJourney.ts` line 49-51:
+```typescript
+export function getPostVoiceRoute(profile: ProfileLike): string {
+  return canProceedToMatches(profile) ? '/app/matches' : '/app/profile?incomplete=true';
+}
+```
+
+This still checks `target_role` + `resume_skills`. If the voicebot session ends without populating both, the user gets redirected to `/app/profile?incomplete=true` instead of `/app/matches`.
+
+### 7.2 Journey B: Returning Complete User (Login → Matches)
+
+| Step | USER_FLOW.md Says | Code Does | Status |
+|------|-------------------|-----------|--------|
+| Landing [Personalize] | Opens LoginModal | Links to `/auth/login` page | DIVERGE (minor -- same endpoint) |
+| Login | Email + password | Full form at `/auth/login` | CORRECT |
+| Gate check | target_role + resume_skills present | `getAppEntryRoute()` checks via `canProceedToMatches()` | CORRECT |
+| Route | `/app/matches` | `/app/matches` | CORRECT |
+
+**Status: Working correctly.**
+
+### 7.3 Journey C: Returning Incomplete User (Login → Profile → Matches)
+
+| Step | USER_FLOW.md Says | Code Does | Status |
+|------|-------------------|-----------|--------|
+| Login | Email + password | Full form at `/auth/login` | CORRECT |
+| Gate check | target_role OR resume_skills missing | `canProceedToMatches()` returns false | CORRECT |
+| Route | `/app/profile?incomplete=true` | `/app/profile?incomplete=true` | CORRECT |
+| RED fields | target_role and/or resume_skills highlighted | `highlightRequired` flag passed to ProfileModal | CORRECT (logic present) |
+| Voicebot | NOT launched | `startWithVoice={!isIncomplete}` = false | CORRECT |
+| After save | `/app/matches` | ProfileModal redirects via `canProfileProceedToMatches()` | CORRECT |
+
+**Status: Working correctly.**
+
+### 7.4 Sidebar and App Shell
+
+| Item | USER_FLOW.md Says | Code Does | Status |
+|------|-------------------|-----------|--------|
+| Matches | `/app/matches` | Sidebar button → `/app/matches` | CORRECT |
+| Explore | `/app/chat` | Sidebar button → `/app/chat` | CORRECT |
+| Shortlist | `/app/pipeline` | Sidebar link → `/app/pipeline` (SavedCompaniesKanban) | CORRECT |
+| Tracking | `/app/tracking` | Sidebar link → `/app/tracking` (TrackingModal) | CORRECT |
+| Profile | `/app/profile` | Sidebar link → `/app/profile` (ProfileModal) | CORRECT |
+| Mobile | Overlay sidebar | Toggle in header, overlay on mobile | CORRECT |
+| Account | Dropdown menu | Settings, Language, Admin, Logout, Delete | CORRECT |
+
+### 7.5 Post-Matches Flow
+
+| Item | USER_FLOW.md Says | Code Does | Status |
+|------|-------------------|-----------|--------|
+| Save company | Bookmark icon → saved_companies | `apiClient('/api/companies/save')` | CORRECT |
+| Pipeline | 3-column kanban (Prospects / Connect / Engage) | SavedCompaniesKanban at `/app/pipeline` | CORRECT |
+| Tracking | 3-tab (Overview / Activities / Reminders) | TrackingModal at `/app/tracking` | CORRECT |
+
+---
+
+## 8. PROFILE COMPLETENESS MISMATCH
+
+### 8.1 The Core Problem: Three Different "Required" Definitions
+
+| Component | What it considers "required" | Where |
+|-----------|------------------------------|-------|
+| **Frontend gate** | `target_role` + `resume_skills` (2 fields) | `profileJourney.ts:20-22` |
+| **Backend gate endpoint** | `target_role` + `resume_skills` (2 fields) | `user_routes.py:146-190` |
+| **Voice agent** | 8 fields (name, email, role, target_role, industry, location, remote_pref, deal_breakers) | `conversation_state.py:35-44` |
+
+**`resume_skills` is in the voice agent's OPTIONAL list (line 55), not REQUIRED.**
+
+This means:
+1. Voice agent can report `is_profile_complete() = True` with all 8 required fields collected
+2. But the frontend gate still fails because `resume_skills` is missing
+3. User gets sent to `/app/profile?incomplete=true` after a "successful" voice session
+
+### 8.2 The Broken Path
+
+```
+CV Upload → resume_skills populated from Gemini parse ✓
+         → Voicebot starts in CV_PREFILL mode
+         → Agent collects target_role, industry, location, etc.
+         → Agent's is_profile_complete() = True (all 8 REQUIRED_FIELDS done)
+         → Session ends, frontend fetches profile
+         → canProceedToMatches() checks target_role ✓ AND resume_skills ✓
+         → IF CV parse worked, resume_skills exists → /app/matches ✓
+         → IF CV parse missed skills → /app/profile?incomplete=true ✗
+```
+
+The path works IF the CV parse correctly extracts `resume_skills`. But if it doesn't, the voice agent doesn't collect them either (they're optional), and the user is stuck.
+
+### 8.3 Fix
+
+Move `resume_skills` from `OPTIONAL_FIELDS` to `REQUIRED_FIELDS` in `conversation_state.py`. This way:
+- If CV parse populated skills → voice agent skips it (already present)
+- If CV parse missed skills → voice agent asks for them (now required)
+- Gate check always passes after a complete voice session
+
+---
+
+## 9. FULL ISSUE LIST (Updated)
+
+| # | Item | Category | Severity | Status |
+|---|------|----------|----------|--------|
+| **1.1** | deal_breakers/resume_skills save type | Voice agent bug | CRITICAL | Open |
+| **1.2** | Session summaries not persisted | Voice agent bug | CRITICAL | Open |
+| **1.3** | Cost tracker not instantiated | Voice agent bug | CRITICAL | Open |
+| **7.1** | Journey A gate NOT bypassed | User flow bug | CRITICAL | Open |
+| **8.1** | resume_skills in OPTIONAL not REQUIRED | Completeness mismatch | HIGH | Open |
+| **7.1b** | SignupModal overlay not implemented | UX divergence | LOW | Open |
+| 2.1 | Gate "bypassed" in docs vs enforced | Doc mismatch | MEDIUM | Open |
+| 2.2 | Post-voice tasks deferred | Doc mismatch | MEDIUM | Open |
+| 2.3 | Architecture §12 stale | Doc mismatch | LOW | Open |
+| 2.4 | 27 fields vs 16 in voice | Doc mismatch | LOW | Open |
+| 3.1-3.12 | 12 items validated as working | Working | -- | Done |
+| 4.1 | user_assessments columns | Needs verify | MEDIUM | Open |
+| 4.2 | LongTermMemory persistence | Needs verify | MEDIUM | Open |
+| 4.3 | Assessment in tiering | Needs verify | LOW | Open |
