@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Building2, Sparkles, Target } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useCompanySave } from '../../hooks/useCompanySave';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
 import OpportunityCard from '../opportunities/OpportunityCard';
@@ -16,9 +17,7 @@ import SignupNudgeModal from '../ui/SignupNudgeModal';
 import { Spinner } from '../ui/ios-spinner';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
-import { trackEvent } from '@/lib/analytics';
 import type { Company } from '../../types';
-import { deriveIndustryDisplay } from '../opportunities/industryTranslator';
 import { apiClient, ApiError } from '@/lib/apiClient';
 
 /**
@@ -130,125 +129,27 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     };
   }, [isOpen, session?.access_token]);
 
-  // Handle save/unsave company
-  // Uses requireAuth helper for consistent auth gating across the app
+  // P3.3: Save logic extracted to shared useCompanySave hook.
+  const { toggleSaveCompany } = useCompanySave({
+    savedCompanyIds,
+    setSavedCompanyIds,
+    fetchSavedCompanies,
+    analyticsExtra: { source: 'discover' },
+  });
+
   const handleSaveCompany = async (company: Company) => {
+    // Auth gating stays here: discover page shows the signup nudge modal,
+    // not a toast like chat does.
     if (!requireAuth(session, () => showNudge(NUDGE_REASONS.SAVE, company.name))) {
       return;
     }
 
-    const companyId = company.company_id || company.id || company.name;
-    const isCurrentlySaved = savedCompanyIds.includes(companyId);
-
-    try {
-      // At this point, requireAuth has validated session.access_token exists
-      const accessToken = session!.access_token;
-
-      if (isCurrentlySaved) {
-        // Unsave company
-        try {
-          await apiClient('/api/companies/saved/remove', {
-            method: 'DELETE',
-            body: JSON.stringify({
-              company_name: company.name,
-              chat_id: 'browse',
-              source: 'db',
-              company_id: company.company_id || company.id,
-            }),
-          });
-          setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
-          debugLog('❌ Unsaved company:', company.name);
-          toast.info('Company removed', `${company.name} removed from your list`);
-        } catch (error) {
-          debugError('Failed to unsave company:', error);
-          // Preserve previous behavior: best-effort local state fix for "not found".
-          if (error instanceof ApiError && String(error.message).toLowerCase().includes('not found')) {
-            setSavedCompanyIds(prev => prev.filter(id => id !== companyId));
-            toast.info('Company removed', `${company.name} removed from your list`);
-          } else {
-            await fetchSavedCompanies();
-            toast.warning('Manage in Saved', `${company.name} needs to be removed from your Saved section directly.`);
-          }
-        }
-      } else {
-        // ============================================================
-        // SAVE COMPANY FROM MATCHES/BROWSE VIEW (2026-01-22)
-        // Same data flow as ChatInterface.tsx - all tier fields required
-        // for consistent badge display in Saved/Kanban view.
-        // ============================================================
-        const saveData = {
-          company_data: {
-            name: company.name,
-            // Story 5: industry may be absent in runtime response.
-            industry: deriveIndustryDisplay(company.industry, company.categories),
-            location: company.location,
-            location_data: company.location_data || [],
-            categories: company.categories || [],
-            description: company.description,
-            website: company.website,
-            open_job_count: company.open_job_count,
-            salary_range: company.salary_range,
-            match_reasons: company.match_reasons,
-            positioning_advice: company.positioning_advice,
-            match_quality: company.match_quality,
-            tier:
-              company.tier ??
-              (company.match_quality === 'role_match'
-                ? 'A'
-                : company.match_quality === 'skills_match'
-                  ? 'B'
-                  : undefined),
-            tier_reason: company.tier_reason,
-            is_verified: company.is_verified,
-            has_matching_jobs: company.has_matching_jobs,
-            matching_job_count: company.matching_job_count,
-            matching_jobs: company.matching_jobs || [],
-            has_open_jobs: company.has_open_jobs,
-            // Career Intelligence - badge counts ("X role/skill matches")
-            role_match_job_count: company.role_match_job_count,
-            skills_match_job_count: company.skills_match_job_count,
-            source: company.source,
-            origin: company.origin || 'matches',
-          },
-          chat_id: 'browse',
-          search_context: {
-            query: 'Curated matches',
-            intent: 'browse_companies',
-            origin: 'matches',
-            filters: {}
-          },
-          status: 'interested',
-          source: 'db',
-          company_id: company.company_id || company.id
-        };
-
-        try {
-          const result: any = await apiClient('/api/companies/save', {
-            method: 'POST',
-            body: JSON.stringify(saveData),
-          });
-          if (result.action === 'updated') {
-            await fetchSavedCompanies();
-            toast.info('Already saved', `${company.name} is already in your Saved list.`);
-            trackEvent('company_saved', { already_saved: true, source: 'discover' });
-          } else {
-            setSavedCompanyIds(prev => [...prev, companyId]);
-            toast.success('Company saved', `${company.name} added to your list`);
-            trackEvent('company_saved', { already_saved: false, source: 'discover' });
-          }
-        } catch (error) {
-          debugError('Failed to save company:', error);
-          toast.error('Save failed', 'Could not save company. Please try again.');
-        }
-      }
-    } catch (error) {
-      debugError('Error saving/unsaving company:', error);
-      // P3.8: Surface ApiError details so users see the actual problem.
-      const detail = error instanceof ApiError
-        ? error.message
-        : (error instanceof Error ? error.message : 'Network or server error');
-      toast.error('Could not save company', detail);
-    }
+    await toggleSaveCompany(company, {
+      origin: 'matches',
+      chatId: 'browse',
+      searchQuery: 'Curated matches',
+      intent: 'browse_companies',
+    });
   };
 
   // Fetch curated companies from Supabase with enrichment

@@ -87,9 +87,9 @@ _(nothing currently)_
 
 - [ ] **#P2.3** Consolidate 3 profile states into single `useProfile` hook backed by SWR. Update useChat, AppShellContext, Sidebar to use it. (L)
 
-- [ ] **#P2.4** Fix `useChat.ts` state management: move module-level `progressEventSource` to useRef, add bounded message buffer (max 200), centralise storage keys. (M)
+- [x] **#P2.4** Fixed useChat state: EventSource moved to useRef, unmount cleanup added, bounded message buffer (max 200, falls back to 50 on QuotaExceeded), STORAGE_KEYS exported and used in app/layout. DONE 2026-04-12.
 
-- [ ] **#P3.3** Extract duplicate company save logic from ChatInterface.tsx and DiscoverModal.tsx into shared `useCompanySave` hook. (S)
+- [x] **#P3.3** Extracted ~215 lines of duplicate company save logic into shared `useCompanySave` hook. ChatInterface and DiscoverModal now use it. DONE 2026-04-12.
 
 - [x] **#P3.6** Removed 25 obsolete Bearer token headers across 12 frontend files. DONE 2026-04-12.
 
