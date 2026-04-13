@@ -112,6 +112,7 @@ async def run_background_assessment(
         raw = response.choices[0].message.content or "{}"
         result = json.loads(raw)
         scores = result.get("scores", {})
+        evidence = result.get("evidence", {})
         confidence = result.get("confidence", "medium")
         assessment_summary = result.get("assessment_summary", "")
 
@@ -121,11 +122,13 @@ async def run_background_assessment(
             val = scores.get(dim, 0.5)
             validated_scores[dim] = round(max(0.0, min(1.0, float(val))), 4)
 
+        # P1.5: confidence and evidence columns now exist in user_assessments
+        # (added via 20260412_add_assessment_confidence_evidence.sql).
         payload: dict = {
             "user_id": user_id,
             **validated_scores,
-            # NOTE: 'confidence' and 'evidence' columns do not exist in
-            # user_assessments table. Scores are stored directly.
+            "confidence": confidence,
+            "evidence": evidence if isinstance(evidence, dict) else {},
         }
         if resume_email:
             payload["resume_email"] = resume_email

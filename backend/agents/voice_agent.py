@@ -309,6 +309,8 @@ async def my_agent(ctx: agents.JobContext) -> None:
     slog = SessionLogger(session_id=ctx.room.name, log_dir=VOICE_SESSION_LOG_DIR)
     state: Optional[ConversationState] = None
     transcript: Optional[TranscriptHandler] = None
+    session: Optional[AgentSession] = None  # populated in try block; used in finally for usage read
+    cost_tracker = None  # populated in try block; used in finally for cost persist
 
     try:
         # 1. Connect and identify user
@@ -317,6 +319,16 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         slog.set_user_id(user_id or "anonymous")
         slog.system("session_start", user_id=(user_id or "")[:8], participant_found=bool(user_id))
+
+        # P1.4: Create cost tracker and session row so finalize_and_persist has
+        # something to update. Actual usage is pulled from session.usage at end.
+        from agents.cost_tracker import SessionCostTracker
+        cost_tracker = SessionCostTracker(
+            user_id=user_id or "anonymous",
+            session_id=ctx.room.name,
+        )
+        if user_id:
+            await cost_tracker.create_session_row()
 
         # 2. Build conversation state
         state = ConversationState(user_id=user_id, session_id=ctx.room.name)
@@ -449,6 +461,45 @@ async def my_agent(ctx: agents.JobContext) -> None:
             success=success,
             transcript_lines=transcript.line_count if transcript else 0,
         )
+
+        # P1.4: Pull usage from AgentSession and persist cost.
+        # session.usage is an AgentSessionUsage with model_usage list; each
+        # entry is an LLMModelUsage pydantic model with input/output token counts
+        # and session_duration (for RealtimeModel). We aggregate across models.
+        if cost_tracker is not None:
+            try:
+                if session is not None:
+                    try:
+                        usage = session.usage
+                        for model_usage in (usage.model_usage or []):
+                            in_tokens = getattr(model_usage, 'input_tokens', 0) or 0
+                            cached_tokens = getattr(model_usage, 'input_cached_tokens', 0) or 0
+                            out_tokens = getattr(model_usage, 'output_tokens', 0) or 0
+                            audio_dur = getattr(model_usage, 'session_duration', 0.0) or 0.0
+
+                            cost_tracker.add_input_tokens(max(in_tokens - cached_tokens, 0), cached=False)
+                            if cached_tokens:
+                                cost_tracker.add_input_tokens(cached_tokens, cached=True)
+                            cost_tracker.add_output_tokens(out_tokens)
+                            # Realtime session_duration is total two-way audio seconds.
+                            # Approximate input/output split as 50/50 for cost estimation.
+                            if audio_dur:
+                                cost_tracker.add_audio_seconds(audio_dur / 2, direction="input")
+                                cost_tracker.add_audio_seconds(audio_dur / 2, direction="output")
+                    except Exception as usage_err:
+                        slog.system("cost_usage_read_failed", error=str(usage_err))
+
+                await cost_tracker.finalize_and_persist()
+                slog.system(
+                    "cost_persisted",
+                    cost_usd=round(cost_tracker.estimated_cost_usd, 4),
+                    tokens_in=cost_tracker.input_tokens,
+                    tokens_out=cost_tracker.output_tokens,
+                    audio_sec=round(cost_tracker.audio_input_seconds + cost_tracker.audio_output_seconds, 1),
+                )
+            except Exception as cost_err:
+                slog.system("cost_finalize_failed", error=str(cost_err))
+                logger.warning("VOICE: cost finalize failed: %s", cost_err)
 
         # Flush logs
         slog.flush()
