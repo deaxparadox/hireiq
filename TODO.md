@@ -57,25 +57,25 @@ _(nothing currently)_
 
 ### Sprint 1: Make Product Work As Documented (P0 + selected P1)
 
-- [ ] **#P0.1** Move `resume_skills` from OPTIONAL_FIELDS to REQUIRED_FIELDS in `backend/agents/conversation_state.py`. Fixes Journey A failure mode. (S)
+- [x] **#P0.1** Move `resume_skills` from OPTIONAL_FIELDS to REQUIRED_FIELDS in `backend/agents/conversation_state.py`. DONE 2026-04-12.
 
-- [ ] **#P0.2** Update ARCHITECTURE.md and USER_FLOW.md to remove "gate bypass" language for Journey A. Gate is enforced -- docs should say so. (S) [DEPENDS ON: #P0.1]
+- [x] **#P0.2** Update ARCHITECTURE.md and USER_FLOW.md to remove "gate bypass" language for Journey A. DONE 2026-04-12.
 
-- [ ] **#P0.3** Add retry loop in `frontend/app/app/onboarding/page.tsx` `handleVoiceDone()` to handle voice save → frontend read race condition. (S)
+- [x] **#P0.3** Add retry loop in `frontend/app/app/onboarding/page.tsx` `handleVoiceDone()` to handle voice save → frontend read race condition. DONE 2026-04-12.
 
-- [ ] **#P0.4** Persist voice session summaries to Supabase. Create `voice_session_summaries` table, update `voice_agent.py` to write summary after session, update `conversation_state.load_session_summaries()` to query it. Activates RETURNING mode. (M)
+- [x] **#P0.4** Persist voice session summaries to Supabase. Migration + voice_agent + conversation_state updated. DONE 2026-04-12.
 
-- [ ] **#P1.4** Wire the cost tracker. Instantiate `SessionCostTracker` in `voice_agent.py`, hook into OpenAI Realtime token/audio events, call `create_session_row()` at start and `finalize_and_persist()` at end. (M)
+- [x] **#P1.4** Wire the cost tracker. Instantiated in voice_agent.py, hooks session.usage, persists on session end. DONE 2026-04-12.
 
-- [ ] **#P1.5** Sync `user_assessments` schema. Add `confidence` and `evidence` columns via migration, restore fields in `background_assessment.py` payload. (S)
+- [x] **#P1.5** Sync `user_assessments` schema. Migration adds confidence+evidence; payload restored. DONE 2026-04-12.
 
 ### Sprint 2: Security & Data Integrity (P1)
 
-- [ ] **#P1.1** Add authentication to `/chat/progress/{session_id}` SSE endpoint in `backend/routes/chat_routes.py`. Verify session_id belongs to current_user. (S)
+- [x] **#P1.1** Added auth to `/chat/progress/{session_id}` SSE endpoint with session ownership verification. DONE 2026-04-12.
 
 - [ ] **#P1.2** Validate LiveKit participant identity matches JWT sub in `voice_agent.py` `_wait_for_participant()`. Prevents saving to wrong user_id. (M)
 
-- [ ] **#P1.3** Remove `print()` shadowing in `backend/utils/db_auth.py` line 31. Replace with proper `logger.debug()` calls. (S)
+- [x] **#P1.3** Removed `print()` shadowing in `backend/utils/db_auth.py`. Now routes to logger.debug. DONE 2026-04-12.
 
 ### Sprint 2-3: Shared Contract & Data Quality (P2)
 
@@ -140,4 +140,4 @@ _(nothing currently)_
 
 ## Active Focus
 
-Starting with Sprint 1 fixes in priority order: #P0.1 → #P0.2 → #P0.3 → #P0.4 → #P1.4 → #P1.5
+Sprint 1 + selected Sprint 2 P1 fixes COMPLETE (2026-04-12). Remaining: test end-to-end, then proceed to Sprint 2-3 (P1.2 identity validation, P2.1 shared schema, P2.2 ontology normalisation, frontend refactors).
