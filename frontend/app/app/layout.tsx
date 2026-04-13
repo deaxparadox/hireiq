@@ -6,6 +6,7 @@ import Sidebar from '@/components/sidebar/Sidebar';
 import { useAuth } from '@/hooks/useAuth';
 import { STORAGE_KEYS } from '@/hooks/useChat';
 import { AppShellProvider } from '@/contexts/AppShellContext';
+import { ProfileProvider } from '@/contexts/ProfileContext';
 import { Menu, X } from 'lucide-react';
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -88,6 +89,11 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    // P2.3: ProfileProvider wraps the app shell so all components share one
+    // profile instance. Sidebar, ChatInterface, ProfileModal, and the
+    // useChat hook all read from this provider rather than fetching/storing
+    // their own copy.
+    <ProfileProvider enabled={!!user}>
     <AppShellProvider value={shellValue}>
       <div className="flex h-screen layout-background">
         {isMobile && (
@@ -140,6 +146,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </AppShellProvider>
+    </ProfileProvider>
   );
 }
 
