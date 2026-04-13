@@ -89,18 +89,40 @@ class SessionCostTracker:
         return self.estimated_cost_usd > PER_SESSION_COST_CAP_USD
 
     async def create_session_row(self) -> None:
-        """Create a conversation_sessions row at session start so finalize has a row to update."""
+        """Create a conversation_sessions row at session start so finalize has a row to update.
+
+        P1.4: If the conversation_sessions schema is missing voice columns
+        (migration 020 not yet applied), this call fails silently. We retry
+        with the minimum required columns so the row exists for the later
+        UPDATE. Once migration 020 runs, the full insert works.
+        """
+        from agents.database import supabase_client
+
+        full_payload = {
+            "thread_id": self.session_id,
+            "user_id": self.user_id,
+            "started_at": datetime.now(timezone.utc).isoformat(),
+            "session_type": "voice",
+        }
         try:
-            from agents.database import supabase_client
-            supabase_client.table("conversation_sessions").insert({
-                "thread_id": self.session_id,
-                "user_id": self.user_id,
-                "started_at": datetime.now(timezone.utc).isoformat(),
-                "session_type": "voice",
-            }).execute()
+            supabase_client.table("conversation_sessions").insert(full_payload).execute()
             logger.info("VOICE_COST: session row created session=%s", self.session_id[:20])
+            return
         except Exception as e:
-            logger.warning("VOICE_COST: create session row failed (non-critical): %s", e)
+            logger.warning(
+                "VOICE_COST: full session row insert failed (likely missing columns): %s", e
+            )
+
+        # Fallback: minimal insert without schema-dependent columns.
+        minimal_payload = {
+            "thread_id": self.session_id,
+            "user_id": self.user_id,
+        }
+        try:
+            supabase_client.table("conversation_sessions").insert(minimal_payload).execute()
+            logger.info("VOICE_COST: minimal session row created session=%s", self.session_id[:20])
+        except Exception as e:
+            logger.warning("VOICE_COST: minimal session row insert also failed: %s", e)
 
     async def finalize_and_persist(self) -> None:
         """Write cost metrics to conversation_sessions at session end."""
@@ -120,7 +142,7 @@ class SessionCostTracker:
 
         try:
             from agents.database import supabase_client
-            supabase_client.table("conversation_sessions").update({
+            result = supabase_client.table("conversation_sessions").update({
                 "voice_cost_usd": round(cost, 6),
                 "voice_duration_sec": round(duration, 1),
                 "voice_audio_in_sec": round(self.audio_input_seconds, 1),
@@ -128,6 +150,23 @@ class SessionCostTracker:
                 "voice_tokens_in": self.input_tokens,
                 "voice_tokens_out": self.output_tokens,
             }).eq("thread_id", self.session_id).execute()
+
+            # P1.4: Verify the update actually touched a row. If create_session_row
+            # failed silently (e.g. missing columns), the row won't exist and the
+            # update matches 0 rows. Log clearly so we don't think cost is persisted
+            # when it isn't.
+            rows_updated = len(result.data or [])
+            if rows_updated == 0:
+                logger.warning(
+                    "VOICE_COST: update matched 0 rows (no conversation_sessions "
+                    "row for session=%s). Run migration 020_add_voice_session_columns.sql.",
+                    self.session_id[:20],
+                )
+            else:
+                logger.info(
+                    "VOICE_COST: persisted %d row(s) for session=%s cost=$%.4f",
+                    rows_updated, self.session_id[:20], cost,
+                )
         except Exception as e:
             logger.warning("VOICE_COST: persist failed (non-critical): %s", e)
 
