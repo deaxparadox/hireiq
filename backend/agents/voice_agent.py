@@ -55,7 +55,11 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # ---------------------------------------------------------------------------
 
 REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-realtime-preview")
-VOICE = os.getenv("AKIRA_VOICE", "Shimmer")
+# OpenAI Realtime API requires lowercase voice names. Valid values:
+# 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse',
+# 'marin', 'cedar'. Anything else (e.g. 'Shimmer' with capital S) causes
+# an Invalid value error and every TTS attempt cancels.
+VOICE = os.getenv("AKIRA_VOICE", "shimmer").lower()
 VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.5"))
 VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
 VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "500"))
@@ -208,15 +212,23 @@ async def _wall_clock_watchdog(
             slog.conversation_event(f"[WALL CLOCK WARNING: {WALL_CLOCK_WARN_BEFORE}s remaining]")
 
             try:
+                # NOTE: don't pass allow_interruptions=False -- the RealtimeModel
+                # uses server-side VAD and emits a warning if we try to disable
+                # interruptions for generate_reply().
                 await session.generate_reply(
                     instructions=f"Say this to the user (naturally, in your own words): {wrap_up}",
-                    allow_interruptions=False,
                 )
-                # Give TTS time to finish speaking
-                await asyncio.sleep(8)
+                # Give TTS time to finish speaking, but bail early if the
+                # room disconnects (user closed the tab).
+                for _ in range(16):  # up to 8s in 500ms ticks
+                    if not ctx.room.isconnected():
+                        break
+                    await asyncio.sleep(0.5)
             except Exception as e:
                 logger.warning("VOICE: wall clock wrap-up message failed: %s", e)
-                await asyncio.sleep(WALL_CLOCK_WARN_BEFORE)
+                # Don't sleep WALL_CLOCK_WARN_BEFORE again -- the time already
+                # elapsed at the top of this branch; just fall through to the
+                # disconnect at the end.
         else:
             await asyncio.sleep(WALL_CLOCK_WARN_BEFORE)
     else:
@@ -441,7 +453,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         # 7. Start agent session
         greeting = build_greeting(state)
-        slog.system("greeting_sent", mode=state.session_mode.value)
+        slog.system("greeting_sent", mode=state.session_mode.value, greeting_preview=greeting[:80])
 
         await session.start(
             room=ctx.room,
@@ -457,9 +469,14 @@ async def my_agent(ctx: agents.JobContext) -> None:
             ),
         )
 
-        # Generate initial greeting reply
+        # Generate initial greeting reply.
+        # We pass the greeting verbatim as the instruction so the agent's
+        # opening line is the one we crafted in greeting.py for the user's
+        # session mode (NEW / CV_PREFILL / RETURNING). The system prompt is
+        # already loaded as the agent's instructions; this generate_reply
+        # call just tells the LLM what to say first.
         await session.generate_reply(
-            instructions=prompt,
+            instructions=f'Greet the user with this exact opener (you may rephrase very lightly to sound natural): "{greeting}"',
             allow_interruptions=True,
         )
 
