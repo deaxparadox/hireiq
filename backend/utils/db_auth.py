@@ -23,12 +23,29 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
-def _legacy_debug_print(*_args: Any, **_kwargs: Any) -> None:
-    """Suppress legacy stdout debugging in privacy-sensitive DB code paths."""
-    return None
+def _legacy_debug_print(*args: Any, **kwargs: Any) -> None:
+    """Legacy print calls are now routed to logger.debug.
+
+    P1.3: Previously this function was a no-op and the module re-bound `print`
+    to it, silencing ALL print output in this privacy-sensitive module. That
+    made production debugging impossible. We now route to logger.debug instead
+    so the calls are preserved at DEBUG level and visible when needed.
+
+    Rather than rewriting every legacy call site to use logger directly, we
+    keep the `print` shadow but route to logger.debug so output is preserved
+    in structured logs (suppressed at INFO+ by default).
+    """
+    try:
+        message = " ".join(str(a) for a in args)
+        if message:
+            logger.debug("db_auth legacy print: %s", message)
+    except Exception:
+        # Never raise from a logging shim
+        pass
 
 
-# Silence historical print-based debugging without rewriting every legacy call site.
+# P1.3: Legacy `print()` calls in this module route to logger.debug.
+# They're preserved (visible at DEBUG level) rather than silently dropped.
 print = _legacy_debug_print  # type: ignore[assignment]
 
 # TD1-4: Share a single Supabase client (and underlying httpx AsyncClient) across backend operations.

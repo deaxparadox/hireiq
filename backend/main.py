@@ -552,7 +552,7 @@ if __name__ == "__main__":
     import os
     import multiprocessing
 
-    port = int(os.getenv("PORT", 8000))
+    port = int(os.getenv("PORT", 8024))
     # Story 9: multi-worker when Postgres checkpointer is used — but single worker in DEBUG dev
     # (otherwise cpu_count()*2+1 spawns many processes and confuses local debugging).
     workers = 1

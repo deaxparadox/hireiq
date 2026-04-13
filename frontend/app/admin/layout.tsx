@@ -39,7 +39,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       try {
         const data: any = await apiClient('/user/role', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
         });
         if (data.role !== 'admin') {
           router.push('/');

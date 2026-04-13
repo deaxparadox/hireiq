@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { getLiveKitToken } from '../lib/livekitApi';
 import { useAuth } from './useAuth';
 import { debugLog, debugError } from '../lib/debugLog';
@@ -33,17 +33,31 @@ export const useLiveKit = (): UseLiveKitReturn => {
   const [isAgentSpeaking, setIsAgentSpeaking] = useState(false);
   const { session } = useAuth();
 
+  // Bug fix: prevent duplicate concurrent connect() calls. State updates are
+  // async, so two rapid clicks (or React strict mode in dev) could both pass
+  // the `if (isConnecting || isConnected) return` check before either updates
+  // state. A ref is checked synchronously and dedupes the second call.
+  const inflightConnectRef = useRef<Promise<void> | null>(null);
+  const activeRoomRef = useRef<Room | null>(null);
+
   const connect = useCallback(
     async (roomName: string) => {
-      // if (!session?.user?.email) {
-      //   const err = 'User not authenticated';
-      //   setError(err);
-      //   throw new Error(err);
-      // }
+      // Idempotency: if a connection is already in flight or established,
+      // return the in-flight promise (or no-op if already connected) instead
+      // of creating a second LiveKit room.
+      if (inflightConnectRef.current) {
+        debugLog('useLiveKit.connect: in-flight connect already pending, returning existing promise');
+        return inflightConnectRef.current;
+      }
+      if (activeRoomRef.current) {
+        debugLog('useLiveKit.connect: room already active, no-op');
+        return;
+      }
 
       setIsConnecting(true);
       setError(null);
 
+      const connectPromise = (async () => {
       try {
         if (!session?.user?.id || !session?.access_token) {
           const err = 'Please sign in to start a voice call.';
@@ -94,6 +108,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
           debugLog('Room disconnected');
           setIsConnected(false);
           setRoom(null);
+          activeRoomRef.current = null;
         });
 
         newRoom.on(RoomEvent.Reconnecting, () => {
@@ -115,6 +130,9 @@ export const useLiveKit = (): UseLiveKitReturn => {
         await newRoom.localParticipant.setMicrophoneEnabled(true);
         setIsMuted(false);
 
+        // Track the active room synchronously via ref so a second connect()
+        // call can detect it before React state updates land.
+        activeRoomRef.current = newRoom;
         setRoom(newRoom);
         setIsConnected(true);
         setError(null);
@@ -123,10 +141,18 @@ export const useLiveKit = (): UseLiveKitReturn => {
         setError(err.message || 'Failed to connect to voice call');
         setIsConnected(false);
         setRoom(null);
+        activeRoomRef.current = null;
         throw err;
       } finally {
         setIsConnecting(false);
+        // Clear the in-flight ref AFTER state updates so the next connect
+        // call sees the new state (or fresh slate on error).
+        inflightConnectRef.current = null;
       }
+      })();
+
+      inflightConnectRef.current = connectPromise;
+      return connectPromise;
     },
     [session]
   );
@@ -136,6 +162,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
       try {
         room.disconnect();
         setRoom(null);
+        activeRoomRef.current = null;
         setIsConnected(false);
         setIsMuted(false);
         setError(null);

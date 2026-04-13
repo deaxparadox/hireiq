@@ -66,7 +66,6 @@ export default function AdminUsersPage() {
       try {
         debugLog('AdminUsers: Verifying admin access...');
         const data: any = await apiClient('/user/role', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
         });
           if (data.role !== 'admin') {
             router.push('/');
@@ -92,7 +91,6 @@ export default function AdminUsersPage() {
 
     try {
       const data: any = await apiClient('/admin/users', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       // TD1-7: List endpoints return {data, count}.
       setUsers(data.data || []);
@@ -120,7 +118,6 @@ export default function AdminUsersPage() {
     try {
       await apiClient('/admin/set-role', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ target_user_id: userId, role: newRole }),
       });
       setSuccessMessage(`Role changed to ${newRole} successfully`);

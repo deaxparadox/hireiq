@@ -4,7 +4,9 @@ import React, { useState, useCallback, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Sidebar from '@/components/sidebar/Sidebar';
 import { useAuth } from '@/hooks/useAuth';
+import { STORAGE_KEYS } from '@/hooks/useChat';
 import { AppShellProvider } from '@/contexts/AppShellContext';
+import { ProfileProvider } from '@/contexts/ProfileContext';
 import { Menu, X } from 'lucide-react';
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -30,11 +32,12 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
   const handleNewChat = useCallback(() => {
     if (typeof window !== 'undefined') {
-      sessionStorage.setItem('force_new_chat', 'true');
-      localStorage.removeItem('career_advisor_session');
-      sessionStorage.removeItem('chat_session_state');
-      sessionStorage.removeItem('chat_messages');
-      sessionStorage.removeItem('chat_artifacts');
+      // P2.4: Use STORAGE_KEYS from useChat to keep this list in sync.
+      sessionStorage.setItem(STORAGE_KEYS.forceNewChat, 'true');
+      localStorage.removeItem(STORAGE_KEYS.sessionId);
+      sessionStorage.removeItem(STORAGE_KEYS.chatSessionState);
+      sessionStorage.removeItem(STORAGE_KEYS.legacyChatMessages);
+      sessionStorage.removeItem(STORAGE_KEYS.legacyChatArtifacts);
       setSessionId('');
       // Navigate and reload in one step so we don't reload the current URL before push completes
       window.location.href = '/app/chat';
@@ -86,6 +89,11 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    // P2.3: ProfileProvider wraps the app shell so all components share one
+    // profile instance. Sidebar, ChatInterface, ProfileModal, and the
+    // useChat hook all read from this provider rather than fetching/storing
+    // their own copy.
+    <ProfileProvider enabled={!!user}>
     <AppShellProvider value={shellValue}>
       <div className="flex h-screen layout-background">
         {isMobile && (
@@ -138,6 +146,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </AppShellProvider>
+    </ProfileProvider>
   );
 }
 

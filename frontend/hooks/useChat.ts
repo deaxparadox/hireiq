@@ -12,10 +12,33 @@ import type {
   Company,
 } from '../types';
 
-// EventSource reference for SSE cleanup
-let progressEventSource: EventSource | null = null;
+// P2.4: Centralised storage keys -- previously scattered across 6+ places.
+// Using STORAGE_KEYS ensures handleNewChat and other cleanups touch the
+// same set, no more orphaned entries.
+export const STORAGE_KEYS = {
+  sessionId: 'career_advisor_session',         // localStorage
+  chatSessionState: 'chat_session_state',      // sessionStorage
+  forceNewChat: 'force_new_chat',              // sessionStorage
+  // Legacy keys still cleaned up by handleNewChat; not written by current code:
+  legacyChatMessages: 'chat_messages',
+  legacyChatArtifacts: 'chat_artifacts',
+} as const;
+
+// P2.4: Bound the message buffer to prevent unbounded sessionStorage growth.
+// Conversations with hundreds of turns previously persisted everything,
+// causing the storage quota to eventually fill up and break new saves.
+// Keep the most recent N messages; older ones drop out of persistence
+// (the user can still see them in-memory until the page reloads).
+const MAX_PERSISTED_MESSAGES = 200;
 
 export const useChat = () => {
+  // P2.4: EventSource lives in a useRef instead of a module-level mutable
+  // variable. Two reasons:
+  //   1. Module-level state leaks across hook instances (multiple chat
+  //      panels rendered simultaneously would clobber each other).
+  //   2. Cleanup on unmount can now reliably close the connection -- the
+  //      module-level version had no clean unmount hook.
+  const progressEventSourceRef = useRef<EventSource | null>(null);
   // Core state
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
@@ -34,24 +57,61 @@ export const useChat = () => {
   // Track if we're in initial load vs active conversation
   const [hasInitialized, setHasInitialized] = useState(false);
 
-  // Save messages to sessionStorage (simplified - no artifacts/panel)
+  // P2.4: Save messages to sessionStorage with a bounded buffer.
+  // Long conversations were filling sessionStorage indefinitely; we now
+  // persist only the most recent MAX_PERSISTED_MESSAGES.
   useEffect(() => {
     if (messages.length > 0) {
+      const persistedMessages = messages.length > MAX_PERSISTED_MESSAGES
+        ? messages.slice(-MAX_PERSISTED_MESSAGES)
+        : messages;
       const sessionState = {
-        messages: messages,
+        messages: persistedMessages,
         sessionId: sessionId,
-        lastActivity: new Date().toISOString()
+        lastActivity: new Date().toISOString(),
+        // Mark when we truncated so a future restore can show "earlier messages elided".
+        truncated: messages.length > MAX_PERSISTED_MESSAGES,
       };
 
-      sessionStorage.setItem('chat_session_state', JSON.stringify(sessionState));
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.chatSessionState, JSON.stringify(sessionState));
+      } catch (err) {
+        // QuotaExceededError can still happen with very large messages;
+        // fall back to dropping older messages aggressively.
+        debugWarn('chat sessionStorage quota -- truncating to 50 messages');
+        try {
+          sessionStorage.setItem(
+            STORAGE_KEYS.chatSessionState,
+            JSON.stringify({ ...sessionState, messages: messages.slice(-50) }),
+          );
+        } catch (err2) {
+          debugError('Failed to persist chat session state even after truncation:', err2);
+        }
+      }
 
-      debugLog('Saved session state:', { messages: messages.length, sessionId });
+      debugLog('Saved session state:', {
+        messages: messages.length,
+        persisted: persistedMessages.length,
+        sessionId,
+      });
     }
   }, [messages, sessionId]);
 
+  // P2.4: Cleanup the SSE connection when the hook unmounts. Previously the
+  // module-level EventSource could remain open forever if the component
+  // tree was torn down mid-stream.
+  useEffect(() => {
+    return () => {
+      if (progressEventSourceRef.current) {
+        progressEventSourceRef.current.close();
+        progressEventSourceRef.current = null;
+      }
+    };
+  }, []);
+
   // PRESERVED: Your initialization logic
   useEffect(() => {
-    if (typeof window !== 'undefined' && localStorage.getItem('career_advisor_session')) {
+    if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEYS.sessionId)) {
       setCheckingExistingSession(true);
     }
     initializeConversation();
@@ -59,7 +119,7 @@ export const useChat = () => {
 
   useEffect(() => {
     if (sessionId && typeof window !== 'undefined') {
-      localStorage.setItem('career_advisor_session', sessionId);
+      localStorage.setItem(STORAGE_KEYS.sessionId, sessionId);
     }
   }, [sessionId]);
 
@@ -90,8 +150,8 @@ export const useChat = () => {
         debugLog('Session expired, refreshing conversation...');
         
         // Clear session storage and reinitialize
-        sessionStorage.removeItem('chat_session_state');
-        localStorage.removeItem('career_advisor_session');
+        sessionStorage.removeItem(STORAGE_KEYS.chatSessionState);
+        localStorage.removeItem(STORAGE_KEYS.sessionId);
         
         // Reinitialize conversation
         await initializeConversation();
@@ -114,15 +174,15 @@ export const useChat = () => {
   // Load session state from sessionStorage (simplified for inline display)
   const loadSessionFromStorage = (): Message[] => {
     debugLog('Loading session from storage...');
-    const forceNewChat = sessionStorage.getItem('force_new_chat');
+    const forceNewChat = sessionStorage.getItem(STORAGE_KEYS.forceNewChat);
     if (forceNewChat === 'true') {
       debugLog('Force new chat flag detected - skipping session restoration');
-      sessionStorage.removeItem('force_new_chat'); // Clear the flag
+      sessionStorage.removeItem(STORAGE_KEYS.forceNewChat); // Clear the flag
       return [];
     }
 
     try {
-      const savedState = sessionStorage.getItem('chat_session_state');
+      const savedState = sessionStorage.getItem(STORAGE_KEYS.chatSessionState);
 
       if (savedState) {
         const sessionState = JSON.parse(savedState);
@@ -183,7 +243,7 @@ export const useChat = () => {
       debugLog('Initializing conversation...');
       let existingSessionId = null;
       if (typeof window !== 'undefined') {
-        existingSessionId = localStorage.getItem('career_advisor_session');
+        existingSessionId = localStorage.getItem(STORAGE_KEYS.sessionId);
       }
       debugLog('Existing session from localStorage');
       
@@ -230,7 +290,7 @@ export const useChat = () => {
     } catch (error) {
       debugError('Error initializing conversation:', error);
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('career_advisor_session');
+        localStorage.removeItem(STORAGE_KEYS.sessionId);
       }
 
       // Use the new welcome message even in error case
@@ -264,9 +324,9 @@ export const useChat = () => {
   // Helper function to connect to SSE progress stream
   const connectProgressStream = (currentSessionId: string) => {
     // Clean up any existing connection
-    if (progressEventSource) {
-      progressEventSource.close();
-      progressEventSource = null;
+    if (progressEventSourceRef.current) {
+      progressEventSourceRef.current.close();
+      progressEventSourceRef.current = null;
     }
 
     // Reset progress state
@@ -276,9 +336,9 @@ export const useChat = () => {
       const sseUrl = `${API_URL}/chat/progress/${currentSessionId}`;
       debugLog('Connecting to SSE progress stream');
 
-      progressEventSource = new EventSource(sseUrl);
+      progressEventSourceRef.current = new EventSource(sseUrl);
 
-      progressEventSource.onmessage = (event) => {
+      progressEventSourceRef.current.onmessage = (event) => {
         try {
           const progressData: ProgressEvent = JSON.parse(event.data);
           debugLog('Progress event:', progressData.type);
@@ -288,9 +348,9 @@ export const useChat = () => {
           } else if (progressData.type === 'complete') {
             debugLog('Progress stream complete');
             setProgress(null);
-            if (progressEventSource) {
-              progressEventSource.close();
-              progressEventSource = null;
+            if (progressEventSourceRef.current) {
+              progressEventSourceRef.current.close();
+              progressEventSourceRef.current = null;
             }
           }
           // Ignore 'ping' events - they're just keepalives
@@ -299,11 +359,11 @@ export const useChat = () => {
         }
       };
 
-      progressEventSource.onerror = (error) => {
+      progressEventSourceRef.current.onerror = (error) => {
         debugLog('SSE connection closed or error');
-        if (progressEventSource) {
-          progressEventSource.close();
-          progressEventSource = null;
+        if (progressEventSourceRef.current) {
+          progressEventSourceRef.current.close();
+          progressEventSourceRef.current = null;
         }
       };
 
@@ -381,9 +441,9 @@ export const useChat = () => {
       setIsTyping(false);
       // Clean up SSE connection (it should have closed itself, but ensure cleanup)
       setProgress(null);
-      if (progressEventSource) {
-        progressEventSource.close();
-        progressEventSource = null;
+      if (progressEventSourceRef.current) {
+        progressEventSourceRef.current.close();
+        progressEventSourceRef.current = null;
       }
     }
   };

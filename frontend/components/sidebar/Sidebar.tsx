@@ -21,6 +21,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useProfile } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../ui/ConfirmModal';
@@ -39,7 +40,10 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpdate, onFileUpload, onNewChat }) => {
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
-  const [databaseProfile, setDatabaseProfile] = useState<Record<string, any>>({});
+  // P2.3: Read profile from the shared ProfileProvider instead of fetching here.
+  // Previously this component did its own GET /user/profile which could
+  // diverge from the chat hook's profile and the AppShell profile.
+  const { profile: databaseProfile } = useProfile();
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const profileButtonRef = useRef<HTMLAnchorElement>(null);
@@ -91,20 +95,7 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     setShowTooltip(true);
   };
 
-  const fetchDatabaseProfile = async () => {
-    if (!session?.access_token) return;
-
-    try {
-      const data: any = await apiClient('/user/profile', {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      setDatabaseProfile(data.profile || {});
-    } catch (error) {
-      debugError('Error fetching database profile:', error);
-      setDatabaseProfile({});
-    }
-  };
+  // P2.3: fetchDatabaseProfile removed -- ProfileProvider handles the fetch.
 
   const fetchUserRole = async () => {
     if (!session?.access_token) {
@@ -115,7 +106,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     try {
       const data: any = await apiClient('/user/role', {
         method: 'GET',
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       setUserRole(data.role || 'user');
     } catch (error) {
@@ -132,10 +122,10 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     router.push(Object.keys(databaseProfile).length > 0 ? getAppEntryRoute(databaseProfile) : '/app');
   };
 
-  // Fetch profile/role when user identity is known; use user id so token refresh doesn't retrigger (avoids GET /user/profile storm and 429s)
+  // P2.3: Profile is fetched once by ProfileProvider; we only need to fetch
+  // role here. Token refresh doesn't retrigger because we depend on user.id.
   useEffect(() => {
     if (session?.access_token && session?.user?.id) {
-      fetchDatabaseProfile();
       fetchUserRole();
     }
   }, [session?.user?.id]);
@@ -481,9 +471,9 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         variant="danger"
         onConfirm={async () => {
           try {
+            // P3.6: apiClient sends auth via httpOnly session cookie
             const result: any = await apiClient('/user/delete-all-data', {
               method: 'DELETE',
-              headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
             });
             {
               toast.success(

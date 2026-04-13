@@ -86,6 +86,149 @@ def _normalize_availability(value: str) -> str:
     return _AVAILABILITY_ALIASES.get(v, "")
 
 
+# P2.2: Ontology normalisation for free-text profile fields.
+# The matches search pipeline expects ontology-canonical keys for industry,
+# profession, and location. The voice agent was saving raw strings, causing
+# matches to miss when the user said "fintech" but the search expected
+# "Financial Technology". We now look up the canonical form via the ontology
+# cache before saving.
+#
+# Loaded lazily on first use to avoid the ~200ms init cost on agent startup
+# when no save has happened yet. Falls back to the raw value if the ontology
+# isn't available or doesn't contain the term -- never blocks a save.
+
+_ontology_cache = None
+_ontology_load_attempted = False
+
+
+def _get_ontology():
+    """Return the ontology cache instance, loading it lazily on first call.
+
+    Returns None if loading fails -- callers must handle that case by
+    falling back to the raw value.
+    """
+    global _ontology_cache, _ontology_load_attempted
+    if _ontology_load_attempted:
+        return _ontology_cache
+    _ontology_load_attempted = True
+    try:
+        from core.ontology_cache import get_ontology_cache
+        oc = get_ontology_cache()
+        # The cache has a lazy-init pattern; calling lookup_term triggers load.
+        if not getattr(oc, "_loaded", False):
+            try:
+                oc.load_all_ontologies()
+            except Exception as e:
+                logger.warning("P2.2: ontology load failed: %s", e)
+                return None
+        _ontology_cache = oc
+        return oc
+    except Exception as e:
+        logger.warning("P2.2: ontology cache import failed: %s", e)
+        return None
+
+
+def _normalize_with_ontology(value: str, ontology_type: str) -> str:
+    """Look up the canonical form of `value` in the given ontology.
+
+    STRICT dict-only lookup. Why not use ontology_cache.lookup_term()?
+    Because it has a built-in semantic fallback that triggers BERT
+    (all-MiniLM-L6-v2, ~500-800MB RAM, 10+ seconds to load) when the exact
+    dict match fails. In the voice worker this is catastrophic:
+      - First unknown term (e.g. "MLOps") triggers the load
+      - Memory balloons from ~200MB to ~1GB
+      - Observed live: voice-1776078308610 went from 679MB to 1034MB
+        after BERT loaded for a single "MLOps" target_role save
+
+    Instead we reach into the synonym maps the cache populated at load time
+    and return the raw value if the term isn't there. Saving raw "MLOps" is
+    better than loading BERT for every voice worker process.
+
+    Returns the canonical form if exact match found, else the trimmed raw.
+    """
+    if not value or not isinstance(value, str):
+        return ""
+    raw = value.strip()
+    if not raw:
+        return ""
+    oc = _get_ontology()
+    if oc is None:
+        return raw
+    lookup_key = raw.lower()
+    try:
+        # Bypass lookup_term() -- it calls _semantic_lookup() on miss.
+        if ontology_type == "industry":
+            result = getattr(oc, "_industry_synonyms", {}).get(lookup_key)
+        elif ontology_type == "profession":
+            result = getattr(oc, "_profession_synonyms", {}).get(lookup_key)
+        elif ontology_type == "location":
+            result = getattr(oc, "_location_synonyms", {}).get(lookup_key)
+        elif ontology_type == "skill":
+            result = getattr(oc, "_skill_synonyms", {}).get(lookup_key)
+        elif ontology_type == "education":
+            result = getattr(oc, "_education_synonyms", {}).get(lookup_key)
+        else:
+            result = None
+
+        if result and isinstance(result, dict):
+            canonical = str(result.get("canonical") or "").strip()
+            if canonical:
+                return canonical
+    except Exception as e:
+        logger.warning("P2.2: ontology lookup failed for %r (%s): %s", raw[:30], ontology_type, e)
+    return raw
+
+
+import re as _re_placeholder
+
+# LLMs sometimes leak prompt-template placeholders into tool arguments,
+# producing values like "[Your Company Type]" or "[your location]".
+# These look like real strings to the validator and get persisted to the DB,
+# then the user sees literal "[Your X]" in their profile form.
+# This regex catches the bracketed-placeholder pattern in any case.
+_PLACEHOLDER_PATTERN = _re_placeholder.compile(
+    r"^\s*\[\s*your\s+[^\]]+\]\s*$",
+    _re_placeholder.IGNORECASE,
+)
+# A few common bare phrases that look like real values but are just the LLM
+# echoing the prompt instruction back at us.
+_PLACEHOLDER_BARE_VALUES = frozenset({
+    "your name",
+    "your email",
+    "your full name",
+    "your email address",
+    "your preferred company type",
+    "your preferred location",
+    "your current role",
+    "your target role",
+    "your target industry",
+    "your availability",
+    "your visa requirement",
+    "your language preference",
+    "your target salary",
+    "your minimum salary",
+    "not specified",
+    "n/a",
+    "none",
+    "tbd",
+    "to be determined",
+})
+
+
+def _is_placeholder_value(value: Any) -> bool:
+    """True if the LLM dropped a prompt-template placeholder into the tool args."""
+    if not isinstance(value, str):
+        return False
+    stripped = value.strip()
+    if not stripped:
+        return True
+    if _PLACEHOLDER_PATTERN.match(stripped):
+        return True
+    if stripped.lower() in _PLACEHOLDER_BARE_VALUES:
+        return True
+    return False
+
+
 def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
     """Apply normalization rules to profile fields before saving."""
     clean = {}
@@ -95,6 +238,19 @@ def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
         sanitized = sanitize_value(value)
         if sanitized in (None, "", [], {}):
             continue
+        # Drop LLM-leaked placeholders like "[Your Company Type]" so they
+        # don't end up persisted as if they were real user data.
+        if _is_placeholder_value(sanitized):
+            logger.info(
+                "P0: dropping placeholder value for field=%s value=%r",
+                key, str(sanitized)[:60],
+            )
+            continue
+        # For list fields, also drop placeholder entries within the list.
+        if isinstance(sanitized, list):
+            sanitized = [v for v in sanitized if not _is_placeholder_value(v)]
+            if not sanitized:
+                continue
         clean[key] = sanitized
 
     # Normalize remote_preference
@@ -121,6 +277,19 @@ def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
             if "remote_preference" not in clean:
                 clean["remote_preference"] = remote_check
             clean.pop("target_location", None)
+
+    # P2.2: Normalise free-text fields against the ontology so the search
+    # pipeline (which expects ontology-canonical keys) can match what the
+    # voice agent saved. If the ontology doesn't have the term, the raw
+    # value is preserved -- never blocks a save.
+    if "target_role" in clean:
+        clean["target_role"] = _normalize_with_ontology(str(clean["target_role"]), "profession")
+    if "current_role" in clean:
+        clean["current_role"] = _normalize_with_ontology(str(clean["current_role"]), "profession")
+    if "target_industry" in clean:
+        clean["target_industry"] = _normalize_with_ontology(str(clean["target_industry"]), "industry")
+    if "target_location" in clean:
+        clean["target_location"] = _normalize_with_ontology(str(clean["target_location"]), "location")
 
     return clean
 
