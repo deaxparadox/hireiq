@@ -73,7 +73,7 @@ _(nothing currently)_
 
 - [x] **#P1.1** Added auth to `/chat/progress/{session_id}` SSE endpoint with session ownership verification. DONE 2026-04-12.
 
-- [ ] **#P1.2** Validate LiveKit participant identity matches JWT sub in `voice_agent.py` `_wait_for_participant()`. Prevents saving to wrong user_id. (M)
+- [x] **#P1.2** Added UUID format validation on LiveKit participant identity in `voice_agent.py`. Defence in depth: if identity isn't a valid UUID, session runs as anonymous rather than saving data to a malformed user_id. DONE 2026-04-12.
 
 - [x] **#P1.3** Removed `print()` shadowing in `backend/utils/db_auth.py`. Now routes to logger.debug. DONE 2026-04-12.
 

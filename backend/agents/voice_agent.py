@@ -84,16 +84,54 @@ def _is_farewell(text: str) -> bool:
 # Participant detection (fixes the 43% empty session problem)
 # ---------------------------------------------------------------------------
 
+import re as _re
+
+# UUID v4 pattern: 8-4-4-4-12 hex digits, version nibble = 4 (allow 1-5 for
+# forward compatibility). Supabase user IDs are UUIDs. Identity coming in via
+# LiveKit is set by our token endpoint from the authenticated user JWT
+# (livekit_routes.py line 88), so it MUST match this pattern.
+_UUID_RE = _re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    _re.IGNORECASE,
+)
+
+
+def _validate_identity(identity: Optional[str]) -> Optional[str]:
+    """Return identity if it looks like a valid Supabase user_id (UUID), else None.
+
+    P1.2: Defence in depth. The identity is already cryptographically enforced
+    by LiveKit (the token was signed by our LIVEKIT_API_SECRET with this
+    identity baked in at /livekit/token). This extra validation guards against:
+      - future changes to the token flow that accept client-supplied identities
+      - LiveKit SDK behaviour changes
+      - typos/bugs that cause malformed identities to reach the voice agent
+
+    If the identity is invalid, we treat the session as anonymous (user_id=None)
+    so no profile data is written to a malformed user_id.
+    """
+    if not identity:
+        return None
+    stripped = identity.strip()
+    if not _UUID_RE.match(stripped):
+        logger.warning(
+            "VOICE: refusing participant identity (not a valid UUID): %r",
+            stripped[:20],
+        )
+        return None
+    return stripped
+
+
 async def _wait_for_participant(ctx: agents.JobContext, timeout: float = 10) -> Optional[str]:
-    """Wait for a remote participant and return their identity (user_id).
+    """Wait for a remote participant and return their validated identity (user_id).
 
     Checks existing participants first, then waits for a new one.
-    Returns None if no participant connects within timeout.
+    Returns None if no participant connects within timeout OR if the identity
+    fails validation (P1.2).
     """
     # Check already-connected participants
     for rp in ctx.room.remote_participants.values():
         if rp.identity:
-            return rp.identity
+            return _validate_identity(rp.identity)
 
     # Wait for participant to connect
     connected = asyncio.Event()
@@ -109,7 +147,7 @@ async def _wait_for_participant(ctx: agents.JobContext, timeout: float = 10) -> 
     except asyncio.TimeoutError:
         logger.warning("VOICE: no participant connected within %.0fs", timeout)
 
-    return user_id_ref[0]
+    return _validate_identity(user_id_ref[0])
 
 
 # ---------------------------------------------------------------------------
