@@ -60,9 +60,25 @@ REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-realtime-preview")
 # 'marin', 'cedar'. Anything else (e.g. 'Shimmer' with capital S) causes
 # an Invalid value error and every TTS attempt cancels.
 VOICE = os.getenv("AKIRA_VOICE", "shimmer").lower()
-VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.5"))
-VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
-VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "500"))
+
+# VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
+# Live testing showed VAD triggering on ambient noise, cutting Akira off
+# mid-sentence and producing endless self-conversations:
+#   "Akira: Let me                   <- truncated by phantom user input
+#    Akira: So far, I've got...      <- new response to noise
+#    Akira: Got it.                  <- responding to nothing"
+#
+# Bumped to OpenAI's recommended range for normal home/office environments:
+#   THRESHOLD: 0=very sensitive, 1=very strict. 0.7 ignores moderate
+#     background noise (typing, fans, distant talking) but catches normal
+#     conversational speech.
+#   SILENCE: how long after speech stops before VAD declares "user done".
+#     800ms gives natural pauses room to breathe ("So... I'm thinking...").
+#   PREFIX: how much pre-speech audio to send. 500ms helps the model hear
+#     the start of words that begin softly.
+VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.7"))
+VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "500"))
+VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "800"))
 
 SESSION_TIMEOUT_SECONDS = 15 * 60      # 15 min hard cap
 IDLE_AFTER_SAVE_TIMEOUT = 60            # disconnect 60s after profile save
