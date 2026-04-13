@@ -85,7 +85,7 @@ _(nothing currently)_
 
 ### Sprint 3: Frontend State & Critical Fixes (P2 + selected P3)
 
-- [ ] **#P2.3** Consolidate 3 profile states into single `useProfile` hook backed by SWR. Update useChat, AppShellContext, Sidebar to use it. (L)
+- [x] **#P2.3** Created `frontend/contexts/ProfileContext.tsx` with ProfileProvider + useProfile/useProfileOptional. Wraps app/app/layout. Sidebar reads from it (no more independent fetch); ProfileModal calls refresh after save; onboarding triggers refresh after voice. Lightweight context (no SWR dep) with in-flight de-dupe. DONE 2026-04-12.
 
 - [x] **#P2.4** Fixed useChat state: EventSource moved to useRef, unmount cleanup added, bounded message buffer (max 200, falls back to 50 on QuotaExceeded), STORAGE_KEYS exported and used in app/layout. DONE 2026-04-12.
 

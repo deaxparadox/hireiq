@@ -55,7 +55,7 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # ---------------------------------------------------------------------------
 
 REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-realtime-preview")
-VOICE = os.getenv("AKIRA_VOICE", "ash")
+VOICE = os.getenv("AKIRA_VOICE", "Shimmer")
 VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.5"))
 VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
 VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "500"))

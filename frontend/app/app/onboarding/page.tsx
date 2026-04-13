@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { useProfileOptional } from '@/contexts/ProfileContext';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
@@ -17,6 +18,9 @@ const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 function OnboardingPage() {
   const router = useRouter();
   const { session, loading: authLoading } = useAuth();
+  // P2.3: Refresh the shared profile cache after voice session ends so the
+  // matches page sees fresh data without an extra fetch.
+  const profileCtx = useProfileOptional();
 
   const [step, setStep] = useState<Step>('upload');
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle');
@@ -137,6 +141,12 @@ function OnboardingPage() {
         // Otherwise keep retrying -- the async save may still be landing.
         const route = getPostVoiceRoute(lastProfile);
         if (route === '/app/matches') {
+          // P2.3: Refresh the shared profile cache so the matches page (and
+          // sidebar) sees the voice-collected data immediately.
+          if (profileCtx) {
+            profileCtx.mergeLocal(lastProfile);
+            void profileCtx.refresh();
+          }
           router.replace('/app/matches');
           return;
         }
@@ -149,7 +159,11 @@ function OnboardingPage() {
       }
     }
 
-    // After all retries, route based on the last profile we got.
+    // After all retries, push the latest profile into the shared cache and route.
+    if (profileCtx) {
+      profileCtx.mergeLocal(lastProfile);
+      void profileCtx.refresh();
+    }
     router.replace(getPostVoiceRoute(lastProfile));
   };
 

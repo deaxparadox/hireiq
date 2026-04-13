@@ -24,6 +24,7 @@ import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
 import { useAuth } from '../../hooks/useAuth';
+import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { Spinner } from '../ui/ios-spinner';
@@ -233,6 +234,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
+  // P2.3: Hook into the shared ProfileProvider to refresh the cached profile
+  // after a save. useProfileOptional returns null on public pages where the
+  // provider isn't mounted (this modal isn't rendered there, but be safe).
+  const profileCtx = useProfileOptional();
+
   const [activeTab, setActiveTab] = useState<TabKey>('essential');
   const [profileData, setProfileData] = useState<ProfileData>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -443,6 +449,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
         // Clear portfolio cache so Your Persona tab can regenerate with new profile data
         portfolioCacheClearRef.current?.clearCache?.();
+
+        // P2.3: Update the shared profile cache so the sidebar (and anything
+        // else reading useProfile) sees the new values immediately. We merge
+        // locally for instant UI feedback, then trigger a refresh to reconcile
+        // with the authoritative server state.
+        if (profileCtx) {
+          profileCtx.mergeLocal(profileData as Record<string, unknown>);
+          void profileCtx.refresh();
+        }
 
         // Notify parent
         if (onProfileUpdate) {
