@@ -1,7 +1,8 @@
 # TODO Tracker
 
-> Session tracker for ongoing work. Tasks flow: **TODO** -> **IN PROGRESS** -> **DONE**
-> Blockers noted inline with `[BLOCKED BY: #task]`
+> Task flow: **TODO** -> **IN PROGRESS** -> **DONE**
+> Priorities align with `docs/FIXES_PLAN.md` tiers (P0 → P3)
+> Blockers noted inline with `[BLOCKED BY: #id]`
 
 ---
 
@@ -9,38 +10,40 @@
 
 ### Voice Agent Rebuild (2026-04-11)
 
-- [x] **Audit voice agent** — Read all 30 session logs, identified 3% success rate, 15 critical issues across audio/transcription/conversation/state/save layers
-- [x] **Competitive analysis vs magnet.me** — Full comparison doc saved at `docs/COMPETITIVE_ANALYSIS_VS_MAGNET_ME.md`
-- [x] **Design plan** — Created `docs/VOICE_AGENT_REBUILD_PLAN.md` with modular architecture, 8 modules, 4 phases
-- [x] **Phase 1: Foundation modules**
-  - [x] `session_logger.py` — Dual-stream logging (system JSONL + conversation log)
-  - [x] `conversation_state.py` — Runtime state tracker, SessionMode enum, field tracking
-  - [x] `prompts.py` — Dynamic prompt builder, removed hallucination rules, added confirmation/clarification
-  - [x] `greeting.py` — Adaptive greetings (NEW / CV_PREFILL / RETURNING)
-  - [x] `transcript_handler.py` — LiveKit event extraction + dedup
-- [x] **Phase 2: Tools + DB**
-  - [x] `agent_tools.py` — 3 tools (get_profile_status, save_profile_fields, get_platform_info)
-  - [x] `database.py` — Added async wrappers (run_in_executor)
-- [x] **Phase 3: Orchestrator**
-  - [x] `voice_agent.py` — Rewritten as thin orchestrator (~385 lines, was 1585)
-  - [x] `cost_tracker.py` — Added create_session_row
-- [x] **Fix: Remove confidence/evidence columns** from background_assessment (don't exist in user_assessments)
-- [x] **Fix: Post-session tasks killing process** — Replaced heavy imports (ontology/knowledge graph) with lightweight OpenAI-only approach, added 15s timeout
-- [x] **Fix: DB column errors** — Removed voice_session_summaries dependency, summary goes to log files
-- [x] **Fix: Complete profile objective** — Added COMPLETE_PROFILE_OBJECTIVE prompt for users with all required fields
-- [x] **Fix: background_assessment ON CONFLICT** — Changed upsert to select-then-insert/update
-- [x] **Fix: Post-session timeout** — Split assessment/summary with 12s individual timeouts, 30s outer
-- [x] **Fix: success=False despite saved fields** — Session success = any fields collected OR profile complete
-- [x] **Fix: Unclear audio prompt** — Strengthened to "MOST IMPORTANT RULE", explicit about foreign language chars
-- [x] **Fix: save_profile_fields validation** — Only validate saved fields, not entire profile (was failing with "Invalid email format" on non-email saves)
-- [x] **Fix: Wall clock too short** — Increased NEW user cap 5min->8min, RETURN 4min->5min, agent now speaks wrap-up before disconnect
-- [x] **Enhancement: Natural reactions** — Agent now uses "Oh nice!", "Ah interesting", etc. instead of being robotic
+- [x] Audited 30 real voice sessions, identified 3% success rate
+- [x] Created rebuild plan at `docs/VOICE_AGENT_REBUILD_PLAN.md`
+- [x] Rebuilt voice agent with modular architecture (9 files, was 1 monolith)
+- [x] `session_logger.py` -- dual-stream logging (JSONL + conversation log)
+- [x] `conversation_state.py` -- runtime state tracker, SessionMode enum
+- [x] `prompts.py` -- dynamic prompt builder with confirmation rules
+- [x] `greeting.py` -- adaptive greetings (NEW / CV_PREFILL / RETURNING)
+- [x] `transcript_handler.py` -- event extraction + dedup
+- [x] `agent_tools.py` -- 3 tools (get_profile_status, save_profile_fields, get_platform_info)
+- [x] `database.py` -- added async wrappers
+- [x] `cost_tracker.py` -- added `create_session_row()` method
+- [x] Model switch: gpt-4o-mini-realtime-preview -> gpt-4o-realtime-preview
+- [x] Voice switch: marin -> ash
+- [x] Fixed: background_assessment ON CONFLICT error (select-then-insert pattern)
+- [x] Fixed: post-session tasks killing process (lightweight OpenAI-only approach)
+- [x] Fixed: DB column errors (confidence, evidence, voice_session_summaries)
+- [x] Fixed: `save_profile_fields` validating entire profile instead of saved fields
+- [x] Fixed: wall clock cap (5min -> 8min for new, added verbal wrap-up)
+- [x] Added: COMPLETE_PROFILE_OBJECTIVE for users with full profiles
+- [x] Added: natural reactions ("Oh nice!", "Ah interesting") to agent tone
 
-### Security Fixes Review (2026-04-11)
+### Analysis & Documentation (2026-04-11)
 
-- [x] **Reviewed IMPLEMENTED_SECURITY_FIXES_2026-04-10.md** — 10 fix areas confirmed deployed
-- [x] **Reviewed AUDIT_VALIDATION_AND_LAUNCH_PLAN.md** — 12 findings validated
-- [x] **Checked remaining items** — DEBUG=false safe (startup guard), 23 dead bearer headers, stale admin-guard import, RLS migration applied
+- [x] Voice agent validation report: `docs/VOICE_AGENT_VALIDATION_REPORT.md`
+- [x] Competitive analysis vs magnet.me: `docs/COMPETITIVE_ANALYSIS_VS_MAGNET_ME.md`
+- [x] System reality check (full stack): `docs/SYSTEM_REALITY_CHECK.md`
+- [x] Documentation drift report (client-facing): `docs/DOCUMENTATION_DRIFT_REPORT.md`
+- [x] Comprehensive fix plan: `docs/FIXES_PLAN.md`
+
+### Security Review (2026-04-10)
+
+- [x] Reviewed IMPLEMENTED_SECURITY_FIXES -- 10 fix areas confirmed deployed
+- [x] Reviewed AUDIT_VALIDATION_AND_LAUNCH_PLAN -- 12 findings validated
+- [x] Checked remaining items -- DEBUG guard safe, identified 23 dead bearer headers
 
 ---
 
@@ -52,78 +55,89 @@ _(nothing currently)_
 
 ## TODO
 
-### Voice Agent — Critical Bugs (from validation report)
+### Sprint 1: Make Product Work As Documented (P0 + selected P1)
 
-- [ ] **#V1 Fix deal_breakers/resume_skills save** — Function accepts str, LLM may pass list. Ensure both types handled. deal_breakers is REQUIRED field that agent can't reliably save.
-- [ ] **#V2 Fix session summary persistence** — Summaries only go to log files, never to DB/store. RETURNING mode never activates because session_summaries is always empty. Need lightweight Supabase persistence.
-- [ ] **#V3 Wire cost tracker** — SessionCostTracker exists but is never instantiated in voice_agent.py. No cost visibility, budget gate ($1/day) is useless.
+- [ ] **#P0.1** Move `resume_skills` from OPTIONAL_FIELDS to REQUIRED_FIELDS in `backend/agents/conversation_state.py`. Fixes Journey A failure mode. (S)
 
-### User Flow — Critical Bugs (from journey validation)
+- [ ] **#P0.2** Update ARCHITECTURE.md and USER_FLOW.md to remove "gate bypass" language for Journey A. Gate is enforced -- docs should say so. (S) [DEPENDS ON: #P0.1]
 
-- [ ] **#UF1 Journey A gate NOT bypassed** — USER_FLOW.md says post-voicebot goes straight to /app/matches, but code enforces gate check via `getPostVoiceRoute()`. If voicebot misses target_role or resume_skills, user hits profile form instead of matches.
-- [ ] **#UF2 resume_skills in OPTIONAL not REQUIRED** — Voice agent lists resume_skills as optional, but the frontend gate REQUIRES it for /app/matches. If CV parse misses skills, voice agent won't collect them either → user stuck on incomplete profile. Move resume_skills to REQUIRED_FIELDS.
-- [ ] **#UF3 SignupModal overlay not implemented** — USER_FLOW.md says signup shows as modal on landing page. Code links to `/auth/signup` as separate page. Minor UX divergence.
+- [ ] **#P0.3** Add retry loop in `frontend/app/app/onboarding/page.tsx` `handleVoiceDone()` to handle voice save → frontend read race condition. (S)
 
-### Voice Agent — Remaining Polish
+- [ ] **#P0.4** Persist voice session summaries to Supabase. Create `voice_session_summaries` table, update `voice_agent.py` to write summary after session, update `conversation_state.load_session_summaries()` to query it. Activates RETURNING mode. (M)
 
-- [ ] **Test with fresh user (no profile)** — Verify full NEW user flow end-to-end: greeting, 8 fields collected, confirmation loop, goodbye, clean exit
-- [ ] **Test returning user with session memory** — Verify RETURNING mode triggers after #V2 is fixed
-- [ ] **Verify user_assessments table columns** — Table exists but column schema may be stale (confidence/evidence removed from code but may still exist in DB)
+- [ ] **#P1.4** Wire the cost tracker. Instantiate `SessionCostTracker` in `voice_agent.py`, hook into OpenAI Realtime token/audio events, call `create_session_row()` at start and `finalize_and_persist()` at end. (M)
 
-### Voice Agent — Documentation Fixes
+- [ ] **#P1.5** Sync `user_assessments` schema. Add `confidence` and `evidence` columns via migration, restore fields in `background_assessment.py` payload. (S)
 
-- [ ] **Update ARCHITECTURE.md §12** — Currently references old monolithic structure. Need to document modular architecture, 3 tools, dynamic prompts, session logger
-- [ ] **Update USER_FLOW.md** — Fix: gate is enforced not bypassed for Journey A. Clarify voice collects 16 fields not 27 (11 are form-only by design)
-- [ ] **Document post-voice tasks deferral** — Persona/LMR not run in voice worker (too heavy). Need to explain where they run instead
+### Sprint 2: Security & Data Integrity (P1)
 
-### Voice Agent — Known Gaps
+- [ ] **#P1.1** Add authentication to `/chat/progress/{session_id}` SSE endpoint in `backend/routes/chat_routes.py`. Verify session_id belongs to current_user. (S)
 
-- [ ] **Session memory persistence** — InMemoryStore doesn't persist across restarts. Blocked until #V2 is fixed. [BLOCKED BY: #V2]
-- [ ] **Post-voice tasks (persona, LMR)** — Currently skipped in voice worker to avoid heavy imports. Need a mechanism to trigger these from the main backend after voice session
-- [ ] **Cost tracker accumulators** — Need to hook into RealtimeModel events. [BLOCKED BY: #V3]
-- [ ] **Frontend voice tests** — Zero test coverage for useLiveKit, AkiraOnboarding, AudioVisualizer, FluidOrb
+- [ ] **#P1.2** Validate LiveKit participant identity matches JWT sub in `voice_agent.py` `_wait_for_participant()`. Prevents saving to wrong user_id. (M)
 
-### Frontend — From Competitive Analysis
+- [ ] **#P1.3** Remove `print()` shadowing in `backend/utils/db_auth.py` line 31. Replace with proper `logger.debug()` calls. (S)
 
-- [ ] **Page transition animations** — Zero route transitions, pages swap with hard cuts
-- [ ] **Next.js middleware.ts** — No auth middleware, pages flash unauthorized content
-- [ ] **Replace generic error messages** — "Something went wrong" in 3+ locations, need specific messages
-- [ ] **Skeleton loading screens** — All loading states are spinners, no content placeholders
-- [ ] **Consolidate profile state** — 3 separate profile states that diverge (useChat, AppShell, Sidebar)
-- [ ] **API caching** — No SWR/react-query, every page re-fetches
-- [ ] **Dead bearer token cleanup** — 23 occurrences across 13 frontend files
-- [ ] **Design token enforcement** — 73 hardcoded hex colors bypass the token system
-- [ ] **Spacing scale** — No spacing tokens defined, ad-hoc padding/margins everywhere
-- [ ] **Dark mode** — Not implemented
-- [ ] **Social login** — Email/password only, no Google/LinkedIn
+### Sprint 2-3: Shared Contract & Data Quality (P2)
 
-### Cross-Connectivity — From System Reality Check
+- [ ] **#P2.1** Create `backend/models/profile_schema.py` with canonical REQUIRED_FOR_MATCHES, REQUIRED_FOR_FULL_PROFILE, OPTIONAL_FIELDS lists. Update frontend, backend endpoint, voice agent to all import from this single source. (M) [DEPENDS ON: #P0.1]
 
-- [ ] **#CC1 Shared field contract** — 4 different "required" definitions across frontend gate, backend endpoint, voice agent, and DB function. Need one source of truth.
-- [ ] **#CC2 Voice save → frontend read race condition** — Voice agent saves async, frontend reads immediately. Add retry/poll or make save synchronous.
-- [ ] **#CC3 Two different save/validation paths** — Frontend validates via ontology normalization, voice agent saves raw strings. Matching pipeline expects normalized data.
-- [ ] **#CC4 Field name translations undocumented** — current_role↔user_role, remote_preference↔work_preferences, career_priority↔6 priority columns. Silent translation bugs.
-- [ ] **#CC5 SSE endpoint no auth** — `/chat/progress/{session_id}` is public. Anyone can subscribe to any session.
-- [ ] **#CC6 LiveKit identity not validated against JWT sub** — Voice agent trusts room participant identity without verifying it matches authenticated user.
+- [ ] **#P2.2** Add ontology normalisation to voice agent save path. `backend/agents/agent_tools.py` `_normalize_fields()` should normalise target_role, target_industry, target_location through ontology cache like the main backend does. (M)
 
-### Backend — From System Reality Check
+### Sprint 3: Frontend State & Critical Fixes (P2 + selected P3)
 
-- [ ] **Force-reload startup** — main.py reloads 5 modules on every startup to avoid circular imports
-- [ ] **db_auth.py print shadowing** — Global print() override disables all debugging in critical auth module
-- [ ] **Distributed rate limiting** — In-memory dict doesn't work across workers
-- [ ] **No request ID correlation** — 7 middleware layers, no tracing
+- [ ] **#P2.3** Consolidate 3 profile states into single `useProfile` hook backed by SWR. Update useChat, AppShellContext, Sidebar to use it. (L)
 
-### Frontend — Code Quality (From Reality Check)
+- [ ] **#P2.4** Fix `useChat.ts` state management: move module-level `progressEventSource` to useRef, add bounded message buffer (max 200), centralise storage keys. (M)
 
-- [ ] **Split ProfileModal.tsx** — 1,400 lines, 5 tabs, 27 fields, 6 refs in one component
-- [ ] **Split Sidebar.tsx** — 1,000+ lines handling nav, auth, profile, admin, dropdown
-- [ ] **Fix useChat.ts** — Module-level EventSource, unbounded storage, message ID collisions
-- [ ] **Company save code duplication** — Same logic in ChatInterface.tsx and DiscoverModal.tsx
+- [ ] **#P3.3** Extract duplicate company save logic from ChatInterface.tsx and DiscoverModal.tsx into shared `useCompanySave` hook. (S)
+
+- [ ] **#P3.6** Remove 23 obsolete Bearer token headers across 13 frontend files. apiClient already strips them. (S)
+
+- [ ] **#P3.7** Add `frontend/middleware.ts` for server-side auth routing. Redirects unauthenticated users before render (no flash). (S)
+
+- [ ] **#P3.8** Replace generic error messages ("Something went wrong", "An unexpected error occurred") with specific, actionable ones. Touches ChatInterface, DiscoverModal, error.tsx, useAuth. (M)
+
+### Sprint 4: UX Polish & Remaining Tech Debt (P2-P3)
+
+- [ ] **#P3.1** Split ProfileModal.tsx (1,400 lines) into shell + 5 tab components + useProfileEditor hook. (L) [DEPENDS ON: #P2.3]
+
+- [ ] **#P3.2** Split Sidebar.tsx (1,000 lines) into Sidebar shell + AccountDropdown + ProfileCompletionBadge + AdminMenu. (M) [DEPENDS ON: #P2.3]
+
+- [ ] **#P3.4** Add page transition animations (200-300ms fade) between routes. Use Framer Motion AnimatePresence. (M)
+
+- [ ] **#P3.5** Replace spinners with skeleton loading screens on Matches, Profile, Pipeline pages. (M)
+
+- [ ] **#P2.5** Replace in-memory rate limiting with Redis-backed counter. Works across multiple workers. (M) [DEPENDS ON: Redis infrastructure]
+
+### Sprint 5: Documentation Reconciliation (P4)
+
+- [ ] **#P4.1** Update `docs/System/ARCHITECTURE.md`: remove/qualify "Production-Ready", fix "Full Completeness" field list, correct "10K+ synonyms" claim, update §12 voice agent to modular structure, clarify A-J vs 3-strategy relationship. (M) [DEPENDS ON: #P0.1, #P0.2]
+
+- [ ] **#P4.2** Update `docs/System/USER_FLOW.md`: pick post-voicebot destination, fix gate bypass language, correct Journey A diagram, fix "27 fields" framing, update auth section (full pages not modals). (M) [DEPENDS ON: #P0.2]
+
+- [ ] **#P4.3** Create `docs/System/PROFILE_SCHEMA.md` -- canonical field reference doc. (M) [DEPENDS ON: #P2.1]
+
+### Deferred / Lower Priority
+
+- [ ] **#P2.6** Fix circular imports properly in `backend/main.py`, remove force-reload startup code. (L)
+
+- [ ] Dark mode support across frontend
+- [ ] Social login (Google, LinkedIn)
+- [ ] Design token enforcement (73 hardcoded hex colors)
+- [ ] Spacing scale in design tokens
+- [ ] Frontend test coverage for voice components (useLiveKit, AkiraOnboarding, AudioVisualizer)
+- [ ] Request ID correlation across backend middleware
 
 ---
 
 ## BLOCKERS
 
-- **RETURNING voice mode** blocked by #V2 (session summary persistence)
-- **Cost tracker accumulators** blocked by #V3 (tracker not instantiated)
-- **Post-voice persona/LMR** blocked by heavy backend imports in voice worker — needs API endpoint or background job trigger
+- **#P0.4** (session summary persistence) blocks RETURNING voice mode from activating
+- **#P2.1** (shared schema) is the key unlock for many downstream alignment issues
+- **#P2.3** (consolidated profile state) blocks split of ProfileModal and Sidebar
+
+---
+
+## Active Focus
+
+Starting with Sprint 1 fixes in priority order: #P0.1 → #P0.2 → #P0.3 → #P0.4 → #P1.4 → #P1.5
