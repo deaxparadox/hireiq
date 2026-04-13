@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProfileModal from '@/components/profile/ProfileModal';
+import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
 import { useAppShell } from '@/contexts/AppShellContext';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
@@ -57,25 +58,9 @@ function ProfilePage() {
     router.push(closeRoute);
   }, [closeRoute, router]);
 
-  // Loading state with high-fidelity spinner
+  // Skeleton loading: shows the profile page shape while data loads
   if (isLoading || authLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
-        <div className="flex flex-col items-center gap-6 text-center animate-fade-in">
-          <div className="relative flex justify-center">
-            <div className="w-10 h-10 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
-          </div>
-          <div className="space-y-2">
-            <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
-              Preparing your profile
-            </h3>
-            <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
-              Fetching your latest career data...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return <ProfileSkeleton />;
   }
 
   return (

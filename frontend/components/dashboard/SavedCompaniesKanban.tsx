@@ -14,7 +14,7 @@ import ApplicationMaterialsModal from './ApplicationMaterialsModal';
 import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
-import { Spinner } from '../ui/ios-spinner';
+import KanbanSkeleton from './KanbanSkeleton';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import type { SavedCompany } from '../opportunities/mappers';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -741,34 +741,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
       {/* 2-Panel Layout - landing padding, no extra borders */}
       <div className="flex-1 overflow-hidden min-h-0" style={{ backgroundColor: 'var(--landing-bg)' }}>
         {loading ? (
-          <div className="flex-1 flex items-center justify-center min-h-[400px] animate-fade-in">
-            <div className="flex flex-col items-center gap-6 text-center">
-              {/* iOS Spinner */}
-              <div className="relative flex justify-center mt-2 mb-4">
-                <Spinner size="xl" className="text-[var(--color-accent)]" />
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-lg font-bold" style={{ color: 'var(--landing-text)', fontFamily: 'var(--font-family-card)' }}>
-                  Loading your shortlist
-                </h3>
-                <p className="text-sm max-w-[240px] leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
-                  Fetching saved companies and preparing your career pipeline...
-                </p>
-              </div>
-
-              {/* Minimal Progress indicator */}
-              <div className="flex gap-1.5">
-                {[0, 1, 2].map(i => (
-                  <div
-                    key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce"
-                    style={{ animationDelay: `${i * 150}ms` }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <KanbanSkeleton />
         ) : !session?.access_token ? (
           <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
             <div className="w-full max-w-2xl animate-fade-in-up">

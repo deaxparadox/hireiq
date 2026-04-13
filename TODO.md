@@ -39,6 +39,25 @@
 - [x] Documentation drift report (client-facing): `docs/DOCUMENTATION_DRIFT_REPORT.md`
 - [x] Comprehensive fix plan: `docs/FIXES_PLAN.md`
 
+### Hotfixes from Live Testing (2026-04-12/13)
+
+- [x] **Voice name bug** -- OpenAI rejected "Shimmer" (capital S); forced `.lower()` on VOICE env var. Hundreds of TTS cancellations, agent silent.
+- [x] **Duplicate LiveKit sessions** -- added `inflightConnectRef` + `activeRoomRef` in `useLiveKit.ts` for synchronous dedup (state-based guards were racy on double-click).
+- [x] **Wall-clock watchdog crash** -- `ConnectionError: engine is closed`. Removed `allow_interruptions=False` (conflicted with server-side VAD), added `ctx.room.isconnected()` checks in sleep loop.
+- [x] **Placeholder leakage** -- LLM saving `[Your Company Type]`, `[your location]`, "Not specified", "N/A" into profile. Added `_is_placeholder_value()` regex + bare-phrase frozenset filter in `agent_tools.py`.
+- [x] **Memory balloon to 1034MB** -- `lookup_term`'s semantic fallback loaded BERT on unknown terms. Bypassed it; use `_industry_synonyms`/`_skill_synonyms` dict lookups directly. Verified ~158MB steady.
+- [x] **VAD tuning** -- THRESHOLD 0.5→0.7, SILENCE_MS 500→800, PREFIX_MS 500. Reduced false VAD fires from background noise.
+- [x] **Whisper language hint** -- added `InputAudioTranscription(model="whisper-1", language="en")` to reduce non-Latin hallucinations (Chinese/Thai/Arabic from noise).
+- [x] **Reflex "Got it" on noise** -- removed "natural reactions" bullet, strengthened UNCLEAR AUDIO rule (rule #1), added explicit non-Latin-character clause in `prompts.py`.
+- [x] **Noise transcript detection** -- `_looks_like_noise_transcript()` in `transcript_handler.py` logs suspected Whisper hallucinations (non-Latin ratio, length) as system events for VAD tuning.
+- [x] **RETURNING mode context confusion** -- agent was responding to prior-session context as if the user just said it. Strengthened RETURNING_OBJECTIVE with reference-only disclaimer.
+- [x] **Cost tracker column fallbacks** -- `voice_cost_usd`, `session_type` columns missing on some envs; added try/except and column-detection fallback.
+- [x] **Race: voice save → frontend read** -- handleVoiceDone retry loop (5x 500ms) for profile refresh after voice session ends.
+
+### UX Polish (2026-04-13)
+
+- [x] **#P3.5** Skeleton loading screens. Created `Skeleton` primitive, `ProfileSkeleton` (tabbed form shell), `KanbanSkeleton` (card stack), `PersonaSkeleton` (3-block layout for Your Persona tab). Wired into profile page, SavedCompaniesKanban, and PortfolioRenderer (both isLoading + waiting states). Matches page already used `OpportunityCardSkeleton` grid -- left as-is.
+
 ### Security Review (2026-04-10)
 
 - [x] Reviewed IMPLEMENTED_SECURITY_FIXES -- 10 fix areas confirmed deployed
@@ -99,13 +118,7 @@ _(nothing currently)_
 
 ### Sprint 4: UX Polish & Remaining Tech Debt (P2-P3)
 
-- [ ] **#P3.1** Split ProfileModal.tsx (1,400 lines) into shell + 5 tab components + useProfileEditor hook. (L) [DEPENDS ON: #P2.3]
-
-- [ ] **#P3.2** Split Sidebar.tsx (1,000 lines) into Sidebar shell + AccountDropdown + ProfileCompletionBadge + AdminMenu. (M) [DEPENDS ON: #P2.3]
-
 - [ ] **#P3.4** Add page transition animations (200-300ms fade) between routes. Use Framer Motion AnimatePresence. (M)
-
-- [ ] **#P3.5** Replace spinners with skeleton loading screens on Matches, Profile, Pipeline pages. (M)
 
 - [ ] **#P2.5** Replace in-memory rate limiting with Redis-backed counter. Works across multiple workers. (M) [DEPENDS ON: Redis infrastructure]
 
@@ -118,6 +131,10 @@ _(nothing currently)_
 - [ ] **#P4.3** Create `docs/System/PROFILE_SCHEMA.md` -- canonical field reference doc. (M) [DEPENDS ON: #P2.1]
 
 ### Deferred / Lower Priority
+
+- [ ] **#P3.1** Split ProfileModal.tsx (~1,400 lines) into shell + useProfileEditor hook + profileFields config + 4 tab components. Pure modularization, no behaviour change. Deferred 2026-04-13 -- not blocking. [DEPENDS ON: #P2.3]
+
+- [ ] **#P3.2** Split Sidebar.tsx (~1,000 lines) into Sidebar shell + AccountDropdown + ProfileCompletionBadge + AdminMenu. Deferred 2026-04-13. [DEPENDS ON: #P2.3]
 
 - [ ] **#P2.6** Fix circular imports properly in `backend/main.py`, remove force-reload startup code. (L)
 
@@ -132,12 +149,17 @@ _(nothing currently)_
 
 ## BLOCKERS
 
-- **#P0.4** (session summary persistence) blocks RETURNING voice mode from activating
-- **#P2.1** (shared schema) is the key unlock for many downstream alignment issues
-- **#P2.3** (consolidated profile state) blocks split of ProfileModal and Sidebar
+- **#P2.5** (Redis rate limiting) -- blocked on Redis infrastructure being provisioned.
+- **#P3.7** (SSR auth middleware) -- reverted; reintroduction blocked on migrating to `@supabase/ssr` cookie flow.
 
 ---
 
 ## Active Focus
 
-Sprint 1 + selected Sprint 2 P1 fixes COMPLETE (2026-04-12). Remaining: test end-to-end, then proceed to Sprint 2-3 (P1.2 identity validation, P2.1 shared schema, P2.2 ontology normalisation, frontend refactors).
+**State as of 2026-04-13:** Sprints 1-3 + P3.5 skeletons DONE and deployed to prod. Voice agent, shared schema, profile context, auth flow, and skeleton loaders all live. Migrations applied. Onboarding flow verified working end-to-end.
+
+**Next up (Sprint 4 remainder):**
+- **#P3.4** Page transition animations (Framer Motion fade between routes)
+- **#P4.1 / #P4.2 / #P4.3** Docs reconciliation (ARCHITECTURE.md, USER_FLOW.md, PROFILE_SCHEMA.md)
+
+**Deferred (non-blocking):** #P3.1 ProfileModal split, #P3.2 Sidebar split, #P2.5 Redis rate limiting, #P2.6 circular imports.
