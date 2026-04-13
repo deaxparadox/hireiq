@@ -153,6 +153,56 @@ def _normalize_with_ontology(value: str, ontology_type: str) -> str:
     return raw
 
 
+import re as _re_placeholder
+
+# LLMs sometimes leak prompt-template placeholders into tool arguments,
+# producing values like "[Your Company Type]" or "[your location]".
+# These look like real strings to the validator and get persisted to the DB,
+# then the user sees literal "[Your X]" in their profile form.
+# This regex catches the bracketed-placeholder pattern in any case.
+_PLACEHOLDER_PATTERN = _re_placeholder.compile(
+    r"^\s*\[\s*your\s+[^\]]+\]\s*$",
+    _re_placeholder.IGNORECASE,
+)
+# A few common bare phrases that look like real values but are just the LLM
+# echoing the prompt instruction back at us.
+_PLACEHOLDER_BARE_VALUES = frozenset({
+    "your name",
+    "your email",
+    "your full name",
+    "your email address",
+    "your preferred company type",
+    "your preferred location",
+    "your current role",
+    "your target role",
+    "your target industry",
+    "your availability",
+    "your visa requirement",
+    "your language preference",
+    "your target salary",
+    "your minimum salary",
+    "not specified",
+    "n/a",
+    "none",
+    "tbd",
+    "to be determined",
+})
+
+
+def _is_placeholder_value(value: Any) -> bool:
+    """True if the LLM dropped a prompt-template placeholder into the tool args."""
+    if not isinstance(value, str):
+        return False
+    stripped = value.strip()
+    if not stripped:
+        return True
+    if _PLACEHOLDER_PATTERN.match(stripped):
+        return True
+    if stripped.lower() in _PLACEHOLDER_BARE_VALUES:
+        return True
+    return False
+
+
 def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
     """Apply normalization rules to profile fields before saving."""
     clean = {}
@@ -162,6 +212,19 @@ def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
         sanitized = sanitize_value(value)
         if sanitized in (None, "", [], {}):
             continue
+        # Drop LLM-leaked placeholders like "[Your Company Type]" so they
+        # don't end up persisted as if they were real user data.
+        if _is_placeholder_value(sanitized):
+            logger.info(
+                "P0: dropping placeholder value for field=%s value=%r",
+                key, str(sanitized)[:60],
+            )
+            continue
+        # For list fields, also drop placeholder entries within the list.
+        if isinstance(sanitized, list):
+            sanitized = [v for v in sanitized if not _is_placeholder_value(v)]
+            if not sanitized:
+                continue
         clean[key] = sanitized
 
     # Normalize remote_preference
