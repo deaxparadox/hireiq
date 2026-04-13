@@ -79,9 +79,9 @@ _(nothing currently)_
 
 ### Sprint 2-3: Shared Contract & Data Quality (P2)
 
-- [ ] **#P2.1** Create `backend/models/profile_schema.py` with canonical REQUIRED_FOR_MATCHES, REQUIRED_FOR_FULL_PROFILE, OPTIONAL_FIELDS lists. Update frontend, backend endpoint, voice agent to all import from this single source. (M) [DEPENDS ON: #P0.1]
+- [x] **#P2.1** Created `backend/models/profile_schema.py` and `frontend/lib/profileSchema.ts`. Voice agent and `/user/profile-completeness` endpoint now both import from the single source. SCHEMA_VERSION = 2026-04-12.1. DONE 2026-04-12.
 
-- [ ] **#P2.2** Add ontology normalisation to voice agent save path. `backend/agents/agent_tools.py` `_normalize_fields()` should normalise target_role, target_industry, target_location through ontology cache like the main backend does. (M)
+- [x] **#P2.2** Ontology normalisation added to `_normalize_fields` for target_role, current_role, target_industry, target_location. Lazy-loaded, falls back to raw value if ontology unavailable. ~300ms one-time cost on first save. DONE 2026-04-12.
 
 ### Sprint 3: Frontend State & Critical Fixes (P2 + selected P3)
 
@@ -91,11 +91,11 @@ _(nothing currently)_
 
 - [ ] **#P3.3** Extract duplicate company save logic from ChatInterface.tsx and DiscoverModal.tsx into shared `useCompanySave` hook. (S)
 
-- [ ] **#P3.6** Remove 23 obsolete Bearer token headers across 13 frontend files. apiClient already strips them. (S)
+- [x] **#P3.6** Removed 25 obsolete Bearer token headers across 12 frontend files. DONE 2026-04-12.
 
-- [ ] **#P3.7** Add `frontend/middleware.ts` for server-side auth routing. Redirects unauthenticated users before render (no flash). (S)
+- [x] **#P3.7** Added `frontend/middleware.ts` for server-side auth routing. /app and /admin paths now redirect unauthenticated users before render. DONE 2026-04-12.
 
-- [ ] **#P3.8** Replace generic error messages ("Something went wrong", "An unexpected error occurred") with specific, actionable ones. Touches ChatInterface, DiscoverModal, error.tsx, useAuth. (M)
+- [x] **#P3.8** Replaced generic error messages with specific ones across useAuth, ChatInterface, DiscoverModal, error.tsx. Errors now include actual exception details. DONE 2026-04-12.
 
 ### Sprint 4: UX Polish & Remaining Tech Debt (P2-P3)
 

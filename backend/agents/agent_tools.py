@@ -86,6 +86,73 @@ def _normalize_availability(value: str) -> str:
     return _AVAILABILITY_ALIASES.get(v, "")
 
 
+# P2.2: Ontology normalisation for free-text profile fields.
+# The matches search pipeline expects ontology-canonical keys for industry,
+# profession, and location. The voice agent was saving raw strings, causing
+# matches to miss when the user said "fintech" but the search expected
+# "Financial Technology". We now look up the canonical form via the ontology
+# cache before saving.
+#
+# Loaded lazily on first use to avoid the ~200ms init cost on agent startup
+# when no save has happened yet. Falls back to the raw value if the ontology
+# isn't available or doesn't contain the term -- never blocks a save.
+
+_ontology_cache = None
+_ontology_load_attempted = False
+
+
+def _get_ontology():
+    """Return the ontology cache instance, loading it lazily on first call.
+
+    Returns None if loading fails -- callers must handle that case by
+    falling back to the raw value.
+    """
+    global _ontology_cache, _ontology_load_attempted
+    if _ontology_load_attempted:
+        return _ontology_cache
+    _ontology_load_attempted = True
+    try:
+        from core.ontology_cache import get_ontology_cache
+        oc = get_ontology_cache()
+        # The cache has a lazy-init pattern; calling lookup_term triggers load.
+        if not getattr(oc, "_loaded", False):
+            try:
+                oc.load_all_ontologies()
+            except Exception as e:
+                logger.warning("P2.2: ontology load failed: %s", e)
+                return None
+        _ontology_cache = oc
+        return oc
+    except Exception as e:
+        logger.warning("P2.2: ontology cache import failed: %s", e)
+        return None
+
+
+def _normalize_with_ontology(value: str, ontology_type: str) -> str:
+    """Look up the canonical form of `value` in the given ontology.
+
+    Returns the canonical form if found, else the trimmed raw value.
+    Uses lookup_term (dict lookup) only -- no semantic search, no BERT.
+    """
+    if not value or not isinstance(value, str):
+        return ""
+    raw = value.strip()
+    if not raw:
+        return ""
+    oc = _get_ontology()
+    if oc is None:
+        return raw
+    try:
+        result = oc.lookup_term(raw, ontology_type)
+        if result and result.get("canonical"):
+            canonical = str(result["canonical"]).strip()
+            if canonical:
+                return canonical
+    except Exception as e:
+        logger.warning("P2.2: ontology lookup failed for %r (%s): %s", raw[:30], ontology_type, e)
+    return raw
+
+
 def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
     """Apply normalization rules to profile fields before saving."""
     clean = {}
@@ -121,6 +188,19 @@ def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
             if "remote_preference" not in clean:
                 clean["remote_preference"] = remote_check
             clean.pop("target_location", None)
+
+    # P2.2: Normalise free-text fields against the ontology so the search
+    # pipeline (which expects ontology-canonical keys) can match what the
+    # voice agent saved. If the ontology doesn't have the term, the raw
+    # value is preserved -- never blocks a save.
+    if "target_role" in clean:
+        clean["target_role"] = _normalize_with_ontology(str(clean["target_role"]), "profession")
+    if "current_role" in clean:
+        clean["current_role"] = _normalize_with_ontology(str(clean["current_role"]), "profession")
+    if "target_industry" in clean:
+        clean["target_industry"] = _normalize_with_ontology(str(clean["target_industry"]), "industry")
+    if "target_location" in clean:
+        clean["target_location"] = _normalize_with_ontology(str(clean["target_location"]), "location")
 
     return clean
 

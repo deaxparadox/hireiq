@@ -58,7 +58,6 @@ function OnboardingPage() {
 
       const uploadData: any = await apiClient('/user/upload-resume', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: fd,
       });
 
@@ -70,7 +69,6 @@ function OnboardingPage() {
       await apiClient('/user/apply-resume-merge', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${session.access_token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -132,9 +130,7 @@ function OnboardingPage() {
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
-        const data: any = await apiClient('/user/profile', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        });
+        const data: any = await apiClient('/user/profile');
         lastProfile = data.profile || {};
 
         // If the profile passes the matches gate, go straight to matches.

@@ -23,9 +23,9 @@ function AppPage() {
       }
 
       try {
-        const data: any = await apiClient('/user/profile', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
-        });
+        // P3.6: apiClient sends auth via httpOnly session cookie; the
+        // Authorization header would be stripped if passed.
+        const data: any = await apiClient('/user/profile');
         const profile = data.profile || {};
         router.replace(getAppEntryRoute(profile));
       } catch {

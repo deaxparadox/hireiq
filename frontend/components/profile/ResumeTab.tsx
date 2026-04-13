@@ -328,7 +328,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         '/user/upload-resume',
         {
           method: 'POST',
-          headers: { Authorization: `Bearer ${bearerToken}` },
           body: fd,
         }
       );

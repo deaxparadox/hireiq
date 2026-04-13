@@ -32,53 +32,15 @@ class SessionMode(Enum):
 # Field definitions
 # ---------------------------------------------------------------------------
 
-REQUIRED_FIELDS: list[str] = [
-    "resume_full_name",
-    "resume_email",
-    "current_role",
-    "target_role",
-    "target_industry",
-    "target_location",
-    "remote_preference",
-    "deal_breakers",
-    # P0.1: resume_skills is REQUIRED because the matches gate requires it.
-    # CV parse is supposed to populate this, but if it misses, the voice agent
-    # must collect it -- otherwise the user completes onboarding and still
-    # gets blocked from /app/matches. See docs/FIXES_PLAN.md P0.1.
-    "resume_skills",
-]
-
-OPTIONAL_FIELDS: list[str] = [
-    "target_company_type",
-    "availability_to_start",
-    "visa_sponsorship_required",
-    "working_language_pref",
-    "min_salary_fulltime",
-    "target_salary",
-    "career_priority",
-]
-
-ALL_PROFILE_FIELDS: list[str] = REQUIRED_FIELDS + OPTIONAL_FIELDS
-
-# Human-friendly names for prompts and conversation
-FIELD_DISPLAY_NAMES: dict[str, str] = {
-    "resume_full_name": "full name",
-    "resume_email": "email address",
-    "current_role": "current role",
-    "target_role": "target role",
-    "target_industry": "target industry",
-    "target_location": "preferred location",
-    "remote_preference": "remote/hybrid/onsite preference",
-    "deal_breakers": "deal-breakers",
-    "target_company_type": "preferred company type",
-    "availability_to_start": "availability to start",
-    "visa_sponsorship_required": "visa sponsorship requirement",
-    "working_language_pref": "working language preference",
-    "min_salary_fulltime": "minimum salary",
-    "target_salary": "target salary",
-    "career_priority": "career priority",
-    "resume_skills": "key skills",
-}
+# P2.1: Field definitions live in models/profile_schema.py as the single
+# source of truth. We re-export REQUIRED_FIELDS and OPTIONAL_FIELDS here as
+# aliases so existing call sites keep working without modification.
+from models.profile_schema import (
+    REQUIRED_FOR_FULL_PROFILE as REQUIRED_FIELDS,
+    OPTIONAL_FIELDS,
+    ALL_PROFILE_FIELDS,
+    FIELD_DISPLAY_NAMES,
+)
 
 
 # ---------------------------------------------------------------------------

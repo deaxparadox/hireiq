@@ -366,7 +366,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       }
     } catch (error) {
       debugError('Error saving/unsaving company:', error);
-      toast.error('Error', 'An unexpected error occurred. Please try again.');
+      // P3.8: Surface ApiError details when available so users see the actual problem.
+      const detail = error instanceof ApiError
+        ? error.message
+        : (error instanceof Error ? error.message : 'Network or server error');
+      toast.error('Could not save company', detail);
     }
   };
 

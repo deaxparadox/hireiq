@@ -181,7 +181,6 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       }
 
       const data: any = await apiClient(url, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
       // TD1-7: List endpoints return {data, count}.

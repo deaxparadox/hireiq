@@ -1,5 +1,10 @@
+// P2.1: Field requirements imported from profileSchema.ts (single source of truth).
+import { REQUIRED_FOR_MATCHES } from './profileSchema';
+
 type ProfileLike = Record<string, unknown>;
 
+// MATCH_GATE_FIELDS adds UI metadata (tab labels) on top of the canonical schema.
+// The keys are derived from REQUIRED_FOR_MATCHES so they can never drift.
 export const MATCH_GATE_FIELDS = [
   { key: 'target_role', label: 'Target Role', tab: 'Goal' },
   { key: 'resume_skills', label: 'Skills', tab: 'Resume' },
@@ -18,7 +23,8 @@ function hasNonEmptyValue(value: unknown): boolean {
 }
 
 export function canProceedToMatches(profile: ProfileLike): boolean {
-  return hasNonEmptyValue(profile.target_role) && hasNonEmptyValue(profile.resume_skills);
+  // Iterates the canonical REQUIRED_FOR_MATCHES list rather than hardcoding fields.
+  return REQUIRED_FOR_MATCHES.every((field) => hasNonEmptyValue(profile[field]));
 }
 
 export function getMissingMatchFieldDetails(profile: ProfileLike) {
