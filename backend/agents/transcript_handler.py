@@ -10,11 +10,34 @@ Integrates with SessionLogger for both conversation and system log streams.
 """
 
 import logging
+import re
 from typing import Any, Optional
 
 from agents.session_logger import SessionLogger
 
 logger = logging.getLogger(__name__)
+
+
+# Defence-in-depth: if Whisper returns mostly non-Latin characters when the
+# session is in English, the audio was almost certainly noise misheard as
+# foreign text (we've seen Chinese, Japanese, Korean, Arabic, Urdu, Thai,
+# Devanagari, Cyrillic hallucinations from background noise). We log these
+# occurrences as a "noise" event so we can see how often VAD is false-firing.
+# The prompt's rule #1 also tells the agent to ignore them.
+_LATIN_ISH_RE = re.compile(r"[A-Za-z0-9]")
+
+
+def _looks_like_noise_transcript(text: str) -> bool:
+    """True if the transcript looks like Whisper hallucinated on noise."""
+    if not text:
+        return True
+    stripped = text.strip()
+    if len(stripped) <= 1:
+        return True
+    latin_count = len(_LATIN_ISH_RE.findall(stripped))
+    if latin_count / len(stripped) < 0.3:
+        return True
+    return False
 
 
 def _extract_user_transcript(payload: Any) -> tuple[Optional[str], bool]:
@@ -106,6 +129,16 @@ class TranscriptHandler:
         # Dedup: skip if identical to last user utterance
         if text == self._last_user_text:
             return None
+
+        # Log suspected noise transcripts so we can tune VAD. The agent's
+        # prompt tells it to ignore these, but it's useful to see how often
+        # Whisper is returning noise in the system log.
+        if _looks_like_noise_transcript(text):
+            self._slog.system(
+                "user_transcript_suspected_noise",
+                text_preview=text[:30],
+                length=len(text),
+            )
 
         self._last_user_text = text
         self._all_lines.append(f"User: {text}")
