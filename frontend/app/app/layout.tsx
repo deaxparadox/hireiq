@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { STORAGE_KEYS } from '@/hooks/useChat';
 import { AppShellProvider } from '@/contexts/AppShellContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
+import PageTransition from '@/components/layout/PageTransition';
 import { Menu, X } from 'lucide-react';
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -142,7 +143,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             isMobile ? 'ml-0 pt-14' : 'ml-20'
           }`}
         >
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     </AppShellProvider>

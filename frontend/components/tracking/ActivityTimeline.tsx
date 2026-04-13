@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { ActivityListSkeleton } from './TrackingSkeletons';
 
 interface ActivityTimelineProps {
   companyId?: string;
@@ -329,9 +330,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
       {/* Timeline */}
       {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="w-6 h-6 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin" />
-        </div>
+        <ActivityListSkeleton />
       ) : error ? (
         <div className="text-center py-20 rounded-xl border border-red-100 bg-red-50/30">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />

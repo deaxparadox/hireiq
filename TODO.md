@@ -56,7 +56,9 @@
 
 ### UX Polish (2026-04-13)
 
-- [x] **#P3.5** Skeleton loading screens. Created `Skeleton` primitive, `ProfileSkeleton` (tabbed form shell), `KanbanSkeleton` (card stack), `PersonaSkeleton` (3-block layout for Your Persona tab). Wired into profile page, SavedCompaniesKanban, and PortfolioRenderer (both isLoading + waiting states). Matches page already used `OpportunityCardSkeleton` grid -- left as-is.
+- [x] **#P3.4** Page transition animations. Created `components/layout/PageTransition.tsx` -- AnimatePresence + motion.div keyed on pathname, 220ms opacity + 4px translate fade with `mode="wait"`. Wired into `app/app/layout.tsx` around `{children}`. Auth pages unaffected (only /app/* routes).
+
+- [x] **#P3.5** Skeleton loading screens. Created `Skeleton` primitive, `ProfileSkeleton` (tabbed form shell), `KanbanSkeleton` (card stack), `PersonaSkeleton` (3-block layout for Your Persona tab), and `TrackingSkeletons` (overview KPI grid + activity list + reminder list). Wired into profile page, SavedCompaniesKanban, PortfolioRenderer (both isLoading + waiting states), TrackingModal, ActivityTimeline, and ReminderWidget. Matches page already used `OpportunityCardSkeleton` grid -- left as-is.
 
 ### Security Review (2026-04-10)
 
@@ -117,8 +119,6 @@ _(nothing currently)_
 - [x] **#P3.8** Replaced generic error messages with specific ones across useAuth, ChatInterface, DiscoverModal, error.tsx. Errors now include actual exception details. DONE 2026-04-12.
 
 ### Sprint 4: UX Polish & Remaining Tech Debt (P2-P3)
-
-- [ ] **#P3.4** Add page transition animations (200-300ms fade) between routes. Use Framer Motion AnimatePresence. (M)
 
 - [ ] **#P2.5** Replace in-memory rate limiting with Redis-backed counter. Works across multiple workers. (M) [DEPENDS ON: Redis infrastructure]
 
