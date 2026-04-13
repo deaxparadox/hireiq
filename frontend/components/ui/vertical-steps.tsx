@@ -12,16 +12,40 @@ interface Step {
 
 interface VerticalStepsProps {
   steps: readonly Step[];
+  connectorStyle?: 'curved' | 'straight';
 }
 
-function StepConnector({ index, totalSteps, scrollYProgress }: { index: number, totalSteps: number, scrollYProgress: MotionValue<number> }) {
+function StepConnector({
+  index,
+  totalSteps,
+  scrollYProgress,
+  connectorStyle = 'curved',
+}: {
+  index: number;
+  totalSteps: number;
+  scrollYProgress: MotionValue<number>;
+  connectorStyle?: 'curved' | 'straight';
+}) {
   // Each segment takes up exactly 1/(totalSteps-1) portion of the scroll
   const stepSize = 1 / (totalSteps - 1);
   const start = index * stepSize;
   const end = (index + 1) * stepSize;
   
   const pathLength = useTransform(scrollYProgress, [start, end], [0, 1]);
+  const scaleY = useTransform(scrollYProgress, [start, end], [0, 1]);
   const opacity = useTransform(scrollYProgress, [start, start + 0.05], [0, 1]);
+
+  if (connectorStyle === 'straight') {
+    return (
+      <div className="absolute top-8 bottom-[-46px] pointer-events-none left-1/2 -translate-x-1/2 w-[4px]">
+        <div className="absolute inset-0 rounded-full bg-[#1A1A1A] opacity-5" />
+        <motion.div
+          style={{ scaleY, opacity, transformOrigin: 'top' }}
+          className="absolute inset-0 rounded-full bg-[#1A1A1A]"
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="absolute top-8 bottom-[-46px] w-[28px] pointer-events-none left-1/2 -translate-x-1/2">
@@ -53,7 +77,7 @@ function StepConnector({ index, totalSteps, scrollYProgress }: { index: number, 
   );
 }
 
-export function VerticalSteps({ steps }: VerticalStepsProps) {
+export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStepsProps) {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -83,7 +107,8 @@ export function VerticalSteps({ steps }: VerticalStepsProps) {
               <StepConnector 
                 index={index} 
                 totalSteps={steps.length} 
-                scrollYProgress={smoothProgress} 
+                scrollYProgress={smoothProgress}
+                connectorStyle={connectorStyle}
               />
             )}
           </div>
