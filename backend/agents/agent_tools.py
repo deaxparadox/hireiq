@@ -131,8 +131,20 @@ def _get_ontology():
 def _normalize_with_ontology(value: str, ontology_type: str) -> str:
     """Look up the canonical form of `value` in the given ontology.
 
-    Returns the canonical form if found, else the trimmed raw value.
-    Uses lookup_term (dict lookup) only -- no semantic search, no BERT.
+    STRICT dict-only lookup. Why not use ontology_cache.lookup_term()?
+    Because it has a built-in semantic fallback that triggers BERT
+    (all-MiniLM-L6-v2, ~500-800MB RAM, 10+ seconds to load) when the exact
+    dict match fails. In the voice worker this is catastrophic:
+      - First unknown term (e.g. "MLOps") triggers the load
+      - Memory balloons from ~200MB to ~1GB
+      - Observed live: voice-1776078308610 went from 679MB to 1034MB
+        after BERT loaded for a single "MLOps" target_role save
+
+    Instead we reach into the synonym maps the cache populated at load time
+    and return the raw value if the term isn't there. Saving raw "MLOps" is
+    better than loading BERT for every voice worker process.
+
+    Returns the canonical form if exact match found, else the trimmed raw.
     """
     if not value or not isinstance(value, str):
         return ""
@@ -142,10 +154,24 @@ def _normalize_with_ontology(value: str, ontology_type: str) -> str:
     oc = _get_ontology()
     if oc is None:
         return raw
+    lookup_key = raw.lower()
     try:
-        result = oc.lookup_term(raw, ontology_type)
-        if result and result.get("canonical"):
-            canonical = str(result["canonical"]).strip()
+        # Bypass lookup_term() -- it calls _semantic_lookup() on miss.
+        if ontology_type == "industry":
+            result = getattr(oc, "_industry_synonyms", {}).get(lookup_key)
+        elif ontology_type == "profession":
+            result = getattr(oc, "_profession_synonyms", {}).get(lookup_key)
+        elif ontology_type == "location":
+            result = getattr(oc, "_location_synonyms", {}).get(lookup_key)
+        elif ontology_type == "skill":
+            result = getattr(oc, "_skill_synonyms", {}).get(lookup_key)
+        elif ontology_type == "education":
+            result = getattr(oc, "_education_synonyms", {}).get(lookup_key)
+        else:
+            result = None
+
+        if result and isinstance(result, dict):
+            canonical = str(result.get("canonical") or "").strip()
             if canonical:
                 return canonical
     except Exception as e:
