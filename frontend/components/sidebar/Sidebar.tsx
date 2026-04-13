@@ -97,7 +97,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     try {
       const data: any = await apiClient('/user/profile', {
         method: 'GET',
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       setDatabaseProfile(data.profile || {});
     } catch (error) {
@@ -115,7 +114,6 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     try {
       const data: any = await apiClient('/user/role', {
         method: 'GET',
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       setUserRole(data.role || 'user');
     } catch (error) {
@@ -481,9 +479,9 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
         variant="danger"
         onConfirm={async () => {
           try {
+            // P3.6: apiClient sends auth via httpOnly session cookie
             const result: any = await apiClient('/user/delete-all-data', {
               method: 'DELETE',
-              headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
             });
             {
               toast.success(

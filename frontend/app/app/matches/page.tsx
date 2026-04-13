@@ -27,7 +27,6 @@ export default function MatchesPage() {
     const verifyAccess = async () => {
       try {
         const data: any = await apiClient('/user/profile-completeness', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
         });
 
         if (!cancelled && !data.can_proceed_to_matches) {

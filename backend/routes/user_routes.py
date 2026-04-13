@@ -148,13 +148,23 @@ async def get_profile_completeness(request: Request):
     """
     Return which profile fields are filled/missing and whether the user can proceed to matches.
 
-    Required for matching (blocks /app/matches if absent):
-      - target_role, resume_skills
+    P2.1: Field definitions imported from models/profile_schema.py (single
+    source of truth). The voice agent and this endpoint now reference the
+    same lists, so a profile the voice agent considers "complete" will also
+    pass the matches gate here.
 
-    Optional (shown red in profile form if absent):
-      - target_industry, target_location, min_salary_fulltime,
-        availability_to_start, remote_preference, deal_breakers
+    Tiers reported:
+      - can_proceed_to_matches: REQUIRED_FOR_MATCHES present (target_role + resume_skills)
+      - missing_required: REQUIRED_FOR_FULL_PROFILE not yet populated
+      - missing_optional: OPTIONAL_FIELDS not yet populated
+      - is_complete: all required + all optional populated
     """
+    from models.profile_schema import (
+        REQUIRED_FOR_MATCHES,
+        REQUIRED_FOR_FULL_PROFILE,
+        OPTIONAL_FIELDS,
+    )
+
     current_user = get_current_user(request)
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
@@ -170,17 +180,16 @@ async def get_profile_completeness(request: Request):
                 return len(v) > 0
             return bool(str(v).strip())
 
-        required_fields = ["target_role", "resume_skills"]
-        optional_fields = [
-            "target_industry", "target_location", "min_salary_fulltime",
-            "availability_to_start", "remote_preference", "deal_breakers",
-        ]
+        # Hard gate: matches access
+        missing_for_matches = [f for f in REQUIRED_FOR_MATCHES if not _has(f)]
 
-        missing_required = [f for f in required_fields if not _has(f)]
-        missing_optional = [f for f in optional_fields if not _has(f)]
+        # Full profile completeness (what voice agent aims to collect)
+        missing_required = [f for f in REQUIRED_FOR_FULL_PROFILE if not _has(f)]
+        missing_optional = [f for f in OPTIONAL_FIELDS if not _has(f)]
 
         return {
-            "can_proceed_to_matches": len(missing_required) == 0,
+            "can_proceed_to_matches": len(missing_for_matches) == 0,
+            "missing_for_matches": missing_for_matches,
             "missing_required": missing_required,
             "missing_optional": missing_optional,
             "is_complete": len(missing_required) == 0 and len(missing_optional) == 0,

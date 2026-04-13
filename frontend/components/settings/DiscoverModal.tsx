@@ -87,7 +87,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
     try {
       const data: any = await apiClient('/api/companies/saved', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       // TD1-7: List endpoints return {data, count}.
       const list = data.data || [];
@@ -116,7 +115,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     (async () => {
       try {
         const data: any = await apiClient('/user/profile', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
         });
         if (cancelled) return;
         const profile = data.profile || data;
@@ -151,7 +149,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         try {
           await apiClient('/api/companies/saved/remove', {
             method: 'DELETE',
-            headers: { Authorization: `Bearer ${accessToken}` },
             body: JSON.stringify({
               company_name: company.name,
               chat_id: 'browse',
@@ -228,7 +225,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         try {
           const result: any = await apiClient('/api/companies/save', {
             method: 'POST',
-            headers: { Authorization: `Bearer ${accessToken}` },
             body: JSON.stringify(saveData),
           });
           if (result.action === 'updated') {
@@ -247,7 +243,11 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       }
     } catch (error) {
       debugError('Error saving/unsaving company:', error);
-      toast.error('Error', 'An unexpected error occurred. Please try again.');
+      // P3.8: Surface ApiError details so users see the actual problem.
+      const detail = error instanceof ApiError
+        ? error.message
+        : (error instanceof Error ? error.message : 'Network or server error');
+      toast.error('Could not save company', detail);
     }
   };
 
@@ -258,9 +258,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     setError(null);
 
     try {
+      // P3.6: apiClient sends auth via httpOnly session cookie
       const data: any = await apiClient('/api/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
-        headers: session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {},
       });
       // TD1-7: List endpoints return {data, count}.
       setCompanies(data.data || []);

@@ -108,7 +108,11 @@ export const useAuth = (): UseAuthReturn => {
 
       return {}
     } catch (err) {
-      const errorMessage = 'An unexpected error occurred during signup'
+      // P3.8: Surface the actual exception message instead of a generic one.
+      // Network errors, CORS failures, and unexpected exceptions all have
+      // useful messages that help diagnose what failed.
+      const detail = err instanceof Error ? err.message : String(err)
+      const errorMessage = `Could not complete signup: ${detail}`
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }
     } finally {
@@ -133,7 +137,8 @@ export const useAuth = (): UseAuthReturn => {
 
       return {}
     } catch (err) {
-      const errorMessage = 'An unexpected error occurred during login'
+      const detail = err instanceof Error ? err.message : String(err)
+      const errorMessage = `Could not sign in: ${detail}`
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }
     } finally {
@@ -159,7 +164,8 @@ export const useAuth = (): UseAuthReturn => {
 
       return {}
     } catch (err) {
-      const errorMessage = 'An unexpected error occurred during password reset request'
+      const detail = err instanceof Error ? err.message : String(err)
+      const errorMessage = `Could not send password reset email: ${detail}`
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }
     } finally {
@@ -183,7 +189,8 @@ export const useAuth = (): UseAuthReturn => {
 
       return {}
     } catch (err) {
-      const errorMessage = 'An unexpected error occurred during password update'
+      const detail = err instanceof Error ? err.message : String(err)
+      const errorMessage = `Could not update password: ${detail}`
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }
     } finally {
@@ -207,7 +214,8 @@ export const useAuth = (): UseAuthReturn => {
       setUser(null)
       return {}
     } catch (err) {
-      const errorMessage = 'An unexpected error occurred during logout'
+      const detail = err instanceof Error ? err.message : String(err)
+      const errorMessage = `Could not sign out cleanly: ${detail}`
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }
     } finally {
