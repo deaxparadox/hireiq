@@ -93,7 +93,7 @@ _(nothing currently)_
 
 - [x] **#P3.6** Removed 25 obsolete Bearer token headers across 12 frontend files. DONE 2026-04-12.
 
-- [x] **#P3.7** Added `frontend/middleware.ts` for server-side auth routing. /app and /admin paths now redirect unauthenticated users before render. DONE 2026-04-12.
+- [~] **#P3.7 REVERTED** Server-side auth middleware broke prod login flow: middleware checked `session_token` cookie which is set on the backend domain (Railway), not accessible to Next.js edge running on frontend domain (Vercel). User would loop back to /auth/login after successful Supabase auth. Removed 2026-04-12. To reinstate safely, would need to use Supabase's SSR cookie flow (@supabase/ssr), not our custom backend cookie.
 
 - [x] **#P3.8** Replaced generic error messages with specific ones across useAuth, ChatInterface, DiscoverModal, error.tsx. Errors now include actual exception details. DONE 2026-04-12.
 
