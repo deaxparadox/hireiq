@@ -74,7 +74,7 @@ export default function AboutPage() {
             
             {/* Left Side: Vertical Steps (Mirrored layout) */}
             <div className="w-full md:w-1/2 flex justify-center md:justify-end">
-              <VerticalSteps steps={TRAJECTRY_ADVANTAGES} />
+              <VerticalSteps steps={TRAJECTRY_ADVANTAGES} connectorStyle="straight" />
             </div>
 
             {/* Right Side: Advantage Content */}

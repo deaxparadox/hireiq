@@ -20,6 +20,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
   const searchParams = useSearchParams();
   const { user } = useAuth();
   const [isUpdatePasswordOpen, setIsUpdatePasswordOpen] = React.useState(false);
+  const [scrolled, setScrolled] = React.useState(false);
 
   // Check for auth messages/redirects
   useEffect(() => {
@@ -28,6 +29,13 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       setIsUpdatePasswordOpen(true);
     }
   }, [searchParams]);
+
+  // Scroll-triggered header shadow
+  useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Initialize Lenis smooth scroll
   useEffect(() => {
@@ -68,7 +76,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       }}
     >
       <header
-        className="sticky top-0 z-50 border-b flex items-center justify-between backdrop-blur-md"
+        className={`sticky top-0 z-50 flex items-center justify-between backdrop-blur-md transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.08)]' : ''}`}
         style={{
           height: 'var(--landing-header-height)',
           backgroundColor: 'rgba(255, 255, 255, 0.85)',
