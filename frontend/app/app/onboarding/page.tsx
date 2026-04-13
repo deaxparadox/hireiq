@@ -122,15 +122,39 @@ function OnboardingPage() {
       return;
     }
 
-    try {
-      const data: any = await apiClient('/user/profile', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      router.replace(getPostVoiceRoute(data.profile || {}));
-    } catch (e) {
-      debugError('Failed to resolve post-voice route:', e);
-      router.replace('/app/profile?incomplete=true');
+    // P0.3: The voice agent saves to Supabase asynchronously via run_in_executor.
+    // If the frontend reads the profile immediately after disconnect, the write
+    // may not have landed yet. Retry a few times with short delays so we route
+    // based on the actual saved profile, not a stale read.
+    const maxRetries = 5;
+    const retryDelayMs = 500;
+    let lastProfile: Record<string, unknown> = {};
+
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      try {
+        const data: any = await apiClient('/user/profile', {
+          headers: { Authorization: `Bearer ${session.access_token}` },
+        });
+        lastProfile = data.profile || {};
+
+        // If the profile passes the matches gate, go straight to matches.
+        // Otherwise keep retrying -- the async save may still be landing.
+        const route = getPostVoiceRoute(lastProfile);
+        if (route === '/app/matches') {
+          router.replace('/app/matches');
+          return;
+        }
+      } catch (e) {
+        debugError(`Profile fetch attempt ${attempt + 1} failed:`, e);
+      }
+
+      if (attempt < maxRetries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+      }
     }
+
+    // After all retries, route based on the last profile we got.
+    router.replace(getPostVoiceRoute(lastProfile));
   };
 
   if (authLoading) {

@@ -61,14 +61,22 @@
                    │  Core Search A–J   │
                    └────────────────────┘
 
-  MINIMUM FOR MATCHES: target_role + resume_skills (both non-empty)
-  GATE BYPASS:         Journey A never sees the profile form —
-                       CV parse + voicebot are assumed to have populated
-                       both gate fields. User lands directly on Matches.
-  FULL COMPLETENESS:   9 fields (resume_full_name, resume_email,
+  MINIMUM FOR MATCHES: target_role + resume_skills (both non-empty).
+                       This gate is ENFORCED for all journeys (A, B, C).
+  JOURNEY A:           New user completes CV upload + voicebot, then routes
+                       through the same gate check. Because the voice agent
+                       requires resume_skills (REQUIRED_FIELDS in
+                       conversation_state.py), a successful voice session
+                       will have populated both gate fields and the user
+                       lands on Matches. If the voice session ends without
+                       them (e.g. user disconnects early), the user is
+                       routed to /app/profile?incomplete=true like Journey C.
+  FULL COMPLETENESS:   10 fields (resume_full_name, resume_email, current_role,
                        target_role, target_industry, target_location,
-                       current_role, availability_to_start,
-                       visa_sponsorship_required, working_language_pref)
+                       remote_preference, deal_breakers, resume_skills,
+                       availability_to_start).
+                       Voice agent REQUIRED_FIELDS is authoritative --
+                       see backend/agents/conversation_state.py.
 ```
 
 ```
