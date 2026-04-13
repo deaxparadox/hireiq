@@ -36,7 +36,7 @@ load_dotenv(_project_root / ".env")
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
 from livekit.plugins import openai, noise_cancellation
-from openai.types.beta.realtime.session import TurnDetection
+from openai.types.beta.realtime.session import InputAudioTranscription, TurnDetection
 
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
 from agents.agent_tools import AkiraAgent
@@ -419,7 +419,23 @@ async def my_agent(ctx: agents.JobContext) -> None:
         from agents.conversation_state import SessionMode
         wall_clock_cap = WALL_CLOCK_CAP_RETURN if state.session_mode == SessionMode.RETURNING else WALL_CLOCK_CAP_FIRST
 
-        # 5. Create session with gpt-4o-realtime-preview
+        # 5. Create session with gpt-4o-realtime-preview.
+        #
+        # Key config choices (learned the hard way from live testing):
+        #
+        # - `input_audio_transcription.language="en"` tells Whisper we expect
+        #   English. Without this hint, Whisper happily transcribes noise as
+        #   Chinese/Japanese/Urdu characters, which the agent then treats as
+        #   real input. With the hint it much more aggressively returns
+        #   empty transcripts for unintelligible audio.
+        #
+        # - `input_audio_transcription.model="whisper-1"` is explicit (default
+        #   in realtime preview is fine but we want predictability).
+        #
+        # - `turn_detection.create_response=True` is kept on because otherwise
+        #   we'd need to manually trigger responses; the remaining false
+        #   positives are filtered by the empty-transcript check in
+        #   `handle_user_input` below and by the agent's own prompt rules.
         session = AgentSession(
             llm=openai.realtime.RealtimeModel(
                 model=REALTIME_MODEL,
@@ -431,6 +447,10 @@ async def my_agent(ctx: agents.JobContext) -> None:
                     silence_duration_ms=VAD_SILENCE_DURATION_MS,
                     create_response=True,
                     interrupt_response=False,
+                ),
+                input_audio_transcription=InputAudioTranscription(
+                    model="whisper-1",
+                    language="en",
                 ),
             ),
             preemptive_generation=False,
