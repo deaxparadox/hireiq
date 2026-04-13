@@ -39,9 +39,16 @@
 │     │    ├── salary                                                      │
 │     │    └── other preferences                                           │
 │     ▼                                                                    │
-│  /app/matches   ◄── GO STRAIGHT TO MATCHES                               │
-│                     Do NOT show profile form after CV + voicebot.        │
-│                     All data already collected.                          │
+│  Gate check: target_role + resume_skills both present?                   │
+│     │                                                                    │
+│     │  YES (typical path — voice agent populates both)                   │
+│     ▼                                                                    │
+│  /app/matches                                                            │
+│                                                                          │
+│  (If voice session ends without both fields — e.g. user disconnects      │
+│   early — Journey A falls back to /app/profile?incomplete=true, same     │
+│   as Journey C. This is rare now that resume_skills is in the voice     │
+│   agent's REQUIRED_FIELDS.)                                              │
 │                                                                          │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                                                                          │
@@ -104,7 +111,7 @@
 
 | Journey | Entry | Auth Action | Required Before Matches | Voicebot Mode | Profile Screen |
 |---------|-------|-------------|-------------------------|---------------|----------------|
-| **A** | [Personalize] (new) | Sign up + email confirm | CV upload (mandatory) + voicebot | CV_PREFILL (Path B) | None — skip straight to matches |
+| **A** | [Personalize] (new) | Sign up + email confirm | CV upload (mandatory) + voicebot populating `target_role` + `resume_skills` | CV_PREFILL (Path B) | None on happy path; falls back to Journey C form if gate fields missing |
 | **B** | [Personalize] (returning) | Log in | `target_role` + `resume_skills` already set | None | None |
 | **C** | [Personalize] (returning) | Log in | `target_role` or `resume_skills` missing | None | Profile with RED fields |
 
@@ -118,11 +125,22 @@
 │     resume_skills EXISTS       → /app/matches │
 │  ELSE                          → /app/profile?incomplete=true │
 │                                              │
-│  Journey A bypasses this gate: after the     │
-│  voicebot finishes, the user goes straight   │
-│  to /app/matches regardless of field state.  │
-│  CV parse + voicebot are assumed to have     │
-│  populated both required fields.              │
+│  The gate is ENFORCED for all journeys       │
+│  (A, B, C). There is no bypass.              │
+│                                              │
+│  Journey A typically passes the gate because:│
+│   - CV parse populates resume_skills         │
+│   - Voice agent REQUIRED_FIELDS includes     │
+│     resume_skills (see                       │
+│     backend/agents/conversation_state.py),   │
+│     so if CV parse missed skills, the voice  │
+│     agent collects them before completing.   │
+│                                              │
+│  If a new user's voice session ends with the │
+│  gate fields still missing (rare edge case), │
+│  they fall through to Journey C behaviour    │
+│  (/app/profile?incomplete=true with RED      │
+│  fields).                                    │
 └──────────────────────────────────────────────┘
 ```
 
@@ -670,10 +688,13 @@ Voice conversation (AkiraOnboarding + AudioVisualizer)
      └── Voice agent extracts profile fields
           │
           ▼
-Profile fields saved to Supabase (user_profiles)
+Profile fields saved to Supabase (user_profiles) via save_profile_fields tool
      │
      ▼
-User redirected to /app/chat with populated profile
+Session ends (farewell detection, idle watchdog, or wall-clock cap).
+Frontend detects disconnect, fetches latest profile, and routes:
+  - Gate passes (target_role + resume_skills present) → /app/matches
+  - Gate fails → /app/profile?incomplete=true (Journey C fallback)
 ```
 
 **Requirements:** LiveKit + OpenAI credentials configured

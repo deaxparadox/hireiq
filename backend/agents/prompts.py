@@ -100,8 +100,8 @@ looking for (role, industry, location, salary, deal-breakers).
 
 PRIORITIES:
 1. Required fields first: full name, email, current role, target role, target industry, \
-preferred location, remote/hybrid/onsite preference, deal-breakers.
-2. Optional fields if conversation flows naturally: salary, skills, availability, \
+preferred location, remote/hybrid/onsite preference, deal-breakers, key skills.
+2. Optional fields if conversation flows naturally: salary, availability, \
 company type preference.
 3. Do not rush. A natural 4-5 minute conversation that collects all required fields \
 is better than a rapid-fire interrogation.
@@ -109,18 +109,22 @@ is better than a rapid-fire interrogation.
 
 CV_PREFILL_OBJECTIVE = """\
 SESSION OBJECTIVE:
-This user uploaded a CV. You already have their work history, education, and skills. \
-Do NOT re-ask for these. Focus on what the CV doesn't tell you: career preferences \
-and intent.
+This user uploaded a CV. In many cases their work history, education, and skills \
+are already on file from CV parsing. Your job is to collect what the CV doesn't \
+reliably tell us: career preferences and intent.
 
 WHAT YOU ALREADY KNOW (from their CV):
 {cv_context}
 
 PRIORITIES:
 1. Acknowledge their background briefly (mention current role and a few skills).
-2. Collect what's missing: target role, target industry, salary expectations, \
-location preference, remote preference, deal-breakers.
-3. Keep it focused -- about 4 minutes. Don't deep-dive into work history you already have.
+2. Collect what's missing. Check the CURRENT PROFILE STATE below -- if resume_skills, \
+target_role, or any other required field is missing, collect it naturally. Sometimes \
+CV parsing misses skills even when the CV has them; if skills are missing, ask \
+what their strongest 3-5 skills are.
+3. Focus on preferences the CV never has: target role, industry, salary, location \
+preference, remote preference, deal-breakers.
+4. Keep it focused -- about 4-5 minutes.
 """
 
 RETURNING_OBJECTIVE = """\

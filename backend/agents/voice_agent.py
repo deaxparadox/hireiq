@@ -220,7 +220,7 @@ async def _run_post_session_tasks(
         slog.system("background_task_completed", task="assessment")
 
     async def _summary() -> None:
-        await _generate_session_summary(user_id, session_id, transcript_text, slog)
+        await _generate_session_summary(user_id, session_id, transcript_text, slog, state)
 
     # Run both concurrently -- each with 12s timeout
     for name, coro in [("assessment", _assessment()), ("summary", _summary())]:
@@ -241,12 +241,14 @@ async def _generate_session_summary(
     session_id: str,
     transcript_text: str,
     slog: SessionLogger,
+    state: Optional[ConversationState] = None,
 ) -> None:
     """Generate a session summary using OpenAI directly (not core.llm).
 
     This avoids importing the full Gemini/LangGraph stack into the voice worker.
-    Summary is stored in the session log files (already flushed by this point)
-    and logged to stdout for visibility.
+    Summary is written to the `voice_session_summaries` Supabase table so
+    subsequent voice sessions can activate RETURNING mode (P0.4).
+    It's also written to the session log files for debugging.
     """
     import openai as openai_lib
 
@@ -273,6 +275,23 @@ async def _generate_session_summary(
         return
 
     slog.system("session_summary_generated", summary_len=len(summary_text))
+
+    # P0.4: Persist to voice_session_summaries so RETURNING mode works next time.
+    try:
+        from agents.database import supabase_client
+        fields_collected = len(state.collected_this_session) if state else 0
+        payload = {
+            "user_id": user_id,
+            "session_id": session_id,
+            "summary": summary_text,
+            "fields_collected": fields_collected,
+        }
+        supabase_client.table("voice_session_summaries").insert(payload).execute()
+        slog.system("session_summary_persisted", table="voice_session_summaries")
+    except Exception as e:
+        # Non-fatal: log to files still works, RETURNING mode just won't activate for this session.
+        slog.system("session_summary_persist_failed", error=str(e))
+        logger.warning("VOICE: failed to persist session summary: %s", e)
     slog.conversation_event(f"[SESSION SUMMARY]\n{summary_text}")
     logger.info("VOICE [%s] session summary: %s", session_id[:20], summary_text[:300])
 
