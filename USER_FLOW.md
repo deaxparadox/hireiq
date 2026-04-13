@@ -1,8 +1,18 @@
 # Career Advisor Bot - User Flow
 
-> **Version:** 8.1 | **Last Updated:** April 9, 2026
+> **Version:** 8.2 | **Last Updated:** April 9, 2026
 >
-> **v8.1 truth audit fixes:** contact waterfall corrected (Apollo primary, not Prospeo);
+> **v8.2 exhaustive truth audit (second pass):** sidebar dropdown routes corrected
+> (routes to `/app/settings?tab=*`, not separate pages; `/app/tasks` removed — doesn't
+> exist; admin at `/admin` not `/app/admin`); company jobs endpoint uses `{company_name}`
+> not `{company_id}`; profile-completeness + upload-resume prefixed with `/user`;
+> POST /chat returns JSON (SSE is separate GET `/chat/progress/{session_id}`);
+> field count corrected 27→20; Goal tab fields corrected to actual 10 fields;
+> Preferences tab corrected (3-option segmented, no 1-5 weighting); "6-factor"
+> leftover removed from Feature Nesting table; brittle line-number references
+> replaced with stable symbol references.
+>
+> **v8.1 fixes:** contact waterfall corrected (Apollo primary, not Prospeo);
 > Journey A gate behavior corrected (still checks gate via `getPostVoiceRoute`);
 > profile tabs corrected to Goal/Preferences/Resume/Your Persona/Private notes;
 > endpoint paths updated with `/apiv1` global prefix; `user_profiles.persona` →
@@ -130,7 +140,7 @@
 │  All three journeys run this gate. Journey A │
 │  checks it after voicebot finishes via       │
 │  `getPostVoiceRoute(profile)` in             │
-│  `frontend/lib/profileJourney.ts:49-51`.     │
+│  `frontend/lib/profileJourney.ts::getPostVoiceRoute`. │
 │  If CV + voicebot populated both fields →    │
 │  matches. If either is still empty (e.g. CV  │
 │  parse missed skills or voicebot didn't       │
@@ -165,17 +175,16 @@
 │  └──────────┘     └─ TrackingModal (embedInPage=true)                    │
 │                                                                          │
 │  ┌──────────┐                                                            │
-│  │ 👤 Profile──→ /app/profile     Profile editor (27 fields)             │
+│  │ 👤 Profile──→ /app/profile     Profile editor (20 fields)             │
 │  └──────────┘     └─ ProfileModal (embedInPage=true)                     │
 │                      + completion % badge                                │
 │                                                                          │
 │  ─────────────                                                           │
 │  User Avatar ──→ Account dropdown                                        │
-│                  ├── /app/settings      — Settings page                   │
-│                  ├── /app/language      — Language picker                 │
-│                  ├── /app/tasks         — Task list                       │
-│                  ├── /app/help          — Help / support                  │
-│                  ├── /app/admin         — Admin (if admin role)           │
+│                  ├── /app/settings             — Settings page            │
+│                  ├── /app/settings?tab=language — Language picker         │
+│                  ├── /app/settings?tab=help    — Help / support           │
+│                  ├── /admin                    — Admin (if admin role)    │
 │                  ├── Upgrade plan (Stripe)                                │
 │                  └── Logout / Delete Data (GDPR)                         │
 │                                                                          │
@@ -188,11 +197,11 @@
 
 | Sidebar Section | Route | Contains |
 |-----------------|-------|----------|
-| **Matches** | `/app/matches` | Browse companies, 6-factor scoring, save to Shortlist |
+| **Matches** | `/app/matches` | Browse companies, 8-component scoring, save to Shortlist |
 | **Explore** | `/app/chat` | Chat search, multi-turn refinement, company results |
 | **Shortlist** | `/app/pipeline` | Prospects · Connect · Engage (3-column kanban) |
 | **Tracking** | `/app/tracking` | Overview dashboard, activity timeline, reminder management |
-| **Profile** | `/app/profile` | 27-field profile, persona, portfolio, voice onboarding (Akira) |
+| **Profile** | `/app/profile` | 20-field profile, persona, portfolio, voice onboarding (Akira) |
 
 ---
 
@@ -286,7 +295,7 @@ to decide between `/app/matches` and `/app/profile?incomplete=true`.
 - Supabase authentication (email/password)
 - Session created, JWT issued
 - Post-auth redirect to `/app` (or returnUrl if specified)
-- `/app` entry uses `getAppEntryRoute(profile)` in `frontend/lib/profileJourney.ts:41-47`:
+- `/app` entry uses `getAppEntryRoute(profile)` in `frontend/lib/profileJourney.ts::getAppEntryRoute`:
   - No profile data at all → `/app/onboarding` (Journey A start)
   - Profile has data AND gate fields present → `/app/matches` (Journey B)
   - Profile has data AND gate fields missing → `/app/profile?incomplete=true` (Journey C)
@@ -298,10 +307,10 @@ to decide between `/app/matches` and `/app/profile?incomplete=true`.
 
 **Location:** `/app/profile` (ProfileModal, embedInPage=true)
 
-**Tabs (verified in `frontend/components/profile/ProfileModal.tsx:215-219`):**
-1. **Goal** — target role, industry, salary, availability, visa, working language
-2. **Preferences** — company types, location preferences, work environment, priorities (1-5 weighting)
-3. **Resume** — CV upload + parsed fields (name, email, education, work experience, skills, certifications)
+**Tabs (verified in `frontend/components/profile/ProfileModal.tsx::TABS`):**
+1. **Goal** — target role, target industry, target company type, target location, min salary, target salary, availability, remote preference, visa, working language (10 data fields)
+2. **Preferences** — career priority (growth/stability/balanced segmented control), deal breakers (tags), professional summary
+3. **Resume** — CV upload + parsed fields (name, email, education, work experience, skills, quantified achievements)
 4. **Your Persona** — AI-generated persona summary (`persona_summary_json`)
 5. **Private notes** — personal context, constraints never shared with employers
 
@@ -309,13 +318,13 @@ to decide between `/app/matches` and `/app/profile?incomplete=true`.
 - **Journey A — mandatory**: triggered from `/app/onboarding` after CV upload; collects `target_role` + preferences to fill in anything CV parse missed. User cannot skip.
 - **Returning users — optional**: the "Talk to Akira" launch point inside ProfileModal is an opt-in way to re-run voice extraction.
 
-**27 Fields Across Categories:**
+**20 Fields (verified in `ProfileModal.tsx::ALL_PROFILE_FIELDS`):**
 
 | Category | Fields |
 |----------|--------|
-| Goal | Target role, target industry, target location, salary, availability, visa, working language |
-| Preferences | Company type, work environment, priorities (Purpose & Culture, D&I, Career Growth, WLB, Tech Stack, Location — 1-5 scale) |
-| Resume | Name, email, education, work experience, skills, certifications |
+| Goal | current_role, target_role, target_industry, target_company_type, target_location, min_salary_fulltime, target_salary, availability_to_start, remote_preference, visa_sponsorship_required, working_language_pref |
+| Preferences | career_priority (growth/stability/balanced), deal_breakers (tags), professional_summary |
+| Resume | resume_full_name, resume_email, resume_education, resume_work_experience, resume_skills, quantified_achievements |
 | Your Persona | AI summary stored in `persona_summary_json` (one-click regenerate) |
 | Private notes | Personal context for job change, constraints — never shared with employers |
 
@@ -624,7 +633,7 @@ Provider waterfall lives in `backend/services/contacts/contact_service.py`.
 │  1. ONBOARD        Sign up / Login                                  │
 │         │                                                           │
 │         ▼                                                           │
-│  2. PROFILE        Fill 27-field profile                            │
+│  2. PROFILE        Fill 20-field profile                            │
 │         │                                                           │
 │         ▼                                                           │
 │  3. PERSONA        AI generates user persona                        │
@@ -779,7 +788,7 @@ Landing Page:
 | `/api/companies/saved/remove` | DELETE | Remove company from saved |
 | `/api/companies/saved/{id}/status` | PATCH | Update company status |
 | `/api/companies/browse` | GET | Profile-driven company matches |
-| `/api/companies/{company_id}/jobs` | POST | Fetch jobs for company (UUID) |
+| `/api/companies/{company_name}/jobs` | POST | Fetch jobs for company (name string, resolved to ID internally) |
 | `/api/companies/{company_id}/contacts` | GET | Fetch contacts (UUID, with tier) |
 | `/api/companies/by-name/{company_name}/contacts` | GET | Fallback for LLM-suggested (non-DB) companies |
 | `/api/jobs/track-intent` | POST | Log apply/connect intent |
@@ -789,9 +798,9 @@ Landing Page:
 | `/api/tracking/reminders` | GET/POST | Reminder management |
 | `/api/tracking/summary` | GET | Tracking dashboard summary |
 | `/livekit/token` | POST | LiveKit voice room token |
-| `/profile-completeness` | GET | Gate-field + completion % check |
-| `/upload-resume` | POST | CV upload + Gemini parse → user_profiles |
-| `/chat` | POST | LangGraph workflow v3 (SSE stream) |
+| `/user/profile-completeness` | GET | Gate-field + completion % check |
+| `/user/upload-resume` | POST | CV upload + Gemini parse → user_profiles |
+| `/chat` | POST | LangGraph workflow v3 (returns JSON; SSE via GET `/chat/progress/{session_id}`) |
 | `/ready` | GET | Readiness probe |
 | `/health` (root, NOT under `/apiv1`) | GET | Liveness probe |
 
