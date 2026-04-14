@@ -15,7 +15,7 @@ import {
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { Spinner } from '../ui/ios-spinner';
+import PersonaSkeleton from './PersonaSkeleton';
 import '../../styles/Portfolio.css';
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -351,15 +351,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // ─── LOADING STATE ──────────────────────────────────────────────────
 
   if (isLoading) {
-    return (
-      <div className="portfolio-loading">
-        <div className="portfolio-loading-content">
-          <Spinner size="xl" className="text-[var(--color-accent)] mx-auto mb-4" />
-          <p className="portfolio-loading-text">Generating your persona summary...</p>
-          <p className="portfolio-loading-subtext">This takes just a few seconds</p>
-        </div>
-      </div>
-    );
+    return <PersonaSkeleton />;
   }
 
   // ─── ERROR STATE ────────────────────────────────────────────────────
@@ -414,13 +406,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   if (!personaData && hasTriggered) {
     return (
-      <div className="portfolio-loading">
-        <div className="portfolio-loading-content">
-          <Spinner size="xl" className="text-[var(--color-accent)] mx-auto mb-4" />
-          <p className="portfolio-loading-text">Preparing your persona...</p>
+      <div className="space-y-4">
+        <PersonaSkeleton />
+        <div className="text-center">
           <button
             onClick={handleRetry}
-            className="portfolio-error-retry mt-4 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors"
+            className="portfolio-error-retry bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors"
           >
             Click here if it&apos;s taking too long
           </button>

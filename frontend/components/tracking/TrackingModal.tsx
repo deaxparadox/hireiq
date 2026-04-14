@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { debugLog, debugError } from '../../lib/debugLog';
-import { Spinner } from '../ui/ios-spinner';
+import { TrackingOverviewSkeleton } from './TrackingSkeletons';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -268,34 +268,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
             </div>
           </div>
         ) : loading ? (
-          <div className="flex-1 flex items-center justify-center min-h-[400px] animate-fade-in">
-            <div className="flex flex-col items-center gap-6 text-center">
-              {/* iOS Spinner Array */}
-              <div className="relative mt-2 mb-4 flex justify-center">
-                <Spinner size="xl" className="text-[var(--color-accent)]" />
-              </div>
-
-              <div className="space-y-2">
-                <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
-                  Loading tracking data
-                </h3>
-                <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
-                  Fetching your activities, reminders and career progress...
-                </p>
-              </div>
-              
-              {/* Minimal Progress indicator */}
-              <div className="flex gap-1.5">
-                {[0, 1, 2].map(i => (
-                  <div 
-                    key={i} 
-                    className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce" 
-                    style={{ animationDelay: `${i * 150}ms` }}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <TrackingOverviewSkeleton />
         ) : error ? (
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3 text-center">
