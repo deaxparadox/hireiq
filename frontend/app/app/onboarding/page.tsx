@@ -3,6 +3,7 @@
 import React, { useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { useProfileOptional } from '@/contexts/ProfileContext';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
@@ -17,6 +18,9 @@ const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 function OnboardingPage() {
   const router = useRouter();
   const { session, loading: authLoading } = useAuth();
+  // P2.3: Refresh the shared profile cache after voice session ends so the
+  // matches page sees fresh data without an extra fetch.
+  const profileCtx = useProfileOptional();
 
   const [step, setStep] = useState<Step>('upload');
   const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle');
@@ -58,7 +62,6 @@ function OnboardingPage() {
 
       const uploadData: any = await apiClient('/user/upload-resume', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: fd,
       });
 
@@ -70,7 +73,6 @@ function OnboardingPage() {
       await apiClient('/user/apply-resume-merge', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${session.access_token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -122,15 +124,47 @@ function OnboardingPage() {
       return;
     }
 
-    try {
-      const data: any = await apiClient('/user/profile', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
-      });
-      router.replace(getPostVoiceRoute(data.profile || {}));
-    } catch (e) {
-      debugError('Failed to resolve post-voice route:', e);
-      router.replace('/app/profile?incomplete=true');
+    // P0.3: The voice agent saves to Supabase asynchronously via run_in_executor.
+    // If the frontend reads the profile immediately after disconnect, the write
+    // may not have landed yet. Retry a few times with short delays so we route
+    // based on the actual saved profile, not a stale read.
+    const maxRetries = 5;
+    const retryDelayMs = 500;
+    let lastProfile: Record<string, unknown> = {};
+
+    for (let attempt = 0; attempt < maxRetries; attempt++) {
+      try {
+        const data: any = await apiClient('/user/profile');
+        lastProfile = data.profile || {};
+
+        // If the profile passes the matches gate, go straight to matches.
+        // Otherwise keep retrying -- the async save may still be landing.
+        const route = getPostVoiceRoute(lastProfile);
+        if (route === '/app/matches') {
+          // P2.3: Refresh the shared profile cache so the matches page (and
+          // sidebar) sees the voice-collected data immediately.
+          if (profileCtx) {
+            profileCtx.mergeLocal(lastProfile);
+            void profileCtx.refresh();
+          }
+          router.replace('/app/matches');
+          return;
+        }
+      } catch (e) {
+        debugError(`Profile fetch attempt ${attempt + 1} failed:`, e);
+      }
+
+      if (attempt < maxRetries - 1) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+      }
     }
+
+    // After all retries, push the latest profile into the shared cache and route.
+    if (profileCtx) {
+      profileCtx.mergeLocal(lastProfile);
+      void profileCtx.refresh();
+    }
+    router.replace(getPostVoiceRoute(lastProfile));
   };
 
   if (authLoading) {

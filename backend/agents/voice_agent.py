@@ -36,7 +36,7 @@ load_dotenv(_project_root / ".env")
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
 from livekit.plugins import openai, noise_cancellation
-from openai.types.beta.realtime.session import TurnDetection
+from openai.types.beta.realtime.session import InputAudioTranscription, TurnDetection
 
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
 from agents.agent_tools import AkiraAgent
@@ -55,10 +55,30 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # ---------------------------------------------------------------------------
 
 REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-realtime-preview")
-VOICE = os.getenv("AKIRA_VOICE", "ash")
-VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.5"))
-VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "300"))
-VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "500"))
+# OpenAI Realtime API requires lowercase voice names. Valid values:
+# 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse',
+# 'marin', 'cedar'. Anything else (e.g. 'Shimmer' with capital S) causes
+# an Invalid value error and every TTS attempt cancels.
+VOICE = os.getenv("AKIRA_VOICE", "shimmer").lower()
+
+# VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
+# Live testing showed VAD triggering on ambient noise, cutting Akira off
+# mid-sentence and producing endless self-conversations:
+#   "Akira: Let me                   <- truncated by phantom user input
+#    Akira: So far, I've got...      <- new response to noise
+#    Akira: Got it.                  <- responding to nothing"
+#
+# Bumped to OpenAI's recommended range for normal home/office environments:
+#   THRESHOLD: 0=very sensitive, 1=very strict. 0.7 ignores moderate
+#     background noise (typing, fans, distant talking) but catches normal
+#     conversational speech.
+#   SILENCE: how long after speech stops before VAD declares "user done".
+#     800ms gives natural pauses room to breathe ("So... I'm thinking...").
+#   PREFIX: how much pre-speech audio to send. 500ms helps the model hear
+#     the start of words that begin softly.
+VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.7"))
+VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "500"))
+VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "800"))
 
 SESSION_TIMEOUT_SECONDS = 15 * 60      # 15 min hard cap
 IDLE_AFTER_SAVE_TIMEOUT = 60            # disconnect 60s after profile save
@@ -84,16 +104,54 @@ def _is_farewell(text: str) -> bool:
 # Participant detection (fixes the 43% empty session problem)
 # ---------------------------------------------------------------------------
 
+import re as _re
+
+# UUID v4 pattern: 8-4-4-4-12 hex digits, version nibble = 4 (allow 1-5 for
+# forward compatibility). Supabase user IDs are UUIDs. Identity coming in via
+# LiveKit is set by our token endpoint from the authenticated user JWT
+# (livekit_routes.py line 88), so it MUST match this pattern.
+_UUID_RE = _re.compile(
+    r"^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+    _re.IGNORECASE,
+)
+
+
+def _validate_identity(identity: Optional[str]) -> Optional[str]:
+    """Return identity if it looks like a valid Supabase user_id (UUID), else None.
+
+    P1.2: Defence in depth. The identity is already cryptographically enforced
+    by LiveKit (the token was signed by our LIVEKIT_API_SECRET with this
+    identity baked in at /livekit/token). This extra validation guards against:
+      - future changes to the token flow that accept client-supplied identities
+      - LiveKit SDK behaviour changes
+      - typos/bugs that cause malformed identities to reach the voice agent
+
+    If the identity is invalid, we treat the session as anonymous (user_id=None)
+    so no profile data is written to a malformed user_id.
+    """
+    if not identity:
+        return None
+    stripped = identity.strip()
+    if not _UUID_RE.match(stripped):
+        logger.warning(
+            "VOICE: refusing participant identity (not a valid UUID): %r",
+            stripped[:20],
+        )
+        return None
+    return stripped
+
+
 async def _wait_for_participant(ctx: agents.JobContext, timeout: float = 10) -> Optional[str]:
-    """Wait for a remote participant and return their identity (user_id).
+    """Wait for a remote participant and return their validated identity (user_id).
 
     Checks existing participants first, then waits for a new one.
-    Returns None if no participant connects within timeout.
+    Returns None if no participant connects within timeout OR if the identity
+    fails validation (P1.2).
     """
     # Check already-connected participants
     for rp in ctx.room.remote_participants.values():
         if rp.identity:
-            return rp.identity
+            return _validate_identity(rp.identity)
 
     # Wait for participant to connect
     connected = asyncio.Event()
@@ -109,7 +167,7 @@ async def _wait_for_participant(ctx: agents.JobContext, timeout: float = 10) -> 
     except asyncio.TimeoutError:
         logger.warning("VOICE: no participant connected within %.0fs", timeout)
 
-    return user_id_ref[0]
+    return _validate_identity(user_id_ref[0])
 
 
 # ---------------------------------------------------------------------------
@@ -170,15 +228,23 @@ async def _wall_clock_watchdog(
             slog.conversation_event(f"[WALL CLOCK WARNING: {WALL_CLOCK_WARN_BEFORE}s remaining]")
 
             try:
+                # NOTE: don't pass allow_interruptions=False -- the RealtimeModel
+                # uses server-side VAD and emits a warning if we try to disable
+                # interruptions for generate_reply().
                 await session.generate_reply(
                     instructions=f"Say this to the user (naturally, in your own words): {wrap_up}",
-                    allow_interruptions=False,
                 )
-                # Give TTS time to finish speaking
-                await asyncio.sleep(8)
+                # Give TTS time to finish speaking, but bail early if the
+                # room disconnects (user closed the tab).
+                for _ in range(16):  # up to 8s in 500ms ticks
+                    if not ctx.room.isconnected():
+                        break
+                    await asyncio.sleep(0.5)
             except Exception as e:
                 logger.warning("VOICE: wall clock wrap-up message failed: %s", e)
-                await asyncio.sleep(WALL_CLOCK_WARN_BEFORE)
+                # Don't sleep WALL_CLOCK_WARN_BEFORE again -- the time already
+                # elapsed at the top of this branch; just fall through to the
+                # disconnect at the end.
         else:
             await asyncio.sleep(WALL_CLOCK_WARN_BEFORE)
     else:
@@ -220,7 +286,7 @@ async def _run_post_session_tasks(
         slog.system("background_task_completed", task="assessment")
 
     async def _summary() -> None:
-        await _generate_session_summary(user_id, session_id, transcript_text, slog)
+        await _generate_session_summary(user_id, session_id, transcript_text, slog, state)
 
     # Run both concurrently -- each with 12s timeout
     for name, coro in [("assessment", _assessment()), ("summary", _summary())]:
@@ -241,12 +307,14 @@ async def _generate_session_summary(
     session_id: str,
     transcript_text: str,
     slog: SessionLogger,
+    state: Optional[ConversationState] = None,
 ) -> None:
     """Generate a session summary using OpenAI directly (not core.llm).
 
     This avoids importing the full Gemini/LangGraph stack into the voice worker.
-    Summary is stored in the session log files (already flushed by this point)
-    and logged to stdout for visibility.
+    Summary is written to the `voice_session_summaries` Supabase table so
+    subsequent voice sessions can activate RETURNING mode (P0.4).
+    It's also written to the session log files for debugging.
     """
     import openai as openai_lib
 
@@ -273,6 +341,23 @@ async def _generate_session_summary(
         return
 
     slog.system("session_summary_generated", summary_len=len(summary_text))
+
+    # P0.4: Persist to voice_session_summaries so RETURNING mode works next time.
+    try:
+        from agents.database import supabase_client
+        fields_collected = len(state.collected_this_session) if state else 0
+        payload = {
+            "user_id": user_id,
+            "session_id": session_id,
+            "summary": summary_text,
+            "fields_collected": fields_collected,
+        }
+        supabase_client.table("voice_session_summaries").insert(payload).execute()
+        slog.system("session_summary_persisted", table="voice_session_summaries")
+    except Exception as e:
+        # Non-fatal: log to files still works, RETURNING mode just won't activate for this session.
+        slog.system("session_summary_persist_failed", error=str(e))
+        logger.warning("VOICE: failed to persist session summary: %s", e)
     slog.conversation_event(f"[SESSION SUMMARY]\n{summary_text}")
     logger.info("VOICE [%s] session summary: %s", session_id[:20], summary_text[:300])
 
@@ -290,6 +375,8 @@ async def my_agent(ctx: agents.JobContext) -> None:
     slog = SessionLogger(session_id=ctx.room.name, log_dir=VOICE_SESSION_LOG_DIR)
     state: Optional[ConversationState] = None
     transcript: Optional[TranscriptHandler] = None
+    session: Optional[AgentSession] = None  # populated in try block; used in finally for usage read
+    cost_tracker = None  # populated in try block; used in finally for cost persist
 
     try:
         # 1. Connect and identify user
@@ -298,6 +385,16 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         slog.set_user_id(user_id or "anonymous")
         slog.system("session_start", user_id=(user_id or "")[:8], participant_found=bool(user_id))
+
+        # P1.4: Create cost tracker and session row so finalize_and_persist has
+        # something to update. Actual usage is pulled from session.usage at end.
+        from agents.cost_tracker import SessionCostTracker
+        cost_tracker = SessionCostTracker(
+            user_id=user_id or "anonymous",
+            session_id=ctx.room.name,
+        )
+        if user_id:
+            await cost_tracker.create_session_row()
 
         # 2. Build conversation state
         state = ConversationState(user_id=user_id, session_id=ctx.room.name)
@@ -322,7 +419,23 @@ async def my_agent(ctx: agents.JobContext) -> None:
         from agents.conversation_state import SessionMode
         wall_clock_cap = WALL_CLOCK_CAP_RETURN if state.session_mode == SessionMode.RETURNING else WALL_CLOCK_CAP_FIRST
 
-        # 5. Create session with gpt-4o-realtime-preview
+        # 5. Create session with gpt-4o-realtime-preview.
+        #
+        # Key config choices (learned the hard way from live testing):
+        #
+        # - `input_audio_transcription.language="en"` tells Whisper we expect
+        #   English. Without this hint, Whisper happily transcribes noise as
+        #   Chinese/Japanese/Urdu characters, which the agent then treats as
+        #   real input. With the hint it much more aggressively returns
+        #   empty transcripts for unintelligible audio.
+        #
+        # - `input_audio_transcription.model="whisper-1"` is explicit (default
+        #   in realtime preview is fine but we want predictability).
+        #
+        # - `turn_detection.create_response=True` is kept on because otherwise
+        #   we'd need to manually trigger responses; the remaining false
+        #   positives are filtered by the empty-transcript check in
+        #   `handle_user_input` below and by the agent's own prompt rules.
         session = AgentSession(
             llm=openai.realtime.RealtimeModel(
                 model=REALTIME_MODEL,
@@ -334,6 +447,10 @@ async def my_agent(ctx: agents.JobContext) -> None:
                     silence_duration_ms=VAD_SILENCE_DURATION_MS,
                     create_response=True,
                     interrupt_response=False,
+                ),
+                input_audio_transcription=InputAudioTranscription(
+                    model="whisper-1",
+                    language="en",
                 ),
             ),
             preemptive_generation=False,
@@ -372,7 +489,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         # 7. Start agent session
         greeting = build_greeting(state)
-        slog.system("greeting_sent", mode=state.session_mode.value)
+        slog.system("greeting_sent", mode=state.session_mode.value, greeting_preview=greeting[:80])
 
         await session.start(
             room=ctx.room,
@@ -388,9 +505,14 @@ async def my_agent(ctx: agents.JobContext) -> None:
             ),
         )
 
-        # Generate initial greeting reply
+        # Generate initial greeting reply.
+        # We pass the greeting verbatim as the instruction so the agent's
+        # opening line is the one we crafted in greeting.py for the user's
+        # session mode (NEW / CV_PREFILL / RETURNING). The system prompt is
+        # already loaded as the agent's instructions; this generate_reply
+        # call just tells the LLM what to say first.
         await session.generate_reply(
-            instructions=prompt,
+            instructions=f'Greet the user with this exact opener (you may rephrase very lightly to sound natural): "{greeting}"',
             allow_interruptions=True,
         )
 
@@ -430,6 +552,45 @@ async def my_agent(ctx: agents.JobContext) -> None:
             success=success,
             transcript_lines=transcript.line_count if transcript else 0,
         )
+
+        # P1.4: Pull usage from AgentSession and persist cost.
+        # session.usage is an AgentSessionUsage with model_usage list; each
+        # entry is an LLMModelUsage pydantic model with input/output token counts
+        # and session_duration (for RealtimeModel). We aggregate across models.
+        if cost_tracker is not None:
+            try:
+                if session is not None:
+                    try:
+                        usage = session.usage
+                        for model_usage in (usage.model_usage or []):
+                            in_tokens = getattr(model_usage, 'input_tokens', 0) or 0
+                            cached_tokens = getattr(model_usage, 'input_cached_tokens', 0) or 0
+                            out_tokens = getattr(model_usage, 'output_tokens', 0) or 0
+                            audio_dur = getattr(model_usage, 'session_duration', 0.0) or 0.0
+
+                            cost_tracker.add_input_tokens(max(in_tokens - cached_tokens, 0), cached=False)
+                            if cached_tokens:
+                                cost_tracker.add_input_tokens(cached_tokens, cached=True)
+                            cost_tracker.add_output_tokens(out_tokens)
+                            # Realtime session_duration is total two-way audio seconds.
+                            # Approximate input/output split as 50/50 for cost estimation.
+                            if audio_dur:
+                                cost_tracker.add_audio_seconds(audio_dur / 2, direction="input")
+                                cost_tracker.add_audio_seconds(audio_dur / 2, direction="output")
+                    except Exception as usage_err:
+                        slog.system("cost_usage_read_failed", error=str(usage_err))
+
+                await cost_tracker.finalize_and_persist()
+                slog.system(
+                    "cost_persisted",
+                    cost_usd=round(cost_tracker.estimated_cost_usd, 4),
+                    tokens_in=cost_tracker.input_tokens,
+                    tokens_out=cost_tracker.output_tokens,
+                    audio_sec=round(cost_tracker.audio_input_seconds + cost_tracker.audio_output_seconds, 1),
+                )
+            except Exception as cost_err:
+                slog.system("cost_finalize_failed", error=str(cost_err))
+                logger.warning("VOICE: cost finalize failed: %s", cost_err)
 
         # Flush logs
         slog.flush()

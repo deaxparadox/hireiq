@@ -4,7 +4,7 @@ Chat and conversation management endpoints.
 Extracted from main.py for better separation of concerns.
 """
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, Depends
 from fastapi.responses import StreamingResponse
 from typing import Dict, Any, Optional
 from datetime import datetime
@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from config.settings import settings
 from models.profile import ChatMessage, ChatResponse
 from langchain_core.messages import HumanMessage
-from middleware.auth import get_current_user, is_authenticated
+from middleware.auth import get_current_user, is_authenticated, require_auth, AuthenticatedUser
 from middleware.rate_limit import limiter
 from graph.workflow.graph import get_enhanced_workflow
 from utils.db_auth import (
@@ -89,11 +89,54 @@ except ImportError:
 # ============================================
 
 @router.get("/chat/progress/{session_id}")
-async def stream_workflow_progress(session_id: str):
+async def stream_workflow_progress(
+    session_id: str,
+    current_user: AuthenticatedUser = Depends(require_auth),
+):
     """
     Server-Sent Events endpoint for real-time workflow progress streaming.
     Frontend subscribes to this before sending a chat message.
+
+    P1.1: Authentication required. Session must belong to the authenticated user
+    OR be an anonymous session (prefix 'anon_') which anyone may subscribe to.
+    Previously this endpoint was public -- any user could subscribe to any
+    session_id and receive real-time workflow events.
     """
+    # Verify ownership: either the session_id is an anonymous one (pre-auth
+    # chat probes) or it belongs to the authenticated user. We check the
+    # conversation_sessions table for a mapping.
+    if not session_id.startswith("anon_"):
+        try:
+            from utils.db_auth import get_shared_supabase_service_role
+            client, _ = get_shared_supabase_service_role()
+            if client is not None:
+                result = (
+                    client.table("conversation_sessions")
+                    .select("user_id")
+                    .eq("thread_id", session_id)
+                    .limit(1)
+                    .execute()
+                )
+                rows = result.data or []
+                if rows:
+                    owner_id = rows[0].get("user_id")
+                    if owner_id and owner_id != current_user.id:
+                        raise HTTPException(
+                            status_code=403,
+                            detail="Session does not belong to this user",
+                        )
+                # If no row yet, allow the subscribe -- session may be about to
+                # be created by the imminent /chat POST that this SSE precedes.
+        except HTTPException:
+            raise
+        except Exception as e:
+            logger.warning("SSE progress ownership check failed: %s", e)
+            # Fail closed: don't allow SSE subscribe if we can't verify ownership
+            raise HTTPException(
+                status_code=503,
+                detail="Session ownership verification temporarily unavailable",
+            )
+
     monitor = get_workflow_monitor()
     queue = monitor.subscribe(session_id)
 

@@ -97,7 +97,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       }
 
       const data: any = await apiClient(url, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
       setReminders(data.reminders || []);
@@ -119,7 +118,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
 
       await apiClient('/api/tracking/reminders', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({
           reminder_type: formType,
           title: formTitle,
@@ -148,7 +146,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       await apiClient(`/api/tracking/reminders/${id}/complete`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
 
       fetchReminders();
@@ -166,7 +163,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
 
       await apiClient(`/api/tracking/reminders/${id}/snooze`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${session.access_token}` },
         body: JSON.stringify({ snooze_until: snoozeUntil }),
       });
 
@@ -188,7 +184,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
     try {
       await apiClient(`/api/tracking/reminders/${id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       toast.success('Reminder deleted', 'Reminder has been removed.');
       fetchReminders();

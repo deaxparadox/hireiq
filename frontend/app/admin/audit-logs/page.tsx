@@ -72,7 +72,6 @@ function AuditLogsPage() {
       try {
         debugLog('AuditLogs: Verifying admin access...');
         const data: any = await apiClient('/user/role', {
-          headers: { Authorization: `Bearer ${session.access_token}` },
         });
           if (data.role !== 'admin') {
             router.push('/');
@@ -111,7 +110,6 @@ function AuditLogsPage() {
       }
 
       const data: any = await apiClient(`/admin/audit-logs?${params}`, {
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       // TD1-7: List endpoints return {data, count}.
       setLogs(data.data || []);

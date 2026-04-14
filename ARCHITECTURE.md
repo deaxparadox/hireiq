@@ -1,6 +1,6 @@
 # Career Advisor Bot — System Architecture
 
-**Version:** 8.5 | **Last Updated:** 2026-04-09 | **Status:** Production-Ready
+**Version:** 8.6 | **Last Updated:** 2026-04-09 | **Status:** Production-Ready
 
 ---
 
@@ -83,8 +83,8 @@
 │              BACKEND  (FastAPI / Python)                           │
 │                                                                   │
 │  ┌───────────────────────────────────────────────────────────┐   │
-│  │  Middleware: Security → Size → Rate → CORS → Sentry        │   │
-│  │             → JWT Auth (JWKS RS256)                         │   │
+│  │  Middleware: CORS → JWT Auth → Subscription → Sentry        │   │
+│  │             → Rate Limit → SlowAPI → Size → Security Headers│   │
 │  └─────────────────────────┬─────────────────────────────────┘   │
 │                             ▼                                     │
 │  ┌───────────────────────────────────────────────────────────┐   │
@@ -111,7 +111,7 @@
 │  └─────────────────────────┬─────────────────────────────────┘   │
 │                             ▼                                     │
 │  ┌───────────────────────────────────────────────────────────┐   │
-│  │  Core: Ontology Cache (10K+ synonyms)                       │   │
+│  │  Core: Ontology Cache (15K+ synonyms)                       │   │
 │  │        Knowledge Graph (P→I, E→P, S→P walks)                │   │
 │  │        LLM (Gemini 2.5 Flash)                               │   │
 │  │        Embeddings (MiniLM, non-retrieval only)              │   │
@@ -312,7 +312,7 @@ decisions).
 ┌───────────────────────────────▼──────────────────────────────────────┐
 │                     MIDDLEWARE STACK (8 layers, request order)         │
 │   CORS → JWT Auth (JWKS RS256) → Subscription Gating →                │
-│   Error Handler (Sentry) → Global Rate Limit (100/min) →              │
+│   Error Handler (Sentry) → Global Rate Limit (200/min) →              │
 │   SlowAPI (per-route limits) → Request Size (1MB) → Security Headers  │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │
@@ -330,7 +330,7 @@ decisions).
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │
 ┌───────────────────────────────▼──────────────────────────────────────┐
-│                      SERVICES LAYER (~27K LOC)                        │
+│                      SERVICES LAYER (~36K LOC)                        │
 │   Stateless · explicit inputs · typed returns · no state coupling     │
 │                                                                       │
 │   conversation/   search/    tiering/    intelligence/  enrichment/   │
@@ -340,8 +340,9 @@ decisions).
                                 │
 ┌───────────────────────────────▼──────────────────────────────────────┐
 │                         CORE + UTILS                                  │
-│   ontology_cache · llm · search_context · embeddings · db_auth       │
-│   enrichment_cache · field_coverage · metrics · routing_config        │
+│   ontology_cache · knowledge_graph · ontology_adapter · llm           │
+│   search_context · embeddings · db_auth · enrichment_cache            │
+│   field_coverage · metrics · routing_config                           │
 └───────────────────────────────┬──────────────────────────────────────┘
                                 │
 ┌───────────────────────────────▼──────────────────────────────────────┐
@@ -412,8 +413,8 @@ Detail: §3 (LangGraph), §9.1b (CV + voicebot), §12 (voice agent),
 │                         → enrichment_cache §5.3    §7.2               │
 │                                                                       │
 │  /app/profile      ──►  /api/user/profile     ──► ProfileModal        │
-│                         → user_profiles read      (Essential / Prio / │
-│                                                    Resume / Skills)   │
+│                         → user_profiles read      (Goal / Preferences │
+│                                                    / Resume / Persona)│
 │                                                                       │
 │  Chat message      ──►  /chat → workflow      ──► MessageBubble + SSE │
 │                         → SSE progress stream     TypingIndicator §7.5│
@@ -553,17 +554,17 @@ Sequential execution with early termination once limit reached.
 ┌──────────────────────────────────────────────────────────────────┐
 │                    PRIMARY TAXONOMIES (7 files)                    │
 ├──────────────────────────────────────────────────────────────────┤
-│  industries.json      381 entries   NAICS 2022, NACE Rev.2.1    │
+│  industries.json      258 entries   NAICS 2022, NACE Rev.2.1    │
 │  professions.json     586 entries   ISCO-08, O*NET 30.0         │
-│  education.json       242 entries   ISCED-F 2013                │
-│  skills.json          ~1000 skills  Custom taxonomy              │
-│  languages.json       ~40 langs     ISO 639                      │
-│  locations.json       500+ places   ISO 3166                     │
+│  education.json       248 entries   ISCED-F 2013                │
+│  skills.json          1,248 skills  Custom taxonomy              │
+│  languages.json       69 langs      ISO 639                      │
+│  locations.json       299 places    ISO 3166                     │
 │  career_levels.json   12 levels     IC (6) + Management (6)     │
 ├──────────────────────────────────────────────────────────────────┤
 │                   CROSS-DOMAIN MAPPINGS (5 files)                 │
 ├──────────────────────────────────────────────────────────────────┤
-│  profession_to_industries.json     P → I    431 edges            │
+│  profession_to_industries.json     P → I    2,798 edges           │
 │  industry_to_professions.json      I → P    reverse index        │
 │  education_to_professions.json     E → P    education paths      │
 │  education_to_industries.json      E → I    education paths      │
@@ -571,7 +572,7 @@ Sequential execution with early termination once limit reached.
 ├──────────────────────────────────────────────────────────────────┤
 │  backfill_report.json              Ingestion diagnostics         │
 ├──────────────────────────────────────────────────────────────────┤
-│  TOTAL SYNONYM LOOKUPS: 10,313                                   │
+│  TOTAL SYNONYM LOOKUPS: ~15,000+                                 │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -639,10 +640,10 @@ User: "Show me fintech companies"
 │                    TWO-PATH ONTOLOGY ARCHITECTURE                         │
 ├──────────────────────────────────────────────────────────────────────────┤
 │                                                                           │
-│  PATH 1: OntologyCache  (core/ontology_cache.py, ~2100 LOC)             │
+│  PATH 1: OntologyCache  (core/ontology_cache.py, ~3350 LOC)             │
 │  ─────────────────────                                                    │
 │  Structure:  7 type-specific synonym maps → unified _synonym_to_canonical │
-│  Lookup:     O(1) hash map, 10,300+ synonym entries                      │
+│  Lookup:     O(1) hash map, 15,000+ synonym entries                      │
 │  Purpose:    Normalization — raw user terms → canonical ontology keys     │
 │  Startup:    Loads 12 JSON files, builds reverse indexes (S→P, E→P, E→I) │
 │  Fallback:   Embeddings semantic match (threshold 0.70) on hash miss     │
@@ -650,7 +651,7 @@ User: "Show me fintech companies"
 │                                                                           │
 │  PATH 2: KnowledgeGraph  (core/knowledge_graph.py, ~1740 LOC)           │
 │  ──────────────────────                                                   │
-│  Structure:  9 NodeTypes, 26 EdgeTypes, weighted directed edges          │
+│  Structure:  9 NodeTypes, 24 EdgeTypes, weighted directed edges          │
 │  Traversal:  get_neighbors(), get_edges_between(), export_subgraph()     │
 │  Purpose:    Ranking + intelligence — P→I employment shares, career paths│
 │  Built:      build_knowledge_graph() from OntologyCache data (read-only) │
@@ -658,9 +659,9 @@ User: "Show me fintech companies"
 │                                                                           │
 │  BRIDGE: OntologyTranslator  (services/search/ontology_translator.py)    │
 │  ──────────────────────────                                               │
-│  241 LinkedIn → ontology industry key mappings                           │
+│  238 LinkedIn → ontology industry key mappings                           │
 │  17 profession → O*NET family prefix mappings                            │
-│  ~33 ontology industry key → PredictLeads category mappings              │
+│  28 ontology industry key → PredictLeads category mappings               │
 │  Purpose:    Translate DB labels to ontology keys for SQL queries        │
 │                                                                           │
 │  ┌───────────────┐    build_knowledge_graph()   ┌──────────────────┐    │
@@ -785,10 +786,12 @@ User: "Show me fintech companies"
 │  ├── job_signals             extract hiring signals from descriptions    │
 │  └── base_provider + protocol  provider abstraction                      │
 │                                                                           │
-│  ENGAGE (3 services)                                                      │
+│  ENGAGE (5 services)                                                      │
 │  ├── email_draft             personalized outreach email generation (LLM)│
 │  ├── draft_context           build context for email drafts              │
-│  └── prompt_templates        email generation templates                  │
+│  ├── prompt_templates        email generation templates                  │
+│  ├── cover_letter_service    tailored cover letter generation (LLM)      │
+│  └── tailored_resume_service tailored resume generation (LLM)            │
 │                                                                           │
 │  EMAIL (3 services)                                                       │
 │  ├── email_service           send emails via Resend                      │
@@ -798,10 +801,12 @@ User: "Show me fintech companies"
 │  OUTREACH (1 service)                                                     │
 │  └── outreach_limiter        rate limiting + blacklist enforcement        │
 │                                                                           │
-│  USER (3 services)                                                        │
+│  USER (5 services)                                                        │
 │  ├── browse                  profile-driven company browsing             │
 │  ├── portfolio               portfolio generation (LLM)                  │
-│  └── user_service            user management                             │
+│  ├── user_service            user management                             │
+│  ├── stripe_billing_service  Stripe checkout + subscription management   │
+│  └── subscription_service    plan limits + gating enforcement            │
 │                                                                           │
 │  STANDALONE (5 files in services/ + sync/ subdomain)                      │
 │  ├── hiring_signals_service    per-company hiring metrics (11 signals)   │
@@ -884,8 +889,8 @@ User: "Show me fintech companies"
 ### 6.1 Health & Readiness Probes
 
 ```
-GET  /apiv1/health   →  Liveness (200 if process alive, no dependency checks)
-GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
+GET  /health   →  DB connectivity check (queries user_profiles, 3s timeout, 503 on failure)
+GET  /ready    →  Readiness (checks Supabase + Gemini + optionally LiveKit; 503 if down)
 ```
 
 ### 6.2 Route Files (20)
@@ -952,34 +957,34 @@ GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
 │  └── GET    /api/contacts/linkedin-search      LinkedIn search URLs      │
 │                                                                           │
 │  engage_routes.py                                                         │
-│  ├── POST   /engage/email-draft        generate outreach email           │
-│  └── GET    /engage/health             health check                      │
+│  ├── POST   /api/engage/email-draft    generate outreach email           │
+│  └── GET    /api/engage/health         health check                      │
 │                                                                           │
 │  email_routes.py                                                          │
-│  ├── POST   /email/send                send email via Resend             │
-│  ├── GET    /email/sent                get sent emails                   │
-│  └── GET    /email/status              email service status              │
+│  ├── POST   /api/emails/send           send email via Resend             │
+│  ├── GET    /api/emails/sent           get sent emails                   │
+│  └── GET    /api/emails/status         email service status              │
 │                                                                           │
 │  email_webhooks.py                                                        │
 │  ├── POST   /webhooks/resend           Resend delivery webhook           │
 │  └── GET    /webhooks/resend/health    webhook health                    │
 │                                                                           │
 │  tracking_routes.py                                                       │
-│  ├── GET    /tracking/activities        list activities                   │
-│  ├── POST   /tracking/activities        create activity                  │
-│  ├── GET    /tracking/reminders         list reminders                   │
-│  ├── POST   /tracking/reminders         create reminder                  │
-│  ├── PATCH  /tracking/reminders/{id}    update reminder                  │
-│  ├── DELETE /tracking/reminders/{id}    delete reminder                  │
-│  ├── POST   /tracking/reminders/{id}/complete   mark complete            │
-│  ├── POST   /tracking/reminders/{id}/snooze     snooze reminder          │
-│  └── GET    /tracking/summary           tracking dashboard summary       │
+│  ├── GET    /api/tracking/activities    list activities                   │
+│  ├── POST   /api/tracking/activities    create activity                  │
+│  ├── GET    /api/tracking/reminders     list reminders                   │
+│  ├── POST   /api/tracking/reminders     create reminder                  │
+│  ├── PATCH  /api/tracking/reminders/{id}    update reminder              │
+│  ├── DELETE /api/tracking/reminders/{id}    delete reminder              │
+│  ├── POST   /api/tracking/reminders/{id}/complete   mark complete        │
+│  ├── POST   /api/tracking/reminders/{id}/snooze     snooze reminder      │
+│  └── GET    /api/tracking/summary       tracking dashboard summary       │
 │                                                                           │
 │  portfolio_routes.py                                                      │
 │  ├── POST   /portfolio/generate         generate portfolio               │
 │  ├── POST   /portfolio/regenerate       regenerate (skip cache)          │
-│  ├── GET    /portfolio/templates        list templates                   │
-│  └── GET    /portfolio/preview/{id}     preview portfolio                │
+│  ├── GET    /portfolio/field-mappings   portfolio field mappings          │
+│  └── GET    /portfolio/preview/{user_id}  preview portfolio              │
 │                                                                           │
 │  user_interactions_routes.py                                              │
 │  ├── POST   /interactions/feedback      submit feedback                  │
@@ -991,7 +996,8 @@ GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
 │  └── POST   /interactions/reports       submit report                    │
 │                                                                           │
 │  livekit_routes.py                                                        │
-│  └── POST   /api/livekit/token          generate LiveKit room token      │
+│  ├── POST   /livekit/token              generate LiveKit room token      │
+│  └── GET    /livekit/health             LiveKit health check             │
 │                                                                           │
 │  schema_routes.py                                                         │
 │  ├── GET    /api/schema/industries      list all normalized industries   │
@@ -1010,13 +1016,19 @@ GET  /apiv1/ready    →  Readiness (503 if Supabase/Gemini/LiveKit down)
 │  ├── POST   /api/billing/portal         open customer portal             │
 │  └── POST   /api/billing/webhook        payment provider webhook         │
 │                                                                           │
-│  admin_routes.py                                                          │
+│  admin_routes.py  (12 endpoints across /admin, /test, /metrics, /debug)  │
 │  ├── GET    /admin/migration-status     DB migration status              │
 │  ├── GET    /admin/deprecation-report   deprecated field report          │
 │  ├── POST   /admin/set-role             set user role                    │
 │  ├── GET    /admin/users                list all users                   │
 │  ├── GET    /admin/audit-logs           audit log viewer                 │
-│  └── GET    /admin/analytics            admin analytics                  │
+│  ├── GET    /admin/analytics            admin analytics                  │
+│  ├── GET    /test/db-connection         DB connection test               │
+│  ├── GET    /metrics/search             search metrics                   │
+│  ├── POST   /metrics/search/reset       reset search metrics             │
+│  ├── GET    /metrics/fallback           fallback metrics                 │
+│  ├── POST   /metrics/fallback/mode/{m}  set fallback mode                │
+│  └── GET    /debug/context/{thread_id}  debug conversation context       │
 │                                                                           │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -1074,8 +1086,8 @@ Auth modals overlay on landing page instead of separate pages.
 │  landing/        LandingLayout, Hero, footer, marketing sections      │
 │  opportunities/  OpportunityCard, TierBadge, OpportunityDetails       │
 │  portfolio/      Portfolio generation UI (LLM-authored)               │
-│  profile/        ProfileModal tabs (Essential, Priorities, Resume,    │
-│                  Skills), PowerSkillsAssessment, ResumeTab            │
+│  profile/        ProfileModal tabs (Goal, Preferences, Resume,        │
+│                  Your Persona, Private notes), ResumeTab              │
 │  providers/      SettingsProvider, ToastProvider, PostHogProvider     │
 │  settings/       Settings modal, toggles, preference forms            │
 │  sidebar/        Sidebar (fixed 80px), AccountDropdown                │
@@ -1147,7 +1159,7 @@ app/layout.tsx
                    │
                    ├── /app/profile
                    │   └── ProfileModal (embedInPage=true)
-                   │        ├── Essential · Priorities · Resume · Skills
+                   │        ├── Goal · Preferences · Resume · Your Persona · Private notes
                    │        ├── Persona view · Portfolio view
                    │        ├── ResumeTab, PowerSkillsAssessment
                    │        └── AkiraOnboarding (voice, optional)
@@ -1270,9 +1282,7 @@ Frontend (useChat)                Backend (workflow_monitor)
 │  Skills overlap (1 skill)          +1                     │
 │  Language match (explicit)         +2                     │
 │  Language match (from profile)     +1                     │
-│  Visa sponsorship (explicit)       +2                     │
-│  Visa sponsorship (from profile)   +1                     │
-│  Work arrangement match            +2                     │
+│  Visa sponsorship (explicit)       +1                     │
 │                                                           │
 │  THRESHOLD: score >= 2 → matching job                     │
 └──────────────────────────────────────────────────────────┘
@@ -1343,18 +1353,18 @@ reference see `docs/SEARCH_PIPELINE_EXPLAINED.md`.
 uses numbered STEP labels (12 steps) in `backend/services/search/core_search_service.py`.
 Mapping:
 
-| Doc block | Code step (`core_search_service.py`) | Line |
-|---|---|---|
-| A. NORMALIZE | STEP 1 (normalize) + STEP 2 (build query_context) | 188, 214 |
-| B. PROFILE FALLBACK MERGE | STEP 2.5 | 227 |
-| C. EXPAND | STEP 2.55 (KG transferable) + STEP 2.6 (industry hierarchy) | 284, 308 |
-| D. RETRIEVE | STEP 3 (multi-strategy SQL) | 349 |
-| E. POST-PROCESS | tail of STEP 3 (website/data validation) | ~349 |
-| F. GRAPH RANKING | STEP 3.5 | 392 |
-| G. BLACKLIST | STEP 3.7 (Story 12) | 465 |
-| H. TIERING + SCORING | STEP 4 (tier) + STEP 4.5 (threshold actions, Story 11) | 494, 565 |
-| I. FILTER | part of STEP 4.5 | 565 |
-| J. LIMIT + RETURN | STEP 5 (finalize) + STEP 5.5 (sort by graph_score within tier) | 611, 623 |
+| Doc block | Code step (`core_search_service.py`) |
+|---|---|
+| A. NORMALIZE | STEP 1 (normalize) + STEP 2 (build query_context) |
+| B. PROFILE FALLBACK MERGE | STEP 2.5 |
+| C. EXPAND | STEP 2.55 (KG transferable) + STEP 2.6 (industry hierarchy) |
+| D. RETRIEVE | STEP 3 (multi-strategy SQL) |
+| E. POST-PROCESS | tail of STEP 3 (website/data validation) |
+| F. GRAPH RANKING | STEP 3.5 |
+| G. BLACKLIST | STEP 3.7 (Story 12) |
+| H. TIERING + SCORING | STEP 4 (tier) + STEP 4.5 (threshold actions, Story 11) |
+| I. FILTER | part of STEP 4.5 |
+| J. LIMIT + RETURN | STEP 5 (finalize) + STEP 5.5 (sort by graph_score within tier) |
 
 ```
 ┌─────────────────────────┐          ┌─────────────────────────┐
@@ -1564,8 +1574,9 @@ enrichment (LLM vs local).
 │  ────────────────                                                     │
 │  Voice conversation → incremental saves → user_profiles              │
 │                                        → user_assessments (8 dims)   │
-│  Assessment dimensions: communication, leadership, adaptability,     │
-│    problem_solving, technical_depth, creativity, teamwork, resilience│
+│  Assessment dimensions: communication_clarity, technical_depth,      │
+│    domain_expertise, problem_solving_rigor, ownership_accountability,│
+│    experience_consistency, impact_evidence, overall_credibility      │
 │  Scores: 0.0-1.0 per dimension                                      │
 │  Incremental: profile saved after each extracted field, not at end   │
 │                                                                       │
@@ -1860,7 +1871,7 @@ Send via Resend
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  REQUEST PROCESSING PIPELINE                                              │
 │  (Middleware runs in REVERSE registration order on inbound requests.     │
-│   Registration order in backend/main.py:187-222 is bottom-up here.)      │
+│   Registration order in backend/main.py::create_app is bottom-up here.)      │
 │                                                                           │
 │  Incoming Request                                                        │
 │       │                                                                   │
@@ -1886,7 +1897,7 @@ Send via Resend
 │  └──────────────┬──────────────┘                                         │
 │                 ▼                                                         │
 │  ┌─────────────────────────────┐                                         │
-│  │  5. Global Rate Limit       │  100 req/min per IP (IP-level fuse)     │
+│  │  5. Global Rate Limit       │  200 req/min per IP (IP-level fuse)     │
 │  │  (rate_limit.py)            │                                         │
 │  └──────────────┬──────────────┘                                         │
 │                 ▼                                                         │
@@ -1931,7 +1942,8 @@ Send via Resend
 │                                                            │
 │  PROBES                                                    │
 │  ──────                                                    │
-│  GET /health  →  Liveness  (200 if process alive)          │
+│  GET /health  →  DB check  (queries user_profiles, 3s      │
+│                             timeout; 503 on failure)       │
 │  GET /ready   →  Readiness (checks Supabase, Gemini,       │
 │                             LiveKit; 503 if any down)      │
 └──────────────────────────────────────────────────────────┘
@@ -1982,7 +1994,7 @@ Source of truth: `backend/config/settings.py`. Grouped by subsystem.
 │  LIVEKIT_API_KEY             LiveKit API key                             │
 │  LIVEKIT_API_SECRET          LiveKit API secret                          │
 │  OPENAI_API_KEY              OpenAI Realtime API                         │
-│  AKIRA_REALTIME_MODEL        Model ID (default gpt-4o-mini-realtime)    │
+│  AKIRA_REALTIME_MODEL        Model ID (default gpt-4o-mini-realtime-preview)│
 │  AKIRA_VAD_THRESHOLD         Voice-activity detection threshold          │
 │  AKIRA_VAD_PREFIX_MS         Speech prefix padding                       │
 │  AKIRA_VAD_SILENCE_MS        End-of-speech silence window                │
@@ -1991,7 +2003,7 @@ Source of truth: `backend/config/settings.py`. Grouped by subsystem.
 │  ─────────────                                                            │
 │  SENTRY_DSN_BACKEND          Backend error tracking                      │
 │  NEXT_PUBLIC_SENTRY_DSN      Frontend error tracking                     │
-│  POSTHOG_API_KEY             Product analytics                           │
+│  NEXT_PUBLIC_POSTHOG_KEY     Product analytics (frontend env var)        │
 │  LANGSMITH_API_KEY           Optional workflow tracing                   │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -2041,7 +2053,7 @@ Source of truth: `backend/config/settings.py`. Grouped by subsystem.
 │  Voice conversation → Profile fields extracted →                      │
 │  Saved to user_profiles in Supabase                                   │
 │                                                                       │
-│  ENDPOINT: POST /api/livekit/token (token generation)                │
+│  ENDPOINT: POST /livekit/token (token generation)                    │
 │                                                                       │
 │  REQUIRED ENV:                                                        │
 │  LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, OPENAI_API_KEY   │
@@ -2062,7 +2074,7 @@ Source of truth: `backend/config/settings.py`. Grouped by subsystem.
 │  ├── Backend:  sentry-sdk[fastapi], 10% trace sample rate            │
 │  │   └── ErrorHandlerMiddleware captures all unhandled exceptions     │
 │  └── Frontend: @sentry/nextjs                                        │
-│      ├── sentry.client.config.ts  (browser errors)                   │
+│      ├── instrumentation-client.ts (browser errors)                   │
 │      ├── sentry.server.config.ts  (SSR errors)                       │
 │      ├── sentry.edge.config.ts    (edge runtime errors)              │
 │      └── error.tsx boundary integration                              │
@@ -2127,14 +2139,14 @@ career-advisor-bot/
 │   ├── middleware/
 │   │   ├── auth.py                       JWT auth (JWKS RS256)
 │   │   ├── error_handler.py              Error handling + Sentry
-│   │   ├── rate_limit.py                 Rate limiting (100/min)
+│   │   ├── rate_limit.py                 Rate limiting (200/min)
 │   │   ├── request_size.py               Request size limit (1MB)
 │   │   └── security_headers.py           CSP, X-Frame, HSTS
 │   ├── models/                           Pydantic schemas
 │   ├── ontologies/ (13 JSON files)       Taxonomy data
 │   ├── routes/ (20 files)                API endpoints
 │   │   └── See Section 6.2 for full list
-│   ├── services/ (13 domains, ~27K LOC)  Business logic
+│   ├── services/ (13 domains, ~36K LOC)  Business logic
 │   ├── utils/
 │   │   ├── db_auth.py                    DB auth, profile sync
 │   │   ├── pii.py                        PII detection/masking
@@ -2166,19 +2178,19 @@ career-advisor-bot/
 │   │   ├── auth/ (4)                     LoginModal, SignupModal + helpers
 │   │   ├── analytics/ (1)               PostHogPageView
 │   │   ├── providers/ (1)               PostHogProvider
-│   │   ├── voice/ (3)                    AkiraOnboarding, AudioVisualizer
+│   │   ├── voice/ (4)                    AkiraOnboarding, AudioVisualizer
 │   │   ├── chat/ (8)                     Chat UI
-│   │   ├── opportunities/ (15)           Company/opportunity cards
-│   │   ├── dashboard/ (4)                Kanban board
+│   │   ├── opportunities/ (9)            Company/opportunity cards
+│   │   ├── dashboard/ (5)                Kanban board
 │   │   ├── contacts/ (3)                 Contact cards
 │   │   ├── engage/ (2)                   Email drafts
 │   │   ├── tracking/ (3)                 Activity + reminders (3 tabs)
 │   │   ├── profile/ (3)                  Profile modal
 │   │   ├── portfolio/ (1)                Portfolio view
-│   │   ├── landing/ (3)                  LandingPage, LandingLayout
+│   │   ├── landing/ (5)                  LandingPage, LandingLayout
 │   │   ├── sidebar/ (1)                  Navigation (icon sidebar)
 │   │   ├── settings/ (6)                 Settings modals
-│   │   └── ui/ (10)                      Shared UI (ConfirmModal, etc.)
+│   │   └── ui/ (11)                      Shared UI (ConfirmModal, etc.)
 │   ├── hooks/ (3)                        useAuth, useChat, useLiveKit
 │   ├── contexts/ (2)                     AppShellContext, SettingsContext
 │   ├── lib/
@@ -2188,7 +2200,7 @@ career-advisor-bot/
 │   │   ├── livekitApi.ts                 LiveKit API client
 │   │   └── ...                           Supabase client, utils
 │   ├── styles/ (7 CSS files)             Design system
-│   ├── sentry.client.config.ts           Sentry browser config
+│   ├── instrumentation-client.ts          Sentry browser config
 │   ├── sentry.server.config.ts           Sentry SSR config
 │   └── sentry.edge.config.ts             Sentry edge config
 │
@@ -2304,6 +2316,7 @@ career-advisor-bot/
 | v8.3 | 2026-04-09 | Comprehensiveness pass: added §0 System Overview (business framing, personas, capabilities, non-goals), §2.5 Data Flow Hub (write/read/search/ingestion paths), §7.1b frontend component directory inventory (16 dirs), fixed §5.1 standalone list (added saved_companies_refresh) |
 | v8.4 | 2026-04-09 | Truth-check pass: checkpointer fix — SQLite is NOT the only option. LangGraph uses 3-tier fallback: Postgres (prod via POSTGRES_CHECKPOINT_URL) → SQLite (dev + prod fallback) → Memory (last resort). Updated §1, §2, §2.5.1, §9.3, and USER_FLOW.md persistence table |
 | v8.5 | 2026-04-09 | Full truth-audit sweep (7 fixes). (1) Contact waterfall reversed in 6 places — actual order is Apollo → Prospeo → LinkedIn (verified contact_service.py:196-201). (2) Middleware stack undercounted (6→8): added `SubscriptionMiddleware` + `SlowAPIMiddleware`, fixed CORS position (outermost) in §2 + §11 pipeline diagram. (3) Services §1 listed `hiring_signals` as domain — it's a standalone file; swapped in `sync/` and added standalone listing. (4) Added §11.2 Environment Variables Reference with Stripe/subscription/VAD/CORS vars previously missing. (5) Python 3.9+ → 3.11+ (venv runs 3.13). (6) Added §8.5 A–J ↔ STEP mapping table (code uses 12 STEPs, doc uses 10 blocks). (7) Typo: "StatGraph" → "StateGraph" |
+| v8.6 | 2026-04-09 | Exhaustive truth-audit pass (~50 fixes). Ontology counts corrected (industries 381→258, education 242→248, skills ~1K→1,248, languages ~40→69, locations 500+→299, P→I edges 431→2,798, total synonyms 10K→15K+). OntologyCache LOC 2100→3350. KnowledgeGraph EdgeTypes 26→24. OntologyTranslator mappings: LinkedIn 241→238, CATEGORY_TO_INDUSTRY 33→28. Rate limit 100→200/min in §2, §11, §14. Services LOC 27K→36K in §2, §14. Engage 3→5 services, User 3→5 services. Health endpoint: not liveness — checks DB connectivity with 3s timeout. All API route prefixes verified and corrected (engage `/api/engage/`, email `/api/emails/`, tracking `/api/tracking/`, livekit `/livekit/`). Portfolio: `/templates` → `/field-mappings`. Admin routes 6→12. Job matching: visa +2/+1 → +1, work_arrangement REMOVED. Assessment dimensions: 8 names corrected. ProfileModal tabs: Essential/Priorities/Skills → Goal/Preferences/Persona/Private notes. Sentry browser: sentry.client.config.ts → instrumentation-client.ts. Frontend component counts corrected (5 dirs). §19 import rules: nonexistent paths replaced with actual graph/workflow/ paths. Brittle line refs replaced with symbol refs. AKIRA_REALTIME_MODEL default corrected. POSTHOG env var name corrected. Middleware order fixed in Quick Visual. |
 
 ### 16.1 M2a / M2b Roadmap
 
@@ -2543,9 +2556,9 @@ The backend follows a Ports & Adapters pattern with five layers:
 
 | Layer | Can Import From | Cannot Import From |
 |-------|-----------------|-------------------|
-| `workflow_v3.py` | `nodes_v3/`, `core/`, `graph/state.py` | `domains/` directly |
-| `nodes_v3/` | `domains/`, `core/`, `services/` | `graph/nodes/` (old) |
-| `domains/` | `core/`, `services/`, `utils/` | `graph/` anything |
+| `graph/workflow/graph.py` | `graph/workflow/nodes/`, `core/`, `graph/state.py` | `services/` directly |
+| `graph/workflow/nodes/` | `services/`, `core/`, `graph/components/` | — |
+| `services/` | `core/`, `utils/` | `graph/` anything |
 
 ---
 
@@ -2604,4 +2617,4 @@ The backend follows a Ports & Adapters pattern with five layers:
 
 ---
 
-*Last updated: April 4, 2026 (v8.1)*
+*Last updated: April 9, 2026 (v8.6)*

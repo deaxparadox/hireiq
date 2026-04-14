@@ -51,11 +51,27 @@ export default function Error({ error, reset }: ErrorProps) {
           Something went wrong
         </h1>
         <p
-          className="text-base mb-10 max-w-md mx-auto"
+          className={`text-base ${error?.message ? "mb-4" : "mb-10"} max-w-md mx-auto`}
           style={{ color: "var(--color-text-secondary)", lineHeight: 1.6 }}
         >
           We ran into an unexpected error. You can try again or head back home.
         </p>
+        {/* P3.8: Show the actual error message so users can report it precisely. */}
+        {error?.message && (
+          <p
+            className="text-sm mb-10 max-w-md mx-auto font-mono px-3 py-2 rounded text-left"
+            style={{
+              color: "var(--color-text-muted)",
+              backgroundColor: "var(--color-bg-subtle, rgba(0,0,0,0.04))",
+              lineHeight: 1.4,
+            }}
+          >
+            {error.message}
+            {error.digest && (
+              <span className="block opacity-60 mt-1">Ref: {error.digest}</span>
+            )}
+          </p>
+        )}
         <div
           className="w-12 h-px mx-auto mb-10"
           style={{ backgroundColor: "var(--color-border)" }}

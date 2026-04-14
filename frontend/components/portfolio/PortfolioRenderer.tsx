@@ -283,7 +283,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       const data: PersonaSummaryResponse = await apiClient('/portfolio/generate', {
         method: 'POST',
-        headers: userToken ? { Authorization: `Bearer ${userToken}` } : {},
         body: JSON.stringify(requestBody),
       });
       debugLog('Persona summary received:', data);

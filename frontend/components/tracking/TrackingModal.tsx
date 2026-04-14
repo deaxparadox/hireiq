@@ -130,7 +130,6 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
     try {
       const data = await apiClient<TrackingSummary>('/api/tracking/summary', {
-        headers: { Authorization: `Bearer ${session.access_token}` },
       });
       setSummary(data);
     } catch (err) {
