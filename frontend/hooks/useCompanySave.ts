@@ -45,7 +45,7 @@ type CompanyLike = {
   open_job_count?: number;
   salary_range?: unknown;
   match_reasons?: unknown;
-  positioning_advice?: string;
+  positioning_advice?: string | string[];
   relevance_score?: number;
   match_quality?: string;
   tier?: string;
@@ -95,10 +95,13 @@ export function buildSaveData(
   context: CompanySaveContext,
 ): Record<string, unknown> {
   const isLLM = company.source === 'llm' || company.source === 'llm_generated';
+  const primaryIndustry = Array.isArray(company.industry)
+    ? company.industry.find((value) => typeof value === 'string' && value.trim())
+    : company.industry;
   return {
     company_data: {
       name: company.name,
-      industry: deriveIndustryDisplay(company.industry, company.categories),
+      industry: deriveIndustryDisplay(primaryIndustry, company.categories),
       location: company.location,
       location_data: company.location_data || [],
       categories: company.categories || [],

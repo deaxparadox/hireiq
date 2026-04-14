@@ -42,7 +42,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+  const [savedCompanyIds, setSavedCompanyIds] = useState<Array<string | number>>([]);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
   const [showNudgeModal, setShowNudgeModal] = useState(false);
