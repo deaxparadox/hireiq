@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
-import { debugError } from '@/lib/debugLog';
+import { debugError, debugLog } from '@/lib/debugLog';
+import { apiClient } from '@/lib/apiClient';
 import { Mail, Lock, Eye, EyeOff, ShieldCheck, LockIcon, ArrowLeft } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
@@ -20,14 +21,39 @@ function LoginContent() {
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams.get('returnUrl') || '/app';
+  const returnUrl = searchParams.get('returnUrl');
+  const hasExplicitReturn = !!returnUrl;
+
+  // Smart post-login routing: if no explicit returnUrl, check profile
+  // completeness to decide between /app/matches and /app/profile?incomplete=true.
+  // If an explicit returnUrl was provided (e.g. user was redirected from a
+  // protected page), honor that instead.
+  const routeAfterLogin = async () => {
+    if (hasExplicitReturn) {
+      router.replace(returnUrl);
+      return;
+    }
+    try {
+      const data: any = await apiClient('/user/profile-completeness');
+      if (data.can_proceed_to_matches) {
+        debugLog('Post-login: profile complete → /app/matches');
+        router.replace('/app/matches');
+      } else {
+        debugLog('Post-login: profile incomplete → /app/profile?incomplete=true');
+        router.replace('/app/profile?incomplete=true');
+      }
+    } catch {
+      // If completeness check fails, fall back to /app
+      router.replace('/app');
+    }
+  };
 
   // Redirect if already authenticated
   useEffect(() => {
     if (user) {
-      router.replace(returnUrl);
+      void routeAfterLogin();
     }
-  }, [user, returnUrl, router]);
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,7 +65,7 @@ function LoginContent() {
     try {
       const { error: loginErr } = await signIn(email, password);
       if (!loginErr) {
-        router.replace(returnUrl);
+        await routeAfterLogin();
       }
     } catch (err) {
       debugError('Login error:', err);

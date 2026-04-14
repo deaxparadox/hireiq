@@ -118,6 +118,12 @@ _(nothing currently)_
 
 - [x] **#P3.8** Replaced generic error messages with specific ones across useAuth, ChatInterface, DiscoverModal, error.tsx. Errors now include actual exception details. DONE 2026-04-12.
 
+### Journey Verification Fixes (2026-04-14)
+
+- [x] **#JF.1 Email confirmation redirected to `/app` instead of `/app/onboarding`.** `useAuth.ts:94` `emailRedirectTo` was `${baseUrl}/app`. Changed to `${baseUrl}/app/onboarding`. Journey A was broken for all new users. DONE 2026-04-14.
+
+- [x] **#JF.2 Post-login smart routing.** Login now calls `/user/profile-completeness` after auth and routes: complete → `/app/matches`, incomplete → `/app/profile?incomplete=true`. Explicit `returnUrl` param still honored. `frontend/app/auth/login/page.tsx` `routeAfterLogin()`. DONE 2026-04-14.
+
 ### Client Testing Bugs (2026-04-13) -- ASSIGNED TO OTHER DEVELOPER
 
 - [ ] **#CB.1 Profile "Next" button does not save.** `ProfileModal.tsx:509` `handleNext()` only switches tabs; never calls `handleSave()`. Users lose changes if they navigate away before clicking Save explicitly. Fix: make `handleNext` await `handleSave` before advancing tabs.
@@ -164,10 +170,11 @@ _(nothing currently)_
 
 ## Active Focus
 
-**State as of 2026-04-13:** Sprints 1-3 + P3.5 skeletons DONE and deployed to prod. Voice agent, shared schema, profile context, auth flow, and skeleton loaders all live. Migrations applied. Onboarding flow verified working end-to-end.
+**State as of 2026-04-14:** Sprints 1-3 complete + P3.4 transitions + P3.5 skeletons + journey verification fixes deployed. All three user journeys verified against docs and fixed: email redirect (#JF.1), post-login smart routing (#JF.2).
 
-**Next up (Sprint 4 remainder):**
-- **#P3.4** Page transition animations (Framer Motion fade between routes)
-- **#P4.1 / #P4.2 / #P4.3** Docs reconciliation (ARCHITECTURE.md, USER_FLOW.md, PROFILE_SCHEMA.md)
+**Remaining work:**
+- **Client bugs (other dev):** #CB.1 Next-doesnt-save, #CB.2 voice-unstoppable, #CB.3 field-delete
+- **Sprint 4:** #P2.5 Redis rate limiting (blocked on infra)
+- **Sprint 5:** #P4.1 / #P4.2 / #P4.3 Docs reconciliation
 
-**Deferred (non-blocking):** #P3.1 ProfileModal split, #P3.2 Sidebar split, #P2.5 Redis rate limiting, #P2.6 circular imports.
+**Deferred:** #P3.1 ProfileModal split, #P3.2 Sidebar split, #P2.6 circular imports.
