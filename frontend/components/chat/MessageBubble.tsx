@@ -15,7 +15,7 @@ interface MessageBubbleProps {
   onEditMessage?: (messageId: number, newContent: string) => void;
   onDeleteMessage?: (messageId: number) => void;
   onSaveCompany?: (company: Company) => void;
-  savedCompanyIds?: string[];
+  savedCompanyIds?: Array<string | number>;
   onSendMessage?: (message: string) => void;
   userInitial?: string;
 }

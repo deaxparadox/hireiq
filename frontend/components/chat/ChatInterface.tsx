@@ -85,7 +85,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [savedCompanyIds, setSavedCompanyIds] = useState<string[]>([]);
+  const [savedCompanyIds, setSavedCompanyIds] = useState<Array<string | number>>([]);
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
 
   const handleVoiceClick = useCallback(() => {
