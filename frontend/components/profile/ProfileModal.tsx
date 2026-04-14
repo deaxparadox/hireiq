@@ -4,7 +4,6 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { XMarkIcon } from '@heroicons/react/24/outline';
 import {
   UserCircle,
@@ -31,6 +30,7 @@ import { Spinner } from '../ui/ios-spinner';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { useAkira } from '@/contexts/AkiraContext';
 import {
   canProceedToMatches as canProfileProceedToMatches,
   getMissingMatchFieldDetails,
@@ -234,6 +234,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const router = useRouter();
   const toast = useToast();
   const { user } = useAuth();
+  const akira = useAkira();
   // P2.3: Hook into the shared ProfileProvider to refresh the cached profile
   // after a save. useProfileOptional returns null on public pages where the
   // provider isn't mounted (this modal isn't rendered there, but be safe).
@@ -248,6 +249,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const [showFormView, setShowFormView] = useState(!startWithVoice);
   // When true, we've done the initial "is profile already complete?" check (Personalize flow only).
   const [profileCheckDone, setProfileCheckDone] = useState(!startWithVoice);
+  const didAutoOpenAkiraRef = useRef(false);
   const hasShownCompleteToast = useRef(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   // Throttle GET /user/profile: skip if we fetched in the last 2s (avoids storm when token/session re-run effects)
@@ -269,6 +271,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       hasShownCompleteToast.current = false;
       setShowFormView(!startWithVoice);
       setProfileCheckDone(!startWithVoice);
+      didAutoOpenAkiraRef.current = false;
     }
   }, [isOpen, startWithVoice]);
 
@@ -288,9 +291,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     const isProfileAlreadyPopulated = currentProfile && Object.keys(currentProfile).length > 0;
     if (isProfileAlreadyPopulated) {
       setProfileCheckDone(true);
-      if (isProfileComplete(currentProfile)) {
-        setShowFormView(true);
-      }
+      // Always allow access to tabs; Akira can overlay on top.
+      setShowFormView(true);
       return;
     }
 
@@ -312,10 +314,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         setProfileCheckDone(true);
         if (isProfileComplete(profile)) {
           setProfileData({ ...profile });
-          setShowFormView(true);
           hasShownCompleteToast.current = true;
           onProfileUpdateRef.current?.(profile);
         }
+        // Always allow access to tabs; Akira can overlay on top.
+        setShowFormView(true);
       } catch (e) {
         if (!cancelled) setProfileCheckDone(true);
         debugError('Error checking profile:', e);
@@ -325,9 +328,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     return () => { cancelled = true; };
   }, [isOpen, startWithVoice, userToken]);
 
-  // Poll GET /user/profile when in voice flow; when complete, fetch profile and switch to form view (no redirect)
+  // Poll GET /user/profile while Akira is active; when complete, fetch profile and show toast (no redirect)
   useEffect(() => {
-    if (!isOpen || !userToken || !startWithVoice || showFormView || !profileCheckDone) return;
+    if (!isOpen || !userToken || !startWithVoice || akira.ui === 'closed' || !profileCheckDone) return;
 
     const fetchAndShowForm = async () => {
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
@@ -342,7 +345,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         hasShownCompleteToast.current = true;
         setProfileComplete(true);
         setProfileData({ ...profile });
-        setShowFormView(true);
         trackEvent('profile_saved');
         onProfileUpdateRef.current?.(profile);
         toastRef.current?.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
@@ -362,7 +364,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       clearTimeout(startDelay);
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, [isOpen, userToken, startWithVoice, showFormView, profileCheckDone]);
+  }, [isOpen, userToken, startWithVoice, akira.ui, profileCheckDone]);
+
+  // Auto-open Akira overlay for voice-first flows, but keep tabs accessible.
+  useEffect(() => {
+    if (!isOpen || !startWithVoice || !userToken) return;
+    if (!profileCheckDone) return;
+    if (didAutoOpenAkiraRef.current) return;
+    const complete = isProfileComplete(currentProfile);
+    if (!complete) {
+      didAutoOpenAkiraRef.current = true;
+      akira.open({ onClose: () => { void handleVoiceClose(); } });
+    }
+  }, [isOpen, startWithVoice, userToken, profileCheckDone, currentProfile, akira]);
 
 
   // Handle field change - strings, numbers, arrays (career_priority is string)
@@ -411,7 +425,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     const latestProfile = await fetchLatestProfile();
     const mergedProfile = latestProfile || profileData;
 
-    setShowFormView(true);
     setProfileCheckDone(true);
     setActiveTab('essential');
 
@@ -436,8 +449,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       .map((field: any) => field.label);
   };
 
-  // Save profile
-  const handleSave = async () => {
+  const persistProfile = async ({
+    showSuccessToast,
+    redirectOnComplete,
+  }: {
+    showSuccessToast: boolean;
+    redirectOnComplete: boolean;
+  }): Promise<boolean> => {
     setIsSaving(true);
 
     try {
@@ -464,13 +482,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           onProfileUpdate(profileData);
         }
 
-        if (highlightRequired && canProfileProceedToMatches(profileData as Record<string, unknown>)) {
+        if (redirectOnComplete && highlightRequired && canProfileProceedToMatches(profileData as Record<string, unknown>)) {
           router.replace('/app/profile');
         }
 
-        toast.success('Profile saved', 'Your changes have been saved.');
+        if (showSuccessToast) {
+          toast.success('Profile saved', 'Your changes have been saved.');
+        }
         trackEvent('profile_saved');
-        
+
         // Clear draft after successful save
         if (user?.id) {
           localStorage.removeItem(`profile_draft_${user.id}`);
@@ -480,12 +500,23 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           onProfileUpdate(profileData);
         }
       }
+
+      return true;
     } catch (error) {
       debugError('Error saving profile:', error);
       toast.error('Save failed', error instanceof ApiError ? error.message : 'An unexpected error occurred. Please try again.');
+      return false;
     } finally {
       setIsSaving(false);
     }
+  };
+
+  // Save profile
+  const handleSave = async () => {
+    await persistProfile({
+      showSuccessToast: true,
+      redirectOnComplete: true,
+    });
   };
 
   // Gate check: incomplete users need target_role + resume_skills before proceeding
@@ -506,7 +537,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     : TABS;
 
   // Handle next tab
-  const handleNext = () => {
+  const handleNext = async () => {
+    const didSave = await persistProfile({
+      showSuccessToast: false,
+      redirectOnComplete: false,
+    });
+    if (!didSave) return;
+
     const currentIndex = visibleTabs.findIndex(tab => tab.key === activeTab);
     if (currentIndex < visibleTabs.length - 1) {
       setActiveTab(visibleTabs[currentIndex + 1].key);
@@ -740,7 +777,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   if (!isOpen) return null;
 
   const isCheckingProfile = startWithVoice && !profileCheckDone;
-  const isVoiceView = profileCheckDone && !showFormView;
+  const isVoiceView = profileCheckDone && startWithVoice && akira.ui !== 'closed';
 
   const wrapperClass = embedInPage
     ? 'flex-1 flex flex-col min-h-0 overflow-hidden bg-[var(--color-background)]'
@@ -835,12 +872,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
           </div>
         </div>
-      ) : isVoiceView ? (
-        <div className="flex-1 flex items-center justify-center p-6 sm:p-8 overflow-auto bg-[var(--color-background)]">
-          <div className="w-full max-w-2xl animate-fade-in">
-            <AkiraOnboarding onClose={() => { void handleVoiceClose(); }} />
-          </div>
-        </div>
       ) : (
         <>
           <div className="shrink-0 border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
@@ -862,7 +893,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         type="button"
                         role="tab"
                         aria-selected={isActive}
-                        onClick={() => setActiveTab(tab.key)}
+                        onClick={() => {
+                          setActiveTab(tab.key);
+                        }}
                         className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight inline-flex items-center gap-1.5 sm:gap-2 transition-[color,background-color,box-shadow,transform] duration-200 ${isActive
                             ? 'bg-[var(--color-card)] text-[var(--color-text-primary)] shadow-[var(--shadow-sm)] ring-1 ring-[var(--color-border)]'
                             : tab.isPrivate
@@ -886,7 +919,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               <div className="relative group shrink-0 sm:pl-1">
                 <button
                   type="button"
-                  onClick={() => setShowFormView(false)}
+                  onClick={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
                   className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px]"
                   style={{ fontFamily: 'var(--font-family-card)' }}
                 >
@@ -1018,13 +1051,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={handleNext}
-                disabled={effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches}
+                onClick={() => { void handleNext(); }}
+                disabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
                 title={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
                 className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed"
                 style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
               >
-                {visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
+                {isSaving ? 'Saving...' : visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
               </button>
             </div>
           </div>

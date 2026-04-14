@@ -145,13 +145,6 @@ function LoginContent() {
             >
               {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
             </button>
-
-            <p className="text-center text-[12px] text-gray-400">
-              By continuing, you agree to our{' '}
-              <Link href="/terms" className="hover:text-gray-600 underline underline-offset-4">Terms</Link>
-              {' '}and acknowledge our{' '}
-              <Link href="/privacy" className="hover:text-gray-600 underline underline-offset-4">Privacy Policy</Link>.
-            </p>
           </form>
 
           <div className="mt-8 pt-8 border-t border-[#f0f0f0] text-center">
