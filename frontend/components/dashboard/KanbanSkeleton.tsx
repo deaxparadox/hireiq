@@ -6,32 +6,50 @@ import Skeleton from '../ui/Skeleton';
 /**
  * Loading skeleton for the Pipeline (SavedCompaniesKanban) page.
  *
- * Shows the Prospects column shape with a stack of company-card placeholders.
- * Matches the landing-bg container used by the live component, so the
- * transition from loading -> loaded is visually stable (no layout jump).
+ * Mirrors `KanbanCompanyList` layout: responsive grid with up to 3 cards per row
+ * on large screens, and each tile uses the same layered shell as `OpportunityCard`
+ * (outer rounded ring + inner white card) so loading → loaded feels continuous.
  */
 function CardSkeleton() {
   return (
-    <div className="rounded-2xl border border-gray-100/60 bg-white p-4 shadow-sm space-y-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex-1 space-y-2">
-          <Skeleton width="w-2/3" height="h-4" />
+    <div
+      className="relative flex w-full min-w-0 flex-col rounded-2xl p-[2px] shadow-sm"
+      style={{ backgroundColor: 'var(--color-border-light)' }}
+    >
+      <div className="absolute inset-0 z-0 rounded-2xl bg-gradient-to-br from-slate-200/40 via-slate-100/30 to-slate-200/40 opacity-[0.35]" />
+
+      <div className="relative z-10 flex w-full min-w-0 flex-col gap-2 rounded-[14px] bg-white p-2.5">
+        {/* Header row — title + tier/status chips */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton width="w-3/4" height="h-4" rounded="rounded-md" />
+            <div className="flex flex-wrap gap-1.5">
+              <Skeleton width="w-14" height="h-5" rounded="rounded-full" />
+              <Skeleton width="w-16" height="h-5" rounded="rounded-full" />
+            </div>
+          </div>
+          <Skeleton width="w-7" height="h-7" rounded="rounded-full" />
+        </div>
+
+        {/* Value section */}
+        <div className="space-y-1.5 pt-0.5">
+          <Skeleton width="w-full" height="h-3" rounded="rounded-md" />
+          <Skeleton width="w-11/12" height="h-3" rounded="rounded-md" />
+          <Skeleton width="w-4/5" height="h-3" rounded="rounded-md" />
+        </div>
+
+        {/* Jobs / actions strip */}
+        <div className="mt-1 space-y-2 border-t border-dotted border-black/10 pt-2">
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton width="w-24" height="h-3" rounded="rounded-md" />
+            <Skeleton width="w-16" height="h-3" rounded="rounded-md" />
+          </div>
           <div className="flex gap-2">
-            <Skeleton width="w-20" height="h-5" rounded="rounded-full" />
-            <Skeleton width="w-24" height="h-5" rounded="rounded-full" />
+            <Skeleton width="w-24" height="h-8" rounded="rounded-lg" />
+            <Skeleton width="w-28" height="h-8" rounded="rounded-lg" />
+            <Skeleton className="ml-auto" width="w-8" height="h-8" rounded="rounded-lg" />
           </div>
         </div>
-        <Skeleton width="w-8" height="h-8" rounded="rounded-full" />
-      </div>
-
-      <div className="space-y-1.5 pt-1">
-        <Skeleton width="w-full" height="h-3" />
-        <Skeleton width="w-5/6" height="h-3" />
-      </div>
-
-      <div className="flex gap-2 pt-2">
-        <Skeleton width="w-24" height="h-8" rounded="rounded-lg" />
-        <Skeleton width="w-20" height="h-8" rounded="rounded-lg" />
       </div>
     </div>
   );
@@ -45,17 +63,22 @@ export default function KanbanSkeleton() {
       className="h-full min-w-0 overflow-hidden px-4 py-3 sm:px-8 md:px-4"
     >
       <div className="flex h-full min-w-0 flex-col">
-        {/* Toolbar */}
-        <div className="flex items-center justify-between pb-3">
-          <Skeleton width="w-32" height="h-4" />
-          <Skeleton width="w-20" height="h-6" rounded="rounded" />
+        {/* Prospects header — matches KanbanCompanyList when hideHeader is false */}
+        <div className="flex shrink-0 items-center justify-between pb-3">
+          <Skeleton width="w-24" height="h-4" rounded="rounded-md" />
+          <div className="flex items-center gap-2">
+            <Skeleton width="w-16" height="h-3" rounded="rounded-md" />
+            <Skeleton width="w-6" height="h-4" rounded="rounded-md" />
+          </div>
         </div>
 
-        {/* Single column stack (matches pipeline's "Prospects"-first layout) */}
-        <div className="flex-1 min-h-0 overflow-y-auto space-y-3 pb-4">
-          {[1, 2, 3, 4].map((i) => (
-            <CardSkeleton key={i} />
-          ))}
+        {/* Card grid — matches KanbanCompanyList: 1 / 2 / 3 columns */}
+        <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto pb-4">
+          <div className="grid grid-cols-1 items-start gap-3 p-2 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <CardSkeleton key={i} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

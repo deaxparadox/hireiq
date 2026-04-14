@@ -8,6 +8,8 @@ import { STORAGE_KEYS } from '@/hooks/useChat';
 import { AppShellProvider } from '@/contexts/AppShellContext';
 import { ProfileProvider } from '@/contexts/ProfileContext';
 import PageTransition from '@/components/layout/PageTransition';
+import { AkiraProvider } from '@/contexts/AkiraContext';
+import AkiraOverlay from '@/components/voice/AkiraOverlay';
 import { Menu, X } from 'lucide-react';
 
 function AppLayout({ children }: { children: React.ReactNode }) {
@@ -16,6 +18,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
   const [profile, setProfile] = useState<Record<string, unknown>>({});
   const [sessionId, setSessionId] = useState<string>('');
+  const [chatRemountKey, setChatRemountKey] = useState(0);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -40,10 +43,12 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       sessionStorage.removeItem(STORAGE_KEYS.legacyChatMessages);
       sessionStorage.removeItem(STORAGE_KEYS.legacyChatArtifacts);
       setSessionId('');
-      // Navigate and reload in one step so we don't reload the current URL before push completes
-      window.location.href = '/app/chat';
+      // Client navigation does not remount the chat route when already on /app/chat,
+      // so bump a key consumed by ChatPage to force ChatInterface (and useChat) to remount.
+      setChatRemountKey((k) => k + 1);
+      router.push('/app/chat');
     }
-  }, []);
+  }, [router]);
 
   const handleFileUpload = useCallback((file: File) => {
     setFileUploadTrigger(file);
@@ -61,6 +66,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     setProfile: handleProfileUpdate,
     fileUploadTrigger,
     setFileUploadTrigger,
+    chatRemountKey,
     onNewChat: handleNewChat,
   };
 
@@ -96,7 +102,9 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     // their own copy.
     <ProfileProvider enabled={!!user}>
     <AppShellProvider value={shellValue}>
+    <AkiraProvider>
       <div className="flex h-screen layout-background">
+        <AkiraOverlay />
         {isMobile && (
           <div className="fixed top-0 left-0 right-0 z-40 bg-[var(--color-card)] border-b border-[var(--color-border)] px-4 py-3 flex items-center justify-between md:hidden">
             <button
@@ -146,6 +154,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
           <PageTransition>{children}</PageTransition>
         </main>
       </div>
+    </AkiraProvider>
     </AppShellProvider>
     </ProfileProvider>
   );
