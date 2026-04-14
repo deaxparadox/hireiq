@@ -17,17 +17,21 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
-
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnUrl = searchParams.get('returnUrl');
   const hasExplicitReturn = !!returnUrl;
+  // PKCE flow: email confirmation redirects here with ?email_confirmed=true
+  // but does NOT auto-create a session (code is not exchanged). User must
+  // enter credentials manually. We show a green banner to confirm success.
+  const isEmailConfirmed = searchParams.get('email_confirmed') === 'true';
 
-  // Smart post-login routing: if no explicit returnUrl, check profile
-  // completeness to decide between /app/matches and /app/profile?incomplete=true.
-  // If an explicit returnUrl was provided (e.g. user was redirected from a
-  // protected page), honor that instead.
+  // Smart post-login routing: check profile completeness to decide destination.
+  //  - Explicit returnUrl → honor it (e.g. user was redirected from a protected page)
+  //  - Brand-new user (all required fields missing) → /app/onboarding
+  //  - Incomplete (some data but gate fails) → /app/profile?incomplete=true
+  //  - Complete → /app/matches
   const routeAfterLogin = async () => {
     if (hasExplicitReturn) {
       router.replace(returnUrl);
@@ -35,7 +39,13 @@ function LoginContent() {
     }
     try {
       const data: any = await apiClient('/user/profile-completeness');
-      if (data.can_proceed_to_matches) {
+      const missingRequired: string[] = data.missing_required || [];
+      const totalRequired = 9; // REQUIRED_FOR_FULL_PROFILE has 9 fields
+
+      if (missingRequired.length >= totalRequired - 1) {
+        debugLog('Post-login: new user → /app/onboarding');
+        router.replace('/app/onboarding');
+      } else if (data.can_proceed_to_matches) {
         debugLog('Post-login: profile complete → /app/matches');
         router.replace('/app/matches');
       } else {
@@ -43,7 +53,6 @@ function LoginContent() {
         router.replace('/app/profile?incomplete=true');
       }
     } catch {
-      // If completeness check fails, fall back to /app
       router.replace('/app');
     }
   };
@@ -109,6 +118,12 @@ function LoginContent() {
         {/* Login Card */}
         <div className="w-full bg-white rounded-[32px] p-6 md:p-10 shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-[#f0f0f0]">
           
+          {isEmailConfirmed && (
+            <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-semibold text-center">
+              Email confirmed! Please sign in to continue.
+            </div>
+          )}
+
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-semibold text-center">
               {error}
