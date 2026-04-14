@@ -118,6 +118,14 @@ _(nothing currently)_
 
 - [x] **#P3.8** Replaced generic error messages with specific ones across useAuth, ChatInterface, DiscoverModal, error.tsx. Errors now include actual exception details. DONE 2026-04-12.
 
+### Client Testing Bugs (2026-04-13) -- ASSIGNED TO OTHER DEVELOPER
+
+- [ ] **#CB.1 Profile "Next" button does not save.** `ProfileModal.tsx:509` `handleNext()` only switches tabs; never calls `handleSave()`. Users lose changes if they navigate away before clicking Save explicitly. Fix: make `handleNext` await `handleSave` before advancing tabs.
+
+- [ ] **#CB.2 Voice agent cannot be ended after navigating.** `AkiraFloatingVoiceButton` (mounted in root `app/layout.tsx`) hides itself on excluded pages (`/app/profile`, `/app/chat`, `/app/onboarding`, etc.) by returning `null`, but `useLiveKit` keeps the WebRTC room alive. User has no UI to end the call -> burns OpenAI tokens indefinitely. Fix: when `isConnected`, always render the floating End-call button regardless of `pathname`.
+
+- [ ] **#CB.3 Cleared profile fields do not delete.** Two-layer bug: (a) `backend/routes/user_routes.py:273` catch-all strips `""` / `[]` before DB layer sees them; (b) `backend/utils/db_auth.py:414` `upsert_user_profile` skips keys whose value `is not None`, so the cleared field's old value stays in Supabase. Skills work because they go through a different branch that converts empty to `None` explicitly. Fix: preserve empty as `None` in route, and write `NULL` for explicit-`None` values in upsert layer. **Warning:** affects every profile save call including voice agent partial saves -- needs careful testing so voice-agent field-by-field saves don't accidentally null out other fields.
+
 ### Sprint 4: UX Polish & Remaining Tech Debt (P2-P3)
 
 - [ ] **#P2.5** Replace in-memory rate limiting with Redis-backed counter. Works across multiple workers. (M) [DEPENDS ON: Redis infrastructure]
