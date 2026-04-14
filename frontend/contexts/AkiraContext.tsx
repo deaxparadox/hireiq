@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export type AkiraUiState = 'closed' | 'open' | 'minimized';
 
@@ -9,6 +9,8 @@ export interface AkiraContextValue {
   open: (opts?: { onClose?: () => void }) => void;
   minimize: () => void;
   close: () => void;
+  voiceConsent: boolean;
+  setVoiceConsent: (v: boolean) => void;
 }
 
 const AkiraContext = createContext<AkiraContextValue | null>(null);
@@ -16,6 +18,25 @@ const AkiraContext = createContext<AkiraContextValue | null>(null);
 export function AkiraProvider({ children }: { children: React.ReactNode }) {
   const [ui, setUi] = useState<AkiraUiState>('closed');
   const onCloseRef = useRef<(() => void) | undefined>(undefined);
+  const [voiceConsent, setVoiceConsentState] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('akira_voice_consent_v1');
+      if (raw === 'true') setVoiceConsentState(true);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setVoiceConsent = useCallback((v: boolean) => {
+    setVoiceConsentState(v);
+    try {
+      localStorage.setItem('akira_voice_consent_v1', v ? 'true' : 'false');
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const open = useCallback((opts?: { onClose?: () => void }) => {
     if (opts && 'onClose' in opts) {
@@ -33,7 +54,10 @@ export function AkiraProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const value = useMemo<AkiraContextValue>(() => ({ ui, open, minimize, close }), [ui, open, minimize, close]);
+  const value = useMemo<AkiraContextValue>(
+    () => ({ ui, open, minimize, close, voiceConsent, setVoiceConsent }),
+    [ui, open, minimize, close, voiceConsent, setVoiceConsent]
+  );
 
   return <AkiraContext.Provider value={value}>{children}</AkiraContext.Provider>;
 }

@@ -3,11 +3,12 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+// next/image is used elsewhere on the page (Akira avatar), keep import.
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
-import { debugError, debugLog } from '@/lib/debugLog';
 import { apiClient } from '@/lib/apiClient';
-import { Mail, Lock, Eye, EyeOff, ShieldCheck, LockIcon, ArrowLeft } from 'lucide-react';
+import { debugError, debugLog } from '@/lib/debugLog';
+import { Eye, EyeOff } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 
@@ -20,12 +21,10 @@ function LoginContent() {
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams.get('returnUrl');
-  const hasExplicitReturn = !!returnUrl;
+  const returnUrl = searchParams?.get('returnUrl') ?? '';
   // PKCE flow: email confirmation redirects here with ?email_confirmed=true
-  // but does NOT auto-create a session (code is not exchanged). User must
-  // enter credentials manually. We show a green banner to confirm success.
-  const isEmailConfirmed = searchParams.get('email_confirmed') === 'true';
+  // but does NOT auto-create a session (code is not exchanged). User must sign in manually.
+  const isEmailConfirmed = searchParams?.get('email_confirmed') === 'true';
 
   // Smart post-login routing: check profile completeness to decide destination.
   //  - Explicit returnUrl → honor it (e.g. user was redirected from a protected page)
@@ -33,7 +32,7 @@ function LoginContent() {
   //  - Incomplete (some data but gate fails) → /app/profile?incomplete=true
   //  - Complete → /app/matches
   const routeAfterLogin = async () => {
-    if (hasExplicitReturn) {
+    if (returnUrl) {
       router.replace(returnUrl);
       return;
     }
@@ -62,7 +61,7 @@ function LoginContent() {
     if (user) {
       void routeAfterLogin();
     }
-  }, [user]);
+  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,15 +83,31 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative" style={{ backgroundColor: '#FAFAFA' }}>
-      {/* Header element - Logo */}
-      <div className="absolute top-8 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0">
-        <Link href="/">
-           <Image src="/Trajectry1.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
+    <div className="min-h-screen w-full flex flex-col" style={{ backgroundColor: '#FAFAFA' }}>
+      <header
+        className="sticky top-0 z-50 flex items-center justify-between"
+        style={{
+          height: 'var(--landing-header-height)',
+          borderColor: 'var(--landing-border)',
+          paddingLeft: 'var(--landing-pad)',
+          paddingRight: 'var(--landing-pad)',
+        }}
+      >
+        <Link href="/" className="no-underline inline-flex items-center pt-4" aria-label="Trajectry">
+          {/* Use plain img here to avoid prerender preload edge-cases on auth pages */}
+          <img
+            src="/newlogo.png"
+            alt="Trajectry"
+            width={140}
+            height={48}
+            className="h-36 w-auto cursor-pointer"
+          />
         </Link>
-      </div>
+        <div className="w-10" aria-hidden />
+      </header>
       
-      <main className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <main className="w-full flex-1 flex flex-col items-center justify-center p-4">
+        <div className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
         
         {/* Title and Subheading */}
         <div className="text-center mb-10">
@@ -204,12 +219,13 @@ function LoginContent() {
              By continuing, you agree to our <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
            </p>
         </div>
+        </div>
       </main>
 
       {/* Forgot Password Modal */}
-      <ForgotPasswordModal 
-        isOpen={isForgotPasswordOpen} 
-        onClose={() => setIsForgotPasswordOpen(false)} 
+      <ForgotPasswordModal
+        isOpen={isForgotPasswordOpen}
+        onClose={() => setIsForgotPasswordOpen(false)}
         onBackToLogin={() => setIsForgotPasswordOpen(false)}
       />
     </div>

@@ -62,7 +62,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
   const [activeAction, setActiveAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const checkoutState = searchParams.get('checkout');
+  const checkoutState = searchParams?.get('checkout');
 
   useEffect(() => {
     if (!isOpen) return;

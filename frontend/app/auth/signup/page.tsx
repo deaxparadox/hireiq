@@ -8,6 +8,46 @@ import { debugError } from '@/lib/debugLog';
 import { Eye, EyeOff, LockIcon, CheckCircle2 } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 
+function SignupSuccessIllustration() {
+  return (
+    <svg viewBox="0 0 400 300" className="w-full h-auto">
+      <defs>
+        <linearGradient id="blob" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stopColor="#F7D08A" />
+          <stop offset="100%" stopColor="#F5B76B" />
+        </linearGradient>
+      </defs>
+
+      {/* Centered circle */}
+      <circle cx="200" cy="150" r="90" fill="url(#blob)" />
+
+      {/* Envelope (perfectly centered) */}
+      <g
+        transform="translate(120 100)"
+        fill="none"
+        stroke="#111827"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Body */}
+        <rect x="0" y="20" width="160" height="100" rx="14" fill="#ffffff" />
+
+        {/* Flap */}
+        <path d="M10 40 L80 85 L150 40" />
+        <path d="M10 120 L60 80" opacity="0.7" />
+        <path d="M150 120 L100 80" opacity="0.7" />
+
+        {/* Check badge */}
+        <g transform="translate(110 -5)">
+          <circle cx="25" cy="25" r="18" fill="#22C55E" stroke="#111827" />
+          <path d="M16 25 l5 5 l10 -12" stroke="#ffffff" strokeWidth="3" />
+        </g>
+      </g>
+    </svg>
+  );
+}
+
 function SignupContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -44,15 +84,96 @@ function SignupContent() {
   const canSubmit = email && password && confirmPassword && passwordsMatch && !isSubmitting;
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 relative" style={{ backgroundColor: '#FAFAFA' }}>
-      {/* Header element - Logo */}
-      <div className="absolute top-8 left-1/2 -translate-x-1/2 md:left-8 md:translate-x-0">
-        <Link href="/">
-           <Image src="/Trajectry1.png" alt="Trajectry" width={110} height={32} className="h-8 md:h-10 w-auto transition-all hover:opacity-80 active:scale-95 cursor-pointer" />
+    <div className="min-h-screen w-full flex flex-col" style={{ backgroundColor: '#FAFAFA' }}>
+      <header
+        className="sticky top-0 z-50 flex items-center justify-between"
+        style={{
+          height: 'var(--landing-header-height)',
+          borderColor: 'var(--landing-border)',
+          paddingLeft: 'var(--landing-pad)',
+          paddingRight: 'var(--landing-pad)',
+        }}
+      >
+        <Link href="/" className="no-underline inline-flex items-center pt-4" aria-label="Trajectry">
+          {/* Use plain img here to avoid prerender preload edge-cases on auth pages */}
+          <img
+            src="/newlogo.png"
+            alt="Trajectry"
+            width={140}
+            height={48}
+            className="h-36 w-auto cursor-pointer"
+          />
         </Link>
-      </div>
+        <div className="w-10" aria-hidden />
+      </header>
       
-      <main className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700 mt-16 md:mt-0">
+      <main className="w-full flex-1 flex flex-col items-center justify-center p-4">
+        {successMessage ? (
+          <div className="w-full max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="w-full rounded-[32px] p-6 md:p-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center">
+                <div className="text-left">
+                  <h1 className="text-[34px] md:text-[44px] font-extrabold text-[#0f172a] tracking-tight leading-[1.05]">
+                    Thank You For <br />
+                    Signing Up!
+                  </h1>
+                  <p className="mt-4 text-[15px] md:text-[16px] text-[#334155] leading-relaxed">
+                    Check the confirmation email at{' '}
+                    <span className="font-semibold text-[#0f172a]">{email || 'your inbox'}</span>
+                  </p>
+
+                  <div className="mt-7">
+                    <p className="text-[12px] font-semibold text-[#64748b]">
+                      Note: If you do not receive the email in few minutes:
+                    </p>
+                    <ul className="mt-4 space-y-2.5 text-[13px] text-[#334155]">
+                      <li className="flex gap-2.5">
+                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                        <span>check spam folder</span>
+                      </li>
+                      <li className="flex gap-2.5">
+                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                        <span>verify if you typed your email correctly</span>
+                      </li>
+                      <li className="flex gap-2.5">
+                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                        <span>
+                          if you can&apos;t resolve the issue, please contact{' '}
+                          <a href="mailto:support@trajectry.com" className="text-[#2589C9] font-semibold hover:underline">
+                            support@trajectry.com
+                          </a>
+                          .
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div className="mt-8 flex items-center gap-4">
+                    <Link
+                      href="/auth/login"
+                      className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-[#2589C9] hover:bg-[#063E5F] text-white font-bold text-[14px] transition-all shadow-sm active:scale-[0.98]"
+                    >
+                      Go to sign in
+                    </Link>
+                    <div className="flex items-center gap-2 text-[12px] text-[#64748b]">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100">
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      </span>
+                      Email sent
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-center">
+                  <div className="w-full max-w-[420px]">
+                    <SignupSuccessIllustration />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
         {/* Title and Subheading */}
         {/* Title - Akira Intro (Step 1 and Step 2) */}
         {!successMessage && (
@@ -192,21 +313,6 @@ function SignupContent() {
             </div>
           )}
 
-          {successMessage && (
-            <div className="text-center py-6 animate-in zoom-in-95 duration-300">
-               <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
-                 <CheckCircle2 className="w-8 h-8 text-emerald-600" />
-               </div>
-               <h3 className="text-[20px] font-bold text-[#1a1a1a] mb-3">Check your email</h3>
-               <p className="text-[15px] text-[#444444] leading-relaxed mb-8">
-                 {successMessage}
-               </p>
-               <Link href="/auth/login" className="text-[#2589C9] font-bold hover:underline">
-                 Return to Sign In
-               </Link>
-            </div>
-          )}
-
           <div className="mt-8 pt-8 border-t border-[#f0f0f0] text-center">
              <p className="text-[14px] text-[#444444]">
                Already have an account?{' '}
@@ -223,6 +329,8 @@ function SignupContent() {
              By continuing, you agree to our <Link href="/terms" className="underline hover:text-gray-600">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
            </p>
         </div>
+        </div>
+        )}
       </main>
     </div>
   );

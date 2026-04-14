@@ -22,7 +22,7 @@ function CallbackContent() {
   const searchParams = useSearchParams();
 
   useEffect(() => {
-    const code = searchParams.get('code');
+    const code = searchParams?.get('code');
 
     if (!code) {
       debugError('Auth callback: no code param, redirecting to login');
@@ -40,7 +40,7 @@ function CallbackContent() {
           return;
         }
         debugLog('Auth callback: session established, redirecting');
-        const next = searchParams.get('next');
+        const next = searchParams?.get('next');
         if (next === 'update-password') {
           router.replace('/?auth=update-password');
         } else {

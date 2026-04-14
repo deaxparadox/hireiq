@@ -12,7 +12,7 @@ function SettingsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { session } = useAuth();
-  const tabParam = searchParams.get('tab');
+  const tabParam = searchParams?.get('tab');
   const initialTab: SettingsTabKey = (tabParam && VALID_TABS.includes(tabParam as SettingsTabKey))
     ? (tabParam as SettingsTabKey)
     : 'settings';
