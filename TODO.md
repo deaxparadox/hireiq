@@ -120,9 +120,9 @@ _(nothing currently)_
 
 ### Journey Verification Fixes (2026-04-14)
 
-- [x] **#JF.1 Email confirmation redirected to `/app` instead of `/app/onboarding`.** `useAuth.ts:94` `emailRedirectTo` was `${baseUrl}/app`. Changed to `${baseUrl}/app/onboarding`. Journey A was broken for all new users. DONE 2026-04-14.
+- [x] **#JF.1 PKCE auth flow + email confirmation → login.** Switched Supabase client to PKCE (`flowType: 'pkce'`, `detectSessionInUrl: false`). Email confirmation redirects to `/auth/login?email_confirmed=true` — code is NOT exchanged, so no auto-session. Login shows green banner, user enters creds manually. Created `/auth/callback/page.tsx` for password reset code exchange. Password reset `redirectTo` updated to `/auth/callback?next=update-password`. DONE 2026-04-14.
 
-- [x] **#JF.2 Post-login smart routing.** Login now calls `/user/profile-completeness` after auth and routes: complete → `/app/matches`, incomplete → `/app/profile?incomplete=true`. Explicit `returnUrl` param still honored. `frontend/app/auth/login/page.tsx` `routeAfterLogin()`. DONE 2026-04-14.
+- [x] **#JF.2 Post-login smart routing with 3-way detection.** Login now calls `/user/profile-completeness` after auth and routes: brand-new user (8+ of 9 required fields missing) → `/app/onboarding`, incomplete → `/app/profile?incomplete=true`, complete → `/app/matches`. Explicit `returnUrl` param still honored. `frontend/app/auth/login/page.tsx` `routeAfterLogin()`. DONE 2026-04-14.
 
 ### Client Testing Bugs (2026-04-13) -- ASSIGNED TO OTHER DEVELOPER
 

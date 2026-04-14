@@ -91,7 +91,7 @@ export const useAuth = (): UseAuthReturn => {
       setLoading(true)
       setError(null)
       const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
-      const emailRedirectTo = `${baseUrl}/app/onboarding`
+      const emailRedirectTo = `${baseUrl}/auth/login?email_confirmed=true`
       
       const { error } = await supabase.auth.signUp({
         email,
@@ -151,7 +151,7 @@ export const useAuth = (): UseAuthReturn => {
       setLoading(true)
       setError(null)
       const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
-      const redirectTo = `${baseUrl}/?auth=update-password`
+      const redirectTo = `${baseUrl}/auth/callback?next=update-password`
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo,
