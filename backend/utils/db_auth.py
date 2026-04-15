@@ -385,6 +385,10 @@ class DatabaseAuthManager:
                 'quantified_achievements': profile_data.get('quantified_achievements'),
                 'professional_summary': profile_data.get('professional_summary'),
 
+                # CA.4: Years of experience (extracted by LLM / voice agent,
+                # persisted via 20260414_add_years_experience_column.sql).
+                'years_experience': profile_data.get('years_experience'),
+
                 # Resume
                 'current_role': profile_data.get('current_role'),
                 'resume_full_name': profile_data.get('resume_full_name'),
@@ -438,6 +442,20 @@ class DatabaseAuthManager:
                         try:
                             v = int(value) if not isinstance(value, int) else value
                             if v >= 0:
+                                cleaned_profile_data[key] = v
+                        except (TypeError, ValueError):
+                            pass
+                    elif key == 'years_experience' and value is not None:
+                        # CA.4: Coerce to int within 0-50 bounds to match the
+                        # DB CHECK constraint. LLM may extract "5" or "5 years"
+                        # as a string; strip non-digits then convert.
+                        try:
+                            if isinstance(value, str):
+                                digits = ''.join(c for c in value if c.isdigit())
+                                v = int(digits) if digits else None
+                            else:
+                                v = int(value)
+                            if v is not None and 0 <= v <= 50:
                                 cleaned_profile_data[key] = v
                         except (TypeError, ValueError):
                             pass

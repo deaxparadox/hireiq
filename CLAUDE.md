@@ -134,7 +134,7 @@ Platform & extra features (P1-P12): `docs/platform-sprints/`
 When implementing a sprint, read the full sprint plan first — they contain
 exact file paths, class names, method signatures, test cases, and dependencies.
 
-## Supabase Column Truth (verified live 2026-04-01)
+## Supabase Column Truth (verified live 2026-04-14)
 
 **CRITICAL — Always use these exact `.get()` keys when reading from user_profiles:**
 ```
@@ -143,12 +143,13 @@ resume_education        ← CORRECT (NOT "education")
 target_industry         ← CORRECT (NOT "current_industry")
 resume_skills           ← CORRECT (NOT "skills")
 resume_work_experience  ← CORRECT (NOT "work_experience")
+years_experience        ← CORRECT (INTEGER 0-50, added 2026-04-14)
+experience_level        ← CORRECT (exists in live schema as of 2026-04-14 check)
 ```
 
 **Columns that DO NOT EXIST in user_profiles:**
 ```
 career_level       — derived at runtime by LLM extraction, NOT a DB column
-experience_level   — does not exist
 current_industry   — does not exist (use target_industry)
 education          — does not exist (use resume_education)
 working_languages  — does not exist (use working_language_pref)

@@ -140,6 +140,14 @@ _(nothing currently)_
 
 - [x] **#CA.12 (partial) Industry synonyms via ontology.** Updated `services/intelligence/career_intelligence_service.py` `_industries_match()` and `services/conversation/turn_classification_service.py` industry-diff branch to lookup terms in `ontology_cache._industry_synonyms` (direct dict, no BERT) and compare canonical keys. Hardcoded variation dicts kept as fallback when ontology unavailable. Third file (`services/search/ontology_translator.py`) is a legitimate Layer 1 LinkedIn → ontology key map -- left as-is. DONE 2026-04-14.
 
+- [x] **#CA.4 years_experience ghost field resolved by adding column.** Verified against live Supabase that `years_experience` was missing (53 columns; column absent). LLM extraction has been capturing this signal from user chat for a long time but it was silently discarded on save, and all `profile.get("years_experience")` reads returned None.
+  - Created migration `backend/migrations/20260414_add_years_experience_column.sql` (INTEGER 0-50, nullable). Safe to apply live: nullable, no backfill needed.
+  - Added `'years_experience'` to `upsert_user_profile` db_profile_data dict with an int-coerce branch that strips non-digits (LLM sometimes returns "5 years" as a string).
+  - Added `years_experience` to `OPTIONAL_FIELDS` and `FIELD_DISPLAY_NAMES` in both `backend/models/profile_schema.py` and `frontend/lib/profileSchema.ts`. Bumped SCHEMA_VERSION to `2026-04-14.1`.
+  - Removed dead matching bonus at `enrichment.py:1026` — it required `company.experience_range` which also doesn't exist in any company record. Bonus never fired.
+  - Updated `CLAUDE.md` "Supabase Column Truth" to list `years_experience` and `experience_level` as real columns (both verified live); removed stale "does not exist" entries.
+  - **User needs to apply the migration** (same pattern as the earlier 3). DONE 2026-04-14.
+
 - [x] **#CA.9 (partial) Non-atomic upserts.** Replaced SELECT-then-INSERT with atomic `.upsert(payload, on_conflict="user_id")`:
   - `agents/database.py` `_sync_upsert_profile()` -- hot path (fires on every voice-turn save). Race previously allowed two concurrent saves to both insert, violating user_id UNIQUE.
   - `agents/background_assessment.py` -- fire-and-forget post-session task. Existing tests (`test_background_assessment.py`) were already asserting this call shape, so the old code was out of sync with test expectations. Also removed a misleading comment claiming `user_id` had no unique constraint (it does).
@@ -159,9 +167,6 @@ _(nothing currently)_
 
 Backend MEDIUM severity (verified, remaining):
 - **#CA.9 Non-atomic upserts** (SELECT-then-INSERT race condition) in `agents/database.py`, `agents/background_assessment.py`, `services/conversation/preference_store.py`. Use proper UPSERT/`ON CONFLICT`. (M)
-
-Backend HIGH severity (verified):
-- **#CA.4 years_experience ghost field** referenced in 25 backend files. Column doesn't exist in user_profiles BUT field IS used as LLM extraction target stored in conversation_state's extracted_fields (legitimate). Only the `user_profile.get("years_experience")` reads from DB-loaded profiles are dead. Risky to do blanket sweep. Proper fix: either add `years_experience` as a real column OR fully remove. Decision needed before cleanup. (L)
 
 Frontend cleanup (verified):
 - **#CA.6 Profile fetch consolidation (remaining).** ProfileModal (4 fetches, includes Akira polling) and `onboarding/page.tsx` (5-retry post-voice loop) still fetch independently. Both need extraction of a shared retry helper before migrating. Lower-priority since those fetches happen in narrow flows; the dead/duplicate fetches were already cleaned up. (M)
