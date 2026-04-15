@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { debugLog, debugError } from '@/lib/debugLog';
 import { apiClient } from '@/lib/apiClient';
 import {
   Users,
@@ -41,48 +39,15 @@ interface Analytics {
 }
 
 export default function AdminDashboard() {
-  const router = useRouter();
   const { session, user, loading: authLoading } = useAuth();
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [userRole, setUserRole] = useState<string>('user');
-  const [authChecked, setAuthChecked] = useState(false);
 
-  // Fetch user role to verify admin access - wait for auth to finish loading
-  useEffect(() => {
-    const fetchRole = async () => {
-      // Wait for auth to finish loading
-      if (authLoading) {
-        return;
-      }
-
-      // If no session after auth loaded, redirect
-      if (!session?.access_token) {
-        debugLog('Admin: No session, redirecting to home');
-        router.push('/');
-        return;
-      }
-
-      try {
-        debugLog('Admin: Fetching user role...');
-        const data: any = await apiClient('/user/role');
-          debugLog('Admin: Role fetched');
-          if (data.role !== 'admin') {
-            debugLog('Admin: User is not admin, redirecting');
-            router.push('/');
-            return;
-          }
-          setUserRole(data.role);
-          setAuthChecked(true);
-      } catch (err) {
-        debugError('Failed to fetch role:', err);
-        router.push('/');
-      }
-    };
-
-    fetchRole();
-  }, [session, router, authLoading]);
+  // CA (admin-role-dedup): admin gating is already enforced by
+  // `app/admin/layout.tsx`, which fetches /user/role and redirects
+  // non-admins BEFORE this page renders. Previously this page re-fetched
+  // /user/role and re-checked the role, duplicating the layout's work.
 
   // Fetch analytics data
   const fetchAnalytics = async () => {
@@ -102,10 +67,10 @@ export default function AdminDashboard() {
   };
 
   useEffect(() => {
-    if (authChecked && userRole === 'admin' && session?.access_token) {
+    if (!authLoading && session?.access_token) {
       fetchAnalytics();
     }
-  }, [authChecked, userRole, session]);
+  }, [authLoading, session]);
   
   // Time-of-day greeting
   const getGreeting = (): string => {

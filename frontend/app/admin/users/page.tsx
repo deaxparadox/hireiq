@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { debugLog, debugError } from '@/lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import {
   Users,
@@ -38,49 +36,17 @@ interface UserData {
 }
 
 export default function AdminUsersPage() {
-  const router = useRouter();
   const { session, loading: authLoading } = useAuth();
   const [users, setUsers] = useState<UserData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [userRole, setUserRole] = useState<string>('user');
-  const [authChecked, setAuthChecked] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'admin' | 'user'>('all');
   const [changingRole, setChangingRole] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  // Verify admin access - wait for auth to finish loading
-  useEffect(() => {
-    const verifyAdmin = async () => {
-      if (authLoading) {
-        return;
-      }
-
-      if (!session?.access_token) {
-        debugLog('AdminUsers: No session, redirecting');
-        router.push('/');
-        return;
-      }
-
-      try {
-        debugLog('AdminUsers: Verifying admin access...');
-        const data: any = await apiClient('/user/role', {
-        });
-          if (data.role !== 'admin') {
-            router.push('/');
-            return;
-          }
-          setUserRole(data.role);
-          setAuthChecked(true);
-      } catch (err) {
-        debugError('AdminUsers: Error verifying admin:', err);
-        router.push('/');
-      }
-    };
-
-    verifyAdmin();
-  }, [session, router, authLoading]);
+  // Admin gating is enforced by app/admin/layout.tsx; no page-level
+  // role re-check needed.
 
   // Fetch users
   const fetchUsers = async () => {
@@ -102,10 +68,10 @@ export default function AdminUsersPage() {
   };
 
   useEffect(() => {
-    if (authChecked && userRole === 'admin' && session?.access_token) {
+    if (!authLoading && session?.access_token) {
       fetchUsers();
     }
-  }, [authChecked, userRole, session]);
+  }, [authLoading, session]);
 
   // Change user role
   const changeUserRole = async (userId: string, newRole: string) => {

@@ -3,8 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
-import { debugLog, debugError } from '@/lib/debugLog';
 import { apiClient } from '@/lib/apiClient';
 import {
   ScrollText,
@@ -43,50 +41,18 @@ interface AuditLog {
 }
 
 function AuditLogsPage() {
-  const router = useRouter();
   const { session, loading: authLoading } = useAuth();
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [userRole, setUserRole] = useState<string>('user');
-  const [authChecked, setAuthChecked] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [actionFilter, setActionFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(0);
   const [totalLogs, setTotalLogs] = useState(0);
   const pageSize = 20;
 
-  // Verify admin access - wait for auth to finish loading
-  useEffect(() => {
-    const verifyAdmin = async () => {
-      if (authLoading) {
-        return;
-      }
-
-      if (!session?.access_token) {
-        debugLog('AuditLogs: No session, redirecting');
-        router.push('/');
-        return;
-      }
-
-      try {
-        debugLog('AuditLogs: Verifying admin access...');
-        const data: any = await apiClient('/user/role', {
-        });
-          if (data.role !== 'admin') {
-            router.push('/');
-            return;
-          }
-          setUserRole(data.role);
-          setAuthChecked(true);
-      } catch (err) {
-        debugError('AuditLogs: Error verifying admin:', err);
-        router.push('/');
-      }
-    };
-
-    verifyAdmin();
-  }, [session, router, authLoading]);
+  // Admin gating is enforced by app/admin/layout.tsx; no page-level
+  // role re-check needed.
 
   // Fetch audit logs
   const fetchLogs = async () => {
@@ -122,10 +88,10 @@ function AuditLogsPage() {
   };
 
   useEffect(() => {
-    if (authChecked && userRole === 'admin' && session?.access_token) {
+    if (!authLoading && session?.access_token) {
       fetchLogs();
     }
-  }, [authChecked, userRole, session, currentPage, actionFilter, searchTerm]);
+  }, [authLoading, session, currentPage, actionFilter, searchTerm]);
 
   const totalPages = Math.ceil(totalLogs / pageSize);
 
