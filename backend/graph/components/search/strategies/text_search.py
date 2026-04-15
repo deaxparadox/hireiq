@@ -46,7 +46,13 @@ def _job_company_ids(
     if categories:
         query = query.overlaps("categories", categories)
     if onet_families:
-        query = query.in_("onet_family", onet_families)
+        # See exact_match.py: translator returns SOC code prefixes; DB
+        # stores family NAMES in onet_family and full codes in onet_code.
+        code_clauses = ",".join(
+            f"onet_code.ilike.{c}%" for c in onet_families if c
+        )
+        if code_clauses:
+            query = query.or_(code_clauses)
     if location:
         # Prefer structured location; fallback to text location.
         query = query.or_(

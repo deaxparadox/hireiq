@@ -59,7 +59,13 @@ async def supabase_fuzzy_match(
         if candidate_categories:
             jobs_q = jobs_q.overlaps("categories", list(candidate_categories))
         if onet_families:
-            jobs_q = jobs_q.in_("onet_family", onet_families)
+            # See exact_match.py: translator returns SOC code prefixes; DB
+            # stores family NAMES in onet_family and full codes in onet_code.
+            code_clauses = ",".join(
+                f"onet_code.ilike.{c}%" for c in onet_families if c
+            )
+            if code_clauses:
+                jobs_q = jobs_q.or_(code_clauses)
         if location:
             jobs_q = jobs_q.or_(
                 f"location_data.cs.[{{\"city\":\"{location}\"}}],"
