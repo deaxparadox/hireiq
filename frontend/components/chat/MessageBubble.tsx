@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Copy, Pencil, Check, X } from 'lucide-react';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
-import InlineCompanyCard from './InlineCompanyCard';
+import OpportunityCard from '../opportunities/OpportunityCard';
 import type { Company, Message, PanelData } from '../../types';
 
 interface MessageBubbleProps {
@@ -205,9 +205,9 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
                       <div className="mt-4 space-y-3">
                         {message.panel_data.companies.map((company, idx) => (
-                          <InlineCompanyCard
+                          <OpportunityCard
                             key={company.id || `${company.name}-${idx}`}
-                            company={company}
+                            opportunity={company}
                             onSave={onSaveCompany}
                             isSaved={savedCompanyIds.includes(company.id || company.name)}
                             showGraphEnrich={message.panel_data?.features?.show_graph_enrich}

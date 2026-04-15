@@ -31,14 +31,12 @@ import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
 interface SidebarProps {
   collapsed?: boolean;
   onToggle?: () => void;
-  profile?: Record<string, any>;
   sessionId?: string;
-  onProfileUpdate?: (profile: Record<string, any>) => void;
   onFileUpload?: (file: File) => void;
   onNewChat?: () => void;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpdate, onFileUpload, onNewChat }) => {
+const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat }) => {
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
   // P2.3: Read profile from the shared ProfileProvider instead of fetching here.
   // Previously this component did its own GET /user/profile which could
@@ -186,10 +184,9 @@ const Sidebar: React.FC<SidebarProps> = ({ profile = {}, sessionId, onProfileUpd
     }
   };
 
-  const mergedProfile = { ...databaseProfile, ...profile };
-  const profileCompletion = calculateProfileCompletion(mergedProfile);
+  const profileCompletion = calculateProfileCompletion(databaseProfile);
   const isAdmin = userRole === 'admin';
-  const isComplete = canProceedToMatches(mergedProfile);
+  const isComplete = canProceedToMatches(databaseProfile);
   const profileHref = isComplete ? "/app/profile" : "/app/profile?incomplete=true";
 
   const getNavIndex = () => {

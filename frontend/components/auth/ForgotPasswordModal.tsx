@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
-import { X, ChevronLeft, Mail, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, ChevronLeft, Mail } from 'lucide-react';
 import { Spinner } from '../ui/ios-spinner';
+import AuthModalShell from './AuthModalShell';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -35,20 +36,8 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 transition-all" role="dialog" aria-modal="true">
-      {/* Backdrop with premium blur */}
-      <div
-        className="absolute inset-0 bg-[#0c0c0c]/60 backdrop-blur-[8px] animate-in fade-in duration-300"
-        onClick={onClose}
-        aria-hidden
-      />
-
-      <div className="relative z-10 w-full max-w-[420px] transform transition-all animate-modalFadeIn">
-        <div className="bg-white rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 overflow-hidden">
-          <div className="p-8">
+    <AuthModalShell isOpen={isOpen} onClose={onClose}>
             {onBackToLogin && !isSent && (
               <button
                 type="button"
@@ -144,9 +133,6 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 </div>
               </div>
             )}
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthModalShell>
   );
 }

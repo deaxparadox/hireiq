@@ -31,7 +31,11 @@ export const STORAGE_KEYS = {
 // (the user can still see them in-memory until the page reloads).
 const MAX_PERSISTED_MESSAGES = 200;
 
-export const useChat = () => {
+interface UseChatOptions {
+  onProfileExtracted?: (fields: Record<string, unknown>) => void;
+}
+
+export const useChat = (options?: UseChatOptions) => {
   // P2.4: EventSource lives in a useRef instead of a module-level mutable
   // variable. Two reasons:
   //   1. Module-level state leaks across hook instances (multiple chat
@@ -43,7 +47,6 @@ export const useChat = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [profile, setProfile] = useState<ProfileData>({});
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isReturningUser, setIsReturningUser] = useState(false);
   const [checkingExistingSession, setCheckingExistingSession] = useState(false);
@@ -280,7 +283,7 @@ export const useChat = () => {
       setSessionId(data.session_id);
 
       if (data.profile && Object.keys(data.profile).length > 0) {
-        setProfile(filterProfile(data.profile));
+        options?.onProfileExtracted?.(filterProfile(data.profile));
       }
 
       if (data.is_returning && data.last_interaction) {
@@ -426,7 +429,7 @@ export const useChat = () => {
       if (data.extracted_fields && Object.keys(data.extracted_fields).length > 0) {
         debugLog('Silently extracted fields');
         const filteredExtracted = filterProfile(data.extracted_fields);
-        setProfile(prev => ({ ...prev, ...filteredExtracted }));
+        options?.onProfileExtracted?.(filteredExtracted);
       }
       
     } catch (error) {
@@ -484,7 +487,7 @@ export const useChat = () => {
       
       if (data.extracted_fields) {
         const filteredExtracted = filterProfile(data.extracted_fields);
-        setProfile(prev => ({ ...prev, ...filteredExtracted }));
+        options?.onProfileExtracted?.(filteredExtracted);
       }
 
     } catch (error) {
@@ -505,7 +508,6 @@ export const useChat = () => {
     messages,
     isTyping,
     isLoading,
-    profile,
     sessionId,
     isReturningUser,
     checkingExistingSession,

@@ -9,8 +9,6 @@ import React, { createContext, useContext } from 'react';
 export interface AppShellContextValue {
   sessionId: string;
   setSessionId: (id: string) => void;
-  profile: Record<string, unknown>;
-  setProfile: (p: Record<string, unknown>) => void;
   fileUploadTrigger: File | null;
   setFileUploadTrigger: (f: File | null) => void;
   /** Bumps when the user starts a new chat; lets Chat remount without a full page reload. */

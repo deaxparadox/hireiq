@@ -3,6 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { Spinner } from '../ui/ios-spinner';
+import AuthModalShell from './AuthModalShell';
 
 interface UpdatePasswordModalProps {
   isOpen: boolean;
@@ -52,21 +53,8 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
     ? "Passwords don't match" 
     : null;
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 transition-all" role="dialog" aria-modal="true">
-      {/* Backdrop */}
-      <div 
-        className="absolute inset-0 bg-[#0c0c0c]/60 backdrop-blur-[8px] animate-in fade-in duration-300" 
-        onClick={isSuccess ? undefined : onClose}
-        aria-hidden 
-      />
-
-      <div className="relative z-10 w-full max-w-[420px] transform transition-all animate-modalFadeIn">
-        <div className="bg-white rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-gray-100 overflow-hidden">
-          <div className="p-8">
-            {/* Action Bar */}
+    <AuthModalShell isOpen={isOpen} onClose={onClose} backdropClose={!isSuccess}>
             {!isSuccess && (
               <div className="flex items-center justify-end mb-6">
                 <button
@@ -185,9 +173,6 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                 </button>
               </div>
             )}
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthModalShell>
   );
 }

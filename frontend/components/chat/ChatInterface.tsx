@@ -5,6 +5,7 @@ import { Search, Sparkles, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
+import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useCompanySave } from '../../hooks/useCompanySave';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
@@ -21,7 +22,6 @@ import { X } from 'lucide-react';
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
   sidebarCollapsed: boolean;
-  onProfileUpdate?: (profile: Record<string, any>) => void;
   onSessionIdUpdate?: (sessionId: string) => void;
   onSendMessageRef?: (fn: (msg: string) => void) => void;
 }
@@ -29,21 +29,23 @@ interface ChatInterfaceProps {
 const ChatInterface: React.FC<ChatInterfaceProps> = ({
   fileUploadTrigger,
   sidebarCollapsed,
-  onProfileUpdate,
   onSessionIdUpdate,
   onSendMessageRef
 }) => {
+  const profileCtx = useProfileOptional();
+
   const {
     messages,
     isTyping,
     isLoading,
-    profile,
     sessionId,
     isReturningUser,
     progress,
     sendMessage,
     uploadFile
-  } = useChat();
+  } = useChat({
+    onProfileExtracted: (fields) => profileCtx?.mergeLocal(fields),
+  });
 
   const { session } = useAuth();
   const toast = useToast();
@@ -141,13 +143,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
     setHasMessages(hasUserInteraction);
   }, [messages.length, isTyping]);
-
-  // Pass profile updates to parent
-  useEffect(() => {
-    if (onProfileUpdate) {
-      onProfileUpdate(profile);
-    }
-  }, [profile, onProfileUpdate]);
 
   // Pass sessionId updates to parent
   useEffect(() => {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useCallback, Suspense } from 'react';
+import React, { useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProfileModal from '@/components/profile/ProfileModal';
 import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
@@ -13,7 +13,7 @@ import type { ProfileData } from '@/types';
 function ProfilePage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setProfile, sessionId } = useAppShell();
+  const { sessionId } = useAppShell();
   const { session, loading: authLoading } = useAuth();
   // CA.6: Read profile from ProfileContext (single source of truth) instead
   // of fetching independently. ProfileContext de-dupes concurrent fetches
@@ -28,19 +28,9 @@ function ProfilePage() {
   // If no data loaded yet, default to the param.
   const isIncomplete = Object.keys(currentProfile).length > 0 ? isProfileDataIncomplete : isIncompleteParam;
 
-  // Mirror profile into AppShellContext so legacy consumers that read from
-  // there still see updates. (Eventually AppShellContext.profile should be
-  // removed in favour of ProfileContext directly.)
-  useEffect(() => {
-    if (Object.keys(currentProfile).length > 0) {
-      setProfile(currentProfile as Record<string, unknown>);
-    }
-  }, [currentProfile, setProfile]);
-
   const onProfileUpdate = useCallback((p: ProfileData) => {
     profileCtx.mergeLocal(p as Record<string, unknown>);
-    setProfile(p as Record<string, unknown>);
-  }, [setProfile, profileCtx]);
+  }, [profileCtx]);
 
   const closeRoute = canProceedToMatches(currentProfile as Record<string, unknown>)
     ? '/app/matches'
