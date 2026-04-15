@@ -483,6 +483,18 @@
   color: var(--landing-text-tertiary);
 }
 
+/* ─── FOOTER SOCIAL ─── */
+.footer-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--landing-text-muted);
+  transition: color 0.2s;
+}
+.footer-social:hover {
+  color: var(--landing-text);
+}
+
 /* ─── RESPONSIVE ─── */
 @media (max-width: 900px) {
   .akira-sidebar { grid-template-columns: 1fr; }
