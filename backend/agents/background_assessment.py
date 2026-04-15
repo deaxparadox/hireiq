@@ -135,20 +135,16 @@ async def run_background_assessment(
 
         from agents.database import supabase_client
 
-        # Use select-then-insert/update instead of upsert to avoid
-        # ON CONFLICT errors when user_id has no unique constraint.
-        existing = supabase_client.table("user_assessments").select(
-            "id"
-        ).eq("user_id", user_id).execute()
-
-        if existing.data:
-            supabase_client.table("user_assessments").update(
-                payload
-            ).eq("user_id", user_id).execute()
-        else:
-            supabase_client.table("user_assessments").insert(
-                payload
-            ).execute()
+        # CA.9: Atomic upsert on user_id. Previous SELECT-then-INSERT had a
+        # race if two post-session tasks fired concurrently -- both would
+        # see "no row" and both insert. The old comment claimed user_id
+        # had no unique constraint, but tests and migrations confirm it
+        # does (see test_background_assessment.py which asserts
+        # `.upsert(payload, on_conflict="user_id")`).
+        supabase_client.table("user_assessments").upsert(
+            payload,
+            on_conflict="user_id",
+        ).execute()
 
         logger.info(
             "BACKGROUND_ASSESSMENT: completed user=%s confidence=%s summary_len=%d",

@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useEffect, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProfileModal from '@/components/profile/ProfileModal';
 import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
 import { useAppShell } from '@/contexts/AppShellContext';
 import { useAuth } from '@/hooks/useAuth';
-import { apiClient } from '@/lib/apiClient';
+import { useProfile } from '@/contexts/ProfileContext';
 import { canProceedToMatches } from '@/lib/profileJourney';
 import type { ProfileData } from '@/types';
 
@@ -15,8 +15,12 @@ function ProfilePage() {
   const searchParams = useSearchParams();
   const { setProfile, sessionId } = useAppShell();
   const { session, loading: authLoading } = useAuth();
-  const [currentProfile, setCurrentProfile] = useState<ProfileData>({});
-  const [isLoading, setIsLoading] = useState(true);
+  // CA.6: Read profile from ProfileContext (single source of truth) instead
+  // of fetching independently. ProfileContext de-dupes concurrent fetches
+  // and propagates updates from voice/voicebot/save to all consumers.
+  const profileCtx = useProfile();
+  const currentProfile = profileCtx.profile as ProfileData;
+  const isLoading = profileCtx.loading;
 
   const isIncompleteParam = searchParams.get('incomplete') === 'true';
   const isProfileDataIncomplete = !canProceedToMatches(currentProfile);
@@ -24,31 +28,19 @@ function ProfilePage() {
   // If no data loaded yet, default to the param.
   const isIncomplete = Object.keys(currentProfile).length > 0 ? isProfileDataIncomplete : isIncompleteParam;
 
+  // Mirror profile into AppShellContext so legacy consumers that read from
+  // there still see updates. (Eventually AppShellContext.profile should be
+  // removed in favour of ProfileContext directly.)
   useEffect(() => {
-    if (authLoading) return;
-    if (!session?.access_token) {
-      setIsLoading(false);
-      return;
+    if (Object.keys(currentProfile).length > 0) {
+      setProfile(currentProfile as Record<string, unknown>);
     }
-
-    (async () => {
-      try {
-        const data: any = await apiClient('/user/profile');
-        const profile = data.profile || {};
-        setCurrentProfile(profile);
-        setProfile(profile as Record<string, unknown>);
-      } catch {
-        setCurrentProfile({});
-      } finally {
-        setIsLoading(false);
-      }
-    })();
-  }, [session?.access_token, authLoading, setProfile]);
+  }, [currentProfile, setProfile]);
 
   const onProfileUpdate = useCallback((p: ProfileData) => {
-    setCurrentProfile(prev => ({ ...prev, ...p }));
+    profileCtx.mergeLocal(p as Record<string, unknown>);
     setProfile(p as Record<string, unknown>);
-  }, [setProfile]);
+  }, [setProfile, profileCtx]);
 
   const closeRoute = canProceedToMatches(currentProfile as Record<string, unknown>)
     ? '/app/matches'

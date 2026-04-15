@@ -10,6 +10,7 @@ import SettingsModal from './SettingsModal';
 import HelpModal from './HelpModal';
 import LanguageSelector from './LanguageSelector';
 import UpgradePlanModal from './UpgradePlanModal';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 
 export type SettingsTabKey = 'settings' | 'help' | 'language' | 'upgrade';
 
@@ -56,9 +57,10 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
-    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'overflow-hidden',
+  });
 
   const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
 

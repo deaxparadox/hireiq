@@ -8,7 +8,7 @@
  * Tests should pin SCHEMA_VERSION in both files to detect drift.
  */
 
-export const SCHEMA_VERSION = '2026-04-12.1';
+export const SCHEMA_VERSION = '2026-04-14.1';
 
 /**
  * Tier 1: Matches Gate.
@@ -47,6 +47,7 @@ export const OPTIONAL_FIELDS = [
   'min_salary_fulltime',
   'target_salary',
   'career_priority',
+  'years_experience',
 ] as const;
 
 export const ALL_PROFILE_FIELDS = [
@@ -75,6 +76,7 @@ export const FIELD_DISPLAY_NAMES: Record<string, string> = {
   min_salary_fulltime: 'minimum salary',
   target_salary: 'target salary',
   career_priority: 'career priority',
+  years_experience: 'years of experience',
 };
 
 export function getDisplayName(field: string): string {

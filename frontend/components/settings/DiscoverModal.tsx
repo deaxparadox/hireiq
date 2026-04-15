@@ -19,6 +19,7 @@ import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 
 /**
  * DiscoverModal - Curated inbox of top company matches
@@ -48,8 +49,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   const [showNudgeModal, setShowNudgeModal] = useState(false);
   const [nudgeReason, setNudgeReason] = useState<NudgeReason>(NUDGE_REASONS.SAVE);
   const [nudgeCompanyName, setNudgeCompanyName] = useState<string | undefined>();
-  /** Sprint 3b Story 3: highlight job tags that match resume skills */
-  const [userSkills, setUserSkills] = useState<string[]>([]);
 
   // Helper to show nudge modal with reason and optional company context
   const showNudge = useCallback((reason: NudgeReason, companyName?: string) => {
@@ -104,30 +103,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     }
   }, [isOpen, fetchSavedCompanies]);
 
-  // Load skills for Apply Now tag highlighting (Sprint 3b Story 3)
-  useEffect(() => {
-    if (!isOpen || !session?.access_token) {
-      setUserSkills([]);
-      return;
-    }
-    let cancelled = false;
-    (async () => {
-      try {
-        const data: any = await apiClient('/user/profile', {
-        });
-        if (cancelled) return;
-        const profile = data.profile || data;
-        const raw = profile?.resume_skills;
-        const list = Array.isArray(raw) ? raw.map((s: unknown) => String(s)) : [];
-        if (!cancelled) setUserSkills(list);
-      } catch {
-        if (!cancelled) setUserSkills([]);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen, session?.access_token]);
+  // CA.6: Removed unused profile fetch (userSkills state was set but never
+  // read — Sprint 3b "Apply Now tag highlighting" never wired through).
 
   // P3.3: Save logic extracted to shared useCompanySave hook.
   const { toggleSaveCompany } = useCompanySave({
@@ -192,9 +169,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
-    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'overflow-hidden',
+  });
 
   const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
 

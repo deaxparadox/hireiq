@@ -9,14 +9,11 @@ from datetime import datetime
 from enum import Enum
 import json
 
-class ConversationPhase(Enum):
-    """Conversation phases for better context understanding"""
-    GREETING = "greeting"
-    GATHERING_INFO = "gathering_info"
-    SEARCHING = "searching"
-    REFINING_RESULTS = "refining_results"
-    EXPLORING_DETAILS = "exploring_details"
-    FOLLOW_UP = "follow_up"
+# CA.11: ConversationPhase enum lives in graph/state.py (canonical). We
+# re-import it here so `ConversationContext` (defined below) can still use
+# it without re-declaring the enum. All active external code should import
+# from graph.state directly.
+from graph.state import ConversationPhase  # noqa: E402,F401
 
 class ExtractionMethod(Enum):
     """Methods used for field extraction"""

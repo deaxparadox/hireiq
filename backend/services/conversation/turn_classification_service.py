@@ -253,19 +253,35 @@ def compute_search_field_diff(
             is_same_value = prev_val == new_val
 
             if key == "industry" and not is_same_value:
-                industry_synonyms = {
-                    "fintech": ["financial technology", "finance", "banking"],
-                    "healthtech": ["healthcare technology", "health", "medical"],
-                    "edtech": ["education technology", "education"],
-                    "ai": ["artificial intelligence", "machine learning"],
-                }
-                for abbrev, expansions in industry_synonyms.items():
-                    if new_val == abbrev and any(exp in prev_val for exp in expansions):
+                # CA.12: Use ontology canonical-key comparison instead of a
+                # hardcoded synonym dict. Direct dict lookup (no BERT
+                # fallback). Falls back to the local synonym dict if
+                # ontology isn't available.
+                try:
+                    from core.ontology_cache import get_ontology_cache
+                    oc = get_ontology_cache()
+                    syn = getattr(oc, "_industry_synonyms", {})
+                    e_prev = syn.get(prev_val)
+                    e_new = syn.get(new_val)
+                    if e_prev and e_new and e_prev.get("key") == e_new.get("key"):
                         is_same_value = True
-                        break
-                    if prev_val == abbrev and any(exp in new_val for exp in expansions):
-                        is_same_value = True
-                        break
+                except (ImportError, AttributeError, RuntimeError):
+                    pass
+
+                if not is_same_value:
+                    industry_synonyms = {
+                        "fintech": ["financial technology", "finance", "banking"],
+                        "healthtech": ["healthcare technology", "health", "medical"],
+                        "edtech": ["education technology", "education"],
+                        "ai": ["artificial intelligence", "machine learning"],
+                    }
+                    for abbrev, expansions in industry_synonyms.items():
+                        if new_val == abbrev and any(exp in prev_val for exp in expansions):
+                            is_same_value = True
+                            break
+                        if prev_val == abbrev and any(exp in new_val for exp in expansions):
+                            is_same_value = True
+                            break
 
             if is_same_value:
                 preserved.add(key)

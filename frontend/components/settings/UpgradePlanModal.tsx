@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { ApiError } from '@/lib/apiClient';
 import { BillingPlan, createBillingPortalSession, createCheckoutSession, getBillingStatus, type BillingStatus } from '@/lib/billingApi';
 import { debugError, debugLog } from '../../lib/debugLog';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 
 interface UpgradePlanModalProps {
   isOpen: boolean;
@@ -101,9 +102,10 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
-    : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-white';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'overflow-hidden',
+  });
     
   const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
 

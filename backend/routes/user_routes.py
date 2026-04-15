@@ -414,7 +414,7 @@ async def delete_all_user_data(request: Request):
             logger.warning("Audit log GDPR_DELETE failed: %s", audit_err)
 
         logger.info(f"✅ GDPR DELETE: Completed for {email}")
-        logger.info(f"   - Tables processed: {len(tables_to_delete)}")
+        logger.info(f"   - Tables processed: {len(GDPR_DELETE_OPERATIONS)}")
         logger.info(f"   - Successful deletions: {success_count}")
         logger.info(f"   - Total records deleted: {total_deleted}")
 

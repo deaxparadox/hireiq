@@ -30,6 +30,7 @@ import { Spinner } from '../ui/ios-spinner';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { useAkira } from '@/contexts/AkiraContext';
 import {
   canProceedToMatches as canProfileProceedToMatches,
@@ -779,9 +780,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   const isCheckingProfile = startWithVoice && !profileCheckDone;
   const isVoiceView = profileCheckDone && startWithVoice && akira.ui !== 'closed';
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 overflow-hidden bg-[var(--color-background)]'
-    : 'fixed inset-0 z-[100] flex flex-col animate-modalFadeIn bg-[var(--color-background)]';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'overflow-hidden bg-[var(--color-background)]',
+    modalExtra: 'bg-[var(--color-background)]',
+  });
 
   return (
     <div className={wrapperClass}>

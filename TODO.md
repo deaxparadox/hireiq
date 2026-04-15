@@ -124,6 +124,64 @@ _(nothing currently)_
 
 - [x] **#JF.2 Post-login smart routing with 3-way detection.** Login now calls `/user/profile-completeness` after auth and routes: brand-new user (8+ of 9 required fields missing) → `/app/onboarding`, incomplete → `/app/profile?incomplete=true`, complete → `/app/matches`. Explicit `returnUrl` param still honored. `frontend/app/auth/login/page.tsx` `routeAfterLogin()`. DONE 2026-04-14.
 
+### Client Audit Fixes (2026-04-14)
+
+- [x] **#CA.1 GDPR delete endpoint NameError.** `routes/user_routes.py:417` referenced undefined `tables_to_delete` variable in log statement -- crashed the response after deletions ran. Changed to `len(GDPR_DELETE_OPERATIONS)` (consistent with line 427). Deletions themselves were working; only the post-deletion log/return path crashed. DONE 2026-04-14.
+
+- [x] **#CA.2 LLM match reasons silently broken.** `services/conversation/response_service.py:397-403` built `user_profile["skills"]` from `get_with_fallback("skills", [])` but downstream lookup on line 408/413 read `user_profile.get("resume_skills")` -- always None. Changed dict key + fallback field name to `resume_skills` (canonical DB column). LLM personalization for company match reasons now works. DONE 2026-04-14.
+
+- [x] **#CA.5 Dead modal cleanup.** Deleted `frontend/components/auth/SignupModal.tsx` and `frontend/components/auth/LoginModal.tsx`. Verified zero imports across the codebase before removal. Page versions (`/auth/signup`, `/auth/login`) are canonical and have PKCE + smart routing. TS check clean. DONE 2026-04-14.
+
+- [x] **#CA.3 DEBUG mode startup assertion.** Added defensive check at top of `main.py` `startup_event()` that refuses to boot if `DEBUG=true` AND any prod platform indicator env var is present (RAILWAY_*, RENDER, DYNO, VERCEL, FLY_APP_NAME). Prevents accidental JWT signature bypass in production. Local dev with no platform vars boots normally. DONE 2026-04-14.
+
+- [x] **#CA.11 (partial) Duplicate definition cleanup.** Deleted dead duplicates: (1) `InitializeRequest` from `main.py:161` -- canonical lives in `routes/chat_routes.py`. (2) `ConversationPhase` enum from `models/profile.py:12` -- all imports use `graph/state.py`. (3) Created `get_enrichment_cache()` singleton in `utils/enrichment_cache.py`; `main.py` and `routes/companies_routes.py` both use it now (was two separate caches with no sharing). Skipped: profile sanitizer (drift in field-filtering logic, needs careful merge); profile completeness (both unused, deferred for `profile_schema.py` refactor). DONE 2026-04-14.
+
+- [x] **#CA.6 (partial) Profile fetch consolidation.** Migrated `app/app/profile/page.tsx` and `app/app/page.tsx` from independent `apiClient('/user/profile')` to `useProfile()` from ProfileContext. Deleted dead profile fetch in `DiscoverModal.tsx` (`userSkills` state was set but never read). Skipped: ProfileModal (4 fetches with polling — risky), onboarding (5-retry pattern — needs retry helper). DONE 2026-04-14.
+
+- [x] **#CA.12 (partial) Industry synonyms via ontology.** Updated `services/intelligence/career_intelligence_service.py` `_industries_match()` and `services/conversation/turn_classification_service.py` industry-diff branch to lookup terms in `ontology_cache._industry_synonyms` (direct dict, no BERT) and compare canonical keys. Hardcoded variation dicts kept as fallback when ontology unavailable. Third file (`services/search/ontology_translator.py`) is a legitimate Layer 1 LinkedIn → ontology key map -- left as-is. DONE 2026-04-14.
+
+- [x] **Admin role check deduplication.** Client audit flagged the admin gate as duplicated 4x: layout-level guard in `app/admin/layout.tsx:31-56` was correct, but 3 admin pages (`app/admin/page.tsx`, `app/admin/audit-logs/page.tsx`, `app/admin/users/page.tsx`) each independently re-fetched `/user/role` and re-checked the role. Since the layout renders children only after verification, the page-level checks were pure redundancy. Removed the duplicate role fetch + `authChecked`/`userRole` state from all 3 pages; data-fetch effects now gate on `!authLoading && session?.access_token` instead. Dropped unused `useRouter`, `debugLog`, `debugError` imports. Net: 4 fewer `/user/role` calls per admin navigation. DONE 2026-04-14.
+
+- [x] **#CA.4 years_experience ghost field resolved by adding column.** Verified against live Supabase that `years_experience` was missing (53 columns; column absent). LLM extraction has been capturing this signal from user chat for a long time but it was silently discarded on save, and all `profile.get("years_experience")` reads returned None.
+  - Created migration `backend/migrations/20260414_add_years_experience_column.sql` (INTEGER 0-50, nullable). Safe to apply live: nullable, no backfill needed.
+  - Added `'years_experience'` to `upsert_user_profile` db_profile_data dict with an int-coerce branch that strips non-digits (LLM sometimes returns "5 years" as a string).
+  - Added `years_experience` to `OPTIONAL_FIELDS` and `FIELD_DISPLAY_NAMES` in both `backend/models/profile_schema.py` and `frontend/lib/profileSchema.ts`. Bumped SCHEMA_VERSION to `2026-04-14.1`.
+  - Removed dead matching bonus at `enrichment.py:1026` — it required `company.experience_range` which also doesn't exist in any company record. Bonus never fired.
+  - Updated `CLAUDE.md` "Supabase Column Truth" to list `years_experience` and `experience_level` as real columns (both verified live); removed stale "does not exist" entries.
+  - **User needs to apply the migration** (same pattern as the earlier 3). DONE 2026-04-14.
+
+- [x] **#CA.9 (partial) Non-atomic upserts.** Replaced SELECT-then-INSERT with atomic `.upsert(payload, on_conflict="user_id")`:
+  - `agents/database.py` `_sync_upsert_profile()` -- hot path (fires on every voice-turn save). Race previously allowed two concurrent saves to both insert, violating user_id UNIQUE.
+  - `agents/background_assessment.py` -- fire-and-forget post-session task. Existing tests (`test_background_assessment.py`) were already asserting this call shape, so the old code was out of sync with test expectations. Also removed a misleading comment claiming `user_id` had no unique constraint (it does).
+  - Deferred: `services/conversation/preference_store.py` -- requires a schema migration (partial unique index on (user_id, preference_type, value) WHERE is_active=true). Preferences are serialized per conversation turn so real-world race risk is low; will migrate together with a data cleanup to dedupe existing duplicates. DONE 2026-04-14.
+
+- [x] **#CA.8 Unbounded memory growth -- LRU bounds on 3 worst caches.**
+  - `GlobalErrorHandler.errors` (`middleware/error_handler.py`) -- was unbounded dict, grew per exception forever. Switched to OrderedDict with FIFO eviction at MAX_ERRORS=1000. Also capped `langsmith_errors` list at 500.
+  - `MetricsCollector.conversation_metrics` (`core/metrics.py`) -- had `cleanup_old_metrics()` but nothing called it. Added opportunistic trigger from `track_conversation_start()` once we exceed MAX_CONVERSATION_METRICS=5000, which runs retention-based cleanup + oldest-first overflow eviction. Also capped `langsmith_traces` at 2000.
+  - `EnrichmentCache.cache` (`utils/enrichment_cache.py`) -- expired entries previously stayed unless queried. Added `_evict_if_over_capacity()` called on every `set()` -- sweeps expired first, then FIFO-evicts by expiry time if still over `max_size=10_000`.
+  Other 3 caches (`error_counts`, `DeprecationTracker._access_counts`, `WorkflowMonitor.execution_logs`) are naturally bounded by unique combinations or have working TTL cleanup -- left as-is. DONE 2026-04-14.
+
+- [x] **#CA.10 (partial) Bare except triage -- Stripe webhook.** `routes/billing_routes.py` `stripe_webhook` had a broad `except Exception` that swallowed signature verification errors as generic "Invalid Stripe webhook". Now: catches downstream errors (Postgrest/HTTP/timeout) explicitly and logs the exception class name on the residual broad catch so we can see WHICH error type fired. Other 60+ broad excepts across the backend reviewed and judged acceptable (best-effort logging in non-critical paths) -- no further fixes warranted without specific bug reports. DONE 2026-04-14.
+
+- [x] **#CA.7 embedInPage wrapper extraction.** Created `frontend/lib/embeddableModal.ts` exporting `getEmbeddableWrapperClass({ embedInPage, embedExtra, modalExtra })`. Centralises the structural conditional (`flex-1 flex flex-col min-h-0` vs `fixed inset-0 z-[100] ... animate-modalFadeIn`) while preserving per-component bg/overflow overrides. Smart bg detection avoids double-bg classes when modalExtra contains its own `bg-*`. Migrated all 9 components: ProfileModal, HelpModal, SettingsModal, DiscoverModal, UpgradePlanModal, LanguageSelector, UnifiedSettingsModal, SavedCompaniesKanban, TrackingModal. TS check clean. DONE 2026-04-14.
+
+### Client Audit Findings (2026-04-14) -- DEFERRED / FOR REVIEW
+
+Backend MEDIUM severity (verified, remaining):
+- **#CA.9 Non-atomic upserts** (SELECT-then-INSERT race condition) in `agents/database.py`, `agents/background_assessment.py`, `services/conversation/preference_store.py`. Use proper UPSERT/`ON CONFLICT`. (M)
+
+Frontend cleanup (verified):
+- **#CA.6 Profile fetch consolidation (remaining).** ProfileModal (4 fetches, includes Akira polling) and `onboarding/page.tsx` (5-retry post-voice loop) still fetch independently. Both need extraction of a shared retry helper before migrating. Lower-priority since those fetches happen in narrow flows; the dead/duplicate fetches were already cleaned up. (M)
+
+Backend MEDIUM severity (remaining):
+- **#CA.11 (remaining) Duplicate definitions.** Profile sanitizer (`sanitize_for_frontend` vs `prepare_profile_for_frontend` -- different field-filtering behaviour, need careful merge) and profile completeness (`calculate_completeness` vs `calculate_profile_completion` -- different output formats, both currently unused). Should consolidate around `models/profile_schema.py`. (M)
+
+False positives (NOT bugs, do not act on):
+- ~~Knowledge graph maps to nonexistent columns~~ -- those are graph entity types, not DB columns. Code is correct.
+- ~~CV upload duplicated in onboarding + ResumeTab~~ -- intentionally different flows (auto-save vs manual).
+- ~~Admin endpoint zero auth~~ -- gated by DEBUG check, not completely open.
+- ~~Signup/Login form duplication~~ -- modals are dead code, page versions are canonical.
+
 ### Client Testing Bugs (2026-04-13) -- ASSIGNED TO OTHER DEVELOPER
 
 - [ ] **#CB.1 Profile "Next" button does not save.** `ProfileModal.tsx:509` `handleNext()` only switches tabs; never calls `handleSave()`. Users lose changes if they navigate away before clicking Save explicitly. Fix: make `handleNext` await `handleSave` before advancing tabs.

@@ -4,6 +4,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { useRouter } from 'next/navigation';
 import { X, Search, ChevronDown, ChevronUp, BookOpen, Video, MessageCircle, Mail, HelpCircle, Briefcase, User, Shield, ArrowLeft } from 'lucide-react';
 
@@ -89,9 +90,10 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
-    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'bg-[var(--color-card)]',
+  });
 
   return (
     <div className={wrapperClass}>

@@ -1022,10 +1022,12 @@ def _calculate_relevance_score(company: Dict, search_params: Dict, profile: Dict
         if filters["company_type"] == company["company_type"]:
             score += 0.2
     
-    # Profile alignment (10% weight)
-    if profile.get("years_experience") and company.get("experience_range"):
-        score += 0.1
-    
+    # CA.4: Removed dead profile-alignment bonus. The check required
+    # `company.experience_range` which is not populated in company query
+    # results anywhere in the codebase -- the +0.1 bonus never fired.
+    # Reintroduce once company-side data is available (e.g. from
+    # PredictLeads or LinkedIn enrichment).
+
     return min(score, 1.0)
 
 def _generate_company_insights(company: Dict, profile: Dict) -> List[str]:

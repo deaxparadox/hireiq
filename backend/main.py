@@ -148,19 +148,19 @@ except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
     schema_manager = None
     print(f"⚠️ MAIN: CrossIndustrySchemaManager initialization failed: {e}")
 
-# Initialize enrichment cache for browse endpoint (24-hour TTL)
-from utils.enrichment_cache import EnrichmentCache
+# Initialize shared enrichment cache (24-hour TTL). Process-wide singleton --
+# routes/companies_routes.py also imports the same instance via
+# get_enrichment_cache() so cache hits are unified across routers.
+from utils.enrichment_cache import get_enrichment_cache
 
-enrichment_cache = EnrichmentCache(ttl_hours=24)
+enrichment_cache = get_enrichment_cache(ttl_hours=24)
 logger.info("🗂️  Enrichment cache initialized for browse endpoint (24h TTL)")
 
 # ============================================
 # REQUEST MODELS
 # ============================================
 
-class InitializeRequest(BaseModel):
-    session_id: Optional[str] = None
-
+# Note: InitializeRequest moved to routes/chat_routes.py (canonical location).
 # Note: SaveCompanyRequest and JobsRequest moved to routes/companies_routes.py
 
 # ============================================
@@ -325,11 +325,34 @@ async def run_cleanup_tasks(request: Request):
 @app.on_event("startup")
 async def startup_event():
     """Initialize async components with comprehensive validation and enhanced workflow logging"""
-    
+
     # Configure comprehensive logging for startup
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     startup_logger = logging.getLogger(__name__)
-    
+
+    # CA.3: Refuse to boot if DEBUG=true in a non-dev environment. The auth
+    # middleware skips JWT signature verification when DEBUG is on (see
+    # middleware/auth.py:225), so leaking DEBUG=true to prod silently accepts
+    # forged tokens. Detect prod via common platform indicators (Railway,
+    # Render, Heroku, Vercel, Fly) -- if any of those env vars exist AND
+    # DEBUG is true, abort startup.
+    from config.settings import settings as _settings
+    if _settings.debug:
+        prod_indicators = [
+            "RAILWAY_ENVIRONMENT", "RAILWAY_PROJECT_ID",
+            "RENDER", "DYNO", "VERCEL", "FLY_APP_NAME",
+        ]
+        present = [k for k in prod_indicators if os.environ.get(k)]
+        if present:
+            msg = (
+                f"FATAL: DEBUG=true detected with prod env indicator(s) {present}. "
+                "JWT signature verification is bypassed in DEBUG mode -- refusing "
+                "to start. Set DEBUG=false in your platform environment."
+            )
+            print(f"\n❌ {msg}")
+            startup_logger.critical(msg)
+            raise RuntimeError(msg)
+
     print(f"\n{'🚀' * 80}")
     print(f"🚀 INITIALIZING CAREER ADVISOR API v6.1")
     print(f"🚀 Enhanced Profile Management + User-Approved Updates")

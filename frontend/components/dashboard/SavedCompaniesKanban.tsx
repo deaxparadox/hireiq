@@ -15,6 +15,7 @@ import type { InlineJob } from './InlineJobCard';
 import { EmailDraftPanel } from '../engage';
 import type { Contact } from '../contacts';
 import KanbanSkeleton from './KanbanSkeleton';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import type { SavedCompany } from '../opportunities/mappers';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -662,9 +663,10 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 overflow-hidden'
-    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'overflow-hidden',
+  });
 
   const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
 

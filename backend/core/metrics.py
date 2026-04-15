@@ -70,13 +70,20 @@ class LangSmithTrace:
 class MetricsCollector:
     """Central metrics collection system"""
     
+    # CA.8: Cap sizes so long-running processes don't accumulate metrics
+    # forever. `cleanup_old_metrics()` is also invoked opportunistically
+    # from `track_conversation_start()` once we exceed the soft cap,
+    # because nothing was calling it before.
+    _MAX_CONVERSATION_METRICS = 5000
+    _MAX_LANGSMITH_TRACES = 2000
+
     def __init__(self):
         self.node_metrics = {}
         self.conversation_metrics = {}
         self.system_metrics = defaultdict(float)
         self.langsmith_traces = []
         self.lock = threading.Lock()
-        
+
         # Configuration
         self.langsmith_enabled = os.getenv("LANGSMITH_API_KEY") is not None
         self.metrics_retention_days = 7
@@ -163,7 +170,11 @@ class MetricsCollector:
                 thread_id=thread_id,
                 start_time=datetime.now()
             )
-        
+            # CA.8: Opportunistic cleanup so we don't grow beyond the cap
+            # even if nothing else ever calls cleanup_old_metrics().
+            if len(self.conversation_metrics) > self._MAX_CONVERSATION_METRICS:
+                self._cleanup_old_metrics_locked()
+
         logger.info(f"[METRICS] Conversation started: {thread_id}")
     
     def track_conversation_turn(self, 
@@ -382,19 +393,43 @@ class MetricsCollector:
     
     def cleanup_old_metrics(self):
         """Clean up old metrics to prevent memory buildup"""
-        cutoff = datetime.now() - timedelta(days=self.metrics_retention_days)
-        
         with self.lock:
-            # Clean up old conversations
-            old_conversations = [
-                thread_id for thread_id, metrics in self.conversation_metrics.items()
-                if metrics.start_time < cutoff
-            ]
-            
-            for thread_id in old_conversations:
+            self._cleanup_old_metrics_locked()
+
+    def _cleanup_old_metrics_locked(self):
+        """Internal cleanup that assumes self.lock is already held."""
+        cutoff = datetime.now() - timedelta(days=self.metrics_retention_days)
+
+        # Clean up old conversations past retention window.
+        old_conversations = [
+            thread_id for thread_id, metrics in self.conversation_metrics.items()
+            if metrics.start_time < cutoff
+        ]
+        for thread_id in old_conversations:
+            del self.conversation_metrics[thread_id]
+
+        # CA.8: If we're still over the cap after retention-based cleanup
+        # (e.g. huge burst of activity in the last 7 days), evict oldest
+        # entries by start_time until we're under the cap.
+        if len(self.conversation_metrics) > self._MAX_CONVERSATION_METRICS:
+            sorted_items = sorted(
+                self.conversation_metrics.items(),
+                key=lambda kv: kv[1].start_time,
+            )
+            overflow = len(self.conversation_metrics) - self._MAX_CONVERSATION_METRICS
+            for thread_id, _ in sorted_items[:overflow]:
                 del self.conversation_metrics[thread_id]
-            
-            logger.info(f"[METRICS] Cleaned up {len(old_conversations)} old conversation metrics")
+
+        # Also bound the langsmith_traces list.
+        if len(self.langsmith_traces) > self._MAX_LANGSMITH_TRACES:
+            drop = len(self.langsmith_traces) - self._MAX_LANGSMITH_TRACES
+            self.langsmith_traces = self.langsmith_traces[drop:]
+
+        logger.info(
+            f"[METRICS] Cleanup: removed {len(old_conversations)} retention-expired; "
+            f"active={len(self.conversation_metrics)} conversations, "
+            f"{len(self.langsmith_traces)} traces"
+        )
 
 # Global metrics collector
 metrics_collector = MetricsCollector()

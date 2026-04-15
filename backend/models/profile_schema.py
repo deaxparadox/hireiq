@@ -32,7 +32,7 @@ from __future__ import annotations
 
 # Schema version. Bump when fields move between tiers or when the canonical
 # set changes. Tests should pin this to detect unintended drift.
-SCHEMA_VERSION = "2026-04-12.1"
+SCHEMA_VERSION = "2026-04-14.1"
 
 # ---------------------------------------------------------------------------
 # Tier 1: Matches Gate
@@ -90,6 +90,7 @@ OPTIONAL_FIELDS: list[str] = [
     "min_salary_fulltime",
     "target_salary",
     "career_priority",
+    "years_experience",
 ]
 
 
@@ -120,6 +121,7 @@ FIELD_DISPLAY_NAMES: dict[str, str] = {
     "min_salary_fulltime": "minimum salary",
     "target_salary": "target salary",
     "career_priority": "career priority",
+    "years_experience": "years of experience",
 }
 
 

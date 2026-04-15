@@ -7,7 +7,7 @@ import logging
 import traceback
 import time
 import uuid
-from typing import Dict, Any, Optional
+from typing import Dict, Any, List, Optional
 from datetime import datetime
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -113,24 +113,31 @@ class StructuredError:
 
 class GlobalErrorHandler:
     """Global error handler for the application"""
-    
+
+    # CA.8: Cap in-process caches so long-running processes don't leak
+    # memory. FIFO eviction via OrderedDict once the caps are reached.
+    _MAX_ERRORS = 1000            # structured error records
+    _MAX_LANGSMITH_ERRORS = 500   # queued for LangSmith export
+
     def __init__(self):
-        self.errors = {}
-        self.error_counts = {}
-        self.langsmith_errors = []
-    
-    def capture_error(self, 
+        # OrderedDict gives us O(1) FIFO eviction via popitem(last=False).
+        from collections import OrderedDict
+        self.errors: "OrderedDict[str, StructuredError]" = OrderedDict()
+        self.error_counts: Dict[str, int] = {}
+        self.langsmith_errors: List[Any] = []
+
+    def capture_error(self,
                      error: Exception,
                      node_name: Optional[str] = None,
                      thread_id: Optional[str] = None,
                      context: Optional[Dict[str, Any]] = None) -> str:
         """Capture and log structured error"""
-        
+
         error_id = str(uuid.uuid4())
         error_type = type(error).__name__
         message = str(error)
         stack_trace = traceback.format_exc()
-        
+
         structured_error = StructuredError(
             error_id=error_id,
             error_type=error_type,
@@ -140,20 +147,27 @@ class GlobalErrorHandler:
             stack_trace=stack_trace,
             context=context
         )
-        
-        # Store error
+
+        # Store error with FIFO eviction cap.
         self.errors[error_id] = structured_error
-        
-        # Track error counts
+        while len(self.errors) > self._MAX_ERRORS:
+            self.errors.popitem(last=False)
+
+        # Track error counts (bounded naturally by unique node:error_type combos).
         error_key = f"{node_name or 'unknown'}:{error_type}"
         self.error_counts[error_key] = self.error_counts.get(error_key, 0) + 1
-        
+
         # Log error
-        logger.error(f"[ERROR] {error_id} | {node_name or 'UNKNOWN'} | {error_type}: {message}", 
+        logger.error(f"[ERROR] {error_id} | {node_name or 'UNKNOWN'} | {error_type}: {message}",
                     extra={"error_data": structured_error.to_dict()})
-        
-        # Add to LangSmith queue
+
+        # Add to LangSmith queue (cap to avoid unbounded growth if the
+        # consumer never drains it).
         self.langsmith_errors.append(structured_error.to_langsmith_format())
+        if len(self.langsmith_errors) > self._MAX_LANGSMITH_ERRORS:
+            # Drop oldest half to avoid churn on every insert.
+            drop = len(self.langsmith_errors) - self._MAX_LANGSMITH_ERRORS
+            self.langsmith_errors = self.langsmith_errors[drop:]
 
         # Report to Sentry for production visibility (wired into GlobalErrorHandler)
         _report_to_sentry(error, error_id, node_name, thread_id, context)

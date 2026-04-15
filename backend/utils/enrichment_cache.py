@@ -25,16 +25,41 @@ logger = logging.getLogger(__name__)
 class EnrichmentCache:
     """In-memory cache for enriched company data with TTL-based expiration"""
 
-    def __init__(self, ttl_hours: int = 24):
+    # CA.8: Cap total entries. Previously expired entries were only removed
+    # on their next get() call; entries that were cached once and never
+    # queried again lived forever. Now we also evict expired entries and
+    # oldest entries when we exceed max_size.
+    DEFAULT_MAX_SIZE = 10_000
+
+    def __init__(self, ttl_hours: int = 24, max_size: int = DEFAULT_MAX_SIZE):
         """
         Initialize enrichment cache.
 
         Args:
             ttl_hours: Time-to-live in hours (default 24)
+            max_size: Soft cap on entry count; exceeded size triggers
+                sweep of expired entries, then FIFO eviction if still over.
         """
         self.cache: Dict[str, tuple] = {}  # {cache_key: (data, expiry)}
         self.ttl = timedelta(hours=ttl_hours)
-        logger.info(f"🗂️  EnrichmentCache initialized with {ttl_hours}h TTL")
+        self.max_size = max_size
+        logger.info(f"🗂️  EnrichmentCache initialized with {ttl_hours}h TTL, max_size={max_size}")
+
+    def _evict_if_over_capacity(self):
+        """Sweep expired entries; if still over max_size, drop oldest by expiry."""
+        if len(self.cache) <= self.max_size:
+            return
+        now = datetime.now()
+        expired = [k for k, (_, exp) in self.cache.items() if now >= exp]
+        for k in expired:
+            del self.cache[k]
+        if len(self.cache) <= self.max_size:
+            return
+        # Still over: evict the oldest entries (smallest expiry time).
+        sorted_items = sorted(self.cache.items(), key=lambda kv: kv[1][1])
+        overflow = len(self.cache) - self.max_size
+        for k, _ in sorted_items[:overflow]:
+            del self.cache[k]
 
     def _get_cache_key(
         self,
@@ -145,6 +170,7 @@ class EnrichmentCache:
         expiry = datetime.now() + self.ttl
 
         self.cache[cache_key] = (enriched_data, expiry)
+        self._evict_if_over_capacity()
         logger.info(f"💾 Cached enrichment for {company_id} (key: {cache_key}, expires: {expiry.strftime('%Y-%m-%d %H:%M')})")
 
     def clear(self):
@@ -170,3 +196,21 @@ class EnrichmentCache:
             "expired_entries": expired_count,
             "ttl_hours": self.ttl.total_seconds() / 3600
         }
+
+
+# CA.11.5: Process-wide singleton. Previously main.py and routes/companies_routes.py
+# each instantiated their own EnrichmentCache, so cache hits in one didn't
+# benefit the other. Use get_enrichment_cache() everywhere instead.
+_shared_cache: EnrichmentCache | None = None
+
+
+def get_enrichment_cache(ttl_hours: int = 24) -> EnrichmentCache:
+    """Return the process-wide shared EnrichmentCache instance.
+
+    The first call creates the cache with the provided TTL; subsequent calls
+    ignore the ttl_hours argument and return the existing instance.
+    """
+    global _shared_cache
+    if _shared_cache is None:
+        _shared_cache = EnrichmentCache(ttl_hours=ttl_hours)
+    return _shared_cache

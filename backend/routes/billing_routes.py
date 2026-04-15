@@ -85,6 +85,9 @@ async def create_billing_portal_session(request: Request):
 
 @router.post("/api/billing/webhook")
 async def stripe_webhook(request: Request):
+    # CA.10: Catch specific Stripe exceptions explicitly (signature
+    # verification, invalid payload) so we can log/respond differently
+    # rather than swallowing all errors as one "Invalid Stripe webhook".
     try:
         payload = await request.body()
         signature = request.headers.get("Stripe-Signature", "")
@@ -94,6 +97,13 @@ async def stripe_webhook(request: Request):
     except ValueError as exc:
         logger.warning("STRIPE_WEBHOOK_VALIDATION: %s", exc)
         raise HTTPException(status_code=400, detail="Invalid webhook payload")
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as exc:
+        logger.error("STRIPE_WEBHOOK_DOWNSTREAM: %s", exc)
+        raise HTTPException(status_code=500, detail="Webhook downstream error")
     except Exception as exc:
-        logger.error("STRIPE_WEBHOOK_FAILED: %s", exc)
+        # Stripe SDK raises SignatureVerificationError (a subclass of
+        # stripe.error.StripeError) for bad signatures. Importing stripe at
+        # module scope can fail in environments without the SDK; catch
+        # broadly here but log with class name so we know what happened.
+        logger.error("STRIPE_WEBHOOK_FAILED: %s: %s", type(exc).__name__, exc)
         raise HTTPException(status_code=400, detail="Invalid Stripe webhook")

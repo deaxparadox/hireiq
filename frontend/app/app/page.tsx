@@ -1,42 +1,31 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { apiClient } from '@/lib/apiClient';
+import { useProfile } from '@/contexts/ProfileContext';
 import { getAppEntryRoute } from '@/lib/profileJourney';
 
 function AppPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { session, loading: authLoading } = useAuth();
-  const [checking, setChecking] = useState(true);
+  // CA.6: Read profile from ProfileContext instead of fetching independently.
+  // The provider already loaded the profile when the app shell mounted, so
+  // this routing decision is essentially synchronous.
+  const { profile, loading: profileLoading } = useProfile();
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || profileLoading) return;
     if (searchParams.get('view') === 'profile') return;
 
-    const checkProfileAndRedirect = async () => {
-      if (!session?.access_token) {
-        router.replace('/app/chat');
-        return;
-      }
+    if (!session?.access_token) {
+      router.replace('/app/chat');
+      return;
+    }
 
-      try {
-        // P3.6: apiClient sends auth via httpOnly session cookie; the
-        // Authorization header would be stripped if passed.
-        const data: any = await apiClient('/user/profile');
-        const profile = data.profile || {};
-        router.replace(getAppEntryRoute(profile));
-      } catch {
-        router.replace('/app/chat');
-      } finally {
-        setChecking(false);
-      }
-    };
-
-    checkProfileAndRedirect();
-  }, [authLoading, session?.access_token, router, searchParams]);
+    router.replace(getAppEntryRoute(profile));
+  }, [authLoading, profileLoading, session?.access_token, router, searchParams, profile]);
 
   return (
     <div className="flex flex-1 items-center justify-center bg-[var(--color-card)]">
