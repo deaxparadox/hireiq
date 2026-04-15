@@ -36,9 +36,21 @@ async def supabase_fuzzy_match(
     thread_id: str
 ) -> List[Dict]:
     """Fuzzy match using variation -> category translation and jobs-backed retrieval."""
-    normalized_keys = filters.get("_normalized_keys", {})
-    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-    role_key = normalized_keys.get("target_role") if normalized_keys else None
+    normalized_keys = filters.get("_normalized_keys", {}) or {}
+    # CA (matches): see text_search.py. Role / industry reads need multiple
+    # key fallbacks because build_search_parameters uses `industry` and
+    # never sets `target_role`.
+    industry_key = (
+        normalized_keys.get("target_industry")
+        or filters.get("target_industry")
+        or filters.get("industry")
+    )
+    role_key = (
+        normalized_keys.get("target_role")
+        or filters.get("target_role")
+        or filters.get("role")
+        or filters.get("current_role")
+    )
     location = _extract_location(filters, normalized_keys)
 
     try:

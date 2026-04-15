@@ -33,8 +33,19 @@ async def supabase_exact_match(
     logger.info("🔍 [%s] Exact match with runtime translator", thread_id)
     try:
         normalized_keys = filters.get("_normalized_keys", {}) or {}
-        industry_key = normalized_keys.get("target_industry") or filters.get("target_industry")
-        role_key = normalized_keys.get("target_role") or filters.get("target_role")
+        # CA (matches): see text_search.py -- filter builder uses `industry`
+        # key, never sets `target_role`. Check all variants.
+        industry_key = (
+            normalized_keys.get("target_industry")
+            or filters.get("target_industry")
+            or filters.get("industry")
+        )
+        role_key = (
+            normalized_keys.get("target_role")
+            or filters.get("target_role")
+            or filters.get("role")
+            or filters.get("current_role")
+        )
         location = _extract_location(filters, normalized_keys)
 
         categories = translate_industry_to_categories(industry_key) if industry_key else []

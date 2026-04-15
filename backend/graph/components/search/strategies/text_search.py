@@ -118,8 +118,21 @@ async def supabase_text_search(
     try:
         normalized_keys = filters.get("_normalized_keys", {}) or {}
 
-        industry_key = normalized_keys.get("target_industry") or filters.get("target_industry")
-        role_key = normalized_keys.get("target_role") or filters.get("target_role")
+        # CA (matches): build_search_parameters writes `industry` (not
+        # `target_industry`) and doesn't write `target_role` at all, so the
+        # old reads were always None in practice. Try every variant before
+        # giving up.
+        industry_key = (
+            normalized_keys.get("target_industry")
+            or filters.get("target_industry")
+            or filters.get("industry")
+        )
+        role_key = (
+            normalized_keys.get("target_role")
+            or filters.get("target_role")
+            or filters.get("role")
+            or filters.get("current_role")
+        )
         company_name = filters.get("company_name")
         location = _extract_location(filters, normalized_keys)
 
