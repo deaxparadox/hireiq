@@ -41,7 +41,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
   const isExcludedPage = 
     pathname === "/" || 
     pathname === "/about" || 
-    pathname.startsWith("/auth") ||
+    (pathname?.startsWith("/auth") ?? false) ||
     pathname === "/app" || 
     pathname === "/app/chat" || 
     pathname === "/app/profile" ||

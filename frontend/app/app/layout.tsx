@@ -2,6 +2,8 @@
 
 import React, { useState, useCallback, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
 import Sidebar from '@/components/sidebar/Sidebar';
 import { useAuth } from '@/hooks/useAuth';
 import { STORAGE_KEYS } from '@/hooks/useChat';
@@ -73,7 +75,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   // Redirect /app?view=profile: authenticated -> /app/profile; else -> login with returnUrl
   useEffect(() => {
     if (authLoading) return;
-    if (searchParams.get('view') !== 'profile') return;
+    if (searchParams?.get('view') !== 'profile') return;
     const profileWithVoice = '/app/profile?view=profile';
     if (user) {
       router.replace(profileWithVoice);
@@ -106,7 +108,16 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex h-screen layout-background">
         <AkiraOverlay />
         {isMobile && (
-          <div className="fixed top-0 left-0 right-0 z-40 bg-[var(--color-card)] border-b border-[var(--color-border)] px-4 py-3 flex items-center justify-between md:hidden">
+          <div
+            className="fixed top-0 left-0 right-0 z-40 border-b md:hidden flex items-center justify-between backdrop-blur-md"
+            style={{
+              height: 'var(--landing-header-height)',
+              backgroundColor: 'rgba(255, 255, 255, 0.85)',
+              borderColor: 'var(--landing-border)',
+              paddingLeft: 'var(--landing-pad)',
+              paddingRight: 'var(--landing-pad)',
+            }}
+          >
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-lg hover:bg-[var(--color-border-light)] transition-colors"
@@ -118,8 +129,17 @@ function AppLayout({ children }: { children: React.ReactNode }) {
                 <Menu className="w-6 h-6 text-[var(--color-text-secondary)]" />
               )}
             </button>
-            <span className="text-lg font-semibold text-[var(--color-text-primary)]">Trajectry</span>
-            <div className="w-10" />
+            <Link href="/" className="no-underline inline-flex items-center" aria-label="Trajectry">
+              <Image
+                src="/Trajectry1.png"
+                alt="Trajectry"
+                width={140}
+                height={48}
+                priority
+                className="h-10 w-auto"
+              />
+            </Link>
+            <div className="w-10" aria-hidden />
           </div>
         )}
 

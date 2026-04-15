@@ -24,7 +24,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
 
   // Check for auth messages/redirects
   useEffect(() => {
-    const authAction = searchParams.get('auth');
+    const authAction = searchParams?.get('auth');
     if (authAction === 'update-password') {
       setIsUpdatePasswordOpen(true);
     }
@@ -87,16 +87,16 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       >
         <Link
           href="/"
-          className="no-underline inline-flex items-center"
+          className="no-underline inline-flex items-center pt-4"
           aria-label="Trajectry"
         >
           <Image
-            src="/Trajectry1.png"
+            src="/newlogo.png"
             alt="Trajectry"
             width={140}
             height={48}
             priority
-            className="h-12 w-auto cursor-pointer"
+            className="h-36 w-auto cursor-pointer"
           />
         </Link>
 

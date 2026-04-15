@@ -52,8 +52,7 @@ export default function AboutPage() {
                 <span className="opacity-50 text-[0.8em]">recommender-system accuracy.</span>
               </h1>
               <p
-                className="text-base md:text-lg leading-relaxed max-w-lg"
-                style={{ color: 'var(--landing-text-body)' }}
+                className="text-xl md:text-2xl text-[var(--landing-text-muted)] font-normal leading-relaxed max-w-xl"
               >
                 We apply large-scale recommender principles to hiring. We model what makes candidates succeed and rank companies and roles by how well they fit you—so you spend time on opportunities that match, not on noise.
               </p>

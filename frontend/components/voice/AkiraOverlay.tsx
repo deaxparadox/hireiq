@@ -12,7 +12,7 @@ import { useAkira } from '@/contexts/AkiraContext';
  * - Auto-minimize on route change (sidebar navigation)
  */
 export default function AkiraOverlay() {
-  const { ui, open, minimize, close } = useAkira();
+  const { ui, open, minimize, close, voiceConsent, setVoiceConsent } = useAkira();
   const pathname = usePathname();
   const lastPathRef = useRef<string | null>(null);
 
@@ -68,7 +68,7 @@ export default function AkiraOverlay() {
 
             <div className="flex-1 overflow-auto">
               <div className="w-full max-w-3xl mx-auto p-4 sm:p-6">
-                <AkiraOnboarding onClose={close} />
+                <AkiraOnboarding onClose={close} voiceConsent={voiceConsent} onVoiceConsentChange={setVoiceConsent} />
               </div>
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function AkiraOverlay() {
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                onClick={open}
+                onClick={() => open()}
                 className="px-2.5 py-1.5 rounded-xl bg-[var(--color-accent)] text-white text-[11px] font-bold cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors"
                 style={{ fontFamily: 'var(--font-family-card)' }}
               >
@@ -104,7 +104,7 @@ export default function AkiraOverlay() {
           </div>
 
           <div className="p-2">
-            <AkiraOnboarding onClose={close} isCompact />
+            <AkiraOnboarding onClose={close} isCompact voiceConsent={voiceConsent} onVoiceConsentChange={setVoiceConsent} />
           </div>
         </div>
       </div>

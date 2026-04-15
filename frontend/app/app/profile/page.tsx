@@ -22,7 +22,7 @@ function ProfilePage() {
   const currentProfile = profileCtx.profile as ProfileData;
   const isLoading = profileCtx.loading;
 
-  const isIncompleteParam = searchParams.get('incomplete') === 'true';
+  const isIncompleteParam = searchParams?.get('incomplete') === 'true';
   const isProfileDataIncomplete = !canProceedToMatches(currentProfile);
   // If we have loaded profile data, trust it more than the initial URL param.
   // If no data loaded yet, default to the param.

@@ -13,6 +13,8 @@ import { FluidOrb } from "./FluidOrb";
 interface AkiraOnboardingProps {
   onClose?: () => void;
   isCompact?: boolean;
+  voiceConsent?: boolean;
+  onVoiceConsentChange?: (v: boolean) => void;
 }
 
 /** Generate unique room name per session */
@@ -24,6 +26,8 @@ function generateUniqueRoomName(): string {
 export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   onClose,
   isCompact = false,
+  voiceConsent: voiceConsentProp,
+  onVoiceConsentChange,
 }) => {
   const {
     room,
@@ -43,7 +47,12 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     () => `${crypto.randomUUID()}`,
   );
   const [progress, setProgress] = useState(0);
-  const [voiceConsent, setVoiceConsent] = useState(false);
+  const [voiceConsentLocal, setVoiceConsentLocal] = useState(false);
+  const voiceConsent = typeof voiceConsentProp === 'boolean' ? voiceConsentProp : voiceConsentLocal;
+  const setVoiceConsent = (v: boolean) => {
+    if (onVoiceConsentChange) onVoiceConsentChange(v);
+    else setVoiceConsentLocal(v);
+  };
   const [audioLevels, setAudioLevels] = useState({ micLevel: 0, remoteLevel: 0 });
   const [wasConnected, setWasConnected] = useState(false);
 

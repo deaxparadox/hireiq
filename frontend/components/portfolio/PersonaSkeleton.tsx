@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Skeleton from '../ui/Skeleton';
 
 /**
@@ -15,14 +15,45 @@ import Skeleton from '../ui/Skeleton';
  * the regeneration waiting state.
  */
 export default function PersonaSkeleton() {
+  const steps = useMemo(
+    () => [
+      'Analyzing your profile…',
+      'Drafting your headline and pitch…',
+      'Mapping your strengths and growth edge…',
+      'Generating career intelligence…',
+      'Finalizing labor market research…',
+    ],
+    []
+  );
+  const [stepIdx, setStepIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setStepIdx((i) => (i + 1) % steps.length);
+    }, 1400);
+    return () => window.clearInterval(id);
+  }, [steps.length]);
+
   return (
     <div
       aria-busy="true"
       aria-label="Generating your persona summary"
       className="portfolio-container space-y-6"
     >
+      <div className="flex items-center justify-center gap-2 text-[12px] text-[var(--color-text-secondary)]">
+        <span className="font-semibold">{steps[stepIdx]}</span>
+        <span className="inline-flex items-center gap-1" aria-hidden>
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]/70 animate-bounce [animation-delay:-0.2s]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]/70 animate-bounce [animation-delay:-0.1s]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]/70 animate-bounce" />
+        </span>
+      </div>
+
       {/* Block 1 — Headline & Pitch */}
-      <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)] space-y-3">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)] space-y-3 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.55]">
+          <div className="absolute -inset-y-8 -left-24 w-44 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[personaShimmer_1.6s_linear_infinite]" />
+        </div>
         <div className="flex items-center gap-3">
           <Skeleton width="w-2/3" height="h-6" />
           <Skeleton width="w-20" height="h-5" rounded="rounded-full" />
@@ -36,7 +67,10 @@ export default function PersonaSkeleton() {
       </div>
 
       {/* Block 2 — Interview Profile */}
-      <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)] space-y-4">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)] space-y-4 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.5]">
+          <div className="absolute -inset-y-8 -left-24 w-44 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[personaShimmer_1.6s_linear_infinite] [animation-delay:0.2s]" />
+        </div>
         <div className="flex items-center gap-2">
           <Skeleton width="w-5" height="h-5" rounded="rounded-full" />
           <Skeleton width="w-40" height="h-5" />
@@ -56,7 +90,10 @@ export default function PersonaSkeleton() {
       </div>
 
       {/* Block 3 — Skill plan */}
-      <div className="bg-[var(--color-surface)] rounded-xl p-6 border border-[var(--color-border)] space-y-3">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)] space-y-3 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 opacity-[0.5]">
+          <div className="absolute -inset-y-8 -left-24 w-44 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[personaShimmer_1.6s_linear_infinite] [animation-delay:0.35s]" />
+        </div>
         <div className="flex items-center gap-2">
           <Skeleton width="w-5" height="h-5" rounded="rounded-full" />
           <Skeleton width="w-32" height="h-5" />
@@ -68,9 +105,16 @@ export default function PersonaSkeleton() {
         </div>
       </div>
 
-      <p className="text-center text-xs text-[var(--color-text-muted)] italic">
-        Generating your persona summary — this takes just a few seconds…
-      </p>
+      <style jsx global>{`
+        @keyframes personaShimmer {
+          0% {
+            transform: translateX(-40%);
+          }
+          100% {
+            transform: translateX(420%);
+          }
+        }
+      `}</style>
     </div>
   );
 }
