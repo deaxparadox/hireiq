@@ -68,30 +68,25 @@
   /* Card typography */
   --font-family-card: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* Landing - blue SaaS palette */
-  --landing-primary-0: #4296CD;
-  --landing-primary-1: #A7DDFF;
-  --landing-accent: #2589C9;
-  --landing-ink: #1E2C3B;
-  --landing-navy: #063E5F;
-  --landing-surface: #F4FBFF;
-  --landing-surface-2: #E5F6FF;
-
-  /* Keep landing body background clean white */
-  --landing-bg: #FFFFFF;
-  --landing-text: #1a1a1a;
-  --landing-text-muted: #757575;
-  --landing-text-body: #444444;
-  --landing-cta-bg: var(--landing-accent);
+  /* Landing - clean muted palette */
+  --landing-bg: #FAFAF8;
+  --landing-bg-card: #FFFFFF;
+  --landing-text: #111111;
+  --landing-text-muted: #6B7280;
+  --landing-text-tertiary: #9CA3AF;
+  --landing-accent: #3A6B8C;
+  --landing-accent-light: #D4E3ED;
+  --landing-border: #E5E7EB;
+  --landing-border-light: #F3F4F6;
+  --landing-cta-bg: #2589C9;
   --landing-cta-text: #ffffff;
-  --landing-tag-bg: var(--landing-navy);
-  --landing-step-tag-bg: rgba(167, 221, 255, 0.22);
-  --landing-border: #e5e5e5;
-  --landing-footer-text: #757575;
-  --landing-footer-bg: #1a1a1a;
-  --landing-pad: clamp(48px, 8vw, 128px);
-  --landing-header-height: 65px;
-  --landing-footer-height: 69px;
+  --landing-footer-text: #9CA3AF;
+  --landing-serif: var(--font-playfair), Georgia, serif;
+  --landing-sans: var(--font-dm-sans), -apple-system, sans-serif;
+  --landing-max-width: 1200px;
+  --landing-pad: clamp(24px, 5vw, 64px);
+  --landing-header-height: 60px;
+  --landing-footer-height: auto;
 }
 
 /* Landing footer: default bg from token, overridden by Tailwind at 900px+ */
