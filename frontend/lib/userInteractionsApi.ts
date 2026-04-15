@@ -7,6 +7,12 @@ import { API_URL } from '@/lib/config';
 import { debugError } from '@/lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 
+declare global {
+  interface Window {
+    currentThreadId?: string;
+  }
+}
+
 // ============================================
 // TYPE DEFINITIONS
 // ============================================
@@ -249,8 +255,8 @@ export function getCurrentThreadId(): string | null {
   if (storedThreadId) return storedThreadId;
   
   // 3. Global context (if available)
-  if ((window as any).currentThreadId) {
-    return (window as any).currentThreadId;
+  if (window.currentThreadId) {
+    return window.currentThreadId;
   }
   
   return null;

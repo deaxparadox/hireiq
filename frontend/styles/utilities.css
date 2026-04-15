@@ -42,11 +42,6 @@
     gap: 1.25rem;
   }
 
-  .landing-chip {
-    font-size: 0.75rem;
-    padding: 0.375rem 0.75rem;
-  }
-
   .landing-orb-1 {
     width: 260px;
     height: 260px;
@@ -59,19 +54,6 @@
 
   .landing-orb-3 {
     display: none;
-  }
-
-  .message-container {
-    padding: 1rem;
-  }
-
-  .mobile-hidden {
-    display: none;
-  }
-
-  .auth-card {
-    padding: 1.5rem;
-    max-width: 100%;
   }
 
   .section-header {
@@ -98,10 +80,7 @@
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in,
-  .animate-fade-in-up,
-  .animate-slide-in-from-center,
-  .animate-pop-in,
-  .stagger-item {
+  .animate-fade-in-up {
     animation: none !important;
     opacity: 1 !important;
   }
@@ -109,10 +88,5 @@
   .landing-orb {
     animation: none !important;
     opacity: 0.06;
-  }
-
-  .landing-chip {
-    animation: none !important;
-    opacity: 1;
   }
 }

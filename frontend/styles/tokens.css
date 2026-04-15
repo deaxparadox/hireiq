@@ -89,7 +89,3 @@
   --landing-footer-height: auto;
 }
 
-/* Landing footer: default bg from token, overridden by Tailwind at 900px+ */
-.landing-footer-bg {
-  background-color: var(--landing-footer-bg);
-}
