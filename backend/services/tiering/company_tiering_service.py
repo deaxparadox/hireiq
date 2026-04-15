@@ -279,6 +279,37 @@ def is_skills_match(
     return match_result["score"] >= min_overlap
 
 
+def _is_onet_role_match(job: Dict[str, Any], target_role: str) -> bool:
+    """
+    Fallback Tier A check: did the job come from the same SOC code family
+    the user is targeting?
+
+    Context: `is_role_match()` compares title strings via ontology synonyms.
+    It refuses to match "Python Developer" to "Software Engineer" even
+    though they share the same O*NET family. With a small dataset where
+    few titles are verbatim matches, every job falls to Tier C.
+
+    This fallback: if the job's `onet_code` starts with any of the SOC
+    code prefixes produced by `translate_profession_to_onet(target_role)`,
+    treat it as a role match. This trusts the same signal the search
+    strategies already used to retrieve the job.
+
+    Returns False if either side lacks usable data.
+    """
+    onet_code = (job.get("onet_code") or "").strip()
+    if not onet_code or not target_role:
+        return False
+    try:
+        from services.search.ontology_translator import (
+            translate_profession_to_onet,
+            _norm_key,
+        )
+        target_codes = translate_profession_to_onet(_norm_key(target_role)) or []
+    except (ImportError, AttributeError):
+        return False
+    return any(onet_code.startswith(p) for p in target_codes if p)
+
+
 def classify_job(
     job: Dict[str, Any],
     target_role: Optional[str],
@@ -304,9 +335,16 @@ def classify_job(
     """
     job_title = job.get("title", "")
 
-    # Priority 1: Role match → Tier A
+    # Priority 1a: Role match via title ontology → Tier A
     if target_role and is_role_match(job_title, target_role, thread_id):
         return MatchClass.ROLE, f"Matches your target role: {target_role}"
+
+    # Priority 1b: Role match via SOC code family → Tier A (fallback).
+    # Catches jobs whose titles aren't direct synonyms but occupy the same
+    # O*NET family as the user's target role (e.g. "Python Developer" target
+    # against a "DevOps Engineer" / "Software Engineer" job, both 15-1252).
+    if target_role and _is_onet_role_match(job, target_role):
+        return MatchClass.ROLE, f"Same role family as: {target_role}"
 
     # Priority 2: Skills match (no role) → Tier B
     # Use adjacency-aware matching (SC-1: prefer extracted_skills over tags)
