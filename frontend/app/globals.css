@@ -9,6 +9,7 @@
 @import "../styles/animations.css";
 @import "../styles/components.css";
 @import "../styles/utilities.css";
+@import "../styles/landing.css";
 
 /* Tailwind v4 Theme Integration - expose CSS variables to Tailwind utilities */
 @theme inline {
