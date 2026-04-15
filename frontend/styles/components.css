@@ -195,7 +195,7 @@ section + section {
   position: absolute;
   border-radius: 50%;
   opacity: 0;
-  animation: orbFadeIn 1.2s ease-out forwards, orbFloat 20s ease-in-out infinite alternate;
+  animation: fadeIn 1.2s ease-out forwards, orbFloat 20s ease-in-out infinite alternate;
 }
 
 @keyframes orbFloat {

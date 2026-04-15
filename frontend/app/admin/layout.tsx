@@ -80,7 +80,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="h-16 flex items-center px-6 border-b border-gray-100">
           <Link href="/" className="flex items-center gap-3 overflow-hidden">
             <Image
-              src="/Tlogo1.png"
+              src="/Tlogo2.png"
               alt="Logo"
               width={28}
               height={28}
