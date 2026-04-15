@@ -1113,27 +1113,58 @@ class CompanyTieringService:
         if not jobs:
             return {MatchClass.ROLE: [], MatchClass.SKILLS: [], MatchClass.NONE: []}
 
-        # Apply location filter first if specified
+        # Apply location filter first if specified.
+        #
+        # CA (matches): user_location can arrive as a string ("Netherlands",
+        # "Amsterdam, Netherlands") OR as a list after country-expansion
+        # normalization (["Amsterdam, Netherlands", "Rotterdam, Netherlands",
+        # ...]). Previously this did `str(user_location).lower()` which on a
+        # list produces the Python repr "['amsterdam, netherlands', ...]"
+        # whose first `split(",")[0]` is "['amsterdam" -- matches nothing.
+        # Result: every job got filtered out before classification, matches
+        # page showed zero.
         if user_location:
-            user_location_lower = str(user_location).lower()
-            user_city = user_location_lower.split(",")[0].strip()
+            if isinstance(user_location, (list, tuple)):
+                location_strings = [str(loc).lower() for loc in user_location if loc]
+            else:
+                location_strings = [str(user_location).lower()]
+
+            # Build the set of (full_str, city_part, country_part) tuples we
+            # accept as a location match. Country expansion gives us both
+            # cities AND the trailing country in each entry, so split each
+            # "City, Country" and collect BOTH parts.
+            accept_terms: set[str] = set()
+            for loc in location_strings:
+                for part in loc.split(","):
+                    p = part.strip()
+                    if p:
+                        accept_terms.add(p)
 
             filtered_jobs = []
             for job in jobs:
                 job_location = str(job.get("location", "")).lower()
-                job_city = job_location.split(",")[0].strip() if job_location else ""
+                if not job_location:
+                    continue
+                # Split job location too; match if ANY job part matches ANY
+                # accept term (substring match either direction).
+                job_parts = {p.strip() for p in job_location.split(",") if p.strip()}
 
-                location_match = (
-                    user_location_lower in job_location or
-                    job_location in user_location_lower or
-                    (user_city and job_city and (user_city in job_city or job_city in user_city))
-                )
-                if location_match:
+                match = False
+                for jp in job_parts:
+                    for at in accept_terms:
+                        if jp == at or at in jp or jp in at:
+                            match = True
+                            break
+                    if match:
+                        break
+
+                if match:
                     filtered_jobs.append(job)
 
             if len(filtered_jobs) < len(jobs):
                 self.logger.info(
-                    f"[{thread_id}] Location filter: {len(filtered_jobs)}/{len(jobs)} jobs in '{user_location}'"
+                    f"[{thread_id}] Location filter: {len(filtered_jobs)}/{len(jobs)} jobs match "
+                    f"(terms={sorted(accept_terms)[:5]}{'...' if len(accept_terms) > 5 else ''})"
                 )
             jobs = filtered_jobs
 
