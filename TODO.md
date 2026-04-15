@@ -140,6 +140,11 @@ _(nothing currently)_
 
 - [x] **#CA.12 (partial) Industry synonyms via ontology.** Updated `services/intelligence/career_intelligence_service.py` `_industries_match()` and `services/conversation/turn_classification_service.py` industry-diff branch to lookup terms in `ontology_cache._industry_synonyms` (direct dict, no BERT) and compare canonical keys. Hardcoded variation dicts kept as fallback when ontology unavailable. Third file (`services/search/ontology_translator.py`) is a legitimate Layer 1 LinkedIn → ontology key map -- left as-is. DONE 2026-04-14.
 
+- [x] **#CA.9 (partial) Non-atomic upserts.** Replaced SELECT-then-INSERT with atomic `.upsert(payload, on_conflict="user_id")`:
+  - `agents/database.py` `_sync_upsert_profile()` -- hot path (fires on every voice-turn save). Race previously allowed two concurrent saves to both insert, violating user_id UNIQUE.
+  - `agents/background_assessment.py` -- fire-and-forget post-session task. Existing tests (`test_background_assessment.py`) were already asserting this call shape, so the old code was out of sync with test expectations. Also removed a misleading comment claiming `user_id` had no unique constraint (it does).
+  - Deferred: `services/conversation/preference_store.py` -- requires a schema migration (partial unique index on (user_id, preference_type, value) WHERE is_active=true). Preferences are serialized per conversation turn so real-world race risk is low; will migrate together with a data cleanup to dedupe existing duplicates. DONE 2026-04-14.
+
 - [x] **#CA.8 Unbounded memory growth -- LRU bounds on 3 worst caches.**
   - `GlobalErrorHandler.errors` (`middleware/error_handler.py`) -- was unbounded dict, grew per exception forever. Switched to OrderedDict with FIFO eviction at MAX_ERRORS=1000. Also capped `langsmith_errors` list at 500.
   - `MetricsCollector.conversation_metrics` (`core/metrics.py`) -- had `cleanup_old_metrics()` but nothing called it. Added opportunistic trigger from `track_conversation_start()` once we exceed MAX_CONVERSATION_METRICS=5000, which runs retention-based cleanup + oldest-first overflow eviction. Also capped `langsmith_traces` at 2000.

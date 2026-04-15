@@ -55,15 +55,22 @@ def get_user_profile(user_id: str) -> Optional[Dict[str, Any]]:
 
 
 def _sync_upsert_profile(user_id: str, data: Dict[str, Any]) -> bool:
-    """Upsert profile fields for a user. Returns True on success."""
+    """Upsert profile fields for a user. Returns True on success.
+
+    CA.9: Use an atomic upsert (PostgreSQL `ON CONFLICT (user_id) DO UPDATE`)
+    instead of SELECT-then-INSERT. The previous pattern had a race where two
+    concurrent voice-turn saves could both see "no row" and both insert,
+    violating the `user_id UNIQUE` constraint (or duplicating fields if the
+    constraint was not enforced in some environments).
+    """
     if not user_id or not supabase_client:
         return False
     try:
-        existing = supabase_client.table("user_profiles").select("id").eq("user_id", user_id).execute()
-        if existing.data:
-            supabase_client.table("user_profiles").update(data).eq("user_id", user_id).execute()
-        else:
-            supabase_client.table("user_profiles").insert({"user_id": user_id, **data}).execute()
+        payload = {"user_id": user_id, **data}
+        supabase_client.table("user_profiles").upsert(
+            payload,
+            on_conflict="user_id",
+        ).execute()
         logger.info("agents.database: upserted profile user_id=%s fields=%s", user_id[:8], list(data.keys()))
         return True
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
