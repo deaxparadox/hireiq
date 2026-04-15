@@ -140,11 +140,20 @@ _(nothing currently)_
 
 - [x] **#CA.12 (partial) Industry synonyms via ontology.** Updated `services/intelligence/career_intelligence_service.py` `_industries_match()` and `services/conversation/turn_classification_service.py` industry-diff branch to lookup terms in `ontology_cache._industry_synonyms` (direct dict, no BERT) and compare canonical keys. Hardcoded variation dicts kept as fallback when ontology unavailable. Third file (`services/search/ontology_translator.py`) is a legitimate Layer 1 LinkedIn → ontology key map -- left as-is. DONE 2026-04-14.
 
+- [x] **#CA.8 Unbounded memory growth -- LRU bounds on 3 worst caches.**
+  - `GlobalErrorHandler.errors` (`middleware/error_handler.py`) -- was unbounded dict, grew per exception forever. Switched to OrderedDict with FIFO eviction at MAX_ERRORS=1000. Also capped `langsmith_errors` list at 500.
+  - `MetricsCollector.conversation_metrics` (`core/metrics.py`) -- had `cleanup_old_metrics()` but nothing called it. Added opportunistic trigger from `track_conversation_start()` once we exceed MAX_CONVERSATION_METRICS=5000, which runs retention-based cleanup + oldest-first overflow eviction. Also capped `langsmith_traces` at 2000.
+  - `EnrichmentCache.cache` (`utils/enrichment_cache.py`) -- expired entries previously stayed unless queried. Added `_evict_if_over_capacity()` called on every `set()` -- sweeps expired first, then FIFO-evicts by expiry time if still over `max_size=10_000`.
+  Other 3 caches (`error_counts`, `DeprecationTracker._access_counts`, `WorkflowMonitor.execution_logs`) are naturally bounded by unique combinations or have working TTL cleanup -- left as-is. DONE 2026-04-14.
+
 - [x] **#CA.10 (partial) Bare except triage -- Stripe webhook.** `routes/billing_routes.py` `stripe_webhook` had a broad `except Exception` that swallowed signature verification errors as generic "Invalid Stripe webhook". Now: catches downstream errors (Postgrest/HTTP/timeout) explicitly and logs the exception class name on the residual broad catch so we can see WHICH error type fired. Other 60+ broad excepts across the backend reviewed and judged acceptable (best-effort logging in non-critical paths) -- no further fixes warranted without specific bug reports. DONE 2026-04-14.
 
 - [x] **#CA.7 embedInPage wrapper extraction.** Created `frontend/lib/embeddableModal.ts` exporting `getEmbeddableWrapperClass({ embedInPage, embedExtra, modalExtra })`. Centralises the structural conditional (`flex-1 flex flex-col min-h-0` vs `fixed inset-0 z-[100] ... animate-modalFadeIn`) while preserving per-component bg/overflow overrides. Smart bg detection avoids double-bg classes when modalExtra contains its own `bg-*`. Migrated all 9 components: ProfileModal, HelpModal, SettingsModal, DiscoverModal, UpgradePlanModal, LanguageSelector, UnifiedSettingsModal, SavedCompaniesKanban, TrackingModal. TS check clean. DONE 2026-04-14.
 
 ### Client Audit Findings (2026-04-14) -- DEFERRED / FOR REVIEW
+
+Backend MEDIUM severity (verified, remaining):
+- **#CA.9 Non-atomic upserts** (SELECT-then-INSERT race condition) in `agents/database.py`, `agents/background_assessment.py`, `services/conversation/preference_store.py`. Use proper UPSERT/`ON CONFLICT`. (M)
 
 Backend HIGH severity (verified):
 - **#CA.4 years_experience ghost field** referenced in 25 backend files. Column doesn't exist in user_profiles BUT field IS used as LLM extraction target stored in conversation_state's extracted_fields (legitimate). Only the `user_profile.get("years_experience")` reads from DB-loaded profiles are dead. Risky to do blanket sweep. Proper fix: either add `years_experience` as a real column OR fully remove. Decision needed before cleanup. (L)
@@ -152,12 +161,8 @@ Backend HIGH severity (verified):
 Frontend cleanup (verified):
 - **#CA.6 Profile fetch consolidation (remaining).** ProfileModal (4 fetches, includes Akira polling) and `onboarding/page.tsx` (5-retry post-voice loop) still fetch independently. Both need extraction of a shared retry helper before migrating. Lower-priority since those fetches happen in narrow flows; the dead/duplicate fetches were already cleaned up. (M)
 
-Backend MEDIUM severity (verified):
-- **#CA.8 Unbounded memory growth** in 6 in-process caches (GlobalErrorHandler.errors, personal1_cache, DeprecationTracker, conversation_metrics, etc.) -- no eviction policy. Add LRU bounds. (M)
-- **#CA.9 Non-atomic upserts** (SELECT-then-INSERT race) in `agents/database.py`, `agents/background_assessment.py`, `services/conversation/preference_store.py`. Use proper UPSERT/ON CONFLICT. (M)
-- **#CA.10 Bare `except Exception` in ~25 locations** -- masks bugs. Triage and replace with specific exceptions. (L)
+Backend MEDIUM severity (remaining):
 - **#CA.11 (remaining) Duplicate definitions.** Profile sanitizer (`sanitize_for_frontend` vs `prepare_profile_for_frontend` -- different field-filtering behaviour, need careful merge) and profile completeness (`calculate_completeness` vs `calculate_profile_completion` -- different output formats, both currently unused). Should consolidate around `models/profile_schema.py`. (M)
-- **#CA.12 Industry synonym dicts hardcoded in 3 services** instead of using `core/ontology_cache.py` (9,200+ synonyms). Replace. (M)
 
 False positives (NOT bugs, do not act on):
 - ~~Knowledge graph maps to nonexistent columns~~ -- those are graph entity types, not DB columns. Code is correct.
