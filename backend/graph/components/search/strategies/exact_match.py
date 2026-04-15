@@ -10,7 +10,7 @@ from supabase import Client
 import logging
 
 import httpx
-from graph.components.search.strategies.text_search import _extract_location
+from graph.components.search.strategies.text_search import _extract_location, _build_location_or_clause
 from postgrest.exceptions import APIError as PostgrestAPIError
 from services.search.ontology_translator import (
     translate_industry_to_categories,
@@ -54,11 +54,9 @@ async def supabase_exact_match(
             if code_clauses:
                 jobs_q = jobs_q.or_(code_clauses)
         if location:
-            jobs_q = jobs_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                jobs_q = jobs_q.or_(loc_clause)
 
         retrieval_limit = max(limit * 3, 50)
         jobs_res = jobs_q.limit(retrieval_limit * 4).execute()
@@ -74,11 +72,9 @@ async def supabase_exact_match(
         if filters.get("company_name"):
             company_q = company_q.ilike("name", f"%{filters['company_name']}%")
         if location:
-            company_q = company_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                company_q = company_q.or_(loc_clause)
         company_q = company_q.range(offset, offset + retrieval_limit - 1)
         result = company_q.execute()
         companies = result.data or []

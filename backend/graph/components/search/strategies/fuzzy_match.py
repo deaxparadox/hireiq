@@ -13,7 +13,7 @@ from supabase import Client
 import json
 import logging
 
-from graph.components.search.strategies.text_search import _extract_location
+from graph.components.search.strategies.text_search import _extract_location, _build_location_or_clause
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
@@ -67,11 +67,9 @@ async def supabase_fuzzy_match(
             if code_clauses:
                 jobs_q = jobs_q.or_(code_clauses)
         if location:
-            jobs_q = jobs_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                jobs_q = jobs_q.or_(loc_clause)
 
         jobs_res = jobs_q.limit(retrieval_limit * 4).execute()
         company_ids: Set[str] = {
@@ -82,11 +80,9 @@ async def supabase_fuzzy_match(
 
         company_q = client.table("companies").select("*").in_("id", list(company_ids))
         if location:
-            company_q = company_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                company_q = company_q.or_(loc_clause)
         company_q = company_q.range(offset, offset + retrieval_limit - 1)
         result = company_q.execute()
         companies = result.data or []
