@@ -648,7 +648,22 @@ def _industries_match(ind1: str, ind2: str) -> bool:
     if ind1_lower in ind2_lower or ind2_lower in ind1_lower:
         return True
 
-    # Common variations
+    # CA.12: Prefer ontology canonical-key comparison over hardcoded variations.
+    # Direct dict lookup (no semantic/BERT fallback) so we don't pay the BERT
+    # memory cost. Falls back to the hardcoded variations dict below if
+    # ontology isn't loaded or a term is unknown.
+    try:
+        from core.ontology_cache import get_ontology_cache
+        oc = get_ontology_cache()
+        syn = getattr(oc, "_industry_synonyms", {})
+        e1 = syn.get(ind1_lower)
+        e2 = syn.get(ind2_lower)
+        if e1 and e2 and e1.get("key") == e2.get("key"):
+            return True
+    except (ImportError, AttributeError, RuntimeError):
+        pass
+
+    # Fallback: hardcoded variations for terms not in ontology yet
     variations = {
         "financial technology": ["fintech", "fin-tech", "financial tech"],
         "banking & financial services": ["banking", "financial services", "finance", "banking and financial services"],

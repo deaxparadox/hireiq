@@ -9,14 +9,8 @@ from datetime import datetime
 from enum import Enum
 import json
 
-class ConversationPhase(Enum):
-    """Conversation phases for better context understanding"""
-    GREETING = "greeting"
-    GATHERING_INFO = "gathering_info"
-    SEARCHING = "searching"
-    REFINING_RESULTS = "refining_results"
-    EXPLORING_DETAILS = "exploring_details"
-    FOLLOW_UP = "follow_up"
+# Note: ConversationPhase enum lives in graph/state.py (canonical). All
+# active code imports from there. Definition was duplicated here historically.
 
 class ExtractionMethod(Enum):
     """Methods used for field extraction"""

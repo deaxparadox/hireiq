@@ -394,8 +394,12 @@ class ResponseService:
                 return value
             return default
 
+        # Use resume_skills (canonical DB column name) so the downstream
+        # lookups on user_profile.get("resume_skills") actually return the
+        # user's skills. Previously this built a "skills" key while the
+        # consumer read "resume_skills", silently breaking LLM match reasons.
         user_profile = {
-            "skills": get_with_fallback("skills", []),
+            "resume_skills": get_with_fallback("resume_skills", []),
             "current_role": get_with_fallback("current_role", ""),
             "target_role": get_with_fallback("target_role", ""),
             "years_experience": get_with_fallback("years_experience", ""),

@@ -170,3 +170,21 @@ class EnrichmentCache:
             "expired_entries": expired_count,
             "ttl_hours": self.ttl.total_seconds() / 3600
         }
+
+
+# CA.11.5: Process-wide singleton. Previously main.py and routes/companies_routes.py
+# each instantiated their own EnrichmentCache, so cache hits in one didn't
+# benefit the other. Use get_enrichment_cache() everywhere instead.
+_shared_cache: EnrichmentCache | None = None
+
+
+def get_enrichment_cache(ttl_hours: int = 24) -> EnrichmentCache:
+    """Return the process-wide shared EnrichmentCache instance.
+
+    The first call creates the cache with the provided TTL; subsequent calls
+    ignore the ttl_hours argument and return the existing instance.
+    """
+    global _shared_cache
+    if _shared_cache is None:
+        _shared_cache = EnrichmentCache(ttl_hours=ttl_hours)
+    return _shared_cache

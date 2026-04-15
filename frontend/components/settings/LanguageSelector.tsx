@@ -7,6 +7,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, Check, Globe, Search, ArrowLeft } from 'lucide-react';
 import { useSettings } from '@/contexts/SettingsContext';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 
 interface LanguageSelectorProps {
   isOpen: boolean;
@@ -81,9 +82,10 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
-    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'bg-[var(--color-card)]',
+  });
 
   return (
     <div className={wrapperClass}>

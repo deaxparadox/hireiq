@@ -27,16 +27,17 @@ from middleware.auth import get_current_user
 from models.api_response import ApiListResponse
 from models.profile import get_candidate_and_brief_from_profile
 from utils.db_auth import get_user_profile
-from utils.enrichment_cache import EnrichmentCache
+from utils.enrichment_cache import get_enrichment_cache
 
 logger = logging.getLogger(__name__)
 
 # Initialize router
 router = APIRouter(tags=["companies"])
 
-# Initialize enrichment cache for browse endpoint (24-hour TTL)
-enrichment_cache = EnrichmentCache(ttl_hours=24)
-logger.info("🗂️  Companies routes: Enrichment cache initialized (24h TTL)")
+# CA.11.5: Use shared singleton so browse/matches endpoints see the same
+# cached enrichment data as anywhere else in the process.
+enrichment_cache = get_enrichment_cache(ttl_hours=24)
+logger.info("🗂️  Companies routes: Enrichment cache (shared singleton, 24h TTL)")
 
 
 # ============================================

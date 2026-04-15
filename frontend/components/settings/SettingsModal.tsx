@@ -11,6 +11,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -79,9 +80,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
 
   if (!isOpen) return null;
 
-  const wrapperClass = embedInPage
-    ? 'flex-1 flex flex-col min-h-0 bg-[var(--color-card)]'
-    : 'fixed inset-0 bg-white z-[100] flex flex-col animate-modalFadeIn';
+  const wrapperClass = getEmbeddableWrapperClass({
+    embedInPage,
+    embedExtra: 'bg-[var(--color-card)]',
+  });
 
   return (
     <div className={wrapperClass}>
