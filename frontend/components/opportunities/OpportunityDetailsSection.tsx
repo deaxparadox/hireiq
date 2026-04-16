@@ -72,7 +72,7 @@ export default function OpportunityDetailsSection({
       <div className="relative flex items-center justify-center">
         {/* Divider line */}
         <div className="absolute inset-0 flex items-center" aria-hidden="true">
-          <div className="w-full border-t border-gray-200"></div>
+          <div className="w-full border-t border-[var(--color-border)]"></div>
         </div>
 
         {/* Button */}
@@ -81,17 +81,16 @@ export default function OpportunityDetailsSection({
             e.stopPropagation();
             onToggle();
           }}
-          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-gray-200 bg-white
-    shadow-sm hover:shadow transition-all duration-200 group z-10 font-card
+          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--color-border)] bg-white
+    shadow-sm hover:shadow transition-all duration-200 group z-10 font-card tracking-[0.04em]
     ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
-          style={{ letterSpacing: '0.04em' }}
         >
-          <span className="font-medium text-gray-600 group-hover:text-[var(--color-accent)] transition-colors cursor-pointer">
+          <span className="font-medium group-hover:text-[var(--color-accent)] transition-colors cursor-pointer text-[var(--color-text-secondary)]">
             {isExpanded ? 'Less' : 'View Insights'}
           </span>
 
           <ChevronDown
-            className={`transition-all duration-200 text-gray-400 group-hover:text-[var(--color-accent)]
+            className={`transition-all duration-200 text-[var(--color-text-muted)] group-hover:text-[var(--color-accent)]
       ${isExpanded ? 'rotate-180' : ''}
       ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
             strokeWidth={2}
@@ -110,15 +109,15 @@ export default function OpportunityDetailsSection({
             company.career_intelligence.career_paths.length > 0 && (
               <div className={compact ? 'px-0.5' : 'px-1'}>
                 <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
-                  <Users className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
+                  <Users className={`text-[var(--color-text-muted)] ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
                   <span
-                    className={`font-bold uppercase tracking-wider text-gray-500 font-card ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                    className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-muted)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                   >
                     Similar roles
                   </span>
                 </div>
                 <p
-                  className={`text-gray-600 leading-relaxed font-card ${compact ? 'text-[11px]' : 'text-[13px]'}`}
+                  className={`leading-relaxed font-card text-[var(--color-text-secondary)] ${compact ? 'text-[11px]' : 'text-[13px]'}`}
                 >
                   {company.career_intelligence.career_paths.slice(0, 3).join(', ')}
                 </p>
@@ -131,25 +130,25 @@ export default function OpportunityDetailsSection({
               {/* Featured job - Spotlight Design */}
               {company.featured_job && (
                 <div
-                  className={`rounded-xl border border-gray-100 transition-all duration-300 shadow-sm ${compact ? 'p-3 bg-gray-50/50' : 'p-4 bg-gray-50/30'
+                  className={`rounded-xl transition-all duration-300 shadow-sm border border-[var(--color-border-light)] bg-[var(--color-background)] ${compact ? 'p-3' : 'p-4'
                     }`}
                 >
                   <div className="flex items-center gap-1.5 mb-2.5 opacity-60">
                     <span
-                      className={`font-bold uppercase tracking-wider text-gray-500 font-card ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                      className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-muted)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                     >
                       Spotlight Role
                     </span>
                   </div>
 
                   <p
-                    className={`font-bold text-gray-900 mb-1 leading-snug tracking-tight font-card ${compact ? 'text-[14px]' : 'text-[15px]'}`}
+                    className={`font-bold mb-1 leading-snug tracking-tight font-card text-[var(--color-text-primary)] ${compact ? 'text-[14px]' : 'text-[15px]'}`}
                   >
                     {cleanJobTitle(company.featured_job.title)}
                   </p>
 
                   {company.featured_job.salary && (
-                    <p className={`text-gray-600 mb-3 ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+                    <p className={`mb-3 text-[var(--color-text-secondary)] ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
                       {company.featured_job.salary}
                     </p>
                   )}

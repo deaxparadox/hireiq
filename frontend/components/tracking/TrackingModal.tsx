@@ -189,13 +189,12 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       </header>
 
       {/* Tab Navigation */}
-      <div className="border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
+      <div className="border-b border-[var(--color-border)] bg-[var(--color-card)]">
         <div className="flex items-center justify-between px-4 sm:px-6 py-1">
           <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Tracking sections">
             <div
-              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min"
+              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-[var(--color-border-light)]"
               style={{
-                backgroundColor: 'var(--color-border-light)',
                 boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
               }}
             >
@@ -232,7 +231,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       <div className="flex-1 overflow-y-auto bg-[var(--color-background)]" role="tabpanel">
         {/* Anonymous user empty state */}
         {!session?.access_token ? (
-          <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="h-full w-full flex items-center justify-center p-6 bg-[var(--landing-bg)]">
             <div className="w-full max-w-2xl animate-fade-in-up">
               <MatchesEmptyState
                 title="Track your job search"
@@ -248,11 +247,11 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         ) : error ? (
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3 text-center">
-              <AlertCircle className="w-12 h-12 text-red-400" />
-              <p className="text-gray-600">{error}</p>
+              <AlertCircle className="w-12 h-12 text-[var(--color-error)]" />
+              <p className="text-[var(--color-text-secondary)]">{error}</p>
               <button
                 onClick={fetchSummary}
-                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors"
+                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-colors"
               >
                 Try Again
               </button>
@@ -265,8 +264,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* KPI Row — metric tiles */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
-                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)] border-[var(--color-border)]"
+                    style={{ boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -293,8 +292,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
-                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)] border-[var(--color-border)]"
+                    style={{ boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -321,8 +320,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
-                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)] border-[var(--color-border)]"
+                    style={{ boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -349,8 +348,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
-                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)] border-[var(--color-border)]"
+                    style={{ boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -377,7 +376,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       <div
                         className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5"
                       >
-                        <CalendarClock className={`w-4 h-4 ${summary.overdue_reminders > 0 ? 'text-red-600' : 'text-black'}`} aria-hidden strokeWidth={1.5} />
+                        <CalendarClock className="w-4 h-4" style={{ color: summary.overdue_reminders > 0 ? 'var(--color-error)' : 'var(--color-text-primary)' }} aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -386,8 +385,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Pipeline status */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div
-                    className="rounded-2xl p-5 border bg-[var(--color-card)] overflow-hidden"
-                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
+                    className="rounded-2xl p-5 border bg-[var(--color-card)] overflow-hidden border-[var(--color-border)]"
+                    style={{ boxShadow: 'var(--shadow-sm)' }}
                   >
                     {(() => {
                       const order = ['interested', 'applied', 'interviewing', 'offer', 'rejected'] as const;
@@ -398,7 +397,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         status === 'interviewing' ? 'var(--color-warning)' :
                         status === 'offer' ? 'var(--color-success)' :
                         status === 'rejected' ? 'var(--color-error)' :
-                        '#9CA3AF'
+                        'var(--color-text-muted)'
                       );
                       const labelFor = (status: (typeof order)[number]) => (
                         status === 'interested' ? 'Interested' :
@@ -445,8 +444,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     ) : null}
 
                                     <div
-                                      className="rounded-2xl border bg-white/70 hover:bg-white transition-colors p-3.5"
-                                      style={{ borderColor: 'var(--color-border)', boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}
+                                      className="rounded-2xl border bg-white/70 hover:bg-white transition-colors p-3.5 border-[var(--color-border)]"
+                                      style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}
                                     >
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -479,7 +478,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Two Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Recent Activity */}
-                  <div className="rounded-2xl p-5 border bg-[var(--color-card)]" style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div className="rounded-2xl p-5 border bg-[var(--color-card)] border-[var(--color-border)]" style={{ boxShadow: 'var(--shadow-sm)' }}>
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Activity className="h-4 w-4 text-[var(--color-text-muted)]" />
@@ -499,7 +498,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                     {summary.recent_activities.length === 0 ? (
                       <div className="text-center py-10">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-border-light)' }}>
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-border-light)]">
                           <Activity className="w-6 h-6 text-[var(--color-text-muted)]" />
                         </div>
                         <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)] font-card">
@@ -539,7 +538,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   {/* Upcoming Reminders */}
-                  <div className="rounded-2xl p-5 border bg-[var(--color-card)]" style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}>
+                  <div className="rounded-2xl p-5 border bg-[var(--color-card)] border-[var(--color-border)]" style={{ boxShadow: 'var(--shadow-sm)' }}>
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Bell className="h-4 w-4 text-[var(--color-text-muted)]" />
@@ -559,7 +558,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                     {summary.upcoming_reminders.length === 0 ? (
                       <div className="text-center py-10">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-border-light)' }}>
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-border-light)]">
                           <Bell className="w-6 h-6 text-[var(--color-text-muted)]" />
                         </div>
                         <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)] font-card">

@@ -247,7 +247,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     return (
       <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
         <Spinner size="xl" className="text-[var(--color-accent)]" />
-        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest font-card">
+        <p className="text-sm font-bold uppercase tracking-widest font-card text-[var(--color-text-primary)]">
           Loading
         </p>
       </div>
@@ -302,7 +302,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           </div>
 
           {/* Input pinned at bottom — blends seamlessly with page */}
-          <div className="flex-shrink-0 z-20 chat-input-enter" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="flex-shrink-0 z-20 chat-input-enter bg-[var(--landing-bg)]">
             <div className="max-w-3xl mx-auto px-4 md:px-6 pb-4 md:pb-6 pt-3">
               <ChatInput
                 value={inputValue}
@@ -340,7 +340,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
               <h1 className="landing-heading-explore">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-primary)] via-gray-700 to-gray-500">
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-primary)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)]">
                   What would you like to explore?
                 </span>
               </h1>
@@ -382,8 +382,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       <button
                         type="button"
                         onClick={() => setInputValue(prompt)}
-                        className="text-[16px] text-gray-700 font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
-                        style={{ color: 'var(--landing-text)' }}
+                        className="text-[16px] font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap text-[var(--color-text-secondary)]"
                       >
                         &ldquo;{prompt}&rdquo;
                       </button>
@@ -414,7 +413,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   className="p-1 hover:bg-black/5 rounded-full transition-colors"
                   aria-label="Close"
                 >
-                  <X className="w-4 h-4 text-gray-400" />
+                  <X className="w-4 h-4 text-[var(--color-text-muted)]" />
                 </button>
               </div>
 

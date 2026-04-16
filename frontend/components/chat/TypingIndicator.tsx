@@ -122,13 +122,13 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
         <div className="flex items-center gap-3">
           {/* Animated spinner */}
           <div className="relative w-4 h-4">
-            <div className="absolute inset-0 rounded-full border-2 border-gray-200" />
+            <div className="absolute inset-0 rounded-full border-2 border-[var(--color-border)]" />
             <div className="absolute inset-0 rounded-full border-2 border-[var(--color-accent)] border-t-transparent animate-spin" />
           </div>
 
           {/* Thinking text with fade transition */}
           <span
-            className={`text-sm text-gray-500 transition-opacity duration-200 ${
+            className={`text-sm transition-opacity duration-200 text-[var(--color-text-muted)] ${
               isTransitioning ? 'opacity-0' : 'opacity-100'
             }`}
           >
@@ -149,7 +149,7 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
               className={`h-1 rounded-full transition-all duration-300 ${
                 idx <= currentStepIndex
                   ? 'w-4 bg-[var(--color-accent)]'
-                  : 'w-1 bg-gray-200'
+                  : 'w-1 bg-[var(--color-border)]'
               }`}
             />
           ))}

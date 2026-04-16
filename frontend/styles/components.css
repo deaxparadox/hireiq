@@ -84,7 +84,16 @@ html.lenis, html.lenis body {
 
 /* Smooth section transitions */
 section + section {
-  border-top: 1px solid rgba(0, 0, 0, 0.03);
+  border-top: 1px solid var(--color-divider);
+}
+
+/* All-caps label pattern used in KPI tiles, profile headers, pipeline labels */
+.label-caps {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: var(--font-family-card);
 }
 
 /* ========== LANDING PAGE ========== */

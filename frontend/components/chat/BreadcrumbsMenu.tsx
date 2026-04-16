@@ -64,7 +64,7 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
         transition-all duration-200 active:scale-[0.98]
         ${variant === 'danger'
           ? 'text-red-600 hover:bg-red-50'
-          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+          : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-background)] hover:text-[var(--color-text-primary)]'
         }
       `}
       role="menuitem"
@@ -79,7 +79,7 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
     <div
       ref={menuRef}
       className="absolute right-0 top-full mt-1.5 w-48 py-1.5 bg-white rounded-xl
-        shadow-lg border border-gray-100 z-50
+        shadow-lg border border-[var(--color-border-light)] z-50
         animate-in fade-in slide-in-from-top-1 duration-150"
       role="menu"
       aria-orientation="vertical"
@@ -113,7 +113,7 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
       )}
 
       {/* Divider before delete */}
-      <div className="h-px bg-gray-100 my-1.5 mx-3" />
+      <div className="h-px my-1.5 mx-3 bg-[var(--color-border-light)]" />
 
       <MenuItem
         onClick={onDelete}

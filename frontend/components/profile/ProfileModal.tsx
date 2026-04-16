@@ -570,7 +570,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   };
 
   const inputBaseClass =
-    'w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text-primary)] shadow-[var(--shadow-sm)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-4 focus:ring-[var(--color-accent)]/18 focus:border-[var(--color-accent)] transition-[border-color,box-shadow,background-color]';
+    'w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text-primary)] shadow-[var(--shadow-sm)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-[border-color,box-shadow,background-color]';
 
   // Render a single form field (header, text, number, currency, select, rating)
   const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
@@ -597,7 +597,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     const value = profileData[field.key];
     const isEmpty = value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
     const fieldInputClass = (effectiveHighlightRequired && field.required && isEmpty)
-      ? inputBaseClass + ' !border-red-400 !ring-2 !ring-red-100'
+      ? inputBaseClass + ' !border-[var(--color-error)] !ring-2 !ring-[var(--color-error-light)]'
       : inputBaseClass;
     const common = {
       id: field.key,
@@ -762,7 +762,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="text-[18px] sm:text-[19px] font-semibold text-[var(--color-text-primary)] leading-snug">
+            <h3 className="font-semibold text-[var(--color-text-primary)] leading-snug text-[length:var(--font-size-xl)]">
               {section.title}
             </h3>
             <p className="text-[13px] text-[var(--color-text-secondary)] mt-1 leading-relaxed">{section.description}</p>
@@ -808,7 +808,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       </header>
 
       {!userToken ? (
-        <div className="flex-1 flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+        <div className="flex-1 flex items-center justify-center p-6 bg-[var(--landing-bg)]">
           <div className="w-full max-w-2xl animate-fade-in-up">
             <MatchesEmptyState
               title="View your career profile"
@@ -850,13 +850,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       ) : (
         <>
-          <div className="shrink-0 border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
+          <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
               <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Profile sections">
                 <div
-                  className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min"
+                  className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-[var(--color-border-light)]"
                   style={{
-                    backgroundColor: 'var(--color-border-light)',
                     boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
                   }}
                 >
@@ -925,11 +924,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
               {effectiveHighlightRequired && (
-                <div className="mb-6 rounded-xl border border-[var(--color-border)] bg-[#f9fafb] px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+                <div className="mb-6 rounded-xl border border-[var(--color-border)] px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--shadow-sm)] bg-[var(--color-background)]">
                   <div className="flex items-center gap-3">
                     <div className="flex -space-x-1">
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-emerald-500' : 'bg-red-500 animate-pulse'}`} />
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-emerald-500' : 'bg-red-500 animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-[var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-[var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
                     </div>
                     <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
                       {canProceedToMatches 
@@ -943,15 +942,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       {!profileData.target_role && (
                         <button 
                           onClick={() => setActiveTab('essential')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-[var(--color-error)]"
                         >
                           Add Role
                         </button>
                       )}
                       {(!profileData.resume_skills || (Array.isArray(profileData.resume_skills) && profileData.resume_skills.length === 0)) && (
-                        <button 
+                        <button
                           onClick={() => setActiveTab('resume')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-[var(--color-error)]"
                         >
                           Add Skills
                         </button>
@@ -1028,8 +1027,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClick={() => { void handleNext(); }}
                 disabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
                 title={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
-                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed font-card"
-                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
+                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed font-card bg-[var(--color-accent)] text-white"
               >
                 {isSaving ? 'Saving...' : visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
               </button>

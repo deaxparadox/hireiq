@@ -39,18 +39,17 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="relative p-5 rounded-xl overflow-hidden"
-              style={{ border: '1px solid var(--color-border)', background: 'var(--color-card)' }}
+              className="relative p-5 rounded-xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-card)]"
             >
               <div className="absolute inset-0 backdrop-blur-[2px] bg-white/60 z-10" />
               <div className="relative z-0">
-                <div className="w-10 h-10 rounded-lg mb-3 opacity-20" style={{ backgroundColor: 'var(--color-text-muted)' }} />
-                <div className="h-4 rounded w-3/4 mb-2 opacity-20" style={{ backgroundColor: 'var(--color-text-muted)' }} />
-                <div className="h-3 rounded w-full mb-1 opacity-10" style={{ backgroundColor: 'var(--color-text-muted)' }} />
-                <div className="h-3 rounded w-2/3 opacity-10" style={{ backgroundColor: 'var(--color-text-muted)' }} />
+                <div className="w-10 h-10 rounded-lg mb-3 opacity-20 bg-[var(--color-text-muted)]" />
+                <div className="h-4 rounded w-3/4 mb-2 opacity-20 bg-[var(--color-text-muted)]" />
+                <div className="h-3 rounded w-full mb-1 opacity-10 bg-[var(--color-text-muted)]" />
+                <div className="h-3 rounded w-2/3 opacity-10 bg-[var(--color-text-muted)]" />
                 <div className="mt-4 flex gap-2">
-                  <div className="h-5 rounded-full w-16 opacity-10" style={{ backgroundColor: 'var(--color-text-muted)' }} />
-                  <div className="h-5 rounded-full w-20 opacity-10" style={{ backgroundColor: 'var(--color-text-muted)' }} />
+                  <div className="h-5 rounded-full w-16 opacity-10 bg-[var(--color-text-muted)]" />
+                  <div className="h-5 rounded-full w-20 opacity-10 bg-[var(--color-text-muted)]" />
                 </div>
               </div>
             </div>
@@ -63,28 +62,26 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
         <h3 className="landing-heading-explore empty-state-heading mb-3">
           {title}
         </h3>
-        <p className="text-sm mb-6 max-w-md mx-auto" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-sm mb-6 max-w-md mx-auto text-[var(--color-text-muted)]">
           {description}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <button
             onClick={onSignUp}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md font-card"
-            style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)' }}
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 shadow-sm hover:shadow-md font-card bg-[var(--color-accent)] text-[var(--color-text-inverse)]"
           >
             <User className="w-4 h-4" />
             Sign up
           </button>
           <button
             onClick={onExplore}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card"
-            style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)' }}
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card border-[var(--color-border)] text-[var(--color-text-secondary)]"
           >
             <MessageSquare className="w-4 h-4" />
             Explore
           </button>
         </div>
-        <p className="text-xs mt-4" style={{ color: 'var(--color-text-muted)' }}>
+        <p className="text-xs mt-4 text-[var(--color-text-muted)]">
           No credit card · 2 min setup
         </p>
       </div>

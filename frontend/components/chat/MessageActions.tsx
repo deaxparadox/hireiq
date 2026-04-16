@@ -278,11 +278,12 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         )}
         {copied && (
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
-            px-2.5 py-1 bg-gray-900 text-white rounded-lg text-xs font-medium
-            whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150">
+            px-2.5 py-1 text-white rounded-lg text-xs font-medium
+            whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150
+            bg-[var(--color-text-primary)]">
             Copied!
             <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1
-              border-4 border-transparent border-t-gray-900" />
+              border-4 border-transparent border-t-[var(--color-text-primary)]" />
           </div>
         )}
       </button>

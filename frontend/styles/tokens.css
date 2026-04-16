@@ -7,6 +7,7 @@
   --color-card: #FFFFFF;
   --color-border: #e5e5e5;
   --color-border-light: #f0f0f0;
+  --color-divider: rgba(0, 0, 0, 0.03);
 
   /* Text - always readable: dark on light */
   --color-text-primary: #1a1a1a;

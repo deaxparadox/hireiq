@@ -410,7 +410,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         {/* Sprint 3c Story 1 + Story 15 backend: CV upload → form populate → user Save (PUT) */}
         <div className={sectionClass}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[18px] font-bold text-[var(--color-text-primary)]">Resume file</h3>
+            <h3 className="font-bold text-[var(--color-text-primary)] text-[length:var(--font-size-xl)]">Resume file</h3>
           </div>
           
           <p className="text-sm text-[var(--color-text-secondary)] mb-6">
@@ -418,7 +418,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           </p>
 
           {savedResumeFilename ? (
-            <div className="mb-8 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
+            <div className="mb-8 overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-[var(--color-border-light)]">
               <div className="flex items-center gap-4 p-5 md:p-6">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
                   <DocumentTextIcon className="h-6 w-6" />
@@ -441,7 +441,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     type="button"
                     onClick={() => void downloadRawCv()}
                     disabled={isDownloadingRawCv}
-                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 disabled:opacity-60 shadow-sm"
+                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 disabled:opacity-60 shadow-sm border border-[var(--color-border)]"
                   >
                     {isDownloadingRawCv ? (
                       <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
@@ -453,12 +453,12 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
               </div>
               
-              <div className="flex items-center justify-between border-t border-gray-50 bg-[var(--color-background)]/50 px-5 py-3 md:px-6">
+              <div className="flex items-center justify-between border-t bg-[var(--color-background)]/50 px-5 py-3 md:px-6 border-[var(--color-border-light)]">
                 <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={() => setShowRawCvPreview(!showRawCvPreview)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 shadow-sm border border-[var(--color-border)]"
                   >
                     {showRawCvPreview ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                     {showRawCvPreview ? 'Hide Preview' : 'View Document'}
@@ -466,7 +466,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 shadow-sm border border-[var(--color-border)]"
                   >
                     <DocumentArrowUpIcon className="h-4 w-4 text-[var(--color-accent)]" />
                     Upload New
@@ -474,7 +474,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void downloadRawCv()}
-                    className="sm:hidden inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
+                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 shadow-sm"
+                    style={{ border: '1px solid var(--color-border)' }}
                   >
                     <ArrowDownTrayIcon className="h-4 w-4" />
                     Download
@@ -504,16 +505,16 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               onDrop={onDropZone}
               className={`border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 ${
                 uploadStatus === 'error'
-                  ? 'border-red-200 bg-red-50/30'
-                  : 'border-gray-200 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-subtle)]'
+                  ? 'border-[var(--color-error-light)] bg-red-50/30'
+                  : 'border-[var(--color-border)] hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-subtle)]'
               } group`}
             >
               <div className="mb-4 flex justify-center">
-                <div className="rounded-2xl bg-gray-50 p-4 transition-colors group-hover:bg-white group-hover:shadow-sm">
+                <div className="rounded-2xl p-4 transition-colors group-hover:bg-white group-hover:shadow-sm bg-[var(--color-background)]">
                   {uploadStatus === 'uploading' ? (
                     <ArrowPathIcon className="h-8 w-8 animate-spin text-[var(--color-accent)]" />
                   ) : (
-                    <DocumentArrowUpIcon className="h-8 w-8 text-gray-400 transition-colors group-hover:text-[var(--color-accent)]" />
+                    <DocumentArrowUpIcon className="h-8 w-8 transition-colors group-hover:text-[var(--color-accent)] text-[var(--color-text-muted)]" />
                   )}
                 </div>
               </div>
@@ -572,13 +573,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
 
           {/* Document Preview (only shown if toggled) */}
           {showRawCvPreview && profileData.raw_cv_text && (
-            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="flex items-center justify-between border-b border-gray-50 bg-[var(--color-background)]/50 px-5 py-3">
-                <div className="flex items-center gap-2 text-gray-500">
+            <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 border border-[var(--color-border-light)]">
+              <div className="flex items-center justify-between border-b bg-[var(--color-background)]/50 px-5 py-3 border-[var(--color-border-light)]">
+                <div className="flex items-center gap-2 text-[var(--color-text-muted)]">
                   <DocumentTextIcon className="h-4 w-4" />
                   <span className="text-[11px] font-bold uppercase tracking-wider">Document Reader</span>
                 </div>
-                <button onClick={() => setShowRawCvPreview(false)} className="text-gray-400 hover:text-gray-600">
+                <button onClick={() => setShowRawCvPreview(false)} className="hover:opacity-80 text-[var(--color-text-muted)]">
                   <XMarkIcon className="h-4 w-4" />
                 </button>
               </div>

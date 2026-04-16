@@ -95,7 +95,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 transform active:scale-95
                 ${isLarge ? 'p-3' : 'p-2.5'}
                 bg-black/5 hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]
-                text-gray-500 hover:shadow-md
+                text-[var(--color-text-muted)] hover:shadow-md
               `}
               aria-label="Talk to Akira"
             >
@@ -109,16 +109,16 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
             {/* Persistent SaaS-Grade Callout */}
             <div className={`
-              absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5 
-              bg-gray-900 text-white text-[12px] font-bold rounded-lg 
+              absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5
+              text-white text-[12px] font-bold rounded-lg
               transition-all duration-300 whitespace-nowrap z-50 shadow-xl pointer-events-none
-              ${showTooltip 
-                ? 'opacity-100 visible translate-y-0' 
+              ${showTooltip
+                ? 'opacity-100 visible translate-y-0'
                 : 'opacity-0 invisible translate-y-2'
               }
-            `}>
+            bg-[var(--color-text-primary)]`}>
               Talk to Akira
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-gray-900 rotate-45" />
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--color-text-primary)]" />
             </div>
           </div>
 
