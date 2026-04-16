@@ -10,7 +10,7 @@ from supabase import Client
 import logging
 
 import httpx
-from graph.components.search.strategies.text_search import _extract_location
+from graph.components.search.strategies.text_search import _extract_location, _build_location_or_clause
 from postgrest.exceptions import APIError as PostgrestAPIError
 from services.search.ontology_translator import (
     translate_industry_to_categories,
@@ -33,8 +33,19 @@ async def supabase_exact_match(
     logger.info("🔍 [%s] Exact match with runtime translator", thread_id)
     try:
         normalized_keys = filters.get("_normalized_keys", {}) or {}
-        industry_key = normalized_keys.get("target_industry") or filters.get("target_industry")
-        role_key = normalized_keys.get("target_role") or filters.get("target_role")
+        # CA (matches): see text_search.py -- filter builder uses `industry`
+        # key, never sets `target_role`. Check all variants.
+        industry_key = (
+            normalized_keys.get("target_industry")
+            or filters.get("target_industry")
+            or filters.get("industry")
+        )
+        role_key = (
+            normalized_keys.get("target_role")
+            or filters.get("target_role")
+            or filters.get("role")
+            or filters.get("current_role")
+        )
         location = _extract_location(filters, normalized_keys)
 
         categories = translate_industry_to_categories(industry_key) if industry_key else []
@@ -44,13 +55,19 @@ async def supabase_exact_match(
         if categories:
             jobs_q = jobs_q.overlaps("categories", categories)
         if onet_families:
-            jobs_q = jobs_q.in_("onet_family", onet_families)
-        if location:
-            jobs_q = jobs_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
+            # CA (matches): `translate_profession_to_onet` returns SOC code
+            # prefixes like '15-1252' but jobs.onet_family stores family NAMES
+            # (e.g. 'Computer and Mathematical'). Query jobs.onet_code with
+            # prefix match instead so the filter actually works.
+            code_clauses = ",".join(
+                f"onet_code.ilike.{c}%" for c in onet_families if c
             )
+            if code_clauses:
+                jobs_q = jobs_q.or_(code_clauses)
+        if location:
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                jobs_q = jobs_q.or_(loc_clause)
 
         retrieval_limit = max(limit * 3, 50)
         jobs_res = jobs_q.limit(retrieval_limit * 4).execute()
@@ -66,11 +83,9 @@ async def supabase_exact_match(
         if filters.get("company_name"):
             company_q = company_q.ilike("name", f"%{filters['company_name']}%")
         if location:
-            company_q = company_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                company_q = company_q.or_(loc_clause)
         company_q = company_q.range(offset, offset + retrieval_limit - 1)
         result = company_q.execute()
         companies = result.data or []

@@ -34,6 +34,50 @@ def _extract_location(filters: Dict[str, Any], normalized_keys: Dict[str, Any]) 
     return ""
 
 
+def _parse_location_parts(location: str) -> Dict[str, str]:
+    """
+    Split a normalized location string into its structured parts.
+
+    Location-schema normalization expands a country like "Netherlands" into
+    ["Amsterdam, Netherlands", "Rotterdam, Netherlands", ...] -- each entry
+    is "<city>, <country>". Previously we plugged the whole string into both
+    the city filter and the country filter, producing nonsense like
+    `location_data.cs.[{"country":"Amsterdam, Netherlands"}]`. Worse, the
+    embedded comma broke PostgREST's OR-list parser (the comma is its list
+    delimiter) and every query returned 400 Bad Request.
+
+    Returns a dict with the most specific part we can safely use.
+    """
+    if not location:
+        return {"city": "", "country": "", "fallback": ""}
+    parts = [p.strip() for p in location.split(",") if p.strip()]
+    if len(parts) >= 2:
+        # "<city>, <country>"  (e.g. "Amsterdam, Netherlands")
+        return {"city": parts[0], "country": parts[-1], "fallback": parts[-1]}
+    if len(parts) == 1:
+        # bare name; could be city or country -- use as text fallback
+        return {"city": "", "country": parts[0], "fallback": parts[0]}
+    return {"city": "", "country": "", "fallback": ""}
+
+
+def _build_location_or_clause(location: str) -> str:
+    """
+    Build a PostgREST `.or_()` clause for a location filter that is safe
+    against embedded commas. Returns "" if location is unusable.
+    """
+    parts = _parse_location_parts(location)
+    terms: List[str] = []
+    if parts["city"]:
+        terms.append(f'location_data.cs.[{{"city":"{parts["city"]}"}}]')
+    if parts["country"]:
+        terms.append(f'location_data.cs.[{{"country":"{parts["country"]}"}}]')
+    if parts["fallback"]:
+        # location.ilike on the raw text column -- the wildcard match
+        # should succeed for both city-only and "city, country" rows.
+        terms.append(f"location.ilike.%{parts['fallback']}%")
+    return ",".join(terms)
+
+
 def _job_company_ids(
     client: Client,
     categories: List[str],
@@ -46,14 +90,17 @@ def _job_company_ids(
     if categories:
         query = query.overlaps("categories", categories)
     if onet_families:
-        query = query.in_("onet_family", onet_families)
-    if location:
-        # Prefer structured location; fallback to text location.
-        query = query.or_(
-            f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-            f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-            f"location.ilike.%{location}%"
+        # See exact_match.py: translator returns SOC code prefixes; DB
+        # stores family NAMES in onet_family and full codes in onet_code.
+        code_clauses = ",".join(
+            f"onet_code.ilike.{c}%" for c in onet_families if c
         )
+        if code_clauses:
+            query = query.or_(code_clauses)
+    if location:
+        loc_clause = _build_location_or_clause(location)
+        if loc_clause:
+            query = query.or_(loc_clause)
 
     result = query.limit(cap).execute()
     return {row.get("company_id") for row in (result.data or []) if row.get("company_id")}
@@ -71,8 +118,21 @@ async def supabase_text_search(
     try:
         normalized_keys = filters.get("_normalized_keys", {}) or {}
 
-        industry_key = normalized_keys.get("target_industry") or filters.get("target_industry")
-        role_key = normalized_keys.get("target_role") or filters.get("target_role")
+        # CA (matches): build_search_parameters writes `industry` (not
+        # `target_industry`) and doesn't write `target_role` at all, so the
+        # old reads were always None in practice. Try every variant before
+        # giving up.
+        industry_key = (
+            normalized_keys.get("target_industry")
+            or filters.get("target_industry")
+            or filters.get("industry")
+        )
+        role_key = (
+            normalized_keys.get("target_role")
+            or filters.get("target_role")
+            or filters.get("role")
+            or filters.get("current_role")
+        )
         company_name = filters.get("company_name")
         location = _extract_location(filters, normalized_keys)
 
@@ -97,11 +157,9 @@ async def supabase_text_search(
             query = query.ilike("name", f"%{company_name}%")
 
         if location:
-            query = query.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                query = query.or_(loc_clause)
 
         query = query.range(offset, offset + retrieval_limit - 1)
         result = query.execute()

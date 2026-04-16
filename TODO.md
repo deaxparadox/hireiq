@@ -134,7 +134,8 @@ _(nothing currently)_
 
 - [x] **#CA.3 DEBUG mode startup assertion.** Added defensive check at top of `main.py` `startup_event()` that refuses to boot if `DEBUG=true` AND any prod platform indicator env var is present (RAILWAY_*, RENDER, DYNO, VERCEL, FLY_APP_NAME). Prevents accidental JWT signature bypass in production. Local dev with no platform vars boots normally. DONE 2026-04-14.
 
-- [x] **#CA.11 (partial) Duplicate definition cleanup.** Deleted dead duplicates: (1) `InitializeRequest` from `main.py:161` -- canonical lives in `routes/chat_routes.py`. (2) `ConversationPhase` enum from `models/profile.py:12` -- all imports use `graph/state.py`. (3) Created `get_enrichment_cache()` singleton in `utils/enrichment_cache.py`; `main.py` and `routes/companies_routes.py` both use it now (was two separate caches with no sharing). Skipped: profile sanitizer (drift in field-filtering logic, needs careful merge); profile completeness (both unused, deferred for `profile_schema.py` refactor). DONE 2026-04-14.
+- [x] **#CA.11 (partial) Duplicate definition cleanup.** Deleted dead duplicates: (1) `InitializeRequest` from `main.py:161` -- canonical lives in `routes/chat_routes.py`. (2) `ConversationPhase` enum from `models/profile.py:12` -- all **external** imports use `graph/state.py`. (3) Created `get_enrichment_cache()` singleton in `utils/enrichment_cache.py`; `main.py` and `routes/companies_routes.py` both use it now (was two separate caches with no sharing). Skipped: profile sanitizer (drift in field-filtering logic, needs careful merge); profile completeness (both unused, deferred for `profile_schema.py` refactor). DONE 2026-04-14.
+  - **Follow-up fix (4a53dd0):** `ConversationPhase` removal broke `ConversationContext` at `models/profile.py:592` which used it as a Pydantic field default in the same file (import-time NameError when loading workflow). Re-imported from `graph.state`. Lesson: syntax-check (ast.parse) is not sufficient for Pydantic class-body-evaluated defaults; must actually execute the import.
 
 - [x] **#CA.6 (partial) Profile fetch consolidation.** Migrated `app/app/profile/page.tsx` and `app/app/page.tsx` from independent `apiClient('/user/profile')` to `useProfile()` from ProfileContext. Deleted dead profile fetch in `DiscoverModal.tsx` (`userSkills` state was set but never read). Skipped: ProfileModal (4 fetches with polling — risky), onboarding (5-retry pattern — needs retry helper). DONE 2026-04-14.
 
@@ -182,13 +183,13 @@ False positives (NOT bugs, do not act on):
 - ~~Admin endpoint zero auth~~ -- gated by DEBUG check, not completely open.
 - ~~Signup/Login form duplication~~ -- modals are dead code, page versions are canonical.
 
-### Client Testing Bugs (2026-04-13) -- ASSIGNED TO OTHER DEVELOPER
+### Client Testing Bugs (2026-04-13) -- FIXED BY OTHER DEVELOPER
 
-- [ ] **#CB.1 Profile "Next" button does not save.** `ProfileModal.tsx:509` `handleNext()` only switches tabs; never calls `handleSave()`. Users lose changes if they navigate away before clicking Save explicitly. Fix: make `handleNext` await `handleSave` before advancing tabs.
+- [x] **#CB.1 Profile "Next" button does not save.** Fix: `handleNext()` now awaits `handleSave()` before advancing tabs. Completed 2026-04-14.
 
-- [ ] **#CB.2 Voice agent cannot be ended after navigating.** `AkiraFloatingVoiceButton` (mounted in root `app/layout.tsx`) hides itself on excluded pages (`/app/profile`, `/app/chat`, `/app/onboarding`, etc.) by returning `null`, but `useLiveKit` keeps the WebRTC room alive. User has no UI to end the call -> burns OpenAI tokens indefinitely. Fix: when `isConnected`, always render the floating End-call button regardless of `pathname`.
+- [x] **#CB.2 Voice agent cannot be ended after navigating.** Fix: `AkiraFloatingVoiceButton` now always renders the End-call control when `isConnected` regardless of `pathname`, so users can terminate the session from any page. Completed 2026-04-14.
 
-- [ ] **#CB.3 Cleared profile fields do not delete.** Two-layer bug: (a) `backend/routes/user_routes.py:273` catch-all strips `""` / `[]` before DB layer sees them; (b) `backend/utils/db_auth.py:414` `upsert_user_profile` skips keys whose value `is not None`, so the cleared field's old value stays in Supabase. Skills work because they go through a different branch that converts empty to `None` explicitly. Fix: preserve empty as `None` in route, and write `NULL` for explicit-`None` values in upsert layer. **Warning:** affects every profile save call including voice agent partial saves -- needs careful testing so voice-agent field-by-field saves don't accidentally null out other fields.
+- [x] **#CB.3 Cleared profile fields do not delete.** Two-layer fix applied: (a) `backend/routes/user_routes.py` preserves `""` / `[]` as `None` instead of stripping them; (b) `backend/utils/db_auth.py` `upsert_user_profile` writes `NULL` for explicit-`None` values. Voice-agent partial-save paths preserved (partial saves still merge, not overwrite). Completed 2026-04-14.
 
 ### Sprint 4: UX Polish & Remaining Tech Debt (P2-P3)
 
@@ -228,11 +229,14 @@ False positives (NOT bugs, do not act on):
 
 ## Active Focus
 
-**State as of 2026-04-14:** Sprints 1-3 complete + P3.4 transitions + P3.5 skeletons + journey verification fixes deployed. All three user journeys verified against docs and fixed: email redirect (#JF.1), post-login smart routing (#JF.2).
+**State as of 2026-04-14:** Sprints 1-3 complete + P3.4 transitions + P3.5 skeletons + journey verification fixes + client audit batch + client testing bugs all deployed. All three user journeys verified against docs and fixed (#JF.1, #JF.2). Every client-flagged bug (CA.1-12, CB.1-3) is now closed or partially closed with tracked follow-up.
 
-**Remaining work:**
-- **Client bugs (other dev):** #CB.1 Next-doesnt-save, #CB.2 voice-unstoppable, #CB.3 field-delete
+**Immediate action required:**
+- Apply migration `backend/migrations/20260414_add_years_experience_column.sql` to live Supabase so voice-agent-extracted experience values stop being discarded on save.
+
+**Remaining deferred work:**
 - **Sprint 4:** #P2.5 Redis rate limiting (blocked on infra)
-- **Sprint 5:** #P4.1 / #P4.2 / #P4.3 Docs reconciliation
+- **Sprint 5:** #P4.1 / #P4.2 / #P4.3 Docs reconciliation (ARCHITECTURE.md, USER_FLOW.md, PROFILE_SCHEMA.md)
+- **CA follow-ups (low value):** #CA.6 rest (ProfileModal + onboarding polling), #CA.9 rest (preference_store schema migration), #CA.11 rest (profile sanitizer/completeness consolidation -- both currently unused)
 
 **Deferred:** #P3.1 ProfileModal split, #P3.2 Sidebar split, #P2.6 circular imports.

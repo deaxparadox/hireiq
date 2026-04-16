@@ -565,18 +565,48 @@ def _industry_fallback(industry_key: str) -> List[str]:
     return ["software_development", "engineering", "it"]
 
 
+# DB alias expansion: PredictLeads writes some categories with slightly
+# different names than our internal PL_CATEGORIES set. Expand each mapped
+# category to include its DB-side synonyms so `overlaps("categories", ...)`
+# actually matches rows in jobs.categories. Verified live 2026-04-14 against
+# `SELECT DISTINCT unnest(categories) FROM jobs`.
+_DB_CATEGORY_ALIASES: Dict[str, List[str]] = {
+    "it": ["it", "information_technology"],
+    "data_science": ["data_science", "data_analysis"],
+    "healthcare": ["healthcare", "healthcare_services"],
+    "medical": ["medical", "healthcare_services"],
+    "food_service": ["food_service", "food"],
+    # direct matches stay as-is (software_development, engineering, finance,
+    # marketing, sales, etc. -- already present in DB)
+}
+
+
+def _expand_db_aliases(cats: List[str]) -> List[str]:
+    expanded: List[str] = []
+    seen: Set[str] = set()
+    for c in cats:
+        for alias in _DB_CATEGORY_ALIASES.get(c, [c]):
+            if alias not in seen:
+                seen.add(alias)
+                expanded.append(alias)
+    return expanded
+
+
 def translate_industry_to_categories(industry_key: str) -> List[str]:
     """
     Translate ontology industry key -> PredictLeads category list for jobs query.
 
     Example:
-      information_technology -> ['software_development', 'engineering', 'it', ...]
+      information_technology -> ['software_development', 'engineering', 'it',
+                                 'information_technology', 'data_science',
+                                 'data_analysis']
     """
     key = _norm_key(industry_key)
     mapped = INDUSTRY_TO_CATEGORIES.get(key)
     if mapped:
-        return _dedupe_keep_order([c for c in mapped if c in PL_CATEGORIES])
-    return _industry_fallback(key)
+        filtered = [c for c in mapped if c in PL_CATEGORIES]
+        return _expand_db_aliases(_dedupe_keep_order(filtered))
+    return _expand_db_aliases(_industry_fallback(key))
 
 
 def translate_categories_to_industry(categories: List[str]) -> str:

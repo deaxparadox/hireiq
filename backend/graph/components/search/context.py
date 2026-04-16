@@ -668,6 +668,18 @@ def build_search_parameters(
                 filters["original_industry"] = context["original_target_industry"]
                 logger.info(f"[{thread_id}] Dual industry search: merged='{filters.get('industry')}', original='{context['original_target_industry']}'")
 
+            # CA (matches): Forward target_role so the search strategies can
+            # call translate_profession_to_onet() and filter jobs by SOC code.
+            # Without this every search returned all jobs in the industry
+            # regardless of the user's role, and tiering later classified
+            # every job as NONE.
+            role_from_ctx = (
+                context.get("target_role")
+                or context.get("current_role")
+            )
+            if role_from_ctx:
+                filters["target_role"] = role_from_ctx
+
             # Apply cross-industry enrichments to expand search
             apply_cross_industry_filter_enrichment(filters, context, thread_id)
 
@@ -717,6 +729,12 @@ def build_search_parameters(
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
                 logger.info(f"🚨 FRESH FILTER [{thread_id}]: Dual industry search: normalized='{filters.get('industry')}', original='{context['original_target_industry']}'")
+
+            # CA (matches): forward target_role to the strategies; see note in
+            # the main branch above.
+            role_from_ctx = context.get("target_role") or context.get("current_role")
+            if role_from_ctx:
+                filters["target_role"] = role_from_ctx
 
             # Apply cross-industry enrichments to expand search
             apply_cross_industry_filter_enrichment(filters, context, thread_id)
@@ -863,6 +881,19 @@ def build_search_parameters(
                 # Store as SEPARATE top-level key, NOT inside filters
                 params["soft_preferences"] = soft_preferences
                 logger.info(f"📊 [{thread_id}] SOFT PREFERENCES (scoring only): {list(soft_preferences.keys())}")
+
+            # CA (matches): forward target_role so the strategies can filter
+            # jobs by SOC code family. Also fall back to user_profile's
+            # target_role / current_role for browse-mode requests that arrive
+            # without an explicit query role.
+            role_from_ctx = (
+                context.get("target_role")
+                or context.get("current_role")
+                or (user_profile.get("target_role") if user_profile else None)
+                or (user_profile.get("current_role") if user_profile else None)
+            )
+            if role_from_ctx:
+                filters["target_role"] = role_from_ctx
 
             # Track hard filter fields for debugging/testing
             params["hard_filter_fields"] = list(filters.keys())

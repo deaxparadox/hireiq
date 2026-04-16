@@ -105,12 +105,16 @@ class AuthenticatedUser:
 class SupabaseJWTValidator:
     """
     Validates Supabase JWT tokens.
-    Production (DEBUG=false): verifies signature via Supabase JWKS (RS256), cached 24h.
+
+    Production (DEBUG=false):
+      1. Try HS256 with SUPABASE_JWT_SECRET (Supabase default signing).
+      2. Fallback to RS256 via JWKS if HS256 secret not configured.
     Development (DEBUG=true): decodes without verification for local/mock tokens.
     """
 
     def __init__(self):
         self.supabase_url = (settings.supabase_url or "").rstrip("/")
+        self.jwt_secret = settings.supabase_jwt_secret or ""
         self._jwks_client: Optional[Any] = None
         self._jwks_client_created_at: float = 0.0
 
@@ -142,9 +146,40 @@ class SupabaseJWTValidator:
 
     def _validate_token_production(self, token: str) -> Optional[AuthenticatedUser]:
         """
-        Verify JWT with Supabase public key (RS256) and audience.
-        Returns None on any verification failure. Refreshes JWKS once on signature error.
+        Verify JWT signature in production.
+
+        Strategy:
+          1. If SUPABASE_JWT_SECRET is configured, verify with HS256 (Supabase
+             default). This is the fast path — no network call needed.
+          2. Otherwise fall back to RS256 via JWKS endpoint (for projects that
+             have switched to asymmetric signing).
+
+        Returns None on any verification failure.
         """
+        # --- Path 1: HS256 with JWT secret (Supabase default) ---
+        if self.jwt_secret:
+            try:
+                payload = jwt.decode(
+                    token,
+                    self.jwt_secret,
+                    algorithms=["HS256"],
+                    audience="authenticated",
+                )
+                return self._payload_to_user(payload)
+            except jwt.ExpiredSignatureError:
+                logger.warning("JWT has expired (HS256)")
+                return None
+            except jwt.InvalidAudienceError:
+                logger.warning("JWT audience invalid (HS256)")
+                return None
+            except jwt.InvalidSignatureError:
+                logger.warning("JWT HS256 signature invalid — wrong SUPABASE_JWT_SECRET?")
+                return None
+            except jwt.InvalidTokenError as e:
+                logger.warning("Invalid JWT (HS256): %s", e)
+                return None
+
+        # --- Path 2: RS256 via JWKS (fallback if no JWT secret) ---
         try:
             client = self._get_jwks_client()
             signing_key = client.get_signing_key_from_jwt(token)
@@ -167,7 +202,6 @@ class SupabaseJWTValidator:
                     audience="authenticated",
                 )
             except (jwt.InvalidTokenError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-                # TD1-2: Avoid blind exception handling; JWKS refresh retry can fail for expected transport/token errors.
                 logger.warning("JWT verification failed after JWKS refresh: %s", e)
                 return None
         except jwt.ExpiredSignatureError:
@@ -180,7 +214,6 @@ class SupabaseJWTValidator:
             logger.warning("Invalid JWT: %s", e)
             return None
         except (jwt.InvalidTokenError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; JWT verification can fail for expected transport/token errors.
             logger.error("JWT verification error: %s", e)
             return None
 
@@ -225,8 +258,8 @@ class SupabaseJWTValidator:
         if settings.debug:
             return self._validate_token_debug(token)
 
-        if not self.supabase_url:
-            logger.warning("SUPABASE_URL not set; cannot verify JWT in production mode")
+        if not self.jwt_secret and not self.supabase_url:
+            logger.warning("Neither SUPABASE_JWT_SECRET nor SUPABASE_URL set; cannot verify JWT in production mode")
             return None
 
         return self._validate_token_production(token)

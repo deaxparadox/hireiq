@@ -13,7 +13,7 @@ from supabase import Client
 import json
 import logging
 
-from graph.components.search.strategies.text_search import _extract_location
+from graph.components.search.strategies.text_search import _extract_location, _build_location_or_clause
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
@@ -36,9 +36,21 @@ async def supabase_fuzzy_match(
     thread_id: str
 ) -> List[Dict]:
     """Fuzzy match using variation -> category translation and jobs-backed retrieval."""
-    normalized_keys = filters.get("_normalized_keys", {})
-    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-    role_key = normalized_keys.get("target_role") if normalized_keys else None
+    normalized_keys = filters.get("_normalized_keys", {}) or {}
+    # CA (matches): see text_search.py. Role / industry reads need multiple
+    # key fallbacks because build_search_parameters uses `industry` and
+    # never sets `target_role`.
+    industry_key = (
+        normalized_keys.get("target_industry")
+        or filters.get("target_industry")
+        or filters.get("industry")
+    )
+    role_key = (
+        normalized_keys.get("target_role")
+        or filters.get("target_role")
+        or filters.get("role")
+        or filters.get("current_role")
+    )
     location = _extract_location(filters, normalized_keys)
 
     try:
@@ -59,13 +71,17 @@ async def supabase_fuzzy_match(
         if candidate_categories:
             jobs_q = jobs_q.overlaps("categories", list(candidate_categories))
         if onet_families:
-            jobs_q = jobs_q.in_("onet_family", onet_families)
-        if location:
-            jobs_q = jobs_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
+            # See exact_match.py: translator returns SOC code prefixes; DB
+            # stores family NAMES in onet_family and full codes in onet_code.
+            code_clauses = ",".join(
+                f"onet_code.ilike.{c}%" for c in onet_families if c
             )
+            if code_clauses:
+                jobs_q = jobs_q.or_(code_clauses)
+        if location:
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                jobs_q = jobs_q.or_(loc_clause)
 
         jobs_res = jobs_q.limit(retrieval_limit * 4).execute()
         company_ids: Set[str] = {
@@ -76,11 +92,9 @@ async def supabase_fuzzy_match(
 
         company_q = client.table("companies").select("*").in_("id", list(company_ids))
         if location:
-            company_q = company_q.or_(
-                f"location_data.cs.[{{\"city\":\"{location}\"}}],"
-                f"location_data.cs.[{{\"country\":\"{location}\"}}],"
-                f"location.ilike.%{location}%"
-            )
+            loc_clause = _build_location_or_clause(location)
+            if loc_clause:
+                company_q = company_q.or_(loc_clause)
         company_q = company_q.range(offset, offset + retrieval_limit - 1)
         result = company_q.execute()
         companies = result.data or []
