@@ -2,7 +2,7 @@
 // Quick assessment to determine power skills through scenario-based questions
 
 import React, { useState } from 'react';
-import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 // No longer persisted to profile (soft skills removed in 012 schema); assessment still runs for display
 interface PowerSkillsAssessmentProps {
@@ -367,7 +367,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
             disabled={currentQuestion === 0}
             className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             Previous
           </button>
 
@@ -386,7 +386,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
               className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
-              <ArrowRightIcon className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           )}
         </div>

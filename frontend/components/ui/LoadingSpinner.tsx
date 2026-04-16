@@ -2,7 +2,7 @@
 "use client";
 
 import React from 'react';
-import { Spinner } from './ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
 import { cn } from '@/lib/utils';
 
 interface LoadingSpinnerProps {

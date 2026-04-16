@@ -24,7 +24,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
-import { ConfirmModal } from '../ui/ConfirmModal';
+import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
 

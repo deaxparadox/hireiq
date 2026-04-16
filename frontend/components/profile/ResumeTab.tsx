@@ -3,18 +3,18 @@
 
 import React from 'react';
 import {
-  PlusIcon,
-  TrashIcon,
-  DocumentArrowUpIcon,
-  CheckCircleIcon,
-  ExclamationTriangleIcon,
-  ArrowPathIcon,
-  ArrowDownTrayIcon,
-  EyeIcon,
-  EyeSlashIcon,
-  DocumentTextIcon,
-  XMarkIcon,
-} from '@heroicons/react/24/outline';
+  Plus,
+  Trash2,
+  FileUp,
+  CheckCircle2,
+  AlertTriangle,
+  RefreshCw,
+  Download,
+  Eye,
+  EyeOff,
+  FileText,
+  X,
+} from 'lucide-react';
 import { useToast } from '../ui/Toast';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
@@ -421,7 +421,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             <div className="mb-8 overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-[var(--color-border-light)]">
               <div className="flex items-center gap-4 p-5 md:p-6">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
-                  <DocumentTextIcon className="h-6 w-6" />
+                  <FileText className="h-6 w-6" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
@@ -444,9 +444,9 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 disabled:opacity-60 shadow-sm border border-[var(--color-border)]"
                   >
                     {isDownloadingRawCv ? (
-                      <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
+                      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <ArrowDownTrayIcon className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5" />
                     )}
                     Download PDF
                   </button>
@@ -460,7 +460,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     onClick={() => setShowRawCvPreview(!showRawCvPreview)}
                     className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 shadow-sm border border-[var(--color-border)]"
                   >
-                    {showRawCvPreview ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                    {showRawCvPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     {showRawCvPreview ? 'Hide Preview' : 'View Document'}
                   </button>
                   <button
@@ -468,7 +468,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     onClick={() => fileInputRef.current?.click()}
                     className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 shadow-sm border border-[var(--color-border)]"
                   >
-                    <DocumentArrowUpIcon className="h-4 w-4 text-[var(--color-accent)]" />
+                    <FileUp className="h-4 w-4 text-[var(--color-accent)]" />
                     Upload New
                   </button>
                   <button
@@ -477,14 +477,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-[var(--color-background)] active:scale-95 shadow-sm"
                     style={{ border: '1px solid var(--color-border)' }}
                   >
-                    <ArrowDownTrayIcon className="h-4 w-4" />
+                    <Download className="h-4 w-4" />
                     Download
                   </button>
                 </div>
                 
                 {uploadStatus === 'uploading' && (
                   <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--color-accent)]">
-                    <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                     Processing new file...
                   </div>
                 )}
@@ -512,9 +512,9 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               <div className="mb-4 flex justify-center">
                 <div className="rounded-2xl p-4 transition-colors group-hover:bg-white group-hover:shadow-sm bg-[var(--color-background)]">
                   {uploadStatus === 'uploading' ? (
-                    <ArrowPathIcon className="h-8 w-8 animate-spin text-[var(--color-accent)]" />
+                    <RefreshCw className="h-8 w-8 animate-spin text-[var(--color-accent)]" />
                   ) : (
-                    <DocumentArrowUpIcon className="h-8 w-8 transition-colors group-hover:text-[var(--color-accent)] text-[var(--color-text-muted)]" />
+                    <FileUp className="h-8 w-8 transition-colors group-hover:text-[var(--color-accent)] text-[var(--color-text-muted)]" />
                   )}
                 </div>
               </div>
@@ -576,11 +576,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 border border-[var(--color-border-light)]">
               <div className="flex items-center justify-between border-b bg-[var(--color-background)]/50 px-5 py-3 border-[var(--color-border-light)]">
                 <div className="flex items-center gap-2 text-[var(--color-text-muted)]">
-                  <DocumentTextIcon className="h-4 w-4" />
+                  <FileText className="h-4 w-4" />
                   <span className="text-[11px] font-bold uppercase tracking-wider">Document Reader</span>
                 </div>
                 <button onClick={() => setShowRawCvPreview(false)} className="hover:opacity-80 text-[var(--color-text-muted)]">
-                  <XMarkIcon className="h-4 w-4" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="relative max-h-[500px] overflow-y-auto p-8 md:p-10">
@@ -625,7 +625,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
                   title="Remove"
                 >
-                  <TrashIcon className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -710,7 +710,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             onClick={addEducation}
             className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
-            <PlusIcon className="w-4 h-4" />
+            <Plus className="w-4 h-4" />
             Add Education
           </button>
         </div>
@@ -731,7 +731,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
                   title="Remove"
                 >
-                  <TrashIcon className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" />
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -815,7 +815,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             onClick={addWorkExperience}
             className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
-            <PlusIcon className="w-4 h-4" />
+            <Plus className="w-4 h-4" />
             Add Work Experience
           </button>
         </div>
@@ -840,7 +840,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 className="text-[var(--color-error)] hover:text-[var(--color-error)] p-2"
                 title="Remove"
               >
-                <TrashIcon className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" />
               </button>
             </div>
           ))}
@@ -848,7 +848,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             onClick={addQuantifiedAchievement}
             className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
-            <PlusIcon className="w-4 h-4" />
+            <Plus className="w-4 h-4" />
             Add achievement
           </button>
         </div>

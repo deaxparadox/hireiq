@@ -14,7 +14,7 @@ import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
-import { Spinner } from '../ui/ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { X } from 'lucide-react';
 

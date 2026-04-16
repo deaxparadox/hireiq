@@ -37,7 +37,7 @@ import { TrackingOverviewSkeleton } from './TrackingSkeletons';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
-import MatchesEmptyState from '../ui/MatchesEmptyState';
+import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface TrackingModalProps {

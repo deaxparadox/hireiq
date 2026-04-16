@@ -2,17 +2,17 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  DocumentTextIcon,
-  CheckBadgeIcon,
-  SparklesIcon,
-  ArrowPathIcon,
-  AcademicCapIcon,
-  ArrowTrendingUpIcon,
-  LightBulbIcon,
-  ChartBarIcon,
-  BoltIcon,
-  UserCircleIcon,
-} from '@heroicons/react/24/outline';
+  FileText,
+  BadgeCheck,
+  Sparkles,
+  RefreshCw,
+  GraduationCap,
+  TrendingUp,
+  Lightbulb,
+  BarChart3,
+  Zap,
+  UserCircle,
+} from 'lucide-react';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -422,7 +422,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="portfolio-empty">
         <div className="mb-4">
           <IconBadge tone="slate">
-            <DocumentTextIcon />
+            <FileText />
           </IconBadge>
         </div>
         <h2 className="portfolio-empty-title">Complete your profile to generate your persona</h2>
@@ -441,7 +441,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="portfolio-empty">
         <div className="mb-4">
           <IconBadge tone="violet">
-            <BoltIcon />
+            <Zap />
           </IconBadge>
         </div>
         <h2 className="portfolio-empty-title">Generate your career persona</h2>
@@ -518,11 +518,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
               <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-[var(--color-border)] px-2.5 py-1">
-                  <SparklesIcon className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4" />
                   {metadata.generation_time_ms ? `${Math.round(metadata.generation_time_ms / 1000)}s` : 'Generated'}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-[var(--color-border)] px-2.5 py-1">
-                  <DocumentTextIcon className="h-4 w-4" />
+                  <FileText className="h-4 w-4" />
                   <span className="font-semibold text-[var(--color-text-secondary)]">{filledFieldCount}</span>/{PROFILE_FIELDS.length}
                 </span>
               </div>
@@ -532,7 +532,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
             {persona.ai_verified && (
               <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] font-semibold text-emerald-800">
-                <CheckBadgeIcon className="w-5 h-5 text-emerald-600" />
+                <BadgeCheck className="w-5 h-5 text-emerald-600" />
                 <span>
                   Verified via AI Interview
                   {persona.credibility_score !== null ? (
@@ -547,7 +547,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             <SectionHeader
               icon={
                 <IconBadge tone="blue">
-                  <UserCircleIcon />
+                  <UserCircle />
                 </IconBadge>
               }
               title="Interview profile"
@@ -592,7 +592,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                       </span>
                     </div>
                     <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-100/80 p-3">
-                      <LightBulbIcon className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" aria-hidden />
+                      <Lightbulb className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" aria-hidden />
                       <p className="text-[12px] text-amber-900 leading-relaxed">{interview_profile.growth_edge.tip}</p>
                     </div>
                   </div>
@@ -632,7 +632,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             <SectionHeader
               icon={
                 <IconBadge tone="violet">
-                  <ArrowTrendingUpIcon />
+                  <TrendingUp />
                 </IconBadge>
               }
               title="Career intelligence"
@@ -733,7 +733,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             <SectionHeader
               icon={
                 <IconBadge tone="amber">
-                  <ChartBarIcon />
+                  <BarChart3 />
                 </IconBadge>
               }
               title="Labor market research"
@@ -808,7 +808,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             onClick={handleRetry}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-6 py-3 text-[14px] font-semibold shadow-sm hover:bg-emerald-700 hover:shadow-md active:scale-[0.99] transition-all cursor-pointer"
           >
-            <ArrowPathIcon className="h-5 w-5" />
+            <RefreshCw className="h-5 w-5" />
             Regenerate persona
           </button>
         </div>

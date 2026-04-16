@@ -27,10 +27,11 @@ Root cause: duplicate `genai.configure()` creates global state pollution between
 
 **Styling rules:**
 - Never use inline styles (`style=` or `style={{`) except for values impossible in Tailwind (complex gradients, dynamic transforms)
-- Use CSS variable bracket syntax: `text-[var(--color-text-primary)]`, `bg-[var(--color-accent)]`, etc.
-- All design tokens are defined in `styles/tokens.css`
+- Prefer Tailwind theme classes (`bg-primary`, `text-muted-foreground`, `bg-card`) over bracket syntax
+- Bracket syntax (`text-[var(--color-text-primary)]`) is still valid for tokens not mapped to theme classes
+- All design tokens are defined in `styles/tokens.css`, mapped in `globals.css` `@theme inline`
 - Never hardcode hex colors, pixel values for spacing/fonts/radius, or shadow values in component files
-- Never use Tailwind arbitrary values for things that have a token (write `text-[var(--color-text-muted)]` not `text-[#6B7280]`)
+- Never use Tailwind arbitrary values for things that have a token (write `text-muted-foreground` not `text-[#6B7280]`)
 
 **Component rules:**
 - Never duplicate a component that already exists — check `/components` first
@@ -97,13 +98,16 @@ backend/
 frontend/
   app/                          # Next.js App Router (pages, layouts)
   components/                   # React components
+  components/ui/                # shadcn primitives (Button, Card, Dialog, etc.)
+  components/custom-ui/         # Custom non-shadcn UI (ConfirmModal, ios-spinner, etc.)
   components/chat/              # ChatInterface, ChatInput, MessageBubble
   components/profile/           # ProfileModal, profile forms
   components/opportunities/     # Pipeline tracking, StatusDropdown
   components/companies/         # CompaniesPanel, company cards
   hooks/                        # useChat, useAuth custom hooks
+  lib/utils.ts                  # cn() helper (clsx + tailwind-merge)
   lib/debugLog.ts               # Dev-only logging (debugLog, debugError)
-  styles/tokens.css             # Design tokens (accent: #6C5CE7)
+  styles/tokens.css             # Design tokens (accent: #2589C9)
 ```
 
 ## Workflow v3 (LangGraph)
@@ -138,6 +142,24 @@ PREDICTLEADS_API_KEY=      # Company data
 LIVEKIT_API_KEY=           # Voice agent
 LIVEKIT_API_SECRET=        # Voice agent
 ```
+
+## shadcn/ui Rules
+
+- All new UI primitives must use shadcn from `/components/ui`
+- Never build a custom Button, Card, Input, Badge, Tabs, Dialog,
+  Select, Separator, Tooltip, Accordion, Dropdown Menu, or Textarea — use shadcn
+- shadcn components use Tailwind theme classes (`bg-primary`,
+  `text-muted-foreground`, etc.) — not bracket syntax
+- Extend shadcn with wrapper components when needed — don't bypass
+- Custom non-shadcn UI components live in `/components/custom-ui`
+- Source of truth for colors: `styles/tokens.css` -> mapped in `globals.css` `@theme inline`
+- `lib/utils.ts` has `cn()` (clsx + tailwind-merge) — use it for all class merging
+
+## Icons
+
+- Use `lucide-react` for all icons — no other icon library
+- Never add `@heroicons/react`, `react-icons`, or other icon packages
+- shadcn config: `frontend/components.json`
 
 ## Module-Specific Docs
 

@@ -6,7 +6,7 @@ import BreadcrumbsMenu from './BreadcrumbsMenu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
 import { useChat } from '../../hooks/useChat';
 import { useToast } from '../ui/Toast';
-import { ConfirmModal } from '../ui/ConfirmModal';
+import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 
 interface MessageActionsProps {

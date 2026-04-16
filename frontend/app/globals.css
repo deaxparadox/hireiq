@@ -12,16 +12,111 @@
 @import "../styles/landing.css";
 
 /* Tailwind v4 Theme Integration - expose CSS variables to Tailwind utilities */
+/* shadcn semantic tokens + all project tokens from tokens.css */
 @theme inline {
-  --color-primary: var(--color-text-primary);
-  --color-secondary: var(--color-text-secondary);
-  --color-accent: var(--color-accent);
+  /* ── shadcn semantic colors ── */
   --color-background: var(--color-background);
+  --color-foreground: var(--color-text-primary);
+  --color-card: var(--color-card);
+  --color-card-foreground: var(--color-text-primary);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-text-primary);
+  --color-primary: var(--color-accent);
+  --color-primary-foreground: var(--color-text-inverse);
+  --color-secondary: #F5F5F5;
+  --color-secondary-foreground: var(--color-text-primary);
+  --color-muted: var(--color-border-light);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-accent: var(--color-accent-subtle);
+  --color-accent-foreground: var(--color-text-primary);
+  --color-destructive: var(--color-error);
+  --color-destructive-foreground: var(--color-text-inverse);
   --color-border: var(--color-border);
+  --color-input: var(--color-border);
+  --color-ring: var(--color-accent);
   --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+
+  /* ── Project surface colors ── */
+  --color-surface-card: var(--color-card);
+  --color-surface-border-light: var(--color-border-light);
+  --color-surface-divider: var(--color-divider);
+
+  /* ── Project text colors ── */
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-inverse: var(--color-text-inverse);
+
+  /* ── Project accent colors ── */
+  --color-accent-base: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-light: var(--color-accent-light);
+  --color-accent-subtle: var(--color-accent-subtle);
+
+  /* ── Gradient colors ── */
+  --color-bg-gradient-start: var(--color-bg-gradient-start);
+  --color-bg-gradient-mid: var(--color-bg-gradient-mid);
+  --color-bg-gradient-end: var(--color-bg-gradient-end);
+
+  /* ── Semantic status colors ── */
+  --color-success-light: var(--color-success-light);
+  --color-success-dark: var(--color-success-dark);
   --color-error: var(--color-error);
-  --font-family-system: var(--font-family);
-  --font-serif: var(--font-family-serif);
-  /* Align Tailwind font-sans with Figtree when --font-figtree is set on html */
+  --color-error-light: var(--color-error-light);
+  --color-warning-light: var(--color-warning-light);
+  --color-warning-dark: var(--color-warning-dark);
+
+  /* ── Auth page colors ── */
+  --color-auth-bg: var(--auth-bg);
+  --color-auth-card-shadow: var(--auth-card-shadow);
+  --color-auth-border: var(--auth-border);
+  --color-auth-heading: var(--auth-heading);
+  --color-auth-body: var(--auth-body);
+  --color-auth-muted: var(--auth-muted);
+  --color-auth-info-bg: var(--auth-info-bg);
+  --color-auth-info-border: var(--auth-info-border);
+
+  /* ── Landing page colors ── */
+  --color-landing-bg: var(--landing-bg);
+  --color-landing-bg-card: var(--landing-bg-card);
+  --color-landing-text: var(--landing-text);
+  --color-landing-text-muted: var(--landing-text-muted);
+  --color-landing-text-tertiary: var(--landing-text-tertiary);
+  --color-landing-accent: var(--landing-accent);
+  --color-landing-accent-light: var(--landing-accent-light);
+  --color-landing-border: var(--landing-border);
+  --color-landing-border-light: var(--landing-border-light);
+  --color-landing-cta-bg: var(--landing-cta-bg);
+  --color-landing-cta-text: var(--landing-cta-text);
+  --color-landing-footer-text: var(--landing-footer-text);
+  --color-landing-bg-blue: var(--landing-bg-blue);
+  --color-landing-bg-warm: var(--landing-bg-warm);
+  --color-landing-gradient-end: var(--landing-gradient-end);
+
+  /* ── Typography ── */
   --font-sans: var(--font-family);
+  --font-serif: var(--font-family-serif);
+  --font-family-system: var(--font-family);
+  --font-family-card: var(--font-family-card);
+  --font-family-landing-serif: var(--landing-serif);
+  --font-family-landing-sans: var(--landing-sans);
+  --text-xs: var(--font-size-xs);
+  --text-sm: var(--font-size-sm);
+  --text-base: var(--font-size-base);
+  --text-lg: var(--font-size-lg);
+  --text-xl: var(--font-size-xl);
+  --text-2xl: var(--font-size-2xl);
+  --text-3xl: var(--font-size-3xl);
+
+  /* ── Shadows ── */
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  /* ── Border radius ── */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
 }

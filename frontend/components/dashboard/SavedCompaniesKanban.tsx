@@ -7,7 +7,7 @@ import { Search, X, Building2, ChevronLeft, PanelLeftClose, Sparkles, User, Mess
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
-import { ConfirmModal } from '../ui/ConfirmModal';
+import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import KanbanCompanyList from './KanbanCompanyList';
 import KanbanNetworkingPanel from './KanbanNetworkingPanel';
 import ApplicationMaterialsModal from './ApplicationMaterialsModal';
@@ -19,7 +19,7 @@ import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import type { SavedCompany } from '../opportunities/mappers';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import MatchesEmptyState from '../ui/MatchesEmptyState';
+import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';

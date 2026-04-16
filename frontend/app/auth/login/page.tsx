@@ -10,7 +10,7 @@ import { syncBackendSessionCookie } from '@/lib/authSession';
 import { BACKEND_URL } from '@/lib/config';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
-import { Spinner } from '@/components/ui/ios-spinner';
+import { Spinner } from '@/components/custom-ui/ios-spinner';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 import AuthPageShell from '@/components/auth/AuthPageShell';
 

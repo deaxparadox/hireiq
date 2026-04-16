@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
-import { ConfirmModal } from '../ui/ConfirmModal';
+import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { ReminderListSkeleton } from './TrackingSkeletons';

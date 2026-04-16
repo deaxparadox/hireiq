@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { Eye, EyeOff, LockIcon, CheckCircle2 } from 'lucide-react';
-import { Spinner } from '@/components/ui/ios-spinner';
+import { Spinner } from '@/components/custom-ui/ios-spinner';
 import AuthPageShell from '@/components/auth/AuthPageShell';
 
 function SignupSuccessIllustration() {

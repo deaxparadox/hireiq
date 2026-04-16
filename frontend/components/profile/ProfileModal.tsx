@@ -4,8 +4,8 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { XMarkIcon } from '@heroicons/react/24/outline';
 import {
+  X,
   UserCircle,
   Lock,
   Mic,
@@ -26,13 +26,13 @@ import { useAuth } from '../../hooks/useAuth';
 import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
 import { debugLog, debugError } from '../../lib/debugLog';
-import { Spinner } from '../ui/ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
 import { trackEvent } from '@/lib/analytics';
 import type { ProfileData } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { useAkira } from '@/contexts/AkiraContext';
-import MatchesEmptyState from '../ui/MatchesEmptyState';
+import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 import {
   canProceedToMatches as canProfileProceedToMatches,
   getMissingMatchFieldDetails,
@@ -178,7 +178,7 @@ const TagsInput = ({
         <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full text-[13px] font-semibold tracking-wide">
           {tag}
           <button type="button" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors">
-            <XMarkIcon className="w-3.5 h-3.5" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </span>
       ))}
@@ -802,7 +802,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
         {!embedInPage && (
           <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
-            <XMarkIcon className="w-5 h-5" />
+            <X className="w-5 h-5" />
           </button>
         )}
       </header>

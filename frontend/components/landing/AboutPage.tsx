@@ -6,8 +6,8 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/hooks/useAuth';
 import LandingLayout from './LandingLayout';
 import { fadeIn } from './data/landingData';
-import { LandingAccordionItem } from '../ui/interactive-image-accordion';
-import { VerticalSteps } from '../ui/vertical-steps';
+import { LandingAccordionItem } from '../custom-ui/interactive-image-accordion';
+import { VerticalSteps } from '../custom-ui/vertical-steps';
 
 const TRAJECTRY_ADVANTAGES = [
   {

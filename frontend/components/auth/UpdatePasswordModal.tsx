@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { Spinner } from '../ui/ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
 import AuthModalShell from './AuthModalShell';
 
 interface UpdatePasswordModalProps {
