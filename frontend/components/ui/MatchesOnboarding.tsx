@@ -42,9 +42,8 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
           </div>
           
           <div>
-            <h3 
-              className="font-bold text-gray-900 mb-1 text-[17px] tracking-tight"
-              style={{ fontFamily: 'var(--font-family-card)' }}
+            <h3
+              className="font-bold text-gray-900 mb-1 text-[17px] tracking-tight font-card"
             >
               Your Top Matches
             </h3>

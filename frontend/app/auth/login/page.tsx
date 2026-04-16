@@ -85,31 +85,31 @@ function LoginContent() {
   return (
     <AuthPageShell>
         <div className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
-        
+
         {/* Title and Subheading */}
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
              <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
-                <Image 
-                  src="/akira.png" 
-                  alt="Akira" 
-                  width={64} 
+                <Image
+                  src="/akira.png"
+                  alt="Akira"
+                  width={64}
                   height={64}
                   className="object-cover"
                 />
              </div>
           </div>
-          <h1 className="text-[32px] font-bold text-[#1a1a1a] mb-3 tracking-tight">
+          <h1 className="text-[32px] font-bold mb-3 tracking-tight" style={{ color: 'var(--auth-heading)' }}>
             Welcome back
           </h1>
-          <p className="text-[15px] text-[#444444] font-medium max-w-[400px] mx-auto leading-relaxed px-4">
+          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed px-4" style={{ color: 'var(--auth-body)' }}>
             Sign in to view your latest matches and continue your conversations with Trajectry.
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="w-full bg-white rounded-[32px] p-6 md:p-10 shadow-[0_8px_40px_rgba(0,0,0,0.08)] border border-[#f0f0f0]">
-          
+        <div className="auth-card w-full p-6 md:p-10">
+
           {isEmailConfirmed && (
             <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-semibold text-center">
               Email confirmed! Please sign in to continue.
@@ -117,7 +117,7 @@ function LoginContent() {
           )}
 
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-semibold text-center">
+            <div className="auth-error mb-6 text-center">
               {error}
             </div>
           )}
@@ -133,7 +133,7 @@ function LoginContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#0A66C2]/20 focus:border-[#0A66C2] transition-all text-[15px] font-medium placeholder:text-gray-400"
+                  className="auth-input placeholder:text-gray-400"
                   required
                 />
               </div>
@@ -147,7 +147,7 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full px-5 py-3.5 bg-white border border-[#E5E5E5] rounded-xl focus:ring-2 focus:ring-[#2589C9]/20 focus:border-[#2589C9] transition-all text-[15px] font-medium placeholder:text-gray-400"
+                  className="auth-input placeholder:text-gray-400"
                   required
                 />
                 <button
@@ -164,7 +164,8 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => setIsForgotPasswordOpen(true)}
-                  className="text-[13px] font-bold text-[#2589C9] hover:underline underline-offset-4"
+                  className="text-[13px] font-bold hover:underline underline-offset-4"
+                  style={{ color: 'var(--color-accent)' }}
                 >
                   Forgot password?
                 </button>
@@ -174,16 +175,16 @@ function LoginContent() {
             <button
               type="submit"
               disabled={isSubmitting || !email || !password}
-              className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[16px] transition-all shadow-sm active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2 mt-2"
+              className="auth-btn-primary flex items-center justify-center gap-2 mt-2"
             >
               {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
             </button>
           </form>
 
-          <div className="mt-8 pt-8 border-t border-[#f0f0f0] text-center">
-             <p className="text-[14px] text-[#444444]">
+          <div className="auth-footer-divider mt-8 pt-8 text-center">
+             <p className="text-[14px]" style={{ color: 'var(--auth-body)' }}>
                Don't have an account?{' '}
-               <Link href="/auth/signup" className="text-[#2589C9] font-bold hover:underline">
+               <Link href="/auth/signup" className="font-bold hover:underline" style={{ color: 'var(--color-accent)' }}>
                  Create profile
                </Link>
              </p>
@@ -210,7 +211,7 @@ function LoginContent() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center"><Spinner /></div>}>
+    <Suspense fallback={<div className="auth-bg min-h-screen flex items-center justify-center"><Spinner /></div>}>
       <LoginContent />
     </Suspense>
   );

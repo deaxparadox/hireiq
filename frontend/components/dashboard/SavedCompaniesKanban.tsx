@@ -19,6 +19,7 @@ import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import type { SavedCompany } from '../opportunities/mappers';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import MatchesEmptyState from '../ui/MatchesEmptyState';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
@@ -690,9 +691,8 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
           <div className="flex items-center gap-3">
             <h1 className="section-header-title">Shortlist</h1>
             {session?.access_token && (
-              <span 
-                className="px-2.5 py-0.5 rounded-full bg-[var(--color-accent-subtle)] text-[var(--color-accent)] text-[11px] font-bold tabular-nums mt-0.5 ring-1 ring-[var(--color-accent)]/10" 
-                style={{ fontFamily: 'var(--font-family-card)' }}
+              <span
+                className="px-2.5 py-0.5 rounded-full bg-[var(--color-accent-subtle)] text-[var(--color-accent)] text-[11px] font-bold tabular-nums mt-0.5 ring-1 ring-[var(--color-accent)]/10 font-card"
               >
                 {filteredCompanies.length} / {companies.length}
               </span>
@@ -747,40 +747,13 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
         ) : !session?.access_token ? (
           <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
             <div className="w-full max-w-2xl animate-fade-in-up">
-              <div
-                className="rounded-2xl p-8 text-center"
-              >
-                <h3 className="landing-heading-explore empty-state-heading mb-3">
-                  Build your dream career pipeline
-                </h3>
-
-                <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
-                  Save companies and jobs you're interested in, then track your progress from initial outreach to the final offer.
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <button
-                    onClick={handleSignUp}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
-                    style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-family-card)' }}
-                  >
-                    <User className="w-4 h-4" />
-                    Sign up
-                  </button>
-                  <button
-                    onClick={handleExplore}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
-                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    Explore
-                  </button>
-                </div>
-
-                <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
-                  No credit card · 2 min setup
-                </p>
-              </div>
+              <MatchesEmptyState
+                title="Build your dream career pipeline"
+                description="Save companies and jobs you're interested in, then track your progress from initial outreach to the final offer."
+                showGhostCards={false}
+                onSignUp={handleSignUp}
+                onExplore={handleExplore}
+              />
             </div>
           </div>
         ) : (

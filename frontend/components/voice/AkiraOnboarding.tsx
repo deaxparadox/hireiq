@@ -261,8 +261,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
                 </div>
                 <span
-                  className="text-[11px] font-bold uppercase tracking-[0.15em] text-red-500"
-                  style={{ fontFamily: "var(--font-family-card)" }}
+                  className="text-[11px] font-bold uppercase tracking-[0.15em] text-red-500 font-card"
                 >
                   Live • Connected to Akira
                 </span>

@@ -1,6 +1,9 @@
 /* frontend/styles/utilities.css */
 /* Utility classes, responsive design, and accessibility */
 
+/* ========== TYPOGRAPHY ========== */
+.font-card { font-family: var(--font-family-card); }
+
 /* ========== LAYOUT UTILITIES ========== */
 .layout-background {
   background-color: var(--landing-bg);
@@ -65,6 +68,126 @@
   .section-header-title {
     font-size: 1.125rem;
   }
+}
+
+/* ========== AUTH PAGES ========== */
+.auth-bg {
+  background-color: var(--auth-bg);
+}
+
+.auth-card {
+  background-color: white;
+  border-radius: 32px;
+  box-shadow: var(--auth-card-shadow);
+  border: 1px solid var(--auth-border);
+}
+
+.auth-input {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  background-color: white;
+  border: 1px solid #E5E5E5;
+  border-radius: 0.75rem;
+  transition: all 150ms;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.auth-input:focus {
+  outline: none;
+  ring: 2px;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px rgba(37, 137, 201, 0.2);
+}
+
+.auth-btn-primary {
+  width: 100%;
+  padding: 1rem 0;
+  background-color: var(--color-accent);
+  color: white;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  font-size: 16px;
+  transition: all 150ms;
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-btn-primary:hover {
+  background-color: var(--color-accent-hover);
+}
+
+.auth-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.auth-btn-primary:disabled {
+  opacity: 0.5;
+}
+
+.auth-error {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background-color: rgb(254 242 242);
+  border: 1px solid rgb(254 226 226);
+  color: rgb(220 38 38);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.auth-info-box {
+  padding: 1rem;
+  border-radius: 1rem;
+  background-color: var(--auth-info-bg);
+  border: 1px solid var(--auth-info-border);
+}
+
+.auth-footer-divider {
+  border-top: 1px solid var(--auth-border);
+}
+
+/* ========== ERROR / STATUS PAGES ========== */
+.error-page {
+  background: linear-gradient(180deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-mid) 50%, var(--color-bg-gradient-end) 100%);
+  font-family: var(--font-family);
+}
+
+.error-code {
+  color: var(--color-accent);
+  font-family: var(--font-family-serif);
+  line-height: 1;
+}
+
+.error-label {
+  color: var(--color-text-muted);
+}
+
+.error-heading {
+  color: var(--color-text-primary);
+  font-family: var(--font-family-serif);
+  line-height: 1.25;
+}
+
+.error-body {
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+.error-divider {
+  background-color: var(--color-border);
+}
+
+.error-btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-text-inverse);
+}
+
+.error-btn-secondary {
+  color: var(--color-text-secondary);
+}
+
+.error-icon {
+  background-color: var(--color-error-light);
+  color: var(--color-error);
 }
 
 /* ========== ACCESSIBILITY ========== */

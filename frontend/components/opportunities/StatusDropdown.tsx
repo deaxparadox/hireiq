@@ -157,13 +157,12 @@ export default function StatusDropdown({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         className={`
-          flex items-center rounded-full border font-bold transition-all
+          flex items-center rounded-full border font-bold transition-all font-card
           ${sizeClasses}
           ${config.bgColor} ${config.color} ${config.borderColor}
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-sm active:scale-95 cursor-pointer'}
         `}
-        style={{ 
-          fontFamily: 'var(--font-family-card)',
+        style={{
           transform: size === 'xs' ? 'scale(0.8)' : size === 'sm' ? 'scale(0.9)' : undefined,
           transformOrigin: 'right center'
         }}

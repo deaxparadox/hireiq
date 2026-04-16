@@ -274,15 +274,13 @@ export default function OpportunityCard({
               <div className="flex items-center gap-3 flex-wrap">
                 {contactedAt && (
                   <div className="flex flex-col">
-                    <span 
-                      className="font-bold uppercase tracking-wider text-[10px] text-violet-400 mb-0.5"
-                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    <span
+                      className="font-bold uppercase tracking-wider text-[10px] text-violet-400 mb-0.5 font-card"
                     >
                       Contacted
                     </span>
-                    <span 
-                      className="text-[12px] text-violet-700 font-semibold"
-                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    <span
+                      className="text-[12px] text-violet-700 font-semibold font-card"
                     >
                       {new Date(contactedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
@@ -290,15 +288,13 @@ export default function OpportunityCard({
                 )}
                 {appliedAt && (
                   <div className="flex flex-col border-l border-gray-100 pl-3">
-                    <span 
-                      className="font-bold uppercase tracking-wider text-[10px] text-blue-400 mb-0.5"
-                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    <span
+                      className="font-bold uppercase tracking-wider text-[10px] text-blue-400 mb-0.5 font-card"
                     >
                       Applied
                     </span>
-                    <span 
-                      className="text-[12px] text-blue-700 font-semibold"
-                      style={{ fontFamily: 'var(--font-family-card)' }}
+                    <span
+                      className="text-[12px] text-blue-700 font-semibold font-card"
                     >
                       {new Date(appliedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>
@@ -311,7 +307,7 @@ export default function OpportunityCard({
             <div className={`flex items-center justify-between opacity-80 ${compact ? 'text-[10px]' : 'text-[12px]'}`}>
               <div className="flex items-center gap-1.5 text-gray-400 font-medium">
                 <Calendar className="w-3.5 h-3.5" />
-                <span style={{ fontFamily: 'var(--font-family-card)' }}>
+                <span className="font-card">
                   {savedDate ? `Added ${new Date(savedDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Added recently'}
                 </span>
               </div>
@@ -321,8 +317,7 @@ export default function OpportunityCard({
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="flex items-center gap-1.5 text-blue-500 hover:text-blue-600 font-bold transition-colors group/link"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                  className="flex items-center gap-1.5 text-blue-500 hover:text-blue-600 font-bold transition-colors group/link font-card"
                 >
                   <span className="group-hover/link:underline underline-offset-2">Visit Website</span>
                   <ExternalLink className="w-3 h-3" />

@@ -249,16 +249,14 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         <div className="flex items-center gap-1.5 opacity-70">
           <Bell className="h-3.5 w-3.5 text-gray-400" />
           <span 
-            className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
-            style={{ fontFamily: 'var(--font-family-card)' }}
+            className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
           >
             Reminders
           </span>
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-[var(--color-accent)] text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider"
-          style={{ fontFamily: 'var(--font-family-card)' }}
+          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-[var(--color-accent)] text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider font-card"
         >
           <Plus className="w-4 h-4" />
           New Reminder
@@ -283,16 +281,15 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mb-6 shadow-inner">
             <Bell className="w-8 h-8 text-[var(--color-accent)]" />
           </div>
-          <h3 className="text-[16px] font-bold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+          <h3 className="text-[16px] font-bold text-[var(--color-text-primary)] mb-2 font-card">
             No reminders yet
           </h3>
-          <p className="text-sm text-[var(--color-text-muted)] max-w-xs leading-relaxed mb-6" style={{ fontFamily: 'var(--font-family-card)' }}>
+          <p className="text-sm text-[var(--color-text-muted)] max-w-xs leading-relaxed mb-6 font-card">
             Set reminders to follow up with recruiters, prepare for interviews, and never miss a deadline.
           </p>
           <button
             onClick={openCreateModal}
-            className="px-[18px] py-[9px] bg-[var(--color-accent)] cursor-pointer text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider"
-            style={{ fontFamily: 'var(--font-family-card)' }}
+            className="px-[18px] py-[9px] bg-[var(--color-accent)] cursor-pointer text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card"
           >
             Create Your First Reminder
           </button>
@@ -304,9 +301,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
             <div>
               <div className="flex items-center gap-1.5 mb-4 opacity-100">
                 <AlertCircle className="h-3.5 w-3.5 text-red-500" />
-                <span 
-                  className="font-bold uppercase tracking-wider text-red-600 text-[12px]"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                <span
+                  className="font-bold uppercase tracking-wider text-red-600 text-[12px] font-card"
                 >
                   Overdue ({overdueReminders.length})
                 </span>
@@ -336,9 +332,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
             <div>
               <div className="flex items-center gap-1.5 mb-4 opacity-70">
                 <Clock className="h-3.5 w-3.5 text-gray-400" />
-                <span 
-                  className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                <span
+                  className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
                 >
                   Upcoming ({upcomingReminders.length})
                 </span>
@@ -370,7 +365,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[200] animate-fadeIn">
           <div className="bg-white rounded-[20px] w-full max-w-md mx-4 shadow-2xl overflow-hidden animate-modalScaleIn">
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
-              <h2 className="text-[18px] font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+              <h2 className="text-[18px] font-bold text-[var(--color-text-primary)] font-card">
                 {editingReminder ? 'Edit Reminder' : 'New Reminder'}
               </h2>
               <button
@@ -388,7 +383,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
             <div className="p-6 space-y-5">
               {/* Title */}
               <div>
-                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Title *
                 </label>
                 <input
@@ -396,22 +391,20 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g., Follow up with recruiter"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm font-card"
                 />
               </div>
 
               {/* Type */}
               <div>
-                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Type
                 </label>
                 <div className="relative">
                   <select
                     value={formType}
                     onChange={(e) => setFormType(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm appearance-none bg-white"
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm appearance-none bg-white font-card"
                   >
                     {REMINDER_TYPES.map((type) => (
                       <option key={type.value} value={type.value}>
@@ -426,34 +419,32 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
               {/* Due Date & Time */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Date *
                   </label>
                   <input
                     type="date"
                     value={formDueDate}
                     onChange={(e) => setFormDueDate(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm"
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm font-card"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Time
                   </label>
                   <input
                     type="time"
                     value={formDueTime}
                     onChange={(e) => setFormDueTime(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm"
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm font-card"
                   />
                 </div>
               </div>
 
               {/* Note */}
               <div>
-                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Note (optional)
                 </label>
                 <textarea
@@ -461,8 +452,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   onChange={(e) => setFormNote(e.target.value)}
                   placeholder="Additional details..."
                   rows={3}
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm resize-none"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm resize-none font-card"
                 />
               </div>
             </div>
@@ -473,16 +463,14 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-gray-500 hover:text-gray-700 transition-colors"
-                style={{ fontFamily: 'var(--font-family-card)' }}
+                className="px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-gray-500 hover:text-gray-700 transition-colors font-card"
               >
                 Cancel
               </button>
               <button
                 onClick={handleCreate}
                 disabled={!formTitle || !formDueDate || formSubmitting}
-                className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-[13px] font-bold uppercase tracking-wider"
-                style={{ fontFamily: 'var(--font-family-card)' }}
+                className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-[13px] font-bold uppercase tracking-wider font-card"
               >
                 {formSubmitting ? 'Creating...' : 'Create Reminder'}
               </button>
@@ -556,7 +544,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <p className="text-[14px] font-bold text-[var(--color-text-primary)] leading-snug" style={{ fontFamily: 'var(--font-family-card)' }}>
+          <p className="text-[14px] font-bold text-[var(--color-text-primary)] leading-snug font-card">
             {reminder.title}
           </p>
 
@@ -566,9 +554,8 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
             </span>
 
             {reminder.company_name && (
-              <span 
-                className="text-[11px] font-bold uppercase tracking-tight text-[var(--color-text-muted)] opacity-70"
-                style={{ fontFamily: 'var(--font-family-card)' }}
+              <span
+                className="text-[11px] font-bold uppercase tracking-tight text-[var(--color-text-muted)] opacity-70 font-card"
               >
                 {reminder.company_name}
               </span>
@@ -576,7 +563,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
           </div>
 
           {reminder.note && (
-            <p className="text-[12px] text-[var(--color-text-muted)] mt-1.5 line-clamp-2 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+            <p className="text-[12px] text-[var(--color-text-muted)] mt-1.5 line-clamp-2 leading-relaxed font-card">
               {reminder.note}
             </p>
           )}
@@ -615,8 +602,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
                     <button
                       key={option.hours}
                       onClick={() => onSnooze(reminder.id, option.hours)}
-                      className="w-full px-4 py-2 text-left text-[13px] font-medium text-gray-600 hover:bg-[var(--color-background)] hover:text-[var(--color-accent)] transition-colors"
-                      style={{ fontFamily: 'var(--font-family-card)' }}
+                      className="w-full px-4 py-2 text-left text-[13px] font-medium text-gray-600 hover:bg-[var(--color-background)] hover:text-[var(--color-accent)] transition-colors font-card"
                     >
                       {option.label}
                     </button>
@@ -644,8 +630,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
                 <div className="absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-xl border border-gray-100 z-20 py-1 animate-dropdownSlideIn">
                   <button
                     onClick={() => onDelete(reminder.id)}
-                    className="w-full px-4 py-2 text-left text-[13px] font-bold text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                    className="w-full px-4 py-2 text-left text-[13px] font-bold text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2 font-card"
                   >
                     <Trash2 className="w-4 h-4" />
                     Delete

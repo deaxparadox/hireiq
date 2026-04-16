@@ -81,10 +81,10 @@ export default function OpportunityDetailsSection({
             e.stopPropagation();
             onToggle();
           }}
-          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-gray-200 bg-white 
-    shadow-sm hover:shadow transition-all duration-200 group z-10
+          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-gray-200 bg-white
+    shadow-sm hover:shadow transition-all duration-200 group z-10 font-card
     ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
-          style={{ fontFamily: 'var(--font-family-card)', letterSpacing: '0.04em' }}
+          style={{ letterSpacing: '0.04em' }}
         >
           <span className="font-medium text-gray-600 group-hover:text-[var(--color-accent)] transition-colors cursor-pointer">
             {isExpanded ? 'Less' : 'View Insights'}
@@ -112,15 +112,13 @@ export default function OpportunityDetailsSection({
                 <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
                   <Users className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
                   <span
-                    className={`font-bold uppercase tracking-wider text-gray-500 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                    className={`font-bold uppercase tracking-wider text-gray-500 font-card ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                   >
                     Similar roles
                   </span>
                 </div>
                 <p
-                  className={`text-gray-600 leading-relaxed ${compact ? 'text-[11px]' : 'text-[13px]'}`}
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                  className={`text-gray-600 leading-relaxed font-card ${compact ? 'text-[11px]' : 'text-[13px]'}`}
                 >
                   {company.career_intelligence.career_paths.slice(0, 3).join(', ')}
                 </p>
@@ -138,16 +136,14 @@ export default function OpportunityDetailsSection({
                 >
                   <div className="flex items-center gap-1.5 mb-2.5 opacity-60">
                     <span
-                      className={`font-bold uppercase tracking-wider text-gray-500 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
-                      style={{ fontFamily: 'var(--font-family-card)' }}
+                      className={`font-bold uppercase tracking-wider text-gray-500 font-card ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                     >
                       Spotlight Role
                     </span>
                   </div>
 
                   <p
-                    className={`font-bold text-gray-900 mb-1 leading-snug tracking-tight ${compact ? 'text-[14px]' : 'text-[15px]'}`}
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                    className={`font-bold text-gray-900 mb-1 leading-snug tracking-tight font-card ${compact ? 'text-[14px]' : 'text-[15px]'}`}
                   >
                     {cleanJobTitle(company.featured_job.title)}
                   </p>

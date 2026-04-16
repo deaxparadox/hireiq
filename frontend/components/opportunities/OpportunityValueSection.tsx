@@ -62,19 +62,17 @@ export default function OpportunityValueSection({
               {!hideValueHeadings && (
                 <div className={`flex items-center gap-1.5 mb-1.5 opacity-80 ${compact ? 'mb-1' : 'mb-2'}`}>
                   <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
-                  <span 
-                    className={`font-bold uppercase tracking-wider text-gray-500 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
-                    style={{ fontFamily: 'var(--font-family-card)' }}
+                  <span
+                    className={`font-bold uppercase tracking-wider text-gray-500 font-card ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                   >
                     Why you match
                   </span>
                 </div>
               )}
               <p
-                className={`text-gray-800 font-medium leading-relaxed ${
+                className={`text-gray-800 font-medium leading-relaxed font-card ${
                   compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
                 }`}
-                style={{ fontFamily: 'var(--font-family-card)' }}
               >
                 {whyYouFit}
               </p>
@@ -93,16 +91,15 @@ export default function OpportunityValueSection({
           {!hideValueHeadings && (
             <div className={`flex items-center gap-1.5 opacity-60 ${compact ? 'mb-1' : 'mb-1.5'}`}>
               <FileText className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} text-gray-400`} />
-              <span 
-                className={`font-bold uppercase tracking-wider text-gray-600 ${compact ? 'text-[12px]' : 'text-[12px]'}`}
-                style={{ fontFamily: 'var(--font-family-card)' }}
+              <span
+                className={`font-bold uppercase tracking-wider text-gray-600 font-card ${compact ? 'text-[12px]' : 'text-[12px]'}`}
               >
                 Description
               </span>
             </div>
           )}
           <p
-            className={`text-gray-600 leading-relaxed overflow-hidden ${
+            className={`text-gray-600 leading-relaxed overflow-hidden font-card ${
               compact
                 ? `text-[12px] ${
                     !isExpanded
@@ -113,8 +110,7 @@ export default function OpportunityValueSection({
                   }`
                 : `text-[13px] ${!isExpanded ? 'line-clamp-3' : ''}`
             }`}
-            style={{ 
-              fontFamily: 'var(--font-family-card)',
+            style={{
               display: !isExpanded ? '-webkit-box' : 'block',
               WebkitLineClamp: !isExpanded ? (compact ? (showMatchReasonsProminent && whyYouFit ? 1 : 2) : 3) : 'none',
               WebkitBoxOrient: 'vertical'
@@ -130,16 +126,14 @@ export default function OpportunityValueSection({
         <div className={`pt-3 border-t border-gray-100 ${compact ? 'mt-3' : 'mt-4'}`}>
           <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
-            <span 
-              className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
-              style={{ fontFamily: 'var(--font-family-card)' }}
+            <span
+              className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
             >
               Why you'd fit
             </span>
           </div>
-          <p 
-            className="text-[13px] text-gray-700 leading-relaxed"
-            style={{ fontFamily: 'var(--font-family-card)' }}
+          <p
+            className="text-[13px] text-gray-700 leading-relaxed font-card"
           >
             {whyYouFit}
           </p>
@@ -151,16 +145,14 @@ export default function OpportunityValueSection({
         <div className="pt-3 border-t border-gray-100 mt-4">
           <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
-            <span 
-              className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
-              style={{ fontFamily: 'var(--font-family-card)' }}
+            <span
+              className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
             >
               Why this works
             </span>
           </div>
-          <p 
-            className="text-[13px] text-gray-700 leading-relaxed"
-            style={{ fontFamily: 'var(--font-family-card)' }}
+          <p
+            className="text-[13px] text-gray-700 leading-relaxed font-card"
           >
             {whyThisWorks}
           </p>
@@ -172,9 +164,8 @@ export default function OpportunityValueSection({
         <div className="pt-3 border-t border-gray-100 mt-4">
           <div className="flex items-center gap-1.5 mb-3 opacity-80">
             <Target className="w-3.5 h-3.5 text-amber-600" />
-            <span 
-              className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
-              style={{ fontFamily: 'var(--font-family-card)' }}
+            <span
+              className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
             >
               Strategic Advice
             </span>
@@ -185,9 +176,8 @@ export default function OpportunityValueSection({
                 <span className="flex-shrink-0 w-5 h-5 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-500 mt-0.5 shadow-sm">
                   {index + 1}
                 </span>
-                <p 
-                  className="flex-1 text-[12px] text-gray-700 leading-relaxed"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                <p
+                  className="flex-1 text-[12px] text-gray-700 leading-relaxed font-card"
                 >
                   {cleanAdvice(advice)}
                 </p>

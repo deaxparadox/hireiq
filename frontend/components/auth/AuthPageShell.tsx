@@ -9,7 +9,7 @@ interface AuthPageShellProps {
 
 export default function AuthPageShell({ children }: AuthPageShellProps) {
   return (
-    <div className="min-h-screen w-full flex flex-col" style={{ backgroundColor: '#FAFAFA' }}>
+    <div className="auth-bg min-h-screen w-full flex flex-col">
       <header
         className="sticky top-0 z-50 flex items-center justify-between"
         style={{

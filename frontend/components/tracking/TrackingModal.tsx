@@ -37,6 +37,7 @@ import { TrackingOverviewSkeleton } from './TrackingSkeletons';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
+import MatchesEmptyState from '../ui/MatchesEmptyState';
 import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface TrackingModalProps {
@@ -233,40 +234,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         {!session?.access_token ? (
           <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
             <div className="w-full max-w-2xl animate-fade-in-up">
-              <div 
-                className="rounded-2xl p-8 text-center" 
-              >
-                <h3 className="landing-heading-explore empty-state-heading mb-3">
-                  Track your job search
-                </h3>
-                
-                <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
-                  Sign up to track activities, set reminders, and see progress from initial outreach to the final offer.
-                </p>
-                
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <button
-                    onClick={() => { onClose(); onNavigateToAuth?.(); }}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
-                    style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-family-card)' }}
-                  >
-                    <User className="w-4 h-4" />
-                    Sign up
-                  </button>
-                  <button
-                    onClick={() => { onClose(); onNewChat?.(); }}
-                    className="inline-flex items-center cursor-pointer justify-center gap-2 px-[10px] py-[10px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
-                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}
-                  >
-                    <MessageSquare className="w-4 h-4" />
-                    Explore
-                  </button>
-                </div>
-                
-                <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
-                  No credit card · 2 min setup
-                </p>
-              </div>
+              <MatchesEmptyState
+                title="Track your job search"
+                description="Sign up to track activities, set reminders, and see progress from initial outreach to the final offer."
+                showGhostCards={false}
+                onSignUp={() => { onClose(); onNavigateToAuth?.(); }}
+                onExplore={() => { onClose(); onNewChat?.(); }}
+              />
             </div>
           </div>
         ) : loading ? (
@@ -304,10 +278,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Companies
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.total_companies_saved}
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Saved</p>
@@ -332,10 +306,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Applications
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.applications_submitted}
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Submitted</p>
@@ -360,10 +334,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Activity
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.activities_this_week}
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">This week</p>
@@ -390,10 +364,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Reminders
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.pending_reminders}
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">
@@ -440,8 +414,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                             <div className="flex items-center gap-2">
                               <LayoutDashboard className="h-4 w-4 text-[var(--color-text-muted)]" />
                               <span
-                                className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]"
-                                style={{ fontFamily: 'var(--font-family-card)' }}
+                                className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card"
                               >
                                 Pipeline
                               </span>
@@ -477,10 +450,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     >
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                          <p className="text-[12px] font-semibold text-[var(--color-text-secondary)] truncate" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                          <p className="text-[12px] font-semibold text-[var(--color-text-secondary)] truncate font-card">
                                             {labelFor(status)}
                                           </p>
-                                          <p className="mt-2 text-[22px] font-semibold leading-none text-[var(--color-text-primary)] tabular-nums" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                          <p className="mt-2 text-[22px] font-semibold leading-none text-[var(--color-text-primary)] tabular-nums font-card">
                                             {count}
                                           </p>
                                           <p className="mt-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--color-text-muted)]">
@@ -511,16 +484,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       <div className="flex items-center gap-2">
                         <Activity className="h-4 w-4 text-[var(--color-text-muted)]" />
                         <span
-                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]"
-                          style={{ fontFamily: 'var(--font-family-card)' }}
+                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card"
                         >
                           Recent activity
                         </span>
                       </div>
                       <button
                         onClick={() => setActiveTab('activities')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
-                        style={{ fontFamily: 'var(--font-family-card)' }}
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1 font-card"
                       >
                         View all <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -531,7 +502,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-border-light)' }}>
                           <Activity className="w-6 h-6 text-[var(--color-text-muted)]" />
                         </div>
-                        <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)] font-card">
                           No activity yet
                         </p>
                         <p className="text-[12px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
@@ -548,7 +519,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                 <Icon className="w-3.5 h-3.5 text-black group-hover:text-[var(--color-accent)] transition-colors" strokeWidth={1.5} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-[13px] font-semibold text-[var(--color-text-primary)] leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                <p className="text-[13px] font-semibold text-[var(--color-text-primary)] leading-tight font-card">
                                   {formatActivityType(activity.activity_type)}
                                 </p>
                                 {activity.company_name && (
@@ -556,7 +527,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                 )}
                               </div>
                               <div className="text-right">
-                                <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap font-card">
                                   {formatRelativeTime(activity.created_at)}
                                 </p>
                               </div>
@@ -573,16 +544,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       <div className="flex items-center gap-2">
                         <Bell className="h-4 w-4 text-[var(--color-text-muted)]" />
                         <span
-                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)]"
-                          style={{ fontFamily: 'var(--font-family-card)' }}
+                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card"
                         >
                           Reminders
                         </span>
                       </div>
                       <button
                         onClick={() => setActiveTab('reminders')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1"
-                        style={{ fontFamily: 'var(--font-family-card)' }}
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1 font-card"
                       >
                         Manage <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -593,7 +562,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-border-light)' }}>
                           <Bell className="w-6 h-6 text-[var(--color-text-muted)]" />
                         </div>
-                        <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)] font-card">
                           All caught up
                         </p>
                         <p className="text-[12px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
@@ -621,21 +590,20 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-[14px] font-semibold text-[var(--color-text-primary)] leading-snug" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                <p className="text-[14px] font-semibold text-[var(--color-text-primary)] leading-snug font-card">
                                   {reminder.title}
                                 </p>
                                 {reminder.company_name && (
-                                  <p className="text-[12px] font-medium text-[var(--color-text-muted)] mt-0.5" style={{ fontFamily: 'var(--font-family-card)' }}>
+                                  <p className="text-[12px] font-medium text-[var(--color-text-muted)] mt-0.5 font-card">
                                     {reminder.company_name}
                                   </p>
                                 )}
                                 <div className="flex items-center gap-2 mt-2">
                                   <p
-                                    className="text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg"
+                                    className="text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg font-card"
                                     style={{
                                       backgroundColor: reminder.is_overdue ? 'rgba(239,68,68,0.14)' : 'var(--color-border-light)',
                                       color: reminder.is_overdue ? '#B91C1C' : 'var(--color-text-muted)',
-                                      fontFamily: 'var(--font-family-card)',
                                     }}
                                   >
                                     <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />

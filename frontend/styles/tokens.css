@@ -60,6 +60,16 @@
   /* Card typography */
   --font-family-card: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
+  /* Auth pages */
+  --auth-bg: #FAFAFA;
+  --auth-card-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+  --auth-border: #f0f0f0;
+  --auth-heading: #1a1a1a;
+  --auth-body: #444444;
+  --auth-muted: #64748b;
+  --auth-info-bg: #F4FBFF;
+  --auth-info-border: #E5F6FF;
+
   /* Landing - clean muted palette */
   --landing-bg: #FAFAF8;
   --landing-bg-card: #FFFFFF;

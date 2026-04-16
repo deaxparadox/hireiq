@@ -19,69 +19,41 @@ export default function Error({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <main
-      className="min-h-screen flex flex-col items-center justify-center px-6 py-20"
-      style={{
-        background: "linear-gradient(180deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-mid) 50%, var(--color-bg-gradient-end) 100%)",
-        fontFamily: "var(--font-family)",
-      }}
-    >
+    <main className="error-page min-h-screen flex flex-col items-center justify-center px-6 py-20">
       <div className="max-w-lg w-full text-center">
         <span
-          className="inline-flex items-center justify-center w-12 h-12 rounded-full mb-8"
-          style={{ backgroundColor: "var(--color-error-light)", color: "var(--color-error)" }}
+          className="error-icon inline-flex items-center justify-center w-12 h-12 rounded-full mb-8"
           aria-hidden
         >
           <AlertTriangle className="w-6 h-6" />
         </span>
-        <p
-          className="text-sm uppercase mb-3"
-          style={{ color: "var(--color-text-muted)" }}
-        >
+        <p className="error-label text-sm uppercase mb-3">
           Error
         </p>
-        <h1
-          className="text-4xl sm:text-5xl font-normal mb-4"
-          style={{
-            color: "var(--color-text-primary)",
-            fontFamily: "var(--font-family-serif)",
-            lineHeight: 1.25,
-          }}
-        >
+        <h1 className="error-heading text-4xl sm:text-5xl font-normal mb-4">
           Something went wrong
         </h1>
-        <p
-          className="text-base mb-10 max-w-md mx-auto"
-          style={{ color: "var(--color-text-secondary)", lineHeight: 1.6 }}
-        >
+        <p className="error-body text-base mb-10 max-w-md mx-auto">
           We ran into an unexpected error. You can try again or head back home.
           {error?.digest && (
-            <span className="block text-xs mt-2" style={{ color: "var(--color-text-muted)" }}>
+            <span className="error-label block text-xs mt-2">
               Ref: {error.digest}
             </span>
           )}
         </p>
-        <div
-          className="w-12 h-px mx-auto mb-10"
-          style={{ backgroundColor: "var(--color-border)" }}
-        />
+        <div className="error-divider w-12 h-px mx-auto mb-10" />
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <button
             type="button"
             onClick={reset}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-colors hover:opacity-90"
-            style={{
-              backgroundColor: "var(--color-accent)",
-              color: "var(--color-text-inverse)",
-            }}
+            className="error-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-colors hover:opacity-90"
           >
             <RefreshCw className="w-4 h-4" aria-hidden />
             Try again
           </button>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-80"
-            style={{ color: "var(--color-text-secondary)" }}
+            className="error-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-80"
           >
             <Home className="w-4 h-4" aria-hidden />
             Go home

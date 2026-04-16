@@ -236,7 +236,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     return (
       <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
         <Spinner size="xl" className="text-[var(--color-accent)]" />
-        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest" style={{ fontFamily: 'var(--font-family-card)' }}>
+        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest font-card">
           Loading
         </p>
       </div>

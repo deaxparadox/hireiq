@@ -282,8 +282,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         <div className="flex items-center gap-1.5 opacity-70">
           <Activity className="h-3.5 w-3.5 text-gray-400" />
           <span 
-            className="font-bold uppercase tracking-wider text-gray-500 text-[12px]"
-            style={{ fontFamily: 'var(--font-family-card)' }}
+            className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
           >
             Activity Timeline
           </span>
@@ -292,8 +291,8 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         <div className="relative">
           <button
             onClick={() => setShowFilter(!showFilter)}
-            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-background)] transition-all hover:shadow-sm"
-            style={{ fontFamily: 'var(--font-family-card)', color: 'var(--color-text-secondary)' }}
+            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-background)] transition-all hover:shadow-sm font-card"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             <Filter className="w-3.5 h-3.5" />
             {ACTIVITY_TYPE_OPTIONS.find(o => o.value === filterType)?.label || 'All Activities'}
@@ -314,10 +313,9 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                       setFilterType(option.value);
                       setShowFilter(false);
                     }}
-                    className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-[var(--color-background)] transition-colors ${
+                    className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-[var(--color-background)] transition-colors font-card ${
                       filterType === option.value ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'text-[var(--color-text-secondary)]'
                     }`}
-                    style={{ fontFamily: 'var(--font-family-card)' }}
                   >
                     {option.label}
                   </button>
@@ -347,10 +345,10 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mb-6 shadow-inner">
             <Activity className="w-8 h-8 text-[var(--color-accent)]" />
           </div>
-          <h3 className="text-[16px] font-bold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-card)' }}>
+          <h3 className="text-[16px] font-bold text-[var(--color-text-primary)] mb-2 font-card">
             No activities yet
           </h3>
-          <p className="text-sm text-[var(--color-text-muted)] max-w-xs leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+          <p className="text-sm text-[var(--color-text-muted)] max-w-xs leading-relaxed font-card">
             Your timeline will fill up as you save companies, send emails, and track applications.
           </p>
         </div>
@@ -360,9 +358,8 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
             <div key={date}>
               {/* Date Header: Standardised Kicker Pattern */}
               <div className="px-5 py-3 bg-[var(--color-background)] border-b border-[var(--color-border-light)]">
-                <span 
-                  className="font-bold uppercase tracking-widest text-gray-500 text-[11px]"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                <span
+                  className="font-bold uppercase tracking-widest text-gray-500 text-[11px] font-card"
                 >
                   {new Date(date).toLocaleDateString('en-US', {
                     weekday: 'long',
@@ -390,7 +387,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-[var(--color-text-primary)] leading-snug" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[13px] font-bold text-[var(--color-text-primary)] leading-snug font-card">
                           {getActivityDescription(activity)}
                         </p>
 
@@ -412,7 +409,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                       </div>
 
                       <div className="text-right flex flex-col items-end gap-1">
-                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap font-card">
                           {formatRelativeTime(activity.created_at)}
                         </p>
                       </div>
@@ -428,8 +425,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
             <div className="p-6 text-center bg-[var(--color-background)]/50">
               <button
                 onClick={loadMore}
-                className="px-6 py-2.5 bg-white border border-[var(--color-border)] rounded-full text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent-light)] hover:shadow-md transition-all active:scale-95"
-                style={{ fontFamily: 'var(--font-family-card)' }}
+                className="px-6 py-2.5 bg-white border border-[var(--color-border)] rounded-full text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent-light)] hover:shadow-md transition-all active:scale-95 font-card"
               >
                 Load more activities
               </button>

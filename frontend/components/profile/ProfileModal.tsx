@@ -32,6 +32,7 @@ import type { ProfileData } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { useAkira } from '@/contexts/AkiraContext';
+import MatchesEmptyState from '../ui/MatchesEmptyState';
 import {
   canProceedToMatches as canProfileProceedToMatches,
   getMissingMatchFieldDetails,
@@ -580,8 +581,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       return (
         <div key={field.key} className={`${colClass} mt-6 first:mt-0`}>
           <h3
-            className={`text-[12px] font-semibold tracking-[0.12em] uppercase ${field.bold ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}
-            style={{ fontFamily: 'var(--font-family-card)' }}
+            className={`text-[12px] font-semibold tracking-[0.12em] uppercase font-card ${field.bold ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}
           >
             {field.label}
           </h3>
@@ -810,40 +810,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       {!userToken ? (
         <div className="flex-1 flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="w-full max-w-2xl animate-fade-in-up">
-            <div
-              className="rounded-2xl p-8 text-center"
-            >
-              <h3 className="landing-heading-explore empty-state-heading mb-3">
-                View your career profile
-              </h3>
-
-              <p className="text-sm mb-8 max-w-md mx-auto leading-relaxed" style={{ color: 'var(--landing-text-muted)', fontFamily: 'var(--font-family-card)' }}>
-                Sign up to save your resume, skills, and preferences to get better company matches and progress tracking.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
-                  onClick={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/auth/signup'; }}
-                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 shadow-sm hover:shadow-md"
-                  style={{ backgroundColor: 'var(--color-accent)', color: 'var(--color-text-inverse)', fontFamily: 'var(--font-family-card)' }}
-                >
-                  <User className="w-4 h-4" />
-                  Sign up
-                </button>
-                <button
-                  onClick={() => { onClose(); window.location.href = '/app/chat'; }}
-                  className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-xl transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md"
-                  style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)', fontFamily: 'var(--font-family-card)' }}
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  Explore
-                </button>
-              </div>
-
-              <p className="text-xs mt-6 opacity-60" style={{ color: 'var(--landing-text-muted)' }}>
-                No credit card · 2 min setup
-              </p>
-            </div>
+            <MatchesEmptyState
+              title="View your career profile"
+              description="Sign up to save your resume, skills, and preferences to get better company matches and progress tracking."
+              showGhostCards={false}
+              onSignUp={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/auth/signup'; }}
+              onExplore={() => { onClose(); window.location.href = '/app/chat'; }}
+            />
           </div>
         </div>
       ) : isCheckingProfile ? (
@@ -855,7 +828,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-lg font-bold text-[var(--color-text-primary)]" style={{ fontFamily: 'var(--font-family-card)' }}>
+              <h3 className="text-lg font-bold text-[var(--color-text-primary)] font-card">
                 Checking your career profile
               </h3>
               <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
@@ -923,8 +896,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
-                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px]"
-                  style={{ fontFamily: 'var(--font-family-card)' }}
+                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card"
                 >
                   <Mic className="w-4 h-4" />
                   <span className="hidden sm:inline">Talk to Akira</span>
@@ -936,8 +908,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     ? 'opacity-100 visible translate-y-0'
                     : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
                 }`}>
-                  <p className="text-[12px] font-bold mb-1 leading-tight" style={{ fontFamily: 'var(--font-family-card)' }}>Complete by talking</p>
-                  <p className="text-[11px] opacity-70 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+                  <p className="text-[12px] font-bold mb-1 leading-tight font-card">Complete by talking</p>
+                  <p className="text-[11px] opacity-70 leading-relaxed font-card">
                     {effectiveHighlightRequired
                       ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
                       : 'You can also complete your profile by talking to Akira.'}
@@ -1040,8 +1012,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px]"
-                style={{ fontFamily: 'var(--font-family-card)' }}
+                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card"
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">
@@ -1057,8 +1028,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClick={() => { void handleNext(); }}
                 disabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
                 title={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
-                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', fontFamily: 'var(--font-family-card)' }}
+                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed font-card"
+                style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
               >
                 {isSaving ? 'Saving...' : visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
               </button>

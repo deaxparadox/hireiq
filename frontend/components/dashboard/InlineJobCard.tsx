@@ -85,8 +85,7 @@ export default function InlineJobCard({
               <Briefcase className="w-3.5 h-3.5" />
             </div>
             <p 
-              className="font-bold text-[14px] text-gray-900 truncate tracking-tight"
-              style={{ fontFamily: 'var(--font-family-card)' }}
+              className="font-bold text-[14px] text-gray-900 truncate tracking-tight font-card"
             >
               {job.title}
             </p>
