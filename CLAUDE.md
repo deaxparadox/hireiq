@@ -4,8 +4,9 @@
 
 **PYTHON VIRTUAL ENVIRONMENT — MANDATORY:**
 ```bash
-cd backend && source venv/bin/activate
-# THEN run any Python command. No exceptions.
+source /Users/amritabhui/Desktop/career-advisor-bot/venv/bin/activate
+# Venv is in the PROJECT ROOT (not backend/). No exceptions.
+# THEN run any Python command.
 ```
 
 **GEMINI — NEVER call `genai.configure()` in endpoints:**
@@ -22,11 +23,35 @@ Root cause: duplicate `genai.configure()` creates global state pollution between
 3. Make only the specific, targeted changes requested — do not refactor unrelated code
 4. If uncertain, ask for clarification before changing
 
+## Code Standards (non-negotiable)
+
+**Styling rules:**
+- Never use inline styles (`style=` or `style={{`) except for values impossible in Tailwind (complex gradients, dynamic transforms)
+- Use CSS variable bracket syntax: `text-[var(--color-text-primary)]`, `bg-[var(--color-accent)]`, etc.
+- All design tokens are defined in `styles/tokens.css`
+- Never hardcode hex colors, pixel values for spacing/fonts/radius, or shadow values in component files
+- Never use Tailwind arbitrary values for things that have a token (write `text-[var(--color-text-muted)]` not `text-[#6B7280]`)
+
+**Component rules:**
+- Never duplicate a component that already exists — check `/components` first
+- Never put data fetching or business logic in visual components
+- Every new shared pattern gets its own component in `/components`
+
+**Before completing any task:**
+- Search for `style=` and `style={{` in all files you touched
+- Search for raw hex codes (`#`) in component files you touched
+- If you introduced any, fix them before reporting completion
+
+**Architecture guardrails:**
+- Do not change API calls, data flow, or business logic during visual tasks
+- Do not add dependencies without explaining why
+- Do not suppress linting or type-check warnings
+
 ## Build & Test Commands
 
 ```bash
-# Backend
-cd backend && source venv/bin/activate
+# Backend (venv is in project root, NOT backend/)
+source venv/bin/activate && cd backend
 python main.py                                    # Dev server (port 8000)
 make test                                         # All tests
 pytest tests/unit/ -v                             # Unit tests
