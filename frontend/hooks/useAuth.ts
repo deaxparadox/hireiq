@@ -15,7 +15,7 @@ interface AuthState {
 
 interface AuthActions {
   signUp: (email: string, password: string) => Promise<{ error?: AuthError }>
-  signIn: (email: string, password: string) => Promise<{ error?: AuthError }>
+  signIn: (email: string, password: string) => Promise<{ error?: AuthError; session?: Session | null }>
   resetPassword: (email: string) => Promise<{ error?: AuthError }>
   updatePassword: (password: string) => Promise<{ error?: AuthError }>
   signOut: () => Promise<{ error?: AuthError }>
@@ -125,7 +125,7 @@ export const useAuth = (): UseAuthReturn => {
       setLoading(true)
       setError(null)
 
-      const { error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       })
@@ -135,7 +135,7 @@ export const useAuth = (): UseAuthReturn => {
         return { error }
       }
 
-      return {}
+      return { session: data.session }
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err)
       const errorMessage = `Could not sign in: ${detail}`

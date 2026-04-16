@@ -6,6 +6,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
+import { syncBackendSessionCookie } from '@/lib/authSession';
+import { BACKEND_URL } from '@/lib/config';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
@@ -71,8 +73,9 @@ function LoginContent() {
     clearError();
 
     try {
-      const { error: loginErr } = await signIn(email, password);
-      if (!loginErr) {
+      const { error: loginErr, session } = await signIn(email, password);
+      if (!loginErr && session) {
+        await syncBackendSessionCookie(session.access_token, BACKEND_URL);
         await routeAfterLogin();
       }
     } catch (err) {
