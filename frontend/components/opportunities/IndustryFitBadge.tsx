@@ -104,8 +104,7 @@ export default function IndustryFitBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md font-medium border bg-violet-50 text-violet-700 border-violet-100 ${sizeClass}`}
-      style={{ fontFamily: 'var(--font-family-card)' }}
+      className={`inline-flex items-center gap-1 rounded-md font-medium border bg-violet-50 text-violet-700 border-violet-100 font-card ${sizeClass}`}
       title={config.tooltip}
     >
       <TrendingUp className="w-3 h-3" />

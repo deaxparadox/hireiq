@@ -56,9 +56,9 @@ function CallbackContent() {
   }, [router, searchParams]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FAFAFA' }}>
+    <div className="auth-bg min-h-screen flex items-center justify-center">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-8 h-8 border-2 border-[#2589C9] border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--color-accent)', borderTopColor: 'transparent' }} />
         <p className="text-sm text-gray-500">Completing authentication...</p>
       </div>
     </div>
@@ -67,7 +67,7 @@ function CallbackContent() {
 
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: '#FAFAFA' }}><div className="w-8 h-8 border-2 border-[#2589C9] border-t-transparent rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="auth-bg min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--color-accent)', borderTopColor: 'transparent' }} /></div>}>
       <CallbackContent />
     </Suspense>
   );

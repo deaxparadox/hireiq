@@ -4,57 +4,24 @@ import { Home } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <main
-      className="min-h-screen flex flex-col items-center justify-center px-6 py-20"
-      style={{
-        background: "linear-gradient(180deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-mid) 50%, var(--color-bg-gradient-end) 100%)",
-        fontFamily: "var(--font-family)",
-      }}
-    >
+    <main className="error-page min-h-screen flex flex-col items-center justify-center px-6 py-20">
       <div className="max-w-lg w-full text-center">
-        <p
-          className="text-6xl sm:text-7xl font-normal tabular-nums mb-2"
-          style={{
-            color: "var(--color-accent)",
-            fontFamily: "var(--font-family-serif)",
-            lineHeight: 1,
-          }}
-        >
+        <p className="error-code text-6xl sm:text-7xl font-normal tabular-nums mb-2">
           404
         </p>
-        <p
-          className="text-sm uppercase mb-6"
-          style={{ color: "var(--color-text-muted)" }}
-        >
+        <p className="error-label text-sm uppercase mb-6">
           Page not found
         </p>
-        <h1
-          className="text-2xl sm:text-3xl font-normal mb-4"
-          style={{
-            color: "var(--color-text-primary)",
-            fontFamily: "var(--font-family-serif)",
-            lineHeight: 1.25,
-          }}
-        >
-          This page doesn’t exist or has been moved.
+        <h1 className="error-heading text-2xl sm:text-3xl font-normal mb-4">
+          This page doesn't exist or has been moved.
         </h1>
-        <p
-          className="text-base mb-10 max-w-md mx-auto"
-          style={{ color: "var(--color-text-secondary)", lineHeight: 1.6 }}
-        >
+        <p className="error-body text-base mb-10 max-w-md mx-auto">
           Head back home to continue.
         </p>
-        <div
-          className="w-12 h-px mx-auto mb-10"
-          style={{ backgroundColor: "var(--color-border)" }}
-        />
+        <div className="error-divider w-12 h-px mx-auto mb-10" />
         <Link
           href="/"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
-          style={{
-            backgroundColor: "var(--color-accent)",
-            color: "var(--color-text-inverse)",
-          }}
+          className="error-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
         >
           <Home className="w-4 h-4" aria-hidden />
           Go home

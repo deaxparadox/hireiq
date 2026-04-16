@@ -89,8 +89,7 @@ export default function OpportunityCardHeader({
       return (
         <span
           key="hiring"
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100"
-          style={{ fontFamily: 'var(--font-family-card)' }}
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-medium border border-emerald-100 font-card"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
           Hiring · {company.open_job_count}
@@ -141,8 +140,7 @@ export default function OpportunityCardHeader({
         badges.push(
           <span
             key="salary-range"
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100"
-            style={{ fontFamily: 'var(--font-family-card)' }}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 text-xs font-medium border border-amber-100 font-card"
           >
             {company.salary_range}
           </span>
@@ -164,8 +162,7 @@ export default function OpportunityCardHeader({
       >
         {isCompany ? (
           <span
-            style={{ fontFamily: 'var(--font-family-card)' }}
-            className={`font-bold text-gray-500 ${compact ? 'text-base' : 'text-lg'}`}
+            className={`font-bold text-gray-500 font-card ${compact ? 'text-base' : 'text-lg'}`}
           >
             {getCompanyInitial()}
           </span>
@@ -178,8 +175,7 @@ export default function OpportunityCardHeader({
       <div className={`flex-1 min-w-0 ${compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
         {/* Name and meta - compact */}
         <p
-          style={{ fontFamily: 'var(--font-family-card)' }}
-          className={`font-bold text-gray-900 truncate leading-tight mb-0.5 ${
+          className={`font-bold text-gray-900 truncate leading-tight mb-0.5 font-card ${
             compact ? 'text-[15px]' : 'text-lg'
           }`}
         >

@@ -214,7 +214,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                       </div>
                       
                       <div className="text-center space-y-3 max-w-xs mx-auto">
-                        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest font-card">
                           Personalizing matches
                         </h3>
                         
@@ -226,10 +226,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                           />
                         </div>
 
-                        <p className="text-[13px] text-[var(--color-accent)] font-semibold animate-pulse" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[13px] text-[var(--color-accent)] font-semibold animate-pulse font-card">
                           {LOADING_STEPS[loadingStep]}
                         </p>
-                        <p className="text-[11px] text-gray-400 font-medium italic mt-1 leading-relaxed" style={{ fontFamily: 'var(--font-family-card)' }}>
+                        <p className="text-[11px] text-gray-400 font-medium italic mt-1 leading-relaxed font-card">
                           Our AI is curating the best targets for your profile based on your targets & experience...
                         </p>
                       </div>
@@ -300,11 +300,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Results count - Premium Badge Design */}
                 {!loading && companies.length > 0 && (
                   <div className="mt-8 flex justify-center">
-                    <div 
-                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border bg-gray-50/50 shadow-sm transition-all hover:bg-gray-50"
-                      style={{ 
+                    <div
+                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border bg-gray-50/50 shadow-sm transition-all hover:bg-gray-50 font-card"
+                      style={{
                         borderColor: 'var(--color-border-light)',
-                        fontFamily: 'var(--font-family-card)'
                       }}
                     >
                       <span className="text-sm font-semibold text-gray-700">

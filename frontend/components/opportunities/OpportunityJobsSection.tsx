@@ -91,8 +91,7 @@ export default function OpportunityJobsSection({
           </div>
           <div className="flex min-w-0 flex-col justify-center">
             <span
-              className={`font-bold uppercase tracking-wider text-[var(--color-accent)] ${compact ? 'text-[9px]' : 'text-[10px]'}`}
-              style={{ fontFamily: 'var(--font-family-card)' }}
+              className={`font-bold uppercase tracking-wider text-[var(--color-accent)] font-card ${compact ? 'text-[9px]' : 'text-[10px]'}`}
             >
               Job Matches
             </span>
@@ -133,8 +132,7 @@ export default function OpportunityJobsSection({
           {tierViewJobsDisabled ? (
             <div className="space-y-3 pl-8">
               <p
-                className={`leading-relaxed text-gray-500 font-medium ${compact ? 'text-[11px]' : 'text-[12px]'}`}
-                style={{ fontFamily: 'var(--font-family-card)' }}
+                className={`leading-relaxed text-gray-500 font-medium font-card ${compact ? 'text-[11px]' : 'text-[12px]'}`}
               >
                 {blockedHint}
               </p>
@@ -147,10 +145,10 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 sm:min-h-[44px] ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 sm:min-h-[44px] font-card ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
-                      style={{ backgroundColor: 'var(--color-accent)', fontFamily: 'var(--font-family-card)' }}
+                      style={{ backgroundColor: 'var(--color-accent)' }}
                     >
                       <Users className="h-3.5 w-3.5 shrink-0 opacity-90" aria-hidden />
                       <span className="truncate leading-tight uppercase tracking-wider">Connect</span>
@@ -163,14 +161,13 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-gray-50 active:scale-95 sm:min-h-[44px] ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-gray-50 active:scale-95 sm:min-h-[44px] font-card ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
                       style={{
                         borderColor: 'var(--landing-border)',
                         color: 'var(--landing-text)',
                         backgroundColor: 'var(--color-card)',
-                        fontFamily: 'var(--font-family-card)',
                       }}
                     >
                       <Bell className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />

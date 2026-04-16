@@ -105,16 +105,6 @@ export default function PersonaSkeleton() {
         </div>
       </div>
 
-      <style jsx global>{`
-        @keyframes personaShimmer {
-          0% {
-            transform: translateX(-40%);
-          }
-          100% {
-            transform: translateX(420%);
-          }
-        }
-      `}</style>
     </div>
   );
 }
