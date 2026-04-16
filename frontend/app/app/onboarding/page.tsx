@@ -4,16 +4,14 @@ import React, { useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileOptional } from '@/contexts/ProfileContext';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { useResumeUpload } from '@/hooks/useResumeUpload';
+import { apiClient } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
 import { debugError } from '@/lib/debugLog';
 import { getPostVoiceRoute } from '@/lib/profileJourney';
 
 type Step = 'upload' | 'voice';
-type UploadStatus = 'idle' | 'uploading' | 'success' | 'error';
-
-const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
 function OnboardingPage() {
   const router = useRouter();
@@ -23,10 +21,26 @@ function OnboardingPage() {
   const profileCtx = useProfileOptional();
 
   const [step, setStep] = useState<Step>('upload');
-  const [uploadStatus, setUploadStatus] = useState<UploadStatus>('idle');
-  const [uploadMessage, setUploadMessage] = useState('');
   const [selectedFileName, setSelectedFileName] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
+
+  const { uploadStatus, uploadMessage, validateAndUpload } = useResumeUpload({
+    onSuccess: async (parsed, rawCvText, rawCvFilename) => {
+      try {
+        await apiClient('/user/apply-resume-merge', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            candidate_profile: parsed,
+            raw_cv_text: rawCvText,
+            raw_cv_filename: rawCvFilename,
+          }),
+        });
+      } catch (e) {
+        debugError('CV merge failed:', e);
+      }
+    },
+  });
 
   // Auth guard
   React.useEffect(() => {
@@ -36,65 +50,9 @@ function OnboardingPage() {
   }, [authLoading, session?.access_token, router]);
 
   const handleFileUpload = async (file: File) => {
-    if (!file.type.match(/pdf|msword|wordprocessingml/)) {
-      setUploadStatus('error');
-      setUploadMessage('Please upload a PDF or Word document.');
-      return;
-    }
-    if (file.size > MAX_RESUME_BYTES) {
-      setUploadStatus('error');
-      setUploadMessage('File must be 5 MB or smaller.');
-      return;
-    }
-    if (!session?.access_token) {
-      setUploadStatus('error');
-      setUploadMessage('Sign in required.');
-      return;
-    }
-
+    if (!session?.access_token) return;
     setSelectedFileName(file.name);
-    setUploadStatus('uploading');
-    setUploadMessage('');
-
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-
-      const uploadData: any = await apiClient('/user/upload-resume', {
-        method: 'POST',
-        body: fd,
-      });
-
-      const parsed = uploadData.parsed_profile || {};
-      const rawCvText: string = uploadData.raw_cv_text || '';
-      const rawCvFilename: string = file.name;
-
-      // Auto-save parsed profile to DB
-      await apiClient('/user/apply-resume-merge', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          candidate_profile: parsed,
-          raw_cv_text: rawCvText,
-          raw_cv_filename: rawCvFilename,
-        }),
-      });
-
-      setUploadStatus('success');
-      setUploadMessage('CV uploaded and saved. Now let\'s talk to Akira to fill in anything else.');
-    } catch (e: unknown) {
-      debugError('CV upload failed:', e);
-      const msg =
-        e instanceof ApiError
-          ? e.message
-          : e instanceof Error
-          ? e.message
-          : 'Upload failed. Please try again.';
-      setUploadStatus('error');
-      setUploadMessage(msg);
-    }
+    await validateAndUpload(file);
   };
 
   const onFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -245,7 +203,7 @@ function OnboardingPage() {
               <div className="flex flex-col items-center gap-3">
                 <CheckCircle className="h-10 w-10 text-green-500" />
                 <p className="text-[15px] font-semibold text-green-700">{selectedFileName}</p>
-                <p className="text-[13px] text-green-600">{uploadMessage}</p>
+                <p className="text-[13px] text-green-600">CV uploaded and saved. Now let&apos;s talk to Akira to fill in anything else.</p>
               </div>
             ) : (
               <div className="flex flex-col items-center gap-3">

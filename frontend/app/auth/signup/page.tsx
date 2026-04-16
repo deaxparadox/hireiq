@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { Eye, EyeOff, LockIcon, CheckCircle2 } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
+import AuthPageShell from '@/components/auth/AuthPageShell';
 
 function SignupSuccessIllustration() {
   return (
@@ -84,30 +85,7 @@ function SignupContent() {
   const canSubmit = email && password && confirmPassword && passwordsMatch && !isSubmitting;
 
   return (
-    <div className="min-h-screen w-full flex flex-col" style={{ backgroundColor: '#FAFAFA' }}>
-      <header
-        className="sticky top-0 z-50 flex items-center justify-between"
-        style={{
-          height: 'var(--landing-header-height)',
-          borderColor: 'var(--landing-border)',
-          paddingLeft: 'var(--landing-pad)',
-          paddingRight: 'var(--landing-pad)',
-        }}
-      >
-        <Link href="/" className="no-underline inline-flex items-center pt-4" aria-label="Trajectry">
-          {/* Use plain img here to avoid prerender preload edge-cases on auth pages */}
-          <img
-            src="/newlogo.png"
-            alt="Trajectry"
-            width={140}
-            height={48}
-            className="h-36 w-auto cursor-pointer"
-          />
-        </Link>
-        <div className="w-10" aria-hidden />
-      </header>
-      
-      <main className="w-full flex-1 flex flex-col items-center justify-center p-4">
+    <AuthPageShell>
         {successMessage ? (
           <div className="w-full max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="w-full rounded-[32px] p-6 md:p-12">
@@ -331,8 +309,7 @@ function SignupContent() {
         </div>
         </div>
         )}
-      </main>
-    </div>
+    </AuthPageShell>
   );
 }
 

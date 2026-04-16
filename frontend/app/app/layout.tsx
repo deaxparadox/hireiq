@@ -18,7 +18,6 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [fileUploadTrigger, setFileUploadTrigger] = useState<File | null>(null);
-  const [profile, setProfile] = useState<Record<string, unknown>>({});
   const [sessionId, setSessionId] = useState<string>('');
   const [chatRemountKey, setChatRemountKey] = useState(0);
 
@@ -57,15 +56,9 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     setTimeout(() => setFileUploadTrigger(null), 100);
   }, []);
 
-  const handleProfileUpdate = useCallback((updatedProfile: Record<string, unknown>) => {
-    setProfile(prev => ({ ...prev, ...updatedProfile }));
-  }, []);
-
   const shellValue = {
     sessionId,
     setSessionId,
-    profile,
-    setProfile: handleProfileUpdate,
     fileUploadTrigger,
     setFileUploadTrigger,
     chatRemountKey,
@@ -159,9 +152,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         >
           <Sidebar
             onFileUpload={handleFileUpload}
-            profile={profile as Record<string, unknown>}
             sessionId={sessionId}
-            onProfileUpdate={handleProfileUpdate}
             onNewChat={handleNewChat}
           />
         </div>

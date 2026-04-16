@@ -3,7 +3,6 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-// next/image is used elsewhere on the page (Akira avatar), keep import.
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
@@ -11,6 +10,7 @@ import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
 import { Spinner } from '@/components/ui/ios-spinner';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
+import AuthPageShell from '@/components/auth/AuthPageShell';
 
 function LoginContent() {
   const [email, setEmail] = useState('');
@@ -83,30 +83,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col" style={{ backgroundColor: '#FAFAFA' }}>
-      <header
-        className="sticky top-0 z-50 flex items-center justify-between"
-        style={{
-          height: 'var(--landing-header-height)',
-          borderColor: 'var(--landing-border)',
-          paddingLeft: 'var(--landing-pad)',
-          paddingRight: 'var(--landing-pad)',
-        }}
-      >
-        <Link href="/" className="no-underline inline-flex items-center pt-4" aria-label="Trajectry">
-          {/* Use plain img here to avoid prerender preload edge-cases on auth pages */}
-          <img
-            src="/newlogo.png"
-            alt="Trajectry"
-            width={140}
-            height={48}
-            className="h-36 w-auto cursor-pointer"
-          />
-        </Link>
-        <div className="w-10" aria-hidden />
-      </header>
-      
-      <main className="w-full flex-1 flex flex-col items-center justify-center p-4">
+    <AuthPageShell>
         <div className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
         
         {/* Title and Subheading */}
@@ -220,7 +197,6 @@ function LoginContent() {
            </p>
         </div>
         </div>
-      </main>
 
       {/* Forgot Password Modal */}
       <ForgotPasswordModal
@@ -228,7 +204,7 @@ function LoginContent() {
         onClose={() => setIsForgotPasswordOpen(false)}
         onBackToLogin={() => setIsForgotPasswordOpen(false)}
       />
-    </div>
+    </AuthPageShell>
   );
 }
 

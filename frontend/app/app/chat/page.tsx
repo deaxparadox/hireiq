@@ -6,10 +6,10 @@ import { useAppShell } from '@/contexts/AppShellContext';
 import { debugLog } from '@/lib/debugLog';
 
 export default function ChatPage() {
-  const { sessionId, setSessionId, setProfile, fileUploadTrigger, chatRemountKey } = useAppShell();
+  const { sessionId, setSessionId, fileUploadTrigger, chatRemountKey } = useAppShell();
 
   const handleSessionIdUpdate = useCallback((newSessionId: string) => {
-    debugLog('🔑 ChatPage: SessionId updated:', newSessionId);
+    debugLog('ChatPage: SessionId updated:', newSessionId);
     setSessionId(newSessionId);
   }, [setSessionId]);
 
@@ -19,7 +19,6 @@ export default function ChatPage() {
         key={chatRemountKey}
         fileUploadTrigger={fileUploadTrigger}
         sidebarCollapsed={true}
-        onProfileUpdate={setProfile as (p: Record<string, unknown>) => void}
         onSessionIdUpdate={handleSessionIdUpdate}
       />
     </div>

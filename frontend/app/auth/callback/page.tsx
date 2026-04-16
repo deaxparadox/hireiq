@@ -36,7 +36,7 @@ function CallbackContent() {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         if (error) {
           debugError('Auth callback: code exchange failed:', error.message);
-          router.replace(`/auth/login?error=${encodeURIComponent(error.message)}`);
+          router.replace('/auth/login');
           return;
         }
         debugLog('Auth callback: session established, redirecting');

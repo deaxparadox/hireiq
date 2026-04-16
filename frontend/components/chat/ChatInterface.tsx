@@ -1,15 +1,15 @@
 "use client";
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Search, Sparkles, Building2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
+import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useCompanySave } from '../../hooks/useCompanySave';
+import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
 import { useToast } from '../ui/Toast';
-import { debugLog, debugError, debugWarn } from '../../lib/debugLog';
+import { debugLog, debugWarn } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
-import { apiClient } from '@/lib/apiClient';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
@@ -21,7 +21,6 @@ import { X } from 'lucide-react';
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
   sidebarCollapsed: boolean;
-  onProfileUpdate?: (profile: Record<string, any>) => void;
   onSessionIdUpdate?: (sessionId: string) => void;
   onSendMessageRef?: (fn: (msg: string) => void) => void;
 }
@@ -29,21 +28,23 @@ interface ChatInterfaceProps {
 const ChatInterface: React.FC<ChatInterfaceProps> = ({
   fileUploadTrigger,
   sidebarCollapsed,
-  onProfileUpdate,
   onSessionIdUpdate,
   onSendMessageRef
 }) => {
+  const profileCtx = useProfileOptional();
+
   const {
     messages,
     isTyping,
     isLoading,
-    profile,
     sessionId,
     isReturningUser,
     progress,
     sendMessage,
     uploadFile
-  } = useChat();
+  } = useChat({
+    onProfileExtracted: (fields) => profileCtx?.mergeLocal(fields),
+  });
 
   const { session } = useAuth();
   const toast = useToast();
@@ -85,7 +86,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
-  const [savedCompanyIds, setSavedCompanyIds] = useState<Array<string | number>>([]);
+  const { savedCompanyIds, setSavedCompanyIds, refetchSavedCompanies: fetchSavedCompanies } = useSavedCompanyIds();
   const [isVoiceOpen, setIsVoiceOpen] = useState(false);
 
   const handleVoiceClick = useCallback(() => {
@@ -106,27 +107,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const virtuosoRef = useRef<VirtuosoHandle>(null);
 
-  // Fetch user's saved companies - extracted to allow re-syncing on errors
-  const fetchSavedCompanies = useCallback(async () => {
-    if (!session?.access_token) return;
 
-    try {
-      const data: any = await apiClient('/api/companies/saved');
-      // TD1-7: List endpoints return {data, count}.
-      const list = data.data || [];
-      const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
-      setSavedCompanyIds(ids);
-    } catch (error) {
-      debugError('Error fetching saved companies:', error);
-    }
-  }, [session?.access_token]);
-
-  // Fetch saved companies when session becomes available
-  useEffect(() => {
-    if (session?.access_token) {
-      fetchSavedCompanies();
-    }
-  }, [session?.access_token, fetchSavedCompanies]);
 
   // Track if we have messages or typing indicator - ignore initial assistant message
   useEffect(() => {
@@ -141,13 +122,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
     setHasMessages(hasUserInteraction);
   }, [messages.length, isTyping]);
-
-  // Pass profile updates to parent
-  useEffect(() => {
-    if (onProfileUpdate) {
-      onProfileUpdate(profile);
-    }
-  }, [profile, onProfileUpdate]);
 
   // Pass sessionId updates to parent
   useEffect(() => {

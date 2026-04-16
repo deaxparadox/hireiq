@@ -7,8 +7,9 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { X, Building2, Sparkles, Target } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useCompanySave } from '../../hooks/useCompanySave';
+import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
 import { useToast } from '../ui/Toast';
-import { debugLog, debugError } from '../../lib/debugLog';
+import { debugError } from '../../lib/debugLog';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
 import MatchesEmptyState from '../ui/MatchesEmptyState';
@@ -43,7 +44,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [savedCompanyIds, setSavedCompanyIds] = useState<Array<string | number>>([]);
+  const { savedCompanyIds, setSavedCompanyIds, refetchSavedCompanies: fetchSavedCompanies } = useSavedCompanyIds(isOpen);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
   const [showNudgeModal, setShowNudgeModal] = useState(false);
@@ -79,29 +80,6 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     }
   }, [loading]);
 
-  // Fetch user's saved companies - extracted to allow re-syncing on errors
-  const fetchSavedCompanies = useCallback(async () => {
-    if (!session?.access_token) return;
-
-    try {
-      const data: any = await apiClient('/api/companies/saved', {
-      });
-      // TD1-7: List endpoints return {data, count}.
-      const list = data.data || [];
-      const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
-      setSavedCompanyIds(ids);
-      debugLog('📋 Loaded saved companies:', ids.length);
-    } catch (error) {
-      debugError('Error fetching saved companies:', error);
-    }
-  }, [session?.access_token]);
-
-  // Fetch saved companies when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      fetchSavedCompanies();
-    }
-  }, [isOpen, fetchSavedCompanies]);
 
   // CA.6: Removed unused profile fetch (userSkills state was set but never
   // read — Sprint 3b "Apply Now tag highlighting" never wired through).

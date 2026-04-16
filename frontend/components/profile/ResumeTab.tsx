@@ -16,7 +16,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useToast } from '../ui/Toast';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { API_URL } from '@/lib/config';
 
@@ -61,10 +61,6 @@ const generateId = () => Math.random().toString(36).substr(2, 9);
 const currentYear = new Date().getFullYear();
 const yearOptions = ['Select year', ...Array.from({ length: 50 }, (_, i) => (currentYear - i).toString()), 'Present'];
 
-const MAX_RESUME_BYTES = 5 * 1024 * 1024;
-
-type CvUploadStatus = 'idle' | 'uploading' | 'success' | 'error';
-
 function formatApiDetail(detail: unknown): string {
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) {
@@ -99,8 +95,6 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const toast = useToast();
   const bearerToken = (userToken ?? authToken)?.trim() ?? '';
 
-  const [uploadStatus, setUploadStatus] = React.useState<CvUploadStatus>('idle');
-  const [uploadMessage, setUploadMessage] = React.useState('');
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
   const [recentUploadName, setRecentUploadName] = React.useState('');
   const [isDownloadingRawCv, setIsDownloadingRawCv] = React.useState(false);
@@ -295,73 +289,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     [onFieldChange]
   );
 
-  const resetCvUploadUi = () => {
-    setUploadStatus('idle');
-    setUploadMessage('');
-    setParsedFieldCount(0);
-  };
-
-  const validateAndUpload = async (file: File) => {
-    setUploadMessage('');
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.pdf') && !lower.endsWith('.docx')) {
-      setUploadStatus('error');
-      setUploadMessage('Please upload a PDF or DOCX file.');
-      return;
-    }
-    if (file.size > MAX_RESUME_BYTES) {
-      setUploadStatus('error');
-      setUploadMessage('File must be 5 MB or smaller.');
-      return;
-    }
-    if (!bearerToken) {
-      setUploadStatus('error');
-      setUploadMessage('Sign in required to upload a resume.');
-      return;
-    }
-
-    setUploadStatus('uploading');
-    try {
-      const fd = new FormData();
-      fd.append('file', file);
-      const data = await apiClient<{ detail?: unknown; parsed_profile?: Record<string, unknown> }>(
-        '/user/upload-resume',
-        {
-          method: 'POST',
-          body: fd,
-        }
-      );
-      const parsed = data.parsed_profile || {};
+  const { uploadStatus, uploadMessage, validateAndUpload, resetUpload } = useResumeUpload({
+    onSuccess: (parsed, rawText, rawFilename) => {
       applyParsedCvToForm(parsed);
-      if (typeof (data as any).raw_cv_text === 'string' && (data as any).raw_cv_text.trim()) {
-        onFieldChange('raw_cv_text', (data as any).raw_cv_text);
-      }
-      if (typeof (data as any).raw_cv_filename === 'string' && (data as any).raw_cv_filename.trim()) {
-        onFieldChange('raw_cv_filename', (data as any).raw_cv_filename);
-      }
+      if (rawText.trim()) onFieldChange('raw_cv_text', rawText);
+      if (rawFilename.trim()) onFieldChange('raw_cv_filename', rawFilename);
       const n = countParsedResumeFields(parsed);
       setParsedFieldCount(n);
-      setRecentUploadName(file.name);
-      setUploadStatus('success');
-      setUploadMessage(
-        n > 0
-          ? `Parsed ${n} field group${n === 1 ? '' : 's'} from your CV. Review and edit below, then save.`
-          : 'CV parsed; add or fix details below, then save.'
-      );
+      setRecentUploadName(rawFilename);
       toast.success('CV parsed', 'Fields below were filled from your file. Save when ready.');
-    } catch (e: unknown) {
-      const msg =
-        e instanceof ApiError
-          ? (typeof (e.body as any)?.detail !== 'undefined'
-              ? formatApiDetail((e.body as any).detail)
-              : e.message)
-          : e instanceof Error
-            ? e.message
-            : 'Upload failed';
-      setUploadStatus('error');
-      setUploadMessage(msg);
-      toast.error('CV upload failed', msg);
-    }
+    },
+  });
+
+  const resetCvUploadUi = () => {
+    resetUpload();
+    setParsedFieldCount(0);
   };
 
   const downloadRawCv = async () => {

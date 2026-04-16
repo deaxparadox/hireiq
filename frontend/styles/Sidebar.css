@@ -1,7 +1,0 @@
-/* frontend/styles/Sidebar.css */
-/* Minimal sidebar styles - most styling is inline Tailwind in Sidebar.tsx */
-
-/* Error text color utility */
-.text-error {
-  color: var(--color-error, #EF4444);
-}

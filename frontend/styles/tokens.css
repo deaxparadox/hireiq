@@ -20,10 +20,6 @@
   --color-accent-light: rgba(37, 137, 201, 0.12);
   --color-accent-subtle: rgba(37, 137, 201, 0.06);
 
-  /* Subtle highlights */
-  --color-warm-bg: #fafafa;
-  --color-warm-border: #eaeaea;
-
   /* Flat theme */
   --color-bg-gradient-start: #FAFAFA;
   --color-bg-gradient-mid: #FAFAFA;
@@ -32,15 +28,16 @@
   /* Semantic */
   --color-success: #10B981;
   --color-success-light: #D1FAE5;
+  --color-success-dark: #065F46;
   --color-error: #EF4444;
   --color-error-light: #FEE2E2;
   --color-warning: #F59E0B;
   --color-warning-light: #FEF3C7;
+  --color-warning-dark: #92400E;
 
   /* Typography — Figtree (next/font sets --font-figtree on <html>) + system fallbacks */
   --font-family: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-family-serif: var(--font-serif), Georgia, "Times New Roman", serif;
-  --font-family-manrope: var(--font-manrope), ui-sans-serif, system-ui;
   --font-size-xs: 0.75rem;    /* 12px */
   --font-size-sm: 0.875rem;   /* 14px */
   --font-size-base: 0.9375rem; /* 15px - readable body */
@@ -48,11 +45,6 @@
   --font-size-xl: 1.125rem;   /* 18px */
   --font-size-2xl: 1.25rem;   /* 20px */
   --font-size-3xl: 1.5rem;    /* 24px */
-
-  /* No manual letter-spacing - use normal */
-  --tracking-tight: 0;
-  --tracking-normal: 0;
-  --tracking-wide: 0;
 
   /* Shadow tokens */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -68,33 +60,26 @@
   /* Card typography */
   --font-family-card: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  /* Landing - blue SaaS palette */
-  --landing-primary-0: #4296CD;
-  --landing-primary-1: #A7DDFF;
-  --landing-accent: #2589C9;
-  --landing-ink: #1E2C3B;
-  --landing-navy: #063E5F;
-  --landing-surface: #F4FBFF;
-  --landing-surface-2: #E5F6FF;
-
-  /* Keep landing body background clean white */
-  --landing-bg: #FFFFFF;
-  --landing-text: #1a1a1a;
-  --landing-text-muted: #757575;
-  --landing-text-body: #444444;
-  --landing-cta-bg: var(--landing-accent);
+  /* Landing - clean muted palette */
+  --landing-bg: #FAFAF8;
+  --landing-bg-card: #FFFFFF;
+  --landing-text: #111111;
+  --landing-text-muted: #6B7280;
+  --landing-text-tertiary: #9CA3AF;
+  --landing-accent: #3A6B8C;
+  --landing-accent-light: #D4E3ED;
+  --landing-border: #E5E7EB;
+  --landing-border-light: #F3F4F6;
+  --landing-cta-bg: #2589C9;
   --landing-cta-text: #ffffff;
-  --landing-tag-bg: var(--landing-navy);
-  --landing-step-tag-bg: rgba(167, 221, 255, 0.22);
-  --landing-border: #e5e5e5;
-  --landing-footer-text: #757575;
-  --landing-footer-bg: #1a1a1a;
-  --landing-pad: clamp(48px, 8vw, 128px);
-  --landing-header-height: 65px;
-  --landing-footer-height: 69px;
+  --landing-footer-text: #9CA3AF;
+  --landing-serif: var(--font-playfair), Georgia, serif;
+  --landing-sans: var(--font-dm-sans), -apple-system, sans-serif;
+  --landing-max-width: 1200px;
+  --landing-pad: clamp(24px, 5vw, 64px);
+  --landing-header-height: 60px;
+  --landing-bg-blue: #F4FBFF;
+  --landing-bg-warm: #F8F7F3;
+  --landing-gradient-end: #F3F4F0;
 }
 
-/* Landing footer: default bg from token, overridden by Tailwind at 900px+ */
-.landing-footer-bg {
-  background-color: var(--landing-footer-bg);
-}
