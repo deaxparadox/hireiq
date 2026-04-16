@@ -589,6 +589,10 @@ async def _execute_core_search_impl(
 
         action_counts = {"auto_draft": 0, "recommend": 0, "watchlist": 0, "ignore": 0}
         filtered_companies: List[Dict[str, Any]] = []
+        # Browse mode: show all Tier A/B companies that passed the composite floor.
+        # Story 11 selectivity was designed for chat/automated outreach, not the
+        # discovery grid — the composite floor (>=40) is the right gate for browse.
+        skip_ignore_filter = (mode == "browse")
         for company in tiered_companies:
             tier_default = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
             composite_score = _as_int(company.get("composite_score"), tier_default)
@@ -603,7 +607,7 @@ async def _execute_core_search_impl(
                 action = "ignore"
             company["agent_action"] = action
             action_counts[action] += 1
-            if action != "ignore":
+            if action != "ignore" or skip_ignore_filter:
                 filtered_companies.append(company)
         tiered_companies = filtered_companies
 

@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 # SEMANTIC FALLBACK CONFIGURATION
 # When exact ontology match fails, use embeddings
 # ============================================
-SEMANTIC_FALLBACK_ENABLED = True
+SEMANTIC_FALLBACK_ENABLED = False  # Disabled: causes production timeout (BERT runs 10+ min per request)
 SEMANTIC_SIMILARITY_THRESHOLD = 0.70  # Minimum similarity for fallback match
 SEMANTIC_FALLBACK_CONFIDENCE = 0.75   # Confidence score for semantic matches
 
