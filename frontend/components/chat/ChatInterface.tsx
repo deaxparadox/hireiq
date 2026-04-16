@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
@@ -232,6 +232,17 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   };
 
 
+  const handleBubbleSendMessage = useCallback((msg: string) => {
+    setInputValue(msg);
+    setTimeout(() => { sendMessage(msg); }, 100);
+  }, [sendMessage]);
+
+  const virtuosoComponents = useMemo(() => ({
+    Footer: () => <div className="pb-20" />,
+  }), []);
+
+  const virtuosoStyle = useMemo(() => ({ height: '100%' as const }), []);
+
   if (isLoading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
@@ -278,21 +289,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                         onEditMessage={handleEditMessage}
                         onSaveCompany={handleSaveCompany}
                         savedCompanyIds={savedCompanyIds}
-                        onSendMessage={(msg) => {
-                          setInputValue(msg);
-                          setTimeout(() => {
-                            sendMessage(msg);
-                          }, 100);
-                        }}
+                        onSendMessage={handleBubbleSendMessage}
                         userInitial={userInitial}
                       />
                     </div>
                   );
                 }}
-                components={{
-                  Footer: () => <div className="pb-20" />,
-                }}
-                style={{ height: '100%' }}
+                components={virtuosoComponents}
+                style={virtuosoStyle}
               />
             </div>
           </div>
@@ -402,12 +406,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               className="p-6 rounded-[32px] bg-white/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
             >
               <div className="flex justify-between w-full items-center mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#3b82f6]">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-accent)]">
                   Akira Voice Session
                 </span>
-                <button 
+                <button
                   onClick={() => setIsVoiceOpen(false)}
                   className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4 text-gray-400" />
                 </button>

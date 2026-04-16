@@ -77,6 +77,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
         <input
           type="text"
           placeholder="Search languages..."
+          aria-label="Search languages"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)]"

@@ -111,12 +111,13 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     try {
       // TODO: Implement sources API endpoint when ready
       // For now, show improved placeholder
-      const sourcesWindow = window.open('', '_blank', 'width=700,height=500,scrollbars=yes');
+      const sourcesWindow = window.open('', '_blank', 'width=700,height=500,scrollbars=yes,noopener');
       if (sourcesWindow) {
+        const safeId = String(messageId).replace(/[^0-9a-zA-Z_-]/g, '');
         sourcesWindow.document.write(`
           <html>
             <head>
-              <title>Sources for Response #${messageId}</title>
+              <title>Sources for Response #${safeId}</title>
               <style>
                 body { 
                   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
@@ -170,7 +171,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
             <body>
               <div class="header">
                 <h1>Sources & References</h1>
-                <p>Message ID: ${messageId}</p>
+                <p>Message ID: ${safeId}</p>
               </div>
               
               <div class="placeholder">

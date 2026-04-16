@@ -383,10 +383,11 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
             <div className="p-6 space-y-5">
               {/* Title */}
               <div>
-                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
+                <label htmlFor="reminder-title" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Title *
                 </label>
                 <input
+                  id="reminder-title"
                   type="text"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
@@ -397,11 +398,12 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
 
               {/* Type */}
               <div>
-                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
+                <label htmlFor="reminder-type" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Type
                 </label>
                 <div className="relative">
                   <select
+                    id="reminder-type"
                     value={formType}
                     onChange={(e) => setFormType(e.target.value)}
                     className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm appearance-none bg-white font-card"
@@ -419,10 +421,11 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
               {/* Due Date & Time */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
+                  <label htmlFor="reminder-date" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Date *
                   </label>
                   <input
+                    id="reminder-date"
                     type="date"
                     value={formDueDate}
                     onChange={(e) => setFormDueDate(e.target.value)}
@@ -430,10 +433,11 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   />
                 </div>
                 <div>
-                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
+                  <label htmlFor="reminder-time" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Time
                   </label>
                   <input
+                    id="reminder-time"
                     type="time"
                     value={formDueTime}
                     onChange={(e) => setFormDueTime(e.target.value)}
@@ -444,10 +448,11 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
 
               {/* Note */}
               <div>
-                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
+                <label htmlFor="reminder-note" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Note (optional)
                 </label>
                 <textarea
+                  id="reminder-note"
                   value={formNote}
                   onChange={(e) => setFormNote(e.target.value)}
                   placeholder="Additional details..."

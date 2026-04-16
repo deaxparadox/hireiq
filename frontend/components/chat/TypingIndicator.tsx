@@ -115,7 +115,7 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
   }, [progress?.step_index, hasRealProgress]);
 
   return (
-    <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300" role="status" aria-live="polite">
       {/* Thinking stream container - clean minimal design */}
       <div className="flex flex-col gap-2">
         {/* Current thinking step with animated indicator */}

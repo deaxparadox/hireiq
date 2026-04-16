@@ -296,7 +296,7 @@
   font-family: var(--landing-sans);
   border: 1px solid var(--landing-border);
   text-decoration: none;
-  transition: all 0.2s;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
 .landing-btn-outline:hover {

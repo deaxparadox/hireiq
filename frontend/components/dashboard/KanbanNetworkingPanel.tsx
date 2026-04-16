@@ -344,7 +344,7 @@ Best regards`;
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
               <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: '#f5f5f5' }}>
-                <Users className="w-7 h-7" style={{ color: '#1a1a1a' }} />
+                <Users className="w-7 h-7" style={{ color: 'var(--color-text-primary)' }} />
               </div>
               <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Connect</p>
               <p className="text-sm max-w-xs" style={{ color: 'var(--color-text-muted)' }}>

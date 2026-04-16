@@ -194,19 +194,19 @@ function SignupContent() {
               {/* Steps */}
               <div className="space-y-6 mb-10 pl-2">
                 <div className="flex items-start gap-5">
-                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'rgba(37, 137, 201, 0.3)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>1</div>
+                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'var(--color-accent-light)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>1</div>
                   <div className="pt-1">
                     <p className="text-[15px] font-medium" style={{ color: 'var(--auth-body)' }}>Sign up securely with your email</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-5 relative">
-                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'rgba(37, 137, 201, 0.3)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>2</div>
+                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'var(--color-accent-light)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>2</div>
                   <div className="pt-1">
                     <p className="text-[15px] font-medium" style={{ color: 'var(--auth-body)' }}>Set your role preferences with Trajectry</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-5 relative">
-                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'rgba(37, 137, 201, 0.3)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>3</div>
+                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'var(--color-accent-light)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>3</div>
                   <div className="pt-1">
                     <p className="text-[15px] font-medium" style={{ color: 'var(--auth-body)' }}>Review your opportunities and apply</p>
                   </div>

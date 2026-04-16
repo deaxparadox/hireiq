@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, Suspense } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -56,14 +56,14 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     setTimeout(() => setFileUploadTrigger(null), 100);
   }, []);
 
-  const shellValue = {
+  const shellValue = useMemo(() => ({
     sessionId,
     setSessionId,
     fileUploadTrigger,
     setFileUploadTrigger,
     chatRemountKey,
     onNewChat: handleNewChat,
-  };
+  }), [sessionId, fileUploadTrigger, chatRemountKey, handleNewChat]);
 
   // Redirect /app?view=profile: authenticated -> /app/profile; else -> login with returnUrl
   useEffect(() => {

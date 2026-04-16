@@ -23,7 +23,9 @@ function LoginContent() {
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams?.get('returnUrl') ?? '';
+  const rawReturnUrl = searchParams?.get('returnUrl') ?? '';
+  // Only allow relative paths to prevent open-redirect attacks
+  const returnUrl = rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//') ? rawReturnUrl : '';
   // PKCE flow: email confirmation redirects here with ?email_confirmed=true
   // but does NOT auto-create a session (code is not exchanged). User must sign in manually.
   const isEmailConfirmed = searchParams?.get('email_confirmed') === 'true';

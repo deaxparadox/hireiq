@@ -394,10 +394,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       const total = Object.values(summary.companies_by_status).reduce((a, b) => a + b, 0);
                       const steps = order.map((k) => [k, Number(summary.companies_by_status[k] ?? 0)] as const);
                       const colorFor = (status: (typeof order)[number]) => (
-                        status === 'applied' ? '#2589C9' :
-                        status === 'interviewing' ? '#F59E0B' :
-                        status === 'offer' ? '#10B981' :
-                        status === 'rejected' ? '#EF4444' :
+                        status === 'applied' ? 'var(--color-accent)' :
+                        status === 'interviewing' ? 'var(--color-warning)' :
+                        status === 'offer' ? 'var(--color-success)' :
+                        status === 'rejected' ? 'var(--color-error)' :
                         '#9CA3AF'
                       );
                       const labelFor = (status: (typeof order)[number]) => (

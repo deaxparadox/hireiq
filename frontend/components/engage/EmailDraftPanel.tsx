@@ -301,8 +301,9 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
           <>
             {/* Subject */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Subject</label>
+              <label htmlFor="email-subject" className="block text-xs font-medium text-gray-500 mb-1">Subject</label>
               <input
+                id="email-subject"
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
@@ -315,8 +316,9 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
             {/* Body */}
             <div>
-              <label className="block text-xs font-medium text-gray-500 mb-1">Message</label>
+              <label htmlFor="email-body" className="block text-xs font-medium text-gray-500 mb-1">Message</label>
               <textarea
+                id="email-body"
                 value={body}
                 onChange={handleBodyChange}
                 rows={8}

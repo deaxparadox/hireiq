@@ -119,15 +119,19 @@ textarea:focus-visible {
 /* ========== GLOBAL TRANSITIONS ========== */
 /* Avoid universal (*) transitions as they cause severe lag during scroll animations */
 button, a, input, select, textarea {
-  transition: all 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+              background-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 200ms cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 200ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Button interactions */
-button:hover {
+/* Button lift effect — opt-in only (not applied globally to avoid perf issues in lists) */
+button.btn-lift:hover {
   transform: translateY(-1px);
 }
 
-button:active {
+button.btn-lift:active {
   transform: translateY(0);
 }
 

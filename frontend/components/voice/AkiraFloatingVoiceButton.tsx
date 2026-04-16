@@ -90,15 +90,16 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
             className="mb-4 p-6 rounded-[32px] bg-white/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
           >
             <div className="flex justify-between w-full items-center mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#3b82f6]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-accent)]">
                 {isConnecting ? "Connecting..." : "Live with Akira"}
               </span>
-              <button 
+              <button
                 onClick={() => {
                   disconnect();
                   setShowCallUI(false);
                 }}
                 className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                aria-label="Close"
               >
                 <X className="w-4 h-4 text-gray-400" />
               </button>
@@ -126,9 +127,10 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
                 <div className="flex items-center gap-4 mt-2">
                    <button
                     onClick={toggleMicrophone}
+                    aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
                     className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                      isMuted 
-                        ? "bg-red-500 text-white" 
+                      isMuted
+                        ? "bg-red-500 text-white"
                         : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                   >
@@ -160,14 +162,15 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleToggleCall}
+        aria-label={isConnected ? "End voice call" : "Talk to Akira"}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         className={`relative group h-14 rounded-full flex items-center transition-all duration-500 ease-out shadow-lg overflow-hidden ${
           isConnected 
             ? "w-14 bg-white/90 backdrop-blur-md" 
             : isHovered 
-              ? "px-4 w-44 bg-gradient-to-r from-[#2589C9] to-[#4296CD]" 
-              : "w-14 bg-[#2589C9]"
+              ? "px-4 w-44 bg-gradient-to-r from-[var(--color-accent)] to-[#4296CD]"
+              : "w-14 bg-[var(--color-accent)]"
         }`}
       >
         <div className="flex items-center justify-center w-14 h-14 shrink-0">

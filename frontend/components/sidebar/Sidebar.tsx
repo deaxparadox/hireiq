@@ -317,6 +317,8 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           <div className="relative">
             <button
               onClick={() => setShowAccountDropdown(!showAccountDropdown)}
+              aria-label="Account menu"
+              aria-expanded={showAccountDropdown}
               className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
               style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
             >

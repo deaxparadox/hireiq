@@ -410,7 +410,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         {/* Sprint 3c Story 1 + Story 15 backend: CV upload → form populate → user Save (PUT) */}
         <div className={sectionClass}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-[18px] font-bold text-[#1a1a1a]">Resume file</h3>
+            <h3 className="text-[18px] font-bold text-[var(--color-text-primary)]">Resume file</h3>
           </div>
           
           <p className="text-sm text-[var(--color-text-secondary)] mb-6">
@@ -425,14 +425,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-[15px] font-bold text-[#1a1a1a] truncate">
+                    <p className="text-[15px] font-bold text-[var(--color-text-primary)] truncate">
                       {savedResumeFilename}
                     </p>
                     <span className="shrink-0 rounded-full bg-emerald-100/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                       Current
                     </span>
                   </div>
-                  <p className="text-[13px] text-[#757575] mt-0.5">
+                  <p className="text-[13px] text-[var(--color-text-muted)] mt-0.5">
                     {savedRawCvLength > 0 ? 'Full document stored and parsed for matching.' : 'Document uploaded and ready.'}
                   </p>
                 </div>
@@ -441,7 +441,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     type="button"
                     onClick={() => void downloadRawCv()}
                     disabled={isDownloadingRawCv}
-                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 disabled:opacity-60 shadow-sm"
+                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 disabled:opacity-60 shadow-sm"
                   >
                     {isDownloadingRawCv ? (
                       <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
@@ -453,12 +453,12 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
               </div>
               
-              <div className="flex items-center justify-between border-t border-gray-50 bg-[#fafafa]/50 px-5 py-3 md:px-6">
+              <div className="flex items-center justify-between border-t border-gray-50 bg-[var(--color-background)]/50 px-5 py-3 md:px-6">
                 <div className="flex gap-3">
                   <button
                     type="button"
                     onClick={() => setShowRawCvPreview(!showRawCvPreview)}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
+                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
                   >
                     {showRawCvPreview ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                     {showRawCvPreview ? 'Hide Preview' : 'View Document'}
@@ -466,7 +466,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
+                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
                   >
                     <DocumentArrowUpIcon className="h-4 w-4 text-[var(--color-accent)]" />
                     Upload New
@@ -474,7 +474,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <button
                     type="button"
                     onClick={() => void downloadRawCv()}
-                    className="sm:hidden inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
+                    className="sm:hidden inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[var(--color-text-secondary)] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
                   >
                     <ArrowDownTrayIcon className="h-4 w-4" />
                     Download
@@ -520,13 +520,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               
               {uploadStatus === 'uploading' ? (
                 <div>
-                  <p className="text-[15px] font-bold text-[#1a1a1a]">Parsing your CV…</p>
-                  <p className="text-[13px] text-[#757575] mt-1">This usually takes a few seconds</p>
+                  <p className="text-[15px] font-bold text-[var(--color-text-primary)]">Parsing your CV…</p>
+                  <p className="text-[13px] text-[var(--color-text-muted)] mt-1">This usually takes a few seconds</p>
                 </div>
               ) : uploadStatus === 'error' ? (
                 <div>
                   <p className="text-[15px] font-bold text-red-600">Could not parse this file</p>
-                  <p className="text-[13px] text-[#757575] mt-1 mb-4">{uploadMessage}</p>
+                  <p className="text-[13px] text-[var(--color-text-muted)] mt-1 mb-4">{uploadMessage}</p>
                   <button
                     type="button"
                     onClick={() => resetCvUploadUi()}
@@ -537,10 +537,10 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
               ) : (
                 <div>
-                  <p className="text-[15px] font-bold text-[#1a1a1a]">
+                  <p className="text-[15px] font-bold text-[var(--color-text-primary)]">
                     Drag and drop your resume here, or choose a file
                   </p>
-                  <p className="text-[13px] text-[#757575] mt-1 mb-6">
+                  <p className="text-[13px] text-[var(--color-text-muted)] mt-1 mb-6">
                     Support for PDF and DOCX files up to 5MB
                   </p>
                   <button
@@ -573,7 +573,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           {/* Document Preview (only shown if toggled) */}
           {showRawCvPreview && profileData.raw_cv_text && (
             <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300">
-              <div className="flex items-center justify-between border-b border-gray-50 bg-[#fafafa]/50 px-5 py-3">
+              <div className="flex items-center justify-between border-b border-gray-50 bg-[var(--color-background)]/50 px-5 py-3">
                 <div className="flex items-center gap-2 text-gray-500">
                   <DocumentTextIcon className="h-4 w-4" />
                   <span className="text-[11px] font-bold uppercase tracking-wider">Document Reader</span>
@@ -583,7 +583,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </button>
               </div>
               <div className="relative max-h-[500px] overflow-y-auto p-8 md:p-10">
-                <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-[#1a1a1a] whitespace-pre-wrap">
+                <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-[var(--color-text-primary)] whitespace-pre-wrap">
                   {profileData.raw_cv_text}
                 </div>
               </div>
