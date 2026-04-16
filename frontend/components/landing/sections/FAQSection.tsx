@@ -27,18 +27,10 @@ function FAQItem({ item, index }: { item: typeof FAQ_ITEMS[0]; index: number }) 
 
 export default function FAQSection() {
   return (
-    <section id="faq" style={{ padding: '80px 0', borderTop: '1px solid var(--landing-border)' }}>
-      <div
-        className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-8 md:gap-20 items-start mx-auto"
-        style={{ maxWidth: 'var(--landing-max-width)', padding: '0 var(--landing-pad)' }}
-      >
+    <section className="landing-section-faq" id="faq">
+      <div className="landing-container grid grid-cols-1 md:grid-cols-[1fr_1.5fr] gap-8 md:gap-20 items-start">
         <motion.h2
-          style={{
-            fontFamily: 'var(--landing-serif)',
-            fontSize: 'clamp(28px, 3.2vw, 40px)',
-            fontWeight: 400,
-            lineHeight: 1.2,
-          }}
+          className="landing-h3"
           initial="hidden"
           whileInView="visible"
           variants={fadeIn}

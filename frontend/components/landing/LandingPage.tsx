@@ -19,7 +19,7 @@ export default function LandingPage() {
 
   return (
     <LandingLayout currentPage="home">
-      <main style={{ fontFamily: 'var(--landing-sans)', background: 'var(--landing-bg)' }}>
+      <main className="landing-main">
         <HeroSection isAuthenticated={isAuthenticated} />
         <HowItWorksIntro />
         <StepMeetAkira />

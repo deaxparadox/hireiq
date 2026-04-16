@@ -6,11 +6,8 @@ import CardTopbar from './CardTopbar';
 
 export default function StepMeetAkira() {
   return (
-    <section style={{ padding: '60px 0' }}>
-      <div
-        className="grid grid-cols-1 md:grid-cols-2 gap-9 md:gap-16 items-center mx-auto"
-        style={{ maxWidth: 'var(--landing-max-width)', padding: '0 var(--landing-pad)' }}
-      >
+    <section className="landing-section-step">
+      <div className="landing-container grid grid-cols-1 md:grid-cols-2 gap-9 md:gap-16 items-center">
         <motion.div
           initial="hidden"
           whileInView="visible"
@@ -18,20 +15,8 @@ export default function StepMeetAkira() {
           transition={{ duration: 0.6 }}
           viewport={{ once: true, margin: '-80px' }}
         >
-          <h3
-            style={{
-              fontFamily: 'var(--landing-serif)',
-              fontSize: 'clamp(28px, 3.2vw, 40px)',
-              lineHeight: 1.2,
-              letterSpacing: '-0.015em',
-              fontWeight: 400,
-              fontVariantNumeric: 'lining-nums',
-              marginBottom: '16px',
-            }}
-          >
-            1. Meet Akira
-          </h3>
-          <p style={{ fontSize: '15px', color: 'var(--landing-text-muted)', lineHeight: 1.7, maxWidth: '440px' }}>
+          <h3 className="landing-h3">1. Meet Akira</h3>
+          <p className="landing-body-sm max-w-[440px]">
             Your AI career navigator. Akira reads your experience, preferences, and trajectory to build a structured understanding of who you are — beyond keywords on a CV.
           </p>
           <div className="step-bullets">
@@ -64,7 +49,7 @@ export default function StepMeetAkira() {
           viewport={{ once: true, margin: '-80px' }}
         >
           <CardTopbar label="app.trajectry.ai" />
-          <div style={{ padding: 0 }}>
+          <div className="p-0">
             <div className="akira-sidebar">
               <div className="akira-nav">
                 <div className="akira-nav-header">
@@ -111,7 +96,7 @@ export default function StepMeetAkira() {
                   </div>
                   <div className="signal-cell">
                     <div className="signal-label">Trajectory</div>
-                    <div className="signal-value" style={{ color: 'var(--landing-accent)' }}>87 / 100</div>
+                    <div className="signal-value text-[var(--landing-accent)]">87 / 100</div>
                   </div>
                 </div>
                 <div className="outreach-heading">Outreach queue</div>

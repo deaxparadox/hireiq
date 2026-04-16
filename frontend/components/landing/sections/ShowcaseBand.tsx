@@ -4,13 +4,7 @@ import { ArrowUpIcon } from '../icons/LandingIcons';
 
 export default function ShowcaseBand() {
   return (
-    <section
-      className="flex justify-center"
-      style={{
-        background: '#F4FBFF',
-        padding: '60px 24px 80px',
-      }}
-    >
+    <section className="landing-section-showcase">
       <motion.div
         className="showcase-card"
         initial={{ opacity: 0, y: 30 }}

@@ -63,77 +63,37 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
   };
 
   return (
-    <div
-      className="w-full flex flex-col"
-      style={{
-        minHeight: '100vh',
-        backgroundColor: 'var(--landing-bg)',
-        fontFamily: 'var(--landing-sans)',
-      }}
-    >
+    <div className="landing-wrapper w-full flex flex-col">
       {/* Header */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 backdrop-blur-[12px] transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''}`}
-        style={{
-          background: 'rgba(250, 250, 248, 0.9)',
-          borderBottom: '1px solid var(--landing-border)',
-        }}
+        className={`landing-header backdrop-blur-[12px] transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_20px_rgba(0,0,0,0.06)]' : ''}`}
       >
-        <div
-          className="flex items-center justify-between mx-auto"
-          style={{
-            maxWidth: 'var(--landing-max-width)',
-            padding: '0 var(--landing-pad)',
-            height: 'var(--landing-header-height)',
-          }}
-        >
-          <Link
-            href="/"
-            className="no-underline"
-            style={{
-              fontFamily: 'var(--landing-serif)',
-              fontSize: '20px',
-              fontStyle: 'italic',
-              fontWeight: 600,
-              color: 'var(--landing-text)',
-              letterSpacing: '-0.01em',
-            }}
-          >
+        <div className="landing-header-inner">
+          <Link href="/" className="landing-logo">
             Trajectry
           </Link>
 
           <nav className="flex items-center gap-8">
             <Link
               href="#how"
-              className="hidden md:inline text-[14px] no-underline transition-colors hover:text-[var(--landing-text)]"
-              style={{ color: 'var(--landing-text-muted)' }}
+              className="landing-nav-link hidden md:inline"
             >
               How it works
             </Link>
             <Link
               href="#faq"
-              className="hidden md:inline text-[14px] no-underline transition-colors hover:text-[var(--landing-text)]"
-              style={{ color: 'var(--landing-text-muted)' }}
+              className="landing-nav-link hidden md:inline"
             >
               FAQ
             </Link>
             {!user && (
-              <Link
-                href="/auth/login"
-                className="text-[14px] font-medium no-underline"
-                style={{ color: 'var(--landing-text)' }}
-              >
+              <Link href="/auth/login" className="landing-nav-login">
                 Login
               </Link>
             )}
             <Link
               href={user ? '/app' : '/auth/signup'}
-              className="text-[13px] font-medium no-underline rounded-full transition-opacity hover:opacity-85"
-              style={{
-                background: 'var(--landing-cta-bg)',
-                color: '#fff',
-                padding: '8px 20px',
-              }}
+              className="landing-nav-cta"
             >
               {user ? 'Go to app' : 'Sign up'}
             </Link>
@@ -144,29 +104,17 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
       {children}
 
       {/* Footer */}
-      <footer
-        style={{
-          borderTop: '1px solid var(--landing-border)',
-          padding: '32px 0 24px',
-          backgroundColor: 'var(--landing-bg)',
-        }}
-      >
-        <div
-          className="flex flex-col sm:flex-row items-center justify-between gap-4 mx-auto"
-          style={{
-            maxWidth: 'var(--landing-max-width)',
-            padding: '0 var(--landing-pad)',
-          }}
-        >
+      <footer className="landing-footer">
+        <div className="landing-footer-inner flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-6 flex-wrap justify-center">
             <nav className="flex items-center gap-5">
-              <Link href="/about" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>About</Link>
-              <Link href="/careers" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>Careers</Link>
-              <Link href="/press" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>Press</Link>
-              <Link href="/blog" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>Blog</Link>
-              <Link href="/security" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>Security</Link>
-              <Link href="/terms" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>Terms</Link>
-              <Link href="/privacy" className="text-[13px] no-underline hover:text-[var(--landing-text)]" style={{ color: 'var(--landing-text-muted)' }}>Privacy</Link>
+              <Link href="/about" className="landing-footer-link">About</Link>
+              <Link href="/careers" className="landing-footer-link">Careers</Link>
+              <Link href="/press" className="landing-footer-link">Press</Link>
+              <Link href="/blog" className="landing-footer-link">Blog</Link>
+              <Link href="/security" className="landing-footer-link">Security</Link>
+              <Link href="/terms" className="landing-footer-link">Terms</Link>
+              <Link href="/privacy" className="landing-footer-link">Privacy</Link>
             </nav>
           </div>
 
@@ -182,7 +130,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
               </a>
             </div>
-            <span className="text-[12px]" style={{ color: 'var(--landing-text-tertiary)' }}>
+            <span className="landing-footer-copyright">
               &copy; 2026 Trajectry. All rights reserved.
             </span>
           </div>
@@ -200,7 +148,7 @@ function LandingLayout({ children, currentPage = 'home' }: LandingLayoutProps) {
 
 export default function LandingLayoutWrapper({ children, currentPage }: LandingLayoutProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--landing-bg)' }}><div style={{ color: 'var(--landing-text-muted)' }}>Loading...</div></div>}>
+    <Suspense fallback={<div className="landing-wrapper min-h-screen flex items-center justify-center"><div className="landing-body-sm">Loading...</div></div>}>
       <LandingLayout currentPage={currentPage}>{children}</LandingLayout>
     </Suspense>
   );
