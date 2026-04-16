@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     supabase_url: str = os.getenv("SUPABASE_URL", "")
     supabase_key: str = os.getenv("SUPABASE_ANON_KEY", "")  # Anon key for user operations
     supabase_service_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")  # Service key for backend operations
+    supabase_jwt_secret: str = os.getenv("SUPABASE_JWT_SECRET", "")  # JWT secret for HS256 token verification (Supabase Dashboard → Settings → API)
     
     # LiveKit Configuration (for video/audio rooms)
     LIVEKIT_URL: Optional[str] = os.getenv("LIVEKIT_URL", "")
