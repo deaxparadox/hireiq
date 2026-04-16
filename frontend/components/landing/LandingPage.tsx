@@ -18,8 +18,8 @@ export default function LandingPage() {
   const isAuthenticated = !!user;
 
   return (
-    <LandingLayout currentPage="home">
-      <main className="landing-main">
+    <LandingLayout>
+      <main>
         <HeroSection isAuthenticated={isAuthenticated} />
         <HowItWorksIntro />
         <StepMeetAkira />

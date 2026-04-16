@@ -28,10 +28,12 @@
   /* Semantic */
   --color-success: #10B981;
   --color-success-light: #D1FAE5;
+  --color-success-dark: #065F46;
   --color-error: #EF4444;
   --color-error-light: #FEE2E2;
   --color-warning: #F59E0B;
   --color-warning-light: #FEF3C7;
+  --color-warning-dark: #92400E;
 
   /* Typography — Figtree (next/font sets --font-figtree on <html>) + system fallbacks */
   --font-family: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -76,5 +78,8 @@
   --landing-max-width: 1200px;
   --landing-pad: clamp(24px, 5vw, 64px);
   --landing-header-height: 60px;
+  --landing-bg-blue: #F4FBFF;
+  --landing-bg-warm: #F8F7F3;
+  --landing-gradient-end: #F3F4F0;
 }
 

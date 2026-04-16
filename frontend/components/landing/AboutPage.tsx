@@ -35,8 +35,8 @@ export default function AboutPage() {
   const isAuthenticated = !!user;
 
   return (
-    <LandingLayout currentPage="about">
-      <main className="landing-main">
+    <LandingLayout>
+      <main>
 
         {/* ── SECTION 1: Hero — Our Story ── */}
         <section className="about-hero">
