@@ -7,6 +7,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { Eye, EyeOff, LockIcon, CheckCircle2 } from 'lucide-react';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import AuthPageShell from '@/components/auth/AuthPageShell';
 
 function SignupSuccessIllustration() {
@@ -117,7 +120,7 @@ function SignupContent() {
                         <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
                         <span>
                           if you can&apos;t resolve the issue, please contact{' '}
-                          <a href="mailto:support@trajectry.com" className="font-semibold hover:underline" style={{ color: 'var(--color-accent)' }}>
+                          <a href="mailto:support@trajectry.com" className="font-semibold hover:underline text-primary">
                             support@trajectry.com
                           </a>
                           .
@@ -213,12 +216,12 @@ function SignupContent() {
                 </div>
               </div>
 
-              <button
+              <Button
                 onClick={() => setShowEmailForm(true)}
-                className="auth-btn-primary flex items-center justify-center gap-3 hover:shadow-md cursor-pointer"
+                className="auth-btn-primary w-full flex items-center justify-center gap-3 hover:shadow-md cursor-pointer"
               >
                 Sign up
-              </button>
+              </Button>
             </>
           )}
 
@@ -234,8 +237,8 @@ function SignupContent() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <label htmlFor="signup-email" className="sr-only">Email address</label>
-                  <input
+                  <Label htmlFor="signup-email" className="sr-only">Email address</Label>
+                  <Input
                     id="signup-email"
                     type="email"
                     value={email}
@@ -247,8 +250,8 @@ function SignupContent() {
                 </div>
 
                 <div className="relative">
-                  <label htmlFor="signup-password" className="sr-only">Create password</label>
-                  <input
+                  <Label htmlFor="signup-password" className="sr-only">Create password</Label>
+                  <Input
                     id="signup-password"
                     type={showPassword ? "text" : "password"}
                     value={password}
@@ -268,8 +271,8 @@ function SignupContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <label htmlFor="signup-confirm-password" className="sr-only">Confirm password</label>
-                  <input
+                  <Label htmlFor="signup-confirm-password" className="sr-only">Confirm password</Label>
+                  <Input
                     id="signup-confirm-password"
                     type={showPassword ? "text" : "password"}
                     value={confirmPassword}
@@ -280,13 +283,13 @@ function SignupContent() {
                   />
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={!canSubmit}
-                  className="auth-btn-primary flex items-center justify-center mt-2"
+                  className="auth-btn-primary w-full flex items-center justify-center mt-2"
                 >
                   {isSubmitting ? <Spinner size="sm" /> : "Continue"}
-                </button>
+                </Button>
               </form>
             </div>
           )}
@@ -294,7 +297,7 @@ function SignupContent() {
           <div className="auth-footer-divider mt-8 pt-8 text-center">
              <p className="text-[14px]" style={{ color: 'var(--auth-body)' }}>
                Already have an account?{' '}
-               <Link href="/auth/login" className="font-bold hover:underline" style={{ color: 'var(--color-accent)' }}>
+               <Link href="/auth/login" className="font-bold hover:underline text-primary">
                  Log In
                </Link>
              </p>

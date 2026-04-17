@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { ThumbsUp, ThumbsDown, Copy, MoreHorizontal, Check } from 'lucide-react';
 import BreadcrumbsMenu from './BreadcrumbsMenu';
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
 import { useChat } from '../../hooks/useChat';
 import { useToast } from '../ui/Toast';
@@ -18,7 +19,6 @@ interface MessageActionsProps {
 
 const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageContent, isUser, onDeleteMessage }) => {
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
-  const [showMenu, setShowMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -89,11 +89,9 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       debugError('Failed to submit report:', error);
     }
     
-    setShowMenu(false);
   };
 
   const handleDelete = () => {
-    setShowMenu(false);
     setShowDeleteConfirm(true);
   };
 
@@ -201,7 +199,6 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       toast.error('Sources failed', 'Please try again.');
     }
     
-    setShowMenu(false);
   };
 
   const handleBookmark = async () => {
@@ -213,7 +210,6 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       debugError('Failed to bookmark:', error);
     }
     
-    setShowMenu(false);
   };
 
   return (
@@ -280,44 +276,32 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
             px-2.5 py-1 text-white rounded-lg text-xs font-medium
             whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150
-            bg-[var(--color-text-primary)]">
+            bg-foreground">
             Copied!
             <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1
-              border-4 border-transparent border-t-[var(--color-text-primary)]" />
+              border-4 border-transparent border-t-foreground" />
           </div>
         )}
       </button>
 
-      {/* Three Dots Menu - Enhanced */}
-      <div className="relative">
-        <button
-          onClick={() => setShowMenu(!showMenu)}
-          className={`
-            p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
-            ${showMenu
-              ? 'bg-stone-100 text-stone-700'
-              : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
-            }
-          `}
-          aria-label="More options"
-          aria-expanded={showMenu}
-          aria-haspopup="menu"
-        >
-          <MoreHorizontal className="w-3.5 h-3.5" strokeWidth={2} />
-        </button>
-
-        {showMenu && (
-          <BreadcrumbsMenu
-            onReport={handleReport}
-            onDelete={handleDelete}
-            onSources={handleSources}
-            onBookmark={handleBookmark}
-            onClose={() => setShowMenu(false)}
-            isUser={isUser}
-            onDeleteMessage={onDeleteMessage}
-          />
-        )}
-      </div>
+      {/* Three Dots Menu */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            className="p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700"
+            aria-label="More options"
+          >
+            <MoreHorizontal className="w-3.5 h-3.5" strokeWidth={2} />
+          </button>
+        </DropdownMenuTrigger>
+        <BreadcrumbsMenu
+          onReport={handleReport}
+          onDelete={handleDelete}
+          onSources={handleSources}
+          onBookmark={handleBookmark}
+          isUser={isUser}
+        />
+      </DropdownMenu>
     </div>
 
     <ConfirmModal

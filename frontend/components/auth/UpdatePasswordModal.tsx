@@ -3,6 +3,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { Spinner } from '../custom-ui/ios-spinner';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import AuthModalShell from './AuthModalShell';
 
 interface UpdatePasswordModalProps {
@@ -70,7 +73,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
 
             {/* Hero Icon */}
             <div className="flex justify-center mb-6">
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 ${isSuccess ? 'bg-emerald-50 text-emerald-600 scale-110' : 'bg-indigo-50 text-[var(--color-accent)]'}`}>
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 ${isSuccess ? 'bg-emerald-50 text-emerald-600 scale-110' : 'bg-indigo-50 text-primary'}`}>
                 {isSuccess ? (
                   <CheckCircle2 className="w-8 h-8 animate-in zoom-in-50 duration-500" />
                 ) : (
@@ -100,19 +103,19 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <label htmlFor="new-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                    <Label htmlFor="new-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
                       New password
-                    </label>
+                    </Label>
                     <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-[var(--color-accent)]" />
-                      <input
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-primary" />
+                      <Input
                         id="new-password"
                         type={showPassword ? "text" : "password"}
                         autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Min. 8 characters"
-                        className="w-full pl-12 pr-12 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                        className="w-full pl-12 pr-12 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-gray-900 font-medium placeholder:text-gray-400"
                         required
                         autoFocus
                       />
@@ -127,29 +130,29 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="confirm-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                    <Label htmlFor="confirm-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
                       Verify password
-                    </label>
+                    </Label>
                     <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-[var(--color-accent)]" />
-                      <input
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-primary" />
+                      <Input
                         id="confirm-password"
                         type={showPassword ? "text" : "password"}
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-type your password"
-                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-gray-900 font-medium placeholder:text-gray-400"
                         required
                       />
                     </div>
                   </div>
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={!password || !confirmPassword || !!validationError || isSubmitting}
-                  className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
+                  className="w-full py-4 h-auto bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />
@@ -159,7 +162,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                       <ShieldCheck className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </>
                   )}
-                </button>
+                </Button>
               </form>
             ) : (
               <div className="space-y-4 pt-2">

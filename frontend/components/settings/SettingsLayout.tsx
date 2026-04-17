@@ -56,7 +56,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
-    embedExtra: 'bg-[var(--color-card)]',
+    embedExtra: 'bg-card',
   });
 
   return (
@@ -94,7 +94,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
                   key={tab.key}
                   className={`py-4 text-sm cursor-pointer font-medium border-b-2 transition-colors flex items-center gap-2 ${
                     activeTab === tab.key
-                      ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
+                      ? 'border-primary text-primary'
                       : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                   onClick={() => onTabChange(tab.key)}
@@ -109,8 +109,8 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
       )}
 
       <div className="flex-1 flex overflow-hidden">
-        <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)]" style={{ backgroundColor: 'var(--color-card)' }}>
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+        <div className="w-72 flex-shrink-0 p-8 border-r border-border bg-card">
+          <h2 className="text-lg font-semibold text-foreground mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {sidebarTitle}
           </h2>
           <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">

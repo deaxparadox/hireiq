@@ -173,9 +173,9 @@ const TagsInput = ({
   };
 
   return (
-    <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] focus-within:border-[var(--color-accent)] focus-within:ring-2 focus-within:ring-[var(--color-accent)]/40 transition-colors min-h-[46px] ${className}`}>
+    <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 transition-colors min-h-[46px] ${className}`}>
       {value.map((tag, index) => (
-        <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-[var(--color-accent)]/10 text-[var(--color-accent)] rounded-full text-[13px] font-semibold tracking-wide">
+        <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary rounded-full text-[13px] font-semibold tracking-wide">
           {tag}
           <button type="button" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors">
             <X className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ const TagsInput = ({
           }
         }}
         placeholder={value.length === 0 ? placeholder : ''}
-        className="flex-1 min-w-[120px] bg-transparent outline-none text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] text-[14px]"
+        className="flex-1 min-w-[120px] bg-transparent outline-none text-foreground placeholder:text-muted-foreground text-[14px]"
       />
     </div>
   );
@@ -570,7 +570,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   };
 
   const inputBaseClass =
-    'w-full px-3.5 py-2.5 rounded-xl border border-[var(--color-border)] bg-white text-[var(--color-text-primary)] shadow-[var(--shadow-sm)] placeholder:text-[var(--color-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-[border-color,box-shadow,background-color]';
+    'w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-[border-color,box-shadow,background-color]';
 
   // Render a single form field (header, text, number, currency, select, rating)
   const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
@@ -581,12 +581,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       return (
         <div key={field.key} className={`${colClass} mt-6 first:mt-0`}>
           <h3
-            className={`text-[12px] font-semibold tracking-[0.12em] uppercase font-card ${field.bold ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'}`}
+            className={`text-[12px] font-semibold tracking-[0.12em] uppercase font-card ${field.bold ? 'text-foreground' : 'text-[var(--color-text-secondary)]'}`}
           >
             {field.label}
           </h3>
           {field.hint && (
-            <p className="mt-1 text-[12px] text-[var(--color-text-muted)] leading-relaxed">
+            <p className="mt-1 text-[12px] text-muted-foreground leading-relaxed">
               {field.hint}
             </p>
           )}
@@ -616,13 +616,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 key={i}
                 type="button"
                 onClick={() => handleFieldChange(field.key, i)}
-                className={`min-w-[2.75rem] h-11 rounded-xl border text-[13px] font-semibold transition-all shadow-[var(--shadow-sm)] ${numValue === i ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/25' : 'border-[var(--color-border)] bg-white hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)]'}`}
+                className={`min-w-[2.75rem] h-11 rounded-xl border text-[13px] font-semibold transition-all shadow-sm ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-[var(--color-border-light)]'}`}
               >
                 {i}
               </button>
             ))}
           </div>
-          {field.hint && <p className="text-xs text-[var(--color-text-muted)] mt-1">{field.hint}</p>}
+          {field.hint && <p className="text-xs text-muted-foreground mt-1">{field.hint}</p>}
         </div>
       );
     }
@@ -642,14 +642,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     key={o.value}
                     type="button"
                     onClick={() => handleFieldChange(field.key, o.value)}
-                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 shadow-[var(--shadow-sm)] ${isSelected
-                        ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)] ring-1 ring-[var(--color-accent)]/20'
-                        : 'border-[var(--color-border)] bg-white hover:border-[var(--color-accent)]/50 hover:bg-[var(--color-border-light)] text-[var(--color-text-primary)]'
+                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 shadow-sm ${isSelected
+                        ? 'border-primary bg-accent text-primary ring-1 ring-primary/20'
+                        : 'border-border bg-white hover:border-primary/50 hover:bg-[var(--color-border-light)] text-foreground'
                       }`}
                   >
                     <span>{o.label.split(' (')[0]}</span>
                     {o.label.includes('(') && (
-                      <span className={`text-[11px] font-normal ${isSelected ? 'text-[var(--color-accent)]/80' : 'text-[var(--color-text-muted)]'}`}>
+                      <span className={`text-[11px] font-normal ${isSelected ? 'text-primary/80' : 'text-muted-foreground'}`}>
                         ({o.label.split(' (')[1]}
                       </span>
                     )}
@@ -657,7 +657,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 );
               })}
             </div>
-            {field.hint && <p className="text-xs text-[var(--color-text-muted)] mt-1">{field.hint}</p>}
+            {field.hint && <p className="text-xs text-muted-foreground mt-1">{field.hint}</p>}
           </div>
         );
       }
@@ -672,7 +672,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               <option key={o.value} value={o.value}>{o.label}</option>
             ))}
           </select>
-          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
         </div>
       );
     }
@@ -686,7 +686,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <div className="flex items-center gap-3">
             <div className="relative flex-1 min-w-0">
               {field.type === 'currency' && (
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] font-medium">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
                   $
                 </span>
               )}
@@ -701,7 +701,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
             {field.suffix && <span className="text-sm font-medium text-[var(--color-text-secondary)] shrink-0">{field.suffix}</span>}
           </div>
-          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
         </div>
       );
     }
@@ -720,7 +720,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             className={common.className + ' min-h-[110px] resize-y'}
             rows={4}
           />
-          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
         </div>
       );
     }
@@ -737,7 +737,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             onChange={(next) => handleFieldChange(field.key, next)}
             placeholder={field.placeholder}
           />
-          {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
         </div>
       );
     }
@@ -747,7 +747,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           {field.label}{field.required ? ' *' : ''}
         </label>
         <input {...common} type="text" placeholder={field.placeholder} />
-        {field.hint && <p className="text-xs text-[var(--color-text-muted)]">{field.hint}</p>}
+        {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
       </div>
     );
   };
@@ -757,12 +757,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     if (!section) return null;
     return (
       <div
-        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-[var(--shadow-md)]"
+        className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-md"
         style={{ boxShadow: 'var(--shadow-md), 0 0 0 1px rgba(229,229,229,0.8)' }}
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="font-semibold text-[var(--color-text-primary)] leading-snug text-[length:var(--font-size-xl)]">
+            <h3 className="font-semibold text-foreground leading-snug text-[length:var(--font-size-xl)]">
               {section.title}
             </h3>
             <p className="text-[13px] text-[var(--color-text-secondary)] mt-1 leading-relaxed">{section.description}</p>
@@ -782,8 +782,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
-    embedExtra: 'overflow-hidden bg-[var(--color-background)]',
-    modalExtra: 'bg-[var(--color-background)]',
+    embedExtra: 'overflow-hidden bg-background',
+    modalExtra: 'bg-background',
   });
 
   return (
@@ -820,18 +820,18 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
         </div>
       ) : isCheckingProfile ? (
-        <div className="flex-1 flex items-center justify-center p-8 bg-[var(--color-background)]">
+        <div className="flex-1 flex items-center justify-center p-8 bg-background">
           <div className="flex flex-col items-center gap-6 animate-fade-in text-center">
             {/* iOS Spinner Array */}
             <div className="relative mt-2 mb-4 flex justify-center">
-              <Spinner size="xl" className="text-[var(--color-accent)]" />
+              <Spinner size="xl" className="text-primary" />
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-lg font-bold text-[var(--color-text-primary)] font-card">
+              <h3 className="text-lg font-bold text-foreground font-card">
                 Checking your career profile
               </h3>
-              <p className="text-sm text-[var(--color-text-muted)] max-w-[240px] leading-relaxed">
+              <p className="text-sm text-muted-foreground max-w-[240px] leading-relaxed">
                 Syncing data and preparing your personalized experience...
               </p>
             </div>
@@ -841,7 +841,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {[0, 1, 2].map(i => (
                 <div
                   key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] animate-bounce"
+                  className="w-1.5 h-1.5 rounded-full bg-primary animate-bounce"
                   style={{ animationDelay: `${i * 150}ms` }}
                 />
               ))}
@@ -850,7 +850,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       ) : (
         <>
-          <div className="shrink-0 border-b border-[var(--color-border)] bg-[var(--color-card)]">
+          <div className="shrink-0 border-b border-border bg-card">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
               <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Profile sections">
                 <div
@@ -872,14 +872,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                           setActiveTab(tab.key);
                         }}
                         className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight inline-flex items-center gap-1.5 sm:gap-2 transition-[color,background-color,box-shadow,transform] duration-200 ${isActive
-                            ? 'bg-[var(--color-card)] text-[var(--color-text-primary)] shadow-[var(--shadow-sm)] ring-1 ring-[var(--color-border)]'
+                            ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
                             : tab.isPrivate
-                              ? 'text-[var(--color-text-primary)] hover:bg-[var(--color-card)]/70'
-                              : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-card)]/55'
+                              ? 'text-foreground hover:bg-card/70'
+                              : 'text-muted-foreground hover:text-[var(--color-text-secondary)] hover:bg-card/55'
                           } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                       >
                         <TabIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[var(--color-accent)]' : tab.isPrivate ? 'text-[var(--color-text-secondary)]' : 'opacity-65'}`}
+                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : tab.isPrivate ? 'text-[var(--color-text-secondary)]' : 'opacity-65'}`}
                           aria-hidden
                           strokeWidth={isActive ? 2.25 : 2}
                         />
@@ -895,14 +895,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
-                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-[var(--color-accent)] text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card"
+                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-primary text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card"
                 >
                   <Mic className="w-4 h-4" />
                   <span className="hidden sm:inline">Talk to Akira</span>
                   <span className="sm:hidden text-[11px]">Talk to Akira</span>
                 </button>
 
-                <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-white border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
+                <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-white border border-border text-foreground rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
                   effectiveHighlightRequired
                     ? 'opacity-100 visible translate-y-0'
                     : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
@@ -914,23 +914,23 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       : 'You can also complete your profile by talking to Akira.'}
                   </p>
                   {/* Arrow pointing down */}
-                  <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-b border-r border-[var(--color-border)] rotate-45 rounded-sm" />
+                  <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-b border-r border-border rotate-45 rounded-sm" />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="flex-1 overflow-auto p-4 sm:p-6 bg-[var(--color-background)] relative">
+          <div className="flex-1 overflow-auto p-4 sm:p-6 bg-background relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
               {effectiveHighlightRequired && (
-                <div className="mb-6 rounded-xl border border-[var(--color-border)] px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--shadow-sm)] bg-[var(--color-background)]">
+                <div className="mb-6 rounded-xl border border-border px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm bg-background">
                   <div className="flex items-center gap-3">
                     <div className="flex -space-x-1">
                       <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-[var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
                       <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-[var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
                     </div>
-                    <span className="text-[13px] font-semibold text-[var(--color-text-primary)]">
+                    <span className="text-[13px] font-semibold text-foreground">
                       {canProceedToMatches 
                         ? 'All core details ready.' 
                         : 'Unlock profile matches by completing your core details.'}
@@ -960,7 +960,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 </div>
               )}
               {activeTab === 'resume' && (
-                <div className="max-w-3xl mx-auto rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6 shadow-sm">
+                <div className="max-w-3xl mx-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
 
                   <ResumeTab
                     profileData={profileData}
@@ -973,8 +973,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {activeTab === 'essential' && renderFormSection('essential')}
               {activeTab === 'preferences' && renderFormSection('preferences')}
               {activeTab === 'private' && (
-                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-border-light)]/70 p-4 mb-4">
-                  <p className="text-sm text-[var(--color-text-primary)] font-medium flex items-center gap-2">
+                <div className="rounded-xl border border-border bg-[var(--color-border-light)]/70 p-4 mb-4">
+                  <p className="text-sm text-foreground font-medium flex items-center gap-2">
                     <Lock className="w-4 h-4 shrink-0 text-[var(--color-text-secondary)]" aria-hidden />
                     This tab is private. Nothing here is shared with employers or in outreach.
                   </p>
@@ -992,8 +992,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       onCacheClear={portfolioCacheClearRef as any}
                     />
                   ) : (
-                    <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 text-center">
-                      <p className="text-base font-semibold text-[var(--color-text-primary)]">
+                    <div className="rounded-xl border border-border bg-card p-6 text-center">
+                      <p className="text-base font-semibold text-foreground">
                         Complete your target role and skills to generate your persona.
                       </p>
                       <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
@@ -1011,11 +1011,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-[var(--color-border)] bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card"
+                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-border bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card"
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" className="text-[var(--color-accent)]" />
+                    <Spinner size="sm" className="text-primary" />
                     Saving
                   </span>
                 ) : (
@@ -1027,7 +1027,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 onClick={() => { void handleNext(); }}
                 disabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
                 title={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
-                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed font-card bg-[var(--color-accent)] text-white"
+                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed font-card bg-primary text-white"
               >
                 {isSaving ? 'Saving...' : visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
               </button>

@@ -52,7 +52,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         <button
           key={`suggestion-${match.index}`}
           onClick={() => onSendMessage?.(suggestion)}
-          className="inline text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]
+          className="inline text-primary hover:text-[var(--color-accent-hover)]
             underline decoration-[var(--color-accent-light)] hover:decoration-[var(--color-accent)]
             decoration-1 underline-offset-2
             transition-colors duration-150 cursor-pointer"
@@ -81,12 +81,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           /* ── User message: Right-aligned bubble (Grok-style) ── */
           <div className="group/user flex flex-col items-end">
             {isEditing ? (
-              <div className="w-full max-w-[80%] rounded-2xl px-4 py-3 border bg-[var(--color-card)]" style={{ borderColor: 'var(--landing-border)' }}>
+              <div className="w-full max-w-[80%] rounded-2xl px-4 py-3 border bg-card" style={{ borderColor: 'var(--landing-border)' }}>
                 <textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full p-2 border border-[var(--color-border)] rounded-lg resize-none bg-[var(--color-card)]
-                    focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/30 focus:border-[var(--color-accent)]
+                  className="w-full p-2 border border-border rounded-lg resize-none bg-card
+                    focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary
                     text-[14px] leading-relaxed"
                   style={{ color: 'var(--landing-text)' }}
                   rows={Math.max(2, editContent.split('\n').length)}
@@ -111,8 +111,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       setEditContent(message.content);
                       setIsEditing(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-card)] text-[var(--color-text-secondary)]
-                      rounded-lg text-xs font-medium hover:bg-[var(--color-background)] border border-[var(--color-border)] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card text-[var(--color-text-secondary)]
+                      rounded-lg text-xs font-medium hover:bg-background border border-border transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
                     Cancel

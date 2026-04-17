@@ -11,6 +11,9 @@ import { BACKEND_URL } from '@/lib/config';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 import AuthPageShell from '@/components/auth/AuthPageShell';
 
@@ -131,8 +134,8 @@ function LoginContent() {
             <div className="space-y-4">
               {/* Email */}
               <div className="relative group">
-                <label htmlFor="login-email" className="sr-only">Email address</label>
-                <input
+                <Label htmlFor="login-email" className="sr-only">Email address</Label>
+                <Input
                   id="login-email"
                   type="email"
                   value={email}
@@ -145,8 +148,8 @@ function LoginContent() {
 
               {/* Password */}
               <div className="relative group">
-                <label htmlFor="login-password" className="sr-only">Password</label>
-                <input
+                <Label htmlFor="login-password" className="sr-only">Password</Label>
+                <Input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
@@ -166,30 +169,30 @@ function LoginContent() {
 
               {/* Forgot Password Link */}
               <div className="flex justify-end pr-1">
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   onClick={() => setIsForgotPasswordOpen(true)}
-                  className="text-[13px] font-bold hover:underline underline-offset-4"
-                  style={{ color: 'var(--color-accent)' }}
+                  className="text-[13px] font-bold h-auto p-0 text-primary"
                 >
                   Forgot password?
-                </button>
+                </Button>
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={isSubmitting || !email || !password}
-              className="auth-btn-primary flex items-center justify-center gap-2 mt-2"
+              className="auth-btn-primary w-full flex items-center justify-center gap-2 mt-2"
             >
               {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
-            </button>
+            </Button>
           </form>
 
           <div className="auth-footer-divider mt-8 pt-8 text-center">
              <p className="text-[14px]" style={{ color: 'var(--auth-body)' }}>
                Don't have an account?{' '}
-               <Link href="/auth/signup" className="font-bold hover:underline" style={{ color: 'var(--color-accent)' }}>
+               <Link href="/auth/signup" className="font-bold hover:underline text-primary">
                  Create profile
                </Link>
              </p>

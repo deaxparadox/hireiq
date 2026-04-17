@@ -132,7 +132,7 @@ Best regards`;
     <div className="flex flex-col min-h-0 w-full min-w-0">
       {!hideHeader && (
         <div className="flex items-center justify-between shrink-0 pb-3">
-          <h2 className="text-[13px] font-medium leading-none" style={{ color: 'var(--color-text-primary)' }}>Connect</h2>
+          <h2 className="text-[13px] font-medium leading-none text-foreground">Connect</h2>
           {networkingGuidance.length > 0 && (
             <button onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 transition-opacity" style={{ color: 'var(--landing-text-muted)' }} title="Clear">Clear</button>
           )}
@@ -145,11 +145,11 @@ Best regards`;
           {currentContext?.company && (
             <>
               {/* Context Header - minimal */}
-              <div className="rounded-lg p-3 border" style={{ backgroundColor: 'var(--color-accent-light)', borderColor: 'var(--color-border)' }}>
-                <div className="text-xs font-medium mb-1" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="rounded-lg p-3 border border-border" style={{ backgroundColor: 'var(--color-accent-light)' }}>
+                <div className="text-xs font-medium mb-1 text-muted-foreground">
                   {currentContext.isSpeculative ? 'Speculative' : 'For role'}
                 </div>
-                <div className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+                <div className="text-sm font-semibold text-foreground">
                   {currentContext.job?.title || 'General'} · {currentContext.company.company_data.name}
                 </div>
               </div>
@@ -176,7 +176,7 @@ Best regards`;
           {connectEngageLoading ? (
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
-                <div className="w-6 h-6 border-2 border-[var(--color-accent)] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
+                <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
                 <p className="text-xs text-gray-500">Loading networking tips...</p>
               </div>
             </div>
@@ -185,7 +185,7 @@ Best regards`;
               <p className="text-sm">{connectEngageError}</p>
               <button
                 onClick={onRetry}
-                className="text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] mt-2 underline"
+                className="text-xs text-primary hover:text-[var(--color-accent-hover)] mt-2 underline"
               >
                 Try again
               </button>
@@ -196,23 +196,21 @@ Best regards`;
               {networkingGuidance.map(guidance => (
                 <div
                   key={guidance.job_id}
-                  className="rounded-lg overflow-hidden border transition-shadow"
-                  style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--color-border)' }}
+                  className="rounded-lg overflow-hidden border border-border bg-card transition-shadow"
                 >
-                  <div className="p-4 border-b" style={{ borderColor: 'var(--color-border)' }}>
+                  <div className="p-4 border-b border-border">
                     <div className="flex items-start justify-between">
                       <div className="flex-1 mr-2">
-                        <p className="font-semibold text-sm mb-1" style={{ color: 'var(--color-text-primary)' }}>
+                        <p className="font-semibold text-sm mb-1 text-foreground">
                           {guidance.job_title}
                         </p>
-                        <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>
+                        <p className="text-xs text-muted-foreground">
                           {guidance.company} · {guidance.industry}
                         </p>
                       </div>
                       <button
                         onClick={() => onRemove(guidance.job_id)}
-                        className="text-xs p-1 transition-colors hover:text-red-600"
-                        style={{ color: 'var(--color-text-muted)' }}
+                        className="text-xs p-1 transition-colors hover:text-red-600 text-muted-foreground"
                         title="Remove"
                       >
                         ✕
@@ -226,7 +224,7 @@ Best regards`;
                     {guidance.networking_guidance.target_connections &&
                      guidance.networking_guidance.target_connections.length > 0 && (
                       <div>
-                        <div className="flex items-center gap-2 text-xs font-medium mb-2" style={{ color: 'var(--color-text-primary)' }}>
+                        <div className="flex items-center gap-2 text-xs font-medium mb-2 text-foreground">
                           <Users className="w-3.5 h-3.5 text-green-600" />
                           <span>People to reach out to</span>
                         </div>
@@ -271,18 +269,17 @@ Best regards`;
                     {guidance.networking_guidance.target_roles &&
                      guidance.networking_guidance.target_roles.length > 0 && (
                       <div>
-                        <div className="flex items-center gap-2 text-xs font-medium mb-2" style={{ color: 'var(--color-text-primary)' }}>
-                          <Mail className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} />
+                        <div className="flex items-center gap-2 text-xs font-medium mb-2 text-foreground">
+                          <Mail className="w-3.5 h-3.5 text-primary" />
                           <span>Recruiters & HR</span>
                         </div>
                         <div className="space-y-2">
                           {guidance.networking_guidance.target_roles.map((recruiter, index) => (
                             <div
                               key={index}
-                              className="rounded-lg p-3 border"
-                              style={{ backgroundColor: 'var(--color-accent-subtle)', borderColor: 'var(--color-border)' }}
+                              className="rounded-lg p-3 border border-border bg-accent"
                             >
-                              <div className="text-sm" style={{ color: 'var(--color-text-primary)' }}>{recruiter}</div>
+                              <div className="text-sm text-foreground">{recruiter}</div>
                             </div>
                           ))}
                         </div>
@@ -293,16 +290,15 @@ Best regards`;
                     {guidance.networking_guidance.industry_events &&
                      guidance.networking_guidance.industry_events.length > 0 && (
                       <div>
-                        <div className="flex items-center gap-2 text-xs font-medium mb-2" style={{ color: 'var(--color-text-primary)' }}>
-                          <MessageSquare className="w-3.5 h-3.5" style={{ color: 'var(--color-accent)' }} />
+                        <div className="flex items-center gap-2 text-xs font-medium mb-2 text-foreground">
+                          <MessageSquare className="w-3.5 h-3.5 text-primary" />
                           <span>Upcoming events</span>
                         </div>
                         <div className="space-y-1">
                           {guidance.networking_guidance.industry_events.map((event, index) => (
                             <div
                               key={index}
-                              className="text-xs px-3 py-2 rounded-lg"
-                              style={{ color: 'var(--color-text-secondary)', backgroundColor: 'var(--color-accent-subtle)' }}
+                              className="text-xs px-3 py-2 rounded-lg text-[var(--color-text-secondary)] bg-accent"
                             >
                               {event}
                             </div>
@@ -313,14 +309,14 @@ Best regards`;
 
                     {guidance.networking_guidance.connection_strategies &&
                      guidance.networking_guidance.connection_strategies.length > 0 && (
-                      <div className="border-t pt-3" style={{ borderColor: 'var(--color-border)' }}>
+                      <div className="border-t border-border pt-3">
                         <button
                           onClick={() => onToggleTips(guidance.job_id)}
                           className="flex items-center justify-between w-full text-xs font-medium transition-colors"
                           style={{ color: 'var(--color-text-secondary)' }}
                         >
                           <span className="flex items-center gap-1.5">💡 Tips & strategies</span>
-                          <span style={{ color: 'var(--color-text-muted)' }}>{expandedTips.has(guidance.job_id) ? '−' : '+'}</span>
+                          <span className="text-muted-foreground">{expandedTips.has(guidance.job_id) ? '−' : '+'}</span>
                         </button>
                         {expandedTips.has(guidance.job_id) && (
                           <div className="mt-2 space-y-1">
@@ -338,19 +334,19 @@ Best regards`;
               ))}
             </>
           ) : currentContext?.company ? (
-            <div className="text-center py-4" style={{ color: 'var(--color-text-muted)' }}>
+            <div className="text-center py-4 text-muted-foreground">
               <p className="text-xs">Networking strategies will appear here.</p>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: '#f5f5f5' }}>
-                <Users className="w-7 h-7" style={{ color: 'var(--color-text-primary)' }} />
+              <div className="w-14 h-14 rounded-full flex items-center justify-center mb-3 bg-muted">
+                <Users className="w-7 h-7 text-foreground" />
               </div>
-              <p className="text-sm font-semibold mb-2" style={{ color: 'var(--color-text-primary)' }}>Connect</p>
-              <p className="text-sm max-w-xs" style={{ color: 'var(--color-text-muted)' }}>
-                Use <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>Connect first</span> on a job or <span style={{ color: 'var(--color-text-primary)', fontWeight: 500 }}>Connect anyway</span> on a company to see guidance here.
+              <p className="text-sm font-semibold mb-2 text-foreground">Connect</p>
+              <p className="text-sm max-w-xs text-muted-foreground">
+                Use <span className="text-foreground font-medium">Connect first</span> on a job or <span className="text-foreground font-medium">Connect anyway</span> on a company to see guidance here.
               </p>
-              <p className="mt-4 text-xs" style={{ color: 'var(--color-text-muted)' }}>
+              <p className="mt-4 text-xs text-muted-foreground">
                 People to reach out to · Message templates · Tips
               </p>
             </div>

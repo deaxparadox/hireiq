@@ -246,8 +246,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   if (isLoading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
-        <Spinner size="xl" className="text-[var(--color-accent)]" />
-        <p className="text-sm font-bold uppercase tracking-widest font-card text-[var(--color-text-primary)]">
+        <Spinner size="xl" className="text-primary" />
+        <p className="text-sm font-bold uppercase tracking-widest font-card text-foreground">
           Loading
         </p>
       </div>
@@ -382,7 +382,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       <button
                         type="button"
                         onClick={() => setInputValue(prompt)}
-                        className="text-[16px] font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap text-[var(--color-text-secondary)]"
+                        className="text-[16px] font-medium leading-5 hover:text-primary transition-colors cursor-pointer whitespace-nowrap text-[var(--color-text-secondary)]"
                       >
                         &ldquo;{prompt}&rdquo;
                       </button>
@@ -405,7 +405,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               className="p-6 rounded-[32px] bg-white/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
             >
               <div className="flex justify-between w-full items-center mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-accent)]">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                   Akira Voice Session
                 </span>
                 <button
@@ -413,7 +413,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   className="p-1 hover:bg-black/5 rounded-full transition-colors"
                   aria-label="Close"
                 >
-                  <X className="w-4 h-4 text-[var(--color-text-muted)]" />
+                  <X className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>
 

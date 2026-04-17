@@ -72,7 +72,7 @@ export default function OpportunityDetailsSection({
       <div className="relative flex items-center justify-center">
         {/* Divider line */}
         <div className="absolute inset-0 flex items-center" aria-hidden="true">
-          <div className="w-full border-t border-[var(--color-border)]"></div>
+          <div className="w-full border-t border-border"></div>
         </div>
 
         {/* Button */}
@@ -81,16 +81,16 @@ export default function OpportunityDetailsSection({
             e.stopPropagation();
             onToggle();
           }}
-          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-[var(--color-border)] bg-white
+          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-white
     shadow-sm hover:shadow transition-all duration-200 group z-10 font-card tracking-[0.04em]
     ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
         >
-          <span className="font-medium group-hover:text-[var(--color-accent)] transition-colors cursor-pointer text-[var(--color-text-secondary)]">
+          <span className="font-medium group-hover:text-primary transition-colors cursor-pointer text-[var(--color-text-secondary)]">
             {isExpanded ? 'Less' : 'View Insights'}
           </span>
 
           <ChevronDown
-            className={`transition-all duration-200 text-[var(--color-text-muted)] group-hover:text-[var(--color-accent)]
+            className={`transition-all duration-200 text-muted-foreground group-hover:text-primary
       ${isExpanded ? 'rotate-180' : ''}
       ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
             strokeWidth={2}
@@ -109,9 +109,9 @@ export default function OpportunityDetailsSection({
             company.career_intelligence.career_paths.length > 0 && (
               <div className={compact ? 'px-0.5' : 'px-1'}>
                 <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
-                  <Users className={`text-[var(--color-text-muted)] ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
+                  <Users className={`text-muted-foreground ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
                   <span
-                    className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-muted)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                    className={`font-bold uppercase tracking-wider font-card text-muted-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                   >
                     Similar roles
                   </span>
@@ -135,14 +135,14 @@ export default function OpportunityDetailsSection({
                 >
                   <div className="flex items-center gap-1.5 mb-2.5 opacity-60">
                     <span
-                      className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-muted)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                      className={`font-bold uppercase tracking-wider font-card text-muted-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                     >
                       Spotlight Role
                     </span>
                   </div>
 
                   <p
-                    className={`font-bold mb-1 leading-snug tracking-tight font-card text-[var(--color-text-primary)] ${compact ? 'text-[14px]' : 'text-[15px]'}`}
+                    className={`font-bold mb-1 leading-snug tracking-tight font-card text-foreground ${compact ? 'text-[14px]' : 'text-[15px]'}`}
                   >
                     {cleanJobTitle(company.featured_job.title)}
                   </p>
@@ -159,7 +159,7 @@ export default function OpportunityDetailsSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 text-[12px] font-bold text-[var(--color-accent)] hover:underline"
+                      className="inline-flex items-center gap-1 text-[12px] font-bold text-primary hover:underline"
                     >
                       <span>Apply directly</span>
                       <ArrowRight className="w-3.5 h-3.5" />

@@ -156,13 +156,13 @@ export default function OpportunityCardHeader({
     <div className={`flex items-start ${compact ? 'gap-2' : 'gap-3'}`}>
       {/* Avatar/Icon */}
       <div
-        className={`flex-shrink-0 rounded-lg flex items-center justify-center bg-[var(--color-background)] border border-[var(--color-border)] ${
+        className={`flex-shrink-0 rounded-lg flex items-center justify-center bg-background border border-border ${
           compact ? 'w-9 h-9' : 'w-10 h-10'
         }`}
       >
         {isCompany ? (
           <span
-            className={`font-bold font-card text-[var(--color-text-muted)] ${compact ? 'text-base' : 'text-lg'}`}
+            className={`font-bold font-card text-muted-foreground ${compact ? 'text-base' : 'text-lg'}`}
           >
             {getCompanyInitial()}
           </span>
@@ -175,7 +175,7 @@ export default function OpportunityCardHeader({
       <div className={`flex-1 min-w-0 ${compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
         {/* Name and meta - compact */}
         <p
-          className={`font-bold truncate leading-tight mb-0.5 font-card text-[var(--color-text-primary)] ${
+          className={`font-bold truncate leading-tight mb-0.5 font-card text-foreground ${
             compact ? 'text-[15px]' : 'text-lg'
           }`}
         >
@@ -191,12 +191,12 @@ export default function OpportunityCardHeader({
           {isCompany && company ? (
             <>
               <span className="inline-flex items-center gap-1">
-                <Briefcase className="w-3 h-3 flex-shrink-0 text-[var(--color-text-muted)]" />
+                <Briefcase className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
                 <span className="truncate">{deriveIndustryDisplay(company.industry, company.categories)}</span>
               </span>
               {getDisplayLocation() && (
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3 h-3 flex-shrink-0 text-[var(--color-text-muted)]" />
+                  <MapPin className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
                   <span className="truncate">{getDisplayLocation()}</span>
                 </span>
               )}
@@ -242,12 +242,12 @@ export default function OpportunityCardHeader({
               <button
                 disabled
                 aria-label="Save available for verified companies"
-                className="p-2 rounded-lg cursor-not-allowed bg-[var(--color-background)] text-[var(--color-border)]"
+                className="p-2 rounded-lg cursor-not-allowed bg-background text-border"
               >
                 <Heart className="w-4 h-4" />
               </button>
               {/* Tooltip */}
-              <div className="absolute right-0 top-full mt-1 px-2 py-1 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none bg-[var(--color-text-primary)]">
+              <div className="absolute right-0 top-full mt-1 px-2 py-1 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none bg-foreground">
                 Save available for verified companies
               </div>
             </div>
@@ -263,10 +263,10 @@ export default function OpportunityCardHeader({
             className={`
               flex-shrink-0 p-2 rounded-lg transition-all duration-200 cursor-pointer
               ${isSaving
-                ? 'bg-[var(--color-border-light)] text-[var(--color-text-muted)] cursor-wait'
+                ? 'bg-[var(--color-border-light)] text-muted-foreground cursor-wait'
                 : isSaved
                 ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
-                : 'bg-[var(--color-background)] text-[var(--color-text-muted)] hover:bg-[var(--color-border-light)] hover:text-rose-500'
+                : 'bg-background text-muted-foreground hover:bg-[var(--color-border-light)] hover:text-rose-500'
               }
             `}
           >

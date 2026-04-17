@@ -692,7 +692,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
             <h1 className="section-header-title">Shortlist</h1>
             {session?.access_token && (
               <span
-                className="px-2.5 py-0.5 rounded-full bg-[var(--color-accent-subtle)] text-[var(--color-accent)] text-[11px] font-bold tabular-nums mt-0.5 ring-1 ring-[var(--color-accent)]/10 font-card"
+                className="px-2.5 py-0.5 rounded-full bg-accent text-primary text-[11px] font-bold tabular-nums mt-0.5 ring-1 ring-primary/10 font-card"
               >
                 {filteredCompanies.length} / {companies.length}
               </span>

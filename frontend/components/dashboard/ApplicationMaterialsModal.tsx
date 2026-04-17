@@ -259,11 +259,11 @@ export default function ApplicationMaterialsModal({
 
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/40 p-4">
-      <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-2xl">
-        <header className="flex items-start justify-between gap-4 border-b border-[var(--color-border)] px-6 py-5">
+      <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+        <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div>
             <h2
-              className="text-lg font-semibold text-[var(--color-text-primary)]"
+              className="text-lg font-semibold text-foreground"
               style={{ fontFamily: 'var(--font-family-serif)' }}
             >
               Application Materials
@@ -277,13 +277,13 @@ export default function ApplicationMaterialsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-[var(--color-border)] p-2 text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-primary)]"
+            className="rounded-xl border border-border p-2 text-[var(--color-text-secondary)] transition-colors hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
         </header>
 
-        <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] px-6 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
           <div className="flex flex-wrap items-center gap-2">
             {TONES.map((option) => {
               const isActive = tone === option;
@@ -294,8 +294,8 @@ export default function ApplicationMaterialsModal({
                   onClick={() => setTone(option)}
                   className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
                     isActive
-                      ? 'bg-[var(--color-accent)] text-white'
-                      : 'border border-[var(--color-border)] text-[var(--color-text-secondary)]'
+                      ? 'bg-primary text-white'
+                      : 'border border-border text-[var(--color-text-secondary)]'
                   }`}
                 >
                   {option}
@@ -309,7 +309,7 @@ export default function ApplicationMaterialsModal({
               type="button"
               onClick={handleCopy}
               disabled={!preview}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
             >
               <Copy className="h-4 w-4" />
               Copy
@@ -318,7 +318,7 @@ export default function ApplicationMaterialsModal({
               type="button"
               onClick={handleDownload}
               disabled={!preview}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
             >
               <Download className="h-4 w-4" />
               Download
@@ -327,7 +327,7 @@ export default function ApplicationMaterialsModal({
         </div>
 
         {matchedSkills.length > 0 && (
-          <div className="border-b border-[var(--color-border)] px-6 py-3 text-sm text-[var(--color-text-secondary)]">
+          <div className="border-b border-border px-6 py-3 text-sm text-[var(--color-text-secondary)]">
             Matched skills: {matchedSkills.join(', ')}
           </div>
         )}
@@ -345,7 +345,7 @@ export default function ApplicationMaterialsModal({
         )}
 
         <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="min-h-0 overflow-y-auto border-r border-[var(--color-border)] px-6 py-5">
+          <div className="min-h-0 overflow-y-auto border-r border-border px-6 py-5">
             {isLoading ? (
               <div className="flex h-full items-center justify-center">
                 <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
@@ -358,17 +358,17 @@ export default function ApplicationMaterialsModal({
                 {(Object.keys(SECTION_LABELS) as CoverLetterSectionKey[]).map((key) => (
                   <section
                     key={key}
-                    className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-background)] p-4"
+                    className="rounded-2xl border border-border bg-background p-4"
                   >
                     <div className="mb-3 flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                      <h3 className="text-sm font-semibold text-foreground">
                         {SECTION_LABELS[key]}
                       </h3>
                       <button
                         type="button"
                         onClick={() => handleRegenerateSection(key)}
                         disabled={activeSection !== null}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] disabled:opacity-50"
                       >
                         {activeSection === key ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -383,7 +383,7 @@ export default function ApplicationMaterialsModal({
                       value={sections[key]}
                       onChange={(event) => handleSectionChange(key, event.target.value)}
                       rows={6}
-                      className="w-full resize-y rounded-xl border border-[var(--color-border)] bg-white px-3 py-2 text-sm text-[var(--color-text-primary)] outline-none focus:border-[var(--color-accent)]"
+                      className="w-full resize-y rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
                     />
                   </section>
                 ))}
@@ -391,12 +391,12 @@ export default function ApplicationMaterialsModal({
             )}
           </div>
 
-          <div className="min-h-0 overflow-y-auto bg-[var(--color-background)] px-6 py-5">
+          <div className="min-h-0 overflow-y-auto bg-background px-6 py-5">
             <div className="space-y-5">
-              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
-                    <h3 className="text-sm font-semibold text-[var(--color-text-primary)]">
+                    <h3 className="text-sm font-semibold text-foreground">
                       Tailored Resume
                     </h3>
                     <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
@@ -408,7 +408,7 @@ export default function ApplicationMaterialsModal({
                       type="button"
                       onClick={handleCopyResume}
                       disabled={!resumeData?.rendered_html}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
                     >
                       <Copy className="h-4 w-4" />
                       Copy
@@ -417,7 +417,7 @@ export default function ApplicationMaterialsModal({
                       type="button"
                       onClick={handleDownloadResumePdf}
                       disabled={!resumeData?.rendered_html}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-3 py-2 text-sm font-medium text-[var(--color-text-primary)] disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
                     >
                       <Download className="h-4 w-4" />
                       Download PDF
@@ -433,11 +433,11 @@ export default function ApplicationMaterialsModal({
                 ) : resumeData ? (
                   <div className="space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-[var(--color-accent-subtle)] px-3 py-1 text-sm font-semibold text-[var(--color-accent)]">
+                      <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-primary">
                         Match score: {resumeData.match_score}
                       </span>
                       {resumeData.from_cache && (
-                        <span className="rounded-full border border-[var(--color-border)] px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">
+                        <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">
                           Cached
                         </span>
                       )}
@@ -445,14 +445,14 @@ export default function ApplicationMaterialsModal({
 
                     {resumeData.highlighted_skills.length > 0 && (
                       <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           Highlighted skills
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {resumeData.highlighted_skills.map((skill) => (
                             <span
                               key={skill}
-                              className="rounded-full bg-[var(--color-accent-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--color-accent)]"
+                              className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary"
                             >
                               {skill}
                             </span>
@@ -463,7 +463,7 @@ export default function ApplicationMaterialsModal({
 
                     {resumeData.missing_skills.length > 0 && (
                       <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           Missing skills
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -481,7 +481,7 @@ export default function ApplicationMaterialsModal({
 
                     {resumeData.changes.length > 0 && (
                       <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           Changes made
                         </p>
                         <ul className="space-y-1 text-sm text-[var(--color-text-secondary)]">
@@ -492,7 +492,7 @@ export default function ApplicationMaterialsModal({
                       </div>
                     )}
 
-                    <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-white">
+                    <div className="overflow-hidden rounded-2xl border border-border bg-white">
                       <iframe
                         title="Tailored resume preview"
                         srcDoc={resumeData.rendered_html}
@@ -508,11 +508,11 @@ export default function ApplicationMaterialsModal({
                 )}
               </div>
 
-              <div className="rounded-2xl border border-[var(--color-border)] bg-white p-5 shadow-sm">
-                <h3 className="mb-4 text-sm font-semibold text-[var(--color-text-primary)]">
+              <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+                <h3 className="mb-4 text-sm font-semibold text-foreground">
                   Cover Letter Preview
                 </h3>
-                <div className="space-y-4 text-sm leading-7 text-[var(--color-text-primary)]">
+                <div className="space-y-4 text-sm leading-7 text-foreground">
                   {preview ? (
                     preview.split('\n\n').map((paragraph, index) => (
                       <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>

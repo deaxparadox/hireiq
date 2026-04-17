@@ -97,15 +97,15 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
       </header>
 
       {/* Tabs Nav */}
-      <nav className="flex px-6 gap-6 border-b border-[var(--color-border)] shrink-0" style={{ backgroundColor: 'var(--color-card)' }} aria-label="Settings sections">
+      <nav className="flex px-6 gap-6 border-b border-border bg-card shrink-0" aria-label="Settings sections">
         {TABS.map((tab) => (
           <button
             key={tab.key}
             type="button"
             className={`py-3 text-sm font-medium cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
               activeTab === tab.key
-                ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-[var(--color-text-secondary)]'
             }`}
             onClick={() => setActiveTab(tab.key)}
           >

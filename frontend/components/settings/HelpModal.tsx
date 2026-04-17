@@ -87,7 +87,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
           aria-label="Search help articles"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)]"
+          className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary"
         />
       </div>
 
@@ -104,9 +104,9 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
         ].map((item) => (
           <button
             key={item.label}
-            className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-[var(--color-accent-light)] hover:bg-[var(--color-accent-subtle)] transition-all text-left cursor-pointer"
+            className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-[var(--color-accent-light)] hover:bg-accent transition-all text-left cursor-pointer"
           >
-            <item.icon className="w-4 h-4 text-[var(--color-accent)]" />
+            <item.icon className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-gray-700">{item.label}</span>
           </button>
         ))}
@@ -147,7 +147,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
                 className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 <div>
-                  <span className="text-xs text-[var(--color-accent)] font-medium">{faq.category}</span>
+                  <span className="text-xs text-primary font-medium">{faq.category}</span>
                   <h4 className="font-semibold text-gray-900 text-sm mt-0.5">{faq.question}</h4>
                 </div>
                 {expandedFAQ === index ? (
@@ -169,7 +169,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
         <div className="pt-8 text-center">
           <p className="text-sm text-gray-400">
             Can't find what you're looking for?{' '}
-            <a href="mailto:support@interestink.com" className="text-[var(--color-accent)] hover:underline">
+            <a href="mailto:support@interestink.com" className="text-primary hover:underline">
               Contact Support
             </a>
           </p>

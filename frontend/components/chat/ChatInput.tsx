@@ -50,7 +50,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             ? 'p-4 shadow-2xl border-2 chat-input-container-large'
             : 'p-3 shadow-lg border chat-input-container-small'
           }
-          ${isFocused ? 'ring-2 ring-[var(--color-accent)]/20 border-[var(--color-accent-light)]' : ''}
+          ${isFocused ? 'ring-2 ring-primary/20 border-[var(--color-accent-light)]' : ''}
         `}
       >
 
@@ -94,8 +94,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 transition-all duration-300 ease-out
                 transform active:scale-95
                 ${isLarge ? 'p-3' : 'p-2.5'}
-                bg-black/5 hover:bg-[var(--color-accent-light)] hover:text-[var(--color-accent)]
-                text-[var(--color-text-muted)] hover:shadow-md
+                bg-black/5 hover:bg-[var(--color-accent-light)] hover:text-primary
+                text-muted-foreground hover:shadow-md
               `}
               aria-label="Talk to Akira"
             >
@@ -116,9 +116,9 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 ? 'opacity-100 visible translate-y-0'
                 : 'opacity-0 invisible translate-y-2'
               }
-            bg-[var(--color-text-primary)]`}>
+            bg-foreground`}>
               Talk to Akira
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-[var(--color-text-primary)]" />
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-foreground" />
             </div>
           </div>
 
@@ -155,7 +155,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
         <div className={`
           absolute -bottom-6 right-4 text-xs font-medium
           transition-all duration-300
-          ${value.length > 500 ? 'text-amber-500' : 'text-[var(--color-text-muted)]'}
+          ${value.length > 500 ? 'text-amber-500' : 'text-muted-foreground'}
         `}>
           {value.length} characters
         </div>

@@ -83,7 +83,7 @@ export default function OpportunityJobsSection({
       >
         <div className="flex min-w-0 items-center gap-2">
           <div
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-subtle)]/50 text-[var(--color-accent)] ${
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-subtle)]/50 text-primary ${
               compact ? 'scale-90' : ''
             }`}
           >
@@ -91,12 +91,12 @@ export default function OpportunityJobsSection({
           </div>
           <div className="flex min-w-0 flex-col justify-center">
             <span
-              className={`font-bold uppercase tracking-wider text-[var(--color-accent)] font-card ${compact ? 'text-[9px]' : 'text-[10px]'}`}
+              className={`font-bold uppercase tracking-wider text-primary font-card ${compact ? 'text-[9px]' : 'text-[10px]'}`}
             >
               Job Matches
             </span>
             <span
-              className={`line-clamp-2 font-semibold leading-snug text-[var(--color-text-muted)] ${
+              className={`line-clamp-2 font-semibold leading-snug text-muted-foreground ${
                 compact ? 'mt-0.5 min-h-[2.75rem] text-[11px]' : 'mt-1 min-h-[3rem] text-[12px]'
               }`}
             >
@@ -113,13 +113,13 @@ export default function OpportunityJobsSection({
 
         <div className="flex h-7 w-7 shrink-0 items-center justify-center">
           {!tierViewJobsDisabled && jobsLoading ? (
-            <Loader2 className="h-4 w-4 text-[var(--color-accent)] animate-spin opacity-50" />
+            <Loader2 className="h-4 w-4 text-primary animate-spin opacity-50" />
           ) : (
-            <div className={`rounded-full p-1 group-hover:bg-[var(--color-background)] transition-colors ${isExpanded ? 'bg-[var(--color-background)]' : ''}`}>
+            <div className={`rounded-full p-1 group-hover:bg-background transition-colors ${isExpanded ? 'bg-background' : ''}`}>
               {isExpanded ? (
-                <ChevronUp className="h-3.5 w-3.5" style={{ color: 'var(--color-text-muted)' }} />
+                <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5" style={{ color: 'var(--color-text-muted)' }} />
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
               )}
             </div>
           )}
@@ -132,7 +132,7 @@ export default function OpportunityJobsSection({
           {tierViewJobsDisabled ? (
             <div className="space-y-3 pl-8">
               <p
-                className={`leading-relaxed font-medium font-card text-[var(--color-text-muted)] ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+                className={`leading-relaxed font-medium font-card text-muted-foreground ${compact ? 'text-[11px]' : 'text-[12px]'}`}
               >
                 {blockedHint}
               </p>
@@ -145,7 +145,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 sm:min-h-[44px] font-card bg-[var(--color-accent)] ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 sm:min-h-[44px] font-card bg-primary ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
                     >
@@ -160,7 +160,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-[var(--color-background)] active:scale-95 sm:min-h-[44px] font-card border-[var(--landing-border)] text-[var(--landing-text)] bg-[var(--color-card)] ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-background active:scale-95 sm:min-h-[44px] font-card border-[var(--landing-border)] text-[var(--landing-text)] bg-card ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
                     >
@@ -172,13 +172,13 @@ export default function OpportunityJobsSection({
               )}
             </div>
           ) : jobsLoading ? (
-            <div className="flex items-center justify-start py-4 pl-8 text-[var(--color-text-muted)]">
+            <div className="flex items-center justify-start py-4 pl-8 text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
               <span className="text-sm">Loading jobs...</span>
             </div>
           ) : jobCount === 0 ? (
             <div className="text-left py-4 pl-8">
-              <p className="text-sm mb-3 text-[var(--color-text-muted)]">No matching jobs found right now</p>
+              <p className="text-sm mb-3 text-muted-foreground">No matching jobs found right now</p>
               {(onConnectAnyway || onSaveForAlerts) && (
                 <div className="flex items-center justify-start gap-2">
                   {onConnectAnyway && (
@@ -188,7 +188,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-primary px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
                     >
                       <Users className="w-3 h-3" />
                       Connect Anyway

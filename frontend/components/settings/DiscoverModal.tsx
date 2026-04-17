@@ -210,26 +210,26 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                     <div className="flex flex-col items-center justify-center pt-8 pb-4">
                       {/* New Minimal Circular Loader (iOS Style) */}
                       <div className="relative mb-8 flex justify-center">
-                        <Spinner size="xl" className="text-[var(--color-accent)]" />
+                        <Spinner size="xl" className="text-primary" />
                       </div>
                       
                       <div className="text-center space-y-3 max-w-xs mx-auto">
-                        <h3 className="text-sm font-bold uppercase tracking-widest font-card text-[var(--color-text-primary)]">
+                        <h3 className="text-sm font-bold uppercase tracking-widest font-card text-foreground">
                           Personalizing matches
                         </h3>
                         
                         {/* Progress Bar Container */}
                         <div className="w-full h-1 rounded-full overflow-hidden relative bg-[var(--color-border-light)]">
                           <div 
-                            className="absolute top-0 left-0 h-full bg-[var(--color-accent)] transition-all duration-700 ease-out rounded-full"
+                            className="absolute top-0 left-0 h-full bg-primary transition-all duration-700 ease-out rounded-full"
                             style={{ width: `${((loadingStep + 1) / LOADING_STEPS.length) * 100}%` }}
                           />
                         </div>
 
-                        <p className="text-[13px] text-[var(--color-accent)] font-semibold animate-pulse font-card">
+                        <p className="text-[13px] text-primary font-semibold animate-pulse font-card">
                           {LOADING_STEPS[loadingStep]}
                         </p>
-                        <p className="text-[11px] font-medium italic mt-1 leading-relaxed font-card text-[var(--color-text-muted)]">
+                        <p className="text-[11px] font-medium italic mt-1 leading-relaxed font-card text-muted-foreground">
                           Our AI is curating the best targets for your profile based on your targets & experience...
                         </p>
                       </div>
@@ -247,16 +247,16 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Error State */}
                 {error && !loading && (
                   <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-[var(--color-text-muted)]" />
-                    <p className="text-[var(--color-text-muted)]">{error}</p>
+                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
+                    <p className="text-muted-foreground">{error}</p>
                   </div>
                 )}
 
                 {/* Empty State */}
                 {!loading && !error && companies.length === 0 && (
                   <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-[var(--color-text-muted)]" />
-                    <p className="text-[var(--color-text-muted)]">No companies found</p>
+                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
+                    <p className="text-muted-foreground">No companies found</p>
                   </div>
                 )}
 
@@ -301,13 +301,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <div className="mt-8 flex justify-center">
                     <div
-                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border shadow-sm transition-all font-card border-[var(--color-border-light)] bg-[var(--color-background)]"
+                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border shadow-sm transition-all font-card border-[var(--color-border-light)] bg-background"
                     >
                       <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
                         {companies.length} Matches Found
                       </span>
-                      <div className="w-px h-3 bg-[var(--color-border)]"></div>
-                      <div className="flex items-center gap-1.5 text-[var(--color-accent)] font-bold text-xs uppercase tracking-tight">
+                      <div className="w-px h-3 bg-border"></div>
+                      <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-tight">
                         <span className="text-[14px]">✨</span>
                         <span>Personalized for you</span>
                       </div>

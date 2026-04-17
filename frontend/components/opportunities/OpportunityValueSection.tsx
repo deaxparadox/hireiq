@@ -63,14 +63,14 @@ export default function OpportunityValueSection({
                 <div className={`flex items-center gap-1.5 mb-1.5 opacity-80 ${compact ? 'mb-1' : 'mb-2'}`}>
                   <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
                   <span
-                    className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-muted)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                    className={`font-bold uppercase tracking-wider font-card text-muted-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
                   >
                     Why you match
                   </span>
                 </div>
               )}
               <p
-                className={`font-medium leading-relaxed font-card text-[var(--color-text-primary)] ${
+                className={`font-medium leading-relaxed font-card text-foreground ${
                   compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
                 }`}
               >
@@ -78,7 +78,7 @@ export default function OpportunityValueSection({
               </p>
             </>
           ) : (
-             <div className="flex items-center justify-start h-full opacity-30 italic text-[11px] ml-5 text-[var(--color-text-muted)]">
+             <div className="flex items-center justify-start h-full opacity-30 italic text-[11px] ml-5 text-muted-foreground">
                No specific match reason provided
              </div>
           )}
@@ -90,7 +90,7 @@ export default function OpportunityValueSection({
         <div className={`${compact ? 'px-0.5 min-h-[60px]' : 'px-1 min-h-[80px]'}`}>
           {!hideValueHeadings && (
             <div className={`flex items-center gap-1.5 opacity-60 ${compact ? 'mb-1' : 'mb-1.5'}`}>
-              <FileText className={`text-[var(--color-text-muted)] ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
+              <FileText className={`text-muted-foreground ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
               <span
                 className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-secondary)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
               >
@@ -127,7 +127,7 @@ export default function OpportunityValueSection({
           <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
             <span
-              className="font-bold uppercase tracking-wider text-[12px] font-card text-[var(--color-text-muted)]"
+              className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground"
             >
               Why you'd fit
             </span>
@@ -146,7 +146,7 @@ export default function OpportunityValueSection({
           <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
             <span
-              className="font-bold uppercase tracking-wider text-[12px] font-card text-[var(--color-text-muted)]"
+              className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground"
             >
               Why this works
             </span>
@@ -165,7 +165,7 @@ export default function OpportunityValueSection({
           <div className="flex items-center gap-1.5 mb-3 opacity-80">
             <Target className="w-3.5 h-3.5 text-amber-600" />
             <span
-              className="font-bold uppercase tracking-wider text-[12px] font-card text-[var(--color-text-muted)]"
+              className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground"
             >
               Strategic Advice
             </span>
@@ -173,7 +173,7 @@ export default function OpportunityValueSection({
           <div className="space-y-3">
             {positioningAdvice.slice(0, 3).map((advice, index) => (
               <div key={index} className="flex gap-3">
-                <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5 shadow-sm bg-[var(--color-background)] border border-[var(--color-border)] text-[var(--color-text-muted)]">
+                <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5 shadow-sm bg-background border border-border text-muted-foreground">
                   {index + 1}
                 </span>
                 <p

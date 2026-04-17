@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -14,7 +14,6 @@ import {
   LogOut,
   Globe,
   HelpCircle,
-  ClipboardList,
   Settings,
   BarChart3,
   Trash2,
@@ -27,6 +26,21 @@ import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+  DropdownMenuGroup,
+} from '@/components/ui/dropdown-menu';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -37,14 +51,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat }) => {
-  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
-  // P2.3: Read profile from the shared ProfileProvider instead of fetching here.
-  // Previously this component did its own GET /user/profile which could
-  // diverge from the chat hook's profile and the AppShell profile.
   const { profile: databaseProfile } = useProfile();
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
-  const profileButtonRef = useRef<HTMLAnchorElement>(null);
   const [userRole, setUserRole] = useState<string>('user');
   const [showDeleteDataConfirm, setShowDeleteDataConfirm] = useState(false);
 
@@ -53,7 +60,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const pathname = usePathname();
   const router = useRouter();
 
-  // Derive active nav from pathname for highlighting
   const activeNav =
     pathname === '/app/profile'
       ? 'profile'
@@ -67,7 +73,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               ? 'home'
               : 'home';
 
-  // Calculate profile completion based on database profile (27 total fields)
   const calculateProfileCompletion = (profile: Record<string, any>) => {
     const TOTAL_FIELDS = 27;
     const filledFields = Object.entries(profile).filter(([key, value]) => {
@@ -82,18 +87,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
 
     return Math.round((filledFields.length / TOTAL_FIELDS) * 100);
   };
-
-  const handleMouseEnterProfile = () => {
-    if (profileButtonRef.current) {
-      const rect = profileButtonRef.current.getBoundingClientRect();
-      const x = rect.right + 8;
-      const y = rect.top + (rect.height / 2);
-      setTooltipPosition({ x, y });
-    }
-    setShowTooltip(true);
-  };
-
-  // P2.3: fetchDatabaseProfile removed -- ProfileProvider handles the fetch.
 
   const fetchUserRole = async () => {
     if (!session?.access_token) {
@@ -120,8 +113,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     router.push(Object.keys(databaseProfile).length > 0 ? getAppEntryRoute(databaseProfile) : '/app');
   };
 
-  // P2.3: Profile is fetched once by ProfileProvider; we only need to fetch
-  // role here. Token refresh doesn't retrigger because we depend on user.id.
   useEffect(() => {
     if (session?.access_token && session?.user?.id) {
       fetchUserRole();
@@ -129,8 +120,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   }, [session?.user?.id]);
 
   const handleAdminAction = async (action: string) => {
-    setShowAccountDropdown(false);
-
     if (!user) {
       toast.warning('Login required', 'Please log in to access this feature.');
       return;
@@ -157,9 +146,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     }
   };
 
-  const handleAccountAction = async (action: string, event?: React.MouseEvent) => {
-    setShowAccountDropdown(false);
-
+  const handleAccountAction = async (action: string) => {
     switch (action) {
       case 'logout':
         if (user) {
@@ -202,7 +189,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const activeIndex = getNavIndex();
   const ITEM_HEIGHT = 64;
 
-  // Shared nav item: same width, padding, min-height, icon + label for consistency
   const navItemBase =
     'w-full h-16 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
@@ -213,286 +199,264 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const navLabelClass = 'text-[13px] font-medium leading-none text-center';
 
   return (
-    <>
-      {/* Fixed Icon Sidebar - same theme as landing / single-page */}
-      <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
-        {/* Logo - clickable, navigates to app home (Explore) */}
-        <div className="py-5 flex justify-center">
-          <Link
-            href="/"
-            className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
-            aria-label="Go to home"
-          >
-            <Image
-              src="/TBlack.png"
-              alt="Trajectry"
-              width={40}
-              height={40}
-              className="w-10 h-10 object-contain cursor-pointer"
-              priority
+    <TooltipProvider delayDuration={300}>
+      <>
+        {/* Fixed Icon Sidebar */}
+        <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
+          {/* Logo */}
+          <div className="py-5 flex justify-center">
+            <Link
+              href="/"
+              className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
+              aria-label="Go to home"
+            >
+              <Image
+                src="/TBlack.png"
+                alt="Trajectry"
+                width={40}
+                height={40}
+                className="w-10 h-10 object-contain cursor-pointer"
+                priority
+              />
+            </Link>
+          </div>
+
+          {/* Main Navigation */}
+          <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
+            {/* Animated active background indicator */}
+            <div
+              className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0"
+              style={{
+                transform: `translateY(${activeIndex * ITEM_HEIGHT}px)`,
+                transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
+                backgroundColor: 'var(--color-border-light)',
+                borderColor: 'var(--landing-cta-bg)'
+              }}
             />
-          </Link>
-        </div>
 
-        {/* Main Navigation - vertical stack, consistent padding and icons */}
-        <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
-          {/* Animated active background indicator */}
-          <div 
-            className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0"
-            style={{ 
-              transform: `translateY(${activeIndex * ITEM_HEIGHT}px)`,
-              transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
-              backgroundColor: 'var(--color-border-light)',
-              borderColor: 'var(--landing-cta-bg)'
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={handleMatchesNavigation}
-            className={`${navItemClass(activeNav === 'discover')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
-            style={navItemStyle(activeNav === 'discover')}
-          >
-            <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Matches</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNewChat?.()}
-            className={`${navItemClass(activeNav === 'home')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
-            style={navItemStyle(activeNav === 'home')}
-          >
-            <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Explore</span>
-          </button>
-
-          <Link
-            href="/app/pipeline"
-            className={navItemClass(activeNav === 'saved')}
-            style={navItemStyle(activeNav === 'saved')}
-          >
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              fill="none" 
-              viewBox="0 0 24 24" 
-              strokeWidth={1.5} 
-              stroke="currentColor" 
-              className={navIconClass}
-              aria-hidden
-            >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
-            </svg>
-            <span className={navLabelClass}>Shortlist</span>
-          </Link>
-
-          <Link
-            href="/app/tracking"
-            className={navItemClass(activeNav === 'tracking')}
-            style={navItemStyle(activeNav === 'tracking')}
-          >
-            <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Tracking</span>
-          </Link>
-
-          <Link
-            ref={profileButtonRef}
-            href={profileHref}
-            className={`${navItemClass(activeNav === 'profile')} relative`}
-            style={navItemStyle(activeNav === 'profile')}
-            onMouseEnter={handleMouseEnterProfile}
-            onMouseLeave={() => setShowTooltip(false)}
-          >
-            <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Profile</span>
-            {profileCompletion > 0 && profileCompletion < 100 && (
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
-            )}
-          </Link>
-        </nav>
-
-        {/* Bottom Section - User Avatar only */}
-        <div className="py-4 flex flex-col items-center gap-3">
-          {/* User Avatar / Account */}
-          <div className="relative">
             <button
-              onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              aria-label="Account menu"
-              aria-expanded={showAccountDropdown}
-              className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
-              style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+              type="button"
+              onClick={handleMatchesNavigation}
+              className={`${navItemClass(activeNav === 'discover')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
+              style={navItemStyle(activeNav === 'discover')}
             >
-              {user ? (
-                <span className="text-sm font-medium">
-                  {user.email?.charAt(0).toUpperCase() || 'U'}
-                </span>
-              ) : (
-                <User className="w-5 h-5" strokeWidth={1.5} style={{ color: 'var(--landing-text-muted)' }} />
-              )}
+              <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={navLabelClass}>Matches</span>
             </button>
 
-            {/* Account Dropdown Menu - same theme as landing cards */}
-            {showAccountDropdown && (
-              <div className="absolute left-14 bottom-0 backdrop-blur-md rounded-xl shadow-xl w-56 overflow-hidden z-50 dropdown-animate-in border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--landing-border)' }}>
+            <button
+              type="button"
+              onClick={() => onNewChat?.()}
+              className={`${navItemClass(activeNav === 'home')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
+              style={navItemStyle(activeNav === 'home')}
+            >
+              <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={navLabelClass}>Explore</span>
+            </button>
+
+            <Link
+              href="/app/pipeline"
+              className={navItemClass(activeNav === 'saved')}
+              style={navItemStyle(activeNav === 'saved')}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className={navIconClass}
+                aria-hidden
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+              </svg>
+              <span className={navLabelClass}>Shortlist</span>
+            </Link>
+
+            <Link
+              href="/app/tracking"
+              className={navItemClass(activeNav === 'tracking')}
+              style={navItemStyle(activeNav === 'tracking')}
+            >
+              <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={navLabelClass}>Tracking</span>
+            </Link>
+
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Link
+                  href={profileHref}
+                  className={`${navItemClass(activeNav === 'profile')} relative`}
+                  style={navItemStyle(activeNav === 'profile')}
+                >
+                  <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
+                  <span className={navLabelClass}>Profile</span>
+                  {profileCompletion > 0 && profileCompletion < 100 && (
+                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
+                  )}
+                </Link>
+              </TooltipTrigger>
+              <TooltipContent side="right">
+                Profile: {profileCompletion}% complete
+              </TooltipContent>
+            </Tooltip>
+          </nav>
+
+          {/* Bottom Section - User Avatar / Account Dropdown */}
+          <div className="py-4 flex flex-col items-center gap-3">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  aria-label="Account menu"
+                  className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
+                  style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                >
+                  {user ? (
+                    <span className="text-sm font-medium">
+                      {user.email?.charAt(0).toUpperCase() || 'U'}
+                    </span>
+                  ) : (
+                    <User className="w-5 h-5" strokeWidth={1.5} style={{ color: 'var(--landing-text-muted)' }} />
+                  )}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="right" align="end" className="w-56">
                 {/* Header */}
-                <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--color-border-light)' }}>
-                  <div className="text-sm font-medium truncate" style={{ color: 'var(--landing-text)' }}>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="text-sm font-medium truncate">
                     {user?.email || 'user@example.com'}
                   </div>
-                  <div className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: 'var(--landing-text-muted)' }}>
+                  <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5">
                     Personal
-                    <span className="px-1.5 py-0.5 bg-[var(--color-border-light)] rounded text-xs">
+                    <span className="px-1.5 py-0.5 bg-muted rounded text-xs">
                       {user ? 'Authenticated' : 'Free'}
                     </span>
                   </div>
-                </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
 
                 {/* Admin Actions */}
                 {isAdmin && (
                   <>
-                    <div className="py-1">
-                      <div className="px-4 py-1.5">
-                        <span className="text-xs font-semibold text-[var(--color-text-muted)] uppercase">Admin</span>
-                      </div>
-                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                        <BarChart3 className="w-4 h-4 text-[var(--color-text-muted)]" />
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase">Admin</DropdownMenuLabel>
+                      <DropdownMenuItem onClick={() => handleAdminAction('admin-dashboard')} className="cursor-pointer">
+                        <BarChart3 className="text-muted-foreground" />
                         Admin Dashboard
-                      </button>
-                    </div>
-                    <div className="border-t border-[var(--color-border-light)]"></div>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
                   </>
                 )}
 
                 {/* GDPR Delete */}
                 {user && (
                   <>
-                    <div className="py-1">
-                      <button onClick={() => handleAdminAction('delete-my-data')} className="w-full px-4 py-2 text-sm cursor-pointer text-left hover:bg-red-50 flex items-center gap-3 text-red-600">
-                        <Trash2 className="w-4 h-4" />
+                    <DropdownMenuGroup>
+                      <DropdownMenuItem onClick={() => handleAdminAction('delete-my-data')} className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50">
+                        <Trash2 />
                         Delete My Data
-                      </button>
-                    </div>
-                    <div className="border-t border-[var(--color-border-light)]"></div>
+                      </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
                   </>
                 )}
 
                 {/* Account Actions */}
-                <div className="py-1">
+                <DropdownMenuGroup>
                   {!user ? (
                     <>
-                      <Link href="/?auth=login" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
-                        <LogIn className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
-                        Log in
-                      </Link>
-                      <Link href="/auth/signup" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
-                        <User className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
-                        Sign up
-                      </Link>
+                      <DropdownMenuItem asChild className="cursor-pointer">
+                        <Link href="/?auth=login">
+                          <LogIn className="text-muted-foreground" />
+                          Log in
+                        </Link>
+                      </DropdownMenuItem>
+                      <DropdownMenuItem asChild className="cursor-pointer">
+                        <Link href="/auth/signup">
+                          <User className="text-muted-foreground" />
+                          Sign up
+                        </Link>
+                      </DropdownMenuItem>
                     </>
                   ) : (
-                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 cursor-pointer py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
-                      <LogOut className="w-4 h-4 text-[var(--color-text-muted)]" />
+                    <DropdownMenuItem onClick={() => handleAccountAction('logout')} className="cursor-pointer">
+                      <LogOut className="text-muted-foreground" />
                       Log out
-                    </button>
+                    </DropdownMenuItem>
                   )}
-                </div>
-
-                <div className="border-t border-[var(--color-border-light)]"></div>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
 
                 {/* Settings & Options */}
-                <div className="py-1">
-                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                    <Settings className="w-4 h-4 text-[var(--color-text-muted)]" />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => handleAccountAction('settings')} className="cursor-pointer">
+                    <Settings className="text-muted-foreground" />
                     Settings
-                  </button>
-                  <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                    <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleAccountAction('language')} className="cursor-pointer">
+                    <Globe className="text-muted-foreground" />
                     Language
-                  </button>
-                </div>
-
-                <div className="border-t border-[var(--color-border-light)]"></div>
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+                <DropdownMenuSeparator />
 
                 {/* Help & Upgrade */}
-                <div className="py-1">
-                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                    <HelpCircle className="w-4 h-4 text-[var(--color-text-muted)]" />
+                <DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => handleAccountAction('help')} className="cursor-pointer">
+                    <HelpCircle className="text-muted-foreground" />
                     Get help
-                  </button>
-                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
-                    <Zap className="w-4 h-4 text-[var(--color-text-muted)]" />
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleAccountAction('upgrade')} className="cursor-pointer">
+                    <Zap className="text-muted-foreground" />
                     Upgrade plan
-                  </button>
-                </div>
-              </div>
-            )}
+                  </DropdownMenuItem>
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-      </div>
 
-      {/* Click outside to close dropdowns */}
-      {showAccountDropdown && (
-        <div
-          className="fixed inset-0 z-20"
-          onClick={() => setShowAccountDropdown(false)}
-        ></div>
-      )}
-
-      {/* Profile Tooltip */}
-      {showTooltip && (
-        <div
-          className="fixed z-50 bg-gray-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg"
-          style={{
-            left: `${tooltipPosition.x}px`,
-            top: `${tooltipPosition.y}px`,
-            transform: 'translateY(-50%)'
-          }}
-        >
-          Profile: {profileCompletion}% complete
-          <div className="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 w-2 h-2 bg-gray-900 rotate-45"></div>
-        </div>
-      )}
-
-      <ConfirmModal
-        isOpen={showDeleteDataConfirm}
-        onClose={() => setShowDeleteDataConfirm(false)}
-        title="Delete all your data?"
-        message={
-          'WARNING: This will permanently delete ALL your data including:\n\n' +
-          '• Your profile information\n' +
-          '• All conversation history\n' +
-          '• All interaction logs\n' +
-          '• Behavioral analytics\n\n' +
-          'This action CANNOT be undone. Are you sure you want to continue?'
-        }
-        confirmLabel="Delete all data"
-        cancelLabel="Cancel"
-        variant="danger"
-        onConfirm={async () => {
-          try {
-            // P3.6: apiClient sends auth via httpOnly session cookie
-            const result: any = await apiClient('/user/delete-all-data', {
-              method: 'DELETE',
-            });
-            {
-              toast.success(
-                'Data deleted',
-                `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
-              );
-              await signOut();
-              router.push('/');
-            }
-          } catch (error) {
-            debugError('Delete data error:', error);
-            if (error instanceof ApiError) {
-              toast.error('Delete failed', error.message);
-            } else {
-              toast.error('Delete failed', 'Please try again or contact support.');
-            }
+        <ConfirmModal
+          isOpen={showDeleteDataConfirm}
+          onClose={() => setShowDeleteDataConfirm(false)}
+          title="Delete all your data?"
+          message={
+            'WARNING: This will permanently delete ALL your data including:\n\n' +
+            '• Your profile information\n' +
+            '• All conversation history\n' +
+            '• All interaction logs\n' +
+            '• Behavioral analytics\n\n' +
+            'This action CANNOT be undone. Are you sure you want to continue?'
           }
-        }}
-      />
-    </>
+          confirmLabel="Delete all data"
+          cancelLabel="Cancel"
+          variant="danger"
+          onConfirm={async () => {
+            try {
+              const result: any = await apiClient('/user/delete-all-data', {
+                method: 'DELETE',
+              });
+              {
+                toast.success(
+                  'Data deleted',
+                  `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
+                );
+                await signOut();
+                router.push('/');
+              }
+            } catch (error) {
+              debugError('Delete data error:', error);
+              if (error instanceof ApiError) {
+                toast.error('Delete failed', error.message);
+              } else {
+                toast.error('Delete failed', 'Please try again or contact support.');
+              }
+            }
+          }}
+        />
+      </>
+    </TooltipProvider>
   );
 };
 

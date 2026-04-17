@@ -134,7 +134,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                   onClick={() => handleSettingChange('theme', theme)}
                   className={`p-4 rounded-lg border-2 text-sm font-medium transition-colors ${
                     settings.theme === theme
-                      ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
+                      ? 'border-primary bg-accent text-primary'
                       : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
                   }`}
                 >
@@ -158,7 +158,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               <select
                 value={settings.profileVisibility}
                 onChange={(e) => handleSettingChange('profileVisibility', e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-[var(--color-accent)] focus:outline-none bg-white"
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none bg-white"
               >
                 <option value="public">Public - Anyone can see</option>
                 <option value="recruiters_only">Recruiters Only</option>
@@ -186,10 +186,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                 Review how we process your data, analytics preferences, and voice interactions before enabling optional tracking.
               </p>
               <div className="flex flex-wrap gap-4 text-sm">
-                <Link href="/privacy" className="font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+                <Link href="/privacy" className="font-medium text-primary hover:underline underline-offset-4">
                   Privacy Policy
                 </Link>
-                <Link href="/terms" className="font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+                <Link href="/terms" className="font-medium text-primary hover:underline underline-offset-4">
                   Terms of Service
                 </Link>
               </div>
@@ -216,7 +216,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       <button
         onClick={handleSave}
         disabled={isSaving}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+        className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
         title="Save Settings"
       >
         {isSaving ? (
@@ -248,7 +248,7 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
       aria-checked={checked}
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer ${
-        checked ? 'bg-[var(--color-accent)]' : 'bg-gray-200'
+        checked ? 'bg-primary' : 'bg-gray-200'
       }`}
     >
       <span
