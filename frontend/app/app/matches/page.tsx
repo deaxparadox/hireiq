@@ -13,12 +13,7 @@ export default function MatchesPage() {
   const { session, loading: authLoading } = useAuth();
 
   useEffect(() => {
-    if (authLoading) {
-      return;
-    }
-
-    if (!session?.access_token) {
-      router.replace(`/auth/login?returnUrl=${encodeURIComponent('/app/matches')}`);
+    if (authLoading || !session?.access_token) {
       return;
     }
 
