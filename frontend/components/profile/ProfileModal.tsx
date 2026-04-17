@@ -1,13 +1,10 @@
 // frontend/components/profile/ProfileModal.tsx
-// Mercor-inspired profile design with horizontal tabs, two-column layout, and indigo-violet FAB
+// Slim orchestrator — composes tab components with the useProfileForm hook
 
-
-import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
 import {
   X,
   UserCircle,
-  Lock,
   Crosshair,
   ListFilter,
   FileUser,
@@ -16,27 +13,28 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
-import PowerSkillsAssessment from './PowerSkillsAssessment';
+import GoalTab from './GoalTab';
+import PreferencesTab from './PreferencesTab';
+import PersonaTab from './PersonaTab';
+import PrivateNotesTab from './PrivateNotesTab';
 import ProfileTabBar from './ProfileTabBar';
 import FloatingActionButtons from './FloatingActionButtons';
 import IncompleteProfileBanner from './IncompleteProfileBanner';
-import { useAuth } from '../../hooks/useAuth';
-import { useProfileOptional } from '@/contexts/ProfileContext';
-import { useToast } from '../ui/Toast';
-import { debugLog, debugError } from '../../lib/debugLog';
 import { Spinner } from '../custom-ui/ios-spinner';
-import { trackEvent } from '@/lib/analytics';
-import type { ProfileData } from '../../types';
-import { apiClient, ApiError } from '@/lib/apiClient';
-import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
-import { useAkira } from '@/contexts/AkiraContext';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
-import {
-  canProceedToMatches as canProfileProceedToMatches,
-  getMissingMatchFieldDetails,
-} from '@/lib/profileJourney';
+import { trackEvent } from '@/lib/analytics';
+import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
+import { useProfileForm, type TabKey } from '@/hooks/useProfileForm';
+import type { ProfileData } from '../../types';
+
+const PROFILE_TAB_ICONS: Record<TabKey, LucideIcon> = {
+  essential: Crosshair,
+  preferences: ListFilter,
+  resume: FileUser,
+  persona: UserPen,
+  private: LockKeyhole,
+};
 
 interface ProfileModalProps {
   isOpen: boolean;
@@ -48,179 +46,8 @@ interface ProfileModalProps {
   startWithVoice?: boolean;
   embedInPage?: boolean;
   backRoute?: string;
-  /** When true, highlight required empty fields in red and show an incomplete banner */
   highlightRequired?: boolean;
 }
-
-// All profile fields for completion (post 012 schema - 20 fields)
-const ALL_PROFILE_FIELDS = [
-  'current_role', 'target_role', 'target_industry', 'target_company_type', 'target_location',
-  'min_salary_fulltime', 'target_salary', 'availability_to_start', 'remote_preference',
-  'visa_sponsorship_required', 'working_language_pref', 'career_priority',
-  'deal_breakers', 'resume_full_name', 'resume_email', 'resume_education',
-  'resume_work_experience', 'resume_skills', 'quantified_achievements', 'professional_summary',
-];
-
-// Field categorization for UI (post 012 schema)
-const PROFILE_FIELDS = {
-  essential: {
-    title: "Goal & essentials",
-    description: "Career target and basics",
-    fields: [
-      { key: 'goal_essentials_header', label: 'Career Goal', type: 'header', hint: 'Define your target career path', bold: true },
-      { key: 'target_role', label: 'Target Role', type: 'text', required: true, placeholder: 'e.g., Senior Product Manager, Software Engineer', hint: 'Job title or role you are targeting' },
-      { key: 'target_industry', label: 'Target Industry', type: 'text', required: false, placeholder: 'e.g., FinTech, Healthcare, SaaS', hint: 'Industry or sector you want to work in' },
-      { key: 'target_company_type', label: 'Preferred Company Type', type: 'text', required: false, placeholder: 'e.g., Startup, Scaleup, Enterprise', hint: 'Company size/stage' },
-      { key: 'target_location', label: 'Preferred Location(s)', type: 'text', required: false, placeholder: 'e.g., Amsterdam, Netherlands', hint: 'Physical city, country, or region only' },
-      { key: 'compensation_header', label: 'Compensation', type: 'header', hint: "Stays private; we won't reach out below this." },
-      { key: 'min_salary_fulltime', label: 'Min full-time salary', type: 'currency', suffix: '/ year' },
-      { key: 'target_salary', label: 'Target salary', type: 'currency', suffix: '/ year', hint: 'What you aim for (min is your floor)' },
-      { key: 'availability_header', label: 'Availability', type: 'header' },
-      {
-        key: 'availability_to_start', label: 'When can you start?', type: 'select', required: false, options: [
-          { value: 'immediately', label: 'Immediately' },
-          { value: '2_weeks', label: '2 weeks' },
-          { value: '1_month', label: '1 month' },
-          { value: '2_months', label: '2 months' },
-          { value: '3_months', label: '3+ months' }
-        ]
-      },
-      {
-        key: 'remote_preference', label: 'Work style preference', type: 'select', required: false, hint: 'Choose remote, hybrid, onsite, or flexible here instead of using location', options: [
-          { value: '', label: 'Select...' },
-          { value: 'remote', label: 'Remote' },
-          { value: 'hybrid', label: 'Hybrid' },
-          { value: 'onsite', label: 'On-site' },
-          { value: 'flexible', label: 'Flexible' }
-        ]
-      },
-      { key: 'requirements_header', label: 'Requirements', type: 'header' },
-      {
-        key: 'visa_sponsorship_required', label: 'Visa Sponsorship', type: 'select', required: false, options: [
-          { value: 'yes', label: 'Yes' },
-          { value: 'no', label: 'No' }
-        ]
-      },
-      { key: 'working_language_pref', label: 'Working Languages', type: 'text', required: false, placeholder: 'e.g., English, German' }
-    ]
-  },
-  preferences: {
-    title: "Career & deal-breakers",
-    description: "What matters most and what to avoid",
-    fields: [
-      {
-        key: 'career_priority', label: 'Career priority', type: 'select', ui_type: 'segmented', required: false, hint: 'What matters most in your next role', options: [
-          { value: '', label: 'Select...' },
-          { value: 'growth', label: 'Growth (learning, advancement)' },
-          { value: 'stability', label: 'Stability (security, predictability)' },
-          { value: 'balanced', label: 'Balanced' }
-        ]
-      },
-      { key: 'deal_breakers_header', label: 'Deal-breakers', type: 'header', hint: 'e.g. no fully onsite, no tobacco companies' },
-      { key: 'deal_breakers', label: 'Deal-breakers', type: 'tags', required: false, placeholder: 'Add one per line or comma-separated' },
-      { key: 'professional_summary', label: 'Professional summary', type: 'textarea', required: false, placeholder: 'Short narrative for outreach (can be AI-generated in Persona tab)' }
-    ]
-  },
-  persona: {
-    title: "Your Persona",
-    description: "AI-generated pitch and interview profile. Generate from your profile data.",
-    fields: []
-  },
-  // Story 7: PrivateFactSheet — never shared with employers
-  private: {
-    title: "Private notes",
-    description: "For your eyes and your agent only. Never shared with employers or in outreach.",
-    fields: [
-      { key: 'urgency_level', label: 'How urgently you need a new role', type: 'text', required: false, placeholder: 'e.g. In the next month, Not in a rush', hint: 'Helps your agent prioritize' },
-      { key: 'personal_context', label: 'Personal context for job change', type: 'textarea', required: false, placeholder: 'e.g. Relocating, family reasons, burnout', hint: 'Private context only your agent sees' },
-      { key: 'negotiation_notes', label: 'Salary/negotiation notes', type: 'textarea', required: false, placeholder: 'e.g. Must meet X, flexible on equity', hint: 'Never shared' },
-      { key: 'other_applications', label: 'Other companies you\'re considering', type: 'tags', required: false, placeholder: 'Company names or "in talks with 2"', hint: 'Helps avoid duplicate outreach' },
-    ]
-  }
-};
-
-// Custom Tags Input Component
-const TagsInput = ({
-  id,
-  value,
-  onChange,
-  placeholder,
-  className = ''
-}: {
-  id: string,
-  value: string[],
-  onChange: (v: string[]) => void,
-  placeholder?: string,
-  className?: string
-}) => {
-  const [inputValue, setInputValue] = useState('');
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' || e.key === ',') {
-      e.preventDefault();
-      const val = inputValue.trim();
-      if (val && !value.includes(val)) {
-        onChange([...value, val]);
-      }
-      setInputValue('');
-    } else if (e.key === 'Backspace' && !inputValue && value.length > 0) {
-      onChange(value.slice(0, -1));
-    }
-  };
-
-  const removeTag = (indexToRemove: number) => {
-    onChange(value.filter((_, i) => i !== indexToRemove));
-  };
-
-  return (
-    <div className={`flex flex-wrap items-center gap-2 px-3 py-2 rounded-xl border border-border bg-card focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40 transition-colors min-h-[46px] ${className}`}>
-      {value.map((tag, index) => (
-        <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary rounded-full text-[13px] font-semibold tracking-wide">
-          {tag}
-          <button type="button" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors">
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </span>
-      ))}
-      <input
-        id={id}
-        type="text"
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => {
-          if (inputValue.trim()) {
-            if (!value.includes(inputValue.trim())) {
-              onChange([...value, inputValue.trim()]);
-            }
-            setInputValue('');
-          }
-        }}
-        placeholder={value.length === 0 ? placeholder : ''}
-        className="flex-1 min-w-[120px] bg-transparent outline-none text-foreground placeholder:text-muted-foreground text-[14px]"
-      />
-    </div>
-  );
-};
-
-type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
-
-/** Tab icons keyed by tab — avoids stale identifier refs (e.g. removed imports) on hot reload. */
-const PROFILE_TAB_ICONS: Record<TabKey, LucideIcon> = {
-  essential: Crosshair,
-  preferences: ListFilter,
-  resume: FileUser,
-  persona: UserPen,
-  private: LockKeyhole,
-};
-
-const TABS: { key: TabKey; label: string; isPrivate?: boolean }[] = [
-  { key: 'essential', label: 'Goal' },
-  { key: 'preferences', label: 'Preferences' },
-  { key: 'resume', label: 'Resume' },
-  { key: 'persona', label: 'Your Persona' },
-  { key: 'private', label: 'Private notes', isPrivate: true },
-];
 
 const ProfileModal: React.FC<ProfileModalProps> = ({
   isOpen,
@@ -233,554 +60,19 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
   embedInPage,
   highlightRequired = false,
 }) => {
-  const router = useRouter();
-  const toast = useToast();
-  const { user } = useAuth();
-  const akira = useAkira();
-  // P2.3: Hook into the shared ProfileProvider to refresh the cached profile
-  // after a save. useProfileOptional returns null on public pages where the
-  // provider isn't mounted (this modal isn't rendered there, but be safe).
-  const profileCtx = useProfileOptional();
-
-  const [activeTab, setActiveTab] = useState<TabKey>('essential');
-  const [profileData, setProfileData] = useState<ProfileData>({});
-  const [isSaving, setIsSaving] = useState(false);
-  const [showAssessment, setShowAssessment] = useState(false);
-  const [profileComplete, setProfileComplete] = useState(false);
-  // When true, show the full tabbed form (data from API). When false and startWithVoice, show voice.
-  const [showFormView, setShowFormView] = useState(!startWithVoice);
-  // When true, we've done the initial "is profile already complete?" check (Personalize flow only).
-  const [profileCheckDone, setProfileCheckDone] = useState(!startWithVoice);
-  const didAutoOpenAkiraRef = useRef(false);
-  const hasShownCompleteToast = useRef(false);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Throttle GET /user/profile: skip if we fetched in the last 2s (avoids storm when token/session re-run effects)
-  const lastProfileFetchAt = useRef<number>(0);
-  const PROFILE_FETCH_THROTTLE_MS = 2000;
-  // Ref for portfolio cache clear (used when profile is saved so Persona tab can regenerate)
-  const portfolioCacheClearRef = useRef<{ clearCache?: () => void }>({});
-  // Refs for callbacks used in profile-fetch effects so deps stay stable and we avoid request storms (GET /user/profile)
-  const onProfileUpdateRef = useRef(onProfileUpdate);
-  const toastRef = useRef(toast);
-  onProfileUpdateRef.current = onProfileUpdate;
-  toastRef.current = toast;
-
-  const isProfileComplete = (profile: Record<string, unknown>) =>
-    canProfileProceedToMatches(profile);
-
-  useEffect(() => {
-    if (!isOpen) {
-      hasShownCompleteToast.current = false;
-      setShowFormView(!startWithVoice);
-      setProfileCheckDone(!startWithVoice);
-      didAutoOpenAkiraRef.current = false;
-    }
-  }, [isOpen, startWithVoice]);
-
-  // Initialize profileData from currentProfile (e.g. Sidebar fetches and passes it)
-  useEffect(() => {
-    setProfileData({ ...currentProfile });
-    if (isProfileComplete(currentProfile)) {
-      hasShownCompleteToast.current = true;
-    }
-  }, [currentProfile]);
-
-  // Personalize flow: on open, check if profile is already complete → show form; else show voice agent
-  useEffect(() => {
-    if (!isOpen || !startWithVoice || !userToken) return;
-
-    // Skip redundant fetch if parent already provided populated profile data
-    const isProfileAlreadyPopulated = currentProfile && Object.keys(currentProfile).length > 0;
-    if (isProfileAlreadyPopulated) {
-      setProfileCheckDone(true);
-      // Always allow access to tabs; Akira can overlay on top.
-      setShowFormView(true);
-      return;
-    }
-
-    let cancelled = false;
-    const check = async () => {
-      if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
-      lastProfileFetchAt.current = Date.now();
-      try {
-        const data: any = await apiClient('/user/profile', {
-          method: 'GET',
-        });
-        if (cancelled) {
-          setProfileCheckDone(true);
-          return;
-        }
-        const profile = data.profile || {};
-        if (cancelled) return;
-
-        setProfileCheckDone(true);
-        if (isProfileComplete(profile)) {
-          setProfileData({ ...profile });
-          hasShownCompleteToast.current = true;
-          onProfileUpdateRef.current?.(profile);
-        }
-        // Always allow access to tabs; Akira can overlay on top.
-        setShowFormView(true);
-      } catch (e) {
-        if (!cancelled) setProfileCheckDone(true);
-        debugError('Error checking profile:', e);
-      }
-    };
-    check();
-    return () => { cancelled = true; };
-  }, [isOpen, startWithVoice, userToken]);
-
-  // Poll GET /user/profile while Akira is active; when complete, fetch profile and show toast (no redirect)
-  useEffect(() => {
-    if (!isOpen || !userToken || !startWithVoice || akira.ui === 'closed' || !profileCheckDone) return;
-
-    const fetchAndShowForm = async () => {
-      if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
-      lastProfileFetchAt.current = Date.now();
-      try {
-        const data: any = await apiClient('/user/profile', {
-          method: 'GET',
-        });
-        const profile = data.profile || {};
-        if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
-
-        hasShownCompleteToast.current = true;
-        setProfileComplete(true);
-        setProfileData({ ...profile });
-        trackEvent('profile_saved');
-        onProfileUpdateRef.current?.(profile);
-        toastRef.current?.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
-      } catch (e) {
-        debugError('Error checking profile:', e);
-      }
-    };
-
-    const POLL_INTERVAL_MS = 8000;
-    const INITIAL_DELAY_MS = 2000;
-    const startDelay = setTimeout(() => {
-      fetchAndShowForm();
-      const interval = setInterval(fetchAndShowForm, POLL_INTERVAL_MS);
-      intervalRef.current = interval;
-    }, INITIAL_DELAY_MS);
-    return () => {
-      clearTimeout(startDelay);
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [isOpen, userToken, startWithVoice, akira.ui, profileCheckDone]);
-
-  // Auto-open Akira overlay for voice-first flows, but keep tabs accessible.
-  useEffect(() => {
-    if (!isOpen || !startWithVoice || !userToken) return;
-    if (!profileCheckDone) return;
-    if (didAutoOpenAkiraRef.current) return;
-    const complete = isProfileComplete(currentProfile);
-    if (!complete) {
-      didAutoOpenAkiraRef.current = true;
-      akira.open({ onClose: () => { void handleVoiceClose(); } });
-    }
-  }, [isOpen, startWithVoice, userToken, profileCheckDone, currentProfile, akira]);
-
-
-  // Handle field change - strings, numbers, arrays (career_priority is string)
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleFieldChange = (fieldKey: string, value: any) => {
-    setProfileData(prev => {
-      const next = { ...prev, [fieldKey]: value };
-      // Story: Persist to localStorage to prevent loss on refresh
-      if (user?.id) {
-        localStorage.setItem(`profile_draft_${user.id}`, JSON.stringify(next));
-      }
-      return next;
-    });
-  };
-
-  // Rehydrate draft from localStorage on mount or user change
-  useEffect(() => {
-    if (user?.id && isOpen) {
-      const saved = localStorage.getItem(`profile_draft_${user.id}`);
-      if (saved) {
-        const draft = JSON.parse(saved);
-        // Only rehydrate if draft has content
-        if (Object.keys(draft).length > 0) {
-          setProfileData(prev => ({ ...prev, ...draft }));
-          debugLog('Rehydrated profile draft from localStorage');
-        }
-      }
-    }
-  }, [user?.id, isOpen]);
-
-  const fetchLatestProfile = async (): Promise<Record<string, unknown> | null> => {
-    if (!userToken) return null;
-
-    try {
-      const data: any = await apiClient('/user/profile', {
-        method: 'GET',
-      });
-      return data.profile || {};
-    } catch (error) {
-      debugError('Error fetching latest profile:', error);
-      return null;
-    }
-  };
-
-  const handleVoiceClose = async () => {
-    const latestProfile = await fetchLatestProfile();
-    const mergedProfile = latestProfile || profileData;
-
-    setProfileCheckDone(true);
-    setActiveTab('essential');
-
-    if (latestProfile) {
-      setProfileData({ ...latestProfile });
-      onProfileUpdateRef.current?.(latestProfile as ProfileData);
-    }
-
-    if (canProfileProceedToMatches(mergedProfile as Record<string, unknown>)) {
-      router.push('/app/matches');
-      return;
-    }
-
-    toast.info('Profile still incomplete', 'Add your target role and skills, or continue with Akira to unlock matches.');
-  };
-
-  // Get missing required fields for current section
-  const getMissingFields = (section: keyof typeof PROFILE_FIELDS) => {
-    const fields = PROFILE_FIELDS[section].fields;
-    return fields
-      .filter((field: any) => field.required && !profileData[field.key])
-      .map((field: any) => field.label);
-  };
-
-  const persistProfile = async ({
-    showSuccessToast,
-    redirectOnComplete,
-  }: {
-    showSuccessToast: boolean;
-    redirectOnComplete: boolean;
-  }): Promise<boolean> => {
-    setIsSaving(true);
-
-    try {
-      if (userToken) {
-        await apiClient('/user/profile', {
-          method: 'PUT',
-          body: JSON.stringify({ session_id: sessionId, profile_data: profileData }),
-        });
-
-        // Clear portfolio cache so Your Persona tab can regenerate with new profile data
-        portfolioCacheClearRef.current?.clearCache?.();
-
-        // P2.3: Update the shared profile cache so the sidebar (and anything
-        // else reading useProfile) sees the new values immediately. We merge
-        // locally for instant UI feedback, then trigger a refresh to reconcile
-        // with the authoritative server state.
-        if (profileCtx) {
-          profileCtx.mergeLocal(profileData as Record<string, unknown>);
-          void profileCtx.refresh();
-        }
-
-        // Notify parent
-        if (onProfileUpdate) {
-          onProfileUpdate(profileData);
-        }
-
-        if (redirectOnComplete && highlightRequired && canProfileProceedToMatches(profileData as Record<string, unknown>)) {
-          router.replace('/app/profile');
-        }
-
-        if (showSuccessToast) {
-          toast.success('Profile saved', 'Your changes have been saved.');
-        }
-        trackEvent('profile_saved');
-
-        // Clear draft after successful save
-        if (user?.id) {
-          localStorage.removeItem(`profile_draft_${user.id}`);
-        }
-      } else {
-        if (onProfileUpdate) {
-          onProfileUpdate(profileData);
-        }
-      }
-
-      return true;
-    } catch (error) {
-      debugError('Error saving profile:', error);
-      toast.error('Save failed', error instanceof ApiError ? error.message : 'An unexpected error occurred. Please try again.');
-      return false;
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  // Save profile
-  const handleSave = async () => {
-    await persistProfile({
-      showSuccessToast: true,
-      redirectOnComplete: true,
-    });
-  };
-
-  // Gate check: incomplete users need target_role + resume_skills before proceeding
-  const canProceedToMatches = canProfileProceedToMatches(profileData as Record<string, unknown>);
-  // Reactively determine if we should still highlight required fields based on internal state
-  const isActuallyIncomplete = !canProceedToMatches;
-  const effectiveHighlightRequired = highlightRequired && isActuallyIncomplete;
-
-  const missingMatchFields = getMissingMatchFieldDetails(profileData as Record<string, unknown>);
-  const missingMatchSummary = missingMatchFields
-    .map((field) => `${field.label} on ${field.tab} tab`)
-    .join(', ');
-
-  // Hiding tabs (Persona/Private) is only for the restricted onboarding popup.
-  // When embedded in the full Profile Page, we always show all 5 tabs for better UX.
-  const visibleTabs = (effectiveHighlightRequired && !embedInPage)
-    ? TABS.filter(tab => tab.key !== 'persona' && tab.key !== 'private')
-    : TABS;
-
-  // Handle next tab
-  const handleNext = async () => {
-    const didSave = await persistProfile({
-      showSuccessToast: false,
-      redirectOnComplete: false,
-    });
-    if (!didSave) return;
-
-    const currentIndex = visibleTabs.findIndex(tab => tab.key === activeTab);
-    if (currentIndex < visibleTabs.length - 1) {
-      setActiveTab(visibleTabs[currentIndex + 1].key);
-      // Scroll to top of the content area
-      const modalContent = document.querySelector('.flex-1.overflow-auto');
-      if (modalContent) modalContent.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      // Gate: incomplete users must have target_role + resume_skills before matches
-      if (highlightRequired && !canProceedToMatches) {
-        setActiveTab('essential');
-        const modalContent = document.querySelector('.flex-1.overflow-auto');
-        if (modalContent) modalContent.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      onClose();
-    }
-  };
-
-  // Assessment completion - no longer writing to profile (soft skills removed from schema)
-  const handleAssessmentComplete = () => {
-    setShowAssessment(false);
-  };
-
-  const inputBaseClass =
-    'w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-[border-color,box-shadow,background-color]';
-
-  // Render a single form field (header, text, number, currency, select, rating)
-  const renderField = (field: { key: string; label: string; type: string; required?: boolean; placeholder?: string; hint?: string; options?: { value: string; label: string }[]; suffix?: string; bold?: boolean }) => {
-    const isFullWidth = field.type === 'header' || field.type === 'textarea' || field.type === 'tags' || field.type === 'rating';
-    const colClass = isFullWidth ? 'col-span-1 sm:col-span-2' : '';
-
-    if (field.type === 'header') {
-      return (
-        <div key={field.key} className={`${colClass} mt-6 first:mt-0`}>
-          <h3
-            className={`text-[12px] font-semibold tracking-[0.12em] uppercase font-card ${field.bold ? 'text-foreground' : 'text-secondary-foreground'}`}
-          >
-            {field.label}
-          </h3>
-          {field.hint && (
-            <p className="mt-1 text-[12px] text-muted-foreground leading-relaxed">
-              {field.hint}
-            </p>
-          )}
-          <div className="mt-4 h-px w-full bg-border-light" aria-hidden />
-        </div>
-      );
-    }
-    const value = profileData[field.key];
-    const isEmpty = value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
-    const fieldInputClass = (effectiveHighlightRequired && field.required && isEmpty)
-      ? inputBaseClass + ' !border-destructive !ring-2 !ring-destructive-light'
-      : inputBaseClass;
-    const common = {
-      id: field.key,
-      value: value ?? '',
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => handleFieldChange(field.key, e.target.value),
-      className: fieldInputClass,
-    };
-    if (field.type === 'rating') {
-      const numValue = typeof value === 'number' ? value : Number(value) || 3;
-      return (
-        <div key={field.key} className={`space-y-2 ${colClass}`}>
-          <label className="block text-[13px] font-semibold text-secondary-foreground">{field.label}</label>
-          <div className="flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Button
-                key={i}
-                type="button"
-                variant="outline"
-                onClick={() => handleFieldChange(field.key, i)}
-                className={`min-w-[2.75rem] h-11 rounded-xl text-[13px] font-semibold shadow-sm cursor-pointer ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-border-light'}`}
-              >
-                {i}
-              </Button>
-            ))}
-          </div>
-          {field.hint && <p className="text-xs text-muted-foreground mt-1">{field.hint}</p>}
-        </div>
-      );
-    }
-    if (field.type === 'select') {
-      if ((field as any).ui_type === 'segmented') {
-        const selectedValue = String(value ?? '');
-        return (
-          <div key={field.key} className={`space-y-2 ${colClass}`}>
-            <label className="block text-[13px] font-semibold text-secondary-foreground">
-              {field.label}{field.required ? ' *' : ''}
-            </label>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              {(field.options || []).filter(o => o.value).map((o) => {
-                const isSelected = selectedValue === o.value;
-                return (
-                  <Button
-                    key={o.value}
-                    type="button"
-                    variant="outline"
-                    onClick={() => handleFieldChange(field.key, o.value)}
-                    className={`px-3 py-3 rounded-xl h-auto text-[13px] font-semibold text-center flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer ${isSelected
-                        ? 'border-primary bg-accent text-primary ring-1 ring-primary/20'
-                        : 'border-border bg-white hover:border-primary/50 hover:bg-border-light text-foreground'
-                      }`}
-                  >
-                    <span>{o.label.split(' (')[0]}</span>
-                    {o.label.includes('(') && (
-                      <span className={`text-[11px] font-normal ${isSelected ? 'text-primary/80' : 'text-muted-foreground'}`}>
-                        ({o.label.split(' (')[1]}
-                      </span>
-                    )}
-                  </Button>
-                );
-              })}
-            </div>
-            {field.hint && <p className="text-xs text-muted-foreground mt-1">{field.hint}</p>}
-          </div>
-        );
-      }
-      return (
-        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
-            {field.label}{field.required ? ' *' : ''}
-          </label>
-          <select {...common} value={String(value ?? '')} className={common.className + ' cursor-pointer'}>
-            <option value="">Select...</option>
-            {(field.options || []).map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
-        </div>
-      );
-    }
-    if (field.type === 'number' || field.type === 'currency') {
-      const numVal = value !== undefined && value !== null && value !== '' ? value : '';
-      return (
-        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
-            {field.label}{field.required ? ' *' : ''}
-          </label>
-          <div className="flex items-center gap-3">
-            <div className="relative flex-1 min-w-0">
-              {field.type === 'currency' && (
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">
-                  $
-                </span>
-              )}
-              <input
-                id={field.key}
-                type="number"
-                placeholder={field.placeholder}
-                className={`${common.className} ${field.type === 'currency' ? 'pl-8' : ''}`}
-                value={numVal}
-                onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
-              />
-            </div>
-            {field.suffix && <span className="text-sm font-medium text-secondary-foreground shrink-0">{field.suffix}</span>}
-          </div>
-          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
-        </div>
-      );
-    }
-    if (field.type === 'textarea') {
-      const textVal = value ?? '';
-      return (
-        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
-            {field.label}{field.required ? ' *' : ''}
-          </label>
-          <textarea
-            id={field.key}
-            value={textVal}
-            onChange={(e) => handleFieldChange(field.key, e.target.value)}
-            placeholder={field.placeholder}
-            className={common.className + ' min-h-[110px] resize-y'}
-            rows={4}
-          />
-          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
-        </div>
-      );
-    }
-    if (field.type === 'tags') {
-      const arr = Array.isArray(value) ? value : (typeof value === 'string' && value ? value.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean) : []);
-      return (
-        <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
-            {field.label}{field.required ? ' *' : ''}
-          </label>
-          <TagsInput
-            id={field.key}
-            value={arr}
-            onChange={(next) => handleFieldChange(field.key, next)}
-            placeholder={field.placeholder}
-          />
-          {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
-        </div>
-      );
-    }
-    return (
-      <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-        <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
-          {field.label}{field.required ? ' *' : ''}
-        </label>
-        <input {...common} type="text" placeholder={field.placeholder} />
-        {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
-      </div>
-    );
-  };
-
-  const renderFormSection = (sectionKey: keyof typeof PROFILE_FIELDS) => {
-    const section = PROFILE_FIELDS[sectionKey];
-    if (!section) return null;
-    return (
-      <div
-        className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-md"
-        style={{ boxShadow: 'var(--shadow-md), 0 0 0 1px rgba(229,229,229,0.8)' }}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h3 className="font-semibold text-foreground leading-snug text-[length:var(--font-size-xl)]">
-              {section.title}
-            </h3>
-            <p className="text-[13px] text-secondary-foreground mt-1 leading-relaxed">{section.description}</p>
-          </div>
-        </div>
-        <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
-          {section.fields.map((f) => renderField(f as Parameters<typeof renderField>[0]))}
-        </div>
-      </div>
-    );
-  };
+  const state = useProfileForm({
+    isOpen,
+    onClose,
+    sessionId,
+    currentProfile,
+    onProfileUpdate,
+    userToken,
+    startWithVoice,
+    embedInPage,
+    highlightRequired,
+  });
 
   if (!isOpen) return null;
-
-  const isCheckingProfile = startWithVoice && !profileCheckDone;
-  const isVoiceView = profileCheckDone && startWithVoice && akira.ui !== 'closed';
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
@@ -796,10 +88,10 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
         <div className="section-header-text">
           <h1 className="section-header-title">
-            {isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
+            {state.isVoiceView ? 'Complete Your Profile' : 'Your Profile'}
           </h1>
           <p className="section-header-subtitle">
-            {isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
+            {state.isVoiceView ? 'Have a conversation with Akira to set up your profile' : 'Review and edit your profile. Changes are saved when you click Save.'}
           </p>
         </div>
         {!embedInPage && (
@@ -821,14 +113,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             />
           </div>
         </div>
-      ) : isCheckingProfile ? (
+      ) : state.isCheckingProfile ? (
         <div className="flex-1 flex items-center justify-center p-8 bg-background">
           <div className="flex flex-col items-center gap-6 animate-fade-in text-center">
-            {/* iOS Spinner Array */}
             <div className="relative mt-2 mb-4 flex justify-center">
               <Spinner size="xl" className="text-primary" />
             </div>
-
             <div className="space-y-2">
               <h3 className="text-lg font-bold text-foreground font-card">
                 Checking your career profile
@@ -837,8 +127,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 Syncing data and preparing your personalized experience...
               </p>
             </div>
-
-            {/* Minimal Progress indicator */}
             <div className="flex gap-1.5">
               {[0, 1, 2].map(i => (
                 <div
@@ -853,80 +141,76 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       ) : (
         <>
           <ProfileTabBar
-            visibleTabs={visibleTabs}
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
+            visibleTabs={state.visibleTabs}
+            activeTab={state.activeTab}
+            onTabChange={state.setActiveTab}
             tabIcons={PROFILE_TAB_ICONS}
-            effectiveHighlightRequired={effectiveHighlightRequired}
-            missingMatchSummary={missingMatchSummary}
-            onTalkToAkira={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
+            effectiveHighlightRequired={state.effectiveHighlightRequired}
+            missingMatchSummary={state.missingMatchSummary}
+            onTalkToAkira={() => state.akira.open({ onClose: () => { void state.handleVoiceClose(); } })}
           />
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-background relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
-              {effectiveHighlightRequired && (
+              {state.effectiveHighlightRequired && (
                 <IncompleteProfileBanner
-                  profileData={profileData}
-                  canProceedToMatches={canProceedToMatches}
-                  onTabChange={setActiveTab}
+                  profileData={state.profileData}
+                  canProceedToMatches={state.canProceedToMatches}
+                  onTabChange={state.setActiveTab}
                 />
               )}
-              {activeTab === 'resume' && (
+              {state.activeTab === 'resume' && (
                 <div className="max-w-3xl mx-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
-
                   <ResumeTab
-                    profileData={profileData}
-                    onFieldChange={handleFieldChange}
+                    profileData={state.profileData}
+                    onFieldChange={state.handleFieldChange}
                     userToken={userToken}
-                    highlightSkillsRequired={highlightRequired && missingMatchFields.some((field) => field.key === 'resume_skills')}
+                    highlightSkillsRequired={highlightRequired && state.missingMatchFields.some((field) => field.key === 'resume_skills')}
                   />
                 </div>
               )}
-              {activeTab === 'essential' && renderFormSection('essential')}
-              {activeTab === 'preferences' && renderFormSection('preferences')}
-              {activeTab === 'private' && (
-                <div className="rounded-xl border border-border bg-border-light/70 p-4 mb-4">
-                  <p className="text-sm text-foreground font-medium flex items-center gap-2">
-                    <Lock className="w-4 h-4 shrink-0 text-secondary-foreground" aria-hidden />
-                    This tab is private. Nothing here is shared with employers or in outreach.
-                  </p>
-                </div>
+              {state.activeTab === 'essential' && (
+                <GoalTab
+                  profileData={state.profileData}
+                  onFieldChange={state.handleFieldChange}
+                  highlightRequired={state.effectiveHighlightRequired}
+                />
               )}
-              {activeTab === 'private' && renderFormSection('private')}
-              {activeTab === 'persona' && (
-                <div className="min-h-[400px]">
-                  {canProceedToMatches ? (
-                    <PortfolioRenderer
-                      profileData={profileData}
-                      sessionId={sessionId}
-                      userToken={userToken}
-                      manualTrigger={false}
-                      onCacheClear={portfolioCacheClearRef as any}
-                    />
-                  ) : (
-                    <div className="rounded-xl border border-border bg-card p-6 text-center">
-                      <p className="text-base font-semibold text-foreground">
-                        Complete your target role and skills to generate your persona.
-                      </p>
-                      <p className="mt-2 text-sm text-secondary-foreground">
-                        Missing: {missingMatchSummary || 'Target Role on Goal tab, Skills on Resume tab'}.
-                      </p>
-                    </div>
-                  )}
-                </div>
+              {state.activeTab === 'preferences' && (
+                <PreferencesTab
+                  profileData={state.profileData}
+                  onFieldChange={state.handleFieldChange}
+                  highlightRequired={state.effectiveHighlightRequired}
+                />
+              )}
+              {state.activeTab === 'private' && (
+                <PrivateNotesTab
+                  profileData={state.profileData}
+                  onFieldChange={state.handleFieldChange}
+                  highlightRequired={state.effectiveHighlightRequired}
+                />
+              )}
+              {state.activeTab === 'persona' && (
+                <PersonaTab
+                  profileData={state.profileData}
+                  sessionId={sessionId}
+                  userToken={userToken}
+                  canProceedToMatches={state.canProceedToMatches}
+                  missingMatchSummary={state.missingMatchSummary}
+                  portfolioCacheClearRef={state.portfolioCacheClearRef}
+                />
               )}
             </div>
 
-            {/* Floating Action Buttons */}
             <FloatingActionButtons
-              isSaving={isSaving}
+              isSaving={state.isSaving}
               userToken={userToken}
-              onSave={handleSave}
-              onNext={() => { void handleNext(); }}
-              isLastTab={visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1}
-              nextDisabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
-              nextTitle={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
+              onSave={state.handleSave}
+              onNext={() => { void state.handleNext(); }}
+              isLastTab={state.visibleTabs.findIndex(tab => tab.key === state.activeTab) === state.visibleTabs.length - 1}
+              nextDisabled={state.isSaving || (state.effectiveHighlightRequired && state.visibleTabs.findIndex(tab => tab.key === state.activeTab) === state.visibleTabs.length - 1 && !state.canProceedToMatches)}
+              nextTitle={state.effectiveHighlightRequired && !state.canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
             />
           </div>
         </>
