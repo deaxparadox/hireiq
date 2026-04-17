@@ -1,4 +1,4 @@
-"""Unit tests for Apply Now composite scoring (8-component weighted formula)."""
+"""Unit tests for Apply Now composite scoring (4-component weighted formula)."""
 
 from types import SimpleNamespace
 
@@ -7,6 +7,7 @@ from services.tiering.apply_now_composite_scoring import (
     _role_match_component_for_job,
     _role_match_component,
     _freshness_component,
+    _skills_overlap_component,
     _company_fit_component,
     _logistics_match_component,
     _industry_depth_component,
@@ -22,7 +23,8 @@ def _mv_item(key: str, label: str) -> SimpleNamespace:
     )
 
 
-def test_insufficient_data_all_nulls_returns_zero():
+def test_no_jobs_returns_neutral_score():
+    """With no jobs all 4 components return 0.5 neutral → score = 50."""
     company = {
         "name": "Acme",
         "tier": "A",
@@ -36,8 +38,9 @@ def test_insufficient_data_all_nulls_returns_zero():
         None,
         None,
     )
-    assert score == 0
-    assert br.get("insufficient_data") is True
+    assert score == 50
+    assert br.get("insufficient_data") is False
+    assert br.get("null_components") == 4  # all neutral, but not forced to 0
 
 
 def test_role_match_onet_exact():
@@ -65,6 +68,128 @@ def test_freshness_recent_job():
     fscore, fnull = _freshness_component(jobs)
     assert fnull is False
     assert fscore == 1.0
+
+
+class TestSkillsOverlapComponent:
+    """Tests for _skills_overlap_component — new 4-component formula."""
+
+    def _job(self, extracted_skills=None, tags=None):
+        return {"extracted_skills": extracted_skills, "tags": tags}
+
+    def test_no_jobs_returns_neutral(self):
+        score, is_null = _skills_overlap_component([], {"python", "sql"})
+        assert score == 0.5
+        assert is_null is True
+
+    def test_no_user_skills_returns_neutral(self):
+        score, is_null = _skills_overlap_component([self._job(["Python"])], set())
+        assert score == 0.5
+        assert is_null is True
+
+    def test_no_skill_data_on_jobs_returns_neutral(self):
+        score, is_null = _skills_overlap_component([self._job()], {"python"})
+        assert score == 0.5
+        assert is_null is True
+
+    def test_zero_overlap_returns_low(self):
+        score, is_null = _skills_overlap_component(
+            [self._job(extracted_skills=["Java", "Scala"])], {"python", "sql"}
+        )
+        assert score == 0.2
+        assert is_null is False
+
+    def test_single_overlap_returns_mid(self):
+        score, is_null = _skills_overlap_component(
+            [self._job(extracted_skills=["Python", "Java"])], {"python", "sql"}
+        )
+        assert score == 0.5
+        assert is_null is False
+
+    def test_three_overlap_returns_high(self):
+        score, is_null = _skills_overlap_component(
+            [self._job(extracted_skills=["Python", "SQL", "Pandas", "Java"])],
+            {"python", "sql", "pandas", "spark"},
+        )
+        assert score == 0.8
+        assert is_null is False
+
+    def test_five_overlap_returns_full(self):
+        score, is_null = _skills_overlap_component(
+            [self._job(extracted_skills=["Python", "SQL", "Pandas", "PyTorch", "Docker", "AWS"])],
+            {"python", "sql", "pandas", "pytorch", "docker"},
+        )
+        assert score == 1.0
+        assert is_null is False
+
+    def test_falls_back_to_tags_when_no_extracted(self):
+        score, is_null = _skills_overlap_component(
+            [self._job(tags=["Python", "Django"])], {"python", "django"}
+        )
+        assert score == 0.5  # 2 overlap → mid
+        assert is_null is False
+
+    def test_uses_best_job_score(self):
+        """Multiple jobs — best match wins."""
+        jobs = [
+            self._job(extracted_skills=["Java"]),       # 0 overlap
+            self._job(extracted_skills=["Python", "SQL", "Pandas"]),  # 3 overlap
+        ]
+        score, is_null = _skills_overlap_component(jobs, {"python", "sql", "pandas"})
+        assert score == 0.8
+        assert is_null is False
+
+
+class TestTierBPenaltyFix:
+    """Tier B companies must not be penalised on role_match."""
+
+    def _make_company(self, tier, onet_code="99-9999.00"):
+        return {
+            "name": "TierB Corp",
+            "tier": tier,
+            "location": "Amsterdam, Netherlands",
+            "jobs_by_class": {
+                "A": [],
+                "B": [
+                    {
+                        "title": "Data Analyst",
+                        "onet_code": onet_code,
+                        "categories": ["data_science"],
+                        "extracted_skills": ["Python", "SQL"],
+                        "first_seen_at": "2026-04-10T00:00:00Z",
+                        "location": "Amsterdam",
+                    }
+                ],
+            },
+        }
+
+    def test_tier_b_role_match_not_dragged_to_zero(self):
+        """Tier B with no onet match should still score > 30 (not dragged by role_match)."""
+        company = self._make_company("B")
+        score, br = compute_apply_now_composite_score(
+            company,
+            {"target_location": "Netherlands"},
+            {"resume_skills": ["Python", "SQL"]},
+            None,
+            "software_developers",
+        )
+        # With Tier B fix, role_match is capped at 0.5 neutral, so score shouldn't be < 30
+        assert score >= 30, f"Tier B score too low: {score}, breakdown: {br}"
+        assert br["role_match"] >= 0.3
+
+    def test_tier_a_role_match_unchanged(self):
+        """Tier A with good onet match keeps full role_match."""
+        company = self._make_company("A", onet_code="15-1252.00")
+        company["jobs_by_class"]["A"] = company["jobs_by_class"].pop("B")
+        company["jobs_by_class"]["B"] = []
+        score, br = compute_apply_now_composite_score(
+            company,
+            {"target_location": "Netherlands"},
+            {"resume_skills": ["Python", "SQL"]},
+            None,
+            "software_developers",
+        )
+        assert br["role_match"] >= 0.8  # onet exact match
+        assert score >= 50
 
 
 def test_weighted_score_with_mock_market_view():
@@ -107,7 +232,9 @@ def test_weighted_score_with_mock_market_view():
     assert br.get("insufficient_data") is False
     assert 40 <= score <= 100
     assert "role_match" in br
-    assert "market_opportunity" in br
+    assert "skills_overlap" in br
+    assert "location_match" in br
+    assert "freshness" in br
 
 
 # ============================================

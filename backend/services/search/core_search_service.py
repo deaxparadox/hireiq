@@ -551,13 +551,17 @@ async def _execute_core_search_impl(
             )
 
         # Sprint 3b Story 2: minimum composite floor for Apply Now (weighted 0–100 score).
+        # Browse mode skips the floor — all Tier A/B companies are shown regardless of score.
+        # The composite floor is a quality gate for automated actions (auto-draft emails),
+        # not for the discovery UI where recall matters more than precision.
+        composite_floor = 0 if mode == "browse" else 40
         _pre_floor = len(tiered_companies)
         tiered_companies = [
-            c for c in tiered_companies if int(c.get("composite_score") or 0) >= 40
+            c for c in tiered_companies if int(c.get("composite_score") or 0) >= composite_floor
         ]
         if _pre_floor != len(tiered_companies):
             logger.info(
-                f"[{thread_id}] Apply Now composite floor (>=40): "
+                f"[{thread_id}] Apply Now composite floor (>={composite_floor}): "
                 f"kept {len(tiered_companies)}/{_pre_floor} companies"
             )
 
