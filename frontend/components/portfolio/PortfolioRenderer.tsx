@@ -600,7 +600,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl border border-border bg-[var(--color-surface-hover,#f5f5f5)] p-4">
+                <div className="rounded-xl border border-border bg-surface-hover p-4">
                   <p className="text-[13px] text-secondary-foreground leading-relaxed">
                     You haven&apos;t completed an AI interview yet. Do a quick voice chat with Akira to unlock strengths, one growth edge, and recruiter-oriented notes.
                   </p>
@@ -646,7 +646,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                     {visibleGaps.map((gap, i) => (
                       <div
                         key={i}
-                        className="rounded-xl border border-border bg-[var(--color-surface-hover,#f7f7f7)] p-4"
+                        className="rounded-xl border border-border bg-surface-hover p-4"
                       >
                         <div className="flex items-start gap-3">
                           <div className="shrink-0 h-7 w-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center text-[12px] font-bold">
@@ -719,7 +719,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-[var(--color-surface-hover,#f7f7f7)] p-4 text-[13px] text-secondary-foreground">
+              <div className="rounded-xl border border-border bg-surface-hover p-4 text-[13px] text-secondary-foreground">
                 Add a target role to your profile to see skill gap analysis.
               </div>
             )}
@@ -782,12 +782,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                         {(item.demand_level || item.competition_level) && (
                           <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                             {item.demand_level && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-border px-2 py-0.5">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
                                 Demand: <span className="font-semibold text-secondary-foreground">{item.demand_level}</span>
                               </span>
                             )}
                             {item.competition_level && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-border px-2 py-0.5">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
                                 Competition: <span className="font-semibold text-secondary-foreground">{item.competition_level}</span>
                               </span>
                             )}

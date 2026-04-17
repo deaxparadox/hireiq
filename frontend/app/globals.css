@@ -41,6 +41,7 @@
   --color-warning: var(--color-warning);
   --color-destructive-light: var(--color-error-light);
   --color-surface: var(--color-surface);
+  --color-surface-hover: var(--color-surface-hover);
 
   /* ── Project surface colors ── */
   --color-surface-card: var(--color-card);
