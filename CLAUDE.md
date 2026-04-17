@@ -26,15 +26,16 @@ Root cause: duplicate `genai.configure()` creates global state pollution between
 ## Code Standards (non-negotiable)
 
 **Styling rules:**
-- Never use inline styles (`style=` or `style={{`) except for values impossible in Tailwind (complex gradients, dynamic transforms)
-- Prefer Tailwind theme classes (`bg-primary`, `text-muted-foreground`, `bg-card`) over bracket syntax
-- Bracket syntax (`text-[var(--color-text-primary)]`) is still valid for tokens not mapped to theme classes
-- All design tokens are defined in `styles/tokens.css`, mapped in `globals.css` `@theme inline`
-- Never hardcode hex colors, pixel values for spacing/fonts/radius, or shadow values in component files
+- Never use inline styles (`style=` or `style={{`) except for CSS vars with no Tailwind mapping (e.g. `--landing-header-height`, `--landing-pad`)
+- Use Tailwind theme classes first (`bg-primary`, `text-muted-foreground`, `bg-card`, `text-auth-heading`, `bg-auth-info-bg`)
+- Bracket syntax is valid only for landing-specific tokens (`text-[var(--landing-text)]`, `bg-[var(--landing-bg-card)]`)
+- All 95+ design tokens: `styles/tokens.css` -> mapped in `globals.css` `@theme inline`
+- Auth pages use auth-specific classes: `text-auth-heading`, `text-auth-body`, `text-auth-muted`, `bg-auth-info-bg`, `border-auth-info-border`
+- Never hardcode hex colors, pixel spacing, or shadow values in component files
 - Never use Tailwind arbitrary values for things that have a token (write `text-muted-foreground` not `text-[#6B7280]`)
 
 **Component rules:**
-- Never duplicate a component that already exists — check `/components` first
+- Never duplicate a component that already exists — check `/components/ui` and `/components/custom-ui` first
 - Never put data fetching or business logic in visual components
 - Every new shared pattern gets its own component in `/components`
 
@@ -145,15 +146,19 @@ LIVEKIT_API_SECRET=        # Voice agent
 
 ## shadcn/ui Rules
 
-- All new UI primitives must use shadcn from `/components/ui`
-- Never build a custom Button, Card, Input, Badge, Tabs, Dialog,
-  Select, Separator, Tooltip, Accordion, Dropdown Menu, or Textarea — use shadcn
+- All UI primitives must use shadcn from `/components/ui` — installed components:
+  Button, Card, Input, Badge, Tabs, Dialog, Select, Separator, Tooltip,
+  Accordion, Dropdown Menu, Textarea, Label
+- Never build a custom version of any installed shadcn component
 - shadcn components use Tailwind theme classes (`bg-primary`,
   `text-muted-foreground`, etc.) — not bracket syntax
 - Extend shadcn with wrapper components when needed — don't bypass
-- Custom non-shadcn UI components live in `/components/custom-ui`
+- Custom non-shadcn UI lives in `/components/custom-ui` (ConfirmModal, ios-spinner,
+  SignupNudgeModal, MatchesEmptyState, MatchesOnboarding, vertical-steps, etc.)
 - Source of truth for colors: `styles/tokens.css` -> mapped in `globals.css` `@theme inline`
 - `lib/utils.ts` has `cn()` (clsx + tailwind-merge) — use it for all class merging
+- CSS files: `tokens.css` (vars), `base.css` (resets), `animations.css` (keyframes),
+  `components.css` (chat/auth/landing), `utilities.css` (layout/auth/error), `landing.css` (landing page)
 
 ## Icons
 

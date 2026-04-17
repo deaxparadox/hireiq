@@ -54,7 +54,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
 
             <div className="mb-8 flex items-start justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight font-serif">
                   {isSent ? 'Check your inbox' : 'Reset password'}
                 </h2>
                 <p className="text-[15px] text-gray-500 leading-relaxed font-medium">

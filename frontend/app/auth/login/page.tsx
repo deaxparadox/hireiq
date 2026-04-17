@@ -107,10 +107,10 @@ function LoginContent() {
                 />
              </div>
           </div>
-          <h1 className="text-[32px] font-bold mb-3 tracking-tight" style={{ color: 'var(--auth-heading)' }}>
+          <h1 className="text-[32px] font-bold mb-3 tracking-tight text-auth-heading">
             Welcome back
           </h1>
-          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed px-4" style={{ color: 'var(--auth-body)' }}>
+          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed px-4 text-auth-body">
             Sign in to view your latest matches and continue your conversations with Trajectry.
           </p>
         </div>
@@ -190,7 +190,7 @@ function LoginContent() {
           </form>
 
           <div className="auth-footer-divider mt-8 pt-8 text-center">
-             <p className="text-[14px]" style={{ color: 'var(--auth-body)' }}>
+             <p className="text-[14px] text-auth-body">
                Don't have an account?{' '}
                <Link href="/auth/signup" className="font-bold hover:underline text-primary">
                  Create profile

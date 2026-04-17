@@ -712,7 +712,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                   placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus:outline-none bg-white"
+                  className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
                   style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
                 />
               </div>
@@ -720,7 +720,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 <select
                   value={selectedIndustry}
                   onChange={(e) => setSelectedIndustry(e.target.value)}
-                  className="appearance-none rounded-full border pl-3 pr-8 py-1.5 text-[13px] focus:outline-none bg-white cursor-pointer max-w-[135px] truncate"
+                  className="appearance-none rounded-full border pl-3 pr-8 py-1.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white cursor-pointer max-w-[135px] truncate"
                   style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
                 >
                   <option value="all">All industries</option>

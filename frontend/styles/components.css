@@ -87,14 +87,6 @@ section + section {
   border-top: 1px solid var(--color-divider);
 }
 
-/* All-caps label pattern used in KPI tiles, profile headers, pipeline labels */
-.label-caps {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-family: var(--font-family-card);
-}
 
 /* ========== LANDING PAGE ========== */
 .landing-page-container {
@@ -355,10 +347,6 @@ section + section {
     opacity: 1;
     transform: translateX(0) scale(1);
   }
-}
-
-.dropdown-animate-in {
-  animation: dropdownSlideIn 0.2s ease-out;
 }
 
 

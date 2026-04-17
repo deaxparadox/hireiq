@@ -83,7 +83,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight font-serif">
                 {isSuccess ? 'Password secure' : 'Secure your account'}
               </h2>
               <p className="text-[15px] text-gray-500 leading-relaxed font-medium px-2">

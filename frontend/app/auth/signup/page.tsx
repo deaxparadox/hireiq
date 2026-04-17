@@ -94,20 +94,20 @@ function SignupContent() {
             <div className="w-full rounded-[32px] p-6 md:p-12">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center">
                 <div className="text-left">
-                  <h1 className="text-[34px] md:text-[44px] font-extrabold tracking-tight leading-[1.05]" style={{ color: '#0f172a' }}>
+                  <h1 className="text-[34px] md:text-[44px] font-extrabold tracking-tight leading-[1.05] text-auth-heading">
                     Thank You For <br />
                     Signing Up!
                   </h1>
-                  <p className="mt-4 text-[15px] md:text-[16px] leading-relaxed" style={{ color: '#334155' }}>
+                  <p className="mt-4 text-[15px] md:text-[16px] leading-relaxed text-auth-body">
                     Check the confirmation email at{' '}
-                    <span className="font-semibold" style={{ color: '#0f172a' }}>{email || 'your inbox'}</span>
+                    <span className="font-semibold text-auth-heading">{email || 'your inbox'}</span>
                   </p>
 
                   <div className="mt-7">
-                    <p className="text-[12px] font-semibold" style={{ color: 'var(--auth-muted)' }}>
+                    <p className="text-[12px] font-semibold text-auth-muted">
                       Note: If you do not receive the email in few minutes:
                     </p>
-                    <ul className="mt-4 space-y-2.5 text-[13px]" style={{ color: '#334155' }}>
+                    <ul className="mt-4 space-y-2.5 text-[13px] text-auth-body">
                       <li className="flex gap-2.5">
                         <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
                         <span>check spam folder</span>
@@ -136,7 +136,7 @@ function SignupContent() {
                     >
                       Go to sign in
                     </Link>
-                    <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--auth-muted)' }}>
+                    <div className="flex items-center gap-2 text-[12px] text-auth-muted">
                       <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100">
                         <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                       </span>
@@ -170,7 +170,7 @@ function SignupContent() {
                   />
                </div>
             </div>
-            <h1 className="text-[32px] md:text-[38px] font-bold tracking-tight leading-tight" style={{ color: 'var(--auth-heading)' }}>
+            <h1 className="text-[32px] md:text-[38px] font-bold tracking-tight leading-tight text-auth-heading">
               Meet Akira
             </h1>
           </div>
@@ -183,10 +183,10 @@ function SignupContent() {
           {/* Confidentiality Box - Only on Info Step */}
           {!showEmailForm && !successMessage && (
             <div className="auth-info-box mb-8 flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-lg bg-white shadow-sm" style={{ border: '1px solid var(--auth-info-border)' }}>
-                 <LockIcon size={16} style={{ color: 'var(--color-accent)' }} />
+              <div className="mt-0.5 p-1.5 rounded-lg bg-white shadow-sm border border-auth-info-border">
+                 <LockIcon size={16} className="text-primary" />
               </div>
-              <p className="text-[13px] leading-relaxed" style={{ color: '#1E2C3B' }}>
+              <p className="text-[13px] leading-relaxed text-auth-heading">
                 <span className="font-bold">100% confidential.</span> Find companies, roles with the best odds and connect directly with hiring teams
               </p>
             </div>
@@ -197,21 +197,21 @@ function SignupContent() {
               {/* Steps */}
               <div className="space-y-6 mb-10 pl-2">
                 <div className="flex items-start gap-5">
-                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'var(--color-accent-light)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>1</div>
+                  <div className="w-8 h-8 rounded-full border border-primary-light bg-auth-info-bg text-primary flex items-center justify-center shrink-0 font-bold text-[14px]">1</div>
                   <div className="pt-1">
-                    <p className="text-[15px] font-medium" style={{ color: 'var(--auth-body)' }}>Sign up securely with your email</p>
+                    <p className="text-[15px] font-medium text-auth-body">Sign up securely with your email</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-5 relative">
-                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'var(--color-accent-light)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>2</div>
+                  <div className="w-8 h-8 rounded-full border border-primary-light bg-auth-info-bg text-primary flex items-center justify-center shrink-0 font-bold text-[14px]">2</div>
                   <div className="pt-1">
-                    <p className="text-[15px] font-medium" style={{ color: 'var(--auth-body)' }}>Set your role preferences with Trajectry</p>
+                    <p className="text-[15px] font-medium text-auth-body">Set your role preferences with Trajectry</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-5 relative">
-                  <div className="w-8 h-8 rounded-full border flex items-center justify-center shrink-0 font-bold text-[14px]" style={{ borderColor: 'var(--color-accent-light)', backgroundColor: 'var(--auth-info-bg)', color: 'var(--color-accent)' }}>3</div>
+                  <div className="w-8 h-8 rounded-full border border-primary-light bg-auth-info-bg text-primary flex items-center justify-center shrink-0 font-bold text-[14px]">3</div>
                   <div className="pt-1">
-                    <p className="text-[15px] font-medium" style={{ color: 'var(--auth-body)' }}>Review your opportunities and apply</p>
+                    <p className="text-[15px] font-medium text-auth-body">Review your opportunities and apply</p>
                   </div>
                 </div>
               </div>
@@ -227,7 +227,7 @@ function SignupContent() {
 
           {showEmailForm && !successMessage && (
             <div className="animate-in fade-in duration-300">
-               <h2 className="text-[18px] font-bold mb-6" style={{ color: 'var(--auth-heading)' }}>Create your account</h2>
+               <h2 className="text-[18px] font-bold mb-6 text-auth-heading">Create your account</h2>
 
                {error && (
                 <div className="auth-error mb-6">
@@ -295,7 +295,7 @@ function SignupContent() {
           )}
 
           <div className="auth-footer-divider mt-8 pt-8 text-center">
-             <p className="text-[14px]" style={{ color: 'var(--auth-body)' }}>
+             <p className="text-[14px] text-auth-body">
                Already have an account?{' '}
                <Link href="/auth/login" className="font-bold hover:underline text-primary">
                  Log In
