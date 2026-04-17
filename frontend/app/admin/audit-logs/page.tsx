@@ -118,7 +118,7 @@ function AuditLogsPage() {
                   setSearchTerm(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)]/30 transition-all"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
               />
             </div>
             <div className="relative">
@@ -129,7 +129,7 @@ function AuditLogsPage() {
                   setActionFilter(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="pl-9 pr-10 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)]/30 transition-all appearance-none bg-white cursor-pointer min-w-[160px]"
+                className="pl-9 pr-10 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all appearance-none bg-white cursor-pointer min-w-[160px]"
               >
                 <option value="">All Actions</option>
                 <option value="SET_USER_ROLE">Role Changes</option>
@@ -173,7 +173,7 @@ function AuditLogsPage() {
                       <tr key={log.id} className="hover:bg-gray-50/80 transition-colors group cursor-pointer">
                         <td className="px-4 sm:px-6 py-3 whitespace-nowrap w-12 text-center">
                           <div className={`inline-flex w-8 h-8 rounded-full items-center justify-center transition-colors shadow-sm bg-gray-50 border border-gray-200 group-hover:bg-white group-hover:border-gray-300`}>
-                            <Shield className={`w-3.5 h-3.5 ${log.action.includes('DELETE') ? 'text-red-400' : 'text-gray-400'} group-hover:text-[var(--color-accent)] transition-colors`} />
+                            <Shield className={`w-3.5 h-3.5 ${log.action.includes('DELETE') ? 'text-red-400' : 'text-gray-400'} group-hover:text-primary transition-colors`} />
                           </div>
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap">
@@ -263,7 +263,7 @@ function AuditLogsPage() {
         {/* Loading State */}
         {loading && (
           <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-sm">
-            <RefreshCw className="w-8 h-8 text-[var(--color-accent)] animate-spin mx-auto mb-3" />
+            <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
             <div className="text-sm font-medium text-gray-500">Syncing security ledger...</div>
           </div>
         )}

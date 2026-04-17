@@ -323,7 +323,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-2 bg-[var(--color-border)] rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-border rounded-full overflow-hidden">
           <div
             className="h-full bg-primary transition-all duration-300"
             style={{ width: `${progress}%` }}

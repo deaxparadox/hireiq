@@ -284,7 +284,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       <div className={`${contentPadding} space-y-4`}>
         {draftState === 'loading' ? (
           <div className="flex items-center justify-center py-8">
-            <RefreshCw className="w-5 h-5 animate-spin text-[var(--color-accent)]" />
+            <RefreshCw className="w-5 h-5 animate-spin text-primary" />
             <span className="ml-2 text-sm text-gray-600">Generating draft...</span>
           </div>
         ) : draftState === 'error' ? (
@@ -292,7 +292,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
             <p className="text-red-500 text-sm mb-2">{errorMessage || 'Failed to generate'}</p>
             <button
               onClick={() => generateDraft()}
-              className="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] text-sm underline"
+              className="text-primary hover:text-[var(--color-accent-hover)] text-sm underline"
             >
               Try again
             </button>
@@ -307,7 +307,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)] outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
                 maxLength={60}
                 placeholder="Email subject..."
               />
@@ -322,7 +322,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 value={body}
                 onChange={handleBodyChange}
                 rows={8}
-                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)] outline-none resize-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none resize-none"
                 placeholder="Email body..."
               />
               <div className="text-right text-xs text-gray-400">{wordCount} words</div>
@@ -330,13 +330,13 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
             {/* Personalization signals */}
             {usedSignals.length > 0 && (
-              <div className="bg-[var(--color-accent-subtle)] rounded-md p-3 border border-[var(--color-accent-light)]">
-                <p className="text-xs font-medium text-[var(--color-accent)] mb-2">Why this works:</p>
+              <div className="bg-accent rounded-md p-3 border border-[var(--color-accent-light)]">
+                <p className="text-xs font-medium text-primary mb-2">Why this works:</p>
                 <div className="flex flex-wrap gap-1.5">
                   {usedSignals.map((signal, i) => (
                     <span
                       key={i}
-                      className="text-xs bg-white text-[var(--color-accent)] px-2 py-0.5 rounded border border-[var(--color-accent-light)]"
+                      className="text-xs bg-white text-primary px-2 py-0.5 rounded border border-[var(--color-accent-light)]"
                     >
                       {signal}
                     </span>
@@ -351,7 +351,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 onClick={() => handleToneChange('direct')}
                 className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                   tone === 'direct'
-                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                    ? 'bg-primary text-white border-primary'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >
@@ -361,7 +361,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 onClick={() => handleToneChange('warm')}
                 className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
                   tone === 'warm'
-                    ? 'bg-[var(--color-accent)] text-white border-[var(--color-accent)]'
+                    ? 'bg-primary text-white border-primary'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >
@@ -402,7 +402,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                     <button
                       onClick={handleSendViaApi}
                       disabled={sending || !subject || !body}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--color-accent)] text-white rounded-md text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {sending ? (
                         <>
@@ -425,7 +425,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                     /* Fallback: mailto link when email service unavailable */
                     <button
                       onClick={handleSend}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--color-accent)] text-white rounded-md text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors"
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Open Mail</span>
@@ -436,7 +436,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 <button
                   onClick={handleOpenLinkedIn}
                   disabled={!contact.linkedin_url}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--color-accent)] text-white rounded-md text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-[var(--color-accent-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Linkedin className="w-4 h-4" />
                   Open LinkedIn
@@ -501,7 +501,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       <div className="flex justify-between items-start px-4 py-3 border-b border-gray-100">
         <div>
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-[var(--color-accent)]" />
+            <Mail className="w-4 h-4 text-primary" />
             <h3 className="font-semibold text-gray-900 text-sm">Engage</h3>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">

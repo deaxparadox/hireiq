@@ -175,7 +175,7 @@ export default function SuggestedContacts({
       case 'apollo':
         return <span className="text-xs text-green-500">(fresh)</span>;
       case 'linkedin_fallback':
-        return <span className="text-xs text-[var(--color-accent)]">(LinkedIn search)</span>;
+        return <span className="text-xs text-primary">(LinkedIn search)</span>;
       default:
         return null;
     }
@@ -259,7 +259,7 @@ export default function SuggestedContacts({
             <button
               type="button"
               onClick={fetchContacts}
-              className="mt-3 text-xs font-medium text-[var(--color-accent)] hover:underline"
+              className="mt-3 text-xs font-medium text-primary hover:underline"
             >
               Try again
             </button>

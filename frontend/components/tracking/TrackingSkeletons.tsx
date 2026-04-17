@@ -21,7 +21,7 @@ export function TrackingOverviewSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="rounded-2xl border border-border bg-[var(--color-card)] p-4 space-y-3"
+            className="rounded-2xl border border-border bg-card p-4 space-y-3"
           >
             <Skeleton width="w-20" height="h-3" />
             <Skeleton width="w-16" height="h-8" />

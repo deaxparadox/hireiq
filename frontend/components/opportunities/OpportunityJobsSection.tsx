@@ -83,7 +83,7 @@ export default function OpportunityJobsSection({
       >
         <div className="flex min-w-0 items-center gap-2">
           <div
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-subtle)]/50 text-primary ${
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-accent/50 text-primary ${
               compact ? 'scale-90' : ''
             }`}
           >
@@ -188,7 +188,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-primary px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-primary px-3 py-1.5 rounded-md hover:bg-accent transition-colors font-medium flex items-center gap-1"
                     >
                       <Users className="w-3 h-3" />
                       Connect Anyway

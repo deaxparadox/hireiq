@@ -92,16 +92,16 @@ export default function AdminDashboard() {
           )}
           {/* Top Level Metrics */}
           <div className="mb-12">
-            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
               Platform Metrics
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Card 1 */}
               <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-[var(--color-accent)]/10 transition-colors" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-primary/10 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
                   <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Total Pipeline Users</span>
-                  <Users className="w-4 h-4 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
+                  <Users className="w-4 h-4 text-gray-400 group-hover:text-primary transition-colors" />
                 </div>
                 <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                   {loading ? '--' : analytics?.users.total || 0}
@@ -166,17 +166,17 @@ export default function AdminDashboard() {
             {/* Quick Links (2 columns) */}
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+                <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
                   Control Modules
                 </h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Link
                   href="/admin/users"
-                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 cursor-pointer"
+                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-primary/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
                 >
-                  <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-[var(--color-accent)]/10 group-hover:border-[var(--color-accent)]/20 transition-colors group-hover:scale-110 duration-300">
-                    <Users className="w-5 h-5 text-gray-400 group-hover:text-[var(--color-accent)]" strokeWidth={1.5} />
+                  <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors group-hover:scale-110 duration-300">
+                    <Users className="w-5 h-5 text-gray-400 group-hover:text-primary" strokeWidth={1.5} />
                   </div>
                   <h3 className="text-base font-figtree font-semibold text-gray-900 mb-1">User Directory</h3>
                   <p className="text-sm text-gray-500 line-clamp-2">Manage accounts, assign roles, and handle user support requests.</p>
@@ -184,7 +184,7 @@ export default function AdminDashboard() {
 
                 <Link
                   href="/admin/audit-logs"
-                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 cursor-pointer"
+                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-primary/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
                 >
                   <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-amber-50 group-hover:border-amber-200 transition-colors group-hover:scale-110 duration-300">
                     <ScrollText className="w-5 h-5 text-gray-400 group-hover:text-amber-600" strokeWidth={1.5} />
@@ -206,7 +206,7 @@ export default function AdminDashboard() {
             {/* System Status (1 column) */}
             <div className="lg:col-span-1">
                <div className="flex items-center justify-between mb-8">
-                 <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+                 <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
                    Infrastructure
                  </h3>
                </div>
@@ -252,7 +252,7 @@ export default function AdminDashboard() {
           {analytics?.audit_logs.recent_actions && analytics.audit_logs.recent_actions.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-[12px] font-figtree tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
+                <h3 className="text-[12px] font-figtree tracking-[0.12em] uppercase text-foreground">
                   Live Event Stream
                 </h3>
               </div>
@@ -272,7 +272,7 @@ export default function AdminDashboard() {
                         <tr key={index} className="hover:bg-gray-50/80 transition-colors group cursor-pointer">
                           <td className="px-4 sm:px-6 py-3 whitespace-nowrap w-12 text-center">
                             <div className="inline-flex w-8 h-8 rounded-full bg-gray-50 border border-gray-200 items-center justify-center group-hover:bg-white group-hover:border-gray-300 transition-colors shadow-sm">
-                              <Clock className="w-3.5 h-3.5 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
+                              <Clock className="w-3.5 h-3.5 text-gray-400 group-hover:text-primary transition-colors" />
                             </div>
                           </td>
                           <td className="px-2 py-3 whitespace-nowrap">
@@ -311,7 +311,7 @@ export default function AdminDashboard() {
                   </table>
                 </div>
                 <div className="bg-gray-50/50 p-3 text-center border-t border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
-                   <Link href="/admin/audit-logs" className="block text-[14px] text-[var(--color-accent)] hover:text-[var(--color-accent)]/80 transition-colors font-medium">
+                   <Link href="/admin/audit-logs" className="block text-[14px] text-primary hover:text-primary/80 transition-colors font-medium">
                       View Full History &rarr;
                    </Link>
                 </div>

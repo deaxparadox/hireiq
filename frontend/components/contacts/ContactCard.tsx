@@ -145,7 +145,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
           {onDraftEmail && (
             <button
               onClick={() => onDraftEmail(contact)}
-              className="p-1.5 text-[var(--color-accent)] cursor-pointer hover:bg-[var(--color-accent-subtle)] rounded-md transition-colors"
+              className="p-1.5 text-primary cursor-pointer hover:bg-accent rounded-md transition-colors"
               title="Draft email"
             >
               <Mail className="w-4 h-4" />
@@ -157,7 +157,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
               {/* Open LinkedIn */}
               <button
                 onClick={handleOpenLinkedIn}
-                className="p-1.5 text-[var(--color-accent)] cursor-pointer hover:bg-[var(--color-accent-subtle)] rounded-md transition-colors"
+                className="p-1.5 text-primary cursor-pointer hover:bg-accent rounded-md transition-colors"
                 title="Open LinkedIn profile"
               >
                 <Linkedin className="w-4 h-4" />

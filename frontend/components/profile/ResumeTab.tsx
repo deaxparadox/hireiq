@@ -621,7 +621,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <button
                   onClick={() => removeEducation(edu.id)}
-                  className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
+                  className="text-destructive hover:text-destructive p-1"
                   title="Remove"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -727,7 +727,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <button
                   onClick={() => removeWorkExperience(work.id)}
-                  className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
+                  className="text-destructive hover:text-destructive p-1"
                   title="Remove"
                 >
                   <Trash2 className="w-4 h-4" />
@@ -836,7 +836,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               />
               <button
                 onClick={() => removeQuantifiedAchievement(index)}
-                className="text-[var(--color-error)] hover:text-[var(--color-error)] p-2"
+                className="text-destructive hover:text-destructive p-2"
                 title="Remove"
               >
                 <Trash2 className="w-4 h-4" />

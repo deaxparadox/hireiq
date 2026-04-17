@@ -266,7 +266,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
                   Live • Connected to Akira
                 </span>
               </div>
-              <p className="text-xs text-[var(--color-text-muted)] animate-pulse">
+              <p className="text-xs text-muted-foreground animate-pulse">
                 Assistant is listening...
               </p>
             </div>

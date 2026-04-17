@@ -340,7 +340,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
               <h1 className="landing-heading-explore">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-primary)] via-[var(--color-text-secondary)] to-[var(--color-text-muted)]">
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground via-[var(--color-text-secondary)] to-muted-foreground">
                   What would you like to explore?
                 </span>
               </h1>

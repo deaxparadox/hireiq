@@ -138,7 +138,7 @@ export default function PrivacyPage() {
     <main className="min-h-screen bg-white px-6 py-12 text-slate-900">
       <div className="mx-auto max-w-4xl space-y-10">
         <div className="space-y-4">
-          <Link href="/" className="text-sm font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+          <Link href="/" className="text-sm font-medium text-primary hover:underline underline-offset-4">
             Back to Trajectry
           </Link>
           <div className="space-y-3">

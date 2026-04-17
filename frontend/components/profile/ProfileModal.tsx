@@ -597,7 +597,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     const value = profileData[field.key];
     const isEmpty = value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
     const fieldInputClass = (effectiveHighlightRequired && field.required && isEmpty)
-      ? inputBaseClass + ' !border-[var(--color-error)] !ring-2 !ring-[var(--color-error-light)]'
+      ? inputBaseClass + ' !border-destructive !ring-2 !ring-[var(--color-error-light)]'
       : inputBaseClass;
     const common = {
       id: field.key,
@@ -921,14 +921,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </div>
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-background relative">
-            <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-[var(--color-background)] to-transparent pointer-events-none z-10" aria-hidden />
+            <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
               {effectiveHighlightRequired && (
                 <div className="mb-6 rounded-xl border border-border px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm bg-background">
                   <div className="flex items-center gap-3">
                     <div className="flex -space-x-1">
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-[var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-[var(--color-success)]' : 'bg-[var(--color-error)] animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-[var(--color-success)]' : 'bg-destructive animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-[var(--color-success)]' : 'bg-destructive animate-pulse'}`} />
                     </div>
                     <span className="text-[13px] font-semibold text-foreground">
                       {canProceedToMatches 
@@ -942,7 +942,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       {!profileData.target_role && (
                         <button 
                           onClick={() => setActiveTab('essential')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-[var(--color-error)]"
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-destructive"
                         >
                           Add Role
                         </button>
@@ -950,7 +950,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       {(!profileData.resume_skills || (Array.isArray(profileData.resume_skills) && profileData.resume_skills.length === 0)) && (
                         <button
                           onClick={() => setActiveTab('resume')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-[var(--color-error)]"
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-destructive"
                         >
                           Add Skills
                         </button>

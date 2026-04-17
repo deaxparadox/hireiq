@@ -173,7 +173,7 @@ export default function OpportunityCard({
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
       className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 bg-[var(--color-border-light)] ${
-        isSelected ? 'ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
+        isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
       } ${
         !isExpanded
           ? compact
@@ -209,7 +209,7 @@ export default function OpportunityCard({
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm transition-all hover:bg-[var(--color-error-light)] hover:text-[var(--color-error)] group-hover:opacity-100 text-[var(--color-text-muted)]"
+          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm transition-all hover:bg-[var(--color-error-light)] hover:text-destructive group-hover:opacity-100 text-muted-foreground"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>
@@ -301,7 +301,7 @@ export default function OpportunityCard({
 
             {/* Saved Date + Website Row - Elegant Footer */}
             <div className={`flex items-center justify-between opacity-80 ${compact ? 'text-[10px]' : 'text-[12px]'}`}>
-              <div className="flex items-center gap-1.5 font-medium text-[var(--color-text-muted)]">
+              <div className="flex items-center gap-1.5 font-medium text-muted-foreground">
                 <Calendar className="w-3.5 h-3.5" />
                 <span className="font-card">
                   {savedDate ? `Added ${new Date(savedDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Added recently'}

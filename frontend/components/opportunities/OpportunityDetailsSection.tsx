@@ -130,7 +130,7 @@ export default function OpportunityDetailsSection({
               {/* Featured job - Spotlight Design */}
               {company.featured_job && (
                 <div
-                  className={`rounded-xl transition-all duration-300 shadow-sm border border-[var(--color-border-light)] bg-[var(--color-background)] ${compact ? 'p-3' : 'p-4'
+                  className={`rounded-xl transition-all duration-300 shadow-sm border border-[var(--color-border-light)] bg-background ${compact ? 'p-3' : 'p-4'
                     }`}
                 >
                   <div className="flex items-center gap-1.5 mb-2.5 opacity-60">

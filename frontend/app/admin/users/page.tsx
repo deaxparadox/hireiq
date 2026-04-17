@@ -130,7 +130,7 @@ export default function AdminUsersPage() {
                 placeholder="Search by email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)]/30 transition-all"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
               />
             </div>
             <div className="flex gap-1.5 p-1 bg-gray-50 border border-gray-100 rounded-xl">
@@ -138,7 +138,7 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('all')}
                 className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all ${
                   roleFilter === 'all'
-                    ? 'bg-white text-[var(--color-accent)] shadow-sm'
+                    ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -148,7 +148,7 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('admin')}
                 className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all ${
                   roleFilter === 'admin'
-                    ? 'bg-white text-[var(--color-accent)] shadow-sm'
+                    ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -158,7 +158,7 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('user')}
                 className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all ${
                   roleFilter === 'user'
-                    ? 'bg-white text-[var(--color-accent)] shadow-sm'
+                    ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
@@ -171,7 +171,7 @@ export default function AdminUsersPage() {
           <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
             {loading ? (
               <div className="p-12 text-center text-gray-500">
-                <RefreshCw className="w-8 h-8 text-[var(--color-accent)] animate-spin mx-auto mb-3" />
+                <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
                 <div className="text-sm font-medium">Syncing directory...</div>
               </div>
             ) : filteredUsers.length === 0 ? (
@@ -196,7 +196,7 @@ export default function AdminUsersPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filteredUsers.map((u) => (
-                      <tr key={u.id} className={`${u.is_current_user ? 'bg-[var(--color-accent)]/5' : 'hover:bg-gray-50/80'} transition-all group`}>
+                      <tr key={u.id} className={`${u.is_current_user ? 'bg-primary/5' : 'hover:bg-gray-50/80'} transition-all group`}>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
                             <div className={`w-9 h-9 rounded-full flex items-center justify-center border text-sm font-bold shadow-sm transition-transform group-hover:scale-105 ${u.role === 'admin' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
@@ -206,7 +206,7 @@ export default function AdminUsersPage() {
                               <div className="flex items-center gap-2">
                                 <span className="text-[13px] font-semibold text-gray-900 tracking-tight">{u.email}</span>
                                 {u.is_current_user && (
-                                  <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[var(--color-accent)] text-white rounded">You</span>
+                                  <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-primary text-white rounded">You</span>
                                 )}
                               </div>
                               <span className="text-[10px] text-gray-400 font-mono mt-0.5">ID: {u.id.slice(0, 8)}...</span>
@@ -254,7 +254,7 @@ export default function AdminUsersPage() {
                                   onClick={() => changeUserRole(u.id, u.role === 'user' ? 'admin' : 'user')}
                                   className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all active:scale-95 cursor-pointer ${
                                     u.role === 'user'
-                                      ? 'text-[var(--color-accent)] bg-[var(--color-accent)]/10 hover:bg-[var(--color-accent)]/20 shadow-sm'
+                                      ? 'text-primary bg-primary/10 hover:bg-primary/20 shadow-sm'
                                       : 'text-gray-600 bg-gray-100 hover:bg-gray-200 border border-gray-200/50'
                                   }`}
                                 >

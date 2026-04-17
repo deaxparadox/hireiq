@@ -43,14 +43,14 @@ export default function PersonaSkeleton() {
       <div className="flex items-center justify-center gap-2 text-[12px] text-[var(--color-text-secondary)]">
         <span className="font-semibold">{steps[stepIdx]}</span>
         <span className="inline-flex items-center gap-1" aria-hidden>
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]/70 animate-bounce [animation-delay:-0.2s]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]/70 animate-bounce [animation-delay:-0.1s]" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]/70 animate-bounce" />
+          <span className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-bounce [animation-delay:-0.2s]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-bounce [animation-delay:-0.1s]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-primary/70 animate-bounce" />
         </span>
       </div>
 
       {/* Block 1 — Headline & Pitch */}
-      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)] space-y-3 relative overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-border space-y-3 relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 opacity-[0.55]">
           <div className="absolute -inset-y-8 -left-24 w-44 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[personaShimmer_1.6s_linear_infinite]" />
         </div>
@@ -67,7 +67,7 @@ export default function PersonaSkeleton() {
       </div>
 
       {/* Block 2 — Interview Profile */}
-      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)] space-y-4 relative overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-border space-y-4 relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 opacity-[0.5]">
           <div className="absolute -inset-y-8 -left-24 w-44 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[personaShimmer_1.6s_linear_infinite] [animation-delay:0.2s]" />
         </div>
@@ -75,7 +75,7 @@ export default function PersonaSkeleton() {
           <Skeleton width="w-5" height="h-5" rounded="rounded-full" />
           <Skeleton width="w-40" height="h-5" />
         </div>
-        <div className="space-y-2 pb-3 border-b border-[var(--color-border)]">
+        <div className="space-y-2 pb-3 border-b border-border">
           <Skeleton width="w-full" height="h-3" />
           <Skeleton width="w-9/12" height="h-3" />
         </div>
@@ -90,7 +90,7 @@ export default function PersonaSkeleton() {
       </div>
 
       {/* Block 3 — Skill plan */}
-      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)] space-y-3 relative overflow-hidden">
+      <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-border space-y-3 relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0 opacity-[0.5]">
           <div className="absolute -inset-y-8 -left-24 w-44 rotate-12 bg-gradient-to-r from-transparent via-white/60 to-transparent animate-[personaShimmer_1.6s_linear_infinite] [animation-delay:0.35s]" />
         </div>

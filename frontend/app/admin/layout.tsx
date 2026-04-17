@@ -58,7 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (authLoading || !authChecked) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner text="Connecting to Admin Portal..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-[var(--color-accent)]" />
+        <LoadingSpinner text="Connecting to Admin Portal..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-primary" />
       </div>
     );
   }
@@ -103,7 +103,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href={item.href}
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group ${
                   isActive 
-                    ? 'bg-[var(--color-accent)] text-white shadow-sm' 
+                    ? 'bg-primary text-white shadow-sm' 
                     : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-[inherit] cursor-pointer'
                 }`}
               >

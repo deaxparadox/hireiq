@@ -53,7 +53,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           key={`suggestion-${match.index}`}
           onClick={() => onSendMessage?.(suggestion)}
           className="inline text-primary hover:text-[var(--color-accent-hover)]
-            underline decoration-[var(--color-accent-light)] hover:decoration-[var(--color-accent)]
+            underline decoration-[var(--color-accent-light)] hover:decoration-primary
             decoration-1 underline-offset-2
             transition-colors duration-150 cursor-pointer"
         >

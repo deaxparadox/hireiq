@@ -37,13 +37,13 @@ export default function AkiraOverlay() {
         className={`fixed top-0 bottom-0 z-[90] ${ui === 'open' ? 'block' : 'hidden'} left-0 md:left-20 right-0`}
         aria-hidden={ui !== 'open'}
       >
-        <div className="h-full w-full bg-[var(--color-background)]">
+        <div className="h-full w-full bg-background">
           <div className="h-full flex flex-col">
-            <div className="shrink-0 border-b bg-[var(--color-card)]" style={{ borderColor: 'var(--color-border)' }}>
+            <div className="shrink-0 border-b bg-card" style={{ borderColor: 'var(--color-border)' }}>
               <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[14px] font-semibold text-[var(--color-text-primary)] leading-tight">Akira</p>
-                  <p className="text-[12px] text-[var(--color-text-muted)] leading-tight">Voice assistant</p>
+                  <p className="text-[14px] font-semibold text-foreground leading-tight">Akira</p>
+                  <p className="text-[12px] text-muted-foreground leading-tight">Voice assistant</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -77,17 +77,17 @@ export default function AkiraOverlay() {
 
       {/* Minimized widget */}
       <div className={`fixed z-[95] ${ui === 'minimized' ? 'block' : 'hidden'} bottom-6 right-6 md:right-8 md:bottom-6`}>
-        <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] shadow-xl overflow-hidden w-[320px] max-w-[86vw]">
+        <div className="rounded-2xl border border-border bg-card shadow-xl overflow-hidden w-[320px] max-w-[86vw]">
           <div className="px-3 py-2 flex items-center justify-between gap-2 border-b" style={{ borderColor: 'var(--color-border)' }}>
             <div className="min-w-0">
-              <p className="text-[12px] font-semibold text-[var(--color-text-primary)] leading-tight">Akira</p>
-              <p className="text-[11px] text-[var(--color-text-muted)] leading-tight">Minimized</p>
+              <p className="text-[12px] font-semibold text-foreground leading-tight">Akira</p>
+              <p className="text-[11px] text-muted-foreground leading-tight">Minimized</p>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => open()}
-                className="px-2.5 py-1.5 rounded-xl bg-[var(--color-accent)] text-white text-[11px] font-bold cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors font-card"
+                className="px-2.5 py-1.5 rounded-xl bg-primary text-white text-[11px] font-bold cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors font-card"
               >
                 Open
               </button>

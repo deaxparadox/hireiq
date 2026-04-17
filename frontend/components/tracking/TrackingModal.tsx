@@ -247,7 +247,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         ) : error ? (
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3 text-center">
-              <AlertCircle className="w-12 h-12 text-[var(--color-error)]" />
+              <AlertCircle className="w-12 h-12 text-destructive" />
               <p className="text-[var(--color-text-secondary)]">{error}</p>
               <button
                 onClick={fetchSummary}

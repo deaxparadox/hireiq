@@ -46,7 +46,7 @@ function ProfilePage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-card">
       <ProfileModal
         isOpen={true}
         onClose={handleBack}

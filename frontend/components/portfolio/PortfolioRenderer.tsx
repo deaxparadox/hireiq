@@ -383,7 +383,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="flex items-start gap-3 min-w-0">
         {icon}
         <div className="min-w-0">
-          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-[var(--color-text-primary)] leading-tight">
+          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-foreground leading-tight">
             {title}
           </h3>
           {subtitle && (
@@ -450,7 +450,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         </p>
         <button
           onClick={() => generatePortfolio(false)}
-          className="portfolio-generate-btn mt-5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] !text-white px-6 py-3 rounded-xl cursor-pointer text-[15px] font-semibold transition-colors shadow-sm hover:shadow-md active:scale-[0.99]"
+          className="portfolio-generate-btn mt-5 bg-primary hover:bg-[var(--color-accent-hover)] !text-white px-6 py-3 rounded-xl cursor-pointer text-[15px] font-semibold transition-colors shadow-sm hover:shadow-md active:scale-[0.99]"
         >
           Generate My Persona
         </button>
@@ -493,16 +493,16 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left column */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-2xl border border-[var(--color-border)] bg-[linear-gradient(180deg,rgba(37,137,201,0.08),rgba(255,255,255,0))] p-6">
+          <div className="rounded-2xl border border-border bg-[linear-gradient(180deg,rgba(37,137,201,0.08),rgba(255,255,255,0))] p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-text-primary)] leading-tight">
+                  <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-foreground leading-tight">
                     {persona.headline}
                   </h2>
                   {persona.experience_level_tag && (
                     <span
-                      className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-white/70 text-[var(--color-accent)] border-[var(--color-border)]"
+                      className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-white/70 text-primary border-border"
                       title={persona.experience_level || undefined}
                     >
                       {EXPERIENCE_TAG_BADGE[persona.experience_level_tag] || persona.experience_level_tag.replace(/_/g, ' ')}
@@ -510,18 +510,18 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                   )}
                 </div>
                 {persona.skills_identity && (
-                  <p className="mt-2 text-[13px] italic text-[var(--color-text-secondary)] border-l-2 border-[var(--color-accent)] pl-3">
+                  <p className="mt-2 text-[13px] italic text-[var(--color-text-secondary)] border-l-2 border-primary pl-3">
                     {persona.skills_identity}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-[var(--color-border)] px-2.5 py-1">
+              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-border px-2.5 py-1">
                   <Sparkles className="h-4 w-4" />
                   {metadata.generation_time_ms ? `${Math.round(metadata.generation_time_ms / 1000)}s` : 'Generated'}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-[var(--color-border)] px-2.5 py-1">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-border px-2.5 py-1">
                   <FileText className="h-4 w-4" />
                   <span className="font-semibold text-[var(--color-text-secondary)]">{filledFieldCount}</span>/{PROFILE_FIELDS.length}
                 </span>
@@ -543,7 +543,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             )}
           </div>
 
-          <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)]">
+          <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-border">
             <SectionHeader
               icon={
                 <IconBadge tone="blue">
@@ -557,7 +557,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             {interview_profile ? (
               <div className="space-y-4">
                 {interview_profile.summary && (
-                  <p className="text-[13.5px] text-[var(--color-text-secondary)] pb-3 border-b border-[var(--color-border)] leading-relaxed">
+                  <p className="text-[13.5px] text-[var(--color-text-secondary)] pb-3 border-b border-border leading-relaxed">
                     {interview_profile.summary}
                   </p>
                 )}
@@ -600,7 +600,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-hover,#f5f5f5)] p-4">
+                <div className="rounded-xl border border-border bg-[var(--color-surface-hover,#f5f5f5)] p-4">
                   <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">
                     You haven&apos;t completed an AI interview yet. Do a quick voice chat with Akira to unlock strengths, one growth edge, and recruiter-oriented notes.
                   </p>
@@ -608,7 +608,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
                 {personaData.interview_profile_hints && personaData.interview_profile_hints.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide mb-2">
+                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
                       Tips{skill_plan?.target_role ? ` for ${skill_plan.target_role}` : ''}:
                     </p>
                     <ul className="space-y-2">
@@ -628,7 +628,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {/* Right column */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)]">
+          <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-border">
             <SectionHeader
               icon={
                 <IconBadge tone="violet">
@@ -646,28 +646,28 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                     {visibleGaps.map((gap, i) => (
                       <div
                         key={i}
-                        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-hover,#f7f7f7)] p-4"
+                        className="rounded-xl border border-border bg-[var(--color-surface-hover,#f7f7f7)] p-4"
                       >
                         <div className="flex items-start gap-3">
                           <div className="shrink-0 h-7 w-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center text-[12px] font-bold">
                             {i + 1}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-[13.5px] text-[var(--color-text-primary)]">
-                              <span className="bg-[var(--color-accent)]/10 text-[var(--color-accent)] px-2 py-0.5 rounded-md">
+                            <p className="font-semibold text-[13.5px] text-foreground">
+                              <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-md">
                                 {gap.skill}
                               </span>
                             </p>
                             {gap.why_it_matters && (
                               <p className="text-[12.5px] text-[var(--color-text-secondary)] mt-1 leading-relaxed">
-                                <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)] mr-2">
+                                <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)] mr-2">
                                   Why it matters
                                 </span>
                                 <span className="font-medium">{gap.why_it_matters}</span>
                               </p>
                             )}
-                            <p className="text-[12px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
-                              <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)] mr-2">
+                            <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">
+                              <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)] mr-2">
                                 Reason
                               </span>
                               {gap.reason}
@@ -683,14 +683,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                                       href={url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-[12px] bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)] px-2.5 py-1 rounded-full hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+                                      className="text-[12px] bg-white border border-border text-[var(--color-text-secondary)] px-2.5 py-1 rounded-full hover:border-primary hover:text-primary transition-colors"
                                     >
                                       {p}
                                     </a>
                                   ) : (
                                     <span
                                       key={j}
-                                      className="text-[12px] bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)] px-2.5 py-1 rounded-full"
+                                      className="text-[12px] bg-white border border-border text-[var(--color-text-secondary)] px-2.5 py-1 rounded-full"
                                     >
                                       {p}
                                     </span>
@@ -706,7 +706,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                     {skill_plan.hard_skill_gaps.length > 3 && !showAllGaps && (
                       <button
                         onClick={() => setShowAllGaps(true)}
-                        className="text-[12.5px] font-semibold text-[var(--color-accent)] mt-1 cursor-pointer hover:underline"
+                        className="text-[12.5px] font-semibold text-primary mt-1 cursor-pointer hover:underline"
                       >
                         Show {skill_plan.hard_skill_gaps.length - 3} more gaps
                       </button>
@@ -719,7 +719,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 )}
               </div>
             ) : (
-              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-hover,#f7f7f7)] p-4 text-[13px] text-[var(--color-text-secondary)]">
+              <div className="rounded-xl border border-border bg-[var(--color-surface-hover,#f7f7f7)] p-4 text-[13px] text-[var(--color-text-secondary)]">
                 Add a target role to your profile to see skill gap analysis.
               </div>
             )}
@@ -729,7 +729,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {/* Full-width market card to avoid column gaps */}
         {market_view && market_view.industries.length > 0 && (
-          <div className="lg:col-span-12 bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)]">
+          <div className="lg:col-span-12 bg-[var(--color-surface)] rounded-2xl p-6 border border-border">
             <SectionHeader
               icon={
                 <IconBadge tone="amber">
@@ -747,7 +747,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 return (
                   <div
                     key={`mv-${i}`}
-                    className="rounded-xl border border-[var(--color-border)] bg-white/70 p-4 hover:bg-white transition-colors"
+                    className="rounded-xl border border-border bg-white/70 p-4 hover:bg-white transition-colors"
                   >
                     <div className="flex items-start gap-3">
                       <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ${style.dot}`} />
@@ -758,13 +758,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                             {onSearchIndustry ? (
                               <button
                                 onClick={() => onSearchIndustry(item.industry_name)}
-                                className="font-semibold text-[13.5px] text-[var(--color-text-primary)] hover:underline cursor-pointer text-left"
+                                className="font-semibold text-[13.5px] text-foreground hover:underline cursor-pointer text-left"
                                 title={`Search for companies in ${item.industry_name}`}
                               >
                                 {item.industry_name} &rarr;
                               </button>
                             ) : (
-                              <span className="font-semibold text-[13.5px] text-[var(--color-text-primary)]">{item.industry_name}</span>
+                              <span className="font-semibold text-[13.5px] text-foreground">{item.industry_name}</span>
                             )}
                           </div>
 
@@ -780,14 +780,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                         </p>
 
                         {(item.demand_level || item.competition_level) && (
-                          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
+                          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
                             {item.demand_level && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-[var(--color-border)] px-2 py-0.5">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-border px-2 py-0.5">
                                 Demand: <span className="font-semibold text-[var(--color-text-secondary)]">{item.demand_level}</span>
                               </span>
                             )}
                             {item.competition_level && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-[var(--color-border)] px-2 py-0.5">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-border px-2 py-0.5">
                                 Competition: <span className="font-semibold text-[var(--color-text-secondary)]">{item.competition_level}</span>
                               </span>
                             )}

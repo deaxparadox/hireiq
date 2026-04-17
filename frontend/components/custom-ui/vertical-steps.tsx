@@ -117,11 +117,11 @@ export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStep
           {/* Content */}
           <div className="flex flex-col gap-2 pt-0.5">
             <div className="flex items-center gap-3">
-              <h3 className="text-[20px] font-bold text-[var(--color-text-primary)]">
+              <h3 className="text-[20px] font-bold text-foreground">
                 {step.title}
               </h3>
               {step.tag && (
-                <span className="bg-[#F6F4ED] text-[var(--color-text-primary)] text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-60">
+                <span className="bg-[#F6F4ED] text-foreground text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-60">
                   {step.tag}
                 </span>
               )}

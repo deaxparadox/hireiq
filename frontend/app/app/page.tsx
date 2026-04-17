@@ -28,7 +28,7 @@ function AppPage() {
   }, [authLoading, profileLoading, session?.access_token, router, searchParams, profile]);
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-[var(--color-card)]">
+    <div className="flex flex-1 items-center justify-center bg-card">
       <div className="auth-spinner w-8 h-8" />
     </div>
   );

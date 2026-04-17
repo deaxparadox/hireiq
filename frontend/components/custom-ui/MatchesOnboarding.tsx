@@ -38,7 +38,7 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
       <div className="flex items-start justify-between relative z-10">
         <div className="flex gap-4">
           <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-xl bg-white shadow-sm border border-[var(--color-accent-light)] flex items-center justify-center">
-            <Lightbulb className="w-4 h-4 text-[var(--color-accent)]" />
+            <Lightbulb className="w-4 h-4 text-primary" />
           </div>
           
           <div>
@@ -53,11 +53,11 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
             
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 mb-4">
               <div className="flex items-center gap-2 text-[13px] text-gray-600">
-                <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] opacity-60" />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary opacity-60" />
                 <span>Save cards to your pipeline</span>
               </div>
               <div className="flex items-center gap-2 text-[13px] text-gray-600">
-                <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent)] opacity-60" />
+                <div className="w-1.5 h-1.5 rounded-full bg-primary opacity-60" />
                 <span>Click to visit company website</span>
               </div>
             </div>
@@ -66,7 +66,7 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
               <span className="text-[13px] text-gray-500 italic">Want more options?</span>
               <button 
                 onClick={onExplore} 
-                className="text-[13px] font-semibold text-[var(--color-accent)] hover:underline flex items-center gap-1"
+                className="text-[13px] font-semibold text-primary hover:underline flex items-center gap-1"
               >
                 Try Discover Explore
               </button>

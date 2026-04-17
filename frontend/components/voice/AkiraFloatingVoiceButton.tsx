@@ -90,7 +90,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
             className="mb-4 p-6 rounded-[32px] bg-white/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
           >
             <div className="flex justify-between w-full items-center mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-accent)]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                 {isConnecting ? "Connecting..." : "Live with Akira"}
               </span>
               <button
@@ -169,8 +169,8 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
           isConnected 
             ? "w-14 bg-white/90 backdrop-blur-md" 
             : isHovered 
-              ? "px-4 w-44 bg-gradient-to-r from-[var(--color-accent)] to-[#4296CD]"
-              : "w-14 bg-[var(--color-accent)]"
+              ? "px-4 w-44 bg-gradient-to-r from-primary to-[#4296CD]"
+              : "w-14 bg-primary"
         }`}
       >
         <div className="flex items-center justify-center w-14 h-14 shrink-0">
