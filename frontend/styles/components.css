@@ -126,11 +126,11 @@ section + section {
   letter-spacing: 0.08em;
   font-size: 0.6rem;
   margin-top: 0.2rem;
-  color: #0284c7; /* Sky 700 */
-  background: rgba(186, 230, 253, 0.15); /* Sky 200 at 15% */
+  color: var(--landing-hint-accent);
+  background: var(--landing-hint-bg);
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
-  border: 1px solid #bae6fd; /* Sky 200 */
+  border: 1px solid var(--landing-hint-border);
 }
 
 .landing-header-section {

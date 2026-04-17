@@ -14,6 +14,7 @@ import {
 } from '@/lib/applicationMaterialsApi';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Button } from '@/components/ui/button';
+import ErrorAlert from '../custom-ui/ErrorAlert';
 
 const SECTION_LABELS: Record<CoverLetterSectionKey, string> = {
   opening: 'Opening',
@@ -339,9 +340,7 @@ export default function ApplicationMaterialsModal({
         )}
 
         {error && (
-          <div className="mx-6 mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {error}
-          </div>
+          <ErrorAlert message={error} className="mx-6 mt-4 rounded-2xl" />
         )}
 
         {resumeError && (

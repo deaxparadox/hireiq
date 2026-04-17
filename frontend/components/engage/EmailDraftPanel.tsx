@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send, AlertCircle } from 'lucide-react';
+import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
+import ErrorAlert from '../custom-ui/ErrorAlert';
 
 interface EmailDraftPanelProps {
   /** When true, renders without its own card chrome (used inside the 3-column pipeline view). */
@@ -289,7 +290,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
           </div>
         ) : draftState === 'error' ? (
           <div className="text-center py-6">
-            <p className="text-red-500 text-sm mb-2">{errorMessage || 'Failed to generate'}</p>
+            <ErrorAlert message={errorMessage || 'Failed to generate'} className="mb-2" />
             <button
               onClick={() => generateDraft()}
               className="text-primary hover:text-primary-hover text-sm underline"
@@ -307,7 +308,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"
                 maxLength={60}
                 placeholder="Email subject..."
               />
@@ -322,7 +323,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 value={body}
                 onChange={handleBodyChange}
                 rows={8}
-                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary outline-none resize-none"
+                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none resize-none"
                 placeholder="Email body..."
               />
               <div className="text-right text-xs text-gray-400">{wordCount} words</div>
@@ -446,10 +447,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
             {/* Send error message */}
             {sendError && (
-              <div className="flex items-center gap-2 text-red-600 text-xs bg-red-50 px-3 py-2 rounded-md">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                <span>{sendError}</span>
-              </div>
+              <ErrorAlert message={sendError} icon className="rounded-md px-3 py-2 text-xs" />
             )}
 
             {/* Success message with tracked info */}

@@ -8,6 +8,7 @@ import { debugError } from '../../lib/debugLog';
 import { SuggestedContacts, Contact } from '../contacts';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import { Button } from '@/components/ui/button';
+import ErrorAlert from '../custom-ui/ErrorAlert';
 
 // Extract domain from website URL (e.g., "https://synthesia.io" -> "synthesia.io")
 function extractDomain(websiteUrl?: string): string | undefined {
@@ -182,8 +183,8 @@ Best regards`;
               </div>
             </div>
           ) : connectEngageError ? (
-            <div className="text-center py-12 text-red-500">
-              <p className="text-sm">{connectEngageError}</p>
+            <div className="text-center py-12">
+              <ErrorAlert message={connectEngageError} className="mb-2" />
               <Button
                 variant="link"
                 onClick={onRetry}

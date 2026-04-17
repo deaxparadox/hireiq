@@ -5,6 +5,7 @@
   /* Surfaces - clean white / off-white */
   --color-background: #FAFAFA;
   --color-card: #FFFFFF;
+  --color-surface: #FFFFFF;
   --color-border: #e5e5e5;
   --color-border-light: #f0f0f0;
   --color-surface-hover: #f5f5f5;
@@ -33,6 +34,8 @@
   --color-success-dark: #065F46;
   --color-error: #EF4444;
   --color-error-light: #FEE2E2;
+  --color-error-dark: #DC2626;
+  --color-error-border: #FCA5A5;
   --color-warning: #F59E0B;
   --color-warning-light: #FEF3C7;
   --color-warning-dark: #92400E;
@@ -93,5 +96,12 @@
   --landing-bg-blue: #F4FBFF;
   --landing-bg-warm: #F8F7F3;
   --landing-gradient-end: #F3F4F0;
+  --landing-hint-accent: #0284c7;
+  --landing-hint-bg: rgba(186, 230, 253, 0.15);
+  --landing-hint-border: #bae6fd;
+  --landing-border-hover: #cccccc;
+  --landing-dot-red: #F87171;
+  --landing-dot-yellow: #FBBF24;
+  --landing-dot-green: #34D399;
 }
 

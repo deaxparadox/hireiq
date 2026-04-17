@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AuthModalShell from './AuthModalShell';
+import ErrorAlert from '../custom-ui/ErrorAlert';
 
 interface UpdatePasswordModalProps {
   isOpen: boolean;
@@ -96,9 +97,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             {(error || validationError) && (
-              <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-medium animate-in slide-in-from-top-2">
-                {error || validationError}
-              </div>
+              <ErrorAlert message={error || validationError || ''} className="mb-6 font-medium animate-in slide-in-from-top-2" />
             )}
 
             {!isSuccess ? (

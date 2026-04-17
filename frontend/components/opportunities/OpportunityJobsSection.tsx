@@ -79,7 +79,7 @@ export default function OpportunityJobsSection({
         variant="ghost"
         type="button"
         onClick={handleToggle}
-        className={`group flex w-full items-center justify-between text-left focus:outline-none h-auto p-0 hover:bg-transparent [&_svg]:size-auto ${
+        className={`group flex w-full items-center justify-between text-left focus:outline-none focus:ring-2 focus:ring-ring h-auto p-0 hover:bg-transparent [&_svg]:size-auto ${
           compact ? 'min-h-[52px]' : 'min-h-[56px]'
         }`}
       >

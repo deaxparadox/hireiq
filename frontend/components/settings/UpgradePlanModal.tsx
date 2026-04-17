@@ -8,6 +8,7 @@ import { ApiError } from '@/lib/apiClient';
 import { BillingPlan, createBillingPortalSession, createCheckoutSession, getBillingStatus, type BillingStatus } from '@/lib/billingApi';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
+import ErrorAlert from '../custom-ui/ErrorAlert';
 
 interface UpgradePlanModalProps {
   isOpen: boolean;
@@ -207,9 +208,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
             )}
 
             {error && (
-              <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                {error}
-              </div>
+              <ErrorAlert message={error} className="mb-5" />
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">

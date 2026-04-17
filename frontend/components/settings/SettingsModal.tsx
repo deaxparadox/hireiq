@@ -160,7 +160,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               <select
                 value={settings.profileVisibility}
                 onChange={(e) => handleSettingChange('profileVisibility', e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none bg-white"
+                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring bg-white"
               >
                 <option value="public">Public - Anyone can see</option>
                 <option value="recruiters_only">Recruiters Only</option>

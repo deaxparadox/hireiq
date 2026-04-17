@@ -9,6 +9,7 @@ import { useToast } from "../ui/Toast";
 import { debugError } from "../../lib/debugLog";
 import AudioVisualizer from "./AudioVisualizer";
 import { FluidOrb } from "./FluidOrb";
+import ErrorAlert from "../custom-ui/ErrorAlert";
 
 interface AkiraOnboardingProps {
   onClose?: () => void;
@@ -233,9 +234,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
         {!isCompact && <p className="mt-4 text-sm" style={themeTextMuted}>Start voice call with Akira</p>}
 
         {error && (
-          <div className="mt-6 px-4 py-3 rounded-xl border text-center max-w-md" style={{ borderColor: "var(--color-error)", color: "var(--color-error)", backgroundColor: "var(--color-error-light)" }}>
-            <p className="text-sm">{error}</p>
-          </div>
+          <ErrorAlert message={error} className="mt-6 max-w-md text-center" />
         )}
       </div>
     );
@@ -333,16 +332,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           </div>
 
           {error && (
-            <div
-              className={`w-full max-w-md px-4 ${isCompact ? 'py-2' : 'py-3'} rounded-2xl border text-center animate-shake`}
-              style={{
-                borderColor: "var(--color-error)",
-                color: "var(--color-error)",
-                backgroundColor: "var(--color-error-light)",
-              }}
-            >
-              <p className="text-[10px] font-semibold">{error}</p>
-            </div>
+            <ErrorAlert message={error} className={`w-full max-w-md rounded-2xl text-center text-[10px] font-semibold animate-shake ${isCompact ? 'py-2' : ''}`} />
           )}
         </div>
       </div>
