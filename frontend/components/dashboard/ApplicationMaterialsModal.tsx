@@ -14,6 +14,7 @@ import {
 } from '@/lib/applicationMaterialsApi';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import ErrorAlert from '../custom-ui/ErrorAlert';
 
 const SECTION_LABELS: Record<CoverLetterSectionKey, string> = {
@@ -385,11 +386,11 @@ export default function ApplicationMaterialsModal({
                       </Button>
                     </div>
 
-                    <textarea
+                    <Textarea
                       value={sections[key]}
                       onChange={(event) => handleSectionChange(key, event.target.value)}
                       rows={6}
-                      className="w-full resize-y rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+                      className="w-full resize-y rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground focus-visible:ring-0 focus-visible:border-primary min-h-0"
                     />
                   </section>
                 ))}

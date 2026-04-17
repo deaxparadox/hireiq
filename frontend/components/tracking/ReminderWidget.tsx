@@ -19,6 +19,15 @@ import {
   AlarmClock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { ConfirmModal } from '../custom-ui/ConfirmModal';
@@ -390,13 +399,13 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                 <label htmlFor="reminder-title" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Title *
                 </label>
-                <input
+                <Input
                   id="reminder-title"
                   type="text"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g., Follow up with recruiter"
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
                 />
               </div>
 
@@ -405,21 +414,18 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                 <label htmlFor="reminder-type" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Type
                 </label>
-                <div className="relative">
-                  <select
-                    id="reminder-type"
-                    value={formType}
-                    onChange={(e) => setFormType(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm appearance-none bg-white font-card"
-                  >
+                <Select value={formType} onValueChange={(val) => setFormType(val)}>
+                  <SelectTrigger id="reminder-type" className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm bg-white font-card h-auto">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
                     {REMINDER_TYPES.map((type) => (
-                      <option key={type.value} value={type.value}>
+                      <SelectItem key={type.value} value={type.value}>
                         {type.label}
-                      </option>
+                      </SelectItem>
                     ))}
-                  </select>
-                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                </div>
+                  </SelectContent>
+                </Select>
               </div>
 
               {/* Due Date & Time */}
@@ -428,24 +434,24 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                   <label htmlFor="reminder-date" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Date *
                   </label>
-                  <input
+                  <Input
                     id="reminder-date"
                     type="date"
                     value={formDueDate}
                     onChange={(e) => setFormDueDate(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
                   />
                 </div>
                 <div>
                   <label htmlFor="reminder-time" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Time
                   </label>
-                  <input
+                  <Input
                     id="reminder-time"
                     type="time"
                     value={formDueTime}
                     onChange={(e) => setFormDueTime(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
                   />
                 </div>
               </div>
@@ -455,7 +461,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                 <label htmlFor="reminder-note" className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Note (optional)
                 </label>
-                <textarea
+                <Textarea
                   id="reminder-note"
                   value={formNote}
                   onChange={(e) => setFormNote(e.target.value)}
@@ -540,11 +546,12 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
     >
       <div className="flex items-start gap-4">
         {/* Complete Button */}
-        <button
+        <Button
+          variant="ghost"
           onClick={() => onComplete(reminder.id)}
           role="checkbox"
           aria-checked={false}
-          className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-1 transition-all hover:scale-110 ${
+          className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-1 transition-all hover:scale-110 p-0 h-auto w-auto ${
             reminder.is_overdue
               ? 'border-red-300 hover:bg-green-100 hover:border-green-500'
               : 'border-border hover:bg-green-100 hover:border-green-500'

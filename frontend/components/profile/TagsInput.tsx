@@ -3,6 +3,8 @@
 
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface TagsInputProps {
   id: string;
@@ -43,12 +45,12 @@ export default function TagsInput({
       {value.map((tag, index) => (
         <span key={index} className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary rounded-full text-[13px] font-semibold tracking-wide">
           {tag}
-          <button type="button" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors">
+          <Button type="button" variant="ghost" size="icon" onClick={() => removeTag(index)} className="hover:text-red-500 hover:bg-white/50 rounded-full p-0.5 transition-colors h-auto w-auto [&_svg]:size-auto">
             <X className="w-3.5 h-3.5" />
-          </button>
+          </Button>
         </span>
       ))}
-      <input
+      <Input
         id={id}
         type="text"
         value={inputValue}
@@ -63,7 +65,7 @@ export default function TagsInput({
           }
         }}
         placeholder={value.length === 0 ? placeholder : ''}
-        className="flex-1 min-w-[120px] bg-transparent outline-none text-foreground placeholder:text-muted-foreground text-[14px]"
+        className="flex-1 min-w-[120px] bg-transparent outline-none text-foreground placeholder:text-muted-foreground text-[14px] border-0 shadow-none focus-visible:ring-0 h-auto p-0"
       />
     </div>
   );

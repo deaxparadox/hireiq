@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../../hooks/useAuth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface UserData {
   id: string;
@@ -125,45 +127,48 @@ export default function AdminUsersPage() {
           <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4 items-center">
             <div className="relative flex-1 w-full">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
+              <Input
                 type="text"
                 placeholder="Search by email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all h-auto"
               />
             </div>
             <div className="flex gap-1.5 p-1 bg-gray-50 border border-gray-100 rounded-xl">
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setRoleFilter('all')}
-                className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all ${
+                className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all h-auto ${
                   roleFilter === 'all'
                     ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
                 All
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
                 onClick={() => setRoleFilter('admin')}
-                className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all ${
+                className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all h-auto ${
                   roleFilter === 'admin'
                     ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
                 Admins
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="ghost"
                 onClick={() => setRoleFilter('user')}
-                className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all ${
+                className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all h-auto ${
                   roleFilter === 'user'
                     ? 'bg-white text-primary shadow-sm'
                     : 'text-gray-500 hover:text-gray-900'
                 }`}
               >
                 Regular Users
-              </button>
+              </Button>
             </div>
           </div>
 
@@ -250,16 +255,17 @@ export default function AdminUsersPage() {
                           ) : (
                             <div className="flex items-center justify-end gap-2">
                               {!u.is_current_user && (
-                                <button
+                                <Button
+                                  variant="ghost"
                                   onClick={() => changeUserRole(u.id, u.role === 'user' ? 'admin' : 'user')}
-                                  className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all active:scale-95 cursor-pointer ${
+                                  className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all active:scale-95 cursor-pointer h-auto ${
                                     u.role === 'user'
                                       ? 'text-primary bg-primary/10 hover:bg-primary/20 shadow-sm'
                                       : 'text-gray-600 bg-gray-100 hover:bg-gray-200 border border-gray-200/50'
                                   }`}
                                 >
                                   {u.role === 'user' ? 'Promote' : 'Demote'}
-                                </button>
+                                </Button>
                               )}
                             </div>
                           )}

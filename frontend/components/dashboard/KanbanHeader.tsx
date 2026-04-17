@@ -4,6 +4,8 @@
 import React from 'react';
 import { Search, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface KanbanHeaderProps {
   searchQuery: string;
@@ -65,29 +67,29 @@ export default function KanbanHeader({
           <>
             <div className="relative">
               <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--landing-text-muted)' }} />
-              <input
+              <Input
                 type="text"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white"
+                className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus-visible:ring-2 focus-visible:ring-primary/30 bg-white h-auto"
                 style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
               />
             </div>
-            <div className="relative">
-              <select
-                value={selectedIndustry}
-                onChange={(e) => onIndustryChange(e.target.value)}
-                className="appearance-none rounded-full border pl-3 pr-8 py-1.5 text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30 bg-white cursor-pointer max-w-[135px] truncate"
+            <Select value={selectedIndustry} onValueChange={(val) => onIndustryChange(val)}>
+              <SelectTrigger
+                className="rounded-full pl-3 pr-8 py-1.5 text-[13px] focus:ring-2 focus:ring-primary/30 bg-white cursor-pointer max-w-[135px] truncate h-auto"
                 style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
               >
-                <option value="all">All industries</option>
+                <SelectValue placeholder="All industries" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All industries</SelectItem>
                 {industries.map(industry => (
-                  <option key={industry} value={industry}>{industry}</option>
+                  <SelectItem key={industry} value={industry}>{industry}</SelectItem>
                 ))}
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none opacity-50" style={{ color: 'var(--landing-text)' }} />
-            </div>
+              </SelectContent>
+            </Select>
           </>
         )}
         {!embedInPage && (

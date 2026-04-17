@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Users, ExternalLink, Loader2, RefreshCw, AlertCircle, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
 import type { MatchQualityPublic } from '@/lib/matchQuality';
@@ -195,14 +196,16 @@ export default function SuggestedContacts({
           </div>
 
           {/* Refresh button */}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={fetchContacts}
             disabled={loading}
-            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50"
+            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50 h-auto w-auto [&_svg]:size-auto"
             title="Refresh contacts"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
+          </Button>
         </div>
         <p className="text-xs text-gray-500 mt-1">
           {getMatchQualityDescription()}
@@ -237,15 +240,14 @@ export default function SuggestedContacts({
                   Search on LinkedIn instead:
                 </p>
                 {linkedInSearches.map((search, index) => (
-                  <button
+                  <Button
                     key={index}
                     onClick={() => handleLinkedInSearch(search.url)}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors"
-                    style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
+                    className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-lg transition-colors bg-primary text-white hover:bg-primary-hover h-auto [&_svg]:size-auto"
                   >
-                    <Search className="w-4 h-4" style={{ color: '#ffffff' }} />
+                    <Search className="w-4 h-4" />
                     {search.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
@@ -256,13 +258,14 @@ export default function SuggestedContacts({
         {!loading && !error && contacts.length === 0 && (
           <div className="text-center py-6 text-sm text-gray-500">
             <p>No contacts returned for this company yet.</p>
-            <button
+            <Button
               type="button"
+              variant="link"
               onClick={fetchContacts}
-              className="mt-3 text-xs font-medium text-primary hover:underline"
+              className="mt-3 text-xs font-medium text-primary hover:underline h-auto p-0"
             >
               Try again
-            </button>
+            </Button>
           </div>
         )}
 
@@ -287,16 +290,16 @@ export default function SuggestedContacts({
             </p>
             <div className="flex flex-wrap gap-2 justify-center">
               {linkedInSearches.map((search, index) => (
-                <button
+                <Button
                   key={index}
+                  variant="outline"
                   onClick={() => handleLinkedInSearch(search.url)}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-md border transition-colors"
-                  style={{ color: 'var(--color-accent)', borderColor: 'var(--color-border)' }}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-md border transition-colors text-primary border-border h-auto [&_svg]:size-auto"
                   title={search.query}
                 >
                   <ExternalLink className="w-3 h-3" />
                   {search.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

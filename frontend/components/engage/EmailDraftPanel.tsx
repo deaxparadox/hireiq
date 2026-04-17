@@ -6,6 +6,9 @@ import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
 import ErrorAlert from '../custom-ui/ErrorAlert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 interface EmailDraftPanelProps {
   /** When true, renders without its own card chrome (used inside the 3-column pipeline view). */
@@ -291,24 +294,25 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
         ) : draftState === 'error' ? (
           <div className="text-center py-6">
             <ErrorAlert message={errorMessage || 'Failed to generate'} className="mb-2" />
-            <button
+            <Button
+              variant="link"
               onClick={() => generateDraft()}
-              className="text-primary hover:text-primary-hover text-sm underline"
+              className="text-primary hover:text-primary-hover text-sm underline h-auto p-0"
             >
               Try again
-            </button>
+            </Button>
           </div>
         ) : (
           <>
             {/* Subject */}
             <div>
               <label htmlFor="email-subject" className="block text-xs font-medium text-gray-500 mb-1">Subject</label>
-              <input
+              <Input
                 id="email-subject"
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"
+                className="border-gray-200 text-sm h-auto py-2"
                 maxLength={60}
                 placeholder="Email subject..."
               />
@@ -318,12 +322,12 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
             {/* Body */}
             <div>
               <label htmlFor="email-body" className="block text-xs font-medium text-gray-500 mb-1">Message</label>
-              <textarea
+              <Textarea
                 id="email-body"
                 value={body}
                 onChange={handleBodyChange}
                 rows={8}
-                className="w-full px-3 py-2 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none resize-none"
+                className="border-gray-200 text-sm resize-none"
                 placeholder="Email body..."
               />
               <div className="text-right text-xs text-gray-400">{wordCount} words</div>
@@ -348,40 +352,44 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
             {/* Tone toggles and regenerate */}
             <div className="flex flex-wrap gap-2">
-              <button
+              <Button
+                variant="outline"
                 onClick={() => handleToneChange('direct')}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                className={`text-xs px-3 py-1.5 h-auto rounded-full ${
                   tone === 'direct'
-                    ? 'bg-primary text-white border-primary'
+                    ? 'bg-primary text-white border-primary hover:bg-primary/90 hover:text-white'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >
                 More direct
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => handleToneChange('warm')}
-                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                className={`text-xs px-3 py-1.5 h-auto rounded-full ${
                   tone === 'warm'
-                    ? 'bg-primary text-white border-primary'
+                    ? 'bg-primary text-white border-primary hover:bg-primary/90 hover:text-white'
                     : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
                 }`}
               >
                 More warm
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
                 onClick={() => generateDraft()}
-                className="text-xs px-3 py-1.5 rounded-full border bg-white text-gray-600 border-gray-300 hover:bg-gray-50 flex items-center gap-1.5 transition-colors"
+                className="text-xs px-3 py-1.5 h-auto rounded-full bg-white text-gray-600 border-gray-300 hover:bg-gray-50 gap-1.5"
               >
                 <RefreshCw className="w-3 h-3" />
                 Regenerate
-              </button>
+              </Button>
             </div>
 
             {/* Actions */}
             <div className="flex gap-2 pt-2 border-t border-gray-100">
-              <button
+              <Button
+                variant="outline"
                 onClick={handleCopy}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 border border-gray-300 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors"
+                className="flex-1 h-auto px-4 py-2.5 border-gray-300 hover:bg-gray-50"
               >
                 {copied ? (
                   <>
@@ -394,16 +402,16 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                     <span>Copy</span>
                   </>
                 )}
-              </button>
+              </Button>
 
               {contact.email ? (
                 <>
                   {/* Phase 2A: Platform send button (primary when available) */}
                   {emailServiceAvailable && !sendSuccess ? (
-                    <button
+                    <Button
                       onClick={handleSendViaApi}
                       disabled={sending || !subject || !body}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 h-auto px-4 py-2.5 hover:bg-primary-hover"
                     >
                       {sending ? (
                         <>
@@ -416,7 +424,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                           <span>Send Email</span>
                         </>
                       )}
-                    </button>
+                    </Button>
                   ) : sendSuccess ? (
                     <div className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-100 text-green-700 rounded-md text-sm font-medium">
                       <Check className="w-4 h-4" />
@@ -424,24 +432,24 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                     </div>
                   ) : (
                     /* Fallback: mailto link when email service unavailable */
-                    <button
+                    <Button
                       onClick={handleSend}
-                      className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover transition-colors"
+                      className="flex-1 h-auto px-4 py-2.5 hover:bg-primary-hover"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Open Mail</span>
-                    </button>
+                    </Button>
                   )}
                 </>
               ) : (
-                <button
+                <Button
                   onClick={handleOpenLinkedIn}
                   disabled={!contact.linkedin_url}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white rounded-md text-sm font-medium hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 h-auto px-4 py-2.5 hover:bg-primary-hover"
                 >
                   <Linkedin className="w-4 h-4" />
                   Open LinkedIn
-                </button>
+                </Button>
               )}
             </div>
 
@@ -467,12 +475,13 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
             {/* Mailto fallback when platform send is available */}
             {contact.email && emailServiceAvailable && !sendSuccess && (
-              <button
+              <Button
+                variant="link"
                 onClick={handleSend}
-                className="w-full text-xs text-gray-500 hover:text-gray-700 underline"
+                className="w-full text-xs text-gray-500 hover:text-gray-700 underline h-auto p-0"
               >
                 Or open in your email client
-              </button>
+              </Button>
             )}
           </>
         )}
@@ -507,12 +516,14 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
           </p>
         </div>
         {onClose && (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
-            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors"
+            className="h-auto w-auto p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
           >
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         )}
       </div>
 

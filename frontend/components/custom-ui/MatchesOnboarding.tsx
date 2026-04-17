@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, Lightbulb } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 const STORAGE_KEY = 'matches_onboarding_dismissed';
 
@@ -64,23 +65,26 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
 
             <div className="flex items-center gap-2 pt-1 border-t border-primary-light border-opacity-30">
               <span className="text-[13px] text-gray-500 italic">Want more options?</span>
-              <button 
-                onClick={onExplore} 
-                className="text-[13px] font-semibold text-primary hover:underline flex items-center gap-1"
+              <Button
+                variant="link"
+                onClick={onExplore}
+                className="text-[13px] font-semibold text-primary hover:underline flex items-center gap-1 h-auto p-0"
               >
                 Try Discover Explore
-              </button>
+              </Button>
             </div>
           </div>
         </div>
         
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={handleDismiss}
-          className="p-1.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-gray-400 hover:text-gray-600 border border-transparent hover:border-gray-100"
+          className="p-1.5 hover:bg-white hover:shadow-sm rounded-lg transition-all text-gray-400 hover:text-gray-600 border border-transparent hover:border-gray-100 h-auto w-auto [&_svg]:size-auto"
           aria-label="Dismiss guide"
         >
           <X className="w-4 h-4" />
-        </button>
+        </Button>
       </div>
     </div>
   );

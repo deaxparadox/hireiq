@@ -13,6 +13,7 @@ import {
   Zap,
   UserCircle,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -408,9 +409,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-error">
         <p className="portfolio-error-text">Error: {error}</p>
-        <button onClick={handleRetry} className="portfolio-error-retry">
+        <Button onClick={handleRetry} className="portfolio-error-retry h-auto">
           Try Again
-        </button>
+        </Button>
       </div>
     );
   }
@@ -448,12 +449,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         <p className="portfolio-empty-text">
           You’ve filled <strong>{filledFieldCount} fields</strong> — ready to create a polished summary.
         </p>
-        <button
+        <Button
           onClick={() => generatePortfolio(false)}
-          className="portfolio-generate-btn mt-5 bg-primary hover:bg-primary-hover !text-white px-6 py-3 rounded-xl cursor-pointer text-[15px] font-semibold transition-colors shadow-sm hover:shadow-md active:scale-[0.99]"
+          className="portfolio-generate-btn mt-5 bg-primary hover:bg-primary-hover !text-white px-6 py-3 rounded-xl cursor-pointer text-[15px] font-semibold transition-colors shadow-sm hover:shadow-md active:scale-[0.99] h-auto"
         >
           Generate My Persona
-        </button>
+        </Button>
       </div>
     );
   }
@@ -465,12 +466,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="space-y-4">
         <PersonaSkeleton />
         <div className="text-center">
-          <button
+          <Button
             onClick={handleRetry}
-            className="portfolio-error-retry bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors"
+            className="portfolio-error-retry bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors h-auto"
           >
             Click here if it&apos;s taking too long
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -704,12 +705,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                     ))}
 
                     {skill_plan.hard_skill_gaps.length > 3 && !showAllGaps && (
-                      <button
+                      <Button
+                        variant="link"
                         onClick={() => setShowAllGaps(true)}
-                        className="text-[12.5px] font-semibold text-primary mt-1 cursor-pointer hover:underline"
+                        className="text-[12.5px] font-semibold text-primary mt-1 cursor-pointer hover:underline h-auto p-0"
                       >
                         Show {skill_plan.hard_skill_gaps.length - 3} more gaps
-                      </button>
+                      </Button>
                     )}
                   </div>
                 ) : (
@@ -756,13 +758,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             {onSearchIndustry ? (
-                              <button
+                              <Button
+                                variant="link"
                                 onClick={() => onSearchIndustry(item.industry_name)}
-                                className="font-semibold text-[13.5px] text-foreground hover:underline cursor-pointer text-left"
+                                className="font-semibold text-[13.5px] text-foreground hover:underline cursor-pointer text-left h-auto p-0"
                                 title={`Search for companies in ${item.industry_name}`}
                               >
                                 {item.industry_name} &rarr;
-                              </button>
+                              </Button>
                             ) : (
                               <span className="font-semibold text-[13.5px] text-foreground">{item.industry_name}</span>
                             )}
@@ -804,13 +807,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {/* Bottom CTA */}
         <div className="lg:col-span-12 flex justify-center pt-2">
-          <button
+          <Button
             onClick={handleRetry}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-6 py-3 text-[14px] font-semibold shadow-sm hover:bg-emerald-700 hover:shadow-md active:scale-[0.99] transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-6 py-3 text-[14px] font-semibold shadow-sm hover:bg-emerald-700 hover:shadow-md active:scale-[0.99] transition-all cursor-pointer h-auto [&_svg]:size-auto"
           >
             <RefreshCw className="h-5 w-5" />
             Regenerate persona
-          </button>
+          </Button>
         </div>
       </div>
     </div>

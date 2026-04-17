@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Copy, Pencil, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import OpportunityCard from '../opportunities/OpportunityCard';
@@ -84,12 +85,12 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="group/user flex flex-col items-end">
             {isEditing ? (
               <div className="w-full max-w-[80%] rounded-2xl px-4 py-3 border bg-card" style={{ borderColor: 'var(--landing-border)' }}>
-                <textarea
+                <Textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
                   className="w-full p-2 border border-border rounded-lg resize-none bg-card
-                    focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary
-                    text-[14px] leading-relaxed"
+                    focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary
+                    text-[14px] leading-relaxed min-h-0"
                   style={{ color: 'var(--landing-text)' }}
                   rows={Math.max(2, editContent.split('\n').length)}
                   autoFocus

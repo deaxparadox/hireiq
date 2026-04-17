@@ -3,6 +3,7 @@
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { Play, Mic, MicOff, PhoneOff, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useLiveKit } from "../../hooks/useLiveKit";
 import { useAuth } from "../../hooks/useAuth";
 import { useToast } from "../ui/Toast";
@@ -215,10 +216,10 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
         </label>
 
         {/* Single centered voice bot button */}
-        <button
+        <Button
           onClick={handlePlayClick}
           disabled={isConnecting || !voiceConsent}
-          className={`rounded-full cursor-pointer font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${isCompact ? 'w-16 h-16' : 'w-20 h-20'} flex-shrink-0`}
+          className={`rounded-full cursor-pointer font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${isCompact ? 'w-16 h-16' : 'w-20 h-20'} flex-shrink-0 [&_svg]:size-auto`}
           style={{
             backgroundColor: "var(--landing-cta-bg)",
             color: "var(--landing-cta-text)",
@@ -230,7 +231,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           ) : (
             <Play className={`${isCompact ? 'w-6 h-6' : 'w-8 h-8'} ml-0.5`} fill="currentColor" />
           )}
-        </button>
+        </Button>
         {!isCompact && <p className="mt-4 text-sm" style={themeTextMuted}>Start voice call with Akira</p>}
 
         {error && (
@@ -294,10 +295,11 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
           {/* Controls - Modern Glassmorphic Design */}
           <div className={`flex items-center ${isCompact ? 'gap-5' : 'gap-5 md:gap-7'}`}>
             {/* Mic Toggle */}
-            <button
+            <Button
+              variant="ghost"
               onClick={toggleMicrophone}
-              className={`group relative ${isCompact ? 'w-10 h-10' : 'w-10 h-10 md:w-12 md:h-12'} rounded-full flex items-center justify-center 
-    transition-all duration-300 ease-out shadow-md border backdrop-blur-md
+              className={`group relative ${isCompact ? 'w-10 h-10' : 'w-10 h-10 md:w-12 md:h-12'} rounded-full flex items-center justify-center
+    transition-all duration-300 ease-out shadow-md border backdrop-blur-md p-0 [&_svg]:size-auto
     ${isMuted
                   ? "bg-red-500/90 border-red-400 text-white hover:bg-red-600 active:scale-90"
                   : "bg-white/70 border-gray-300 text-gray-800 hover:bg-white hover:shadow-xl hover:scale-110 active:scale-95"
@@ -311,14 +313,14 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
               ) : (
                 <Mic className="w-5 h-5 md:w-6 md:h-6 transition-all duration-300 group-hover:scale-110" />
               )}
-            </button>
+            </Button>
 
             {/* End Call Button */}
-            <button
+            <Button
               onClick={handleEndCall}
               className={`group relative ${isCompact ? 'h-10 px-6' : 'h-11 md:h-12 px-6 md:px-8'} cursor-pointer rounded-full font-semibold flex items-center gap-3
     bg-gradient-to-r from-red-500 to-red-600 text-white
-    shadow-lg hover:shadow-red-500/30 hover:scale-105 transition-all duration-300 border border-red-400/50`}
+    shadow-lg hover:shadow-red-500/30 hover:scale-105 transition-all duration-300 border border-red-400/50 [&_svg]:size-auto`}
               title="End Call"
             >
               {!isCompact && <span className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-100 transition duration-300 bg-white/10"></span>}
@@ -328,7 +330,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
               <span className={`uppercase tracking-wider ${isCompact ? 'text-[10px]' : 'text-xs md:text-sm'}`}>
                 End Call
               </span>
-            </button>
+            </Button>
           </div>
 
           {error && (

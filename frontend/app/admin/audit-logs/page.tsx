@@ -22,6 +22,9 @@ import {
 import { useAuth } from '../../../hooks/useAuth';
 import { Suspense } from 'react';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 
 interface AuditLog {
@@ -110,7 +113,7 @@ function AuditLogsPage() {
           <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <input
+              <Input
                 type="text"
                 placeholder="Search by actor email..."
                 value={searchTerm}
@@ -118,24 +121,28 @@ function AuditLogsPage() {
                   setSearchTerm(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all h-auto"
               />
             </div>
-            <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
-              <select
-                value={actionFilter}
-                onChange={(e) => {
-                  setActionFilter(e.target.value);
+            <div className="relative min-w-[160px]">
+              <Select
+                value={actionFilter || undefined}
+                onValueChange={(val) => {
+                  setActionFilter(val === "all" ? "" : val);
                   setCurrentPage(0);
                 }}
-                className="pl-9 pr-10 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all appearance-none bg-white cursor-pointer min-w-[160px]"
               >
-                <option value="">All Actions</option>
-                <option value="SET_USER_ROLE">Role Changes</option>
-                <option value="DELETE">Deletions</option>
-                <option value="CREATE">Creations</option>
-              </select>
+                <SelectTrigger className="pl-9 pr-10 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all bg-white cursor-pointer h-auto">
+                  <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                  <SelectValue placeholder="All Actions" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Actions</SelectItem>
+                  <SelectItem value="SET_USER_ROLE">Role Changes</SelectItem>
+                  <SelectItem value="DELETE">Deletions</SelectItem>
+                  <SelectItem value="CREATE">Creations</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
@@ -237,23 +244,27 @@ function AuditLogsPage() {
                   Showing {currentPage * pageSize + 1} - {Math.min((currentPage + 1) * pageSize, totalLogs)} of {totalLogs}
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
                     disabled={currentPage === 0}
-                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all h-auto w-auto [&_svg]:size-auto"
                   >
                     <ChevronLeft className="w-4 h-4" />
-                  </button>
+                  </Button>
                   <span className="text-[12px] font-semibold text-gray-900 min-w-[80px] text-center">
                     Page {currentPage + 1} of {totalPages}
                   </span>
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
                     disabled={currentPage >= totalPages - 1}
-                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all h-auto w-auto [&_svg]:size-auto"
                   >
                     <ChevronRight className="w-4 h-4" />
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

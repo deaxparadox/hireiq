@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bell, Palette, Shield, Download, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
@@ -157,15 +158,19 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               <p className="text-sm text-gray-500 mb-4">
                 Control who can see your profile
               </p>
-              <select
+              <Select
                 value={settings.profileVisibility}
-                onChange={(e) => handleSettingChange('profileVisibility', e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring bg-white"
+                onValueChange={(val) => handleSettingChange('profileVisibility', val)}
               >
-                <option value="public">Public - Anyone can see</option>
-                <option value="recruiters_only">Recruiters Only</option>
-                <option value="private">Private - Only you</option>
-              </select>
+                <SelectTrigger className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring bg-white h-auto">
+                  <SelectValue placeholder="Select visibility" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="public">Public - Anyone can see</SelectItem>
+                  <SelectItem value="recruiters_only">Recruiters Only</SelectItem>
+                  <SelectItem value="private">Private - Only you</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <SettingToggle
@@ -246,12 +251,13 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
       <p className="text-sm font-semibold text-gray-900">{title}</p>
       <p className="text-sm text-gray-500 mt-0.5">{description}</p>
     </div>
-    <button
+    <Button
+      variant="ghost"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer ${
-        checked ? 'bg-primary' : 'bg-gray-200'
+      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer p-0 ${
+        checked ? 'bg-primary hover:bg-primary' : 'bg-gray-200 hover:bg-gray-200'
       }`}
     >
       <span
@@ -259,7 +265,7 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
           checked ? 'translate-x-5' : 'translate-x-0'
         }`}
       />
-    </button>
+    </Button>
   </div>
 );
 

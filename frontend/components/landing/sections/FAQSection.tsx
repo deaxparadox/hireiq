@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 import { fadeIn, FAQ_ITEMS } from '../data/landingData';
 
 function FAQItem({ item, index }: { item: typeof FAQ_ITEMS[0]; index: number }) {
@@ -9,15 +10,16 @@ function FAQItem({ item, index }: { item: typeof FAQ_ITEMS[0]; index: number }) 
   const answerId = `faq-answer-${index}`;
   return (
     <div className={`faq-item ${open ? 'open' : ''}`}>
-      <button
-        className="faq-q"
+      <Button
+        variant="ghost"
+        className="faq-q h-auto"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls={answerId}
       >
         {item.q}
         <span aria-hidden="true">+</span>
-      </button>
+      </Button>
       <div className="faq-answer" id={answerId}>
         <p>{item.a}</p>
       </div>

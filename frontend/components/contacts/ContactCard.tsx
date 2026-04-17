@@ -6,6 +6,7 @@
 import React, { useState } from 'react';
 import { Linkedin, Copy, CheckCircle, User, ExternalLink, Mail } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
+import { Button } from '@/components/ui/button';
 
 // Contact types from the API
 export interface Contact {
@@ -143,36 +144,40 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
         <div className="flex-shrink-0 flex items-center gap-1">
           {/* Draft Email button */}
           {onDraftEmail && (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={() => onDraftEmail(contact)}
-              className="p-1.5 text-primary cursor-pointer hover:bg-accent rounded-md transition-colors"
+              className="h-auto w-auto p-1.5 text-primary hover:bg-accent"
               title="Draft email"
             >
               <Mail className="w-4 h-4" />
-            </button>
+            </Button>
           )}
 
           {contact.linkedin_url ? (
             <>
               {/* Open LinkedIn */}
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleOpenLinkedIn}
-                className="p-1.5 text-primary cursor-pointer hover:bg-accent rounded-md transition-colors"
+                className="h-auto w-auto p-1.5 text-primary hover:bg-accent"
                 title="Open LinkedIn profile"
               >
                 <Linkedin className="w-4 h-4" />
-              </button>
+              </Button>
 
               {/* Copy LinkedIn URL */}
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={handleCopyLinkedIn}
-                className={`
-                  p-1.5 rounded-md transition-colors cursor-pointer
-                  ${copied
-                    ? 'text-green-600 bg-green-50'
+                className={`h-auto w-auto p-1.5 ${
+                  copied
+                    ? 'text-green-600 bg-green-50 hover:bg-green-50'
                     : 'text-gray-500 hover:bg-gray-100'
-                  }
-                `}
+                }`}
                 title={copied ? 'Copied!' : 'Copy LinkedIn URL'}
               >
                 {copied ? (
@@ -180,7 +185,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
                 ) : (
                   <Copy className="w-4 h-4" />
                 )}
-              </button>
+              </Button>
             </>
           ) : (
             <span className="text-xs text-gray-400 flex items-center gap-1">

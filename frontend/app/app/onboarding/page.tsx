@@ -8,6 +8,7 @@ import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { apiClient } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { debugError } from '@/lib/debugLog';
 import { getPostVoiceRoute } from '@/lib/profileJourney';
 
@@ -229,14 +230,14 @@ function OnboardingPage() {
           {/* Actions */}
           <div className="mt-5 flex flex-col gap-3">
             {uploadStatus === 'success' && (
-              <button
+              <Button
                 type="button"
                 onClick={handleContinueToVoice}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 h-auto [&_svg]:size-auto"
               >
                 <Mic className="h-4 w-4" />
                 Continue to Akira
-              </button>
+              </Button>
             )}
           </div>
 

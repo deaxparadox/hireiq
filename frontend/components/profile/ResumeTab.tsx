@@ -3,6 +3,15 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Plus,
   Trash2,
@@ -387,7 +396,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={labelClass}>Full Name *</label>
-            <input
+            <Input
               type="text"
               className={inputClass}
               value={profileData.resume_full_name || ''}
@@ -397,7 +406,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           </div>
           <div>
             <label className={labelClass}>Email</label>
-            <input
+            <Input
               type="email"
               className={inputClass}
               value={profileData.resume_email || ''}
@@ -605,7 +614,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             Current Job Title
             <span className="text-muted-foreground text-xs ml-2">(Your current or most recent position)</span>
           </label>
-          <input
+          <Input
             type="text"
             className={inputClass}
             value={profileData.current_role || ''}
@@ -638,7 +647,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className={labelClass}>School</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={edu.school}
@@ -648,51 +657,53 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div>
                   <label className={labelClass}>Degree</label>
-                  <select
-                    className={inputClass}
-                    value={edu.degree}
-                    onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
-                  >
-                    <option value="">Select degree</option>
-                    <option value="High School">High School</option>
-                    <option value="Associate">Associate</option>
-                    <option value="Bachelor of Arts">Bachelor of Arts</option>
-                    <option value="Bachelor of Science">Bachelor of Science</option>
-                    <option value="Bachelor of Engineering">Bachelor of Engineering</option>
-                    <option value="Master of Arts">Master of Arts</option>
-                    <option value="Master of Science">Master of Science</option>
-                    <option value="Master of Business Administration">Master of Business Administration</option>
-                    <option value="Doctor of Philosophy">Doctor of Philosophy</option>
-                    <option value="Other">Other</option>
-                  </select>
+                  <Select value={edu.degree || undefined} onValueChange={(val) => updateEducation(edu.id, 'degree', val)}>
+                    <SelectTrigger className={inputClass}>
+                      <SelectValue placeholder="Select degree" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="High School">High School</SelectItem>
+                      <SelectItem value="Associate">Associate</SelectItem>
+                      <SelectItem value="Bachelor of Arts">Bachelor of Arts</SelectItem>
+                      <SelectItem value="Bachelor of Science">Bachelor of Science</SelectItem>
+                      <SelectItem value="Bachelor of Engineering">Bachelor of Engineering</SelectItem>
+                      <SelectItem value="Master of Arts">Master of Arts</SelectItem>
+                      <SelectItem value="Master of Science">Master of Science</SelectItem>
+                      <SelectItem value="Master of Business Administration">Master of Business Administration</SelectItem>
+                      <SelectItem value="Doctor of Philosophy">Doctor of Philosophy</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelClass}>Start Year</label>
-                  <select
-                    className={inputClass}
-                    value={edu.startYear}
-                    onChange={(e) => updateEducation(edu.id, 'startYear', e.target.value)}
-                  >
-                    {yearOptions.filter(y => y !== 'Present').map(year => (
-                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
-                    ))}
-                  </select>
+                  <Select value={edu.startYear || undefined} onValueChange={(val) => updateEducation(edu.id, 'startYear', val)}>
+                    <SelectTrigger className={inputClass}>
+                      <SelectValue placeholder="Select year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {yearOptions.filter(y => y !== 'Present' && y !== 'Select year').map(year => (
+                        <SelectItem key={year} value={year}>{year}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelClass}>End Year</label>
-                  <select
-                    className={inputClass}
-                    value={edu.endYear}
-                    onChange={(e) => updateEducation(edu.id, 'endYear', e.target.value)}
-                  >
-                    {yearOptions.map(year => (
-                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
-                    ))}
-                  </select>
+                  <Select value={edu.endYear || undefined} onValueChange={(val) => updateEducation(edu.id, 'endYear', val)}>
+                    <SelectTrigger className={inputClass}>
+                      <SelectValue placeholder="Select year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {yearOptions.filter(y => y !== 'Select year').map(year => (
+                        <SelectItem key={year} value={year}>{year}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelClass}>Major</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={edu.major}
@@ -702,7 +713,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div>
                   <label className={labelClass}>GPA</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={edu.gpa}
@@ -747,7 +758,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label className={labelClass}>Company</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={work.company}
@@ -757,7 +768,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div>
                   <label className={labelClass}>Role</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={work.role}
@@ -767,31 +778,33 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div>
                   <label className={labelClass}>Start Year</label>
-                  <select
-                    className={inputClass}
-                    value={work.startYear}
-                    onChange={(e) => updateWorkExperience(work.id, 'startYear', e.target.value)}
-                  >
-                    {yearOptions.filter(y => y !== 'Present').map(year => (
-                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
-                    ))}
-                  </select>
+                  <Select value={work.startYear || undefined} onValueChange={(val) => updateWorkExperience(work.id, 'startYear', val)}>
+                    <SelectTrigger className={inputClass}>
+                      <SelectValue placeholder="Select year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {yearOptions.filter(y => y !== 'Present' && y !== 'Select year').map(year => (
+                        <SelectItem key={year} value={year}>{year}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelClass}>End Year</label>
-                  <select
-                    className={inputClass}
-                    value={work.endYear}
-                    onChange={(e) => updateWorkExperience(work.id, 'endYear', e.target.value)}
-                  >
-                    {yearOptions.map(year => (
-                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
-                    ))}
-                  </select>
+                  <Select value={work.endYear || undefined} onValueChange={(val) => updateWorkExperience(work.id, 'endYear', val)}>
+                    <SelectTrigger className={inputClass}>
+                      <SelectValue placeholder="Select year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {yearOptions.filter(y => y !== 'Select year').map(year => (
+                        <SelectItem key={year} value={year}>{year}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelClass}>City</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={work.city}
@@ -801,7 +814,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div>
                   <label className={labelClass}>Country</label>
-                  <input
+                  <Input
                     type="text"
                     className={inputClass}
                     value={work.country}
@@ -811,7 +824,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
                 <div className="md:col-span-2">
                   <label className={labelClass}>Description</label>
-                  <textarea
+                  <Textarea
                     className={`${inputClass} min-h-[100px] resize-y`}
                     value={work.description}
                     onChange={(e) => updateWorkExperience(work.id, 'description', e.target.value)}
@@ -839,7 +852,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <div className="space-y-3">
           {getQuantifiedAchievements().map((item, index) => (
             <div key={index} className="flex items-center gap-2">
-              <input
+              <Input
                 type="text"
                 className={`${inputClass} flex-1`}
                 value={item}
@@ -880,7 +893,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         </div>
         <div>
           <label className={labelClass}>Enter skills separated by commas</label>
-          <input
+          <Input
             type="text"
             className={inputClass}
             value={skillsInput}

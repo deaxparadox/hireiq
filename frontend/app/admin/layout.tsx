@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/apiClient';
 import { debugLog, debugError } from '@/lib/debugLog';
 
@@ -130,12 +131,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         
         {/* Toggle Button */}
-        <button 
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute -right-3 top-13 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer"
+          className="absolute -right-3 top-13 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer p-0 [&_svg]:size-auto"
         >
           <ChevronRight className={`w-3 h-3 text-gray-400 transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
-        </button>
+        </Button>
       </aside>
 
       {/* Main Content */}

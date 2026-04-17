@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { Building2, Sparkles, MessageSquare, User } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface MatchesEmptyStateProps {
   onSignUp: () => void;
@@ -66,20 +67,21 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
           {description}
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
-          <button
+          <Button
             onClick={onSignUp}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 shadow-sm hover:shadow-md font-card bg-primary text-primary-foreground"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 shadow-sm hover:shadow-md font-card bg-primary text-primary-foreground h-auto [&_svg]:size-auto"
           >
             <User className="w-4 h-4" />
             Sign up
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="outline"
             onClick={onExplore}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card border-border text-secondary-foreground"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card border-border text-secondary-foreground h-auto [&_svg]:size-auto"
           >
             <MessageSquare className="w-4 h-4" />
             Explore
-          </button>
+          </Button>
         </div>
         <p className="text-xs mt-4 text-muted-foreground">
           No credit card · 2 min setup

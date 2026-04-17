@@ -3,6 +3,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { ArrowUp, Mic } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 
 interface ChatInputProps {
   value: string;
@@ -57,7 +58,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
         {/* Text Input with improved typography */}
         <div className="flex-1 relative">
-          <textarea
+          <Textarea
             ref={textareaRef}
             value={value}
             onChange={(e) => onChange(e.target.value)}
@@ -69,7 +70,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             rows={1}
             className={`
               w-full resize-none bg-transparent chat-input-textarea-aligned
-              transition-all duration-300 ease-out
+              transition-all duration-300 ease-out border-0 shadow-none focus-visible:ring-0 rounded-none p-0
               placeholder:transition-opacity placeholder:duration-300
               ${isFocused ? 'placeholder:opacity-60' : 'placeholder:opacity-40'}
               ${isLarge

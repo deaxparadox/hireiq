@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { MessageSquare, Mic, X, PhoneOff, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useLiveKit } from "@/hooks/useLiveKit";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/Toast";
@@ -93,16 +94,18 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                 {isConnecting ? "Connecting..." : "Live with Akira"}
               </span>
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   disconnect();
                   setShowCallUI(false);
                 }}
-                className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                className="p-1 hover:bg-black/5 rounded-full transition-colors h-auto w-auto [&_svg]:size-auto"
                 aria-label="Close"
               >
                 <X className="w-4 h-4 text-gray-400" />
-              </button>
+              </Button>
             </div>
 
             <div className="relative h-32 w-32 flex items-center justify-center scale-75">
@@ -125,24 +128,25 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-4 mt-2">
-                   <button
+                   <Button
+                    variant="ghost"
                     onClick={toggleMicrophone}
                     aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all p-0 [&_svg]:size-auto ${
                       isMuted
-                        ? "bg-red-500 text-white"
+                        ? "bg-red-500 text-white hover:bg-red-600"
                         : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                     }`}
                   >
                     <Mic className={`w-5 h-5 ${isMuted ? "opacity-100" : "opacity-70"}`} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={handleToggleCall}
-                    className="h-10 px-6 rounded-full bg-red-500 text-white font-medium flex items-center gap-2 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20"
+                    className="h-10 px-6 rounded-full bg-red-500 text-white font-medium flex items-center gap-2 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20 [&_svg]:size-auto"
                   >
                     <PhoneOff className="w-4 h-4" />
                     <span className="text-sm">End</span>
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
