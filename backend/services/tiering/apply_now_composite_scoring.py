@@ -1,11 +1,12 @@
 """
 Apply Now composite ranking (0-100).
 
-8 weighted components (each in [0, 1], NULL inputs default to 0.5 neutral):
-  market 0.20, role 0.25, location 0.10, category 0.05,
-  freshness 0.10, company_fit 0.10, logistics 0.10, industry_depth 0.10
+4 weighted components (each in [0, 1], NULL inputs default to 0.5 neutral):
+  role_match 0.40, skills_overlap 0.25, location_match 0.20, freshness 0.15
 
-If 3+ components have no usable signal, score is forced to 0.
+All 4 components almost always have real data — no null-forcing rule needed.
+market_view, company_fit, logistics, industry_depth are kept as functions but
+used only for UI display signals, not scoring.
 """
 
 from __future__ import annotations
@@ -24,14 +25,18 @@ from services.search.job_matching_service import _match_role_with_ontology
 
 logger = logging.getLogger(__name__)
 
-WEIGHT_MARKET = 0.20
-WEIGHT_ROLE = 0.25
-WEIGHT_LOCATION = 0.10
-WEIGHT_CATEGORY = 0.05
-WEIGHT_FRESHNESS = 0.10
-WEIGHT_COMPANY_FIT = 0.10
-WEIGHT_LOGISTICS = 0.10
-WEIGHT_INDUSTRY_DEPTH = 0.10
+# Active scoring weights (4-component formula)
+WEIGHT_ROLE = 0.40
+WEIGHT_SKILLS = 0.25
+WEIGHT_LOCATION = 0.20
+WEIGHT_FRESHNESS = 0.15
+
+# Retained for reference / UI display signals — not used in composite score
+WEIGHT_MARKET = 0.0
+WEIGHT_CATEGORY = 0.0
+WEIGHT_COMPANY_FIT = 0.0
+WEIGHT_LOGISTICS = 0.0
+WEIGHT_INDUSTRY_DEPTH = 0.0
 
 OPPORTUNITY_LABEL_SCORE: Dict[str, float] = {
     "sweet_spot": 1.0,
@@ -478,8 +483,13 @@ def _logistics_match_component(
 ) -> Tuple[float, bool]:
     signals: List[float] = []
 
-    # Remote preference
-    remote_preference = user_profile.get("remote_preference")
+    # Remote preference — profile stores this under multiple field names depending on
+    # whether it came from voicebot (work_arrangement/work_env_type) or direct save.
+    remote_preference = (
+        user_profile.get("remote_preference")
+        or user_profile.get("work_arrangement")
+        or user_profile.get("work_env_type")
+    )
     if remote_preference and matching_jobs:
         pref = str(remote_preference).strip().lower()
         if pref in ("remote", "hybrid", "onsite", "flexible"):
@@ -568,6 +578,41 @@ def _industry_depth_component(company: Dict[str, Any]) -> Tuple[float, bool]:
         return max(0.0, min(1.0, val)), False
     except (TypeError, ValueError):
         return 0.5, True
+
+
+# ── Skills overlap ─────────────────────────────────────────────────
+
+def _skills_overlap_component(
+    matching_jobs: List[Dict[str, Any]],
+    user_skill_terms: Set[str],
+) -> Tuple[float, bool]:
+    """User skills ∩ job extracted_skills (falls back to tags).
+
+    Returns (0.5, True) when no skill data exists on any job — treated as
+    neutral rather than penalising companies that simply haven't been enriched.
+    """
+    if not matching_jobs or not user_skill_terms:
+        return 0.5, True
+    best = 0
+    any_data = False
+    for job in matching_jobs:
+        skills = {
+            str(s).strip().lower()
+            for s in (job.get("extracted_skills") or job.get("tags") or [])
+            if s
+        }
+        if skills:
+            any_data = True
+            best = max(best, len(user_skill_terms & skills))
+    if not any_data:
+        return 0.5, True
+    if best >= 5:
+        return 1.0, False
+    if best >= 3:
+        return 0.8, False
+    if best >= 1:
+        return 0.5, False
+    return 0.2, False
 
 
 # ── Deal breaker ────────────────────────────────────────────────────
@@ -694,78 +739,63 @@ def compute_apply_now_composite_score(
         or user_profile.get("target_location")
         or ""
     )
+    # Location expansion produces a list (e.g. "Netherlands" → 8 Dutch cities).
+    # str(list) creates garbage like "['Amsterdam, Netherlands', ...]" which
+    # breaks token matching. Use the first entry — all entries share the same
+    # country, so any one of them is enough to match a Dutch company.
+    if isinstance(target_location, list):
+        target_location = target_location[0] if target_location else ""
 
     career_level = search_context.get("career_level")
 
-    dom_industry = _dominant_industry_from_jobs(matching_jobs)
-    m_score, m_null = _lookup_market_opportunity(dom_industry, market_view)
+    # Normalize remote preference — voicebot saves to work_arrangement/work_env_type,
+    # direct profile saves to remote_preference.
+    remote_preference = (
+        user_profile.get("remote_preference")
+        or user_profile.get("work_arrangement")
+        or user_profile.get("work_env_type")
+    )
 
+    # ── 4-component scoring ────────────────────────────────────────
     r_score, r_null = _role_match_component(
         matching_jobs, profession_key, target_role, user_skill_terms, career_level
     )
+    # Tier B penalty fix: Tier B companies have skills-match jobs but no role-match jobs.
+    # Penalising them on role_match defeats the purpose of Tier B classification.
+    # Treat role_match as neutral (0.5) for Tier B companies instead of 0.0.
+    if company.get("tier") == "B" and r_score < 0.3:
+        r_score = 0.5
+        r_null = False
+
+    sk_score, sk_null = _skills_overlap_component(matching_jobs, user_skill_terms)
 
     l_score, l_null = _location_match_component(
-        company, matching_jobs, str(target_location), user_profile.get("remote_preference")
-    )
-
-    c_score, c_null = _category_alignment_component(
-        company, matching_jobs, profession_key, target_industry, user_skill_terms
+        company, matching_jobs, str(target_location), remote_preference
     )
 
     f_score, f_null = _freshness_component(matching_jobs)
 
-    cf_score, cf_null = _company_fit_component(
-        company, user_profile, assessment_data, matching_jobs
-    )
-
-    lg_score, lg_null = _logistics_match_component(matching_jobs, user_profile)
-
-    id_score, id_null = _industry_depth_component(company)
-
-    null_flags = (m_null, r_null, l_null, c_null, f_null, cf_null, lg_null, id_null)
-    null_components = sum(1 for x in null_flags if x)
+    null_components = sum(1 for x in (r_null, sk_null, l_null, f_null) if x)
 
     components = {
-        "market_opportunity": m_score,
         "role_match": r_score,
+        "skills_overlap": sk_score,
         "location_match": l_score,
-        "category_alignment": c_score,
         "freshness": f_score,
-        "company_fit": cf_score,
-        "logistics_match": lg_score,
-        "industry_depth": id_score,
     }
 
     weights_dict = {
-        "market": WEIGHT_MARKET,
         "role": WEIGHT_ROLE,
+        "skills": WEIGHT_SKILLS,
         "location": WEIGHT_LOCATION,
-        "category": WEIGHT_CATEGORY,
         "freshness": WEIGHT_FRESHNESS,
-        "company_fit": WEIGHT_COMPANY_FIT,
-        "logistics": WEIGHT_LOGISTICS,
-        "industry_depth": WEIGHT_INDUSTRY_DEPTH,
     }
 
-    if null_components >= 4:
-        return 0, {
-            **components,
-            "null_components": null_components,
-            "insufficient_data": True,
-            "company_fit_is_null": cf_null,
-            "logistics_match_is_null": lg_null,
-            "weights": weights_dict,
-        }
-
     raw = (
-        WEIGHT_MARKET * m_score
-        + WEIGHT_ROLE * r_score
+        WEIGHT_ROLE * r_score
+        + WEIGHT_SKILLS * sk_score
         + WEIGHT_LOCATION * l_score
-        + WEIGHT_CATEGORY * c_score
         + WEIGHT_FRESHNESS * f_score
-        + WEIGHT_COMPANY_FIT * cf_score
-        + WEIGHT_LOGISTICS * lg_score
-        + WEIGHT_INDUSTRY_DEPTH * id_score
     )
     final = max(0, min(100, int(round(raw * 100))))
 
@@ -811,10 +841,7 @@ def compute_apply_now_composite_score(
         **components,
         "null_components": null_components,
         "insufficient_data": False,
-        "company_fit_is_null": cf_null,
-        "logistics_match_is_null": lg_null,
         "raw_weighted_01": round(raw, 4),
-        "dominant_industry_key": dom_industry or None,
         "weights": weights_dict,
         "preference_penalty_applied": preference_penalty_applied,
         "preference_penalty_reason": preference_penalty_reason,

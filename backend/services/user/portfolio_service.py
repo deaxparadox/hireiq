@@ -9,6 +9,12 @@ from typing import Dict, Any, List, Optional, Tuple
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
+# ── Market view cache ─────────────────────────────────────────────────────────
+# Keyed by profession_key. TTL = 60 min: market_view derives from the jobs table
+# which PredictLeads syncs at most once per day — no staleness risk at 60 min.
+_market_view_cache: Dict[str, Any] = {}
+_MARKET_VIEW_TTL: float = 3600.0  # 60 minutes
+
 from models.portfolio_schemas import (
     PersonaSummaryResponse,
     PersonaBlock,
@@ -1319,7 +1325,13 @@ class PortfolioGeneratorService:
 
         Deterministic, no LLM calls.
         Returns None if no P→I edges exist for the profession.
+        Result is cached for 60 minutes per profession_key (data source updates daily).
         """
+        cached = _market_view_cache.get(profession_key)
+        if cached and (time.time() - cached["ts"]) < _MARKET_VIEW_TTL:
+            logger.debug("market_view cache hit for profession_key=%s", profession_key)
+            return cached["value"]
+
         try:
             from core.knowledge_graph import get_knowledge_graph, EdgeType
 
@@ -1396,11 +1408,13 @@ class PortfolioGeneratorService:
                 display_role, len(items), "yes" if hs_service else "no (KG fallback)",
             )
 
-            return MarketView(
+            result = MarketView(
                 target_role=display_role,
                 industries=items,
                 recommendation=recommendation,
             )
+            _market_view_cache[profession_key] = {"value": result, "ts": time.time()}
+            return result
 
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; market_view is best-effort.

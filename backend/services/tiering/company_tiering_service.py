@@ -716,14 +716,52 @@ class CompanyTieringService:
 
         # Filter each company's jobs
         total_removed = 0
+        original_job_counts: Dict[str, int] = {}
         for company_id in list(jobs_by_company.keys()):
             company_jobs = jobs_by_company[company_id]
+            original_job_counts[company_id] = len(company_jobs)
             filter_result = filter_service.filter(company_jobs, user_for_filtering)
             jobs_by_company[company_id] = filter_result["kept_jobs"]
             total_removed += filter_result["stats"]["removed"]
 
         if total_removed > 0:
             self.logger.info(f"[filtering] Removed {total_removed} impossible jobs across all companies")
+
+        # =================================================================
+        # HARD COMPANY-LEVEL PRE-FILTERS (language + visa)
+        # Applied after job filtering. Companies excluded here are dropped
+        # entirely — not assigned Tier C — because no applicable job exists.
+        # =================================================================
+        _visa_required = bool(user_profile.get("visa_sponsorship_required")) if user_profile else False
+        _user_lang = (user_profile.get("working_language_pref") or "").strip() if user_profile else ""
+
+        if _visa_required or _user_lang:
+            pre_filter_excluded: Set[str] = set()
+            for _company in verified_companies:
+                _cid = str(_company.get("id") or _company.get("company_id"))
+                _remaining = jobs_by_company.get(_cid, [])
+                _orig = original_job_counts.get(_cid, 0)
+
+                # Language: company had jobs but all were language-filtered out → hard exclude
+                if _user_lang and _orig > 0 and len(_remaining) == 0:
+                    pre_filter_excluded.add(_cid)
+                    continue
+
+                # Visa: user needs sponsorship and every remaining job explicitly denies it
+                if _visa_required and _remaining:
+                    if all(j.get("visa_sponsorship") is False for j in _remaining):
+                        pre_filter_excluded.add(_cid)
+                        continue
+
+            if pre_filter_excluded:
+                self.logger.info(
+                    f"[pre-filter] Hard excluded {len(pre_filter_excluded)} companies "
+                    f"(language/visa incompatible)"
+                )
+                verified_companies = [
+                    c for c in verified_companies
+                    if str(c.get("id") or c.get("company_id")) not in pre_filter_excluded
+                ]
 
         # =================================================================
         # ELIGIBILITY CLASS-BASED TIER ASSIGNMENT
