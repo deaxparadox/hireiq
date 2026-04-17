@@ -50,7 +50,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
             ? 'p-4 shadow-2xl border-2 chat-input-container-large'
             : 'p-3 shadow-lg border chat-input-container-small'
           }
-          ${isFocused ? 'ring-2 ring-primary/20 border-[var(--color-accent-light)]' : ''}
+          ${isFocused ? 'ring-2 ring-primary/20 border-primary-light' : ''}
         `}
       >
 
@@ -94,7 +94,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 transition-all duration-300 ease-out
                 transform active:scale-95
                 ${isLarge ? 'p-3' : 'p-2.5'}
-                bg-black/5 hover:bg-[var(--color-accent-light)] hover:text-primary
+                bg-black/5 hover:bg-primary-light hover:text-primary
                 text-muted-foreground hover:shadow-md
               `}
               aria-label="Talk to Akira"

@@ -113,7 +113,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
           <h2 className="text-lg font-semibold text-foreground mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {sidebarTitle}
           </h2>
-          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+          <p className="text-sm text-secondary-foreground leading-relaxed">
             {sidebarDescription}
           </p>
           {sidebarExtra}

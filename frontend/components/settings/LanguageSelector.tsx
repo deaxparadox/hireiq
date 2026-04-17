@@ -86,7 +86,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
 
       {/* Current Language */}
       {currentLanguage && (
-        <div className="p-4 rounded-xl border border-[var(--color-accent-light)] bg-accent">
+        <div className="p-4 rounded-xl border border-primary-light bg-accent">
           <p className="text-xs text-primary font-medium mb-1">Current Language</p>
           <div className="flex items-center gap-3">
             <span className="text-2xl">{currentLanguage.flag}</span>

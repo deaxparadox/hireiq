@@ -118,14 +118,14 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground" style={{ fontFamily: 'var(--font-family-serif)' }}>
               Select Your Plan
             </h1>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-1.5 max-w-xl">
+            <p className="text-sm text-secondary-foreground mt-1.5 max-w-xl">
               Choose the plan that fits your goals. Upgrade anytime.
             </p>
           </div>
           <button
             onClick={onClose}
             aria-label="Close"
-            className="shrink-0 p-2.5 rounded-xl text-muted-foreground cursor-pointer hover:text-foreground hover:bg-[var(--color-border-light)] transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="shrink-0 p-2.5 rounded-xl text-muted-foreground cursor-pointer hover:text-foreground hover:bg-border-light transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
@@ -139,7 +139,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
           <h2 className="text-base font-semibold text-foreground mb-1.5" style={{ fontFamily: 'var(--font-family-serif)' }}>
             Billing & Access
           </h2>
-          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mb-5">
+          <p className="text-sm text-secondary-foreground leading-relaxed mb-5">
             After the 7-day trial, billing restores full access to the authenticated app experience.
           </p>
 
@@ -149,13 +149,13 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
               <h3 className="text-sm font-semibold text-foreground">Current Access</h3>
             </div>
             {isLoadingStatus ? (
-              <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
+              <div className="flex items-center gap-2 text-sm text-secondary-foreground">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Loading billing status...
               </div>
             ) : (
               <>
-                <p className="text-sm text-[var(--color-text-secondary)] capitalize">
+                <p className="text-sm text-secondary-foreground capitalize">
                   Status: {billingStatus?.subscription_status ?? 'unknown'}
                 </p>
                 {billingStatus?.trial_expires_at && (
@@ -197,7 +197,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           <div className="max-w-3xl mx-auto">
             {bannerMessage && (
-              <div className="mb-5 rounded-xl border border-[var(--color-accent-light)] bg-accent px-4 py-3 text-sm text-foreground">
+              <div className="mb-5 rounded-xl border border-primary-light bg-accent px-4 py-3 text-sm text-foreground">
                 {bannerMessage}
               </div>
             )}
@@ -224,19 +224,19 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                         {plan.name}
                       </p>
                       {plan.popular && (
-                        <span className="shrink-0 px-2.5 py-1 text-xs font-semibold text-primary bg-accent border border-[var(--color-accent-light)] rounded-full">
+                        <span className="shrink-0 px-2.5 py-1 text-xs font-semibold text-primary bg-accent border border-primary-light rounded-full">
                           Popular
                         </span>
                       )}
                     </div>
 
                     <div className="mb-4">
-                      <span className="text-lg font-semibold text-[var(--color-text-secondary)]">
+                      <span className="text-lg font-semibold text-secondary-foreground">
                         {plan.priceLabel}
                       </span>
                     </div>
 
-                    <p className="text-sm text-[var(--color-text-secondary)] mb-6 leading-relaxed">
+                    <p className="text-sm text-secondary-foreground mb-6 leading-relaxed">
                       {plan.description}
                     </p>
 
@@ -249,7 +249,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                               strokeWidth={2.5}
                               aria-hidden
                             />
-                            <span className="text-sm text-[var(--color-text-secondary)] leading-snug">
+                            <span className="text-sm text-secondary-foreground leading-snug">
                               {feature}
                             </span>
                           </li>

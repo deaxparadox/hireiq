@@ -203,7 +203,7 @@ export default function StatusDropdown({
                   e.stopPropagation();
                   handleSelect(s);
                 }}
-                className={`flex w-full items-center justify-between transition-colors cursor-pointer hover:bg-[var(--color-border-light)] ${menuItemClasses} ${isSelected ? 'font-medium' : ''}`}
+                className={`flex w-full items-center justify-between transition-colors cursor-pointer hover:bg-border-light ${menuItemClasses} ${isSelected ? 'font-medium' : ''}`}
                 style={{ color: 'var(--color-text-primary)' }}
               >
                 <span className={`flex items-center ${size === 'xs' ? 'gap-1' : 'gap-2'}`}>

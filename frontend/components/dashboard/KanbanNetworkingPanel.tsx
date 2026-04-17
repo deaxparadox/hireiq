@@ -185,7 +185,7 @@ Best regards`;
               <p className="text-sm">{connectEngageError}</p>
               <button
                 onClick={onRetry}
-                className="text-xs text-primary hover:text-[var(--color-accent-hover)] mt-2 underline"
+                className="text-xs text-primary hover:text-primary-hover mt-2 underline"
               >
                 Try again
               </button>
@@ -298,7 +298,7 @@ Best regards`;
                           {guidance.networking_guidance.industry_events.map((event, index) => (
                             <div
                               key={index}
-                              className="text-xs px-3 py-2 rounded-lg text-[var(--color-text-secondary)] bg-accent"
+                              className="text-xs px-3 py-2 rounded-lg text-secondary-foreground bg-accent"
                             >
                               {event}
                             </div>

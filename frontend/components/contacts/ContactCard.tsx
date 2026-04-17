@@ -86,7 +86,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
     <div
       className={`
         bg-white border border-gray-200 rounded-lg p-4
-        hover:border-[var(--color-accent-light)] hover:shadow-sm transition-all duration-200
+        hover:border-primary-light hover:shadow-sm transition-all duration-200
         ${className}
       `}
     >

@@ -268,7 +268,7 @@ export default function ApplicationMaterialsModal({
             >
               Application Materials
             </h2>
-            <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
+            <p className="mt-1 text-sm text-secondary-foreground">
               Cover letter and tailored resume for <span className="font-medium">{jobTitle}</span> at{' '}
               <span className="font-medium">{companyName}</span>
             </p>
@@ -277,7 +277,7 @@ export default function ApplicationMaterialsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border p-2 text-[var(--color-text-secondary)] transition-colors hover:text-foreground"
+            className="rounded-xl border border-border p-2 text-secondary-foreground transition-colors hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -295,7 +295,7 @@ export default function ApplicationMaterialsModal({
                   className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
                     isActive
                       ? 'bg-primary text-white'
-                      : 'border border-border text-[var(--color-text-secondary)]'
+                      : 'border border-border text-secondary-foreground'
                   }`}
                 >
                   {option}
@@ -327,7 +327,7 @@ export default function ApplicationMaterialsModal({
         </div>
 
         {matchedSkills.length > 0 && (
-          <div className="border-b border-border px-6 py-3 text-sm text-[var(--color-text-secondary)]">
+          <div className="border-b border-border px-6 py-3 text-sm text-secondary-foreground">
             Matched skills: {matchedSkills.join(', ')}
           </div>
         )}
@@ -348,7 +348,7 @@ export default function ApplicationMaterialsModal({
           <div className="min-h-0 overflow-y-auto border-r border-border px-6 py-5">
             {isLoading ? (
               <div className="flex h-full items-center justify-center">
-                <div className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]">
+                <div className="flex items-center gap-2 text-sm text-secondary-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Generating cover letter...
                 </div>
@@ -368,7 +368,7 @@ export default function ApplicationMaterialsModal({
                         type="button"
                         onClick={() => handleRegenerateSection(key)}
                         disabled={activeSection !== null}
-                        className="inline-flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-secondary-foreground disabled:opacity-50"
                       >
                         {activeSection === key ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -399,7 +399,7 @@ export default function ApplicationMaterialsModal({
                     <h3 className="text-sm font-semibold text-foreground">
                       Tailored Resume
                     </h3>
-                    <p className="mt-1 text-xs text-[var(--color-text-secondary)]">
+                    <p className="mt-1 text-xs text-secondary-foreground">
                       Generated from fresh profile, company, and job records.
                     </p>
                   </div>
@@ -426,7 +426,7 @@ export default function ApplicationMaterialsModal({
                 </div>
 
                 {resumeLoading ? (
-                  <div className="flex min-h-[220px] items-center justify-center text-sm text-[var(--color-text-secondary)]">
+                  <div className="flex min-h-[220px] items-center justify-center text-sm text-secondary-foreground">
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Generating tailored resume...
                   </div>
@@ -437,7 +437,7 @@ export default function ApplicationMaterialsModal({
                         Match score: {resumeData.match_score}
                       </span>
                       {resumeData.from_cache && (
-                        <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-[var(--color-text-secondary)]">
+                        <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-secondary-foreground">
                           Cached
                         </span>
                       )}
@@ -484,7 +484,7 @@ export default function ApplicationMaterialsModal({
                         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                           Changes made
                         </p>
-                        <ul className="space-y-1 text-sm text-[var(--color-text-secondary)]">
+                        <ul className="space-y-1 text-sm text-secondary-foreground">
                           {resumeData.changes.map((change) => (
                             <li key={change}>- {change}</li>
                           ))}
@@ -502,7 +502,7 @@ export default function ApplicationMaterialsModal({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-[var(--color-text-secondary)]">
+                  <p className="text-sm text-secondary-foreground">
                     Generate a tailored resume to preview it here.
                   </p>
                 )}
@@ -518,7 +518,7 @@ export default function ApplicationMaterialsModal({
                       <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>
                     ))
                   ) : (
-                    <p className="text-[var(--color-text-secondary)]">
+                    <p className="text-secondary-foreground">
                       Generate a cover letter to preview it here.
                     </p>
                   )}

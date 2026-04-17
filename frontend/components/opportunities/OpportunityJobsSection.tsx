@@ -70,7 +70,7 @@ export default function OpportunityJobsSection({
 
   return (
     <div
-      className={`shrink-0 border-t border-[var(--color-border-light)] ${compact ? 'mt-1.5 pt-2.5' : 'mt-3 pt-4'}`}
+      className={`shrink-0 border-t border-border-light ${compact ? 'mt-1.5 pt-2.5' : 'mt-3 pt-4'}`}
       aria-label={tierViewJobsDisabled ? `${companyName}: ${blockedHint}` : undefined}
     >
       {/* Jobs Header - Always visible */}
@@ -188,7 +188,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-primary px-3 py-1.5 rounded-md hover:bg-accent transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer bg-primary-light text-primary px-3 py-1.5 rounded-md hover:bg-accent transition-colors font-medium flex items-center gap-1"
                     >
                       <Users className="w-3 h-3" />
                       Connect Anyway
@@ -201,7 +201,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className="text-xs cursor-pointer px-3 py-1.5 rounded-md transition-colors font-medium flex items-center gap-1 bg-[var(--color-border-light)] text-[var(--color-text-secondary)]"
+                      className="text-xs cursor-pointer px-3 py-1.5 rounded-md transition-colors font-medium flex items-center gap-1 bg-border-light text-secondary-foreground"
                     >
                       <Bell className="w-3 h-3" />
                       Alert Me

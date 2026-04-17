@@ -75,7 +75,7 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
           </button>
           <button
             onClick={onExplore}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card border-border text-[var(--color-text-secondary)]"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card border-border text-secondary-foreground"
           >
             <MessageSquare className="w-4 h-4" />
             Explore

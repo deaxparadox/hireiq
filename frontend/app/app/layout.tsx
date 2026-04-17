@@ -113,13 +113,13 @@ function AppLayout({ children }: { children: React.ReactNode }) {
           >
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg hover:bg-[var(--color-border-light)] transition-colors"
+              className="p-2 rounded-lg hover:bg-border-light transition-colors"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
               {mobileMenuOpen ? (
-                <X className="w-6 h-6 text-[var(--color-text-secondary)]" />
+                <X className="w-6 h-6 text-secondary-foreground" />
               ) : (
-                <Menu className="w-6 h-6 text-[var(--color-text-secondary)]" />
+                <Menu className="w-6 h-6 text-secondary-foreground" />
               )}
             </button>
             <Link href="/" className="no-underline inline-flex items-center" aria-label="Trajectry">

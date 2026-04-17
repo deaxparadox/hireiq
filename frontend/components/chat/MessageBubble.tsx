@@ -52,8 +52,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
         <button
           key={`suggestion-${match.index}`}
           onClick={() => onSendMessage?.(suggestion)}
-          className="inline text-primary hover:text-[var(--color-accent-hover)]
-            underline decoration-[var(--color-accent-light)] hover:decoration-primary
+          className="inline text-primary hover:text-primary-hover
+            underline decoration-primary-light hover:decoration-primary
             decoration-1 underline-offset-2
             transition-colors duration-150 cursor-pointer"
         >
@@ -111,7 +111,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       setEditContent(message.content);
                       setIsEditing(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card text-[var(--color-text-secondary)]
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card text-secondary-foreground
                       rounded-lg text-xs font-medium hover:bg-background border border-border transition-colors cursor-pointer"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -217,7 +217,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     )}
 
                     {hasNextSteps && (
-                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 pt-3 border-t border-[var(--color-border-light)]" style={{ color: 'var(--landing-text)' }}>
+                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 pt-3 border-t border-border-light" style={{ color: 'var(--landing-text)' }}>
                         {renderClickableContent(nextSteps)}
                       </div>
                     )}
@@ -234,7 +234,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
             {/* Action bar */}
             {showActions && (
-              <div className="relative z-10 flex items-center justify-between mt-3 pt-2.5 border-t border-[var(--color-border-light)]">
+              <div className="relative z-10 flex items-center justify-between mt-3 pt-2.5 border-t border-border-light">
                 <ActionBar
                   messageId={message.id}
                   messageContent={message.content}

@@ -57,7 +57,7 @@ const ACTIVITY_CONFIGS: Record<string, {
   company_status_changed: {
     icon: RefreshCw,
     color: 'text-primary',
-    bgColor: 'bg-[var(--color-accent-light)]',
+    bgColor: 'bg-primary-light',
     label: 'Status changed',
   },
   company_removed: {
@@ -314,7 +314,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                       setShowFilter(false);
                     }}
                     className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-background transition-colors font-card ${
-                      filterType === option.value ? 'bg-accent text-primary' : 'text-[var(--color-text-secondary)]'
+                      filterType === option.value ? 'bg-accent text-primary' : 'text-secondary-foreground'
                     }`}
                   >
                     {option.label}
@@ -342,7 +342,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         </div>
       ) : activities.length === 0 ? (
         <div className="flex flex-col items-center text-center py-24 bg-white rounded-xl border border-border shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mb-6 shadow-inner">
+          <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
             <Activity className="w-8 h-8 text-primary" />
           </div>
           <h3 className="text-[16px] font-bold text-foreground mb-2 font-card">
@@ -353,11 +353,11 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden divide-y divide-[var(--color-border-light)]">
+        <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden divide-y divide-border-light">
           {Object.entries(groupedActivities).map(([date, dayActivities]) => (
             <div key={date}>
               {/* Date Header: Standardised Kicker Pattern */}
-              <div className="px-5 py-3 bg-background border-b border-[var(--color-border-light)]">
+              <div className="px-5 py-3 bg-background border-b border-border-light">
                 <span
                   className="font-bold uppercase tracking-widest text-gray-500 text-[11px] font-card"
                 >
@@ -370,7 +370,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
               </div>
 
               {/* Activities for this date */}
-              <div className="divide-y divide-[var(--color-border-light)]">
+              <div className="divide-y divide-border-light">
                 {dayActivities.map((activity, index) => {
                   const config = getActivityConfig(activity.activity_type);
                   const Icon = config.icon;
@@ -378,7 +378,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                   return (
                     <div
                       key={activity.id}
-                      className="flex items-center gap-4 p-4 hover:bg-[var(--color-border-light)] transition-all group cursor-default"
+                      className="flex items-center gap-4 p-4 hover:bg-border-light transition-all group cursor-default"
                     >
                       {/* Icon Container: Standardized scale */}
                       <div className={`w-9 h-9 rounded-full ${config.bgColor} flex items-center justify-center flex-shrink-0 border border-transparent group-hover:border-accent transition-colors`}>
@@ -425,7 +425,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
             <div className="p-6 text-center bg-background/50">
               <button
                 onClick={loadMore}
-                className="px-6 py-2.5 bg-white border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-primary hover:border-[var(--color-accent-light)] hover:shadow-md transition-all active:scale-95 font-card"
+                className="px-6 py-2.5 bg-white border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-secondary-foreground hover:text-primary hover:border-primary-light hover:shadow-md transition-all active:scale-95 font-card"
               >
                 Load more activities
               </button>

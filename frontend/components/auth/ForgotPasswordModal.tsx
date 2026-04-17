@@ -104,7 +104,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 <Button
                   type="submit"
                   disabled={!email || isSubmitting}
-                  className="w-full py-4 h-auto bg-primary hover:bg-[var(--color-accent-hover)] text-primary-foreground rounded-xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
+                  className="w-full py-4 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />
@@ -121,7 +121,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 <Button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-4 h-auto bg-primary hover:bg-[var(--color-accent-hover)] text-primary-foreground rounded-xl font-bold text-[15px] transition-all shadow-md"
+                  className="w-full py-4 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl font-bold text-[15px] transition-all shadow-md"
                 >
                   Return to app
                 </Button>

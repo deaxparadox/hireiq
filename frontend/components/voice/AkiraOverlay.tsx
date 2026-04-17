@@ -87,7 +87,7 @@ export default function AkiraOverlay() {
               <button
                 type="button"
                 onClick={() => open()}
-                className="px-2.5 py-1.5 rounded-xl bg-primary text-white text-[11px] font-bold cursor-pointer hover:bg-[var(--color-accent-hover)] transition-colors font-card"
+                className="px-2.5 py-1.5 rounded-xl bg-primary text-white text-[11px] font-bold cursor-pointer hover:bg-primary-hover transition-colors font-card"
               >
                 Open
               </button>

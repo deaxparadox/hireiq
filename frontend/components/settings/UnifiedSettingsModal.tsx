@@ -75,10 +75,10 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
               aria-label="Back"
               className="p-1 hover:bg-black/5 rounded-md transition-colors"
             >
-              <ArrowLeft className="w-4 h-4 text-[var(--color-text-secondary)]" />
+              <ArrowLeft className="w-4 h-4 text-secondary-foreground" />
             </button>
           ) : (
-            <Settings className="w-5 h-5 text-[var(--color-text-secondary)]" />
+            <Settings className="w-5 h-5 text-secondary-foreground" />
           )}
         </div>
         <div className="section-header-text">
@@ -105,7 +105,7 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
             className={`py-3 text-sm font-medium cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
               activeTab === tab.key
                 ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-[var(--color-text-secondary)]'
+                : 'border-transparent text-muted-foreground hover:text-secondary-foreground'
             }`}
             onClick={() => setActiveTab(tab.key)}
           >

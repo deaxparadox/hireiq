@@ -162,7 +162,7 @@ function OnboardingPage() {
             <h1 className="text-[22px] font-bold text-foreground">
               Upload your CV
             </h1>
-            <p className="mt-1.5 text-[14px] text-[var(--color-text-secondary)]">
+            <p className="mt-1.5 text-[14px] text-secondary-foreground">
               We'll extract your experience and skills automatically. You can always edit later.
             </p>
           </div>
@@ -195,7 +195,7 @@ function OnboardingPage() {
             {uploadStatus === 'uploading' ? (
               <div className="flex flex-col items-center gap-3">
                 <div className="auth-spinner w-8 h-8 text-primary" />
-                <p className="text-[14px] font-medium text-[var(--color-text-secondary)]">
+                <p className="text-[14px] font-medium text-secondary-foreground">
                   Parsing your CV…
                 </p>
               </div>
@@ -253,7 +253,7 @@ function OnboardingPage() {
             <h1 className="text-[22px] font-bold text-foreground">
               Meet Akira
             </h1>
-            <p className="mt-1.5 text-[14px] text-[var(--color-text-secondary)]">
+            <p className="mt-1.5 text-[14px] text-secondary-foreground">
               Tell Akira about your career goals. It takes about 3 minutes.
             </p>
           </div>

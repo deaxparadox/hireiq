@@ -172,7 +172,7 @@ export default function OpportunityCard({
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 bg-[var(--color-border-light)] ${
+      className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 bg-border-light ${
         isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
       } ${
         !isExpanded
@@ -209,7 +209,7 @@ export default function OpportunityCard({
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm transition-all hover:bg-[var(--color-error-light)] hover:text-destructive group-hover:opacity-100 text-muted-foreground"
+          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm transition-all hover:bg-destructive-light hover:text-destructive group-hover:opacity-100 text-muted-foreground"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>
@@ -263,7 +263,7 @@ export default function OpportunityCard({
         {/* Dates + Website Row (Kanban only) - Sticks to bottom */}
         {showSavedDate && (
           <div 
-            className={`border-t border-dotted mt-auto space-y-3 border-[var(--color-border-light)] ${compact ? 'pt-3' : 'pt-4'}`}
+            className={`border-t border-dotted mt-auto space-y-3 border-border-light ${compact ? 'pt-3' : 'pt-4'}`}
           >
             {/* Activity badges row - shows contacted/applied dates with Kickers */}
             {(contactedAt || appliedAt) && companyStatus && companyStatus !== 'interested' && (
@@ -283,7 +283,7 @@ export default function OpportunityCard({
                   </div>
                 )}
                 {appliedAt && (
-                  <div className="flex flex-col border-l pl-3 border-[var(--color-border-light)]">
+                  <div className="flex flex-col border-l pl-3 border-border-light">
                     <span
                       className="font-bold uppercase tracking-wider text-[10px] text-blue-400 mb-0.5 font-card"
                     >

@@ -340,7 +340,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
               <h1 className="landing-heading-explore">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground via-[var(--color-text-secondary)] to-muted-foreground">
+                <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground via-secondary-foreground to-muted-foreground">
                   What would you like to explore?
                 </span>
               </h1>
@@ -382,7 +382,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       <button
                         type="button"
                         onClick={() => setInputValue(prompt)}
-                        className="text-[16px] font-medium leading-5 hover:text-primary transition-colors cursor-pointer whitespace-nowrap text-[var(--color-text-secondary)]"
+                        className="text-[16px] font-medium leading-5 hover:text-primary transition-colors cursor-pointer whitespace-nowrap text-secondary-foreground"
                       >
                         &ldquo;{prompt}&rdquo;
                       </button>

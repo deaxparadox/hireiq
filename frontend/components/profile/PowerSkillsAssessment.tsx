@@ -333,7 +333,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
 
       {/* Question */}
       <div className="flex-1">
-        <p className="text-base text-[var(--color-text-secondary)] mb-6">{question.question}</p>
+        <p className="text-base text-secondary-foreground mb-6">{question.question}</p>
 
         <div className="space-y-3">
           {question.options.map((option) => (
@@ -343,7 +343,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
               className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all duration-200 ${
                 answers[question.id] === option.value
                   ? 'border-primary bg-accent text-primary'
-                  : 'border-border hover:border-[var(--color-accent-light)] hover:bg-background'
+                  : 'border-border hover:border-primary-light hover:bg-background'
               }`}
             >
               <span className="text-sm">{option.label}</span>
@@ -356,7 +356,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
       <div className="flex items-center justify-between mt-8 pt-4 border-t border-border">
         <button
           onClick={onCancel}
-          className="px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-foreground"
+          className="px-4 py-2 text-sm text-secondary-foreground hover:text-foreground"
 >
           Cancel
         </button>
@@ -365,7 +365,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
           <button
             onClick={handlePrevious}
             disabled={currentQuestion === 0}
-            className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 px-4 py-2 text-sm text-secondary-foreground hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ArrowLeft className="w-4 h-4" />
             Previous
@@ -375,7 +375,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
             <button
               onClick={handleComplete}
               disabled={!allAnswered}
-              className="px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Complete
             </button>
@@ -383,7 +383,7 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
             <button
               onClick={handleNext}
               disabled={!currentAnswered}
-              className="flex items-center gap-1 px-4 py-2 text-sm text-primary hover:text-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-4 py-2 text-sm text-primary hover:text-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next
               <ArrowRight className="w-4 h-4" />

@@ -33,11 +33,11 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
       }}
     >
       {/* Decorative background element */}
-      <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-[var(--color-accent-light)] rounded-full blur-3xl opacity-20 pointer-events-none" />
+      <div className="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-primary-light rounded-full blur-3xl opacity-20 pointer-events-none" />
       
       <div className="flex items-start justify-between relative z-10">
         <div className="flex gap-4">
-          <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-xl bg-white shadow-sm border border-[var(--color-accent-light)] flex items-center justify-center">
+          <div className="mt-1 flex-shrink-0 w-8 h-8 rounded-xl bg-white shadow-sm border border-primary-light flex items-center justify-center">
             <Lightbulb className="w-4 h-4 text-primary" />
           </div>
           
@@ -62,7 +62,7 @@ export default function MatchesOnboarding({ onExplore }: MatchesOnboardingProps)
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-1 border-t border-[var(--color-accent-light)] border-opacity-30">
+            <div className="flex items-center gap-2 pt-1 border-t border-primary-light border-opacity-30">
               <span className="text-[13px] text-gray-500 italic">Want more options?</span>
               <button 
                 onClick={onExplore} 

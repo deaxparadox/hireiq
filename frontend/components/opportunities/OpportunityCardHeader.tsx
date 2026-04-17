@@ -184,7 +184,7 @@ export default function OpportunityCardHeader({
 
         {/* Meta row - industry and location stacked for better readability */}
         <div
-          className={`flex flex-col gap-0.5 mb-1.5 text-[var(--color-text-secondary)] ${
+          className={`flex flex-col gap-0.5 mb-1.5 text-secondary-foreground ${
             compact ? 'text-[11px]' : 'text-xs'
           }`}
         >
@@ -263,10 +263,10 @@ export default function OpportunityCardHeader({
             className={`
               flex-shrink-0 p-2 rounded-lg transition-all duration-200 cursor-pointer
               ${isSaving
-                ? 'bg-[var(--color-border-light)] text-muted-foreground cursor-wait'
+                ? 'bg-border-light text-muted-foreground cursor-wait'
                 : isSaved
                 ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
-                : 'bg-background text-muted-foreground hover:bg-[var(--color-border-light)] hover:text-rose-500'
+                : 'bg-background text-muted-foreground hover:bg-border-light hover:text-rose-500'
               }
             `}
           >

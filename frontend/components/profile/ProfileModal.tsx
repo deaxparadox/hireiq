@@ -581,7 +581,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       return (
         <div key={field.key} className={`${colClass} mt-6 first:mt-0`}>
           <h3
-            className={`text-[12px] font-semibold tracking-[0.12em] uppercase font-card ${field.bold ? 'text-foreground' : 'text-[var(--color-text-secondary)]'}`}
+            className={`text-[12px] font-semibold tracking-[0.12em] uppercase font-card ${field.bold ? 'text-foreground' : 'text-secondary-foreground'}`}
           >
             {field.label}
           </h3>
@@ -590,14 +590,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {field.hint}
             </p>
           )}
-          <div className="mt-4 h-px w-full bg-[var(--color-border-light)]" aria-hidden />
+          <div className="mt-4 h-px w-full bg-border-light" aria-hidden />
         </div>
       );
     }
     const value = profileData[field.key];
     const isEmpty = value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
     const fieldInputClass = (effectiveHighlightRequired && field.required && isEmpty)
-      ? inputBaseClass + ' !border-destructive !ring-2 !ring-[var(--color-error-light)]'
+      ? inputBaseClass + ' !border-destructive !ring-2 !ring-destructive-light'
       : inputBaseClass;
     const common = {
       id: field.key,
@@ -609,14 +609,14 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       const numValue = typeof value === 'number' ? value : Number(value) || 3;
       return (
         <div key={field.key} className={`space-y-2 ${colClass}`}>
-          <label className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">{field.label}</label>
+          <label className="block text-[13px] font-semibold text-secondary-foreground">{field.label}</label>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => handleFieldChange(field.key, i)}
-                className={`min-w-[2.75rem] h-11 rounded-xl border text-[13px] font-semibold transition-all shadow-sm ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-[var(--color-border-light)]'}`}
+                className={`min-w-[2.75rem] h-11 rounded-xl border text-[13px] font-semibold transition-all shadow-sm ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-border-light'}`}
               >
                 {i}
               </button>
@@ -631,7 +631,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         const selectedValue = String(value ?? '');
         return (
           <div key={field.key} className={`space-y-2 ${colClass}`}>
-            <label className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">
+            <label className="block text-[13px] font-semibold text-secondary-foreground">
               {field.label}{field.required ? ' *' : ''}
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -644,7 +644,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                     onClick={() => handleFieldChange(field.key, o.value)}
                     className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 shadow-sm ${isSelected
                         ? 'border-primary bg-accent text-primary ring-1 ring-primary/20'
-                        : 'border-border bg-white hover:border-primary/50 hover:bg-[var(--color-border-light)] text-foreground'
+                        : 'border-border bg-white hover:border-primary/50 hover:bg-border-light text-foreground'
                       }`}
                   >
                     <span>{o.label.split(' (')[0]}</span>
@@ -663,7 +663,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       }
       return (
         <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">
+          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
             {field.label}{field.required ? ' *' : ''}
           </label>
           <select {...common} value={String(value ?? '')} className={common.className + ' cursor-pointer'}>
@@ -680,7 +680,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       const numVal = value !== undefined && value !== null && value !== '' ? value : '';
       return (
         <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">
+          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
             {field.label}{field.required ? ' *' : ''}
           </label>
           <div className="flex items-center gap-3">
@@ -699,7 +699,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 onChange={(e) => handleFieldChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
               />
             </div>
-            {field.suffix && <span className="text-sm font-medium text-[var(--color-text-secondary)] shrink-0">{field.suffix}</span>}
+            {field.suffix && <span className="text-sm font-medium text-secondary-foreground shrink-0">{field.suffix}</span>}
           </div>
           {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
         </div>
@@ -709,7 +709,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       const textVal = value ?? '';
       return (
         <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">
+          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
             {field.label}{field.required ? ' *' : ''}
           </label>
           <textarea
@@ -728,7 +728,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       const arr = Array.isArray(value) ? value : (typeof value === 'string' && value ? value.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean) : []);
       return (
         <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-          <label htmlFor={field.key} className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">
+          <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
             {field.label}{field.required ? ' *' : ''}
           </label>
           <TagsInput
@@ -743,7 +743,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
     }
     return (
       <div key={field.key} className={`space-y-1.5 ${colClass}`}>
-        <label htmlFor={field.key} className="block text-[13px] font-semibold text-[var(--color-text-secondary)]">
+        <label htmlFor={field.key} className="block text-[13px] font-semibold text-secondary-foreground">
           {field.label}{field.required ? ' *' : ''}
         </label>
         <input {...common} type="text" placeholder={field.placeholder} />
@@ -765,7 +765,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <h3 className="font-semibold text-foreground leading-snug text-[length:var(--font-size-xl)]">
               {section.title}
             </h3>
-            <p className="text-[13px] text-[var(--color-text-secondary)] mt-1 leading-relaxed">{section.description}</p>
+            <p className="text-[13px] text-secondary-foreground mt-1 leading-relaxed">{section.description}</p>
           </div>
         </div>
         <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
@@ -854,7 +854,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
               <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Profile sections">
                 <div
-                  className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-[var(--color-border-light)]"
+                  className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light"
                   style={{
                     boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
                   }}
@@ -875,11 +875,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                             ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
                             : tab.isPrivate
                               ? 'text-foreground hover:bg-card/70'
-                              : 'text-muted-foreground hover:text-[var(--color-text-secondary)] hover:bg-card/55'
+                              : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
                           } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                       >
                         <TabIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : tab.isPrivate ? 'text-[var(--color-text-secondary)]' : 'opacity-65'}`}
+                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : tab.isPrivate ? 'text-secondary-foreground' : 'opacity-65'}`}
                           aria-hidden
                           strokeWidth={isActive ? 2.25 : 2}
                         />
@@ -895,7 +895,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 <button
                   type="button"
                   onClick={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
-                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-primary text-white hover:bg-[var(--color-accent-hover)] transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card"
+                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-primary text-white hover:bg-primary-hover transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card"
                 >
                   <Mic className="w-4 h-4" />
                   <span className="hidden sm:inline">Talk to Akira</span>
@@ -927,8 +927,8 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 <div className="mb-6 rounded-xl border border-border px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm bg-background">
                   <div className="flex items-center gap-3">
                     <div className="flex -space-x-1">
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-[var(--color-success)]' : 'bg-destructive animate-pulse'}`} />
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-[var(--color-success)]' : 'bg-destructive animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-success' : 'bg-destructive animate-pulse'}`} />
+                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-success' : 'bg-destructive animate-pulse'}`} />
                     </div>
                     <span className="text-[13px] font-semibold text-foreground">
                       {canProceedToMatches 
@@ -942,7 +942,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       {!profileData.target_role && (
                         <button 
                           onClick={() => setActiveTab('essential')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-destructive"
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-destructive-light text-destructive"
                         >
                           Add Role
                         </button>
@@ -950,7 +950,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       {(!profileData.resume_skills || (Array.isArray(profileData.resume_skills) && profileData.resume_skills.length === 0)) && (
                         <button
                           onClick={() => setActiveTab('resume')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-[var(--color-error-light)] text-destructive"
+                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-destructive-light text-destructive"
                         >
                           Add Skills
                         </button>
@@ -973,9 +973,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {activeTab === 'essential' && renderFormSection('essential')}
               {activeTab === 'preferences' && renderFormSection('preferences')}
               {activeTab === 'private' && (
-                <div className="rounded-xl border border-border bg-[var(--color-border-light)]/70 p-4 mb-4">
+                <div className="rounded-xl border border-border bg-border-light/70 p-4 mb-4">
                   <p className="text-sm text-foreground font-medium flex items-center gap-2">
-                    <Lock className="w-4 h-4 shrink-0 text-[var(--color-text-secondary)]" aria-hidden />
+                    <Lock className="w-4 h-4 shrink-0 text-secondary-foreground" aria-hidden />
                     This tab is private. Nothing here is shared with employers or in outreach.
                   </p>
                 </div>
@@ -996,7 +996,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                       <p className="text-base font-semibold text-foreground">
                         Complete your target role and skills to generate your persona.
                       </p>
-                      <p className="mt-2 text-sm text-[var(--color-text-secondary)]">
+                      <p className="mt-2 text-sm text-secondary-foreground">
                         Missing: {missingMatchSummary || 'Target Role on Goal tab, Skills on Resume tab'}.
                       </p>
                     </div>
@@ -1011,7 +1011,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving || !userToken}
-                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-border bg-white/80 text-[var(--color-text-secondary)] font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card"
+                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-border bg-white/80 text-secondary-foreground font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card"
               >
                 {isSaving ? (
                   <span className="inline-flex items-center gap-2">

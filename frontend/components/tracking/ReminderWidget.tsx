@@ -256,7 +256,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-primary text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider font-card"
+          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-primary text-white rounded-xl hover:bg-primary-hover transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider font-card"
         >
           <Plus className="w-4 h-4" />
           New Reminder
@@ -278,7 +278,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         </div>
       ) : reminders.length === 0 ? (
         <div className="flex flex-col items-center text-center py-24 bg-white rounded-xl border border-border shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mb-6 shadow-inner">
+          <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
             <Bell className="w-8 h-8 text-primary" />
           </div>
           <h3 className="text-[16px] font-bold text-foreground mb-2 font-card">
@@ -289,7 +289,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           </p>
           <button
             onClick={openCreateModal}
-            className="px-[18px] py-[9px] bg-primary cursor-pointer text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card"
+            className="px-[18px] py-[9px] bg-primary cursor-pointer text-white rounded-xl hover:bg-primary-hover transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card"
           >
             Create Your First Reminder
           </button>
@@ -475,7 +475,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
               <button
                 onClick={handleCreate}
                 disabled={!formTitle || !formDueDate || formSubmitting}
-                className="px-6 py-2.5 bg-primary text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-[13px] font-bold uppercase tracking-wider font-card"
+                className="px-6 py-2.5 bg-primary text-white rounded-full hover:bg-primary-hover transition-all shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-[13px] font-bold uppercase tracking-wider font-card"
               >
                 {formSubmitting ? 'Creating...' : 'Create Reminder'}
               </button>

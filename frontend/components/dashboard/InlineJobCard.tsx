@@ -75,7 +75,7 @@ export default function InlineJobCard({
     <div className={`group/job border rounded-xl p-3.5 transition-all duration-300 ${
       isApplied
         ? 'bg-emerald-50/50 border-emerald-200 shadow-sm'
-        : 'bg-white border-gray-100 hover:border-[var(--color-accent-light)] hover:shadow-md hover:-translate-y-0.5'
+        : 'bg-white border-gray-100 hover:border-primary-light hover:shadow-md hover:-translate-y-0.5'
     }`}>
       {/* Job Header */}
       <div className="flex items-start justify-between gap-3">

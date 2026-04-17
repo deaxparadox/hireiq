@@ -104,7 +104,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
         ].map((item) => (
           <button
             key={item.label}
-            className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-[var(--color-accent-light)] hover:bg-accent transition-all text-left cursor-pointer"
+            className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-primary-light hover:bg-accent transition-all text-left cursor-pointer"
           >
             <item.icon className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-gray-700">{item.label}</span>

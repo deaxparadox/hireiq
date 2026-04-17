@@ -216,7 +216,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       <button
         onClick={handleSave}
         disabled={isSaving}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+        className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-primary-hover text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
         title="Save Settings"
       >
         {isSaving ? (

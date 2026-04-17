@@ -193,7 +193,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         <div className="flex items-center justify-between px-4 sm:px-6 py-1">
           <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Tracking sections">
             <div
-              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-[var(--color-border-light)]"
+              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light"
               style={{
                 boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
               }}
@@ -210,7 +210,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     onClick={() => setActiveTab(tab.key)}
                     className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight inline-flex items-center gap-1.5 sm:gap-2 transition-[color,background-color,box-shadow,transform] duration-200 ${isActive
                         ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                        : 'text-muted-foreground hover:text-[var(--color-text-secondary)] hover:bg-card/55'
+                        : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
                       } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                   >
                     <TabIcon
@@ -248,10 +248,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3 text-center">
               <AlertCircle className="w-12 h-12 text-destructive" />
-              <p className="text-[var(--color-text-secondary)]">{error}</p>
+              <p className="text-secondary-foreground">{error}</p>
               <button
                 onClick={fetchSummary}
-                className="px-4 py-2 bg-primary text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-colors"
+                className="px-4 py-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors"
               >
                 Try Again
               </button>
@@ -283,7 +283,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
                           {summary.total_companies_saved}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Saved</p>
+                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Saved</p>
                       </div>
                       <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
                         <Compass className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
@@ -311,7 +311,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
                           {summary.applications_submitted}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Submitted</p>
+                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Submitted</p>
                       </div>
                       <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
                         <SendHorizontal className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
@@ -339,7 +339,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
                           {summary.activities_this_week}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">This week</p>
+                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">This week</p>
                       </div>
                       <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
                         <Orbit className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
@@ -369,7 +369,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
                           {summary.pending_reminders}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">
+                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">
                           {summary.overdue_reminders > 0 ? `${summary.overdue_reminders} overdue` : 'Pending'}
                         </p>
                       </div>
@@ -449,7 +449,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     >
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                          <p className="text-[12px] font-semibold text-[var(--color-text-secondary)] truncate font-card">
+                                          <p className="text-[12px] font-semibold text-secondary-foreground truncate font-card">
                                             {labelFor(status)}
                                           </p>
                                           <p className="mt-2 text-[22px] font-semibold leading-none text-foreground tabular-nums font-card">
@@ -490,7 +490,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       </div>
                       <button
                         onClick={() => setActiveTab('activities')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1 font-card"
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover transition-colors flex items-center gap-1 font-card"
                       >
                         View all <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -498,7 +498,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                     {summary.recent_activities.length === 0 ? (
                       <div className="text-center py-10">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-border-light)]">
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-border-light">
                           <Activity className="w-6 h-6 text-muted-foreground" />
                         </div>
                         <p className="mt-3 text-[13px] font-semibold text-foreground font-card">
@@ -513,7 +513,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         {summary.recent_activities.slice(0, 5).map((activity) => {
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
-                            <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-[var(--color-border-light)] group cursor-default">
+                            <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-border-light group cursor-default">
                               <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-white shadow-sm border-black/5 hover:border-primary transition-colors">
                                 <Icon className="w-3.5 h-3.5 text-black group-hover:text-primary transition-colors" strokeWidth={1.5} />
                               </div>
@@ -550,7 +550,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       </div>
                       <button
                         onClick={() => setActiveTab('reminders')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1 font-card"
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover transition-colors flex items-center gap-1 font-card"
                       >
                         Manage <ChevronRight className="w-3.5 h-3.5" />
                       </button>
@@ -558,7 +558,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
                     {summary.upcoming_reminders.length === 0 ? (
                       <div className="text-center py-10">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-[var(--color-border-light)]">
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-border-light">
                           <Bell className="w-6 h-6 text-muted-foreground" />
                         </div>
                         <p className="mt-3 text-[13px] font-semibold text-foreground font-card">

@@ -24,7 +24,7 @@
   --color-primary: var(--color-accent);
   --color-primary-foreground: var(--color-text-inverse);
   --color-secondary: #F5F5F5;
-  --color-secondary-foreground: var(--color-text-primary);
+  --color-secondary-foreground: var(--color-text-secondary);
   --color-muted: var(--color-border-light);
   --color-muted-foreground: var(--color-text-muted);
   --color-accent: var(--color-accent-subtle);
@@ -32,10 +32,15 @@
   --color-destructive: var(--color-error);
   --color-destructive-foreground: var(--color-text-inverse);
   --color-border: var(--color-border);
+  --color-border-light: var(--color-border-light);
   --color-input: var(--color-border);
   --color-ring: var(--color-accent);
+  --color-primary-hover: var(--color-accent-hover);
+  --color-primary-light: var(--color-accent-light);
   --color-success: var(--color-success);
   --color-warning: var(--color-warning);
+  --color-destructive-light: var(--color-error-light);
+  --color-surface: var(--color-surface);
 
   /* ── Project surface colors ── */
   --color-surface-card: var(--color-card);

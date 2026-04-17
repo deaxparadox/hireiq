@@ -85,7 +85,7 @@ export default function OpportunityDetailsSection({
     shadow-sm hover:shadow transition-all duration-200 group z-10 font-card tracking-[0.04em]
     ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
         >
-          <span className="font-medium group-hover:text-primary transition-colors cursor-pointer text-[var(--color-text-secondary)]">
+          <span className="font-medium group-hover:text-primary transition-colors cursor-pointer text-secondary-foreground">
             {isExpanded ? 'Less' : 'View Insights'}
           </span>
 
@@ -117,7 +117,7 @@ export default function OpportunityDetailsSection({
                   </span>
                 </div>
                 <p
-                  className={`leading-relaxed font-card text-[var(--color-text-secondary)] ${compact ? 'text-[11px]' : 'text-[13px]'}`}
+                  className={`leading-relaxed font-card text-secondary-foreground ${compact ? 'text-[11px]' : 'text-[13px]'}`}
                 >
                   {company.career_intelligence.career_paths.slice(0, 3).join(', ')}
                 </p>
@@ -130,7 +130,7 @@ export default function OpportunityDetailsSection({
               {/* Featured job - Spotlight Design */}
               {company.featured_job && (
                 <div
-                  className={`rounded-xl transition-all duration-300 shadow-sm border border-[var(--color-border-light)] bg-background ${compact ? 'p-3' : 'p-4'
+                  className={`rounded-xl transition-all duration-300 shadow-sm border border-border-light bg-background ${compact ? 'p-3' : 'p-4'
                     }`}
                 >
                   <div className="flex items-center gap-1.5 mb-2.5 opacity-60">
@@ -148,7 +148,7 @@ export default function OpportunityDetailsSection({
                   </p>
 
                   {company.featured_job.salary && (
-                    <p className={`mb-3 text-[var(--color-text-secondary)] ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
+                    <p className={`mb-3 text-secondary-foreground ${compact ? 'text-[11px]' : 'text-[13px]'}`}>
                       {company.featured_job.salary}
                     </p>
                   )}

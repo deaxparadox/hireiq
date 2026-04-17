@@ -92,14 +92,14 @@ export default function OpportunityValueSection({
             <div className={`flex items-center gap-1.5 opacity-60 ${compact ? 'mb-1' : 'mb-1.5'}`}>
               <FileText className={`text-muted-foreground ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
               <span
-                className={`font-bold uppercase tracking-wider font-card text-[var(--color-text-secondary)] ${compact ? 'text-[12px]' : 'text-[12px]'}`}
+                className={`font-bold uppercase tracking-wider font-card text-secondary-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
               >
                 Description
               </span>
             </div>
           )}
           <p
-            className={`leading-relaxed overflow-hidden font-card text-[var(--color-text-secondary)] ${
+            className={`leading-relaxed overflow-hidden font-card text-secondary-foreground ${
               compact
                 ? `text-[12px] ${
                     !isExpanded
@@ -123,7 +123,7 @@ export default function OpportunityValueSection({
 
       {/* Why you'd fit — only when expanded (standard mode, not prominent) */}
       {!showMatchReasonsProminent && isExpanded && whyYouFit && (
-        <div className={`pt-3 border-t border-[var(--color-border-light)] ${compact ? 'mt-3' : 'mt-4'}`}>
+        <div className={`pt-3 border-t border-border-light ${compact ? 'mt-3' : 'mt-4'}`}>
           <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
             <span
@@ -133,7 +133,7 @@ export default function OpportunityValueSection({
             </span>
           </div>
           <p
-            className="text-[13px] leading-relaxed font-card text-[var(--color-text-secondary)]"
+            className="text-[13px] leading-relaxed font-card text-secondary-foreground"
           >
             {whyYouFit}
           </p>
@@ -142,7 +142,7 @@ export default function OpportunityValueSection({
 
       {/* Why this works — graph-based education path explanation (Week 3: E→P→I) */}
       {shouldShowGraphEnrich && isExpanded && whyThisWorks && (
-        <div className="pt-3 border-t mt-4 border-[var(--color-border-light)]">
+        <div className="pt-3 border-t mt-4 border-border-light">
           <div className="flex items-center gap-1.5 mb-2 opacity-80">
             <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
             <span
@@ -152,7 +152,7 @@ export default function OpportunityValueSection({
             </span>
           </div>
           <p
-            className="text-[13px] leading-relaxed font-card text-[var(--color-text-secondary)]"
+            className="text-[13px] leading-relaxed font-card text-secondary-foreground"
           >
             {whyThisWorks}
           </p>
@@ -161,7 +161,7 @@ export default function OpportunityValueSection({
 
       {/* How to position yourself — only when expanded */}
       {isExpanded && positioningAdvice && positioningAdvice.length > 0 && (
-        <div className="pt-3 border-t mt-4 border-[var(--color-border-light)]">
+        <div className="pt-3 border-t mt-4 border-border-light">
           <div className="flex items-center gap-1.5 mb-3 opacity-80">
             <Target className="w-3.5 h-3.5 text-amber-600" />
             <span
@@ -177,7 +177,7 @@ export default function OpportunityValueSection({
                   {index + 1}
                 </span>
                 <p
-                  className="flex-1 text-[12px] leading-relaxed font-card text-[var(--color-text-secondary)]"
+                  className="flex-1 text-[12px] leading-relaxed font-card text-secondary-foreground"
                 >
                   {cleanAdvice(advice)}
                 </p>

@@ -219,7 +219,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                         </h3>
                         
                         {/* Progress Bar Container */}
-                        <div className="w-full h-1 rounded-full overflow-hidden relative bg-[var(--color-border-light)]">
+                        <div className="w-full h-1 rounded-full overflow-hidden relative bg-border-light">
                           <div 
                             className="absolute top-0 left-0 h-full bg-primary transition-all duration-700 ease-out rounded-full"
                             style={{ width: `${((loadingStep + 1) / LOADING_STEPS.length) * 100}%` }}
@@ -301,9 +301,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <div className="mt-8 flex justify-center">
                     <div
-                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border shadow-sm transition-all font-card border-[var(--color-border-light)] bg-background"
+                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border shadow-sm transition-all font-card border-border-light bg-background"
                     >
-                      <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
+                      <span className="text-sm font-semibold text-secondary-foreground">
                         {companies.length} Matches Found
                       </span>
                       <div className="w-px h-3 bg-border"></div>
