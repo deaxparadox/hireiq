@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ThumbsUp, ThumbsDown, Copy, MoreHorizontal, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import BreadcrumbsMenu from './BreadcrumbsMenu';
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
@@ -216,10 +217,12 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     <>
     <div className="flex items-center gap-0.5">
       {/* Thumbs Up - Enhanced with micro-interactions */}
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={handleThumbsUp}
         className={`
-          p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
+          h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${feedback === 'up'
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -233,13 +236,15 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           strokeWidth={feedback === 'up' ? 2.5 : 2}
           fill={feedback === 'up' ? 'currentColor' : 'none'}
         />
-      </button>
+      </Button>
 
       {/* Thumbs Down - Enhanced with micro-interactions */}
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={handleThumbsDown}
         className={`
-          p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
+          h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${feedback === 'down'
             ? 'bg-red-50 text-red-500'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -253,13 +258,15 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           strokeWidth={feedback === 'down' ? 2.5 : 2}
           fill={feedback === 'down' ? 'currentColor' : 'none'}
         />
-      </button>
+      </Button>
 
       {/* Copy - Enhanced with success state */}
-      <button
+      <Button
+        variant="ghost"
+        size="icon"
         onClick={handleCopy}
         className={`
-          p-2 rounded-lg transition-all duration-200 relative active:scale-90 cursor-pointer
+          h-auto w-auto p-2 rounded-lg transition-all duration-200 relative active:scale-90 cursor-pointer [&_svg]:size-auto
           ${copied
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -282,17 +289,19 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
               border-4 border-transparent border-t-foreground" />
           </div>
         )}
-      </button>
+      </Button>
 
       {/* Three Dots Menu */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button
-            className="p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700"
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700 [&_svg]:size-auto"
             aria-label="More options"
           >
             <MoreHorizontal className="w-3.5 h-3.5" strokeWidth={2} />
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <BreadcrumbsMenu
           onReport={handleReport}

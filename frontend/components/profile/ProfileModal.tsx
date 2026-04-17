@@ -8,20 +8,20 @@ import {
   X,
   UserCircle,
   Lock,
-  Mic,
-  User,
-  MessageSquare,
   Crosshair,
   ListFilter,
   FileUser,
   UserPen,
   LockKeyhole,
-  AlertTriangle,
   type LucideIcon,
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import PortfolioRenderer from '../portfolio/PortfolioRenderer';
 import ResumeTab from './ResumeTab';
 import PowerSkillsAssessment from './PowerSkillsAssessment';
+import ProfileTabBar from './ProfileTabBar';
+import FloatingActionButtons from './FloatingActionButtons';
+import IncompleteProfileBanner from './IncompleteProfileBanner';
 import { useAuth } from '../../hooks/useAuth';
 import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
@@ -612,14 +612,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           <label className="block text-[13px] font-semibold text-secondary-foreground">{field.label}</label>
           <div className="flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5].map((i) => (
-              <button
+              <Button
                 key={i}
                 type="button"
+                variant="outline"
                 onClick={() => handleFieldChange(field.key, i)}
-                className={`min-w-[2.75rem] h-11 rounded-xl border text-[13px] font-semibold transition-all shadow-sm ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-border-light'}`}
+                className={`min-w-[2.75rem] h-11 rounded-xl text-[13px] font-semibold shadow-sm cursor-pointer ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-border-light'}`}
               >
                 {i}
-              </button>
+              </Button>
             ))}
           </div>
           {field.hint && <p className="text-xs text-muted-foreground mt-1">{field.hint}</p>}
@@ -638,11 +639,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               {(field.options || []).filter(o => o.value).map((o) => {
                 const isSelected = selectedValue === o.value;
                 return (
-                  <button
+                  <Button
                     key={o.value}
                     type="button"
+                    variant="outline"
                     onClick={() => handleFieldChange(field.key, o.value)}
-                    className={`px-3 py-3 rounded-xl border text-[13px] font-semibold transition-all text-center flex flex-col items-center justify-center gap-1 shadow-sm ${isSelected
+                    className={`px-3 py-3 rounded-xl h-auto text-[13px] font-semibold text-center flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer ${isSelected
                         ? 'border-primary bg-accent text-primary ring-1 ring-primary/20'
                         : 'border-border bg-white hover:border-primary/50 hover:bg-border-light text-foreground'
                       }`}
@@ -653,7 +655,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                         ({o.label.split(' (')[1]}
                       </span>
                     )}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -801,9 +803,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
           </p>
         </div>
         {!embedInPage && (
-          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+          <Button type="button" variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         )}
       </header>
 
@@ -850,114 +852,25 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
         </div>
       ) : (
         <>
-          <div className="shrink-0 border-b border-border bg-card">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
-              <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Profile sections">
-                <div
-                  className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light"
-                  style={{
-                    boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
-                  }}
-                >
-                  {visibleTabs.map((tab) => {
-                    const isActive = activeTab === tab.key;
-                    const TabIcon = PROFILE_TAB_ICONS[tab.key];
-                    return (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        onClick={() => {
-                          setActiveTab(tab.key);
-                        }}
-                        className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight inline-flex items-center gap-1.5 sm:gap-2 transition-[color,background-color,box-shadow,transform] duration-200 ${isActive
-                            ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                            : tab.isPrivate
-                              ? 'text-foreground hover:bg-card/70'
-                              : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
-                          } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
-                      >
-                        <TabIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : tab.isPrivate ? 'text-secondary-foreground' : 'opacity-65'}`}
-                          aria-hidden
-                          strokeWidth={isActive ? 2.25 : 2}
-                        />
-                        <span className="whitespace-nowrap">{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </nav>
-
-              {/* Voice Interview Button with persistent incomplete cue */}
-              <div className="relative group shrink-0 sm:pl-1">
-                <button
-                  type="button"
-                  onClick={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
-                  className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-primary text-white hover:bg-primary-hover transition-all shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card"
-                >
-                  <Mic className="w-4 h-4" />
-                  <span className="hidden sm:inline">Talk to Akira</span>
-                  <span className="sm:hidden text-[11px]">Talk to Akira</span>
-                </button>
-
-                <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-white border border-border text-foreground rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
-                  effectiveHighlightRequired
-                    ? 'opacity-100 visible translate-y-0'
-                    : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
-                }`}>
-                  <p className="text-[12px] font-bold mb-1 leading-tight font-card">Complete by talking</p>
-                  <p className="text-[11px] opacity-70 leading-relaxed font-card">
-                    {effectiveHighlightRequired
-                      ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
-                      : 'You can also complete your profile by talking to Akira.'}
-                  </p>
-                  {/* Arrow pointing down */}
-                  <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-b border-r border-border rotate-45 rounded-sm" />
-                </div>
-              </div>
-            </div>
-          </div>
+          <ProfileTabBar
+            visibleTabs={visibleTabs}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            tabIcons={PROFILE_TAB_ICONS}
+            effectiveHighlightRequired={effectiveHighlightRequired}
+            missingMatchSummary={missingMatchSummary}
+            onTalkToAkira={() => akira.open({ onClose: () => { void handleVoiceClose(); } })}
+          />
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-background relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
               {effectiveHighlightRequired && (
-                <div className="mb-6 rounded-xl border border-border px-4 py-3 animate-fade-in flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm bg-background">
-                  <div className="flex items-center gap-3">
-                    <div className="flex -space-x-1">
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.target_role ? 'bg-success' : 'bg-destructive animate-pulse'}`} />
-                      <div className={`w-2 h-2 rounded-full border-2 border-white ${profileData.resume_skills && (Array.isArray(profileData.resume_skills) ? profileData.resume_skills.length > 0 : String(profileData.resume_skills).trim().length > 0) ? 'bg-success' : 'bg-destructive animate-pulse'}`} />
-                    </div>
-                    <span className="text-[13px] font-semibold text-foreground">
-                      {canProceedToMatches 
-                        ? 'All core details ready.' 
-                        : 'Unlock profile matches by completing your core details.'}
-                    </span>
-                  </div>
-
-                  {!canProceedToMatches && (
-                    <div className="flex items-center gap-2">
-                      {!profileData.target_role && (
-                        <button 
-                          onClick={() => setActiveTab('essential')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-destructive-light text-destructive"
-                        >
-                          Add Role
-                        </button>
-                      )}
-                      {(!profileData.resume_skills || (Array.isArray(profileData.resume_skills) && profileData.resume_skills.length === 0)) && (
-                        <button
-                          onClick={() => setActiveTab('resume')}
-                          className="px-1 py-1 rounded-xl text-[6px] font-italic bg-white border transition-colors cursor-pointer border-destructive-light text-destructive"
-                        >
-                          Add Skills
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </div>
+                <IncompleteProfileBanner
+                  profileData={profileData}
+                  canProceedToMatches={canProceedToMatches}
+                  onTabChange={setActiveTab}
+                />
               )}
               {activeTab === 'resume' && (
                 <div className="max-w-3xl mx-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
@@ -1006,32 +919,15 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             </div>
 
             {/* Floating Action Buttons */}
-            <div className="fixed bottom-6 right-8 flex items-center gap-3 z-[60] p-2 rounded-[22px] animate-fade-in-up">
-              <button
-                type="button"
-                onClick={handleSave}
-                disabled={isSaving || !userToken}
-                className="px-[18px] py-[9px] rounded-xl border cursor-pointer border-border bg-white/80 text-secondary-foreground font-bold text-[13px] hover:bg-white hover:shadow-md transition-all active:scale-95 cursor-pointer uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card"
-              >
-                {isSaving ? (
-                  <span className="inline-flex items-center gap-2">
-                    <Spinner size="sm" className="text-primary" />
-                    Saving
-                  </span>
-                ) : (
-                  'Save'
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => { void handleNext(); }}
-                disabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
-                title={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
-                className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 transition-all duration-200 uppercase tracking-wider flex items-center justify-center min-w-[140px] disabled:opacity-50 disabled:cursor-not-allowed font-card bg-primary text-white"
-              >
-                {isSaving ? 'Saving...' : visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 ? 'Go to Matches' : 'Next'}
-              </button>
-            </div>
+            <FloatingActionButtons
+              isSaving={isSaving}
+              userToken={userToken}
+              onSave={handleSave}
+              onNext={() => { void handleNext(); }}
+              isLastTab={visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1}
+              nextDisabled={isSaving || (effectiveHighlightRequired && visibleTabs.findIndex(tab => tab.key === activeTab) === visibleTabs.length - 1 && !canProceedToMatches)}
+              nextTitle={effectiveHighlightRequired && !canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
+            />
           </div>
         </>
       )}

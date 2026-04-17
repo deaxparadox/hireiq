@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Share2, Download, RefreshCw, Check, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
 
@@ -102,17 +103,18 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
     state?: 'idle' | 'loading' | 'success';
     ariaLabel: string;
   }) => (
-    <button
+    <Button
+      variant="ghost"
       onClick={onClick}
       disabled={state === 'loading'}
       className={`
-        group/btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg
+        group/btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg h-auto
         text-xs font-medium transition-all duration-200 cursor-pointer
         ${state === 'success'
           ? 'bg-green-50 text-green-600'
           : 'hover:bg-stone-100 text-stone-500 hover:text-stone-700'
         }
-        active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed
+        active:scale-95 [&_svg]:size-auto
       `}
       aria-label={ariaLabel}
     >
@@ -124,7 +126,7 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
         <Icon className="w-3 h-3 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2} />
       )}
       <span className="text-[11px] tracking-wide">{state === 'success' ? 'Done' : label}</span>
-    </button>
+    </Button>
   );
 
   return (

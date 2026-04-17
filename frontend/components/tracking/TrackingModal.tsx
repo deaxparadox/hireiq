@@ -31,6 +31,7 @@ import {
   CalendarClock,
   Orbit
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { TrackingOverviewSkeleton } from './TrackingSkeletons';
@@ -182,9 +183,9 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
           <p className="section-header-subtitle">Activities, reminders & progress</p>
         </div>
         {!embedInPage && (
-          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+          <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         )}
       </header>
 
@@ -202,13 +203,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 const isActive = activeTab === tab.key;
                 const TabIcon = TRACKING_TAB_ICONS[tab.key];
                 return (
-                  <button
+                  <Button
                     key={tab.key}
+                    variant="ghost"
                     type="button"
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight inline-flex items-center gap-1.5 sm:gap-2 transition-[color,background-color,box-shadow,transform] duration-200 ${isActive
+                    className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent transition-[color,background-color,box-shadow,transform] duration-200 [&_svg]:size-auto ${isActive
                         ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
                         : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
                       } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
@@ -219,7 +221,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       strokeWidth={isActive ? 2.25 : 2}
                     />
                     <span className="whitespace-nowrap">{tab.label}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -249,12 +251,12 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
             <div className="flex flex-col items-center gap-3 text-center">
               <AlertCircle className="w-12 h-12 text-destructive" />
               <p className="text-secondary-foreground">{error}</p>
-              <button
+              <Button
                 onClick={fetchSummary}
-                className="px-4 py-2 bg-primary text-white rounded-full hover:bg-primary-hover transition-colors"
+                className="px-4 py-2 bg-primary text-white rounded-full hover:bg-primary-hover"
               >
                 Try Again
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
@@ -488,12 +490,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           Recent activity
                         </span>
                       </div>
-                      <button
+                      <Button
+                        variant="link"
                         onClick={() => setActiveTab('activities')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover transition-colors flex items-center gap-1 font-card"
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover inline-flex items-center gap-1 font-card h-auto p-0 [&_svg]:size-auto"
                       >
                         View all <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
 
                     {summary.recent_activities.length === 0 ? (
@@ -548,12 +551,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           Reminders
                         </span>
                       </div>
-                      <button
+                      <Button
+                        variant="link"
                         onClick={() => setActiveTab('reminders')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover transition-colors flex items-center gap-1 font-card"
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover inline-flex items-center gap-1 font-card h-auto p-0 [&_svg]:size-auto"
                       >
                         Manage <ChevronRight className="w-3.5 h-3.5" />
-                      </button>
+                      </Button>
                     </div>
 
                     {summary.upcoming_reminders.length === 0 ? (

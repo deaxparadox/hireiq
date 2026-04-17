@@ -20,6 +20,7 @@ import {
   ChevronDown,
   AlertCircle
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -289,15 +290,16 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         </div>
 
         <div className="relative">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowFilter(!showFilter)}
-            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-border rounded-lg hover:bg-background transition-all hover:shadow-sm font-card"
+            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-border rounded-lg hover:bg-background hover:shadow-sm font-card h-auto [&_svg]:size-auto"
             style={{ color: 'var(--color-text-secondary)' }}
           >
             <Filter className="w-3.5 h-3.5" />
             {ACTIVITY_TYPE_OPTIONS.find(o => o.value === filterType)?.label || 'All Activities'}
             <ChevronDown className="w-3.5 h-3.5" />
-          </button>
+          </Button>
 
           {showFilter && (
             <>
@@ -307,18 +309,19 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
               />
               <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-border z-20 py-1 animate-dropdownSlideIn">
                 {ACTIVITY_TYPE_OPTIONS.map((option) => (
-                  <button
+                  <Button
                     key={option.value}
+                    variant="ghost"
                     onClick={() => {
                       setFilterType(option.value);
                       setShowFilter(false);
                     }}
-                    className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-background transition-colors font-card ${
+                    className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-background font-card h-auto rounded-none justify-start ${
                       filterType === option.value ? 'bg-accent text-primary' : 'text-secondary-foreground'
                     }`}
                   >
                     {option.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </>
@@ -333,12 +336,13 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         <div className="text-center py-20 rounded-xl border border-red-100 bg-red-50/30">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
-          <button
+          <Button
+            variant="outline"
             onClick={() => fetchActivities(true)}
-            className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 transition-colors"
+            className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
           >
             Try again
-          </button>
+          </Button>
         </div>
       ) : activities.length === 0 ? (
         <div className="flex flex-col items-center text-center py-24 bg-white rounded-xl border border-border shadow-sm">
@@ -423,12 +427,13 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           {/* Load More: Premium Pill Button */}
           {hasMore && (
             <div className="p-6 text-center bg-background/50">
-              <button
+              <Button
+                variant="outline"
                 onClick={loadMore}
-                className="px-6 py-2.5 bg-white border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-secondary-foreground hover:text-primary hover:border-primary-light hover:shadow-md transition-all active:scale-95 font-card"
+                className="px-6 py-2.5 bg-white border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-secondary-foreground hover:text-primary hover:border-primary-light hover:shadow-md active:scale-95 font-card h-auto"
               >
                 Load more activities
-              </button>
+              </Button>
             </div>
           )}
         </div>

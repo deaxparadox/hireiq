@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Building2, Sparkles, Target } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { useCompanySave } from '../../hooks/useCompanySave';
 import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
@@ -165,9 +166,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           <p className="section-header-subtitle">Companies that match your profile and goals.</p>
         </div>
         {!embedInPage && (
-          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+          <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         )}
       </header>
 

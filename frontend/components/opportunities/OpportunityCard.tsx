@@ -8,6 +8,7 @@ import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
+import { Button } from '@/components/ui/button';
 import OpportunityJobsSection from './OpportunityJobsSection';
 import { getTierColorScheme } from './tierTheme';
 import type { OpportunityCardProps, Company } from './types';
@@ -203,17 +204,19 @@ export default function OpportunityCard({
 
       {/* Internal Delete Button - SaaS Grade */}
       {onDelete && (
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm transition-all hover:bg-destructive-light hover:text-destructive group-hover:opacity-100 text-muted-foreground"
+          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm hover:bg-destructive-light hover:text-destructive group-hover:opacity-100 text-muted-foreground"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>
-        </button>
+        </Button>
       )}
 
       {/* Inner white card — all card content lives here */}

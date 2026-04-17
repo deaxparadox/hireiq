@@ -60,14 +60,16 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
     <AuthModalShell isOpen={isOpen} onClose={onClose} backdropClose={!isSuccess}>
             {!isSuccess && (
               <div className="flex items-center justify-end mb-6">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={onClose}
-                  className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 transition-all"
+                  className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 h-auto w-auto [&_svg]:size-auto"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </Button>
               </div>
             )}
 
@@ -119,13 +121,15 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         required
                         autoFocus
                       />
-                      <button
+                      <Button
                         type="button"
+                        variant="ghost"
+                        size="icon"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 rounded-md transition-colors"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:bg-transparent p-1 rounded-md h-auto w-auto [&_svg]:size-auto"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -166,14 +170,14 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
               </form>
             ) : (
               <div className="space-y-4 pt-2">
-                <button
+                <Button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[15px] transition-all shadow-md flex items-center justify-center gap-2"
+                  className="w-full py-4 h-auto bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[15px] shadow-md flex items-center justify-center gap-2 [&_svg]:size-auto"
                 >
                   <CheckCircle2 className="w-5 h-5" />
                   <span>Success</span>
-                </button>
+                </Button>
               </div>
             )}
     </AuthModalShell>

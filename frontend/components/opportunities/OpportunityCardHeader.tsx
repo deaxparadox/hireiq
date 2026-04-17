@@ -9,6 +9,7 @@ import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge'
 import IndustryFitBadge, { type IndustryFitBadgeInput } from './IndustryFitBadge';
 import StatusDropdown from './StatusDropdown';
 import { deriveIndustryDisplay } from './industryTranslator';
+import { Button } from '@/components/ui/button';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
@@ -239,13 +240,15 @@ export default function OpportunityCardHeader({
           // Show disabled heart with tooltip for Tier C companies
           return (
             <div className="relative group flex-shrink-0">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 disabled
                 aria-label="Save available for verified companies"
-                className="p-2 rounded-lg cursor-not-allowed bg-background text-border"
+                className="p-2 rounded-lg cursor-not-allowed bg-background text-border h-auto w-auto [&_svg]:size-auto"
               >
                 <Heart className="w-4 h-4" />
-              </button>
+              </Button>
               {/* Tooltip */}
               <div className="absolute right-0 top-full mt-1 px-2 py-1 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none bg-foreground">
                 Save available for verified companies
@@ -256,12 +259,14 @@ export default function OpportunityCardHeader({
 
         // Show normal save button for verified companies (Tier A/B)
         return (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleSave}
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 p-2 rounded-lg transition-all duration-200 cursor-pointer
+              flex-shrink-0 p-2 rounded-lg cursor-pointer h-auto w-auto [&_svg]:size-auto
               ${isSaving
                 ? 'bg-border-light text-muted-foreground cursor-wait'
                 : isSaved
@@ -275,7 +280,7 @@ export default function OpportunityCardHeader({
             ) : (
               <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
             )}
-          </button>
+          </Button>
         );
       })()}
     </div>

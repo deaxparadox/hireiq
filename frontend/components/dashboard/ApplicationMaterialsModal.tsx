@@ -13,6 +13,7 @@ import {
   type TailoredResumeResponse,
 } from '@/lib/applicationMaterialsApi';
 import { debugError, debugLog } from '@/lib/debugLog';
+import { Button } from '@/components/ui/button';
 
 const SECTION_LABELS: Record<CoverLetterSectionKey, string> = {
   opening: 'Opening',
@@ -274,13 +275,15 @@ export default function ApplicationMaterialsModal({
             </p>
           </div>
 
-          <button
+          <Button
+            variant="outline"
+            size="icon"
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border p-2 text-secondary-foreground transition-colors hover:text-foreground"
+            className="rounded-xl border border-border p-2 text-secondary-foreground hover:text-foreground h-auto w-auto [&_svg]:size-auto"
           >
             <X className="h-5 w-5" />
-          </button>
+          </Button>
         </header>
 
         <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
@@ -288,41 +291,44 @@ export default function ApplicationMaterialsModal({
             {TONES.map((option) => {
               const isActive = tone === option;
               return (
-                <button
+                <Button
                   key={option}
+                  variant={isActive ? 'default' : 'outline'}
                   type="button"
                   onClick={() => setTone(option)}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize transition-colors ${
+                  className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize h-auto ${
                     isActive
                       ? 'bg-primary text-white'
                       : 'border border-border text-secondary-foreground'
                   }`}
                 >
                   {option}
-                </button>
+                </Button>
               );
             })}
           </div>
 
           <div className="flex items-center gap-2">
-            <button
+            <Button
+              variant="outline"
               type="button"
               onClick={handleCopy}
               disabled={!preview}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
             >
               <Copy className="h-4 w-4" />
               Copy
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               type="button"
               onClick={handleDownload}
               disabled={!preview}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
             >
               <Download className="h-4 w-4" />
               Download
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -364,11 +370,12 @@ export default function ApplicationMaterialsModal({
                       <h3 className="text-sm font-semibold text-foreground">
                         {SECTION_LABELS[key]}
                       </h3>
-                      <button
+                      <Button
+                        variant="outline"
                         type="button"
                         onClick={() => handleRegenerateSection(key)}
                         disabled={activeSection !== null}
-                        className="inline-flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-secondary-foreground disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-secondary-foreground h-auto [&_svg]:size-auto"
                       >
                         {activeSection === key ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -376,7 +383,7 @@ export default function ApplicationMaterialsModal({
                           <RefreshCw className="h-3.5 w-3.5" />
                         )}
                         Regenerate
-                      </button>
+                      </Button>
                     </div>
 
                     <textarea
@@ -404,24 +411,26 @@ export default function ApplicationMaterialsModal({
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
+                    <Button
+                      variant="outline"
                       type="button"
                       onClick={handleCopyResume}
                       disabled={!resumeData?.rendered_html}
-                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
                     >
                       <Copy className="h-4 w-4" />
                       Copy
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="outline"
                       type="button"
                       onClick={handleDownloadResumePdf}
                       disabled={!resumeData?.rendered_html}
-                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
                     >
                       <Download className="h-4 w-4" />
                       Download PDF
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

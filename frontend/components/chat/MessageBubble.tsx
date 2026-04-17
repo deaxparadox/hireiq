@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Copy, Pencil, Check, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import OpportunityCard from '../opportunities/OpportunityCard';
@@ -49,16 +50,17 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       }
       const suggestion = match[1];
       parts.push(
-        <button
+        <Button
+          variant="link"
           key={`suggestion-${match.index}`}
           onClick={() => onSendMessage?.(suggestion)}
-          className="inline text-primary hover:text-primary-hover
+          className="inline h-auto p-0 gap-0 rounded-none text-primary hover:text-primary-hover
             underline decoration-primary-light hover:decoration-primary
-            decoration-1 underline-offset-2
-            transition-colors duration-150 cursor-pointer"
+            decoration-1 underline-offset-2 whitespace-normal
+            transition-colors duration-150 cursor-pointer text-inherit font-inherit"
         >
           {suggestion}
-        </button>
+        </Button>
       );
       lastIndex = match.index + match[0].length;
     }
@@ -93,30 +95,33 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   autoFocus
                 />
                 <div className="flex items-center gap-2 mt-2">
-                  <button
+                  <Button
+                    size="sm"
                     onClick={() => {
                       if (editContent.trim() && editContent.trim() !== message.content) {
                         onEditMessage?.(message.id, editContent.trim());
                       }
                       setIsEditing(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-white rounded-full text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                    className="rounded-full text-xs px-3 py-1.5 h-auto text-white hover:opacity-90 cursor-pointer [&_svg]:size-auto"
                     style={{ backgroundColor: 'var(--landing-cta-bg)' }}
                   >
                     <Check className="w-3.5 h-3.5" />
                     Save
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setEditContent(message.content);
                       setIsEditing(false);
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-card text-secondary-foreground
-                      rounded-lg text-xs font-medium hover:bg-background border border-border transition-colors cursor-pointer"
+                    className="rounded-lg text-xs px-3 py-1.5 h-auto bg-card text-secondary-foreground
+                      hover:bg-background cursor-pointer [&_svg]:size-auto"
                   >
                     <X className="w-3.5 h-3.5" />
                     Cancel
-                  </button>
+                  </Button>
                 </div>
               </div>
             ) : (
@@ -134,26 +139,30 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             {/* User actions — small icons under the bubble */}
             {!isEditing && (
               <div className="flex items-center gap-0.5 mt-1 mr-0.5 opacity-0 group-hover/user:opacity-100 transition-opacity">
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={async () => {
                     await navigator.clipboard.writeText(message.content);
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="p-1 rounded-md hover:bg-black/5 transition-colors cursor-pointer"
+                  className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto"
                   style={{ color: 'var(--landing-text-muted)' }}
                   title="Copy"
                 >
                   {copied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
-                </button>
-                <button
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsEditing(true)}
-                  className="p-1 rounded-md hover:bg-black/5 transition-colors cursor-pointer"
+                  className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto"
                   style={{ color: 'var(--landing-text-muted)' }}
                   title="Edit"
                 >
                   <Pencil className="w-3 h-3" />
-                </button>
+                </Button>
               </div>
             )}
           </div>

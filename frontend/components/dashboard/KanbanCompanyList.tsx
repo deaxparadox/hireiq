@@ -8,6 +8,7 @@ import { mapSavedCompanyToOpportunity, type SavedCompany } from '../opportunitie
 import { isViewJobsDisabled } from '../opportunities/TierBadge';
 import type { InlineJob } from './InlineJobCard';
 import type { MatchingJob } from '../opportunities/types';
+import { Button } from '@/components/ui/button';
 
 /**
  * Maps a saved MatchingJob (from tiering service) to InlineJob format (for display).
@@ -116,7 +117,7 @@ export default function KanbanCompanyList({
           <h2 className="text-[14px] font-medium leading-none" style={{ color: 'var(--landing-text)' }}>Prospects</h2>
           <div className="flex items-center gap-2">
             {companies.length > 0 && (
-              <button onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 transition-opacity" style={{ color: 'var(--landing-text-muted)' }} title="Remove all">Clear all</button>
+              <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0" style={{ color: 'var(--landing-text-muted)' }} title="Remove all">Clear all</Button>
             )}
             <span className="text-[14px] tabular-nums" style={{ color: 'var(--landing-text-muted)' }}>{companies.length}</span>
           </div>

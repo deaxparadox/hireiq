@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // No longer persisted to profile (soft skills removed in 012 schema); assessment still runs for display
 interface PowerSkillsAssessmentProps {
@@ -337,57 +338,61 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
 
         <div className="space-y-3">
           {question.options.map((option) => (
-            <button
+            <Button
               key={option.value}
+              variant="outline"
               onClick={() => handleAnswer(option.value)}
-              className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all duration-200 ${
+              className={`w-full text-left justify-start px-4 py-3 rounded-lg border-2 h-auto cursor-pointer ${
                 answers[question.id] === option.value
                   ? 'border-primary bg-accent text-primary'
                   : 'border-border hover:border-primary-light hover:bg-background'
               }`}
             >
               <span className="text-sm">{option.label}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Navigation */}
       <div className="flex items-center justify-between mt-8 pt-4 border-t border-border">
-        <button
+        <Button
+          variant="ghost"
           onClick={onCancel}
-          className="px-4 py-2 text-sm text-secondary-foreground hover:text-foreground"
->
+          className="px-4 py-2 text-sm text-secondary-foreground hover:text-foreground h-auto"
+        >
           Cancel
-        </button>
+        </Button>
 
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="ghost"
             onClick={handlePrevious}
             disabled={currentQuestion === 0}
-            className="flex items-center gap-1 px-4 py-2 text-sm text-secondary-foreground hover:text-foreground disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 px-4 py-2 text-sm text-secondary-foreground hover:text-foreground h-auto [&_svg]:size-auto"
           >
             <ArrowLeft className="w-4 h-4" />
             Previous
-          </button>
+          </Button>
 
           {isLastQuestion ? (
-            <button
+            <Button
               onClick={handleComplete}
               disabled={!allAnswered}
-              className="px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover h-auto"
             >
               Complete
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              variant="ghost"
               onClick={handleNext}
               disabled={!currentAnswered}
-              className="flex items-center gap-1 px-4 py-2 text-sm text-primary hover:text-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-4 py-2 text-sm text-primary hover:text-primary-hover h-auto [&_svg]:size-auto"
             >
               Next
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </Button>
           )}
         </div>
       </div>

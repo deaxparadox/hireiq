@@ -2,6 +2,7 @@
 // Mercor-inspired resume tab with structured sections for companies to find candidates
 
 import React from 'react';
+import { Button } from '@/components/ui/button';
 import {
   Plus,
   Trash2,
@@ -437,11 +438,12 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => void downloadRawCv()}
                     disabled={isDownloadingRawCv}
-                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-bold text-secondary-foreground transition-all hover:bg-background active:scale-95 disabled:opacity-60 shadow-sm border border-border"
+                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm [&_svg]:size-auto"
                   >
                     {isDownloadingRawCv ? (
                       <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -449,36 +451,39 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                       <Download className="h-3.5 w-3.5" />
                     )}
                     Download PDF
-                  </button>
+                  </Button>
                 </div>
               </div>
               
               <div className="flex items-center justify-between border-t bg-background/50 px-5 py-3 md:px-6 border-border-light">
                 <div className="flex gap-3">
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => setShowRawCvPreview(!showRawCvPreview)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground transition-all hover:bg-background active:scale-95 shadow-sm border border-border"
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
                   >
                     {showRawCvPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     {showRawCvPreview ? 'Hide Preview' : 'View Document'}
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground transition-all hover:bg-background active:scale-95 shadow-sm border border-border"
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
                   >
                     <FileUp className="h-4 w-4 text-primary" />
                     Upload New
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
+                    variant="outline"
                     onClick={() => void downloadRawCv()}
-                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground transition-all hover:bg-background active:scale-95 shadow-sm border border-border"
+                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
                   >
                     <Download className="h-4 w-4" />
                     Download
-                  </button>
+                  </Button>
                 </div>
                 
                 {uploadStatus === 'uploading' && (
@@ -527,13 +532,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 <div>
                   <p className="text-[15px] font-bold text-red-600">Could not parse this file</p>
                   <p className="text-[13px] text-muted-foreground mt-1 mb-4">{uploadMessage}</p>
-                  <button
+                  <Button
                     type="button"
+                    variant="link"
                     onClick={() => resetCvUploadUi()}
-                    className="text-sm font-bold text-primary hover:underline"
+                    className="text-sm font-bold text-primary hover:underline h-auto p-0"
                   >
                     Try again
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <div>
@@ -543,13 +549,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <p className="text-[13px] text-muted-foreground mt-1 mb-6">
                     Support for PDF and DOCX files up to 5MB
                   </p>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-md hover:bg-primary-hover transition-all"
+                    className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-md hover:bg-primary-hover h-auto"
                   >
                     Choose file
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -578,9 +584,9 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <FileText className="h-4 w-4" />
                   <span className="text-[11px] font-bold uppercase tracking-wider">Document Reader</span>
                 </div>
-                <button onClick={() => setShowRawCvPreview(false)} className="hover:opacity-80 text-muted-foreground">
+                <Button variant="ghost" size="icon" onClick={() => setShowRawCvPreview(false)} className="hover:opacity-80 text-muted-foreground h-auto w-auto p-1 [&_svg]:size-auto">
                   <X className="h-4 w-4" />
-                </button>
+                </Button>
               </div>
               <div className="relative max-h-[500px] overflow-y-auto p-8 md:p-10">
                 <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-foreground whitespace-pre-wrap">
@@ -619,13 +625,15 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 <div className="text-sm font-medium text-secondary-foreground">
                   {edu.degree && edu.school ? `${edu.degree} from ${edu.school}` : 'New Education'}
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => removeEducation(edu.id)}
-                  className="text-destructive hover:text-destructive p-1"
+                  className="text-destructive hover:text-destructive p-1 h-auto w-auto [&_svg]:size-auto"
                   title="Remove"
                 >
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
@@ -705,13 +713,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
             </div>
           ))}
-          <button
+          <Button
+            variant="ghost"
             onClick={addEducation}
-            className="flex items-center gap-2 text-primary hover:text-primary-hover font-medium text-sm"
+            className="flex items-center gap-2 text-primary hover:text-primary-hover hover:bg-transparent font-medium text-sm h-auto p-0 [&_svg]:size-auto"
           >
             <Plus className="w-4 h-4" />
             Add Education
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -725,13 +734,15 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 <div className="text-sm font-medium text-secondary-foreground">
                   {work.role && work.company ? `${work.role} at ${work.company}` : 'New Experience'}
                 </div>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => removeWorkExperience(work.id)}
-                  className="text-destructive hover:text-destructive p-1"
+                  className="text-destructive hover:text-destructive p-1 h-auto w-auto [&_svg]:size-auto"
                   title="Remove"
                 >
                   <Trash2 className="w-4 h-4" />
-                </button>
+                </Button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
@@ -810,13 +821,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
             </div>
           ))}
-          <button
+          <Button
+            variant="ghost"
             onClick={addWorkExperience}
-            className="flex items-center gap-2 text-primary hover:text-primary-hover font-medium text-sm"
+            className="flex items-center gap-2 text-primary hover:text-primary-hover hover:bg-transparent font-medium text-sm h-auto p-0 [&_svg]:size-auto"
           >
             <Plus className="w-4 h-4" />
             Add Work Experience
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -834,22 +846,25 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 onChange={(e) => updateQuantifiedAchievement(index, e.target.value)}
                 placeholder="Achievement with numbers or impact"
               />
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => removeQuantifiedAchievement(index)}
-                className="text-destructive hover:text-destructive p-2"
+                className="text-destructive hover:text-destructive p-2 h-auto w-auto [&_svg]:size-auto"
                 title="Remove"
               >
                 <Trash2 className="w-4 h-4" />
-              </button>
+              </Button>
             </div>
           ))}
-          <button
+          <Button
+            variant="ghost"
             onClick={addQuantifiedAchievement}
-            className="flex items-center gap-2 text-primary hover:text-primary-hover font-medium text-sm"
+            className="flex items-center gap-2 text-primary hover:text-primary-hover hover:bg-transparent font-medium text-sm h-auto p-0 [&_svg]:size-auto"
           >
             <Plus className="w-4 h-4" />
             Add achievement
-          </button>
+          </Button>
         </div>
       </div>
 

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { X, Check, Gift, Loader2, CreditCard } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useSearchParams } from 'next/navigation';
 import { ApiError } from '@/lib/apiClient';
 import { BillingPlan, createBillingPortalSession, createCheckoutSession, getBillingStatus, type BillingStatus } from '@/lib/billingApi';
@@ -122,13 +123,15 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
               Choose the plan that fits your goals. Upgrade anytime.
             </p>
           </div>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={onClose}
             aria-label="Close"
-            className="shrink-0 p-2.5 rounded-xl text-muted-foreground cursor-pointer hover:text-foreground hover:bg-border-light transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="shrink-0 p-2.5 rounded-xl text-muted-foreground cursor-pointer hover:text-foreground hover:bg-border-light h-auto w-auto [&_svg]:size-auto"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
-          </button>
+          </Button>
         </div>
       </div>
       )}
@@ -172,7 +175,8 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
             )}
           </div>
 
-          <button
+          <Button
+            variant="outline"
             type="button"
             onClick={async () => {
               try {
@@ -187,11 +191,11 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                 setActiveAction(null);
               }
             }}
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border text-sm font-medium text-foreground bg-background hover:border-primary/40 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-border text-sm font-medium text-foreground bg-background hover:border-primary/40 h-auto [&_svg]:size-auto"
           >
             {activeAction === 'portal' ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
             Manage Billing
-          </button>
+          </Button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
@@ -257,7 +261,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                       </ul>
                     </div>
 
-                    <button
+                    <Button
                       type="button"
                       onClick={async () => {
                         try {
@@ -274,10 +278,10 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                         }
                       }}
                       disabled={activeAction !== null}
-                      className="w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 bg-primary text-white hover:opacity-90 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 shadow-sm cursor-pointer disabled:opacity-60"
                     >
                       {activeAction === plan.id ? 'Opening checkout...' : `Choose ${plan.name}`}
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}

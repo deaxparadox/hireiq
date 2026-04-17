@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState } from 'react';
 import { ArrowUp, Mic } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface ChatInputProps {
   value: string;
@@ -83,7 +84,8 @@ const ChatInput: React.FC<ChatInputProps> = ({
         <div className="flex items-center gap-2">
           <div className="relative flex items-center">
             {/* Talk to Akira Button */}
-            <button
+            <Button
+              variant="ghost"
               onClick={() => {
                 setDismissVoiceTip(true);
                 onVoiceClick?.();
@@ -92,10 +94,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
               className={`
                 flex-shrink-0 rounded-full cursor-pointer
                 transition-all duration-300 ease-out
-                transform active:scale-95
+                active:scale-95 h-auto w-auto
                 ${isLarge ? 'p-3' : 'p-2.5'}
                 bg-black/5 hover:bg-primary-light hover:text-primary
-                text-muted-foreground hover:shadow-md
+                text-muted-foreground hover:shadow-md [&_svg]:size-auto
               `}
               aria-label="Talk to Akira"
             >
@@ -105,7 +107,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                   ${isLarge ? 'w-5 h-5' : 'w-4 h-4'}
                 `}
               />
-            </button>
+            </Button>
 
             {/* Persistent SaaS-Grade Callout */}
             <div className={`
@@ -123,18 +125,20 @@ const ChatInput: React.FC<ChatInputProps> = ({
           </div>
 
           {/* Enhanced Send Button with micro-interactions */}
-          <button
+          <Button
+            variant="ghost"
             onClick={onSend}
             disabled={disabled || !hasContent}
             className={`
               flex-shrink-0 rounded-full cursor-pointer
               transition-all duration-300 ease-out
-              transform active:scale-95
+              active:scale-95 h-auto w-auto
               ${isLarge ? 'p-3' : 'p-2.5'}
               ${hasContent && !disabled
                 ? 'send-button-upward hover:shadow-lg hover:-translate-y-0.5'
                 : 'send-button-upward-inactive cursor-default'
               }
+              [&_svg]:size-auto
             `}
             title="Send message (Enter)"
             aria-label="Send message"
@@ -146,7 +150,7 @@ const ChatInput: React.FC<ChatInputProps> = ({
                 ${hasContent && !disabled ? 'stroke-[2.5]' : 'stroke-2'}
               `}
             />
-          </button>
+          </Button>
         </div>
       </div>
 

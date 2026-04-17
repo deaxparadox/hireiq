@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { Check, Globe, Search } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useSettings } from '@/contexts/SettingsContext';
 import SettingsLayout from './SettingsLayout';
 
@@ -125,10 +126,11 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {filteredLanguages.map((lang) => (
-              <button
+              <Button
                 key={lang.code}
+                variant="outline"
                 onClick={() => handleSelectLanguage(lang.code)}
-                className={`flex items-center gap-4 p-4 rounded-xl border transition-all text-left cursor-pointer ${
+                className={`flex items-center gap-4 p-4 rounded-xl border h-auto text-left cursor-pointer justify-start [&_svg]:size-auto ${
                   settings.language === lang.code
                     ? 'border-primary bg-accent'
                     : 'border-gray-200 bg-white hover:border-gray-300'
@@ -144,7 +146,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
                 {settings.language === lang.code && (
                   <Check className="w-5 h-5 text-primary" />
                 )}
-              </button>
+              </Button>
             ))}
           </div>
         )}

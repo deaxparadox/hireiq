@@ -20,6 +20,7 @@ import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import type { SavedCompany } from '../opportunities/mappers';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
+import { Button } from '@/components/ui/button';
 
 // Company status type for Phase 1 tracking (flow: interested → contacted → applied → ...)
 type CompanyStatus = 'interested' | 'contacted' | 'applied' | 'interviewing' | 'offer' | 'rejected' | 'withdrawn' | 'accepted';
@@ -733,9 +734,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
             </>
           )}
           {!embedInPage && (
-            <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+            <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
               <X className="w-5 h-5" strokeWidth={1.5} />
-            </button>
+            </Button>
           )}
         </div>
       </header>
@@ -774,14 +775,15 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                   count={interestedCompanies.length}
                   action={
                     interestedCompanies.length > 0 ? (
-                      <button
+                      <Button
+                        variant="ghost"
                         onClick={openClearAllConfirm}
-                        className="text-[10px] font-medium hover:opacity-80 transition-opacity"
+                        className="text-[10px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0"
                         style={{ color: 'var(--landing-text-muted)' }}
                         title="Remove all"
                       >
                         Clear all
-                      </button>
+                      </Button>
                     ) : null
                   }
                 >
@@ -825,27 +827,29 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                     }
                     action={
                       selectedContactForEmail ? (
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           onClick={handleCloseEmailDraft}
-                          className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 transition-opacity"
+                          className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 [&_svg]:size-auto"
                           style={{ color: 'var(--landing-text-muted)' }}
                           title="Back to Connect"
                         >
                           <ChevronLeft className="h-4 w-4" strokeWidth={2} aria-hidden />
                           Back
-                        </button>
+                        </Button>
                       ) : (
-                        <button
+                        <Button
+                          variant="ghost"
                           type="button"
                           onClick={clearNetworkingGuidance}
-                          className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 transition-opacity"
+                          className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 [&_svg]:size-auto"
                           style={{ color: 'var(--landing-text-muted)' }}
                           title="Close Connect and return to prospects"
                         >
                           <PanelLeftClose className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
                           Close
-                        </button>
+                        </Button>
                       )
                     }
                   >

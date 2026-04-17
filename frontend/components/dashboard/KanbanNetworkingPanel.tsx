@@ -7,6 +7,7 @@ import type { InlineJob } from './InlineJobCard';
 import { debugError } from '../../lib/debugLog';
 import { SuggestedContacts, Contact } from '../contacts';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
+import { Button } from '@/components/ui/button';
 
 // Extract domain from website URL (e.g., "https://synthesia.io" -> "synthesia.io")
 function extractDomain(websiteUrl?: string): string | undefined {
@@ -134,7 +135,7 @@ Best regards`;
         <div className="flex items-center justify-between shrink-0 pb-3">
           <h2 className="text-[13px] font-medium leading-none text-foreground">Connect</h2>
           {networkingGuidance.length > 0 && (
-            <button onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 transition-opacity" style={{ color: 'var(--landing-text-muted)' }} title="Clear">Clear</button>
+            <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0" style={{ color: 'var(--landing-text-muted)' }} title="Clear">Clear</Button>
           )}
         </div>
       )}
@@ -183,12 +184,13 @@ Best regards`;
           ) : connectEngageError ? (
             <div className="text-center py-12 text-red-500">
               <p className="text-sm">{connectEngageError}</p>
-              <button
+              <Button
+                variant="link"
                 onClick={onRetry}
-                className="text-xs text-primary hover:text-primary-hover mt-2 underline"
+                className="text-xs text-primary hover:text-primary-hover mt-2 underline h-auto p-0"
               >
                 Try again
-              </button>
+              </Button>
             </div>
           ) : networkingGuidance.length > 0 ? (
             <>
@@ -208,13 +210,15 @@ Best regards`;
                           {guidance.company} · {guidance.industry}
                         </p>
                       </div>
-                      <button
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => onRemove(guidance.job_id)}
-                        className="text-xs p-1 transition-colors hover:text-red-600 text-muted-foreground"
+                        className="text-xs p-1 hover:text-red-600 text-muted-foreground hover:bg-transparent h-auto w-auto"
                         title="Remove"
                       >
                         ✕
-                      </button>
+                      </Button>
                     </div>
                   </div>
 
@@ -241,10 +245,11 @@ Best regards`;
                                 <div className="text-sm text-gray-800 font-medium mb-2">
                                   {connection}
                                 </div>
-                                <button
+                                <Button
+                                  variant="outline"
                                   onClick={() => copyToClipboard(message, copyId)}
                                   aria-label="Copy to clipboard"
-                                  className="flex items-center gap-1.5 text-xs text-green-700 hover:text-green-800 bg-white px-2 py-1 rounded border border-green-200 hover:bg-green-50 transition-colors"
+                                  className="flex items-center gap-1.5 text-xs text-green-700 hover:text-green-800 bg-white px-2 py-1 rounded border-green-200 hover:bg-green-50 h-auto [&_svg]:size-auto"
                                 >
                                   {copiedId === copyId ? (
                                     <>
@@ -257,7 +262,7 @@ Best regards`;
                                       <span>Copy LinkedIn Message</span>
                                     </>
                                   )}
-                                </button>
+                                </Button>
                               </div>
                             );
                           })}
@@ -310,14 +315,15 @@ Best regards`;
                     {guidance.networking_guidance.connection_strategies &&
                      guidance.networking_guidance.connection_strategies.length > 0 && (
                       <div className="border-t border-border pt-3">
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={() => onToggleTips(guidance.job_id)}
-                          className="flex items-center justify-between w-full text-xs font-medium transition-colors"
+                          className="flex items-center justify-between w-full text-xs font-medium h-auto p-0 hover:bg-transparent"
                           style={{ color: 'var(--color-text-secondary)' }}
                         >
                           <span className="flex items-center gap-1.5">💡 Tips & strategies</span>
                           <span className="text-muted-foreground">{expandedTips.has(guidance.job_id) ? '−' : '+'}</span>
-                        </button>
+                        </Button>
                         {expandedTips.has(guidance.job_id) && (
                           <div className="mt-2 space-y-1">
                             {guidance.networking_guidance.connection_strategies.map((tip, index) => (

@@ -41,6 +41,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -234,25 +235,25 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               }}
             />
 
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={handleMatchesNavigation}
-              className={`${navItemClass(activeNav === 'discover')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
+              className={`${navItemClass(activeNav === 'discover')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
               style={navItemStyle(activeNav === 'discover')}
             >
               <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
               <span className={navLabelClass}>Matches</span>
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={() => onNewChat?.()}
-              className={`${navItemClass(activeNav === 'home')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
+              className={`${navItemClass(activeNav === 'home')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
               style={navItemStyle(activeNav === 'home')}
             >
               <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
               <span className={navLabelClass}>Explore</span>
-            </button>
+            </Button>
 
             <Link
               href="/app/pipeline"
@@ -306,9 +307,11 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           <div className="py-4 flex flex-col items-center gap-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   aria-label="Account menu"
-                  className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
+                  className="rounded-full cursor-pointer overflow-hidden border hover:bg-transparent hover:opacity-90 [&_svg]:size-auto"
                   style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
                 >
                   {user ? (
@@ -318,7 +321,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
                   ) : (
                     <User className="w-5 h-5" strokeWidth={1.5} style={{ color: 'var(--landing-text-muted)' }} />
                   )}
-                </button>
+                </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent side="right" align="end" className="w-56">
                 {/* Header */}

@@ -4,6 +4,7 @@
 
 import React, { useState } from 'react';
 import { Search, ChevronDown, ChevronUp, BookOpen, Video, MessageCircle, Mail, HelpCircle, Briefcase, User, Shield } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import SettingsLayout from './SettingsLayout';
 
 interface HelpModalProps {
@@ -102,13 +103,14 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
           { icon: MessageCircle, label: 'Live Chat' },
           { icon: Mail, label: 'Email Us' },
         ].map((item) => (
-          <button
+          <Button
             key={item.label}
-            className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-primary-light hover:bg-accent transition-all text-left cursor-pointer"
+            variant="outline"
+            className="flex items-center gap-3 w-full p-3 rounded-lg border border-gray-200 hover:border-primary-light hover:bg-accent h-auto text-left cursor-pointer justify-start [&_svg]:size-auto"
           >
             <item.icon className="w-4 h-4 text-primary" />
             <span className="text-sm font-medium text-gray-700">{item.label}</span>
-          </button>
+          </Button>
         ))}
       </div>
     </>
@@ -142,9 +144,10 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
               key={index}
               className="rounded-xl border border-gray-200 bg-white overflow-hidden"
             >
-              <button
+              <Button
+                variant="ghost"
                 onClick={() => setExpandedFAQ(expandedFAQ === index ? null : index)}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-gray-50 h-auto rounded-none cursor-pointer [&_svg]:size-auto"
               >
                 <div>
                   <span className="text-xs text-primary font-medium">{faq.category}</span>
@@ -155,7 +158,7 @@ const HelpModal: React.FC<HelpModalProps> = ({ isOpen, onClose, embedInPage, bac
                 ) : (
                   <ChevronDown className="w-5 h-5 text-gray-400 flex-shrink-0" />
                 )}
-              </button>
+              </Button>
               {expandedFAQ === index && (
                 <div className="px-5 py-4 bg-gray-50 border-t border-gray-100">
                   <p className="text-sm text-gray-600 leading-relaxed">{faq.answer}</p>

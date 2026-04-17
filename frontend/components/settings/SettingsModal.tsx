@@ -5,6 +5,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bell, Palette, Shield, Download, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
@@ -129,17 +130,18 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
             </p>
             <div className="grid grid-cols-3 gap-3">
               {['light', 'dark', 'system'].map((theme) => (
-                <button
+                <Button
                   key={theme}
+                  variant="outline"
                   onClick={() => handleSettingChange('theme', theme)}
-                  className={`p-4 rounded-lg border-2 text-sm font-medium transition-colors ${
+                  className={`p-4 rounded-lg border-2 text-sm font-medium h-auto ${
                     settings.theme === theme
                       ? 'border-primary bg-accent text-primary'
                       : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
                   }`}
                 >
                   {theme.charAt(0).toUpperCase() + theme.slice(1)}
-                </button>
+                </Button>
               ))}
             </div>
             <p className="text-xs text-gray-400 mt-4">
@@ -200,23 +202,24 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               <p className="text-sm text-gray-500 mb-4">
                 Download a copy of all your data including profile, conversations, and saved companies.
               </p>
-              <button
+              <Button
+                variant="secondary"
                 onClick={handleExportData}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg h-auto [&_svg]:size-auto"
               >
                 <Download className="w-4 h-4" />
                 Export My Data
-              </button>
+              </Button>
             </div>
           </>
         )}
       </div>
 
       {/* Save FAB */}
-      <button
+      <Button
         onClick={handleSave}
         disabled={isSaving}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-primary-hover text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+        className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-primary-hover text-white rounded-full shadow-lg flex items-center justify-center z-50 [&_svg]:size-auto"
         title="Save Settings"
       >
         {isSaving ? (
@@ -224,7 +227,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
         ) : (
           <Check className="w-6 h-6" />
         )}
-      </button>
+      </Button>
     </SettingsLayout>
   );
 };

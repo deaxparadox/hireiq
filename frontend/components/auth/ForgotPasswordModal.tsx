@@ -42,14 +42,15 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
   return (
     <AuthModalShell isOpen={isOpen} onClose={onClose}>
             {onBackToLogin && !isSent && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={onBackToLogin}
-                className="flex items-center cursor-pointer gap-1.5 text-gray-400 hover:text-gray-900 transition-colors text-sm font-semibold group mb-6"
+                className="flex items-center cursor-pointer gap-1.5 text-gray-400 hover:text-gray-900 hover:bg-transparent text-sm font-semibold group mb-6 h-auto p-0 [&_svg]:size-auto"
               >
                 <ChevronLeft className="w-4 h-4  transition-transform group-hover:-translate-x-0.5" />
                 <span>Back to sign in</span>
-              </button>
+              </Button>
             )}
 
             <div className="mb-8 flex items-start justify-between">
@@ -63,14 +64,16 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                     : 'Enter your email address and we\'ll send you a secure link to reset your password.'}
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 transition-all shrink-0"
+                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 shrink-0 h-auto w-auto [&_svg]:size-auto"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             {error && (
@@ -127,12 +130,13 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 </Button>
                 <div className="text-center pt-2">
                   <span className="text-sm text-gray-400 font-medium">Didn't get the email? </span>
-                  <button
+                  <Button
+                    variant="link"
                     onClick={() => { setIsSent(false); clearError(); }}
-                    className="text-sm font-bold text-primary hover:underline underline-offset-4 decoration-2 cursor-pointer"
+                    className="text-sm font-bold text-primary hover:underline underline-offset-4 decoration-2 cursor-pointer h-auto p-0"
                   >
                     Try another address
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

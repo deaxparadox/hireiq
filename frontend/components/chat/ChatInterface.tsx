@@ -17,6 +17,7 @@ import TypingIndicator from './TypingIndicator';
 import { Spinner } from '../custom-ui/ios-spinner';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -379,13 +380,14 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                       }`}
                     >
                       <span className="landing-hint-try mr-2.5">Try</span>
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         onClick={() => setInputValue(prompt)}
-                        className="text-[16px] font-medium leading-5 hover:text-primary transition-colors cursor-pointer whitespace-nowrap text-secondary-foreground"
+                        className="h-auto p-0 rounded-none text-[16px] font-medium leading-5 hover:bg-transparent hover:text-primary transition-colors cursor-pointer whitespace-nowrap text-secondary-foreground"
                       >
                         &ldquo;{prompt}&rdquo;
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -408,13 +410,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                   Akira Voice Session
                 </span>
-                <button
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsVoiceOpen(false)}
-                  className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                  className="h-auto w-auto p-1 hover:bg-black/5 rounded-full [&_svg]:size-auto"
                   aria-label="Close"
                 >
                   <X className="w-4 h-4 text-muted-foreground" />
-                </button>
+                </Button>
               </div>
 
               <div className="w-full h-full min-h-[300px]">

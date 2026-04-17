@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import { MapPin, ExternalLink, ChevronDown, ChevronUp, Briefcase, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export interface InlineJob {
   id: string;
@@ -141,9 +142,10 @@ export default function InlineJobCard({
       {/* Expandable Details */}
       {hasDetails && (
         <div className="ml-8 mt-1.5">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline transition-all"
+            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent h-auto p-0 [&_svg]:size-auto"
           >
             {isExpanded ? (
               <>
@@ -156,7 +158,7 @@ export default function InlineJobCard({
                 <span>Why it matches</span>
               </>
             )}
-          </button>
+          </Button>
  
           {isExpanded && (
             <div className="mt-2 space-y-2.5 text-[12px] text-gray-600 bg-gray-50/80 border border-gray-100 p-2.5 rounded-xl">
@@ -185,26 +187,28 @@ export default function InlineJobCard({
       {/* CTAs */}
       <div className="mt-4 ml-8 flex items-center gap-2">
         {isApplied ? (
-          <button
+          <Button
+            variant="outline"
             onClick={() => onApplyTrack(job)}
-            className="flex-1 text-[12px] bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 transition-colors font-bold shadow-sm"
+            className="flex-1 text-[12px] bg-emerald-50 border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 font-bold shadow-sm h-auto"
           >
             Track
-          </button>
+          </Button>
         ) : (
           <>
-            <button
+            <Button
+              variant="outline"
               onClick={() => onConnectFirst(job)}
-              className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors font-bold shadow-sm"
+              className="flex-1 text-[12px] bg-white border-gray-200 text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-50 font-bold shadow-sm h-auto"
             >
               Connect First
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => onApplyTrack(job)}
-              className="flex-1 text-[12px] bg-primary text-white px-3 py-2 rounded-xl hover:opacity-90 transition-colors font-bold shadow-md"
+              className="flex-1 text-[12px] bg-primary text-white px-3 py-2 rounded-xl hover:opacity-90 font-bold shadow-md h-auto"
             >
               Apply & Track
-            </button>
+            </Button>
           </>
         )}
       </div>

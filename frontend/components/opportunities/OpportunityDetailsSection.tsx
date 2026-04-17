@@ -5,6 +5,7 @@
 import React from 'react';
 import { ChevronDown, ChevronUp, ArrowRight, Users } from 'lucide-react';
 import type { OpportunityDetailsSectionProps, Company } from './types';
+import { Button } from '@/components/ui/button';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
@@ -76,16 +77,17 @@ export default function OpportunityDetailsSection({
         </div>
 
         {/* Button */}
-        <button
+        <Button
+          variant="outline"
           onClick={(e) => {
             e.stopPropagation();
             onToggle();
           }}
           className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-white
-    shadow-sm hover:shadow transition-all duration-200 group z-10 font-card tracking-[0.04em]
+    shadow-sm hover:shadow group z-10 font-card tracking-[0.04em] h-auto cursor-pointer [&_svg]:size-auto
     ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
         >
-          <span className="font-medium group-hover:text-primary transition-colors cursor-pointer text-secondary-foreground">
+          <span className="font-medium group-hover:text-primary transition-colors text-secondary-foreground">
             {isExpanded ? 'Less' : 'View Insights'}
           </span>
 
@@ -95,7 +97,7 @@ export default function OpportunityDetailsSection({
       ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
             strokeWidth={2}
           />
-        </button>
+        </Button>
       </div>
 
       {/* Expanded content */}
