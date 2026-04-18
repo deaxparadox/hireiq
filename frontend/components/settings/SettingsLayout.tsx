@@ -64,7 +64,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
     <div className={wrapperClass}>
       {!hideHeader && (
         <>
-          <div className="px-6 py-4 border-b border-gray-200 bg-white">
+          <div className="px-6 py-4 border-b border-border bg-card">
             <div className="flex items-center gap-4">
               {embedInPage && (
                 <Button
@@ -72,27 +72,27 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
                   size="icon"
                   onClick={handleBack}
                   aria-label="Back"
-                  className="h-auto w-auto p-2 hover:bg-gray-100 rounded-lg cursor-pointer [&_svg]:size-auto"
+                  className="h-auto w-auto p-2 hover:bg-muted rounded-lg cursor-pointer [&_svg]:size-auto"
                 >
-                  <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                  <ArrowLeft className="w-5 h-5 text-muted-foreground hover:text-secondary-foreground" />
                 </Button>
               )}
-              <h1 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>{title}</h1>
+              <h1 className="flex-1 text-2xl font-bold text-foreground font-serif">{title}</h1>
               {!embedInPage && (
                 <Button
                   variant="ghost"
                   size="icon"
                   onClick={onClose}
                   aria-label="Close"
-                  className="h-auto w-auto p-2 hover:bg-gray-100 rounded-lg cursor-pointer [&_svg]:size-auto"
+                  className="h-auto w-auto p-2 hover:bg-muted rounded-lg cursor-pointer [&_svg]:size-auto"
                 >
-                  <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+                  <X className="w-6 h-6 text-muted-foreground hover:text-secondary-foreground" />
                 </Button>
               )}
             </div>
           </div>
 
-          <div className="border-b border-gray-200 bg-white">
+          <div className="border-b border-border bg-card">
             <nav className="flex px-6 gap-8">
               {tabs.map((tab) => (
                 <Button
@@ -101,7 +101,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
                   className={`py-4 text-sm cursor-pointer font-medium border-b-2 rounded-none h-auto px-0 flex items-center gap-2 hover:bg-transparent [&_svg]:size-auto ${
                     activeTab === tab.key
                       ? 'border-primary text-primary'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
+                      : 'border-transparent text-muted-foreground hover:text-secondary-foreground'
                   }`}
                   onClick={() => onTabChange(tab.key)}
                 >
@@ -116,7 +116,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
 
       <div className="flex-1 flex overflow-hidden">
         <div className="w-72 flex-shrink-0 p-8 border-r border-border bg-card">
-          <h2 className="text-lg font-semibold text-foreground mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h2 className="text-lg font-semibold text-foreground mb-2 font-serif">
             {sidebarTitle}
           </h2>
           <p className="text-sm text-secondary-foreground leading-relaxed">
@@ -125,7 +125,7 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
           {sidebarExtra}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
+        <div className="flex-1 overflow-y-auto p-8 bg-landing-bg">
           {children}
         </div>
       </div>

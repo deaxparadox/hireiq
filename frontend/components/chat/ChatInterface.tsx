@@ -8,6 +8,7 @@ import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useCompanySave } from '../../hooks/useCompanySave';
 import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
 import { useToast } from '../ui/Toast';
+import type { Company } from '../../types';
 import { debugLog, debugWarn } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
@@ -209,7 +210,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     analyticsExtra: { source: 'chat' },
   });
 
-  const handleSaveCompany = async (company: any) => {
+  const handleSaveCompany = async (company: Company) => {
     debugLog('💾 Save company:', company.name);
 
     // Auth gate stays here -- chat has its own UX around login prompts.
@@ -365,9 +366,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               />
 
               {/* Enhanced Cycling Hint Section */}
-              <div 
-                className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}
-                style={{ marginTop: '2rem' }}
+              <div
+                className={`landing-hint mt-8 ${isTransitioning ? 'landing-hint-exit' : ''}`}
               >
                 <div className="flex items-center justify-center relative min-h-[28px] w-full">
                   {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
@@ -404,7 +404,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="p-6 rounded-[32px] bg-white/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
+              className="p-6 rounded-[32px] bg-card/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
             >
               <div className="flex justify-between w-full items-center mb-2">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-primary">

@@ -145,8 +145,16 @@ export const useChat = (options?: UseChatOptions) => {
     }
   };
 
+  interface InteractionError {
+    status?: number;
+    detail?: {
+      error?: string;
+      requires_refresh?: boolean;
+    };
+  }
+
   // NEW: Handle user interaction errors with session recovery
-  const handleInteractionError = async (error: any): Promise<boolean> => {
+  const handleInteractionError = async (error: InteractionError): Promise<boolean> => {
     debugLog('Handling interaction error:', error);
     if (error.status === 422 && error.detail?.error === 'session_invalid') {
       debugLog('Session invalid, attempting recovery...');
@@ -274,7 +282,13 @@ export const useChat = (options?: UseChatOptions) => {
       }
       debugLog('Existing session from localStorage');
 
-      const data = await apiClient<any>('/chat/initialize', {
+      const data = await apiClient<{
+        is_returning: boolean;
+        message: string;
+        session_id: string;
+        profile?: Record<string, unknown>;
+        last_interaction?: string;
+      }>('/chat/initialize', {
         method: 'POST',
         body: JSON.stringify({ session_id: existingSessionId }),
       });
@@ -418,7 +432,11 @@ export const useChat = (options?: UseChatOptions) => {
 
     try {
       debugLog('Sending message');
-      const data = await apiClient<any>('/chat', {
+      const data = await apiClient<{
+        message: string;
+        panel_data?: PanelData;
+        extracted_fields?: Record<string, unknown>;
+      }>('/chat', {
         method: 'POST',
         body: JSON.stringify({
           content: userMessage.content,
@@ -495,7 +513,10 @@ export const useChat = (options?: UseChatOptions) => {
       };
       setMessages(prev => [...prev, userMessage]);
 
-      const data = await apiClient<any>('/chat/upload', {
+      const data = await apiClient<{
+        message: string;
+        extracted_fields?: Record<string, unknown>;
+      }>('/chat/upload', {
         method: 'POST',
         body: formData,
       });

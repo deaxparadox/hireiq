@@ -74,7 +74,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               ? 'home'
               : 'home';
 
-  const calculateProfileCompletion = (profile: Record<string, any>) => {
+  const calculateProfileCompletion = (profile: Record<string, unknown>) => {
     const TOTAL_FIELDS = 27;
     const filledFields = Object.entries(profile).filter(([key, value]) => {
       if (['id', 'user_id', 'created_at', 'updated_at', 'last_active', 'sync_version', 'last_sync', 'profile_completeness', 'confidence_scores'].includes(key)) {
@@ -83,7 +83,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
       if (Array.isArray(value)) {
         return value.length > 0;
       }
-      return value && value.toString().trim() !== '';
+      return value != null && String(value).trim() !== '';
     });
 
     return Math.round((filledFields.length / TOTAL_FIELDS) * 100);
@@ -96,7 +96,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     }
 
     try {
-      const data: any = await apiClient('/user/role', {
+      const data = await apiClient<{ role: string }>('/user/role', {
         method: 'GET',
       });
       setUserRole(data.role || 'user');
@@ -193,9 +193,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const navItemBase =
     'w-full h-16 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
-    `${navItemBase} border-transparent hover:bg-black/5`;
-  const navItemStyle = (active: boolean) =>
-    active ? { color: 'var(--landing-text)' } : { color: 'var(--landing-text-muted)' };
+    `${navItemBase} border-transparent hover:bg-black/5 ${active ? 'text-landing-text' : 'text-landing-text-muted'}`;
   const navIconClass = 'w-6 h-6 shrink-0';
   const navLabelClass = 'text-[13px] font-medium leading-none text-center';
 
@@ -203,7 +201,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     <TooltipProvider delayDuration={300}>
       <>
         {/* Fixed Icon Sidebar */}
-        <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
+        <div className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-30 flex flex-col">
           {/* Logo */}
           <div className="py-5 flex justify-center">
             <Link
@@ -226,20 +224,14 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
             {/* Animated active background indicator */}
             <div
-              className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0"
-              style={{
-                transform: `translateY(${activeIndex * ITEM_HEIGHT}px)`,
-                transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
-                backgroundColor: 'var(--color-border-light)',
-                borderColor: 'var(--landing-cta-bg)'
-              }}
+              className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-border-light border-landing-cta-bg"
+              style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
             />
 
             <Button
               variant="ghost"
               onClick={handleMatchesNavigation}
               className={`${navItemClass(activeNav === 'discover')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
-              style={navItemStyle(activeNav === 'discover')}
             >
               <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
               <span className={navLabelClass}>Matches</span>
@@ -249,7 +241,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               variant="ghost"
               onClick={() => onNewChat?.()}
               className={`${navItemClass(activeNav === 'home')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
-              style={navItemStyle(activeNav === 'home')}
             >
               <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
               <span className={navLabelClass}>Explore</span>
@@ -258,7 +249,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
             <Link
               href="/app/pipeline"
               className={navItemClass(activeNav === 'saved')}
-              style={navItemStyle(activeNav === 'saved')}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -277,7 +267,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
             <Link
               href="/app/tracking"
               className={navItemClass(activeNav === 'tracking')}
-              style={navItemStyle(activeNav === 'tracking')}
             >
               <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
               <span className={navLabelClass}>Tracking</span>
@@ -288,7 +277,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
                 <Link
                   href={profileHref}
                   className={`${navItemClass(activeNav === 'profile')} relative`}
-                  style={navItemStyle(activeNav === 'profile')}
                 >
                   <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
                   <span className={navLabelClass}>Profile</span>
@@ -311,15 +299,14 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
                   variant="ghost"
                   size="icon"
                   aria-label="Account menu"
-                  className="rounded-full cursor-pointer overflow-hidden border hover:bg-transparent hover:opacity-90 [&_svg]:size-auto"
-                  style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                  className="rounded-full cursor-pointer overflow-hidden border hover:bg-transparent hover:opacity-90 [&_svg]:size-auto bg-border-light border-landing-border text-landing-text"
                 >
                   {user ? (
                     <span className="text-sm font-medium">
                       {user.email?.charAt(0).toUpperCase() || 'U'}
                     </span>
                   ) : (
-                    <User className="w-5 h-5" strokeWidth={1.5} style={{ color: 'var(--landing-text-muted)' }} />
+                    <User className="w-5 h-5 text-landing-text-muted" strokeWidth={1.5} />
                   )}
                 </Button>
               </DropdownMenuTrigger>
@@ -437,7 +424,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           variant="danger"
           onConfirm={async () => {
             try {
-              const result: any = await apiClient('/user/delete-all-data', {
+              const result = await apiClient<{ summary?: { total_records_deleted?: number } }>('/user/delete-all-data', {
                 method: 'DELETE',
               });
               {

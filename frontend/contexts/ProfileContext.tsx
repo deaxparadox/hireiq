@@ -74,7 +74,7 @@ export function ProfileProvider({
     const promise = (async () => {
       setLoading(true);
       try {
-        const data: any = await apiClient('/user/profile');
+        const data = await apiClient<{ profile?: ProfileData }>('/user/profile');
         const next: ProfileData = data?.profile || {};
         setProfile(next);
         return next;

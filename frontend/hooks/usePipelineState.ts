@@ -21,6 +21,24 @@ export type CompanyStatus =
   | 'withdrawn'
   | 'accepted';
 
+interface CompanyJobsResponse {
+  structured_jobs?: {
+    jobs: Array<{
+      id?: string;
+      company_id?: string;
+      title?: string;
+      description?: string;
+      requirements?: string | null;
+      location?: string | null;
+      source_url?: string | null;
+      application_url?: string;
+      relevance_reason?: string;
+      salary?: string;
+    }>;
+  };
+  jobs_info?: string;
+}
+
 export interface NetworkingGuidanceItem {
   job_id: string;
   job_title: string;
@@ -91,7 +109,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
       if (company.status !== 'applied') return [];
       const matchingJobs = company.company_data.matching_jobs || [];
       return matchingJobs
-        .map((job: any) => String(job.id || ''))
+        .map((job: { id?: string }) => String(job.id || ''))
         .filter(Boolean);
     });
     if (appliedJobIds.length > 0) {
@@ -110,7 +128,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     setError(null);
 
     try {
-      const data: any = await apiClient('/api/companies/saved', {
+      const data = await apiClient<{ data?: SavedCompany[] }>('/api/companies/saved', {
         method: 'GET',
       });
       setCompanies(data.data || []);
@@ -191,7 +209,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     setJobsLoading(companyName);
 
     try {
-      const data: any = await apiClient(`/api/companies/${encodeURIComponent(companyName)}/jobs`, {
+      const data = await apiClient<CompanyJobsResponse>(`/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
         body: JSON.stringify({ search_context: searchContext }),
       });
@@ -199,7 +217,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
       if (data.structured_jobs && data.structured_jobs.jobs) {
         debugLog('🤖 Using LLM-structured job data for:', companyName);
-        jobs = data.structured_jobs.jobs.map((job: any, index: number) => ({
+        jobs = data.structured_jobs.jobs.map((job, index) => ({
           id: job.id || `${companyName}-llm-${index + 1}`,
           db_job_id: job.id || undefined,
           company_id: job.company_id || company.company_id,
@@ -405,7 +423,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     setConnectEngageError(null);
 
     try {
-      const data: any = await apiClient('/api/jobs/connect-engage', {
+      const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/api/jobs/connect-engage', {
         method: 'POST',
         body: JSON.stringify({ shortlisted_job_ids: [job.id] }),
       });
@@ -415,11 +433,11 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     } catch (err) {
       debugError('Error fetching networking guidance:', err);
       if (err instanceof ApiError) {
-        const detail = (err.body as any)?.detail;
+        const detail = (err.body as Record<string, unknown>)?.detail;
         const errorMsg = typeof detail === 'string'
           ? detail
           : Array.isArray(detail)
-            ? detail.map((e: any) => e.msg || JSON.stringify(e)).join(', ')
+            ? (detail as Array<{ msg?: string }>).map((e) => e.msg || JSON.stringify(e)).join(', ')
             : err.message;
         setConnectEngageError(errorMsg);
       } else {
@@ -438,7 +456,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     setConnectEngageError(null);
 
     try {
-      const data: any = await apiClient('/api/jobs/connect-engage', {
+      const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/api/jobs/connect-engage', {
         method: 'POST',
         body: JSON.stringify({ shortlisted_job_ids: [] }),
       });
@@ -448,11 +466,11 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     } catch (err) {
       debugError('Error fetching speculative networking guidance:', err);
       if (err instanceof ApiError) {
-        const detail = (err.body as any)?.detail;
+        const detail = (err.body as Record<string, unknown>)?.detail;
         const errorMsg = typeof detail === 'string'
           ? detail
           : Array.isArray(detail)
-            ? detail.map((e: any) => e.msg || JSON.stringify(e)).join(', ')
+            ? (detail as Array<{ msg?: string }>).map((e) => e.msg || JSON.stringify(e)).join(', ')
             : err.message;
         setConnectEngageError(errorMsg);
       } else {

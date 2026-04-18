@@ -75,14 +75,14 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
     <>
       {/* Search */}
       <div className="relative mb-6 mt-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <Input
           type="text"
           placeholder="Search languages..."
           aria-label="Search languages"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary h-auto"
+          className="w-full pl-10 pr-4 py-2.5 border border-border rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary h-auto"
         />
       </div>
 
@@ -93,8 +93,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
           <div className="flex items-center gap-3">
             <span className="text-2xl">{currentLanguage.flag}</span>
             <div>
-              <p className="font-semibold text-gray-900">{currentLanguage.name}</p>
-              <p className="text-sm text-gray-500">{currentLanguage.nativeName}</p>
+              <p className="font-semibold text-foreground">{currentLanguage.name}</p>
+              <p className="text-sm text-muted-foreground">{currentLanguage.nativeName}</p>
             </div>
           </div>
         </div>
@@ -119,7 +119,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
     >
       <div className="max-w-2xl">
         {filteredLanguages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
             <Globe className="w-16 h-16 mb-4 opacity-30" />
             <p className="font-medium text-lg">No languages found</p>
             <p className="text-sm">Try a different search term</p>
@@ -134,15 +134,15 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
                 className={`flex items-center gap-4 p-4 rounded-xl border h-auto text-left cursor-pointer justify-start [&_svg]:size-auto ${
                   settings.language === lang.code
                     ? 'border-primary bg-accent'
-                    : 'border-gray-200 bg-white hover:border-gray-300'
+                    : 'border-border bg-card hover:border-border'
                 }`}
               >
                 <span className="text-2xl">{lang.flag}</span>
                 <div className="flex-1">
-                  <p className={`font-semibold ${settings.language === lang.code ? 'text-primary' : 'text-gray-900'}`}>
+                  <p className={`font-semibold ${settings.language === lang.code ? 'text-primary' : 'text-foreground'}`}>
                     {lang.name}
                   </p>
-                  <p className="text-sm text-gray-500">{lang.nativeName}</p>
+                  <p className="text-sm text-muted-foreground">{lang.nativeName}</p>
                 </div>
                 {settings.language === lang.code && (
                   <Check className="w-5 h-5 text-primary" />
@@ -154,7 +154,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
 
         {/* Footer note */}
         <div className="mt-8 text-center">
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-muted-foreground">
             More languages coming soon
           </p>
         </div>

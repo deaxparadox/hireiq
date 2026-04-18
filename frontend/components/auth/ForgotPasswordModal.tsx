@@ -47,7 +47,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 type="button"
                 variant="ghost"
                 onClick={onBackToLogin}
-                className="flex items-center cursor-pointer gap-1.5 text-gray-400 hover:text-gray-900 hover:bg-transparent text-sm font-semibold group mb-6 h-auto p-0 [&_svg]:size-auto"
+                className="flex items-center cursor-pointer gap-1.5 text-muted-foreground hover:text-foreground hover:bg-transparent text-sm font-semibold group mb-6 h-auto p-0 [&_svg]:size-auto"
               >
                 <ChevronLeft className="w-4 h-4  transition-transform group-hover:-translate-x-0.5" />
                 <span>Back to sign in</span>
@@ -56,10 +56,10 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
 
             <div className="mb-8 flex items-start justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight font-serif">
+                <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
                   {isSent ? 'Check your inbox' : 'Reset password'}
                 </h2>
-                <p className="text-[15px] text-gray-500 leading-relaxed font-medium">
+                <p className="text-[15px] text-muted-foreground leading-relaxed font-medium">
                   {isSent
                     ? `We've sent a secure reset link to ${email}. Please check your spam folder too.`
                     : 'Enter your email address and we\'ll send you a secure link to reset your password.'}
@@ -70,7 +70,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 shrink-0 h-auto w-auto [&_svg]:size-auto"
+                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 h-auto w-auto [&_svg]:size-auto"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -84,11 +84,11 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
             {!isSent ? (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
-                  <Label htmlFor="reset-email" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                  <Label htmlFor="reset-email" className="block text-sm font-bold text-secondary-foreground uppercase tracking-wider ml-1">
                     Email address
                   </Label>
                   <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-primary" />
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                     <Input
                       id="reset-email"
                       type="email"
@@ -96,7 +96,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.com"
-                      className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                      className="w-full pl-12 pr-4 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
                       required
                       autoFocus
                     />
@@ -128,7 +128,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                   Return to app
                 </Button>
                 <div className="text-center pt-2">
-                  <span className="text-sm text-gray-400 font-medium">Didn't get the email? </span>
+                  <span className="text-sm text-muted-foreground font-medium">Didn't get the email? </span>
                   <Button
                     variant="link"
                     onClick={() => { setIsSent(false); clearError(); }}

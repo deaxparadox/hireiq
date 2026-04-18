@@ -40,7 +40,7 @@ export default function AkiraOverlay() {
       >
         <div className="h-full w-full bg-background">
           <div className="h-full flex flex-col">
-            <div className="shrink-0 border-b bg-card" style={{ borderColor: 'var(--color-border)' }}>
+            <div className="shrink-0 border-b bg-card border-border">
               <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[14px] font-semibold text-foreground leading-tight">Akira</p>
@@ -51,8 +51,7 @@ export default function AkiraOverlay() {
                     variant="outline"
                     type="button"
                     onClick={minimize}
-                    className="h-auto px-3 py-2 rounded-xl bg-white/70 hover:bg-white text-[12px] font-semibold"
-                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)' }}
+                    className="h-auto px-3 py-2 rounded-xl bg-card/70 hover:bg-card text-[12px] font-semibold border-border text-secondary-foreground"
                   >
                     Minimize
                   </Button>
@@ -60,8 +59,7 @@ export default function AkiraOverlay() {
                     variant="outline"
                     type="button"
                     onClick={close}
-                    className="h-auto px-3 py-2 rounded-xl bg-white/70 hover:bg-white text-[12px] font-semibold"
-                    style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)' }}
+                    className="h-auto px-3 py-2 rounded-xl bg-card/70 hover:bg-card text-[12px] font-semibold border-border text-secondary-foreground"
                   >
                     Close
                   </Button>
@@ -81,7 +79,7 @@ export default function AkiraOverlay() {
       {/* Minimized widget */}
       <div className={`fixed z-[95] ${ui === 'minimized' ? 'block' : 'hidden'} bottom-6 right-6 md:right-8 md:bottom-6`}>
         <div className="rounded-2xl border border-border bg-card shadow-xl overflow-hidden w-[320px] max-w-[86vw]">
-          <div className="px-3 py-2 flex items-center justify-between gap-2 border-b" style={{ borderColor: 'var(--color-border)' }}>
+          <div className="px-3 py-2 flex items-center justify-between gap-2 border-b border-border">
             <div className="min-w-0">
               <p className="text-[12px] font-semibold text-foreground leading-tight">Akira</p>
               <p className="text-[11px] text-muted-foreground leading-tight">Minimized</p>
@@ -98,8 +96,7 @@ export default function AkiraOverlay() {
                 variant="outline"
                 type="button"
                 onClick={close}
-                className="h-auto px-2.5 py-1.5 rounded-xl bg-white/70 hover:bg-white text-[11px] font-semibold"
-                style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-secondary)' }}
+                className="h-auto px-2.5 py-1.5 rounded-xl bg-card/70 hover:bg-card text-[11px] font-semibold border-border text-secondary-foreground"
               >
                 Close
               </Button>

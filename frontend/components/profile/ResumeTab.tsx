@@ -29,9 +29,11 @@ import { useToast } from '../ui/Toast';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { API_URL } from '@/lib/config';
+import type { ProfileFieldValue } from '@/types';
 
 // Types for resume data structures
 interface Education {
+  [key: string]: unknown;
   id: string;
   school: string;
   degree: string;
@@ -42,6 +44,7 @@ interface Education {
 }
 
 interface WorkExperience {
+  [key: string]: unknown;
   id: string;
   company: string;
   role: string;
@@ -53,10 +56,8 @@ interface WorkExperience {
 }
 
 interface ResumeTabProps {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  profileData: Record<string, any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onFieldChange: (key: string, value: any) => void;
+  profileData: Record<string, ProfileFieldValue>;
+  onFieldChange: (key: string, value: ProfileFieldValue) => void;
   /** Sprint 3c Story 1: Bearer token for upload-resume (same as ProfileModal `userToken`) */
   userToken?: string | null;
   /** @deprecated use userToken */
@@ -129,11 +130,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       setSkillsInitialized(true);
     }
   }, [profileData.resume_skills, skillsInitialized]);
-  const asArray = (v: unknown): any[] => (Array.isArray(v) ? v : []);
+  const asArray = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v : []);
 
   // Helper to safely coerce profile data to an array.
   // DB may store these fields as plain strings instead of object arrays.
-  const safeArray = (val: unknown): any[] => {
+  const safeArray = (val: unknown): Record<string, unknown>[] => {
     if (Array.isArray(val)) return val;
     return [];
   };
@@ -142,18 +143,33 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const getEducation = (): Education[] => {
     const education = asArray(profileData.resume_education);
     // Map entries and ensure IDs exist - don't filter here so new empty entries show
-    return education.map((edu: any) => ({
-      ...edu,
-      id: edu.id || generateId()
+    return education.map((edu: Record<string, unknown>) => ({
+      school: String(edu.school ?? ''),
+      degree: String(edu.degree ?? ''),
+      major: String(edu.major ?? ''),
+      startYear: String(edu.startYear ?? ''),
+      endYear: String(edu.endYear ?? ''),
+      gpa: String(edu.gpa ?? ''),
+      id: (edu.id as string) || generateId(),
     }));
   };
   const getWorkExperience = (): WorkExperience[] => {
     const work = asArray(profileData.resume_work_experience);
-    return work.map((w: any) => ({ ...w, id: w.id || generateId() }));
+    return work.map((w: Record<string, unknown>) => ({
+      company: String(w.company ?? ''),
+      role: String(w.role ?? ''),
+      startYear: String(w.startYear ?? ''),
+      endYear: String(w.endYear ?? ''),
+      city: String(w.city ?? ''),
+      country: String(w.country ?? ''),
+      description: String(w.description ?? ''),
+      id: (w.id as string) || generateId(),
+    }));
   };
   const getQuantifiedAchievements = (): string[] => {
     const qa = profileData.quantified_achievements;
-    return Array.isArray(qa) ? qa : (typeof qa === 'string' && qa ? [qa] : []);
+    if (Array.isArray(qa)) return qa.map(item => String(item));
+    return typeof qa === 'string' && qa ? [qa] : [];
   };
 
   // Education handlers
@@ -399,7 +415,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             <Input
               type="text"
               className={inputClass}
-              value={profileData.resume_full_name || ''}
+              value={String(profileData.resume_full_name || '')}
               onChange={(e) => onFieldChange('resume_full_name', e.target.value)}
               placeholder="Your full name"
             />
@@ -409,7 +425,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             <Input
               type="email"
               className={inputClass}
-              value={profileData.resume_email || ''}
+              value={String(profileData.resume_email || '')}
               onChange={(e) => onFieldChange('resume_email', e.target.value)}
               placeholder="your@email.com"
             />
@@ -428,7 +444,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           </p>
 
           {savedResumeFilename ? (
-            <div className="mb-8 overflow-hidden rounded-2xl bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-border-light">
+            <div className="mb-8 overflow-hidden rounded-2xl bg-card shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-border-light">
               <div className="flex items-center gap-4 p-5 md:p-6">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
                   <FileText className="h-6 w-6" />
@@ -452,7 +468,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     variant="outline"
                     onClick={() => void downloadRawCv()}
                     disabled={isDownloadingRawCv}
-                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-white px-3.5 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm [&_svg]:size-auto"
+                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-card px-3.5 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm [&_svg]:size-auto"
                   >
                     {isDownloadingRawCv ? (
                       <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -470,7 +486,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     type="button"
                     variant="outline"
                     onClick={() => setShowRawCvPreview(!showRawCvPreview)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
+                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
                   >
                     {showRawCvPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     {showRawCvPreview ? 'Hide Preview' : 'View Document'}
@@ -479,7 +495,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     type="button"
                     variant="outline"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
+                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
                   >
                     <FileUp className="h-4 w-4 text-primary" />
                     Upload New
@@ -488,7 +504,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     type="button"
                     variant="outline"
                     onClick={() => void downloadRawCv()}
-                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
+                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
                   >
                     <Download className="h-4 w-4" />
                     Download
@@ -523,7 +539,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               } group`}
             >
               <div className="mb-4 flex justify-center">
-                <div className="rounded-2xl p-4 transition-colors group-hover:bg-white group-hover:shadow-sm bg-background">
+                <div className="rounded-2xl p-4 transition-colors group-hover:bg-card group-hover:shadow-sm bg-background">
                   {uploadStatus === 'uploading' ? (
                     <RefreshCw className="h-8 w-8 animate-spin text-primary" />
                   ) : (
@@ -587,7 +603,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
 
           {/* Document Preview (only shown if toggled) */}
           {showRawCvPreview && profileData.raw_cv_text && (
-            <div className="mt-6 overflow-hidden rounded-2xl bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 border border-border-light">
+            <div className="mt-6 overflow-hidden rounded-2xl bg-card shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 border border-border-light">
               <div className="flex items-center justify-between border-b bg-background/50 px-5 py-3 border-border-light">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <FileText className="h-4 w-4" />
@@ -599,7 +615,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
               <div className="relative max-h-[500px] overflow-y-auto p-8 md:p-10">
                 <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-foreground whitespace-pre-wrap">
-                  {profileData.raw_cv_text}
+                  {typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text : ''}
                 </div>
               </div>
             </div>
@@ -617,7 +633,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           <Input
             type="text"
             className={inputClass}
-            value={profileData.current_role || ''}
+            value={String(profileData.current_role || '')}
             onChange={(e) => onFieldChange('current_role', e.target.value)}
             placeholder="e.g., Senior Software Engineer"
           />

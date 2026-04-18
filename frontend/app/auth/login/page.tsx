@@ -44,7 +44,7 @@ function LoginContent() {
       return;
     }
     try {
-      const data: any = await apiClient('/user/profile-completeness');
+      const data = await apiClient<{ missing_required?: string[]; can_proceed_to_matches?: boolean }>('/user/profile-completeness');
       const missingRequired: string[] = data.missing_required || [];
       const totalRequired = 9; // REQUIRED_FOR_FULL_PROFILE has 9 fields
 
@@ -97,7 +97,7 @@ function LoginContent() {
         {/* Title and Subheading */}
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
-             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
+             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-card">
                 <Image
                   src="/akira.png"
                   alt="Akira"
@@ -141,7 +141,7 @@ function LoginContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="auth-input placeholder:text-gray-400"
+                  className="auth-input placeholder:text-muted-foreground"
                   required
                 />
               </div>
@@ -155,7 +155,7 @@ function LoginContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="auth-input placeholder:text-gray-400"
+                  className="auth-input placeholder:text-muted-foreground"
                   required
                 />
                 <Button
@@ -163,7 +163,7 @@ function LoginContent() {
                   variant="ghost"
                   size="icon"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </Button>
@@ -203,8 +203,8 @@ function LoginContent() {
 
         {/* Footer */}
         <div className="mt-8 text-center">
-           <p className="text-[12px] text-gray-400">
-             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
+           <p className="text-[12px] text-muted-foreground">
+             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
            </p>
         </div>
         </div>

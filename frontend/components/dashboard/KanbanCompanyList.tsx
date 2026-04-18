@@ -114,12 +114,12 @@ export default function KanbanCompanyList({
     <div className="flex flex-col min-h-0">
       {!hideHeader && (
         <div className="flex items-center justify-between shrink-0 pb-3">
-          <h2 className="text-[14px] font-medium leading-none" style={{ color: 'var(--landing-text)' }}>Prospects</h2>
+          <h2 className="text-[14px] font-medium leading-none text-landing-text">Prospects</h2>
           <div className="flex items-center gap-2">
             {companies.length > 0 && (
-              <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0" style={{ color: 'var(--landing-text-muted)' }} title="Remove all">Clear all</Button>
+              <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0 text-landing-text-muted" title="Remove all">Clear all</Button>
             )}
-            <span className="text-[14px] tabular-nums" style={{ color: 'var(--landing-text-muted)' }}>{companies.length}</span>
+            <span className="text-[14px] tabular-nums text-landing-text-muted">{companies.length}</span>
           </div>
         </div>
       )}
@@ -137,9 +137,9 @@ export default function KanbanCompanyList({
 
             // Use saved matching_jobs (source of truth for saved companies)
             // Saved jobs are MatchingJob format, need to map to InlineJob
-            const savedMatchingJobs = company.company_data.matching_jobs || [];
+            const savedMatchingJobs = (company.company_data.matching_jobs || []) as unknown as MatchingJob[];
             const mappedSavedJobs = savedMatchingJobs.map(
-              (job: MatchingJob) => mapMatchingJobToInlineJob(job, companyName)
+              (job) => mapMatchingJobToInlineJob(job, companyName)
             );
             const fetchedJobs = companyJobs[companyName] || [];
             // Use saved jobs (already matched at save time), fallback to fetched if none saved
@@ -200,9 +200,9 @@ export default function KanbanCompanyList({
           })}
 
           {companies.length === 0 && (
-            <div className="col-span-full text-center py-12" style={{ color: 'var(--landing-text-muted)' }}>
+            <div className="col-span-full text-center py-12 text-landing-text-muted">
               <Heart className="w-10 h-10 mx-auto mb-3 opacity-50" strokeWidth={1.2} />
-              <p className="text-[14px] font-medium" style={{ color: 'var(--landing-text)' }}>Your shortlist is empty</p>
+              <p className="text-[14px] font-medium text-landing-text">Your shortlist is empty</p>
               <p className="text-[14px] mt-1 max-w-[260px] mx-auto leading-relaxed">
                 Save companies from Explore or Matches to track them here.
               </p>

@@ -109,15 +109,15 @@ function SignupContent() {
                     </p>
                     <ul className="mt-4 space-y-2.5 text-[13px] text-auth-body">
                       <li className="flex gap-2.5">
-                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
                         <span>check spam folder</span>
                       </li>
                       <li className="flex gap-2.5">
-                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
                         <span>verify if you typed your email correctly</span>
                       </li>
                       <li className="flex gap-2.5">
-                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-[#94a3b8]" aria-hidden />
+                        <span className="mt-[7px] h-1.5 w-1.5 rounded-full bg-muted-foreground" aria-hidden />
                         <span>
                           if you can&apos;t resolve the issue, please contact{' '}
                           <a href="mailto:support@trajectry.com" className="font-semibold hover:underline text-primary">
@@ -160,7 +160,7 @@ function SignupContent() {
         {!successMessage && (
           <div className="text-center mb-5">
             <div className="flex justify-center mb-4">
-               <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
+               <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-card">
                   <Image
                     src="/akira.png"
                     alt="Akira"
@@ -183,7 +183,7 @@ function SignupContent() {
           {/* Confidentiality Box - Only on Info Step */}
           {!showEmailForm && !successMessage && (
             <div className="auth-info-box mb-8 flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-lg bg-white shadow-sm border border-auth-info-border">
+              <div className="mt-0.5 p-1.5 rounded-lg bg-card shadow-sm border border-auth-info-border">
                  <LockIcon size={16} className="text-primary" />
               </div>
               <p className="text-[13px] leading-relaxed text-auth-heading">
@@ -266,7 +266,7 @@ function SignupContent() {
                     variant="ghost"
                     size="icon"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </Button>
@@ -308,8 +308,8 @@ function SignupContent() {
 
         {/* Footer */}
         <div className="mt-8 text-center px-4">
-           <p className="text-[12px] text-gray-400 leading-relaxed">
-             By continuing, you agree to our <Link href="/terms" className="underline hover:text-gray-600">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
+           <p className="text-[12px] text-muted-foreground leading-relaxed">
+             By continuing, you agree to our <Link href="/terms" className="underline hover:text-secondary-foreground">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
            </p>
         </div>
         </div>

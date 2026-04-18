@@ -86,7 +86,7 @@ export default function ProfileTabBar({
             <span className="sm:hidden text-[11px]">Talk to Akira</span>
           </Button>
 
-          <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-white border border-border text-foreground rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
+          <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-card border border-border text-foreground rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
             effectiveHighlightRequired
               ? 'opacity-100 visible translate-y-0'
               : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
@@ -98,7 +98,7 @@ export default function ProfileTabBar({
                 : 'You can also complete your profile by talking to Akira.'}
             </p>
             {/* Arrow pointing down */}
-            <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-white border-b border-r border-border rotate-45 rounded-sm" />
+            <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-card border-b border-r border-border rotate-45 rounded-sm" />
           </div>
         </div>
       </div>

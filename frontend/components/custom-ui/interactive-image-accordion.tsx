@@ -58,7 +58,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ item, isActive, onMouseEn
         src={item.imageUrl}
         alt={item.title}
         className="absolute inset-0 w-full h-full object-cover"
-        onError={(e: any) => { e.target.onerror = null; e.target.src = 'https://placehold.co/400x450/2d3748/ffffff?text=Image+Error'; }}
+        onError={(e: React.SyntheticEvent<HTMLImageElement>) => { e.currentTarget.onerror = null; e.currentTarget.src = 'https://placehold.co/400x450/2d3748/ffffff?text=Image+Error'; }}
       />
       {/* Dark overlay for better text readability */}
       <div className={`absolute inset-0 transition-opacity duration-700 ${isActive ? 'bg-black/40' : 'bg-black/60'}`} />
@@ -89,7 +89,7 @@ const AccordionItem: React.FC<AccordionItemProps> = ({ item, isActive, onMouseEn
         {isActive && (
           <p 
             className="!text-white text-sm max-w-[280px] animate-fade-in-up font-medium"
-            style={{ color: '#ffffff', textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}
+            style={{ textShadow: '0 1px 4px rgba(0,0,0,0.4)' }}
           >
             {item.description}
           </p>

@@ -83,7 +83,7 @@ export default function OpportunityDetailsSection({
             e.stopPropagation();
             onToggle();
           }}
-          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-white
+          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-card
     shadow-sm hover:shadow group z-10 font-card tracking-[0.04em] h-auto cursor-pointer [&_svg]:size-auto
     ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
         >

@@ -55,12 +55,12 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
     embedExtra: 'overflow-hidden',
   });
 
-  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
+  const pageBgClass = embedInPage ? 'bg-landing-bg' : '';
 
   const interestedCompanies = state.filteredCompanies;
 
   return (
-    <div className={wrapperClass} style={pageBg}>
+    <div className={`${wrapperClass} ${pageBgClass}`}>
       <KanbanHeader
         searchQuery={state.searchQuery}
         onSearchChange={state.setSearchQuery}
@@ -75,11 +75,11 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
       />
 
       {/* 2-Panel Layout */}
-      <div className="flex-1 overflow-hidden min-h-0" style={{ backgroundColor: 'var(--landing-bg)' }}>
+      <div className="flex-1 overflow-hidden min-h-0 bg-landing-bg">
         {state.loading ? (
           <KanbanSkeleton />
         ) : !state.session?.access_token ? (
-          <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="h-full w-full flex items-center justify-center p-6 bg-landing-bg">
             <div className="w-full max-w-2xl animate-fade-in-up">
               <MatchesEmptyState
                 title="Build your dream career pipeline"
@@ -111,8 +111,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                       <Button
                         variant="ghost"
                         onClick={state.openClearAllConfirm}
-                        className="text-[10px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0"
-                        style={{ color: 'var(--landing-text-muted)' }}
+                        className="text-[10px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 text-landing-text-muted"
                         title="Remove all"
                       >
                         Clear all

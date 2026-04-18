@@ -12,7 +12,6 @@ interface PersonaTabProps {
   userToken?: string;
   canProceedToMatches: boolean;
   missingMatchSummary: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   portfolioCacheClearRef: React.MutableRefObject<{ clearCache?: () => void }>;
 }
 
@@ -32,8 +31,7 @@ export default function PersonaTab({
           sessionId={sessionId}
           userToken={userToken}
           manualTrigger={false}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          onCacheClear={portfolioCacheClearRef as any}
+            onCacheClear={portfolioCacheClearRef}
         />
       ) : (
         <Card className="rounded-xl text-center">

@@ -14,7 +14,7 @@ import {
   canProceedToMatches as canProfileProceedToMatches,
   getMissingMatchFieldDetails,
 } from '@/lib/profileJourney';
-import type { ProfileData } from '@/types';
+import type { ProfileData, ProfileFieldValue } from '@/types';
 
 export type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
 
@@ -80,11 +80,10 @@ export function useProfileForm({
   const isProfileComplete = (profile: Record<string, unknown>) =>
     canProfileProceedToMatches(profile);
 
-  const fetchLatestProfile = async (): Promise<Record<string, unknown> | null> => {
+  const fetchLatestProfile = async (): Promise<ProfileData | null> => {
     if (!userToken) return null;
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const data: any = await apiClient('/user/profile', { method: 'GET' });
+      const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET' });
       return data.profile || {};
     } catch (error) {
       debugError('Error fetching latest profile:', error);
@@ -128,8 +127,7 @@ export function useProfileForm({
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
       lastProfileFetchAt.current = Date.now();
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const data: any = await apiClient('/user/profile', { method: 'GET' });
+        const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET' });
         if (cancelled) {
           setProfileCheckDone(true);
           return;
@@ -139,9 +137,9 @@ export function useProfileForm({
 
         setProfileCheckDone(true);
         if (isProfileComplete(profile)) {
-          setProfileData({ ...profile });
+          setProfileData({ ...profile } as unknown as ProfileData);
           hasShownCompleteToast.current = true;
-          onProfileUpdateRef.current?.(profile);
+          onProfileUpdateRef.current?.(profile as unknown as ProfileData);
         }
         setShowFormView(true);
       } catch (e) {
@@ -161,16 +159,15 @@ export function useProfileForm({
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
       lastProfileFetchAt.current = Date.now();
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const data: any = await apiClient('/user/profile', { method: 'GET' });
+        const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET' });
         const profile = data.profile || {};
         if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
 
         hasShownCompleteToast.current = true;
         setProfileComplete(true);
-        setProfileData({ ...profile });
+        setProfileData({ ...profile } as unknown as ProfileData);
         trackEvent('profile_saved');
-        onProfileUpdateRef.current?.(profile);
+        onProfileUpdateRef.current?.(profile as unknown as ProfileData);
         toastRef.current?.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
       } catch (e) {
         debugError('Error checking profile:', e);
@@ -218,8 +215,7 @@ export function useProfileForm({
 
   // ── Handlers ───────────────────────────────────────────────────────
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleFieldChange = (fieldKey: string, value: any) => {
+  const handleFieldChange = (fieldKey: string, value: ProfileFieldValue) => {
     setProfileData(prev => {
       const next = { ...prev, [fieldKey]: value };
       if (user?.id) {
@@ -294,8 +290,8 @@ export function useProfileForm({
     setActiveTab('essential');
 
     if (latestProfile) {
-      setProfileData({ ...latestProfile });
-      onProfileUpdateRef.current?.(latestProfile as ProfileData);
+      setProfileData({ ...latestProfile } as unknown as ProfileData);
+      onProfileUpdateRef.current?.(latestProfile as unknown as ProfileData);
     }
 
     if (canProfileProceedToMatches(mergedProfile as Record<string, unknown>)) {

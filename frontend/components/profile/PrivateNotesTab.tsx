@@ -6,7 +6,7 @@ import { Lock } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import ProfileFormSection from './ProfileFormSection';
 import type { ProfileFieldConfig } from './ProfileFormField';
-import type { ProfileData } from '@/types';
+import type { ProfileData, ProfileFieldValue } from '@/types';
 
 const PRIVATE_FIELDS: ProfileFieldConfig[] = [
   { key: 'urgency_level', label: 'How urgently you need a new role', type: 'text', required: false, placeholder: 'e.g. In the next month, Not in a rush', hint: 'Helps your agent prioritize' },
@@ -17,8 +17,7 @@ const PRIVATE_FIELDS: ProfileFieldConfig[] = [
 
 interface PrivateNotesTabProps {
   profileData: ProfileData;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onFieldChange: (fieldKey: string, value: any) => void;
+  onFieldChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
 }
 

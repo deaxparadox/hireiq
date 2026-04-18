@@ -113,16 +113,16 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+      <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
         {/* Close button */}
         <Button
           variant="ghost"
           size="icon"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-lg transition-colors z-10 h-auto w-auto [&_svg]:size-auto"
+          className="absolute top-4 right-4 p-2 hover:bg-muted rounded-lg transition-colors z-10 h-auto w-auto [&_svg]:size-auto"
         >
-          <X className="w-5 h-5 text-gray-400" />
+          <X className="w-5 h-5 text-muted-foreground" />
         </Button>
 
         {/* Content */}
@@ -133,10 +133,10 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
           </div>
 
           {/* Title & Description */}
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+          <h2 className="text-xl font-semibold text-foreground mb-2">
             {title}
           </h2>
-          <p className="text-gray-500 mb-6">
+          <p className="text-muted-foreground mb-6">
             {description}
           </p>
 
@@ -149,7 +149,7 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span className="text-sm text-gray-600">{benefit}</span>
+                <span className="text-sm text-secondary-foreground">{benefit}</span>
               </li>
             ))}
           </ul>
@@ -167,14 +167,14 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
             <Button
               variant="ghost"
               onClick={onClose}
-              className="w-full px-6 py-3 text-gray-500 font-medium rounded-xl hover:bg-gray-50 transition-colors h-auto"
+              className="w-full px-6 py-3 text-muted-foreground font-medium rounded-xl hover:bg-muted transition-colors h-auto"
             >
               Maybe Later
             </Button>
           </div>
 
           {/* Footer */}
-          <p className="text-xs text-gray-400 text-center mt-4">
+          <p className="text-xs text-muted-foreground text-center mt-4">
             No credit card required
           </p>
         </div>

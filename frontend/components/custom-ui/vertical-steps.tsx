@@ -38,10 +38,10 @@ function StepConnector({
   if (connectorStyle === 'straight') {
     return (
       <div className="absolute top-8 bottom-[-46px] pointer-events-none left-1/2 -translate-x-1/2 w-[4px]">
-        <div className="absolute inset-0 rounded-full bg-[#1A1A1A] opacity-5" />
+        <div className="absolute inset-0 rounded-full bg-foreground opacity-5" />
         <motion.div
           style={{ scaleY, opacity, transformOrigin: 'top' }}
-          className="absolute inset-0 rounded-full bg-[#1A1A1A]"
+          className="absolute inset-0 rounded-full bg-foreground"
         />
       </div>
     );
@@ -98,7 +98,7 @@ export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStep
         <div key={index} className="flex gap-8 group relative z-10">
           {/* Timeline Node */}
           <div className="flex flex-col items-center relative py-1 shrink-0 w-8">
-            <span className="text-[14px] font-bold text-gray-300 transition-colors group-hover:text-black">
+            <span className="text-[14px] font-bold text-muted-foreground transition-colors group-hover:text-foreground">
               {step.number}
             </span>
             
@@ -126,7 +126,7 @@ export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStep
                 </span>
               )}
             </div>
-            <p className="text-[15px] text-gray-500 leading-relaxed font-medium">
+            <p className="text-[15px] text-muted-foreground leading-relaxed font-medium">
               {step.description}
             </p>
           </div>

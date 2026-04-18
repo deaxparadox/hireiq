@@ -66,7 +66,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                   variant="ghost"
                   size="icon"
                   onClick={onClose}
-                  className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 h-auto w-auto [&_svg]:size-auto"
+                  className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground h-auto w-auto [&_svg]:size-auto"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
@@ -86,10 +86,10 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight font-serif">
+              <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
                 {isSuccess ? 'Password secure' : 'Secure your account'}
               </h2>
-              <p className="text-[15px] text-gray-500 leading-relaxed font-medium px-2">
+              <p className="text-[15px] text-muted-foreground leading-relaxed font-medium px-2">
                 {isSuccess 
                   ? 'Your password has been updated. Redirecting you to sign in...' 
                   : 'Great! Now choose a strong password that you haven\'t used before.'}
@@ -104,11 +104,11 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="new-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                    <Label htmlFor="new-password" className="block text-sm font-bold text-secondary-foreground uppercase tracking-wider ml-1">
                       New password
                     </Label>
                     <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-primary" />
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                       <Input
                         id="new-password"
                         type={showPassword ? "text" : "password"}
@@ -116,7 +116,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Min. 8 characters"
-                        className="w-full pl-12 pr-12 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                        className="w-full pl-12 pr-12 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
                         required
                         autoFocus
                       />
@@ -125,7 +125,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         variant="ghost"
                         size="icon"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 hover:bg-transparent p-1 rounded-md h-auto w-auto [&_svg]:size-auto"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-1 rounded-md h-auto w-auto [&_svg]:size-auto"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </Button>
@@ -133,11 +133,11 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="confirm-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                    <Label htmlFor="confirm-password" className="block text-sm font-bold text-secondary-foreground uppercase tracking-wider ml-1">
                       Verify password
                     </Label>
                     <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-primary" />
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
                       <Input
                         id="confirm-password"
                         type={showPassword ? "text" : "password"}
@@ -145,7 +145,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-type your password"
-                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                        className="w-full pl-12 pr-4 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
                         required
                       />
                     </div>
@@ -155,7 +155,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                 <Button
                   type="submit"
                   disabled={!password || !confirmPassword || !!validationError || isSubmitting}
-                  className="w-full py-4 h-auto bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
+                  className="w-full py-4 h-auto bg-foreground hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-border hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />

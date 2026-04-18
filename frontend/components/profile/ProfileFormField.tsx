@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import TagsInput from './TagsInput';
+import type { ProfileFieldValue } from '@/types';
 
 export interface ProfileFieldConfig {
   key: string;
@@ -30,16 +31,14 @@ export interface ProfileFieldConfig {
 }
 
 const INPUT_BASE_CLASS =
-  'w-full px-3.5 py-2.5 rounded-xl border border-border bg-white text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-[border-color,box-shadow,background-color]';
+  'w-full px-3.5 py-2.5 rounded-xl border border-border bg-card text-foreground shadow-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-[border-color,box-shadow,background-color]';
 
 const LABEL_CLASS = 'block text-[13px] font-semibold text-secondary-foreground';
 
 interface ProfileFormFieldProps {
   field: ProfileFieldConfig;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  value: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onChange: (fieldKey: string, value: any) => void;
+  value: ProfileFieldValue;
+  onChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
 }
 
@@ -82,7 +81,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
               type="button"
               variant="outline"
               onClick={() => onChange(field.key, i)}
-              className={`min-w-[2.75rem] h-11 rounded-xl text-[13px] font-semibold shadow-sm cursor-pointer ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-white hover:border-primary/50 hover:bg-border-light'}`}
+              className={`min-w-[2.75rem] h-11 rounded-xl text-[13px] font-semibold shadow-sm cursor-pointer ${numValue === i ? 'border-primary bg-accent text-primary ring-1 ring-primary/25' : 'border-border bg-card hover:border-primary/50 hover:bg-border-light'}`}
             >
               {i}
             </Button>
@@ -112,7 +111,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
                   onClick={() => onChange(field.key, o.value)}
                   className={`px-3 py-3 rounded-xl h-auto text-[13px] font-semibold text-center flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer ${isSelected
                       ? 'border-primary bg-accent text-primary ring-1 ring-primary/20'
-                      : 'border-border bg-white hover:border-primary/50 hover:bg-border-light text-foreground'
+                      : 'border-border bg-card hover:border-primary/50 hover:bg-border-light text-foreground'
                     }`}
                 >
                   <span>{o.label.split(' (')[0]}</span>
@@ -151,7 +150,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
   }
 
   if (field.type === 'number' || field.type === 'currency') {
-    const numVal = value !== undefined && value !== null && value !== '' ? value : '';
+    const numVal: string | number = (value !== undefined && value !== null && value !== '' && (typeof value === 'string' || typeof value === 'number')) ? value : '';
     return (
       <div key={field.key} className={`space-y-1.5 ${colClass}`}>
         <Label htmlFor={field.key} className={LABEL_CLASS}>
@@ -181,7 +180,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
   }
 
   if (field.type === 'textarea') {
-    const textVal = value ?? '';
+    const textVal = typeof value === 'string' ? value : '';
     return (
       <div key={field.key} className={`space-y-1.5 ${colClass}`}>
         <Label htmlFor={field.key} className={LABEL_CLASS}>
@@ -201,7 +200,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
   }
 
   if (field.type === 'tags') {
-    const arr = Array.isArray(value) ? value : (typeof value === 'string' && value ? value.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean) : []);
+    const arr: string[] = Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : (typeof value === 'string' && value ? value.split(/[\n,]+/).map((s: string) => s.trim()).filter(Boolean) : []);
     return (
       <div key={field.key} className={`space-y-1.5 ${colClass}`}>
         <Label htmlFor={field.key} className={LABEL_CLASS}>
@@ -229,7 +228,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
         type="text"
         placeholder={field.placeholder}
         className={fieldInputClass}
-        value={value ?? ''}
+        value={typeof value === 'string' || typeof value === 'number' ? value : ''}
         onChange={(e) => onChange(field.key, e.target.value)}
       />
       {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}

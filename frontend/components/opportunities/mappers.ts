@@ -1,7 +1,7 @@
 // frontend/components/opportunities/mappers.ts
 // Utility functions for mapping between different company data formats
 
-import type { Company, Opportunity, CompanyStatus } from './types';
+import type { Company, Opportunity, CompanyStatus, MatchingJob } from './types';
 import { deriveIndustryDisplay } from './industryTranslator';
 
 /**
@@ -34,7 +34,7 @@ export interface SavedCompany {
     is_verified?: boolean;
     has_matching_jobs?: boolean;
     matching_job_count?: number;
-    matching_jobs?: any[];  // Actual matching job objects
+    matching_jobs?: Record<string, unknown>[];  // Actual matching job objects
     has_open_jobs?: boolean;
     origin?: 'chat' | 'matches';
     is_startup?: boolean;
@@ -49,7 +49,7 @@ export interface SavedCompany {
     query: string;
     intent: string;
     origin?: 'chat' | 'matches';
-    filters?: any;
+    filters?: Record<string, unknown>;
   };
   status: CompanyStatus;
   previous_status?: CompanyStatus;
@@ -125,7 +125,7 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
     is_verified: data.is_verified,
     has_matching_jobs: data.has_matching_jobs,
     matching_job_count: data.matching_job_count,
-    matching_jobs: data.matching_jobs,  // Actual job objects for kanban display
+    matching_jobs: data.matching_jobs as MatchingJob[] | undefined,  // Actual job objects for kanban display
     has_open_jobs: data.has_open_jobs,
     // Career Intelligence Matching fields (GPT 5.2)
     role_match_job_count: data.role_match_job_count,

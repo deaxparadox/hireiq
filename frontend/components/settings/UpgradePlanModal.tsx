@@ -109,15 +109,13 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
     embedExtra: 'overflow-hidden',
   });
     
-  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
-
   return (
-    <div className={wrapperClass} style={pageBg}>
+    <div className={`${wrapperClass} ${embedInPage ? 'bg-landing-bg' : ''}`}>
       {!hideHeader && (
       <div className="shrink-0 px-4 sm:px-6 py-5 border-b border-border bg-card shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground" style={{ fontFamily: 'var(--font-family-serif)' }}>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground font-serif">
               Select Your Plan
             </h1>
             <p className="text-sm text-secondary-foreground mt-1.5 max-w-xl">
@@ -140,7 +138,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
       {/* Main Content */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         <div className="shrink-0 w-full lg:w-72 p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-border bg-card">
-          <h2 className="text-base font-semibold text-foreground mb-1.5" style={{ fontFamily: 'var(--font-family-serif)' }}>
+          <h2 className="text-base font-semibold text-foreground mb-1.5 font-serif">
             Billing & Access
           </h2>
           <p className="text-sm text-secondary-foreground leading-relaxed mb-5">
@@ -199,7 +197,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-landing-bg">
           <div className="max-w-3xl mx-auto">
             {bannerMessage && (
               <div className="mb-5 rounded-xl border border-primary-light bg-accent px-4 py-3 text-sm text-foreground">
@@ -223,7 +221,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                 >
                   <div className="flex-1 p-5 sm:p-6 flex flex-col">
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <p className="text-lg font-semibold text-foreground" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                      <p className="text-lg font-semibold text-foreground font-serif">
                         {plan.name}
                       </p>
                       {plan.popular && (
@@ -277,7 +275,7 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                         }
                       }}
                       disabled={activeAction !== null}
-                      className="w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold bg-primary text-white hover:opacity-90 shadow-sm cursor-pointer disabled:opacity-60"
+                      className="w-full py-[9px] px-[18px] rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 shadow-sm cursor-pointer disabled:opacity-60"
                     >
                       {activeAction === plan.id ? 'Opening checkout...' : `Choose ${plan.name}`}
                     </Button>

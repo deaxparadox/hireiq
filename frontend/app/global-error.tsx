@@ -18,12 +18,12 @@ export default function GlobalError({
   return (
     <html lang="en">
       <body>
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-muted p-4">
           <div className="text-center max-w-md">
-            <h1 className="text-2xl font-semibold text-gray-900 mb-2">
+            <h1 className="text-2xl font-semibold text-foreground mb-2">
               Something went wrong
             </h1>
-            <p className="text-gray-600 mb-6">
+            <p className="text-secondary-foreground mb-6">
               We’ve been notified and are looking into it. Try refreshing the
               page.
             </p>

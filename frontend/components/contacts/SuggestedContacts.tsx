@@ -172,7 +172,7 @@ export default function SuggestedContacts({
     if (!source) return null;
     switch (source) {
       case 'cache':
-        return <span className="text-xs text-gray-400">(cached)</span>;
+        return <span className="text-xs text-muted-foreground">(cached)</span>;
       case 'apollo':
         return <span className="text-xs text-green-500">(fresh)</span>;
       case 'linkedin_fallback':
@@ -183,13 +183,13 @@ export default function SuggestedContacts({
   };
 
   return (
-    <div className={`bg-white rounded-lg border border-gray-200 ${className}`}>
+    <div className={`bg-card rounded-lg border border-border ${className}`}>
       {/* Header */}
-      <div className="px-4 py-3 border-b border-gray-100">
+      <div className="px-4 py-3 border-b border-border-light">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Users className="w-4 h-4" style={{ color: 'var(--color-text-primary)' }} />
-            <h3 className="text-sm font-semibold" style={{ color: 'var(--color-text-primary)' }}>
+            <Users className="w-4 h-4 text-foreground" />
+            <h3 className="text-sm font-semibold text-foreground">
               Suggested Contacts
             </h3>
             {getSourceBadge()}
@@ -201,13 +201,13 @@ export default function SuggestedContacts({
             size="icon"
             onClick={fetchContacts}
             disabled={loading}
-            className="p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded transition-colors disabled:opacity-50 h-auto w-auto [&_svg]:size-auto"
+            className="p-1 text-muted-foreground hover:text-secondary-foreground hover:bg-muted rounded transition-colors disabled:opacity-50 h-auto w-auto [&_svg]:size-auto"
             title="Refresh contacts"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </Button>
         </div>
-        <p className="text-xs text-gray-500 mt-1">
+        <p className="text-xs text-muted-foreground mt-1">
           {getMatchQualityDescription()}
         </p>
       </div>
@@ -216,7 +216,7 @@ export default function SuggestedContacts({
       <div className="p-4">
         {/* Loading state */}
         {loading && (
-          <div className="flex items-center justify-center py-8 text-gray-500">
+          <div className="flex items-center justify-center py-8 text-muted-foreground">
             <Loader2 className="w-5 h-5 animate-spin mr-2" />
             <span className="text-sm">Finding contacts...</span>
           </div>
@@ -225,18 +225,18 @@ export default function SuggestedContacts({
         {/* Empty / error: show API message when present; LinkedIn fallbacks when provided */}
         {!loading && error && contacts.length === 0 && (
           <div className="text-center py-6">
-            <AlertCircle className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-sm text-gray-600 mb-1">
+            <AlertCircle className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
+            <p className="text-sm text-secondary-foreground mb-1">
               {error}
             </p>
-            <p className="text-xs text-gray-400 mb-4">
+            <p className="text-xs text-muted-foreground mb-4">
               You can refresh above or use LinkedIn search below when available.
             </p>
 
             {/* FIX #6: Show multiple targeted LinkedIn searches */}
             {linkedInSearches.length > 0 && (
               <div className="space-y-2">
-                <p className="text-xs text-gray-400 mb-3">
+                <p className="text-xs text-muted-foreground mb-3">
                   Search on LinkedIn instead:
                 </p>
                 {linkedInSearches.map((search, index) => (
@@ -256,7 +256,7 @@ export default function SuggestedContacts({
 
         {/* Success but zero contacts (no error) — e.g. API returned empty list */}
         {!loading && !error && contacts.length === 0 && (
-          <div className="text-center py-6 text-sm text-gray-500">
+          <div className="text-center py-6 text-sm text-muted-foreground">
             <p>No contacts returned for this company yet.</p>
             <Button
               type="button"
@@ -284,8 +284,8 @@ export default function SuggestedContacts({
 
         {/* LinkedIn search options (show even with contacts for additional searching) */}
         {!loading && linkedInSearches.length > 0 && contacts.length > 0 && (
-          <div className="mt-4 pt-3 border-t border-gray-100">
-            <p className="text-xs text-gray-400 mb-2 text-center">
+          <div className="mt-4 pt-3 border-t border-border-light">
+            <p className="text-xs text-muted-foreground mb-2 text-center">
               Find more contacts:
             </p>
             <div className="flex flex-wrap gap-2 justify-center">

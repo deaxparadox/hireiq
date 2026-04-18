@@ -11,10 +11,9 @@ export default function AuthPageShell({ children }: AuthPageShellProps) {
   return (
     <div className="auth-bg min-h-screen w-full flex flex-col">
       <header
-        className="sticky top-0 z-50 flex items-center justify-between"
+        className="sticky top-0 z-50 flex items-center justify-between border-landing-border"
         style={{
           height: 'var(--landing-header-height)',
-          borderColor: 'var(--landing-border)',
           paddingLeft: 'var(--landing-pad)',
           paddingRight: 'var(--landing-pad)',
         }}

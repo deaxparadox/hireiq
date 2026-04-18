@@ -45,9 +45,9 @@ function getContactTypeBadgeColor(contactType: string): string {
     case 'founder':
       return 'bg-red-100 text-red-800 border-red-200';
     case 'external_recruiter':
-      return 'bg-gray-100 text-gray-800 border-gray-200';
+      return 'bg-muted text-foreground border-border';
     default:
-      return 'bg-gray-100 text-gray-700 border-gray-200';
+      return 'bg-muted text-secondary-foreground border-border';
   }
 }
 
@@ -86,14 +86,14 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
   return (
     <div
       className={`
-        bg-white border border-gray-200 rounded-lg p-4
+        bg-card border border-border rounded-lg p-4
         hover:border-primary-light hover:shadow-sm transition-all duration-200
         ${className}
       `}
     >
       <div className="flex items-start gap-3">
         {/* Avatar with initials - dark bg, always white text */}
-        <div className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center" style={{ background: 'linear-gradient(135deg, var(--color-text-primary), #000000)', color: '#ffffff' }}>
+        <div className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white" style={{ background: 'linear-gradient(135deg, var(--color-text-primary), #000000)' }}>
           <span className="font-medium text-sm">
             {getInitials(contact.full_name)}
           </span>
@@ -102,20 +102,20 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
         {/* Contact info */}
         <div className="flex-1 min-w-0">
           {/* Name */}
-          <p className="text-sm font-semibold text-gray-900 truncate">
+          <p className="text-sm font-semibold text-foreground truncate">
             {contact.full_name}
           </p>
 
           {/* Title */}
           {contact.current_title && (
-            <p className="text-xs text-gray-600 truncate mt-0.5">
+            <p className="text-xs text-secondary-foreground truncate mt-0.5">
               {contact.current_title}
             </p>
           )}
 
           {/* Headline (if different from title) */}
           {contact.headline && contact.headline !== contact.current_title && (
-            <p className="text-xs text-gray-500 truncate mt-0.5 italic">
+            <p className="text-xs text-muted-foreground truncate mt-0.5 italic">
               {contact.headline}
             </p>
           )}
@@ -133,7 +133,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
 
             {/* Show why_them (preferred) or relevance_reason as fallback */}
             {(contact.why_them || contact.relevance_reason) && (
-              <span className="text-xs text-gray-500">
+              <span className="text-xs text-muted-foreground">
                 {contact.why_them || contact.relevance_reason}
               </span>
             )}
@@ -176,7 +176,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
                 className={`h-auto w-auto p-1.5 ${
                   copied
                     ? 'text-green-600 bg-green-50 hover:bg-green-50'
-                    : 'text-gray-500 hover:bg-gray-100'
+                    : 'text-muted-foreground hover:bg-muted'
                 }`}
                 title={copied ? 'Copied!' : 'Copy LinkedIn URL'}
               >
@@ -188,7 +188,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
               </Button>
             </>
           ) : (
-            <span className="text-xs text-gray-400 flex items-center gap-1">
+            <span className="text-xs text-muted-foreground flex items-center gap-1">
               <User className="w-3 h-3" />
               No profile
             </span>

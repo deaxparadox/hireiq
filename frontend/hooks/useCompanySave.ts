@@ -192,7 +192,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
         // Save
         const saveData = buildSaveData(company, context);
         try {
-          const result: any = await apiClient('/api/companies/save', {
+          const result = await apiClient<{ action?: string }>('/api/companies/save', {
             method: 'POST',
             body: JSON.stringify(saveData),
           });

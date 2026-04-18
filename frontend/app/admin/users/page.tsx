@@ -58,7 +58,7 @@ export default function AdminUsersPage() {
     setError(null);
 
     try {
-      const data: any = await apiClient('/admin/users', {
+      const data = await apiClient<{ data?: UserData[]; count?: number }>('/admin/users', {
       });
       // TD1-7: List endpoints return {data, count}.
       setUsers(data.data || []);
@@ -124,25 +124,25 @@ export default function AdminUsersPage() {
           )}
 
           {/* Filters */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4 items-center">
+          <div className="bg-card rounded-2xl border border-border p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4 items-center">
             <div className="relative flex-1 w-full">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search by email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all h-auto"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all h-auto"
               />
             </div>
-            <div className="flex gap-1.5 p-1 bg-gray-50 border border-gray-100 rounded-xl">
+            <div className="flex gap-1.5 p-1 bg-muted border border-border-light rounded-xl">
               <Button
                 variant="ghost"
                 onClick={() => setRoleFilter('all')}
                 className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all h-auto ${
                   roleFilter === 'all'
-                    ? 'bg-white text-primary shadow-sm'
-                    : 'text-gray-500 hover:text-gray-900'
+                    ? 'bg-card text-primary shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 All
@@ -152,8 +152,8 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('admin')}
                 className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all h-auto ${
                   roleFilter === 'admin'
-                    ? 'bg-white text-primary shadow-sm'
-                    : 'text-gray-500 hover:text-gray-900'
+                    ? 'bg-card text-primary shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Admins
@@ -163,8 +163,8 @@ export default function AdminUsersPage() {
                 onClick={() => setRoleFilter('user')}
                 className={`px-4 py-1.5 rounded-lg cursor-pointer text-xs font-semibold transition-all h-auto ${
                   roleFilter === 'user'
-                    ? 'bg-white text-primary shadow-sm'
-                    : 'text-gray-500 hover:text-gray-900'
+                    ? 'bg-card text-primary shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
                 }`}
               >
                 Regular Users
@@ -173,25 +173,25 @@ export default function AdminUsersPage() {
           </div>
 
           {/* Users Table */}
-          <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+          <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
             {loading ? (
-              <div className="p-12 text-center text-gray-500">
+              <div className="p-12 text-center text-muted-foreground">
                 <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
                 <div className="text-sm font-medium">Syncing directory...</div>
               </div>
             ) : filteredUsers.length === 0 ? (
               <div className="p-16 text-center shadow-sm">
-                <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100">
-                  <User className="w-8 h-8 text-gray-300" />
+                <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 border border-border-light">
+                  <User className="w-8 h-8 text-muted-foreground" />
                 </div>
-                <p className="text-base font-semibold text-gray-900 mb-1">No users found</p>
-                <p className="text-sm text-gray-500 max-w-sm mx-auto">Either no users have signed up yet or they don't match your filters.</p>
+                <p className="text-base font-semibold text-foreground mb-1">No users found</p>
+                <p className="text-sm text-muted-foreground max-w-sm mx-auto">Either no users have signed up yet or they don't match your filters.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] text-gray-500 uppercase tracking-widest">
+                    <tr className="bg-muted/50 border-b border-border-light text-[11px] text-muted-foreground uppercase tracking-widest">
                       <th className="px-6 py-4 font-semibold">User Profile</th>
                       <th className="px-6 py-4 font-semibold">Access Level</th>
                       <th className="px-6 py-4 font-semibold">Registration</th>
@@ -201,20 +201,20 @@ export default function AdminUsersPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {filteredUsers.map((u) => (
-                      <tr key={u.id} className={`${u.is_current_user ? 'bg-primary/5' : 'hover:bg-gray-50/80'} transition-all group`}>
+                      <tr key={u.id} className={`${u.is_current_user ? 'bg-primary/5' : 'hover:bg-muted/80'} transition-all group`}>
                         <td className="px-6 py-4">
                           <div className="flex items-center gap-3">
-                            <div className={`w-9 h-9 rounded-full flex items-center justify-center border text-sm font-bold shadow-sm transition-transform group-hover:scale-105 ${u.role === 'admin' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-gray-50 text-gray-500 border-gray-200'}`}>
+                            <div className={`w-9 h-9 rounded-full flex items-center justify-center border text-sm font-bold shadow-sm transition-transform group-hover:scale-105 ${u.role === 'admin' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-muted text-muted-foreground border-border'}`}>
                               {u.email.charAt(0).toUpperCase()}
                             </div>
                             <div className="flex flex-col">
                               <div className="flex items-center gap-2">
-                                <span className="text-[13px] font-semibold text-gray-900 tracking-tight">{u.email}</span>
+                                <span className="text-[13px] font-semibold text-foreground tracking-tight">{u.email}</span>
                                 {u.is_current_user && (
                                   <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-primary text-white rounded">You</span>
                                 )}
                               </div>
-                              <span className="text-[10px] text-gray-400 font-mono mt-0.5">ID: {u.id.slice(0, 8)}...</span>
+                              <span className="text-[10px] text-muted-foreground font-mono mt-0.5">ID: {u.id.slice(0, 8)}...</span>
                             </div>
                           </div>
                         </td>
@@ -230,25 +230,25 @@ export default function AdminUsersPage() {
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex flex-col">
-                            <span className="text-[12px] font-medium text-gray-700">{new Date(u.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                            <span className="text-[10px] text-gray-400 mt-0.5 tracking-tight">{new Date(u.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span className="text-[12px] font-medium text-secondary-foreground">{new Date(u.created_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                            <span className="text-[10px] text-muted-foreground mt-0.5 tracking-tight">{new Date(u.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                           </div>
                         </td>
                         <td className="px-6 py-4">
                           <div className="flex flex-col">
                             {u.last_sign_in_at ? (
                               <>
-                                <span className="text-[12px] font-medium text-gray-700">{new Date(u.last_sign_in_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                                <span className="text-[10px] text-gray-400 mt-0.5 tracking-tight">{new Date(u.last_sign_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                <span className="text-[12px] font-medium text-secondary-foreground">{new Date(u.last_sign_in_at).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                                <span className="text-[10px] text-muted-foreground mt-0.5 tracking-tight">{new Date(u.last_sign_in_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                               </>
                             ) : (
-                                <span className="text-[11px] text-gray-400 italic">Never</span>
+                                <span className="text-[11px] text-muted-foreground italic">Never</span>
                             )}
                           </div>
                         </td>
                         <td className="px-6 py-4 text-right">
                           {changingRole === u.id ? (
-                            <div className="flex items-center justify-end gap-2 text-[11px] font-medium text-gray-400">
+                            <div className="flex items-center justify-end gap-2 text-[11px] font-medium text-muted-foreground">
                               <RefreshCw className="w-3 h-3 animate-spin" />
                               Applying...
                             </div>
@@ -261,7 +261,7 @@ export default function AdminUsersPage() {
                                   className={`px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-lg transition-all active:scale-95 cursor-pointer h-auto ${
                                     u.role === 'user'
                                       ? 'text-primary bg-primary/10 hover:bg-primary/20 shadow-sm'
-                                      : 'text-gray-600 bg-gray-100 hover:bg-gray-200 border border-gray-200/50'
+                                      : 'text-secondary-foreground bg-muted hover:bg-muted border border-border/50'
                                   }`}
                                 >
                                   {u.role === 'user' ? 'Promote' : 'Demote'}
@@ -279,7 +279,7 @@ export default function AdminUsersPage() {
           </div>
 
           {/* Stats */}
-          <div className="mt-8 text-[11px] font-medium text-gray-400 uppercase tracking-widest text-center">
+          <div className="mt-8 text-[11px] font-medium text-muted-foreground uppercase tracking-widest text-center">
             Showing {filteredUsers.length} of {users.length} registered accounts
           </div>
         </main>

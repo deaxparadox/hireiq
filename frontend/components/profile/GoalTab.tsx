@@ -4,7 +4,7 @@
 import React from 'react';
 import ProfileFormSection from './ProfileFormSection';
 import type { ProfileFieldConfig } from './ProfileFormField';
-import type { ProfileData } from '@/types';
+import type { ProfileData, ProfileFieldValue } from '@/types';
 
 const GOAL_FIELDS: ProfileFieldConfig[] = [
   { key: 'goal_essentials_header', label: 'Career Goal', type: 'header', hint: 'Define your target career path', bold: true },
@@ -46,8 +46,7 @@ const GOAL_FIELDS: ProfileFieldConfig[] = [
 
 interface GoalTabProps {
   profileData: ProfileData;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onFieldChange: (fieldKey: string, value: any) => void;
+  onFieldChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
 }
 

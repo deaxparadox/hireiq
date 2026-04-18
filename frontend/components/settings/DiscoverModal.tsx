@@ -116,7 +116,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
     try {
       // P3.6: apiClient sends auth via httpOnly session cookie
-      const data: any = await apiClient('/api/companies/browse?limit=8&sort=best_match', {
+      const data = await apiClient<{ data?: Company[] }>('/api/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
       });
       // TD1-7: List endpoints return {data, count}.
@@ -153,10 +153,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     embedExtra: 'overflow-hidden',
   });
 
-  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
-
   return (
-    <div className={wrapperClass} style={pageBg}>
+    <div className={`${wrapperClass} ${embedInPage ? 'bg-landing-bg' : ''}`}>
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
           <Target className="w-5 h-5" strokeWidth={1.5} />

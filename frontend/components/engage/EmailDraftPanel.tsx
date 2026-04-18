@@ -129,7 +129,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     setErrorMessage(null);
 
     try {
-      const data: any = await apiClient('/api/engage/email-draft', {
+      const data = await apiClient<{ subject: string; body: string; metadata: { used_signals?: string[] } }>('/api/engage/email-draft', {
         method: 'POST',
         body: JSON.stringify({
           match_quality: company.match_quality,
@@ -241,7 +241,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
   useEffect(() => {
     const checkEmailService = async () => {
       try {
-        const data: any = await apiClient('/api/emails/status', {
+        const data = await apiClient<{ configured?: boolean }>('/api/emails/status', {
         });
         setEmailServiceAvailable(Boolean(data.configured));
       } catch {
@@ -289,7 +289,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
         {draftState === 'loading' ? (
           <div className="flex items-center justify-center py-8">
             <RefreshCw className="w-5 h-5 animate-spin text-primary" />
-            <span className="ml-2 text-sm text-gray-600">Generating draft...</span>
+            <span className="ml-2 text-sm text-secondary-foreground">Generating draft...</span>
           </div>
         ) : draftState === 'error' ? (
           <div className="text-center py-6">
@@ -306,31 +306,31 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
           <>
             {/* Subject */}
             <div>
-              <label htmlFor="email-subject" className="block text-xs font-medium text-gray-500 mb-1">Subject</label>
+              <label htmlFor="email-subject" className="block text-xs font-medium text-muted-foreground mb-1">Subject</label>
               <Input
                 id="email-subject"
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className="border-gray-200 text-sm h-auto py-2"
+                className="border-border text-sm h-auto py-2"
                 maxLength={60}
                 placeholder="Email subject..."
               />
-              <div className="text-right text-xs text-gray-400 mt-0.5">{subject.length}/60</div>
+              <div className="text-right text-xs text-muted-foreground mt-0.5">{subject.length}/60</div>
             </div>
 
             {/* Body */}
             <div>
-              <label htmlFor="email-body" className="block text-xs font-medium text-gray-500 mb-1">Message</label>
+              <label htmlFor="email-body" className="block text-xs font-medium text-muted-foreground mb-1">Message</label>
               <Textarea
                 id="email-body"
                 value={body}
                 onChange={handleBodyChange}
                 rows={8}
-                className="border-gray-200 text-sm resize-none"
+                className="border-border text-sm resize-none"
                 placeholder="Email body..."
               />
-              <div className="text-right text-xs text-gray-400">{wordCount} words</div>
+              <div className="text-right text-xs text-muted-foreground">{wordCount} words</div>
             </div>
 
             {/* Personalization signals */}
@@ -341,7 +341,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                   {usedSignals.map((signal, i) => (
                     <span
                       key={i}
-                      className="text-xs bg-white text-primary px-2 py-0.5 rounded border border-primary-light"
+                      className="text-xs bg-card text-primary px-2 py-0.5 rounded border border-primary-light"
                     >
                       {signal}
                     </span>
@@ -358,7 +358,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 className={`text-xs px-3 py-1.5 h-auto rounded-full ${
                   tone === 'direct'
                     ? 'bg-primary text-white border-primary hover:bg-primary/90 hover:text-white'
-                    : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                    : 'bg-card text-secondary-foreground border-border hover:bg-muted'
                 }`}
               >
                 More direct
@@ -369,7 +369,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 className={`text-xs px-3 py-1.5 h-auto rounded-full ${
                   tone === 'warm'
                     ? 'bg-primary text-white border-primary hover:bg-primary/90 hover:text-white'
-                    : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'
+                    : 'bg-card text-secondary-foreground border-border hover:bg-muted'
                 }`}
               >
                 More warm
@@ -377,7 +377,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <Button
                 variant="outline"
                 onClick={() => generateDraft()}
-                className="text-xs px-3 py-1.5 h-auto rounded-full bg-white text-gray-600 border-gray-300 hover:bg-gray-50 gap-1.5"
+                className="text-xs px-3 py-1.5 h-auto rounded-full bg-card text-secondary-foreground border-border hover:bg-muted gap-1.5"
               >
                 <RefreshCw className="w-3 h-3" />
                 Regenerate
@@ -385,11 +385,11 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
             </div>
 
             {/* Actions */}
-            <div className="flex gap-2 pt-2 border-t border-gray-100">
+            <div className="flex gap-2 pt-2 border-t border-border-light">
               <Button
                 variant="outline"
                 onClick={handleCopy}
-                className="flex-1 h-auto px-4 py-2.5 border-gray-300 hover:bg-gray-50"
+                className="flex-1 h-auto px-4 py-2.5 border-border hover:bg-muted"
               >
                 {copied ? (
                   <>
@@ -398,7 +398,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-gray-500" />
+                    <Copy className="w-4 h-4 text-muted-foreground" />
                     <span>Copy</span>
                   </>
                 )}
@@ -468,7 +468,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
             {/* No email note */}
             {!contact.email && (
-              <p className="text-xs text-gray-400 text-center">
+              <p className="text-xs text-muted-foreground text-center">
                 No email available. Copy the text and send via LinkedIn.
               </p>
             )}
@@ -478,7 +478,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <Button
                 variant="link"
                 onClick={handleSend}
-                className="w-full text-xs text-gray-500 hover:text-gray-700 underline h-auto p-0"
+                className="w-full text-xs text-muted-foreground hover:text-secondary-foreground underline h-auto p-0"
               >
                 Or open in your email client
               </Button>
@@ -493,8 +493,8 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     return (
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-xs text-gray-500">
-            To: <span className="text-gray-900 font-medium">{contact.full_name}</span> · {company.name}
+          <p className="text-xs text-muted-foreground">
+            To: <span className="text-foreground font-medium">{contact.full_name}</span> · {company.name}
           </p>
         </div>
         {content}
@@ -503,15 +503,15 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
   }
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+    <div className="bg-card rounded-lg border border-border shadow-sm">
       {/* Header */}
-      <div className="flex justify-between items-start px-4 py-3 border-b border-gray-100">
+      <div className="flex justify-between items-start px-4 py-3 border-b border-border-light">
         <div>
           <div className="flex items-center gap-2">
             <Mail className="w-4 h-4 text-primary" />
-            <h3 className="font-semibold text-gray-900 text-sm">Engage</h3>
+            <h3 className="font-semibold text-foreground text-sm">Engage</h3>
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             To: {contact.full_name} at {company.name}
           </p>
         </div>
@@ -520,7 +520,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
             variant="ghost"
             size="icon"
             onClick={onClose}
-            className="h-auto w-auto p-1 text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+            className="h-auto w-auto p-1 text-muted-foreground hover:text-secondary-foreground hover:bg-muted"
           >
             <X className="w-4 h-4" />
           </Button>

@@ -266,8 +266,7 @@ export default function ApplicationMaterialsModal({
         <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div>
             <h2
-              className="text-lg font-semibold text-foreground"
-              style={{ fontFamily: 'var(--font-family-serif)' }}
+              className="text-lg font-semibold text-foreground font-serif"
             >
               Application Materials
             </h2>
@@ -300,7 +299,7 @@ export default function ApplicationMaterialsModal({
                   onClick={() => setTone(option)}
                   className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize h-auto ${
                     isActive
-                      ? 'bg-primary text-white'
+                      ? 'bg-primary text-primary-foreground'
                       : 'border border-border text-secondary-foreground'
                   }`}
                 >
@@ -390,7 +389,7 @@ export default function ApplicationMaterialsModal({
                       value={sections[key]}
                       onChange={(event) => handleSectionChange(key, event.target.value)}
                       rows={6}
-                      className="w-full resize-y rounded-xl border border-border bg-white px-3 py-2 text-sm text-foreground focus-visible:ring-0 focus-visible:border-primary min-h-0"
+                      className="w-full resize-y rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:ring-0 focus-visible:border-primary min-h-0"
                     />
                   </section>
                 ))}
@@ -400,7 +399,7 @@ export default function ApplicationMaterialsModal({
 
           <div className="min-h-0 overflow-y-auto bg-background px-6 py-5">
             <div className="space-y-5">
-              <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
@@ -501,12 +500,12 @@ export default function ApplicationMaterialsModal({
                       </div>
                     )}
 
-                    <div className="overflow-hidden rounded-2xl border border-border bg-white">
+                    <div className="overflow-hidden rounded-2xl border border-border bg-card">
                       <iframe
                         title="Tailored resume preview"
                         srcDoc={resumeData.rendered_html}
                         sandbox=""
-                        className="h-[540px] w-full bg-white"
+                        className="h-[540px] w-full bg-card"
                       />
                     </div>
                   </div>
@@ -517,7 +516,7 @@ export default function ApplicationMaterialsModal({
                 )}
               </div>
 
-              <div className="rounded-2xl border border-border bg-white p-5 shadow-sm">
+              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <h3 className="mb-4 text-sm font-semibold text-foreground">
                   Cover Letter Preview
                 </h3>

@@ -102,11 +102,9 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         <AkiraOverlay />
         {isMobile && (
           <div
-            className="fixed top-0 left-0 right-0 z-40 border-b md:hidden flex items-center justify-between backdrop-blur-md"
+            className="fixed top-0 left-0 right-0 z-40 border-b border-landing-border md:hidden flex items-center justify-between backdrop-blur-md bg-card/85"
             style={{
               height: 'var(--landing-header-height)',
-              backgroundColor: 'rgba(255, 255, 255, 0.85)',
-              borderColor: 'var(--landing-border)',
               paddingLeft: 'var(--landing-pad)',
               paddingRight: 'var(--landing-pad)',
             }}
@@ -173,7 +171,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
 export default function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-muted flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>}>
       <AppLayout>{children}</AppLayout>
     </Suspense>
   );

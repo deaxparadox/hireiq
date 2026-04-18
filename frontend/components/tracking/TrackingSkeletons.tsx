@@ -35,7 +35,7 @@ export function TrackingOverviewSkeleton() {
         {[1, 2, 3, 4].map((i) => (
           <div
             key={i}
-            className="rounded-xl border border-border bg-white p-4 flex items-center gap-3"
+            className="rounded-xl border border-border bg-card p-4 flex items-center gap-3"
           >
             <Skeleton width="w-8" height="h-8" rounded="rounded-full" />
             <div className="flex-1 space-y-2">
@@ -51,7 +51,7 @@ export function TrackingOverviewSkeleton() {
         {[1, 2].map((col) => (
           <div
             key={col}
-            className="rounded-2xl border border-border bg-white p-5 space-y-4"
+            className="rounded-2xl border border-border bg-card p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <Skeleton width="w-32" height="h-4" />
@@ -81,7 +81,7 @@ export function ActivityListSkeleton() {
       {[1, 2, 3, 4, 5].map((i) => (
         <div
           key={i}
-          className="rounded-xl border border-border bg-white p-4 flex items-start gap-3"
+          className="rounded-xl border border-border bg-card p-4 flex items-start gap-3"
         >
           <Skeleton width="w-9" height="h-9" rounded="rounded-full" />
           <div className="flex-1 space-y-2">
@@ -103,7 +103,7 @@ export function ReminderListSkeleton() {
       {[1, 2, 3, 4].map((i) => (
         <div
           key={i}
-          className="rounded-xl border border-border bg-white p-4 flex items-center gap-3"
+          className="rounded-xl border border-border bg-card p-4 flex items-center gap-3"
         >
           <Skeleton width="w-5" height="h-5" rounded="rounded" />
           <div className="flex-1 space-y-2">

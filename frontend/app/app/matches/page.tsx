@@ -21,7 +21,7 @@ export default function MatchesPage() {
 
     const verifyAccess = async () => {
       try {
-        const data: any = await apiClient('/user/profile-completeness', {
+        const data = await apiClient<{ can_proceed_to_matches?: boolean }>('/user/profile-completeness', {
         });
 
         if (!cancelled && !data.can_proceed_to_matches) {

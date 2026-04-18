@@ -93,7 +93,7 @@ function OnboardingPage() {
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
-        const data: any = await apiClient('/user/profile');
+        const data = await apiClient<{ profile?: Record<string, unknown> }>('/user/profile');
         lastProfile = data.profile || {};
 
         // If the profile passes the matches gate, go straight to matches.

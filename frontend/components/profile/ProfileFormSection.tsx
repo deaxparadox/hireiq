@@ -4,15 +4,14 @@
 import React from 'react';
 import ProfileFormField from './ProfileFormField';
 import type { ProfileFieldConfig } from './ProfileFormField';
-import type { ProfileData } from '@/types';
+import type { ProfileData, ProfileFieldValue } from '@/types';
 
 export interface ProfileFormSectionProps {
   title: string;
   description: string;
   fields: ProfileFieldConfig[];
   profileData: ProfileData;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onFieldChange: (fieldKey: string, value: any) => void;
+  onFieldChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
 }
 

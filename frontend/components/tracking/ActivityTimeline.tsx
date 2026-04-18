@@ -37,7 +37,7 @@ interface Activity {
   company_id?: string;
   contact_id?: string;
   job_id?: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   created_at: string;
   company_name?: string;
   contact_name?: string;
@@ -75,8 +75,8 @@ const ACTIVITY_CONFIGS: Record<string, {
   },
   email_drafted: {
     icon: FileText,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-secondary-foreground',
+    bgColor: 'bg-muted',
     label: 'Drafted email',
   },
   email_sent: {
@@ -129,8 +129,8 @@ const ACTIVITY_CONFIGS: Record<string, {
   },
   note_added: {
     icon: FileText,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-secondary-foreground',
+    bgColor: 'bg-muted',
     label: 'Added note',
   },
 };
@@ -182,7 +182,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         url += `&company_id=${companyId}`;
       }
 
-      const data: any = await apiClient(url, {
+      const data = await apiClient<{ data?: Activity[]; count?: number }>(url, {
       });
 
       // TD1-7: List endpoints return {data, count}.
@@ -260,8 +260,8 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
   const getActivityConfig = (type: string) => {
     return ACTIVITY_CONFIGS[type] || {
       icon: Activity,
-      color: 'text-gray-600',
-      bgColor: 'bg-gray-100',
+      color: 'text-secondary-foreground',
+      bgColor: 'bg-muted',
       label: type,
     };
   };
@@ -281,9 +281,9 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       {/* Header with Filter */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 opacity-70">
-          <Activity className="h-3.5 w-3.5 text-gray-400" />
+          <Activity className="h-3.5 w-3.5 text-muted-foreground" />
           <span 
-            className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
+            className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card"
           >
             Activity Timeline
           </span>
@@ -293,8 +293,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           <Button
             variant="outline"
             onClick={() => setShowFilter(!showFilter)}
-            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-border rounded-lg hover:bg-background hover:shadow-sm font-card h-auto [&_svg]:size-auto"
-            style={{ color: 'var(--color-text-secondary)' }}
+            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-border rounded-lg hover:bg-background hover:shadow-sm font-card h-auto [&_svg]:size-auto text-secondary-foreground"
           >
             <Filter className="w-3.5 h-3.5" />
             {ACTIVITY_TYPE_OPTIONS.find(o => o.value === filterType)?.label || 'All Activities'}
@@ -307,7 +306,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                 className="fixed inset-0 z-10"
                 onClick={() => setShowFilter(false)}
               />
-              <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-border z-20 py-1 animate-dropdownSlideIn">
+              <div className="absolute right-0 mt-2 w-52 bg-card rounded-xl shadow-xl border border-border z-20 py-1 animate-dropdownSlideIn">
                 {ACTIVITY_TYPE_OPTIONS.map((option) => (
                   <Button
                     key={option.value}
@@ -339,13 +338,13 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           <Button
             variant="outline"
             onClick={() => fetchActivities(true)}
-            className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
+            className="mt-4 px-4 py-2 bg-card border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
           >
             Try again
           </Button>
         </div>
       ) : activities.length === 0 ? (
-        <div className="flex flex-col items-center text-center py-24 bg-white rounded-xl border border-border shadow-sm">
+        <div className="flex flex-col items-center text-center py-24 bg-card rounded-xl border border-border shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
             <Activity className="w-8 h-8 text-primary" />
           </div>
@@ -357,13 +356,13 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-border shadow-sm overflow-hidden divide-y divide-border-light">
+        <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden divide-y divide-border-light">
           {Object.entries(groupedActivities).map(([date, dayActivities]) => (
             <div key={date}>
               {/* Date Header: Standardised Kicker Pattern */}
               <div className="px-5 py-3 bg-background border-b border-border-light">
                 <span
-                  className="font-bold uppercase tracking-widest text-gray-500 text-[11px] font-card"
+                  className="font-bold uppercase tracking-widest text-muted-foreground text-[11px] font-card"
                 >
                   {new Date(date).toLocaleDateString('en-US', {
                     weekday: 'long',
@@ -398,14 +397,14 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                         {/* Metadata: Premium Kicker Style */}
                         {activity.metadata && Object.keys(activity.metadata).length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-2">
-                            {(activity.metadata.old_status || activity.metadata.new_status) && (
-                              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-gray-50 text-gray-500 border border-gray-100 italic">
-                                {activity.metadata.old_status || '?'} → {activity.metadata.new_status}
+                            {!!(activity.metadata.old_status || activity.metadata.new_status) && (
+                              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border-light italic">
+                                {String(activity.metadata.old_status || '?')} → {String(activity.metadata.new_status)}
                               </span>
                             )}
-                            {activity.metadata.job_title && (
+                            {!!activity.metadata.job_title && (
                               <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100">
-                                {activity.metadata.job_title}
+                                {String(activity.metadata.job_title)}
                               </span>
                             )}
                           </div>
@@ -430,7 +429,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
               <Button
                 variant="outline"
                 onClick={loadMore}
-                className="px-6 py-2.5 bg-white border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-secondary-foreground hover:text-primary hover:border-primary-light hover:shadow-md active:scale-95 font-card h-auto"
+                className="px-6 py-2.5 bg-card border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-secondary-foreground hover:text-primary hover:border-primary-light hover:shadow-md active:scale-95 font-card h-auto"
               >
                 Load more activities
               </Button>

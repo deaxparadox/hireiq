@@ -185,11 +185,7 @@ export default function StatusDropdown({
         <div
           role="listbox"
           aria-label="Status options"
-          className={`absolute z-[500] mt-1 right-0 ${menuWidthClass} rounded-xl border py-1 shadow-xl animate-in fade-in zoom-in-95 duration-200`}
-          style={{ 
-            backgroundColor: 'var(--color-card)', 
-            borderColor: 'var(--color-border)',
-          }}
+          className={`absolute z-[500] mt-1 right-0 ${menuWidthClass} rounded-xl border py-1 shadow-xl animate-in fade-in zoom-in-95 duration-200 bg-card border-border`}
         >
           {STATUS_ORDER.map((s) => {
             const statusConfig = STATUS_CONFIG[s];
@@ -203,8 +199,7 @@ export default function StatusDropdown({
                   e.stopPropagation();
                   handleSelect(s);
                 }}
-                className={`flex w-full items-center justify-between transition-colors cursor-pointer hover:bg-border-light ${menuItemClasses} ${isSelected ? 'font-medium' : ''}`}
-                style={{ color: 'var(--color-text-primary)' }}
+                className={`flex w-full items-center justify-between transition-colors cursor-pointer hover:bg-border-light ${menuItemClasses} ${isSelected ? 'font-medium' : ''} text-foreground`}
               >
                 <span className={`flex items-center ${size === 'xs' ? 'gap-1' : 'gap-2'}`}>
                   <span className={`shrink-0 rounded-full border ${dotClass} ${statusConfig.bgColor} ${statusConfig.borderColor}`} />
@@ -219,7 +214,7 @@ export default function StatusDropdown({
                     {statusConfig.label}
                   </span>
                 </span>
-                {isSelected && <Check className={`${checkClass} shrink-0`} style={{ color: 'var(--color-accent)' }} />}
+                {isSelected && <Check className={`${checkClass} shrink-0 text-primary`} />}
               </button>
             );
           })}

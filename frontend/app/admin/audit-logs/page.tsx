@@ -39,7 +39,7 @@ interface AuditLog {
     type: string;
     id: string | null;
   };
-  details: Record<string, any>;
+  details: Record<string, unknown>;
   ip_address: string | null;
 }
 
@@ -78,7 +78,7 @@ function AuditLogsPage() {
         params.append('actor_filter', searchTerm);
       }
 
-      const data: any = await apiClient(`/admin/audit-logs?${params}`, {
+      const data = await apiClient<{ data?: AuditLog[]; count?: number }>(`/admin/audit-logs?${params}`, {
       });
       // TD1-7: List endpoints return {data, count}.
       setLogs(data.data || []);
@@ -110,9 +110,9 @@ function AuditLogsPage() {
           )}
 
           {/* Filters */}
-          <div className="bg-white rounded-2xl border border-gray-200 p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4">
+          <div className="bg-card rounded-2xl border border-border p-4 mb-8 shadow-sm flex flex-col sm:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
               <Input
                 type="text"
                 placeholder="Search by actor email..."
@@ -121,7 +121,7 @@ function AuditLogsPage() {
                   setSearchTerm(e.target.value);
                   setCurrentPage(0);
                 }}
-                className="w-full pl-9 pr-4 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all h-auto"
+                className="w-full pl-9 pr-4 py-2 text-[13px] border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all h-auto"
               />
             </div>
             <div className="relative min-w-[160px]">
@@ -132,8 +132,8 @@ function AuditLogsPage() {
                   setCurrentPage(0);
                 }}
               >
-                <SelectTrigger className="pl-9 pr-10 py-2 text-[13px] border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all bg-white cursor-pointer h-auto">
-                  <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <SelectTrigger className="pl-9 pr-10 py-2 text-[13px] border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary/30 transition-all bg-card cursor-pointer h-auto">
+                  <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <SelectValue placeholder="All Actions" />
                 </SelectTrigger>
                 <SelectContent>
@@ -148,12 +148,12 @@ function AuditLogsPage() {
 
           {/* Empty State */}
           {!loading && logs.length === 0 && (
-            <div className="bg-white rounded-2xl border border-gray-200 p-16 text-center shadow-sm">
-              <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100">
-                <ScrollText className="w-8 h-8 text-gray-300" />
+            <div className="bg-card rounded-2xl border border-border p-16 text-center shadow-sm">
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 border border-border-light">
+                <ScrollText className="w-8 h-8 text-muted-foreground" />
               </div>
-              <p className="text-base font-semibold text-gray-900 mb-1">No Audit Logs</p>
-              <p className="text-sm text-gray-500 max-w-sm mx-auto">
+              <p className="text-base font-semibold text-foreground mb-1">No Audit Logs</p>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 {totalLogs === 0
                   ? 'No admin actions have been logged yet. Actions like role changes will appear here.'
                   : 'No logs match your current filters.'}
@@ -163,11 +163,11 @@ function AuditLogsPage() {
 
           {/* Logs List */}
           {logs.length > 0 && (
-            <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+            <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] text-gray-500 uppercase tracking-widest">
+                    <tr className="bg-muted/50 border-b border-border-light text-[11px] text-muted-foreground uppercase tracking-widest">
                       <th className="px-6 py-4 font-semibold w-12 text-center"></th>
                       <th className="px-2 py-4 font-semibold">Activity</th>
                       <th className="px-6 py-4 font-semibold">Actor</th>
@@ -177,15 +177,15 @@ function AuditLogsPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {logs.map((log) => (
-                      <tr key={log.id} className="hover:bg-gray-50/80 transition-colors group cursor-pointer">
+                      <tr key={log.id} className="hover:bg-muted/80 transition-colors group cursor-pointer">
                         <td className="px-4 sm:px-6 py-3 whitespace-nowrap w-12 text-center">
-                          <div className={`inline-flex w-8 h-8 rounded-full items-center justify-center transition-colors shadow-sm bg-gray-50 border border-gray-200 group-hover:bg-white group-hover:border-gray-300`}>
-                            <Shield className={`w-3.5 h-3.5 ${log.action.includes('DELETE') ? 'text-red-400' : 'text-gray-400'} group-hover:text-primary transition-colors`} />
+                          <div className={`inline-flex w-8 h-8 rounded-full items-center justify-center transition-colors shadow-sm bg-muted border border-border group-hover:bg-card group-hover:border-border`}>
+                            <Shield className={`w-3.5 h-3.5 ${log.action.includes('DELETE') ? 'text-red-400' : 'text-muted-foreground'} group-hover:text-primary transition-colors`} />
                           </div>
                         </td>
                         <td className="px-2 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-3">
-                            <span className="text-[13px] font-semibold text-gray-900 tracking-tight">
+                            <span className="text-[13px] font-semibold text-foreground tracking-tight">
                               {log.action}
                             </span>
                             <span className={`px-2 py-0.5 rounded-md text-[9px] uppercase font-bold tracking-wider border ${
@@ -201,21 +201,21 @@ function AuditLogsPage() {
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <div className="w-5 h-5 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-500 uppercase">
+                            <div className="w-5 h-5 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase">
                               {log.actor.email?.charAt(0) || 'S'}
                             </div>
-                            <span className="text-[13px] text-gray-600 font-medium">
+                            <span className="text-[13px] text-secondary-foreground font-medium">
                               {log.actor.email}
                             </span>
                           </div>
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap">
                           <div className="flex flex-col">
-                            <span className="text-[12px] text-gray-500 font-medium">
+                            <span className="text-[12px] text-muted-foreground font-medium">
                               {log.ip_address || 'Internal System'}
                             </span>
                             {log.target.id && (
-                              <span className="text-[10px] text-gray-400 font-mono mt-0.5">
+                              <span className="text-[10px] text-muted-foreground font-mono mt-0.5">
                                 ID: {log.target.id.slice(0, 8)}...
                               </span>
                             )}
@@ -223,10 +223,10 @@ function AuditLogsPage() {
                         </td>
                         <td className="px-6 py-3 whitespace-nowrap text-right">
                           <div className="flex flex-col items-end">
-                            <span className="text-[12px] font-medium text-gray-700">
+                            <span className="text-[12px] font-medium text-secondary-foreground">
                               {new Date(log.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                             </span>
-                            <span className="text-[11px] font-mono text-gray-400 mt-0.5 tracking-tight group-hover:text-gray-500 transition-colors">
+                            <span className="text-[11px] font-mono text-muted-foreground mt-0.5 tracking-tight group-hover:text-muted-foreground transition-colors">
                               {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                             </span>
                           </div>
@@ -239,8 +239,8 @@ function AuditLogsPage() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between bg-gray-50/30">
-                <div className="text-[12px] text-gray-500 font-medium">
+              <div className="px-6 py-4 border-t border-border-light flex items-center justify-between bg-muted/30">
+                <div className="text-[12px] text-muted-foreground font-medium">
                   Showing {currentPage * pageSize + 1} - {Math.min((currentPage + 1) * pageSize, totalLogs)} of {totalLogs}
                 </div>
                 <div className="flex items-center gap-2">
@@ -249,11 +249,11 @@ function AuditLogsPage() {
                     size="icon"
                     onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
                     disabled={currentPage === 0}
-                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all h-auto w-auto [&_svg]:size-auto"
+                    className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all h-auto w-auto [&_svg]:size-auto"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
-                  <span className="text-[12px] font-semibold text-gray-900 min-w-[80px] text-center">
+                  <span className="text-[12px] font-semibold text-foreground min-w-[80px] text-center">
                     Page {currentPage + 1} of {totalPages}
                   </span>
                   <Button
@@ -261,7 +261,7 @@ function AuditLogsPage() {
                     size="icon"
                     onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
                     disabled={currentPage >= totalPages - 1}
-                    className="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all h-auto w-auto [&_svg]:size-auto"
+                    className="p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg disabled:opacity-30 disabled:cursor-not-allowed transition-all h-auto w-auto [&_svg]:size-auto"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -273,9 +273,9 @@ function AuditLogsPage() {
 
         {/* Loading State */}
         {loading && (
-          <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center shadow-sm">
+          <div className="bg-card rounded-2xl border border-border p-12 text-center shadow-sm">
             <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto mb-3" />
-            <div className="text-sm font-medium text-gray-500">Syncing security ledger...</div>
+            <div className="text-sm font-medium text-muted-foreground">Syncing security ledger...</div>
           </div>
         )}
       </main>
@@ -287,10 +287,10 @@ function AuditLogsPage() {
 export default function AuditLogsPageWrapper() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-muted flex items-center justify-center">
         <div className="flex items-center gap-3">
           <RefreshCw className="w-5 h-5 animate-spin text-amber-600" />
-          <span className="text-gray-500">Loading...</span>
+          <span className="text-muted-foreground">Loading...</span>
         </div>
       </div>
     }>

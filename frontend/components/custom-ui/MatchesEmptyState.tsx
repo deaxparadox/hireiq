@@ -42,7 +42,7 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
               key={i}
               className="relative p-5 rounded-xl overflow-hidden border border-border bg-card"
             >
-              <div className="absolute inset-0 backdrop-blur-[2px] bg-white/60 z-10" />
+              <div className="absolute inset-0 backdrop-blur-[2px] bg-card/60 z-10" />
               <div className="relative z-0">
                 <div className="w-10 h-10 rounded-lg mb-3 opacity-20 bg-muted-foreground" />
                 <div className="h-4 rounded w-3/4 mb-2 opacity-20 bg-muted-foreground" />
@@ -77,7 +77,7 @@ const MatchesEmptyState: React.FC<MatchesEmptyStateProps> = ({
           <Button
             variant="outline"
             onClick={onExplore}
-            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-white/80 hover:bg-white hover:shadow-md font-card border-border text-secondary-foreground h-auto [&_svg]:size-auto"
+            className="inline-flex items-center cursor-pointer justify-center gap-2 px-[18px] py-[9px] font-[14px] min-w-[160px] font-bold rounded-full transition-all active:scale-95 border bg-card/80 hover:bg-card hover:shadow-md font-card border-border text-secondary-foreground h-auto [&_svg]:size-auto"
           >
             <MessageSquare className="w-4 h-4" />
             Explore

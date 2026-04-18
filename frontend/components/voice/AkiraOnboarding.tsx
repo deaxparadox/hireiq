@@ -123,7 +123,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
       if (onClose) {
         onClose();
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error("Error", "Failed to end call");
     }
   };
@@ -135,17 +135,17 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     }
   }, [error, authLoading, toast]);
 
-  // Shared single-page theme wrapper (matches landing)
-  const themeBg = { backgroundColor: "var(--color-background)" };
-  const themeText = { color: "var(--landing-text)" };
-  const themeTextMuted = { color: "var(--landing-text-muted)" };
+  // Shared single-page theme classes (matches landing)
+  const themeBgClass = "bg-background";
+  const themeTextClass = "text-landing-text";
+  const themeTextMutedClass = "text-landing-text-muted";
 
   // Wait for auth to be resolved before showing voice UI (avoids "Please sign in" flash when user is actually signed in)
   if (authLoading) {
     return (
-      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-12`} style={themeBg}>
-        <Loader2 className="w-10 h-10 animate-spin" style={themeTextMuted} />
-        <p className="mt-4 text-sm" style={themeTextMuted}>Checking sign-in...</p>
+      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-12 ${themeBgClass}`}>
+        <Loader2 className={`w-10 h-10 animate-spin ${themeTextMutedClass}`} />
+        <p className={`mt-4 text-sm ${themeTextMutedClass}`}>Checking sign-in...</p>
       </div>
     );
   }
@@ -153,9 +153,9 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   // Voice unavailable when LiveKit URL is not configured
   if (!process.env.NEXT_PUBLIC_LIVEKIT_URL?.trim()) {
     return (
-      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-8 text-center`} style={themeBg}>
-        <p className="font-medium" style={themeText}>Voice unavailable</p>
-        <p className="mt-2 text-sm max-w-sm" style={themeTextMuted}>
+      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-8 text-center ${themeBgClass}`}>
+        <p className={`font-medium ${themeTextClass}`}>Voice unavailable</p>
+        <p className={`mt-2 text-sm max-w-sm ${themeTextMutedClass}`}>
           Voice agent integration is not configured.
         </p>
       </div>
@@ -164,8 +164,8 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
 
   if (!session?.user?.id) {
     return (
-      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-12 text-center`} style={themeBg}>
-        <p className="mb-2" style={themeText}>Please sign in to start a voice call.</p>
+      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-12 text-center ${themeBgClass}`}>
+        <p className={`mb-2 ${themeTextClass}`}>Please sign in to start a voice call.</p>
       </div>
     );
   }
@@ -173,9 +173,9 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   // Connecting state
   if (isConnecting) {
     return (
-      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-12`} style={themeBg}>
-        <Loader2 className="w-12 h-12 animate-spin" style={themeText} />
-        <p className="mt-4 text-xl font-semibold" style={themeText}>Connecting...</p>
+      <div className={`w-full ${isCompact ? 'min-h-[150px]' : 'min-h-[280px]'} flex flex-col items-center justify-center px-4 py-12 ${themeBgClass}`}>
+        <Loader2 className={`w-12 h-12 animate-spin ${themeTextClass}`} />
+        <p className={`mt-4 text-xl font-semibold ${themeTextClass}`}>Connecting...</p>
       </div>
     );
   }
@@ -183,23 +183,22 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   // Not connected — simple quote + single voice bot button (single-page theme)
   if (!isConnected) {
     return (
-      <div className={`w-full ${isCompact ? 'min-h-[160px] py-4' : 'min-h-[320px] py-12'} flex flex-col items-center justify-center px-4`} style={themeBg}>
+      <div className={`w-full ${isCompact ? 'min-h-[160px] py-4' : 'min-h-[320px] py-12'} flex flex-col items-center justify-center px-4 ${themeBgClass}`}>
         {/* Quote above */}
         {!isCompact && (
           <p
-            className="text-center max-w-lg mb-6 text-lg md:text-xl leading-relaxed"
-            style={{ ...themeTextMuted, fontFamily: "var(--font-family-serif)" }}
+            className={`text-center max-w-lg mb-6 text-lg md:text-xl leading-relaxed ${themeTextMutedClass} font-serif`}
           >
             &ldquo;Tell me what you want — I&rsquo;ll match you with the right companies and roles.&rdquo;
           </p>
         )}
 
-        <label className={`flex items-start gap-3 max-w-md ${isCompact ? 'mb-4' : 'mb-8'} text-left text-sm cursor-pointer`} style={themeTextMuted}>
+        <label className={`flex items-start gap-3 max-w-md ${isCompact ? 'mb-4' : 'mb-8'} text-left text-sm cursor-pointer ${themeTextMutedClass}`}>
           <input
             type="checkbox"
             checked={voiceConsent}
             onChange={(e) => setVoiceConsent(e.target.checked)}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-gray-400"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-border"
             aria-label="Consent to voice and transcript processing"
           />
           <span className={isCompact ? 'text-[11px] leading-tight' : ''}>
@@ -219,11 +218,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
         <Button
           onClick={handlePlayClick}
           disabled={isConnecting || !voiceConsent}
-          className={`rounded-full cursor-pointer font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${isCompact ? 'w-16 h-16' : 'w-20 h-20'} flex-shrink-0 [&_svg]:size-auto`}
-          style={{
-            backgroundColor: "var(--landing-cta-bg)",
-            color: "var(--landing-cta-text)",
-          }}
+          className={`rounded-full cursor-pointer font-medium inline-flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed ${isCompact ? 'w-16 h-16' : 'w-20 h-20'} flex-shrink-0 bg-landing-cta-bg text-landing-cta-text [&_svg]:size-auto`}
           aria-label="Start voice onboarding"
         >
           {isConnecting ? (
@@ -232,7 +227,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
             <Play className={`${isCompact ? 'w-6 h-6' : 'w-8 h-8'} ml-0.5`} fill="currentColor" />
           )}
         </Button>
-        {!isCompact && <p className="mt-4 text-sm" style={themeTextMuted}>Start voice call with Akira</p>}
+        {!isCompact && <p className={`mt-4 text-sm ${themeTextMutedClass}`}>Start voice call with Akira</p>}
 
         {error && (
           <ErrorAlert message={error} className="mt-6 max-w-md text-center" />
@@ -244,17 +239,15 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
   // Connected - Active call screen (Premium AI interface)
   return (
     <div
-      className={`w-full max-w-2xl mx-auto ${isCompact ? 'px-2 py-0' : 'px-4 py-2 md:py-2'} animate-fade-in`}
-      style={themeBg}
+      className={`w-full max-w-2xl mx-auto ${isCompact ? 'px-2 py-0' : 'px-4 py-2 md:py-2'} animate-fade-in ${themeBgClass}`}
     >
-      <div className={`${isCompact ? 'rounded-[24px]' : 'rounded-[32px]'} backdrop-blur-md overflow-hidden`} style={{ borderColor: isCompact ? 'transparent' : "var(--color-border-light)" }}>
+      <div className={`${isCompact ? 'rounded-[24px]' : 'rounded-[32px]'} backdrop-blur-md overflow-hidden border ${isCompact ? 'border-transparent' : 'border-border-light'}`}>
         <div className={`flex flex-col items-center ${isCompact ? 'gap-3 p-3' : 'gap-7 md:gap-9 p-6 md:p-8'}`}>
           {/* Connection Status Badge */}
           {!isCompact && (
             <div className="flex flex-col items-center gap-2">
               <div
-                className="flex items-center gap-2.5 px-4 py-1.5 rounded-full border bg-white/50 backdrop-blur-md shadow-sm"
-                style={{ borderColor: "var(--color-border-light)" }}
+                className="flex items-center gap-2.5 px-4 py-1.5 rounded-full border bg-card/50 backdrop-blur-md shadow-sm border-border-light"
               >
                 <div className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -302,7 +295,7 @@ export const AkiraOnboarding: React.FC<AkiraOnboardingProps> = ({
     transition-all duration-300 ease-out shadow-md border backdrop-blur-md p-0 [&_svg]:size-auto
     ${isMuted
                   ? "bg-red-500/90 border-red-400 text-white hover:bg-red-600 active:scale-90"
-                  : "bg-white/70 border-gray-300 text-gray-800 hover:bg-white hover:shadow-xl hover:scale-110 active:scale-95"
+                  : "bg-card/70 border-border text-foreground hover:bg-card hover:shadow-xl hover:scale-110 active:scale-95"
                 }`}
               title={isMuted ? "Unmute" : "Mute"}
             >

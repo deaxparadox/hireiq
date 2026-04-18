@@ -102,7 +102,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
       </header>
 
       {!userToken ? (
-        <div className="flex-1 flex items-center justify-center p-6 bg-[var(--landing-bg)]">
+        <div className="flex-1 flex items-center justify-center p-6 bg-landing-bg">
           <div className="w-full max-w-2xl animate-fade-in-up">
             <MatchesEmptyState
               title="View your career profile"

@@ -66,20 +66,18 @@ export default function KanbanHeader({
         {isAuthenticated && (
           <>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'var(--landing-text-muted)' }} />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-landing-text-muted" />
               <Input
                 type="text"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus-visible:ring-2 focus-visible:ring-primary/30 bg-white h-auto"
-                style={{ border: '1px solid var(--landing-border)', color: 'var(--landing-text)' }}
+                className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus-visible:ring-2 focus-visible:ring-primary/30 bg-card h-auto border border-landing-border text-landing-text"
               />
             </div>
             <Select value={selectedIndustry} onValueChange={(val) => onIndustryChange(val)}>
               <SelectTrigger
-                className="rounded-full pl-3 pr-8 py-1.5 text-[13px] focus:ring-2 focus:ring-primary/30 bg-white cursor-pointer max-w-[135px] truncate h-auto"
-                style={{ borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
+                className="rounded-full pl-3 pr-8 py-1.5 text-[13px] focus:ring-2 focus:ring-primary/30 bg-card cursor-pointer max-w-[135px] truncate h-auto border-landing-border text-landing-text"
               >
                 <SelectValue placeholder="All industries" />
               </SelectTrigger>

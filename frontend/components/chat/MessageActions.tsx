@@ -122,33 +122,33 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
                   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
                   padding: 20px; 
                   line-height: 1.6;
-                  background: #FAFAFA;
-                  color: #1a1a1a;
+                  background: var(--color-background);
+                  color: var(--color-text-primary);
                 }
                 .header {
-                  border-bottom: 1px solid #e5e5e5;
-                  padding-bottom: 16px; 
+                  border-bottom: 1px solid var(--color-border);
+                  padding-bottom: 16px;
                   margin-bottom: 24px;
-                  color: #1a1a1a;
+                  color: var(--color-text-primary);
                 }
                 .source { 
                   margin-bottom: 16px; 
                   padding: 16px; 
-                  border-left: 4px solid #1a1a1a;
-                  background: #f5f5f5;
+                  border-left: 4px solid var(--color-text-primary);
+                  background: var(--color-surface-hover);
                   border-radius: 0 8px 8px 0;
                 }
                 .source-title { 
-                  font-weight: 600; 
-                  margin-bottom: 8px; 
-                  color: #1a1a1a;
+                  font-weight: 600;
+                  margin-bottom: 8px;
+                  color: var(--color-text-primary);
                 }
                 .source-url {
-                  color: #1a1a1a;
+                  color: var(--color-text-primary);
                   text-decoration: none; 
                 }
                 .placeholder { 
-                  color: #757575;
+                  color: var(--color-text-muted);
                   font-style: italic;
                   background: #FEF3C7;
                   padding: 16px;
@@ -156,9 +156,9 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
                   border: 1px solid #F59E0B;
                 }
                 .coming-soon {
-                  background: #f5f5f5;
-                  border: 1px solid #e5e5e5;
-                  color: #1a1a1a;
+                  background: var(--color-surface-hover);
+                  border: 1px solid var(--color-border);
+                  color: var(--color-text-primary);
                   padding: 12px;
                   border-radius: 8px;
                   margin-top: 16px;
@@ -281,7 +281,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         )}
         {copied && (
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
-            px-2.5 py-1 text-white rounded-lg text-xs font-medium
+            px-2.5 py-1 text-primary-foreground rounded-lg text-xs font-medium
             whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150
             bg-foreground">
             Copied!

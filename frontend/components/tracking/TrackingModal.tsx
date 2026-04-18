@@ -68,7 +68,7 @@ interface Activity {
   activity_type: string;
   company_id?: string;
   contact_id?: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   created_at: string;
   company_name?: string;
   contact_name?: string;
@@ -253,7 +253,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               <p className="text-secondary-foreground">{error}</p>
               <Button
                 onClick={fetchSummary}
-                className="px-4 py-2 bg-primary text-white rounded-full hover:bg-primary-hover"
+                className="px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary-hover"
               >
                 Try Again
               </Button>
@@ -266,8 +266,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* KPI Row — metric tiles */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border"
-                    style={{ boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -287,15 +286,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Saved</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5">
                         <Compass className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border"
-                    style={{ boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -315,15 +313,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Submitted</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5">
                         <SendHorizontal className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border"
-                    style={{ boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -343,15 +340,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                         <p className="mt-2 text-[12px] font-medium text-secondary-foreground">This week</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5">
                         <Orbit className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border"
-                    style={{ boxShadow: 'var(--shadow-sm)' }}
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60"
@@ -376,7 +372,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         </p>
                       </div>
                       <div
-                        className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5"
+                        className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5"
                       >
                         <CalendarClock className="w-4 h-4" style={{ color: summary.overdue_reminders > 0 ? 'var(--color-error)' : 'var(--color-text-primary)' }} aria-hidden strokeWidth={1.5} />
                       </div>
@@ -387,8 +383,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Pipeline status */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div
-                    className="rounded-2xl p-5 border bg-card overflow-hidden border-border"
-                    style={{ boxShadow: 'var(--shadow-sm)' }}
+                    className="rounded-2xl p-5 border bg-card overflow-hidden border-border shadow-sm"
                   >
                     {(() => {
                       const order = ['interested', 'applied', 'interviewing', 'offer', 'rejected'] as const;
@@ -446,8 +441,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     ) : null}
 
                                     <div
-                                      className="rounded-2xl border bg-white/70 hover:bg-white transition-colors p-3.5 border-border"
-                                      style={{ boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}
+                                      className="rounded-2xl border bg-card/70 hover:bg-card transition-colors p-3.5 border-border shadow-sm"
                                     >
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -480,7 +474,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Two Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Recent Activity */}
-                  <div className="rounded-2xl p-5 border bg-card border-border" style={{ boxShadow: 'var(--shadow-sm)' }}>
+                  <div className="rounded-2xl p-5 border bg-card border-border shadow-sm">
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Activity className="h-4 w-4 text-muted-foreground" />
@@ -517,7 +511,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
                             <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-border-light group cursor-default">
-                              <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-white shadow-sm border-black/5 hover:border-primary transition-colors">
+                              <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-card shadow-sm border-black/5 hover:border-primary transition-colors">
                                 <Icon className="w-3.5 h-3.5 text-black group-hover:text-primary transition-colors" strokeWidth={1.5} />
                               </div>
                               <div className="flex-1 min-w-0">
@@ -541,7 +535,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   {/* Upcoming Reminders */}
-                  <div className="rounded-2xl p-5 border bg-card border-border" style={{ boxShadow: 'var(--shadow-sm)' }}>
+                  <div className="rounded-2xl p-5 border bg-card border-border shadow-sm">
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Bell className="h-4 w-4 text-muted-foreground" />
@@ -577,14 +571,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         {summary.upcoming_reminders.map((reminder) => (
                           <div
                             key={reminder.id}
-                            className={`p-3.5 rounded-2xl border transition-all hover:shadow-sm ${
-                              reminder.is_overdue ? 'bg-red-50/40' : 'bg-white/80 hover:bg-white'
+                            className={`p-3.5 rounded-2xl border transition-all hover:shadow-sm border-border ${
+                              reminder.is_overdue ? 'bg-red-50/40' : 'bg-card/80 hover:bg-card'
                             }`}
-                            style={{ borderColor: reminder.is_overdue ? 'rgba(239,68,68,0.22)' : 'var(--color-border)' }}
+                            style={{ borderColor: reminder.is_overdue ? 'rgba(239,68,68,0.22)' : undefined }}
                           >
                             <div className="flex items-start gap-3.5">
                               <div
-                                className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white shadow-sm border border-black/5"
+                                className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-card shadow-sm border border-black/5"
                               >
                                 {reminder.is_overdue ? (
                                   <AlertCircle className="w-4 h-4 text-red-600" strokeWidth={1.5} />
@@ -603,10 +597,11 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                 )}
                                 <div className="flex items-center gap-2 mt-2">
                                   <p
-                                    className="text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg font-card"
+                                    className={`text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg font-card ${
+                                      reminder.is_overdue ? 'text-red-700' : 'text-muted-foreground bg-border-light'
+                                    }`}
                                     style={{
-                                      backgroundColor: reminder.is_overdue ? 'rgba(239,68,68,0.14)' : 'var(--color-border-light)',
-                                      color: reminder.is_overdue ? '#B91C1C' : 'var(--color-text-muted)',
+                                      backgroundColor: reminder.is_overdue ? 'rgba(239,68,68,0.14)' : undefined,
                                     }}
                                   >
                                     <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />

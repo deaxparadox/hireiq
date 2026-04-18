@@ -180,12 +180,12 @@ const PROFILE_FIELDS = [
 ];
 
 interface PortfolioRendererProps {
-  profileData: Record<string, any>;
+  profileData: Record<string, unknown>;
   sessionId?: string;
   userToken?: string;
   onError?: (error: string) => void;
   manualTrigger?: boolean;
-  onCacheClear?: () => void;
+  onCacheClear?: React.MutableRefObject<{ clearCache?: () => void }>;
   onSearchIndustry?: (industry: string) => void;
 }
 
@@ -205,7 +205,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const [hasTriggered, setHasTriggered] = useState(false);
   const [showAllGaps, setShowAllGaps] = useState(false);
 
-  const generateProfileHash = (profile: Record<string, any>) => {
+  const generateProfileHash = (profile: Record<string, unknown>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
     return btoa(encodeURIComponent(profileString)).slice(0, 16);
   };
@@ -293,9 +293,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       setLastProfileHash(currentProfileHash);
       saveToCache(data, currentProfileHash);
       trackEvent('portfolio_generated');
-    } catch (err: any) {
+    } catch (err: unknown) {
       debugError('Persona generation failed:', err);
-      const errorMsg = err instanceof ApiError ? err.message : err.message || 'Failed to generate persona';
+      const errorMsg = err instanceof ApiError ? err.message : (err instanceof Error ? err.message : 'Failed to generate persona');
       setError(errorMsg);
       if (onError) onError(errorMsg);
     } finally {
@@ -333,7 +333,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // Expose clearCache
   useEffect(() => {
     if (onCacheClear) {
-      (onCacheClear as any).clearCache = clearCache;
+      onCacheClear.current.clearCache = clearCache;
     }
   }, [onCacheClear]);
 
@@ -503,7 +503,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                   </h2>
                   {persona.experience_level_tag && (
                     <span
-                      className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-white/70 text-primary border-border"
+                      className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-card/70 text-primary border-border"
                       title={persona.experience_level || undefined}
                     >
                       {EXPERIENCE_TAG_BADGE[persona.experience_level_tag] || persona.experience_level_tag.replace(/_/g, ' ')}
@@ -518,11 +518,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
 
               <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-border px-2.5 py-1">
+                <span className="inline-flex items-center gap-1 rounded-full bg-card/70 border border-border px-2.5 py-1">
                   <Sparkles className="h-4 w-4" />
                   {metadata.generation_time_ms ? `${Math.round(metadata.generation_time_ms / 1000)}s` : 'Generated'}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-border px-2.5 py-1">
+                <span className="inline-flex items-center gap-1 rounded-full bg-card/70 border border-border px-2.5 py-1">
                   <FileText className="h-4 w-4" />
                   <span className="font-semibold text-secondary-foreground">{filledFieldCount}</span>/{PROFILE_FIELDS.length}
                 </span>
@@ -661,14 +661,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                             </p>
                             {gap.why_it_matters && (
                               <p className="text-[12.5px] text-secondary-foreground mt-1 leading-relaxed">
-                                <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground mr-2">
+                                <span className="inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground mr-2">
                                   Why it matters
                                 </span>
                                 <span className="font-medium">{gap.why_it_matters}</span>
                               </p>
                             )}
                             <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">
-                              <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground mr-2">
+                              <span className="inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground mr-2">
                                 Reason
                               </span>
                               {gap.reason}
@@ -684,14 +684,14 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                                       href={url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-[12px] bg-white border border-border text-secondary-foreground px-2.5 py-1 rounded-full hover:border-primary hover:text-primary transition-colors"
+                                      className="text-[12px] bg-card border border-border text-secondary-foreground px-2.5 py-1 rounded-full hover:border-primary hover:text-primary transition-colors"
                                     >
                                       {p}
                                     </a>
                                   ) : (
                                     <span
                                       key={j}
-                                      className="text-[12px] bg-white border border-border text-secondary-foreground px-2.5 py-1 rounded-full"
+                                      className="text-[12px] bg-card border border-border text-secondary-foreground px-2.5 py-1 rounded-full"
                                     >
                                       {p}
                                     </span>
@@ -749,7 +749,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 return (
                   <div
                     key={`mv-${i}`}
-                    className="rounded-xl border border-border bg-white/70 p-4 hover:bg-white transition-colors"
+                    className="rounded-xl border border-border bg-card/70 p-4 hover:bg-card transition-colors"
                   >
                     <div className="flex items-start gap-3">
                       <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ${style.dot}`} />

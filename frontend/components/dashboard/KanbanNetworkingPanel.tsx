@@ -6,6 +6,8 @@ import { Users, MessageSquare, Linkedin, Mail, Copy, CheckCircle } from 'lucide-
 import type { InlineJob } from './InlineJobCard';
 import { debugError } from '../../lib/debugLog';
 import { SuggestedContacts, Contact } from '../contacts';
+import type { SavedCompany } from '@/components/opportunities/mappers';
+import type { NetworkingGuidanceItem, NetworkingContext } from '@/hooks/usePipelineState';
 import { matchQualityFromCompanyData } from '@/lib/matchQuality';
 import { Button } from '@/components/ui/button';
 import ErrorAlert from '../custom-ui/ErrorAlert';
@@ -22,43 +24,10 @@ function extractDomain(websiteUrl?: string): string | undefined {
   }
 }
 
-interface SavedCompany {
-  id: string;
-  company_id?: string;
-  company_data: {
-    name: string;
-    industry?: string;
-    location?: string;
-    match_quality?: 'role_match' | 'skills_match' | 'explore';
-    tier?: string;
-    [key: string]: any;
-  };
-  [key: string]: any;
-}
-
-interface NetworkingGuidance {
-  job_id: string;
-  job_title: string;
-  company: string;
-  industry: string;
-  networking_guidance: {
-    target_connections: string[];
-    target_roles: string[];
-    connection_strategies: string[];
-    industry_events: string[];
-  };
-}
-
-interface NetworkingContext {
-  company: SavedCompany | null;
-  job: InlineJob | null;
-  isSpeculative: boolean;
-}
-
 interface KanbanNetworkingPanelProps {
   /** When true, the parent renders the column header (keeps kanban columns consistent). */
   hideHeader?: boolean;
-  networkingGuidance: NetworkingGuidance[];
+  networkingGuidance: NetworkingGuidanceItem[];
   connectEngageLoading: boolean;
   connectEngageError: string | null;
   expandedTips: Set<string>;
@@ -108,7 +77,7 @@ export default function KanbanNetworkingPanel({
   };
 
   // Generate LinkedIn message template
-  const generateLinkedInMessage = (guidance: NetworkingGuidance, personName?: string): string => {
+  const generateLinkedInMessage = (guidance: NetworkingGuidanceItem, personName?: string): string => {
     const isSpeculative = guidance.job_title === 'General Networking';
 
     if (isSpeculative) {
@@ -136,7 +105,7 @@ Best regards`;
         <div className="flex items-center justify-between shrink-0 pb-3">
           <h2 className="text-[13px] font-medium leading-none text-foreground">Connect</h2>
           {networkingGuidance.length > 0 && (
-            <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0" style={{ color: 'var(--landing-text-muted)' }} title="Clear">Clear</Button>
+            <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0 text-landing-text-muted" title="Clear">Clear</Button>
           )}
         </div>
       )}
@@ -147,7 +116,7 @@ Best regards`;
           {currentContext?.company && (
             <>
               {/* Context Header - minimal */}
-              <div className="rounded-lg p-3 border border-border" style={{ backgroundColor: 'var(--color-accent-light)' }}>
+              <div className="rounded-lg p-3 border border-border bg-primary-light">
                 <div className="text-xs font-medium mb-1 text-muted-foreground">
                   {currentContext.isSpeculative ? 'Speculative' : 'For role'}
                 </div>
@@ -179,7 +148,7 @@ Best regards`;
             <div className="flex items-center justify-center py-8">
               <div className="text-center">
                 <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                <p className="text-xs text-gray-500">Loading networking tips...</p>
+                <p className="text-xs text-muted-foreground">Loading networking tips...</p>
               </div>
             </div>
           ) : connectEngageError ? (
@@ -243,7 +212,7 @@ Best regards`;
                                 key={index}
                                 className="bg-green-50 border border-green-100 rounded-lg p-3"
                               >
-                                <div className="text-sm text-gray-800 font-medium mb-2">
+                                <div className="text-sm text-foreground font-medium mb-2">
                                   {connection}
                                 </div>
                                 <Button
@@ -319,8 +288,7 @@ Best regards`;
                         <Button
                           variant="ghost"
                           onClick={() => onToggleTips(guidance.job_id)}
-                          className="flex items-center justify-between w-full text-xs font-medium h-auto p-0 hover:bg-transparent"
-                          style={{ color: 'var(--color-text-secondary)' }}
+                          className="flex items-center justify-between w-full text-xs font-medium h-auto p-0 hover:bg-transparent text-secondary-foreground"
                         >
                           <span className="flex items-center gap-1.5">💡 Tips & strategies</span>
                           <span className="text-muted-foreground">{expandedTips.has(guidance.job_id) ? '−' : '+'}</span>
@@ -328,7 +296,7 @@ Best regards`;
                         {expandedTips.has(guidance.job_id) && (
                           <div className="mt-2 space-y-1">
                             {guidance.networking_guidance.connection_strategies.map((tip, index) => (
-                              <div key={index} className="text-xs px-3 py-2 rounded" style={{ color: 'var(--color-text-secondary)', backgroundColor: 'var(--color-border-light)' }}>
+                              <div key={index} className="text-xs px-3 py-2 rounded text-secondary-foreground bg-border-light">
                                 · {tip}
                               </div>
                             ))}

@@ -4,7 +4,7 @@
 import React from 'react';
 import ProfileFormSection from './ProfileFormSection';
 import type { ProfileFieldConfig } from './ProfileFormField';
-import type { ProfileData } from '@/types';
+import type { ProfileData, ProfileFieldValue } from '@/types';
 
 const PREFERENCES_FIELDS: ProfileFieldConfig[] = [
   {
@@ -22,8 +22,7 @@ const PREFERENCES_FIELDS: ProfileFieldConfig[] = [
 
 interface PreferencesTabProps {
   profileData: ProfileData;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onFieldChange: (fieldKey: string, value: any) => void;
+  onFieldChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
 }
 

@@ -10,9 +10,11 @@ export function useSavedCompanyIds(trigger?: boolean) {
   const fetchSavedCompanies = useCallback(async () => {
     if (!session?.access_token) return;
     try {
-      const data: any = await apiClient('/api/companies/saved');
+      const data = await apiClient<{ data?: Array<{ company_id?: string | number; id?: string | number; company_name?: string; name?: string }> }>('/api/companies/saved');
       const list = data.data || [];
-      const ids = list.map((c: any) => c.company_id || c.id || c.company_name || c.name);
+      const ids = list
+        .map((c) => c.company_id || c.id || c.company_name || c.name)
+        .filter((id): id is string | number => id != null);
       setSavedCompanyIds(ids);
     } catch (error) {
       debugError('Error fetching saved companies:', error);
