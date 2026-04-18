@@ -213,9 +213,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                   >
                     <TabIcon
-                      className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : 'opacity-65'}`}
+                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : 'opacity-65'}`}
                       aria-hidden
-                      strokeWidth={isActive ? 2.25 : 2}
                     />
                     <span className="whitespace-nowrap">{tab.label}</span>
                   </Button>

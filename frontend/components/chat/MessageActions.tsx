@@ -232,8 +232,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-pressed={feedback === 'up'}
       >
         <ThumbsUp
-          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
-          strokeWidth={feedback === 'up' ? 2.5 : 2}
+          className={`w-4 h-4 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
           fill={feedback === 'up' ? 'currentColor' : 'none'}
         />
       </Button>
@@ -254,8 +253,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-pressed={feedback === 'down'}
       >
         <ThumbsDown
-          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
-          strokeWidth={feedback === 'down' ? 2.5 : 2}
+          className={`w-4 h-4 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
           fill={feedback === 'down' ? 'currentColor' : 'none'}
         />
       </Button>
@@ -275,9 +273,9 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-label={copied ? "Copied!" : "Copy message"}
       >
         {copied ? (
-          <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+          <Check className="w-4 h-4" />
         ) : (
-          <Copy className="w-3.5 h-3.5" strokeWidth={2} />
+          <Copy className="w-4 h-4" />
         )}
         {copied && (
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
@@ -300,7 +298,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
             className="h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700 [&_svg]:size-auto"
             aria-label="More options"
           >
-            <MoreHorizontal className="w-3.5 h-3.5" strokeWidth={2} />
+            <MoreHorizontal className="w-4 h-4" />
           </Button>
         </DropdownMenuTrigger>
         <BreadcrumbsMenu
