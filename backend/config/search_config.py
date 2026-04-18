@@ -28,6 +28,18 @@ FRESHNESS_SCORE_RECENT = 1.0
 FRESHNESS_SCORE_MODERATE = 0.7
 FRESHNESS_SCORE_OLD = 0.4
 
+# ── Role Match Scoring ───────────────────────────────────────────
+# Scores for different role-match signal strengths in _role_match_component_for_job
+ROLE_MATCH_ONET_EXACT = 1.0    # exact O*NET code match
+ROLE_MATCH_ONET_FAMILY = 0.8   # O*NET family match
+ROLE_MATCH_CATEGORY = 0.5      # PredictLeads category overlap
+ROLE_MATCH_TITLE = 0.3         # ontology title match
+ROLE_MATCH_SKILLS_BOOST = 0.1  # additive boost for skill overlap
+
+# ── Tier Default Scores ──────────────────────────────────────────
+# Fallback composite scores when scoring hasn't run for a company
+TIER_DEFAULT_SCORES = {"A": 80, "B": 60, "C": 40}
+
 # ── Seniority ─────────────────────────────────────────────────────
 SENIORITY_MISALIGNMENT_PENALTY = 0.6  # multiplier when >50% jobs misaligned
 

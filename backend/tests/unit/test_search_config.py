@@ -6,6 +6,9 @@ from config.search_config import (
     SKILLS_SCORE_FULL, SKILLS_SCORE_HIGH, SKILLS_SCORE_MID, SKILLS_SCORE_ZERO,
     FRESHNESS_RECENT_DAYS, FRESHNESS_MODERATE_DAYS,
     FRESHNESS_SCORE_RECENT, FRESHNESS_SCORE_MODERATE, FRESHNESS_SCORE_OLD,
+    ROLE_MATCH_ONET_EXACT, ROLE_MATCH_ONET_FAMILY, ROLE_MATCH_CATEGORY,
+    ROLE_MATCH_TITLE, ROLE_MATCH_SKILLS_BOOST,
+    TIER_DEFAULT_SCORES,
     SENIORITY_MISALIGNMENT_PENALTY,
     LOCATION_CONTINENT_MATCH_SCORE,
     STARTUP_MAX_EMPLOYEES, ENTERPRISE_MIN_EMPLOYEES,
@@ -85,3 +88,21 @@ class TestThresholds:
 
     def test_startup_below_enterprise(self):
         assert STARTUP_MAX_EMPLOYEES < ENTERPRISE_MIN_EMPLOYEES
+
+
+class TestRoleMatchScoring:
+    def test_scores_ordered(self):
+        assert ROLE_MATCH_ONET_EXACT > ROLE_MATCH_ONET_FAMILY > ROLE_MATCH_CATEGORY > ROLE_MATCH_TITLE > ROLE_MATCH_SKILLS_BOOST
+
+    def test_scores_in_range(self):
+        for s in [ROLE_MATCH_ONET_EXACT, ROLE_MATCH_ONET_FAMILY, ROLE_MATCH_CATEGORY,
+                  ROLE_MATCH_TITLE, ROLE_MATCH_SKILLS_BOOST]:
+            assert 0 < s <= 1.0
+
+
+class TestTierDefaults:
+    def test_all_tiers_present(self):
+        assert set(TIER_DEFAULT_SCORES.keys()) == {"A", "B", "C"}
+
+    def test_scores_ordered(self):
+        assert TIER_DEFAULT_SCORES["A"] > TIER_DEFAULT_SCORES["B"] > TIER_DEFAULT_SCORES["C"]

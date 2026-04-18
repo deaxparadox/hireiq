@@ -47,6 +47,7 @@ from config.search_config import (
     RETRIEVAL_TIMEOUT as _RETRIEVAL_TIMEOUT,
     MODE_FILTER_CONFIG as _MODE_FILTER_CONFIG,
     MODE_FILTER_DEFAULT as _MODE_FILTER_DEFAULT,
+    TIER_DEFAULT_SCORES as _TIER_DEFAULT_SCORES,
 )
 
 logger = logging.getLogger(__name__)
@@ -602,7 +603,7 @@ async def _execute_core_search_impl(
         action_counts = {"auto_draft": 0, "recommend": 0, "watchlist": 0, "ignore": 0}
         filtered_companies: List[Dict[str, Any]] = []
         for company in tiered_companies:
-            tier_default = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
+            tier_default = _TIER_DEFAULT_SCORES.get(str(company.get("tier", "C")), 40)
             composite_score = _as_int(company.get("composite_score"), tier_default)
             company["composite_score"] = composite_score
             if composite_score >= confidence_threshold_auto:

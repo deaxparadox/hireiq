@@ -40,6 +40,11 @@ from config.search_config import (
     LOCATION_CONTINENT_MATCH_SCORE,
     STARTUP_MAX_EMPLOYEES,
     ENTERPRISE_MIN_EMPLOYEES,
+    ROLE_MATCH_ONET_EXACT,
+    ROLE_MATCH_ONET_FAMILY,
+    ROLE_MATCH_CATEGORY,
+    ROLE_MATCH_TITLE,
+    ROLE_MATCH_SKILLS_BOOST,
 )
 
 logger = logging.getLogger(__name__)
@@ -87,23 +92,23 @@ def _role_match_component_for_job(
     for prefix in user_onet:
         p = _onet_family(prefix)
         if jc and (jc == p or jc.startswith(p) or p.startswith(jc)):
-            best = max(best, 1.0)
+            best = max(best, ROLE_MATCH_ONET_EXACT)
         elif jf and (jf == p or jf.startswith(p) or p.startswith(jf)):
-            best = max(best, 0.8)
+            best = max(best, ROLE_MATCH_ONET_FAMILY)
 
     job_cats = {str(c).strip().lower() for c in (job.get("categories") or []) if c}
     user_cats = set(translate_profession_to_pl_categories(profession_key or "software_developers"))
     if job_cats & user_cats:
-        best = max(best, 0.5)
+        best = max(best, ROLE_MATCH_CATEGORY)
 
     if target_role and job.get("title"):
         if _match_role_with_ontology(target_role, str(job.get("title")), "composite"):
-            best = max(best, 0.3)
+            best = max(best, ROLE_MATCH_TITLE)
 
     # SC-1: prefer extracted_skills (real skills from description) over tags (PL keywords)
     tag_terms = {str(t).strip().lower() for t in (job.get("extracted_skills") or job.get("tags") or []) if t}
     if user_skill_terms and tag_terms and user_skill_terms.intersection(tag_terms):
-        best = min(1.0, best + 0.1)
+        best = min(1.0, best + ROLE_MATCH_SKILLS_BOOST)
 
     return best
 
