@@ -108,7 +108,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
 
   const handleMatchesNavigation = () => {
     if (!session?.access_token) {
-      router.push(`/auth/login?returnUrl=${encodeURIComponent('/app/matches')}`);
+      router.push('/app/matches');
       return;
     }
     router.push(Object.keys(databaseProfile).length > 0 ? getAppEntryRoute(databaseProfile) : '/app');
