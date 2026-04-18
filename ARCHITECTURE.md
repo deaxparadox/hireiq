@@ -1,6 +1,6 @@
 # Career Advisor Bot — System Architecture
 
-**Version:** 8.6 | **Last Updated:** 2026-04-09 | **Status:** Production-Ready
+**Version:** 8.7 | **Last Updated:** 2026-04-17 | **Status:** Production-Ready
 
 ---
 
@@ -214,7 +214,7 @@ they have the best odds, and contact hiring managers directly.
 │                                                                       │
 │  2. Company + Job Match  Unified core search pipeline (Blocks A–J,   │
 │                          §8.5) over ~6.5K companies + ~414K jobs,    │
-│                          ranked by 8-component composite into A/B/C  │
+│                          ranked by 4-component composite into A/B/C  │
 │                          tiers                                        │
 │                                                                       │
 │  3. Graph Ranking        Taxonomy-backed knowledge graph with 10K+   │
@@ -437,7 +437,7 @@ defined in §8.5. At a glance:
                         E  Post-Process
                         F  Graph Ranking (P→I walks)
                         G  Blacklist
-                        H  Tiering + 8-component Scoring
+                        H  Tiering + 4-component Scoring
                         I  Filter (hard + soft)
                         J  Limit + Return  ──►  ranked companies
 ```
@@ -687,6 +687,9 @@ User: "Show me fintech companies"
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  Model: all-MiniLM-L6-v2 (SentenceTransformer) + TF-IDF fallback       │
+│  ⚠️  SEMANTIC_FALLBACK_ENABLED = False — disabled 2026-04-16 due to     │
+│  production timeouts (batch inference ran 10+ min per request). Pre-   │
+│  compute offline + store in pgvector before re-enabling.               │
 │  Cache: LRU, 24h TTL, max 1000 entries                                  │
 │  Singleton: get_embedding_generator()                                    │
 ├──────────────────────────────────────────────────────────────────────────┤
@@ -756,9 +759,9 @@ User: "Show me fintech companies"
 │  └── labor_market_research   labor market research analysis              │
 │                                                                           │
 │  TIERING (3 services)                                                     │
-│  ├── company_tiering         A/B/C tier + 8-component composite scoring  │
+│  ├── company_tiering         A/B/C tier + 4-component composite scoring  │
 │  ├── company_validation      validate company identity invariants        │
-│  └── apply_now_scoring       8-weight composite scoring (0-100)          │
+│  └── apply_now_scoring       4-weight composite scoring (0-100)          │
 │                                                                           │
 │  ENRICHMENT (4 services)                                                  │
 │  ├── company_enrichment      parallel LLM enrichment with caching        │
@@ -837,7 +840,7 @@ User: "Show me fintech companies"
 │                                                                       │
 │  company_tiering                                                      │
 │  ├──► job_matching         (point-based job scoring)                 │
-│  └──► apply_now_scoring    (8-weight composite, 0-100)               │
+│  └──► apply_now_scoring    (4-weight composite, 0-100)               │
 │                                                                       │
 │  company_enrichment                                                   │
 │  ├──► positioning_advice   (LLM)                                     │
@@ -1485,29 +1488,34 @@ Mapping:
 └─────────────────────┘   └─────────────────────┘
 ```
 
-**8-component composite score (Block H):**
+**4-component composite score (Block H) — updated 2026-04-17:**
 
-| Component | Weight | Signal |
-|-----------|-------:|--------|
-| role_match     | 0.25 | Best job title match to target_role via ontology |
-| market         | 0.20 | Industry hiring demand (sweet_spot / hot_crowded) |
-| location       | 0.10 | User location vs job/company location |
-| freshness      | 0.10 | Recency of the job posting |
-| company_fit    | 0.10 | Size/type alignment with user preferences |
-| logistics      | 0.10 | Remote / visa / salary fit |
-| industry_depth | 0.10 | Depth of match within the industry |
-| category       | 0.05 | Job category alignment |
+| Component      | Weight | Signal |
+|----------------|-------:|--------|
+| role_match     |   0.40 | Best job title match to target_role via ontology + ONET codes |
+| skills_overlap |   0.25 | user_skills ∩ job.extracted_skills (falls back to tags) |
+| location_match |   0.20 | User target_location vs job/company location tokens |
+| freshness      |   0.15 | Recency of job posting (≤2d=1.0, ≤7d=0.7, older=0.4) |
 
-`score = sum(weight * component_score) * 100`. If 4+ components lack signal
-entirely, score is forced to 0 (not enough evidence to rank). CI-2 preference
-penalties are applied after the base score.
+`score = sum(weight * component_score) * 100`. All 4 components almost always
+have real data — null components default to 0.5 neutral, not 0. CI-2 preference
+penalties applied after base score.
 
-**Tiering rules (Block H):**
+**Tier B fix**: Tier B companies (skills match, no role match) are capped at
+role_match=0.5 neutral rather than 0.0 — they are not penalised for the reason
+they were classified as Tier B.
+
+**Removed from scoring** (kept as functions for UI display signals):
+market_opportunity, company_fit, logistics, industry_depth, category_alignment.
+
+**Tiering rules (Block H) — tier is a UI label only (Phase 2):**
 - Each job gets exactly one label: `ROLE > SKILLS > NONE` (priority order)
 - A company inherits the **best** tier across its jobs
-- Tier A = role match, Tier B = skills match, Tier C = industry only
+- Tier A = role match, Tier B = skills match, Tier C = no matching job
 - Skill matching uses ontology adjacency (Django counts 0.5× as Python)
-- Empty jobs table ⇒ every company becomes Tier C ⇒ filter (I) drops all
+- Tier label is used for UI display only — it does NOT drive sort or filtering
+- Filter gate: `has_matching_jobs` (semantic) — companies with no matching job are dropped
+- Sort: pure `composite_score DESC` — score is the single truth
 
 **Data sources feeding the pipeline:**
 
@@ -1518,7 +1526,7 @@ penalties are applied after the base score.
 | C | Ontology Cache (P→I + hierarchy) | Expand industries and roles |
 | D | Ontology Translator + jobs + companies | SQL retrieval cascade |
 | E | — | Purely data-quality cleanup |
-| F | Ontology P→I employment shares | Re-sort by real employment data |
+| F | Ontology P→I employment shares | graph_score for UI display only (ranking disabled — Phase 2) |
 | G | company_blacklist | Global exclusions |
 | H | jobs + user_profiles.lmr + HiringSignalsService + KG market_view | Tier + score |
 | I | — | Cutoffs only |
@@ -2316,6 +2324,8 @@ career-advisor-bot/
 | v8.3 | 2026-04-09 | Comprehensiveness pass: added §0 System Overview (business framing, personas, capabilities, non-goals), §2.5 Data Flow Hub (write/read/search/ingestion paths), §7.1b frontend component directory inventory (16 dirs), fixed §5.1 standalone list (added saved_companies_refresh) |
 | v8.4 | 2026-04-09 | Truth-check pass: checkpointer fix — SQLite is NOT the only option. LangGraph uses 3-tier fallback: Postgres (prod via POSTGRES_CHECKPOINT_URL) → SQLite (dev + prod fallback) → Memory (last resort). Updated §1, §2, §2.5.1, §9.3, and USER_FLOW.md persistence table |
 | v8.5 | 2026-04-09 | Full truth-audit sweep (7 fixes). (1) Contact waterfall reversed in 6 places — actual order is Apollo → Prospeo → LinkedIn (verified contact_service.py:196-201). (2) Middleware stack undercounted (6→8): added `SubscriptionMiddleware` + `SlowAPIMiddleware`, fixed CORS position (outermost) in §2 + §11 pipeline diagram. (3) Services §1 listed `hiring_signals` as domain — it's a standalone file; swapped in `sync/` and added standalone listing. (4) Added §11.2 Environment Variables Reference with Stripe/subscription/VAD/CORS vars previously missing. (5) Python 3.9+ → 3.11+ (venv runs 3.13). (6) Added §8.5 A–J ↔ STEP mapping table (code uses 12 STEPs, doc uses 10 blocks). (7) Typo: "StatGraph" → "StateGraph" |
+| v8.8 | 2026-04-17 | Phase 2 architecture fixes: (1) Tier label is now UI-only — composite_score is single sort truth (pure DESC, no tier priority). (2) Filter gate changed from tier-based to has_matching_jobs (semantic). (3) Tier B cap removed from scoring — score is purely numeric. (4) Graph ranking disabled (GRAPH_RANKING_ENABLED=False default) — graph_score retained as UI display signal only. (5) _MODE_FILTER_CONFIG dict centralizes browse/chat/auto_draft thresholds (floor, skip_ignore, confidence thresholds) in one place. (6) extracted_skills backfill script + English normalization fix in skill_extractor.py. |
+| v8.7 | 2026-04-17 | Search pipeline improvements: (1) BERT semantic fallback disabled (10+ min timeouts). (2) Browse mode: floor=0, Story 11 ignore filter skipped. (3) market_view 60-min TTL cache (8–10s → ~2s latency). (4) Hard company-level pre-filters: language (company excluded if all jobs language-filtered), visa (excluded if all remaining jobs have visa_sponsorship=False, NULLs pass). (5) Composite scoring simplified 8→4 components: role_match(0.40), skills_overlap(0.25), location_match(0.20), freshness(0.15). (6) Tier B penalty fix: if tier==B and r_score<0.3, cap to 0.5 neutral. (7) remote_preference resolved from 3 field variants. (8) target_location list flattened before scoring. |
 | v8.6 | 2026-04-09 | Exhaustive truth-audit pass (~50 fixes). Ontology counts corrected (industries 381→258, education 242→248, skills ~1K→1,248, languages ~40→69, locations 500+→299, P→I edges 431→2,798, total synonyms 10K→15K+). OntologyCache LOC 2100→3350. KnowledgeGraph EdgeTypes 26→24. OntologyTranslator mappings: LinkedIn 241→238, CATEGORY_TO_INDUSTRY 33→28. Rate limit 100→200/min in §2, §11, §14. Services LOC 27K→36K in §2, §14. Engage 3→5 services, User 3→5 services. Health endpoint: not liveness — checks DB connectivity with 3s timeout. All API route prefixes verified and corrected (engage `/api/engage/`, email `/api/emails/`, tracking `/api/tracking/`, livekit `/livekit/`). Portfolio: `/templates` → `/field-mappings`. Admin routes 6→12. Job matching: visa +2/+1 → +1, work_arrangement REMOVED. Assessment dimensions: 8 names corrected. ProfileModal tabs: Essential/Priorities/Skills → Goal/Preferences/Persona/Private notes. Sentry browser: sentry.client.config.ts → instrumentation-client.ts. Frontend component counts corrected (5 dirs). §19 import rules: nonexistent paths replaced with actual graph/workflow/ paths. Brittle line refs replaced with symbol refs. AKIRA_REALTIME_MODEL default corrected. POSTHOG env var name corrected. Middleware order fixed in Quick Visual. |
 
 ### 16.1 M2a / M2b Roadmap
@@ -2451,14 +2461,16 @@ User (chat): "Find me fintech startups in Amsterdam with visa sponsorship"
 └──────────────────────────────┬────────────────────────────────────────┘
                                ▼
 ┌───────────────────────────────────────────────────────────────────────┐
-│ H. TIERING + SCORING  ◄── user_profiles, jobs+companies,               │
-│                           HiringSignalsService, KG market_view         │
+│ H. TIERING + SCORING  ◄── user_profiles, jobs+companies               │
+│    PRE-FILTER (before tiering):                                        │
+│      • Language: exclude company if all jobs language-incompatible     │
+│      • Visa: exclude company if all jobs deny sponsorship (NULL=pass)  │
 │    Tier A: at least one job matches target_role                        │
 │    Tier B: at least one job matches skills (no role match)            │
 │    Tier C: company in right industry, no matching job                  │
-│    Composite score (0..1) = weighted sum of 8 components              │
-│    (role_match, market, location, freshness, company_fit,             │
-│     logistics, industry_depth, category).                              │
+│    Composite score (0..1) = 4-component weighted sum                  │
+│    (role_match 0.40, skills_overlap 0.25, location 0.20, freshness    │
+│     0.15). market_view cached 60min — UI display only, not scoring.   │
 └──────────────────────────────┬────────────────────────────────────────┘
                                ▼
 ┌───────────────────────────────────────────────────────────────────────┐
@@ -2469,7 +2481,8 @@ User (chat): "Find me fintech startups in Amsterdam with visa sponsorship"
                                ▼
 ┌───────────────────────────────────────────────────────────────────────┐
 │ J. LIMIT + RETURN                                                      │
-│    Order by (tier, composite_score desc), clip to limit, return to    │
+│    Order by composite_score DESC (tier is UI label only), clip to     │
+│    limit, return to                                                    │
 │    caller with full scoring breakdown and reasons.                     │
 └──────────────────────────────┬────────────────────────────────────────┘
                                ▼
@@ -2617,4 +2630,4 @@ The backend follows a Ports & Adapters pattern with five layers:
 
 ---
 
-*Last updated: April 9, 2026 (v8.6)*
+*Last updated: April 17, 2026 (v8.8)*

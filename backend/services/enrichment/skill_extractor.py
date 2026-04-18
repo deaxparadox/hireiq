@@ -57,6 +57,7 @@ Example: {{"skills": ["python", "sql", "project management"]}}
 Rules:
 - Include ONLY hard skills (technologies, tools, methodologies, certifications)
 - Exclude soft skills (communication, teamwork, leadership)
+- Always return skill names in English (translate if the description is in another language)
 - Keep skill names short and specific
 - Return valid JSON ONLY, no markdown formatting"""
 

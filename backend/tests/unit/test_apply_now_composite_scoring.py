@@ -139,12 +139,13 @@ class TestSkillsOverlapComponent:
         assert is_null is False
 
 
-class TestTierBPenaltyFix:
-    """Tier B companies must not be penalised on role_match."""
+class TestSkillsOnlyCompanyScoring:
+    """Skills-only companies (no role match) score purely by numeric components.
+    No tier-based caps — score is the single truth."""
 
     def _make_company(self, tier, onet_code="99-9999.00"):
         return {
-            "name": "TierB Corp",
+            "name": "SkillsOnly Corp",
             "tier": tier,
             "location": "Amsterdam, Netherlands",
             "jobs_by_class": {
@@ -162,34 +163,43 @@ class TestTierBPenaltyFix:
             },
         }
 
-    def test_tier_b_role_match_not_dragged_to_zero(self):
-        """Tier B with no onet match should still score > 30 (not dragged by role_match)."""
+    def test_skills_only_scores_reasonably_via_skills_overlap(self):
+        """Skills-only company: skills_overlap compensates even when role_match is partial.
+        Overall score should be >= 35 (passing a 30 browse floor)."""
         company = self._make_company("B")
         score, br = compute_apply_now_composite_score(
             company,
-            {"target_location": "Netherlands"},
+            {"target_location": "Netherlands", "target_role": "Software Engineer"},
             {"resume_skills": ["Python", "SQL"]},
             None,
             "software_developers",
         )
-        # With Tier B fix, role_match is capped at 0.5 neutral, so score shouldn't be < 30
-        assert score >= 30, f"Tier B score too low: {score}, breakdown: {br}"
-        assert br["role_match"] >= 0.3
+        # skills overlap should be strong (Python, SQL match extracted_skills)
+        assert br["skills_overlap"] >= 0.5, f"Expected skills match, got {br['skills_overlap']}"
+        # overall score is reasonable despite partial role match
+        assert score >= 35, f"Skills-only score too low: {score}, breakdown: {br}"
 
-    def test_tier_a_role_match_unchanged(self):
-        """Tier A with good onet match keeps full role_match."""
-        company = self._make_company("A", onet_code="15-1252.00")
-        company["jobs_by_class"]["A"] = company["jobs_by_class"].pop("B")
-        company["jobs_by_class"]["B"] = []
-        score, br = compute_apply_now_composite_score(
-            company,
-            {"target_location": "Netherlands"},
-            {"resume_skills": ["Python", "SQL"]},
-            None,
-            "software_developers",
+    def test_role_match_company_scores_higher_than_skills_only(self):
+        """Role-match company should naturally outscore a skills-only company when
+        both have similar skills — no artificial caps needed."""
+        skills_only = self._make_company("B")
+        role_match = self._make_company("A", onet_code="15-1252.00")
+        role_match["jobs_by_class"]["A"] = role_match["jobs_by_class"].pop("B")
+        role_match["jobs_by_class"]["B"] = []
+
+        context = {"target_location": "Netherlands", "target_role": "Software Engineer"}
+        profile = {"resume_skills": ["Python", "SQL"]}
+
+        score_skills, _ = compute_apply_now_composite_score(
+            skills_only, context, profile, None, "software_developers"
         )
-        assert br["role_match"] >= 0.8  # onet exact match
-        assert score >= 50
+        score_role, br_role = compute_apply_now_composite_score(
+            role_match, context, profile, None, "software_developers"
+        )
+        assert br_role["role_match"] >= 0.8, f"onet exact match expected: {br_role}"
+        assert score_role > score_skills, (
+            f"Role match ({score_role}) should outscore skills-only ({score_skills})"
+        )
 
 
 def test_weighted_score_with_mock_market_view():
