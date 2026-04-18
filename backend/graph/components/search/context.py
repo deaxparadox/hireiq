@@ -476,6 +476,231 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
 
 
 # ============================================
+# SHARED HELPER FUNCTIONS (extracted from branches)
+# ============================================
+
+# Profile -> filter key mapping for soft preferences
+_PREFERENCE_FIELD_MAPPINGS = {
+    "target_industry": "industry",
+    "target_location": "location",
+    "target_company_type": "company_type",
+    "visa_sponsorship_required": "visa_sponsorship",
+    "min_salary_fulltime": "min_salary",
+    "working_language_pref": "working_language",
+}
+
+
+def resolve_target_role(
+    context: Dict[str, Any],
+    user_profile: Dict[str, Any],
+    mode: str,
+    thread_id: str,
+) -> str | None:
+    """Single decision point for target_role resolution.
+
+    Priority: context target_role > context current_role > profile (browse only).
+    Profile fallback is restricted to browse mode to prevent stale role contamination.
+    """
+    role = context.get("target_role") or context.get("current_role")
+    if role:
+        return role
+
+    if mode == "browse" and user_profile:
+        role = user_profile.get("target_role") or user_profile.get("current_role")
+        if role:
+            logger.info(f"[{thread_id}] ROLE FALLBACK (browse): Using profile role: '{role}'")
+            return role
+
+    return None
+
+
+def build_soft_preferences(
+    filters: Dict[str, Any],
+    user_profile: Dict[str, Any],
+    thread_id: str,
+) -> Dict[str, Any]:
+    """Build soft preferences from profile fields not already in hard filters."""
+    soft_preferences = {}
+    for profile_key, filter_key in _PREFERENCE_FIELD_MAPPINGS.items():
+        if filter_key not in filters and user_profile.get(profile_key):
+            soft_preferences[filter_key] = user_profile[profile_key]
+
+    if soft_preferences:
+        logger.info(f"[{thread_id}] SOFT PREFERENCES (scoring only): {list(soft_preferences.keys())}")
+
+    return soft_preferences
+
+
+def _resolve_industry(
+    context: Dict[str, Any],
+    search_ctx,
+    user_profile: Dict[str, Any],
+    mode: str,
+    strict_industry_mode: bool,
+    thread_id: str,
+) -> Dict[str, Any]:
+    """Resolve industry + original_industry for filters. Returns partial filter dict."""
+    result = {}
+
+    if context.get("target_industry"):
+        result["industry"] = context["target_industry"]
+        if context.get("original_target_industry") and context["original_target_industry"] != context["target_industry"]:
+            result["original_industry"] = context["original_target_industry"]
+        logger.info(f"[{thread_id}] QUERY PRIORITY: Using explicit industry: '{context['target_industry']}'")
+    elif context.get("education"):
+        result["industry"] = context["education"]
+        if context.get("original_education") and context["original_education"] != context["education"]:
+            result["original_industry"] = context["original_education"]
+        logger.info(f"[{thread_id}] Using education as industry: '{context['education']}'")
+    elif search_ctx and search_ctx.industry:
+        result["industry"] = search_ctx.industry
+        logger.info(f"[{thread_id}] SEARCH_CTX: Using preserved industry: '{search_ctx.industry}'")
+    else:
+        profile_industry = user_profile.get("target_industry") if user_profile else None
+        if mode == "browse" and profile_industry:
+            result["industry"] = profile_industry
+            logger.info(f"[{thread_id}] PROFILE FALLBACK (browse): Using profile industry: '{profile_industry}'")
+        elif mode == "chat" and (context.get("location") or context.get("company_type")):
+            if not strict_industry_mode:
+                result["industry"] = "Technology"
+                logger.warning(f"[{thread_id}] BROADENING: No industry, defaulting to Technology")
+        if context.get("current_role") and "industry" not in result:
+            logger.warning(f"[{thread_id}] current_role present but no target_industry")
+
+    return result
+
+
+def _resolve_location(
+    context: Dict[str, Any],
+    search_ctx,
+    user_profile: Dict[str, Any],
+    mode: str,
+    thread_id: str,
+) -> str | None:
+    """Resolve location with SearchContext and profile fallback."""
+    if context.get("location"):
+        return context["location"]
+    if search_ctx and search_ctx.location:
+        logger.info(f"[{thread_id}] SEARCH_CTX: Using preserved location: '{search_ctx.location}'")
+        return search_ctx.location
+    if mode == "browse" and user_profile and user_profile.get("target_location"):
+        logger.info(f"[{thread_id}] PROFILE FALLBACK (browse): Using profile location: '{user_profile['target_location']}'")
+        return user_profile["target_location"]
+    return None
+
+
+def _resolve_company_type(context: Dict[str, Any], search_ctx) -> str | None:
+    """Resolve company_type with SearchContext fallback."""
+    return context.get("company_type") or (search_ctx.company_type if search_ctx else None)
+
+
+def _resolve_company_name(context: Dict[str, Any], search_ctx) -> str | None:
+    """Resolve company_name with SearchContext fallback."""
+    return context.get("company") or (search_ctx.company_name if search_ctx else None)
+
+
+def _add_explicit_preference_filters(context: Dict[str, Any], filters: Dict[str, Any]) -> None:
+    """Add visa/salary/language to hard filters ONLY if explicit in context."""
+    for ctx_key in ("visa_sponsorship", "min_salary", "working_language"):
+        val = context.get(ctx_key)
+        if val:
+            filters[ctx_key] = val
+
+
+def _apply_post_processing(
+    params: Dict[str, Any],
+    state: ConversationState,
+    context: Dict[str, Any],
+    thread_id: str,
+) -> None:
+    """Post-processing applied to ALL branches: exclusions, metadata pass-through, raw_user_term."""
+    intent = context["intent"]
+
+    # Exclusion logic
+    turn_type = context.get("turn_type", "")
+    should_exclude = intent in ["get_more_results", "new_search"] or (
+        intent == "search_companies" and turn_type not in ["refinement"]
+    )
+    if should_exclude and not params.get("exclusions"):
+        shown_companies = context.get("shown_companies", [])
+        if shown_companies:
+            shown_names = [c.get("name") for c in shown_companies if c.get("name")]
+            if shown_names:
+                params["exclusions"] = shown_names
+                logger.info(f"[{thread_id}] Added {len(shown_names)} exclusions (intent={intent}, turn_type={turn_type})")
+    else:
+        logger.info(f"[{thread_id}] Skipping exclusions for refinement (intent={intent}, turn_type={turn_type})")
+
+    # Strip empty filter values
+    params["filters"] = {k: v for k, v in params["filters"].items() if v}
+
+    # Normalized keys
+    normalized_keys = state.get("normalized_keys", {})
+    if normalized_keys:
+        params["filters"]["_normalized_keys"] = normalized_keys
+        logger.info(f"[{thread_id}] PHASE1A: Added normalized_keys to filters: {normalized_keys}")
+
+    # Explicit fields
+    normalization_metadata = state.get("normalization_metadata", {})
+    explicit_fields = normalization_metadata.get("explicit_fields", {})
+    if explicit_fields:
+        params["filters"]["_explicit_fields"] = explicit_fields
+        logger.info(f"[{thread_id}] EXPLICIT FIELDS: {list(explicit_fields.keys())}")
+
+    # Legacy constraint_modifiers
+    constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
+    if constraint_modifiers:
+        params["filters"]["constraint_modifiers"] = constraint_modifiers
+        logger.debug(f"[{thread_id}] Legacy constraint_modifiers: {constraint_modifiers}")
+
+    # Refinement keywords
+    refinement_keywords = state.get("refinement_keywords", [])
+    if refinement_keywords:
+        params["filters"]["_refinement_keywords"] = refinement_keywords
+        logger.info(f"[{thread_id}] P0: Added refinement_keywords to filters: {refinement_keywords}")
+
+    # P->I Graph Walk
+    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
+    profession_key = normalized_keys.get("target_role") or normalized_keys.get("current_role") if normalized_keys else None
+    has_industry_filter = params["filters"].get("industry") or params["filters"].get("industries")
+    if profession_key and not industry_key and not has_industry_filter:
+        try:
+            from services.intelligence.career_graph_service import CareerGraphService
+            service = CareerGraphService()
+            industry_matches = service.get_industries(profession_key, limit=3)
+            if industry_matches:
+                suggested_industries = [ind.to_name for ind in industry_matches]
+                params["filters"]["industries"] = suggested_industries
+                logger.info(f"[{thread_id}] PHASE1B: P->I expansion: profession='{profession_key}' -> industries={suggested_industries}")
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.warning(f"[{thread_id}] PHASE1B: P->I expansion failed: {e}")
+
+    # Raw user term extraction
+    raw_user_term = None
+    raw_extractions = state.get("raw_extractions", [])
+    if raw_extractions and isinstance(raw_extractions, list):
+        for raw in raw_extractions:
+            if isinstance(raw, dict):
+                field_hint = raw.get("field_hint", "")
+                type_hint = raw.get("type_hint", "")
+                if "industry" in field_hint.lower() or type_hint == "industry":
+                    raw_user_term = raw.get("term")
+                    if raw_user_term:
+                        logger.info(f"[{thread_id}] Found raw_user_term from raw_extractions: '{raw_user_term}'")
+                    break
+
+    if not raw_user_term:
+        field_results = normalization_metadata.get("field_results", {})
+        industry_result = field_results.get("target_industry", {})
+        if isinstance(industry_result, dict):
+            raw_user_term = industry_result.get("raw_input")
+            if raw_user_term:
+                logger.info(f"[{thread_id}] Found raw_user_term from normalization_metadata: '{raw_user_term}'")
+
+    params["raw_user_term"] = raw_user_term
+
+
+# ============================================
 # BUILD SEARCH PARAMETERS
 # ============================================
 
@@ -483,52 +708,30 @@ def build_search_parameters(
     context: Dict[str, Any],
     state: ConversationState,
     thread_id: str,
-    mode: str = "chat"  # "chat" or "browse" - controls profile fallback behavior
+    mode: str = "chat"
 ) -> Dict[str, Any]:
+    """Build search parameters with multi-strategy enabled.
+
+    Branches:
+      1A: get_more_results + current_search
+      1B: get_more_results + SearchContext fallback
+      2:  search_companies + current_search (not force_fresh)
+      3:  search_companies + force_fresh_search
+      4:  search_companies (default)
     """
-    REFACTORED: Build search parameters with multi-strategy enabled
-
-    STEP 1.1 FIX: Added sticky_context as fallback for industry/location
-    sticky_context preserves values across multi-turn conversations when
-    user refines search (e.g., "startup only please" after "travel in netherlands")
-
-    EXPLICIT vs PROFILE FIX (2025-01-06):
-    - /chat: Hard filters come ONLY from context fields (explicit in query)
-    - /browse: Industry+location from profile are hard (defines search space)
-    - Other profile fields (company_type, visa, etc.) are SOFT preferences (scoring only)
-    """
-
-    logger.info(f"[{thread_id}] Building search parameters (mode={mode})")
-
     conversation_context = state.get("conversation_context", {})
     force_fresh_search = conversation_context.get("force_fresh_search", False)
     current_search = conversation_context.get("current_search")
-
-    # FIX (2024-12-06): Load user_profile at function start to avoid NameError
-    # Previously defined only in nested if/else blocks (lines 2855, 2877)
-    # Caused NameError when industry specified but location not specified
     user_profile = state.get("profile", {})
-
-    # STEP 1.1: Get sticky_context for multi-turn fallback
-    active_context = state.get("active_context", {})
-    sticky_context = active_context.get("sticky_context", {})
-
-    # MIGRATION (Phase 2): Use SearchContext as unified read point
-    # SearchContext consolidates current_search + sticky_context + normalized_fields
     search_ctx = get_search_context(state)
-    logger.info(f"[{thread_id}] 🔍 SEARCH_CONTEXT: {search_ctx}")
-
-    logger.info(f"[{thread_id}] 🔍 FORCE_FRESH_SEARCH: {force_fresh_search}")
-    logger.info(f"[{thread_id}] 🔍 HAS_CURRENT_SEARCH: {bool(current_search)}")
-    logger.info(f"[{thread_id}] 🔍 STICKY_CONTEXT: industry='{sticky_context.get('industry')}', location='{sticky_context.get('location')}'")
-
     intent = context["intent"]
+
+    logger.info(f"[{thread_id}] Building search parameters (mode={mode}, intent={intent})")
 
     params = {
         "limit": MAX_COMPANIES_PER_SEARCH,
         "offset": 0,
         "filters": {},
-        # REFACTORED (2024-12-30): text_search is PRIMARY, semantic_search removed
         "search_strategies": ["text_search", "exact_match", "fuzzy_match"],
         "ranking_factors": {
             "relevance_weight": 0.4,
@@ -539,25 +742,23 @@ def build_search_parameters(
         "exclusions": []
     }
 
-    # STRICT MODE: Enabled only when USER explicitly provided industry (target_industry)
-    # NOT when industry is derived/defaulted from profile/normalization
-    target_industry = context.get("target_industry")  # User-provided only
+    # Strict mode: only when user explicitly provided target_industry
+    target_industry = context.get("target_industry")
     strict_industry_mode = context.get("strict_industry", bool(target_industry))
     params["strict_industry"] = strict_industry_mode
-    params["original_industry"] = target_industry  # For logging/message (None if not user-provided)
-
-    # CRITICAL: Ensure filters["industry"] is set when strict mode is on
-    # Otherwise _supabase_broad_search will return empty by guard
+    params["original_industry"] = target_industry
     if target_industry:
         params["filters"]["industry"] = target_industry
-
     if strict_industry_mode:
         logger.info(f"[{thread_id}] STRICT_INDUSTRY_MODE: enabled for '{target_industry}'")
 
+    # ── BRANCH 1: get_more_results ──
     if intent == "get_more_results":
         current_search = conversation_context.get("current_search")
 
         if current_search:
+            # Branch 1A: copy current_search + apply refinements
+            logger.info(f"[{thread_id}] BRANCH 1A: get_more + current_search")
             params["filters"] = {
                 k: v for k, v in current_search.items()
                 if k not in ["created_at", "timestamp", "intent", "confidence"]
@@ -565,7 +766,6 @@ def build_search_parameters(
 
             normalized = state.get("normalized_fields", {})
             extracted = state.get("extracted_fields", {})
-
             refinements_added = []
             for field in ["target_company_type", "location", "skills", "work_preferences"]:
                 new_value = normalized.get(field) or extracted.get(field)
@@ -577,454 +777,189 @@ def build_search_parameters(
                     else:
                         params["filters"][field.replace("target_", "")] = new_value
                     refinements_added.append(f"{field}: {new_value}")
-
             if refinements_added:
                 logger.info(f"[{thread_id}] Continuation with refinements: {refinements_added}")
 
             params["offset"] = 0
-
-            shown_names = []
-            for company in context.get("shown_companies", []):
-                if company.get("name"):
-                    shown_names.append(company["name"])
-
+            shown_names = [c["name"] for c in context.get("shown_companies", []) if c.get("name")]
             params["exclusions"] = shown_names
-
             logger.info(f"[{thread_id}] Continuation with {len(params['exclusions'])} exclusions")
-        else:
-            # REFACTORED: Use SearchContext single source of truth (eliminates 3-level fallback chain)
-            search_ctx = get_search_context(state)
 
+            # Cross-industry enrichment
+            apply_cross_industry_filter_enrichment(params["filters"], context, thread_id)
+        else:
+            # Branch 1B: SearchContext fallback
+            logger.info(f"[{thread_id}] BRANCH 1B: get_more + SearchContext fallback")
             if not search_ctx.is_empty():
                 params["filters"] = {}
                 if search_ctx.industry:
                     params["filters"]["industry"] = search_ctx.industry
-                    logger.info(f"✅ SEARCHCONTEXT [{thread_id}]: get_more_results using industry: '{search_ctx.industry}'")
                 if search_ctx.location:
                     params["filters"]["location"] = search_ctx.location
-                    logger.info(f"✅ SEARCHCONTEXT [{thread_id}]: get_more_results using location: '{search_ctx.location}'")
                 if search_ctx.role:
                     params["filters"]["role"] = search_ctx.role
                 if search_ctx.company_type:
                     params["filters"]["company_type"] = search_ctx.company_type
             else:
-                # Last resort: SearchContext is empty
                 if not strict_industry_mode:
                     params["filters"] = {"industry": "Technology"}
-                    logger.warning(f"[{thread_id}] ⚠️ BROADENING: SearchContext empty ({search_ctx}), using Technology default")
-                # STRICT: Leave filters empty - return fewer results
+                    logger.warning(f"[{thread_id}] BROADENING: SearchContext empty, using Technology default")
 
+            # Cross-industry enrichment
+            apply_cross_industry_filter_enrichment(params["filters"], context, thread_id)
+
+        # Soft preferences for ALL get_more branches
+        soft_prefs = build_soft_preferences(params["filters"], user_profile, thread_id)
+        if soft_prefs:
+            params["soft_preferences"] = soft_prefs
+
+    # ── BRANCH 2/3/4: search_companies / new_search ──
     elif intent in ["search_companies", "new_search"]:
         if current_search and not force_fresh_search:
-            logger.info(f"🔧 FILTER FIX [{thread_id}]: Using current_search context for search filters")
-            logger.info(f"🔍 DEBUG [{thread_id}]: context keys = {list(context.keys())}")
-            logger.info(f"🔍 DEBUG [{thread_id}]: current_role = {context.get('current_role')}")
-            logger.info(f"🔍 DEBUG [{thread_id}]: target_industry = {context.get('target_industry')}")
-            logger.info(f"🔍 DEBUG [{thread_id}]: education = {context.get('education')}")
-
+            # Branch 2: existing current_search
+            logger.info(f"[{thread_id}] BRANCH 2: search + current_search")
             filters = {}
 
-            # MIGRATION (Phase 2): Use SearchContext for industry (consolidates current_search + sticky_context)
+            # Industry resolution: search_ctx > context > education > current_role warning
             if search_ctx.industry:
                 filters["industry"] = search_ctx.industry
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using industry: '{search_ctx.industry}'")
             elif context.get("target_industry"):
-                # Fallback: raw context field (shouldn't happen if SearchContext working)
                 filters["industry"] = context["target_industry"]
-                logger.info(f"[{thread_id}] Fallback to context target_industry: '{context['target_industry']}'")
             elif context.get("education"):
                 filters["industry"] = context["education"]
-                logger.info(f"[{thread_id}] Using education as industry: '{context['education']}'")
-            elif context.get("current_role"):
-                # Phase 3: Trust normalized target_industry from normalization node
-                # Normalization already mapped profession → industry via ontology
-                if not filters.get("industry"):
-                    logger.warning(f"🔧 FILTER FIX [{thread_id}]: ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
+            elif context.get("current_role") and not filters.get("industry"):
+                logger.warning(f"[{thread_id}] current_role present but no target_industry")
 
-            # MIGRATION (Phase 2): Use SearchContext for location (consolidates current_search + sticky_context)
+            # Location
             if search_ctx.location:
                 filters["location"] = search_ctx.location
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using location: '{search_ctx.location}'")
             elif context.get("location"):
-                # Fallback: raw context field
                 filters["location"] = context["location"]
-                logger.info(f"[{thread_id}] Fallback to context location: '{context['location']}'")
 
-            # MIGRATION (Phase 2): Use SearchContext for company_type
-            if search_ctx.company_type:
-                filters["company_type"] = search_ctx.company_type
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using company_type: '{search_ctx.company_type}'")
-            elif context.get("company_type"):
-                filters["company_type"] = context["company_type"]
-                logger.info(f"[{thread_id}] Fallback to context company_type: '{context['company_type']}'")
+            # Company type & name
+            ct = _resolve_company_type(context, search_ctx)
+            if ct:
+                filters["company_type"] = ct
+            cn = _resolve_company_name(context, search_ctx)
+            if cn:
+                filters["company_name"] = cn
 
-            # MIGRATION (Phase 2): Use SearchContext for company_name
-            if search_ctx.company_name:
-                filters["company_name"] = search_ctx.company_name
-            elif context.get("company"):
-                filters["company_name"] = context["company"]
-
+            # Dual industry
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
-                logger.info(f"[{thread_id}] Dual industry search: merged='{filters.get('industry')}', original='{context['original_target_industry']}'")
 
-            # CA (matches): Forward target_role so the search strategies can
-            # call translate_profession_to_onet() and filter jobs by SOC code.
-            # Without this every search returned all jobs in the industry
-            # regardless of the user's role, and tiering later classified
-            # every job as NONE.
-            role_from_ctx = (
-                context.get("target_role")
-                or context.get("current_role")
-            )
-            if role_from_ctx:
-                filters["target_role"] = role_from_ctx
+            # Role
+            role = resolve_target_role(context, user_profile, mode, thread_id)
+            if role:
+                filters["target_role"] = role
 
-            # Apply cross-industry enrichments to expand search
             apply_cross_industry_filter_enrichment(filters, context, thread_id)
-
             params["filters"] = filters
-        elif force_fresh_search:
-            logger.info(f"🚨 FORCED FRESH FILTER [{thread_id}]: Context change detected, building filters from fresh context")
 
+            # Soft preferences
+            soft_prefs = build_soft_preferences(filters, user_profile, thread_id)
+            if soft_prefs:
+                params["soft_preferences"] = soft_prefs
+
+        elif force_fresh_search:
+            # Branch 3: force fresh
+            logger.info(f"[{thread_id}] BRANCH 3: force_fresh_search")
             filters = {}
 
-            # MIGRATION NOTE: In force_fresh_search, we prioritize fresh context over search_ctx
-            # because search_ctx may contain stale current_search values we want to replace.
-            # Fallback to search_ctx (which includes sticky_context) for multi-turn preservation.
+            # Industry: fresh context > education > search_ctx > current_role warning
             if context.get("target_industry"):
                 filters["industry"] = context["target_industry"]
-                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW industry: '{context['target_industry']}'")
-                # Log previous industry for debugging (from SearchContext)
                 if search_ctx.industry and search_ctx.industry != context["target_industry"]:
-                    logger.info(f"🚨 FRESH FILTER [{thread_id}]: Previous industry was: '{search_ctx.industry}'")
+                    logger.info(f"[{thread_id}] Previous industry was: '{search_ctx.industry}'")
             elif context.get("education"):
                 filters["industry"] = context["education"]
-                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using education as industry: {context['education']}")
             elif search_ctx.industry:
-                # MIGRATION (Phase 2): Fallback to SearchContext (includes sticky_context)
                 filters["industry"] = search_ctx.industry
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: force_fresh fallback to preserved industry: '{search_ctx.industry}'")
-            elif context.get("current_role"):
-                # Phase 3: Trust normalized target_industry from normalization node
-                if not filters.get("industry"):
-                    logger.warning(f"🚨 FRESH FILTER [{thread_id}]: ⚠️ current_role present but no target_industry in normalized context - normalization should have filled this from profession '{context['current_role']}'")
+            elif context.get("current_role") and not filters.get("industry"):
+                logger.warning(f"[{thread_id}] current_role present but no target_industry")
 
-            # MIGRATION (Phase 2): Location with SearchContext fallback
+            # Location
             if context.get("location"):
                 filters["location"] = context["location"]
-                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW location: '{context['location']}'")
             elif search_ctx.location:
-                # Fallback to SearchContext (includes sticky_context)
                 filters["location"] = search_ctx.location
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: force_fresh fallback to preserved location: '{search_ctx.location}'")
 
+            # Company type & name
             if context.get("company_type"):
                 filters["company_type"] = context["company_type"]
-                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Using NEW company_type: '{context['company_type']}'")
-
             if context.get("company"):
                 filters["company_name"] = context["company"]
 
+            # Dual industry
             if context.get("original_target_industry") and context["original_target_industry"] != filters.get("industry"):
                 filters["original_industry"] = context["original_target_industry"]
-                logger.info(f"🚨 FRESH FILTER [{thread_id}]: Dual industry search: normalized='{filters.get('industry')}', original='{context['original_target_industry']}'")
 
-            # CA (matches): forward target_role to the strategies; see note in
-            # the main branch above.
-            role_from_ctx = context.get("target_role") or context.get("current_role")
-            if role_from_ctx:
-                filters["target_role"] = role_from_ctx
+            # Role
+            role = resolve_target_role(context, user_profile, mode, thread_id)
+            if role:
+                filters["target_role"] = role
 
-            # Apply cross-industry enrichments to expand search
             apply_cross_industry_filter_enrichment(filters, context, thread_id)
-
             params["filters"] = filters
+
+            # Soft preferences
+            soft_prefs = build_soft_preferences(filters, user_profile, thread_id)
+            if soft_prefs:
+                params["soft_preferences"] = soft_prefs
+
         else:
-            logger.info(f"🔧 FILTER FIX [{thread_id}]: No current_search context, using direct extraction")
-
+            # Branch 4: default (no current_search, no force_fresh)
+            logger.info(f"[{thread_id}] BRANCH 4: default (direct extraction)")
             filters = {}
-
-            # 🎯 QUERY PRIORITY FIX: Explicit user query ALWAYS takes precedence over profile
-            # Priority order: 1) Query extraction 2) User profile 3) Fallback defaults
-
-            # Track if we're overriding profile with query (for response generation)
             query_override_info = {}
 
+            # Industry resolution with profile override tracking
+            industry_info = _resolve_industry(context, search_ctx, user_profile, mode, strict_industry_mode, thread_id)
+            filters.update(industry_info)
             if context.get("target_industry"):
-                # User explicitly specified industry in their query - USE IT!
-                filters["industry"] = context["target_industry"]
-                if context.get("original_target_industry") and context["original_target_industry"] != context["target_industry"]:
-                    filters["original_industry"] = context["original_target_industry"]
-                logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using explicit industry from query: '{context['target_industry']}'")
-
-                # Check if this overrides profile (user_profile already loaded at function start)
                 profile_industry = user_profile.get("target_industry")
                 if profile_industry and profile_industry != context["target_industry"]:
                     query_override_info["industry"] = {
                         "query_value": context["target_industry"],
                         "profile_value": profile_industry
                     }
-                    logger.info(f"🔀 [{thread_id}] OVERRIDE DETECTED: Query industry '{context['target_industry']}' overrides profile industry '{profile_industry}'")
 
-            elif context.get("education"):
-                # User specified education field
-                filters["industry"] = context["education"]
-                if context.get("original_education") and context["original_education"] != context["education"]:
-                    filters["original_industry"] = context["original_education"]
-                logger.info(f"✅ [{thread_id}] QUERY PRIORITY: Using education as industry: {context['education']}")
-            else:
-                # No explicit industry in query - check SearchContext first, then profile as fallback
-                # MIGRATION (Phase 2): Use SearchContext (includes sticky_context)
-                if search_ctx.industry:
-                    filters["industry"] = search_ctx.industry
-                    logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved industry: '{search_ctx.industry}'")
-                else:
-                    # user_profile already loaded at function start
-                    profile_industry = user_profile.get("target_industry")
+            # Location
+            loc = _resolve_location(context, search_ctx, user_profile, mode, thread_id)
+            if loc:
+                filters["location"] = loc
 
-                    # FIX (2025-01-06): Profile fallback ONLY for /browse mode
-                    if mode == "browse" and profile_industry:
-                        # /browse ONLY: profile industry is hard (defines search space)
-                        filters["industry"] = profile_industry
-                        logger.info(f"📊 [{thread_id}] PROFILE FALLBACK (browse): Using profile industry: '{profile_industry}'")
-                    # /chat mode: Don't add profile industry to hard filters
-                    # Profile industry will be used for scoring boost via soft_preferences
+            # Company type & name
+            ct = _resolve_company_type(context, search_ctx)
+            if ct:
+                filters["company_type"] = ct
 
-                    # Log warnings for edge cases (both modes)
-                    if context.get("current_role") and "industry" not in filters:
-                        # current_role present but no target_industry - normalization may have failed
-                        logger.warning(f"⚠️ [{thread_id}] current_role present but no target_industry - normalization may have failed")
+            # Explicit preference filters (visa, salary, language)
+            _add_explicit_preference_filters(context, filters)
 
-                    # Legacy default to Technology (only for /chat when no industry)
-                    # FIX (2025-01-06): Only apply this default for /chat mode, NOT /browse
-                    if mode == "chat" and "industry" not in filters and (context.get("location") or context.get("company_type")):
-                        # Only location/company_type specified
-                        if not strict_industry_mode:
-                            # LEGACY: Only default to Technology when no industry was specified
-                            filters["industry"] = "Technology"
-                            logger.warning(f"[{thread_id}] ⚠️ BROADENING: No industry, defaulting to Technology")
-                        # STRICT: Leave industry empty - return fewer results
+            # Soft preferences
+            soft_prefs = build_soft_preferences(filters, user_profile, thread_id)
+            if soft_prefs:
+                params["soft_preferences"] = soft_prefs
 
-            # MIGRATION (Phase 2): Location with SearchContext fallback
-            # FIX (2025-01-06): Profile fallback ONLY for /browse mode
-            if context.get("location"):
-                filters["location"] = context["location"]
-            elif search_ctx.location:
-                filters["location"] = search_ctx.location
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved location: '{search_ctx.location}'")
-            elif mode == "browse" and user_profile.get("target_location"):
-                # /browse ONLY: profile location is hard (defines search space)
-                filters["location"] = user_profile["target_location"]
-                logger.info(f"📊 [{thread_id}] PROFILE FALLBACK (browse): Using profile target_location: '{user_profile['target_location']}'")
-            # /chat: If not in context, don't add to hard filters (scoring will handle)
+            # Role
+            role = resolve_target_role(context, user_profile, mode, thread_id)
+            if role:
+                filters["target_role"] = role
 
-            # MIGRATION (Phase 2): Company type with SearchContext fallback
-            # FIX (2025-01-06): REMOVED profile fallback - company_type is SOFT preference
-            if context.get("company_type"):
-                filters["company_type"] = context["company_type"]
-                logger.info(f"[{thread_id}] ✅ Added company_type filter: '{context['company_type']}'")
-            elif search_ctx.company_type:
-                filters["company_type"] = search_ctx.company_type
-                logger.info(f"✅ SEARCH_CTX [{thread_id}]: Using preserved company_type: '{search_ctx.company_type}'")
-            # REMOVED: Profile fallback for company_type - now SOFT preference only
-            # Profile company_type will be used for scoring boost, not hard filter
-
-            # NOTE: role and skills removed from company search filters (2024-12-04)
-            # Companies hire for MANY roles and have MANY departments
-            # Role/skills filtering moved to job search for better coverage
-            # See PARAMETER_FLOW_ANALYSIS.md for updated hierarchy
-
-            # ============================================
-            # PREFERENCE FIELDS - FIX (2025-01-06): NO PROFILE FALLBACK
-            # These are SOFT preferences (scoring boost only), not hard filters
-            # Profile values will be used for ranking, not exclusion
-            # ============================================
-
-            # Visa sponsorship requirement - Hard ONLY if explicit in context
-            if context.get("visa_sponsorship"):
-                filters["visa_sponsorship"] = context["visa_sponsorship"]
-                logger.info(f"[{thread_id}] ✅ Added visa filter (explicit): '{context['visa_sponsorship']}'")
-            # REMOVED: Profile fallback for visa - now SOFT preference only
-
-            # Minimum salary requirement - Hard ONLY if explicit in context
-            if context.get("min_salary"):
-                filters["min_salary"] = context["min_salary"]
-                logger.info(f"[{thread_id}] ✅ Added min_salary filter (explicit): {context['min_salary']}")
-            # REMOVED: Profile fallback for min_salary - now SOFT preference only
-
-            # Working language preference - Hard ONLY if explicit in context
-            if context.get("working_language"):
-                filters["working_language"] = context["working_language"]
-                logger.info(f"[{thread_id}] ✅ Added working_language filter (explicit): '{context['working_language']}'")
-            # REMOVED: Profile fallback for working_language - now SOFT preference only
-
-            # ============================================
-            # BUILD SOFT PREFERENCES FOR SCORING (2025-01-06)
-            # Profile fields not in hard_filters go here for ranking boost
-            # ============================================
-            soft_preferences = {}
-            PREFERENCE_FIELD_MAPPINGS = {
-                "target_industry": "industry",
-                "target_location": "location",
-                "target_company_type": "company_type",
-                "visa_sponsorship_required": "visa_sponsorship",
-                "min_salary_fulltime": "min_salary",
-                "working_language_pref": "working_language",
-            }
-
-            for profile_key, filter_key in PREFERENCE_FIELD_MAPPINGS.items():
-                if filter_key not in filters and user_profile.get(profile_key):
-                    soft_preferences[filter_key] = user_profile[profile_key]
-
-            if soft_preferences:
-                # Store as SEPARATE top-level key, NOT inside filters
-                params["soft_preferences"] = soft_preferences
-                logger.info(f"📊 [{thread_id}] SOFT PREFERENCES (scoring only): {list(soft_preferences.keys())}")
-
-            # CA (matches): forward target_role so the strategies can filter
-            # jobs by SOC code family. Also fall back to user_profile's
-            # target_role / current_role for browse-mode requests that arrive
-            # without an explicit query role.
-            role_from_ctx = (
-                context.get("target_role")
-                or context.get("current_role")
-                or (user_profile.get("target_role") if user_profile else None)
-                or (user_profile.get("current_role") if user_profile else None)
-            )
-            if role_from_ctx:
-                filters["target_role"] = role_from_ctx
-
-            # Track hard filter fields for debugging/testing
             params["hard_filter_fields"] = list(filters.keys())
-            logger.info(f"🔒 [{thread_id}] HARD FILTERS: {params['hard_filter_fields']}")
+            logger.info(f"[{thread_id}] HARD FILTERS: {params['hard_filter_fields']}")
 
-            # Apply cross-industry enrichments to expand search
             apply_cross_industry_filter_enrichment(filters, context, thread_id)
-
             params["filters"] = filters
 
-            # Store query override info for response generation
             if query_override_info:
                 params["query_override_info"] = query_override_info
 
-    # EXCLUSION LOGIC: Only exclude shown companies when user wants MORE/DIFFERENT results
-    # Do NOT exclude for preference refinements (e.g., "prefer backend engineers") - user wants to re-see relevant ones
-    turn_type = context.get("turn_type", "")
-    should_exclude = intent in ["get_more_results", "new_search"] or (
-        intent == "search_companies" and turn_type not in ["refinement"]
-    )
+    # ── POST-PROCESSING (all branches) ──
+    _apply_post_processing(params, state, context, thread_id)
 
-    if should_exclude and not params.get("exclusions"):
-        shown_companies = context.get("shown_companies", [])
-        if shown_companies:
-            shown_names = [c.get("name") for c in shown_companies if c.get("name")]
-            if shown_names:
-                params["exclusions"] = shown_names
-                logger.info(f"[{thread_id}] Added {len(shown_names)} exclusions (intent={intent}, turn_type={turn_type})")
-    else:
-        logger.info(f"[{thread_id}] Skipping exclusions for refinement (intent={intent}, turn_type={turn_type})")
-
-    params["filters"] = {k: v for k, v in params["filters"].items() if v}
-
-    # ═══════════════════════════════════════════════════════════════
-    # PHASE 1A: Pass normalized_keys to search strategies for key-first lookup
-    # Keys come from normalization node and enable consistent ontology-based search
-    # ═══════════════════════════════════════════════════════════════
-    normalized_keys = state.get("normalized_keys", {})
-    if normalized_keys:
-        params["filters"]["_normalized_keys"] = normalized_keys
-        logger.info(f"[{thread_id}] 🔑 PHASE1A: Added normalized_keys to filters: {normalized_keys}")
-
-    # ═══════════════════════════════════════════════════════════════
-    # SIMPLIFIED (2024-12-30): Pass explicit_fields instead of constraint_strength
-    # - constraint_strength REMOVED - using data-aware filtering
-    # - explicit_fields used for scoring boosts (explicit mention = higher weight)
-    # ═══════════════════════════════════════════════════════════════
-    normalization_metadata = state.get("normalization_metadata", {})
-
-    # Pass explicit_fields for scoring boosts
-    explicit_fields = normalization_metadata.get("explicit_fields", {})
-    if explicit_fields:
-        params["filters"]["_explicit_fields"] = explicit_fields
-        logger.info(f"[{thread_id}] 🔑 EXPLICIT FIELDS: {list(explicit_fields.keys())}")
-
-    # Legacy constraint_modifiers - kept for backward compat with older code paths
-    constraint_modifiers = normalization_metadata.get("constraint_modifiers", {})
-    if constraint_modifiers:
-        params["filters"]["constraint_modifiers"] = constraint_modifiers
-        logger.debug(f"[{thread_id}] Legacy constraint_modifiers: {constraint_modifiers}")
-
-    # P0 Anchor Fix: Pass refinement_keywords for scoring bonus
-    refinement_keywords = state.get("refinement_keywords", [])
-    if refinement_keywords:
-        params["filters"]["_refinement_keywords"] = refinement_keywords
-        logger.info(f"[{thread_id}] 🔑 P0: Added refinement_keywords to filters: {refinement_keywords}")
-
-    # ═══════════════════════════════════════════════════════════════
-    # PHASE 1B: P→I Graph Walk - Profession-based industry expansion
-    # When user mentions profession but NO industry, suggest relevant industries
-    # Uses existing profession_to_industries.json edges
-    # ═══════════════════════════════════════════════════════════════
-    industry_key = normalized_keys.get("target_industry") if normalized_keys else None
-    profession_key = normalized_keys.get("target_role") or normalized_keys.get("current_role") if normalized_keys else None
-
-    # Only expand if: profession exists, no industry specified, and no industry in filters
-    # Check BOTH singular and plural forms to respect user's explicit industry intent
-    has_industry_filter = params["filters"].get("industry") or params["filters"].get("industries")
-    if profession_key and not industry_key and not has_industry_filter:
-        try:
-            from services.intelligence.career_graph_service import CareerGraphService
-            service = CareerGraphService()
-            industry_matches = service.get_industries(profession_key, limit=3)
-
-            if industry_matches:
-                # Get canonical names for string search compatibility
-                suggested_industries = [ind.to_name for ind in industry_matches]
-                params["filters"]["industries"] = suggested_industries
-                logger.info(
-                    f"[{thread_id}] 🔑 PHASE1B: P→I expansion: "
-                    f"profession='{profession_key}' → industries={suggested_industries}"
-                )
-        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; P→I expansion is best-effort.
-            # Non-blocking: if P→I lookup fails, continue without expansion
-            logger.warning(f"[{thread_id}] PHASE1B: P→I expansion failed: {e}")
-
-    # ═══════════════════════════════════════════════════════════════
-    # INTENT-AWARE SEARCH: Extract raw_user_term for post-retrieval filtering
-    # The raw term (e.g., "semiconductor") is needed to verify that results
-    # match the user's actual intent, not just the canonical form (e.g., "Computer & Electronic Product Manufacturing")
-    # ═══════════════════════════════════════════════════════════════
-    raw_user_term = None
-
-    # Method 1: Get from raw_extractions list
-    raw_extractions = state.get("raw_extractions", [])
-    if raw_extractions and isinstance(raw_extractions, list):
-        for raw in raw_extractions:
-            if isinstance(raw, dict):
-                field_hint = raw.get("field_hint", "")
-                type_hint = raw.get("type_hint", "")
-                if "industry" in field_hint.lower() or type_hint == "industry":
-                    raw_user_term = raw.get("term")
-                    if raw_user_term:
-                        logger.info(f"[{thread_id}] 🎯 Found raw_user_term from raw_extractions: '{raw_user_term}'")
-                    break
-
-    # Method 2: Fallback to normalization_metadata
-    if not raw_user_term:
-        normalization_metadata = state.get("normalization_metadata", {})
-        field_results = normalization_metadata.get("field_results", {})
-        industry_result = field_results.get("target_industry", {})
-        if isinstance(industry_result, dict):
-            raw_user_term = industry_result.get("raw_input")
-            if raw_user_term:
-                logger.info(f"[{thread_id}] 🎯 Found raw_user_term from normalization_metadata: '{raw_user_term}'")
-
-    params["raw_user_term"] = raw_user_term
-
-    logger.info(f"[{thread_id}] Parameters built: filters={params['filters']}, offset={params['offset']}, raw_user_term='{raw_user_term}'")
-
+    logger.info(f"[{thread_id}] Parameters built: filters={params['filters']}, offset={params['offset']}, raw_user_term='{params.get('raw_user_term')}'")
     return params
 
 
