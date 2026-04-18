@@ -164,12 +164,12 @@ class Settings(BaseSettings):
     # This provides graph-aware ranking based on how well a company's industry
     # matches the user's profession (e.g., 35% of Software Developers work in IT).
     #
-    # Controlled rollout: Default True (Story 5 - KG intelligence into search).
-    # Does NOT change tier assignment (A/B/C) - only affects sort order within tier.
+    # Disabled: sort is now driven by composite_score DESC (Phase 2).
+    # graph_score still computed for UI display (graph_why text) but not used for ordering.
     @property
     def graph_ranking_enabled(self) -> bool:
         """Enable ontology-powered company ranking (P→I edge weights)"""
-        return os.getenv("GRAPH_RANKING_ENABLED", "True").lower() == "true"
+        return os.getenv("GRAPH_RANKING_ENABLED", "False").lower() == "true"
 
     # ==========================================================================
     # WEEK 2 FEATURES: Industry Hierarchy & Skill→Profession Suggestions

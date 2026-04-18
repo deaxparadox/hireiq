@@ -760,13 +760,6 @@ def compute_apply_now_composite_score(
     r_score, r_null = _role_match_component(
         matching_jobs, profession_key, target_role, user_skill_terms, career_level
     )
-    # Tier B penalty fix: Tier B companies have skills-match jobs but no role-match jobs.
-    # Penalising them on role_match defeats the purpose of Tier B classification.
-    # Treat role_match as neutral (0.5) for Tier B companies instead of 0.0.
-    if company.get("tier") == "B" and r_score < 0.3:
-        r_score = 0.5
-        r_null = False
-
     sk_score, sk_null = _skills_overlap_component(matching_jobs, user_skill_terms)
 
     l_score, l_null = _location_match_component(

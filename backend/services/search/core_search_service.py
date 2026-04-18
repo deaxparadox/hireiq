@@ -115,6 +115,32 @@ class CoreSearchResult:
 
 _SEARCH_PIPELINE_TIMEOUT = 15.0
 
+# Per-mode filter configuration. Tune here — no code changes needed elsewhere.
+_MODE_FILTER_CONFIG: Dict[str, Any] = {
+    "browse": {
+        "composite_floor": 0,        # show everything with a matching job
+        "skip_ignore_filter": True,   # discovery UI — recall over precision
+        "threshold_auto": 90,
+        "threshold_show": 75,
+        "threshold_watch": 60,
+    },
+    "chat": {
+        "composite_floor": 40,        # moderate quality gate
+        "skip_ignore_filter": False,
+        "threshold_auto": 90,
+        "threshold_show": 75,
+        "threshold_watch": 60,
+    },
+    "auto_draft": {
+        "composite_floor": 60,        # high precision — only strong matches
+        "skip_ignore_filter": False,
+        "threshold_auto": 85,
+        "threshold_show": 70,
+        "threshold_watch": 55,
+    },
+}
+_MODE_FILTER_DEFAULT = _MODE_FILTER_CONFIG["chat"]  # safe fallback
+
 
 async def execute_core_search(
     search_input: CoreSearchInput,
@@ -542,32 +568,32 @@ async def _execute_core_search_impl(
                     c["tier_reason"] = "Tiering unavailable"
             logger.warning(f"[{thread_id}] Tiering unavailable: {client_error}")
 
-        # Sprint 3b Story 1: Apply Now list — keep only companies with ≥1 matching open job (A/B).
+        # Keep only companies with ≥1 matching open job. Tier label (A/B/C) is UI-only;
+        # has_matching_jobs is the semantic gate.
         _pre_apply_now = len(tiered_companies)
-        tiered_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
+        tiered_companies = [c for c in tiered_companies if c.get("has_matching_jobs")]
         if _pre_apply_now != len(tiered_companies):
             logger.info(
                 f"[{thread_id}] Apply Now filter: kept {len(tiered_companies)}/{_pre_apply_now} companies"
             )
 
-        # Sprint 3b Story 2: minimum composite floor for Apply Now (weighted 0–100 score).
-        # Browse mode skips the floor — all Tier A/B companies are shown regardless of score.
-        # The composite floor is a quality gate for automated actions (auto-draft emails),
-        # not for the discovery UI where recall matters more than precision.
-        composite_floor = 0 if mode == "browse" else 40
+        # ── Mode-based filter config (tune in _MODE_FILTER_CONFIG above) ──────────
+        _mcfg = _MODE_FILTER_CONFIG.get(mode, _MODE_FILTER_DEFAULT)
+        composite_floor = _mcfg["composite_floor"]
+        skip_ignore_filter = _mcfg["skip_ignore_filter"]
+
         _pre_floor = len(tiered_companies)
         tiered_companies = [
             c for c in tiered_companies if int(c.get("composite_score") or 0) >= composite_floor
         ]
         if _pre_floor != len(tiered_companies):
             logger.info(
-                f"[{thread_id}] Apply Now composite floor (>={composite_floor}): "
+                f"[{thread_id}] Composite floor [{mode}] (>={composite_floor}): "
                 f"kept {len(tiered_companies)}/{_pre_floor} companies"
             )
 
         # ============================================================
         # STEP 4.5: Story 11 threshold actions (recruiter-style selectivity)
-        # Filter out low-confidence companies before sending to frontend.
         # ============================================================
         def _as_int(value: Any, default: int) -> int:
             try:
@@ -577,15 +603,15 @@ async def _execute_core_search_impl(
 
         confidence_threshold_auto = _as_int(
             query_context.get("confidence_threshold_auto") or profile.get("confidence_threshold_auto"),
-            90,
+            _mcfg["threshold_auto"],
         )
         confidence_threshold_show = _as_int(
             query_context.get("confidence_threshold_show") or profile.get("confidence_threshold_show"),
-            75,
+            _mcfg["threshold_show"],
         )
         confidence_threshold_watch = _as_int(
             query_context.get("confidence_threshold_watch") or profile.get("confidence_threshold_watch"),
-            60,
+            _mcfg["threshold_watch"],
         )
         # Keep thresholds ordered defensively to avoid accidental inversions.
         confidence_threshold_auto = max(confidence_threshold_auto, confidence_threshold_show)
@@ -593,10 +619,6 @@ async def _execute_core_search_impl(
 
         action_counts = {"auto_draft": 0, "recommend": 0, "watchlist": 0, "ignore": 0}
         filtered_companies: List[Dict[str, Any]] = []
-        # Browse mode: show all Tier A/B companies that passed the composite floor.
-        # Story 11 selectivity was designed for chat/automated outreach, not the
-        # discovery grid — the composite floor (>=40) is the right gate for browse.
-        skip_ignore_filter = (mode == "browse")
         for company in tiered_companies:
             tier_default = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
             composite_score = _as_int(company.get("composite_score"), tier_default)
@@ -628,15 +650,11 @@ async def _execute_core_search_impl(
                 c["company_id"] = c["id"]
 
         # ============================================================
-        # STEP 5.5: Sort by graph_score within tier (if graph ranking applied)
-        #
-        # Preserves tier order (A > B > C) but sorts by graph_score within each tier.
-        # This ensures companies with higher industry fit appear first in their tier.
+        # STEP 5.5: Sort by composite_score DESC (score is the single truth).
+        # Tier label (A/B/C) is for UI display only — it does not drive ordering.
         # ============================================================
-        if graph_ranking_applied:
-            from services.intelligence.graph_ranking import sort_companies_by_graph_score
-            tiered_companies = sort_companies_by_graph_score(tiered_companies, within_tier=True)
-            logger.info(f"[{thread_id}] STEP 5.5: Sorted companies by graph_score within tier")
+        tiered_companies.sort(key=lambda c: c.get("composite_score") or 0, reverse=True)
+        logger.info(f"[{thread_id}] STEP 5.5: Sorted companies by composite_score DESC")
 
         # Apply limit
         final_companies = tiered_companies[:limit]
