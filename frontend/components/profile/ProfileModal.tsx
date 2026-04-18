@@ -107,7 +107,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <MatchesEmptyState
               title="View your career profile"
               description="Sign up to save your resume, skills, and preferences to get better company matches and progress tracking."
-              showGhostCards={false}
+
               onSignUp={() => { onClose(); trackEvent('profile_signup_click'); window.location.href = '/auth/signup'; }}
               onExplore={() => { onClose(); window.location.href = '/app/chat'; }}
             />

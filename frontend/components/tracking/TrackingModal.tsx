@@ -235,7 +235,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               <MatchesEmptyState
                 title="Track your job search"
                 description="Sign up to track activities, set reminders, and see progress from initial outreach to the final offer."
-                showGhostCards={false}
+
                 onSignUp={() => { onClose(); onNavigateToAuth?.(); }}
                 onExplore={() => { onClose(); onNewChat?.(); }}
               />

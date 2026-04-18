@@ -60,13 +60,14 @@ export function ConfirmModal({
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={loading}>
+          <Button variant="outline" onClick={onClose} disabled={loading} className="rounded-full">
             {cancelLabel}
           </Button>
           <Button
             variant={variant === 'danger' ? 'destructive' : 'default'}
             onClick={handleConfirm}
             disabled={loading}
+            className="rounded-full"
           >
             {loading ? '…' : confirmLabel}
           </Button>

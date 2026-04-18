@@ -31,7 +31,7 @@ export default function FloatingActionButtons({
         variant="outline"
         onClick={onSave}
         disabled={isSaving || !userToken}
-        className="px-[18px] py-[9px] rounded-xl cursor-pointer border-border bg-card/80 text-secondary-foreground font-bold text-[13px] hover:bg-card hover:shadow-md active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card h-auto"
+        className="px-[18px] py-[9px] rounded-full cursor-pointer border-border bg-card/80 text-secondary-foreground font-bold text-[13px] hover:bg-card hover:shadow-md active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card h-auto"
       >
         {isSaving ? (
           <span className="inline-flex items-center gap-2">

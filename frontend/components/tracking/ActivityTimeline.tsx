@@ -338,7 +338,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           <Button
             variant="outline"
             onClick={() => fetchActivities(true)}
-            className="mt-4 px-4 py-2 bg-card border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
+            className="mt-4 px-4 py-2 bg-card border border-red-200 text-red-600 rounded-full font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
           >
             Try again
           </Button>

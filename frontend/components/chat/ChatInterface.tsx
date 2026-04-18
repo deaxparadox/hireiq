@@ -96,7 +96,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     trackEvent('voice_session_started', { source: 'chat_input' });
   }, []);
 
-  // Landing page prompt cycling
   const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
 
   useEffect(() => {
@@ -106,6 +105,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }, 6000);
     return () => clearInterval(interval);
   }, [hasMessages]);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const virtuosoRef = useRef<VirtuosoHandle>(null);
 
@@ -327,14 +327,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Perplexity-style Landing Page - Centered heading + input */}
       {!hasMessages && (
-        <div className={`landing-page-container ${isTransitioning ? 'landing-transitioning' : ''}`}>
-          {/* Decorative gradient orbs */}
-          <div className={`landing-orbs ${isTransitioning ? 'landing-header-exit' : ''}`}>
-            <div className="landing-orb landing-orb-1" />
-            <div className="landing-orb landing-orb-2" />
-            <div className="landing-orb landing-orb-3" />
-          </div>
-
+        <div className={`landing-page-container bg-background ${isTransitioning ? 'landing-transitioning' : ''}`}>
           <div className="landing-content">
             {/* Greeting + heading - fades out during transition */}
             <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
@@ -365,7 +358,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 }
               />
 
-              {/* Enhanced Cycling Hint Section */}
+              {/* Cycling Hint Section */}
               <div
                 className={`landing-hint mt-8 ${isTransitioning ? 'landing-hint-exit' : ''}`}
               >
@@ -374,8 +367,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                     <div
                       key={idx}
                       className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
-                        currentPromptIndex === idx 
-                          ? 'opacity-100 translate-y-0 pointer-events-auto' 
+                        currentPromptIndex === idx
+                          ? 'opacity-100 translate-y-0 pointer-events-auto'
                           : 'opacity-0 translate-y-2 pointer-events-none'
                       }`}
                     >
@@ -434,7 +427,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   );
 };
 
-// Example prompts for the landing page 'Try' section
 const EXAMPLE_PROMPTS = [
   "I'm a frontend developer looking for remote jobs",
   "Show me software engineering jobs in Bangalore",

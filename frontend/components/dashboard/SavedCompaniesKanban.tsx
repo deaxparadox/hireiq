@@ -84,7 +84,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
               <MatchesEmptyState
                 title="Build your dream career pipeline"
                 description="Save companies and jobs you're interested in, then track your progress from initial outreach to the final offer."
-                showGhostCards={false}
+
                 onSignUp={state.handleSignUp}
                 onExplore={state.handleExplore}
               />
