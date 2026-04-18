@@ -37,10 +37,7 @@ export default function ProfileTabBar({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
         <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Profile sections">
           <div
-            className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light"
-            style={{
-              boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
-            }}
+            className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light shadow-inset-subtle"
           >
             {visibleTabs.map((tab) => {
               const isActive = activeTab === tab.key;

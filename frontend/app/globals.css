@@ -119,6 +119,7 @@
   --shadow-sm: var(--shadow-sm);
   --shadow-md: var(--shadow-md);
   --shadow-lg: var(--shadow-lg);
+  --shadow-inset-subtle: var(--shadow-inset-subtle);
 
   /* ── Border radius ── */
   --radius-sm: var(--radius-sm);

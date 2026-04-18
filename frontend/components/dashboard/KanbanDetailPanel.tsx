@@ -55,7 +55,7 @@ export default function KanbanDetailPanel({
       variant="ghost"
       type="button"
       onClick={onCloseEmailDraft}
-      className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 [&_svg]:size-auto text-landing-text-muted"
+      className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 [&_svg]:size-auto text-muted-foreground"
       title="Back to Connect"
     >
       <ChevronLeft className="h-4 w-4" strokeWidth={2} aria-hidden />
@@ -66,7 +66,7 @@ export default function KanbanDetailPanel({
       variant="ghost"
       type="button"
       onClick={onClearNetworkingGuidance}
-      className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 [&_svg]:size-auto text-landing-text-muted"
+      className="flex items-center gap-1 text-[12px] cursor-pointer font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 [&_svg]:size-auto text-muted-foreground"
       title="Close Connect and return to prospects"
     >
       <PanelLeftClose className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
@@ -76,7 +76,7 @@ export default function KanbanDetailPanel({
 
   return (
     <div
-      className="flex min-h-[280px] min-w-0 flex-[1_1_54%] flex-col border-t pt-4 lg:min-h-0 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0 border-landing-border"
+      className="flex min-h-[280px] min-w-0 flex-[1_1_54%] flex-col border-t pt-4 lg:min-h-0 lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0 border-border"
     >
       {/* Panel toolbar + scroll area */}
       <div className="flex min-h-0 flex-1 flex-col">

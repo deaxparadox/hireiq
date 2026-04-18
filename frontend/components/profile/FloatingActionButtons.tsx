@@ -47,7 +47,7 @@ export default function FloatingActionButtons({
         onClick={onNext}
         disabled={nextDisabled}
         title={nextTitle}
-        className="px-[18px] py-[9px] rounded-xl font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card bg-primary text-white h-auto"
+        className="px-[18px] py-[9px] rounded-full font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card bg-primary text-white h-auto"
       >
         {isSaving ? 'Saving...' : isLastTab ? 'Go to Matches' : 'Next'}
       </Button>

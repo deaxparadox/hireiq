@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface AuthPageShellProps {
   children: React.ReactNode;
@@ -19,7 +20,7 @@ export default function AuthPageShell({ children }: AuthPageShellProps) {
         }}
       >
         <Link href="/" className="no-underline inline-flex items-center pt-4" aria-label="Trajectry">
-          <img
+          <Image
             src="/newlogo.png"
             alt="Trajectry"
             width={140}

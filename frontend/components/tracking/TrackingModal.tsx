@@ -194,10 +194,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         <div className="flex items-center justify-between px-4 sm:px-6 py-1">
           <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Tracking sections">
             <div
-              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light"
-              style={{
-                boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
-              }}
+              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light shadow-inset-subtle"
             >
               {TABS.map((tab) => {
                 const isActive = activeTab === tab.key;
@@ -269,11 +266,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60"
-                      style={{
-                        background:
-                          'radial-gradient(900px 220px at 20% 0%, rgba(37,137,201,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(37,137,201,0.07) 0%, transparent 55%)',
-                      }}
+                      className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-blue"
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
@@ -296,11 +289,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60"
-                      style={{
-                        background:
-                          'radial-gradient(900px 220px at 20% 0%, rgba(16,185,129,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(16,185,129,0.07) 0%, transparent 55%)',
-                      }}
+                      className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-green"
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
@@ -323,11 +312,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60"
-                      style={{
-                        background:
-                          'radial-gradient(900px 220px at 20% 0%, rgba(37,137,201,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(37,137,201,0.07) 0%, transparent 55%)',
-                      }}
+                      className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-blue"
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
@@ -350,13 +335,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60"
-                      style={{
-                        background:
-                          summary.overdue_reminders > 0
-                            ? 'radial-gradient(900px 220px at 20% 0%, rgba(239,68,68,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(239,68,68,0.07) 0%, transparent 55%)'
-                            : 'radial-gradient(900px 220px at 20% 0%, rgba(245,158,11,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(245,158,11,0.07) 0%, transparent 55%)',
-                      }}
+                      className={`pointer-events-none absolute inset-0 opacity-60 ${summary.overdue_reminders > 0 ? 'kpi-tile-glow-red' : 'kpi-tile-glow-amber'}`}
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
@@ -374,7 +353,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       <div
                         className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5"
                       >
-                        <CalendarClock className="w-4 h-4" style={{ color: summary.overdue_reminders > 0 ? 'var(--color-error)' : 'var(--color-text-primary)' }} aria-hidden strokeWidth={1.5} />
+                        <CalendarClock className={`w-4 h-4 ${summary.overdue_reminders > 0 ? 'text-destructive' : 'text-foreground'}`} aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -432,10 +411,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     {/* connector */}
                                     {!isLast ? (
                                       <div
-                                        className="hidden sm:block absolute top-12 left-[calc(100%-6px)] right-[-10px] h-[2px]"
-                                        style={{
-                                          background: `linear-gradient(90deg, ${color} 0%, rgba(229,229,229,0.9) 70%, rgba(229,229,229,0) 100%)`,
-                                        }}
+                                        className="hidden sm:block absolute top-12 left-[calc(100%-6px)] right-[-10px] h-[2px] pipeline-connector"
+                                        style={{ '--step-color': color } as React.CSSProperties}
                                         aria-hidden
                                       />
                                     ) : null}
@@ -455,8 +432,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                             {pct}% of total
                                           </p>
                                         </div>
-                                        <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style={{ backgroundColor: `${color}22` }}>
-                                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden />
+                                        <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center bg-[var(--step-color)]" style={{ '--step-color': `${color}22` } as React.CSSProperties}>
+                                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--dot-color)]" style={{ '--dot-color': color } as React.CSSProperties} aria-hidden />
                                         </div>
                                       </div>
                                     </div>
@@ -571,10 +548,9 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         {summary.upcoming_reminders.map((reminder) => (
                           <div
                             key={reminder.id}
-                            className={`p-3.5 rounded-2xl border transition-all hover:shadow-sm border-border ${
-                              reminder.is_overdue ? 'bg-red-50/40' : 'bg-card/80 hover:bg-card'
+                            className={`p-3.5 rounded-2xl border transition-all hover:shadow-sm ${
+                              reminder.is_overdue ? 'bg-red-50/40 border-red-200' : 'border-border bg-card/80 hover:bg-card'
                             }`}
-                            style={{ borderColor: reminder.is_overdue ? 'rgba(239,68,68,0.22)' : undefined }}
                           >
                             <div className="flex items-start gap-3.5">
                               <div
@@ -598,11 +574,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                 <div className="flex items-center gap-2 mt-2">
                                   <p
                                     className={`text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg font-card ${
-                                      reminder.is_overdue ? 'text-red-700' : 'text-muted-foreground bg-border-light'
+                                      reminder.is_overdue ? 'text-red-700 bg-red-100' : 'text-muted-foreground bg-border-light'
                                     }`}
-                                    style={{
-                                      backgroundColor: reminder.is_overdue ? 'rgba(239,68,68,0.14)' : undefined,
-                                    }}
                                   >
                                     <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />
                                     {new Date(reminder.due_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}

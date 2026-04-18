@@ -63,10 +63,8 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
     embedExtra: 'overflow-hidden',
   });
 
-  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
-
   return (
-    <div className={wrapperClass} style={pageBg}>
+    <div className={`${wrapperClass}${embedInPage ? ' bg-landing-bg' : ''}`}>
       {/* Standardized Section Header */}
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>

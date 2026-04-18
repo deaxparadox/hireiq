@@ -5,6 +5,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -393,7 +394,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   // Project handlers
 
   // Common input styles
-  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-border focus:border-primary focus:outline-none";
+  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border border-border focus:border-primary focus:outline-none";
   const labelClass = "block text-sm font-medium text-secondary-foreground mb-1";
   const sectionClass = "mb-8";
   const sectionTitleClass = "section-header-title mb-4";
@@ -411,7 +412,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <h3 className="section-header-title mb-1">Contact Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={labelClass}>Full Name *</label>
+            <Label className={labelClass}>Full Name *</Label>
             <Input
               type="text"
               className={inputClass}
@@ -421,7 +422,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             />
           </div>
           <div>
-            <label className={labelClass}>Email</label>
+            <Label className={labelClass}>Email</Label>
             <Input
               type="email"
               className={inputClass}
@@ -444,7 +445,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           </p>
 
           {savedResumeFilename ? (
-            <div className="mb-8 overflow-hidden rounded-2xl bg-card shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] border border-border-light">
+            <div className="mb-8 overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md border border-border-light">
               <div className="flex items-center gap-4 p-5 md:p-6">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
                   <FileText className="h-6 w-6" />
@@ -603,7 +604,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
 
           {/* Document Preview (only shown if toggled) */}
           {showRawCvPreview && profileData.raw_cv_text && (
-            <div className="mt-6 overflow-hidden rounded-2xl bg-card shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300 border border-border-light">
+            <div className="mt-6 overflow-hidden rounded-2xl bg-card shadow-md animate-in fade-in slide-in-from-top-2 duration-300 border border-border-light">
               <div className="flex items-center justify-between border-b bg-background/50 px-5 py-3 border-border-light">
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <FileText className="h-4 w-4" />
@@ -626,10 +627,10 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>Current Role</h3>
         <div>
-          <label className={labelClass}>
+          <Label className={labelClass}>
             Current Job Title
             <span className="text-muted-foreground text-xs ml-2">(Your current or most recent position)</span>
-          </label>
+          </Label>
           <Input
             type="text"
             className={inputClass}
@@ -662,7 +663,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className={labelClass}>School</label>
+                  <Label className={labelClass}>School</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -672,7 +673,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Degree</label>
+                  <Label className={labelClass}>Degree</Label>
                   <Select value={edu.degree || undefined} onValueChange={(val) => updateEducation(edu.id, 'degree', val)}>
                     <SelectTrigger className={inputClass}>
                       <SelectValue placeholder="Select degree" />
@@ -692,7 +693,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   </Select>
                 </div>
                 <div>
-                  <label className={labelClass}>Start Year</label>
+                  <Label className={labelClass}>Start Year</Label>
                   <Select value={edu.startYear || undefined} onValueChange={(val) => updateEducation(edu.id, 'startYear', val)}>
                     <SelectTrigger className={inputClass}>
                       <SelectValue placeholder="Select year" />
@@ -705,7 +706,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   </Select>
                 </div>
                 <div>
-                  <label className={labelClass}>End Year</label>
+                  <Label className={labelClass}>End Year</Label>
                   <Select value={edu.endYear || undefined} onValueChange={(val) => updateEducation(edu.id, 'endYear', val)}>
                     <SelectTrigger className={inputClass}>
                       <SelectValue placeholder="Select year" />
@@ -718,7 +719,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   </Select>
                 </div>
                 <div>
-                  <label className={labelClass}>Major</label>
+                  <Label className={labelClass}>Major</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -728,7 +729,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>GPA</label>
+                  <Label className={labelClass}>GPA</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -773,7 +774,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <label className={labelClass}>Company</label>
+                  <Label className={labelClass}>Company</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -783,7 +784,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Role</label>
+                  <Label className={labelClass}>Role</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -793,7 +794,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Start Year</label>
+                  <Label className={labelClass}>Start Year</Label>
                   <Select value={work.startYear || undefined} onValueChange={(val) => updateWorkExperience(work.id, 'startYear', val)}>
                     <SelectTrigger className={inputClass}>
                       <SelectValue placeholder="Select year" />
@@ -806,7 +807,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   </Select>
                 </div>
                 <div>
-                  <label className={labelClass}>End Year</label>
+                  <Label className={labelClass}>End Year</Label>
                   <Select value={work.endYear || undefined} onValueChange={(val) => updateWorkExperience(work.id, 'endYear', val)}>
                     <SelectTrigger className={inputClass}>
                       <SelectValue placeholder="Select year" />
@@ -819,7 +820,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   </Select>
                 </div>
                 <div>
-                  <label className={labelClass}>City</label>
+                  <Label className={labelClass}>City</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -829,7 +830,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Country</label>
+                  <Label className={labelClass}>Country</Label>
                   <Input
                     type="text"
                     className={inputClass}
@@ -839,7 +840,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className={labelClass}>Description</label>
+                  <Label className={labelClass}>Description</Label>
                   <Textarea
                     className={`${inputClass} min-h-[100px] resize-y`}
                     value={work.description}
@@ -908,7 +909,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           )}
         </div>
         <div>
-          <label className={labelClass}>Enter skills separated by commas</label>
+          <Label className={labelClass}>Enter skills separated by commas</Label>
           <Input
             type="text"
             className={inputClass}

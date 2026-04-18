@@ -44,7 +44,7 @@ export default function IncompleteProfileBanner({
             <Button
               variant="outline"
               onClick={() => onTabChange('essential')}
-              className="px-1 py-1 rounded-xl text-[6px] font-italic bg-card cursor-pointer border-destructive-light text-destructive h-auto"
+              className="px-2.5 py-1 rounded-xl text-xs bg-card cursor-pointer border-destructive-light text-destructive h-auto"
             >
               Add Role
             </Button>
@@ -53,7 +53,7 @@ export default function IncompleteProfileBanner({
             <Button
               variant="outline"
               onClick={() => onTabChange('resume')}
-              className="px-1 py-1 rounded-xl text-[6px] font-italic bg-card cursor-pointer border-destructive-light text-destructive h-auto"
+              className="px-2.5 py-1 rounded-xl text-xs bg-card cursor-pointer border-destructive-light text-destructive h-auto"
             >
               Add Skills
             </Button>

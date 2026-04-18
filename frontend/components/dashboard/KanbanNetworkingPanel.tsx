@@ -105,7 +105,7 @@ Best regards`;
         <div className="flex items-center justify-between shrink-0 pb-3">
           <h2 className="text-[13px] font-medium leading-none text-foreground">Connect</h2>
           {networkingGuidance.length > 0 && (
-            <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0 text-landing-text-muted" title="Clear">Clear</Button>
+            <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0 text-muted-foreground" title="Clear">Clear</Button>
           )}
         </div>
       )}
