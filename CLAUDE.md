@@ -166,6 +166,11 @@ LIVEKIT_API_SECRET=        # Voice agent
 - Never add `@heroicons/react`, `react-icons`, or other icon packages
 - shadcn config: `frontend/components.json`
 
+## Icon standards
+- Default icon size: size={16} for inline/buttons, size={20} for standalone, size={24} for hero/empty states
+- Icon color: always use currentColor (inherits from parent text color) — never hardcode icon colors
+- Icon stroke width: use default (2) — never mix stroke widths
+
 ## Module-Specific Docs
 
 Read the relevant CLAUDE.md before working on a module:
