@@ -165,7 +165,7 @@ function LoginContent() {
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </Button>
               </div>
 

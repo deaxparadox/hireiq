@@ -117,15 +117,15 @@ const sections: Section[] = [
 function SectionCard({ section }: { section: Section }) {
   const bodyParagraphs = Array.isArray(section.body) ? section.body : [section.body];
   return (
-    <section className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+    <section className="rounded-2xl border border-border bg-muted p-6">
       <h2 className="text-lg font-semibold">{section.title}</h2>
       {bodyParagraphs.map((p, i) => (
-        <p key={i} className="mt-3 text-sm leading-7 text-slate-600">{p}</p>
+        <p key={i} className="mt-3 text-sm leading-7 text-muted-foreground">{p}</p>
       ))}
       {section.bullets && (
         <ul className="mt-3 list-disc pl-5 space-y-1.5">
           {section.bullets.map((b, i) => (
-            <li key={i} className="text-sm leading-7 text-slate-600">{b}</li>
+            <li key={i} className="text-sm leading-7 text-muted-foreground">{b}</li>
           ))}
         </ul>
       )}
@@ -135,21 +135,21 @@ function SectionCard({ section }: { section: Section }) {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-card px-6 py-12 text-slate-900">
+    <main className="min-h-screen bg-card px-6 py-12 text-foreground">
       <div className="mx-auto max-w-4xl space-y-10">
         <div className="space-y-4">
           <Link href="/" className="text-sm font-medium text-primary hover:underline underline-offset-4">
             Back to Trajectry
           </Link>
           <div className="space-y-3">
-            <p className="text-sm uppercase tracking-[0.18em] text-slate-500">Privacy Policy</p>
+            <p className="text-sm uppercase tracking-[0.18em] text-muted-foreground">Privacy Policy</p>
             <h1 className="text-4xl font-semibold tracking-tight">How Trajectry handles your data</h1>
-            <p className="max-w-3xl text-base leading-7 text-slate-600">
+            <p className="max-w-3xl text-base leading-7 text-muted-foreground">
               This policy explains how Trajectry collects, uses, stores, and protects your personal data when you
               create an account, chat with Akira, upload a resume, save companies or jobs, send outreach,
               use voice onboarding, or interact with any other feature of the platform.
             </p>
-            <p className="text-sm text-slate-500">Effective date: April 10, 2026</p>
+            <p className="text-sm text-muted-foreground">Effective date: April 10, 2026</p>
           </div>
         </div>
 

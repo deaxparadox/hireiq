@@ -247,7 +247,6 @@ const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hi
                           <li key={index} className="flex items-start gap-3">
                             <Check
                               className="w-4 h-4 mt-0.5 flex-shrink-0 text-primary"
-                              strokeWidth={2.5}
                               aria-hidden
                             />
                             <span className="text-sm text-secondary-foreground leading-snug">

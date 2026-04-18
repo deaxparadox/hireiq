@@ -206,7 +206,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           <div className="py-5 flex justify-center">
             <Link
               href="/"
-              className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
+              className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-landing-cta-bg"
               aria-label="Go to home"
             >
               <Image

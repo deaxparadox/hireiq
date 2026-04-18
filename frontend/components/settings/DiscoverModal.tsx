@@ -186,7 +186,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       <div className="flex-1 overflow-hidden">
         {/* Anonymous users: Show empty state ONLY */}
         {!session?.access_token && (
-          <div className="h-full flex items-center justify-center p-6 md:p-12 bg-[var(--landing-bg)]">
+          <div className="h-full flex items-center justify-center p-6 md:p-12 bg-landing-bg">
             <MatchesEmptyState
               onSignUp={() => onNavigateToAuth?.()}
               onExplore={() => {
@@ -199,7 +199,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
         {/* Authenticated users: Show curated matches directly */}
         {session?.access_token && (
-          <div className="h-full flex flex-col bg-[var(--landing-bg)]">
+          <div className="h-full flex flex-col bg-landing-bg">
             {/* Companies Grid — horizontal inset matches Shortlist (SavedCompaniesKanban); full width, no max-w so cards align with pipeline pages */}
             <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
               <div className="w-full min-w-0">

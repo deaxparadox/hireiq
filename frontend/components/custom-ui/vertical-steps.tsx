@@ -58,7 +58,7 @@ function StepConnector({
       >
         <path
           d="M 7.5 0 C 7.5 0 31 40.192 31 79.633 C 31 119.074 13.928 157.764 13.928 157.764 C 13.928 157.764 0 192.572 0 227.881 C 0 263.19 18.5 299 18.5 299"
-          stroke="#1A1A1A"
+          stroke="currentColor"
           strokeWidth="3.5"
           fill="none"
           strokeLinecap="round"
@@ -67,7 +67,7 @@ function StepConnector({
         <motion.path
           style={{ pathLength, opacity }}
           d="M 7.5 0 C 7.5 0 31 40.192 31 79.633 C 31 119.074 13.928 157.764 13.928 157.764 C 13.928 157.764 0 192.572 0 227.881 C 0 263.19 18.5 299 18.5 299"
-          stroke="#1A1A1A"
+          stroke="currentColor"
           strokeWidth="3.5"
           fill="none"
           strokeLinecap="round"
@@ -121,7 +121,7 @@ export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStep
                 {step.title}
               </h3>
               {step.tag && (
-                <span className="bg-[#F6F4ED] text-foreground text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-60">
+                <span className="bg-muted text-foreground text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-60">
                   {step.tag}
                 </span>
               )}

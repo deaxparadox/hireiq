@@ -163,7 +163,7 @@ export default function OpportunityJobsSection({
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border font-bold shadow-sm hover:bg-background active:scale-95 sm:min-h-[44px] font-card border-[var(--landing-border)] text-[var(--landing-text)] bg-card h-auto [&_svg]:size-auto ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border font-bold shadow-sm hover:bg-background active:scale-95 sm:min-h-[44px] font-card border-landing-border text-landing-text bg-card h-auto [&_svg]:size-auto ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
                     >

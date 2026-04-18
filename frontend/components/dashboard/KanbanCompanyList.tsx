@@ -201,7 +201,7 @@ export default function KanbanCompanyList({
 
           {companies.length === 0 && (
             <div className="col-span-full text-center py-12 text-muted-foreground">
-              <Heart className="w-10 h-10 mx-auto mb-3 opacity-50" strokeWidth={1.2} />
+              <Heart className="w-10 h-10 mx-auto mb-3 opacity-50" />
               <p className="text-[14px] font-medium text-foreground">Your shortlist is empty</p>
               <p className="text-[14px] mt-1 max-w-[260px] mx-auto leading-relaxed">
                 Save companies from Explore or Matches to track them here.

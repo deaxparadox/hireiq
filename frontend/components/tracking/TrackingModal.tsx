@@ -229,7 +229,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       <div className="flex-1 overflow-y-auto bg-background" role="tabpanel">
         {/* Anonymous user empty state */}
         {!session?.access_token ? (
-          <div className="h-full w-full flex items-center justify-center p-6 bg-[var(--landing-bg)]">
+          <div className="h-full w-full flex items-center justify-center p-6 bg-landing-bg">
             <div className="w-full max-w-2xl animate-fade-in-up">
               <MatchesEmptyState
                 title="Track your job search"

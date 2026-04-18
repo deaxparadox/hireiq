@@ -96,7 +96,7 @@ export default function StepMeetAkira() {
                   </div>
                   <div className="signal-cell">
                     <div className="signal-label">Trajectory</div>
-                    <div className="signal-value text-[var(--landing-accent)]">87 / 100</div>
+                    <div className="signal-value text-landing-accent">87 / 100</div>
                   </div>
                 </div>
                 <div className="outreach-heading">Outreach queue</div>

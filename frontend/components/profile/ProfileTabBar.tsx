@@ -62,7 +62,6 @@ export default function ProfileTabBar({
                   <TabIcon
                     className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : tab.isPrivate ? 'text-secondary-foreground' : 'opacity-65'}`}
                     aria-hidden
-                    strokeWidth={isActive ? 2.25 : 2}
                   />
                   <span className="whitespace-nowrap">{tab.label}</span>
                 </Button>

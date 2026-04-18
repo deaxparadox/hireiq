@@ -150,10 +150,10 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
                 .placeholder { 
                   color: var(--color-text-muted);
                   font-style: italic;
-                  background: #FEF3C7;
+                  background: var(--color-warning-light);
                   padding: 16px;
                   border-radius: 8px;
-                  border: 1px solid #F59E0B;
+                  border: 1px solid var(--color-warning);
                 }
                 .coming-soon {
                   background: var(--color-surface-hover);

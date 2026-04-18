@@ -394,7 +394,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   // Project handlers
 
   // Common input styles
-  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border border-border focus:border-primary focus:outline-none";
+  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border border-border focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
   const labelClass = "block text-sm font-medium text-secondary-foreground mb-1";
   const sectionClass = "mb-8";
   const sectionTitleClass = "section-header-title mb-4";

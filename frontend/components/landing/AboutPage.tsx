@@ -54,7 +54,7 @@ export default function AboutPage() {
               <h1 className="landing-h1">
                 AI speed,{' '}
                 <br />
-                <span className="text-[var(--landing-text-muted)]">
+                <span className="text-landing-text-muted">
                   recommender-system accuracy.
                 </span>
               </h1>
