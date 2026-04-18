@@ -19,13 +19,30 @@ from services.search.ontology_translator import (
 )
 from services.search.job_matching_service import _match_role_with_ontology
 
-logger = logging.getLogger(__name__)
+from config.search_config import (
+    WEIGHT_ROLE,
+    WEIGHT_SKILLS,
+    WEIGHT_LOCATION,
+    WEIGHT_FRESHNESS,
+    SKILLS_BAND_FULL,
+    SKILLS_BAND_HIGH,
+    SKILLS_BAND_MID,
+    SKILLS_SCORE_FULL,
+    SKILLS_SCORE_HIGH,
+    SKILLS_SCORE_MID,
+    SKILLS_SCORE_ZERO,
+    FRESHNESS_RECENT_DAYS,
+    FRESHNESS_MODERATE_DAYS,
+    FRESHNESS_SCORE_RECENT,
+    FRESHNESS_SCORE_MODERATE,
+    FRESHNESS_SCORE_OLD,
+    SENIORITY_MISALIGNMENT_PENALTY,
+    LOCATION_CONTINENT_MATCH_SCORE,
+    STARTUP_MAX_EMPLOYEES,
+    ENTERPRISE_MIN_EMPLOYEES,
+)
 
-# Active scoring weights (4-component formula)
-WEIGHT_ROLE = 0.40
-WEIGHT_SKILLS = 0.25
-WEIGHT_LOCATION = 0.20
-WEIGHT_FRESHNESS = 0.15
+logger = logging.getLogger(__name__)
 
 
 _LEVEL_TO_SENIORITY: Dict[str, Set[str]] = {
@@ -132,7 +149,7 @@ def _role_match_component(
     ]
     best = max(scores)
     if career_level and _is_seniority_misaligned(matching_jobs, career_level):
-        best *= 0.6
+        best *= SENIORITY_MISALIGNMENT_PENALTY
     return best, False
 
 
@@ -201,7 +218,7 @@ def _location_match_component(
 
     for continent in ("europe", "asia", "americas", "africa", "oceania"):
         if continent in tl and continent in blob:
-            return 0.4, False
+            return LOCATION_CONTINENT_MATCH_SCORE, False
 
     if blob.strip():
         return 0.2, False
@@ -227,12 +244,12 @@ def _freshness_component(matching_jobs: List[Dict[str, Any]]) -> Tuple[float, bo
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
             age = now - dt
-            if age <= timedelta(days=2):
-                best = max(best, 1.0)
-            elif age <= timedelta(days=7):
-                best = max(best, 0.7)
+            if age <= timedelta(days=FRESHNESS_RECENT_DAYS):
+                best = max(best, FRESHNESS_SCORE_RECENT)
+            elif age <= timedelta(days=FRESHNESS_MODERATE_DAYS):
+                best = max(best, FRESHNESS_SCORE_MODERATE)
             else:
-                best = max(best, 0.4)
+                best = max(best, FRESHNESS_SCORE_OLD)
         except (ValueError, TypeError):
             continue
     if not any_ts:
@@ -270,13 +287,13 @@ def _skills_overlap_component(
             best = max(best, len(user_skill_terms & skills))
     if not any_data:
         return 0.5, True
-    if best >= 5:
-        return 1.0, False
-    if best >= 3:
-        return 0.8, False
-    if best >= 1:
-        return 0.5, False
-    return 0.2, False
+    if best >= SKILLS_BAND_FULL:
+        return SKILLS_SCORE_FULL, False
+    if best >= SKILLS_BAND_HIGH:
+        return SKILLS_SCORE_HIGH, False
+    if best >= SKILLS_BAND_MID:
+        return SKILLS_SCORE_MID, False
+    return SKILLS_SCORE_ZERO, False
 
 
 # ── Deal breaker ────────────────────────────────────────────────────
@@ -325,7 +342,7 @@ def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool
             # Check 3: Small employee count as startup signal
             if employees_max is not None:
                 try:
-                    if int(employees_max) < 50:
+                    if int(employees_max) < STARTUP_MAX_EMPLOYEES:
                         return True
                 except (TypeError, ValueError):
                     pass
@@ -339,7 +356,7 @@ def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool
             # Check 2: Large employee count as enterprise signal
             if employees_min is not None:
                 try:
-                    if int(employees_min) > 5000:
+                    if int(employees_min) > ENTERPRISE_MIN_EMPLOYEES:
                         return True
                 except (TypeError, ValueError):
                     pass
@@ -441,19 +458,24 @@ def compute_apply_now_composite_score(
         "freshness": f_score,
     }
 
-    weights_dict = {
-        "role": WEIGHT_ROLE,
-        "skills": WEIGHT_SKILLS,
-        "location": WEIGHT_LOCATION,
-        "freshness": WEIGHT_FRESHNESS,
-    }
+    # Redistribute null component weights to non-null components proportionally.
+    # Without redistribution, null components (scored 0.5) drag scores toward 50.
+    _scored = [
+        ("role", WEIGHT_ROLE, r_score, r_null),
+        ("skills", WEIGHT_SKILLS, sk_score, sk_null),
+        ("location", WEIGHT_LOCATION, l_score, l_null),
+        ("freshness", WEIGHT_FRESHNESS, f_score, f_null),
+    ]
+    active = [(name, w, s) for name, w, s, is_null in _scored if not is_null]
 
-    raw = (
-        WEIGHT_ROLE * r_score
-        + WEIGHT_SKILLS * sk_score
-        + WEIGHT_LOCATION * l_score
-        + WEIGHT_FRESHNESS * f_score
-    )
+    if active:
+        total_active_weight = sum(w for _, w, _ in active)
+        raw = sum((w / total_active_weight) * s for _, w, s in active)
+        weights_dict = {name: round(w / total_active_weight, 4) for name, w, _ in active}
+    else:
+        raw = 0.5  # all null → neutral
+        weights_dict = {}
+
     final = max(0, min(100, int(round(raw * 100))))
 
     # CI-2: Apply preference-based adjustments (M0b Sprint)

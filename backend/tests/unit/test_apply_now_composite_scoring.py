@@ -377,3 +377,79 @@ class TestDealBreaker:
         )
         assert score > 0
         assert br.get("deal_breaker") is not True
+
+
+class TestNullWeightRedistribution:
+    """Null components should redistribute weight to active components."""
+
+    def _company_with_job(self, location="Berlin", onet="15-1252.00"):
+        return {
+            "name": "Test Corp",
+            "tier": "A",
+            "location": f"{location}, Germany",
+            "location_data": [{"city": location, "country": "Germany"}],
+            "jobs_by_class": {
+                "A": [{
+                    "title": "Engineer",
+                    "onet_code": onet,
+                    "categories": ["software_development"],
+                    "tags": [],
+                    "first_seen_at": "2026-04-17T00:00:00Z",
+                    "location": location,
+                    "extracted_skills": ["Python", "SQL", "React", "Docker", "AWS"],
+                }],
+                "B": [],
+            },
+        }
+
+    def test_all_null_returns_neutral_50(self):
+        company = {
+            "name": "Empty",
+            "tier": "A",
+            "has_matching_jobs": True,
+            "jobs_by_class": {"A": [], "B": []},
+        }
+        score, br = compute_apply_now_composite_score(company, {}, {}, None, None)
+        assert score == 50
+        assert br["null_components"] == 4
+
+    def test_one_null_redistributes_weight(self):
+        """With skills null (anonymous user), perfect role+location+freshness.
+        Weight redistributed from null skills to active components → higher score."""
+        company = self._company_with_job()
+        score, br = compute_apply_now_composite_score(
+            company,
+            {"target_location": "Berlin", "target_role": "Software Engineer"},
+            {},  # no skills → skills_overlap is null
+            None,
+            "software_developers",
+        )
+        assert br["null_components"] >= 1
+        # With redistribution, null component weight goes to active components
+        assert score >= 90, f"Expected >=90 with null redistribution, got {score}"
+
+    def test_two_null_all_null_redistributes(self):
+        """All components null → score stays at neutral 50."""
+        company = {
+            "name": "Empty",
+            "tier": "A",
+            "has_matching_jobs": True,
+            "jobs_by_class": {"A": [], "B": []},
+        }
+        score, br = compute_apply_now_composite_score(company, {}, {}, None, None)
+        assert br["null_components"] == 4
+        assert score == 50
+
+    def test_anonymous_user_with_role_location_match_scores_above_83(self):
+        """Pre-fix this scenario scored 83. Post-fix should be higher."""
+        company = self._company_with_job()
+        score, br = compute_apply_now_composite_score(
+            company,
+            {"target_location": "Berlin", "target_role": "Software Engineer"},
+            {},
+            None,
+            "software_developers",
+        )
+        assert score > 83, f"Expected >83 after null weight fix, got {score}"
+
+

@@ -844,3 +844,61 @@ class TestFixed_CrossIndustry:
         params = build_search_parameters(context, state, "t-fixed-cross-1b")
 
         assert "industries" in params["filters"]
+
+
+# ============================================
+# STALE ROLE LEAK IN gather_search_context()
+# ============================================
+
+from graph.components.search.context import gather_search_context
+
+
+class TestGatherSearchContextStaleRole:
+    """Profile current_role must NOT leak into target_role in gather_search_context."""
+
+    def _make_gather_state(self, *, intent="search_companies", profile=None,
+                           normalized=None, extracted=None, turn_type="other"):
+        return {
+            "normalized_fields": normalized or {},
+            "extracted_fields": extracted or {},
+            "conversation_context": {},
+            "extraction_metadata": {
+                "intent": intent,
+                "turn_classification": {"turn_type": turn_type},
+            },
+            "dimensions": {},
+            "thread_id": "t-gather-test",
+            "profile": profile or {},
+            "normalization_metadata": {},
+        }
+
+    def test_profile_role_does_not_leak_into_target_role(self):
+        """User has profile role 'Mechanical Engineer', asks about AI companies.
+        target_role should be None, NOT 'Mechanical Engineer'."""
+        state = self._make_gather_state(
+            profile={"current_role": "Mechanical Engineer"},
+            normalized={"target_industry": "AI"},
+        )
+        ctx = gather_search_context(state)
+        assert ctx.get("target_role") is None, (
+            f"Profile role leaked into target_role: {ctx.get('target_role')}"
+        )
+
+    def test_extracted_role_wins_over_profile(self):
+        """When LLM extracts a role, it should appear in target_role."""
+        state = self._make_gather_state(
+            profile={"current_role": "Mechanical Engineer"},
+            normalized={"target_role": "Data Scientist", "target_industry": "AI"},
+        )
+        ctx = gather_search_context(state)
+        assert ctx.get("target_role") == "Data Scientist"
+
+    def test_current_role_still_available_from_profile(self):
+        """current_role should still be populated from profile (for resolve_target_role browse fallback)."""
+        state = self._make_gather_state(
+            profile={"current_role": "Mechanical Engineer"},
+            normalized={"target_industry": "AI"},
+        )
+        ctx = gather_search_context(state)
+        assert ctx.get("current_role") == "Mechanical Engineer"
+        assert ctx.get("target_role") is None

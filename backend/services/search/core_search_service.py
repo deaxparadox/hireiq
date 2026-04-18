@@ -40,12 +40,19 @@ from config.settings import settings
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
+from config.search_config import (
+    SEARCH_CACHE_TTL_SECONDS as _CACHE_TTL_SECONDS,
+    SEARCH_CACHE_MAX_ENTRIES as _CACHE_MAX_ENTRIES,
+    SEARCH_PIPELINE_TIMEOUT as _SEARCH_PIPELINE_TIMEOUT,
+    RETRIEVAL_TIMEOUT as _RETRIEVAL_TIMEOUT,
+    MODE_FILTER_CONFIG as _MODE_FILTER_CONFIG,
+    MODE_FILTER_DEFAULT as _MODE_FILTER_DEFAULT,
+)
+
 logger = logging.getLogger(__name__)
 
 # Story 9: TTL cache for raw retrieval (key -> (CoreSearchRetrieval, timestamp))
 _search_cache: Dict[str, Tuple[Any, float]] = {}
-_CACHE_TTL_SECONDS = 300
-_CACHE_MAX_ENTRIES = 1000
 
 
 def _search_cache_key(
@@ -113,33 +120,8 @@ class CoreSearchResult:
     profile_fallback_fields: List[str] = field(default_factory=list)
 
 
-_SEARCH_PIPELINE_TIMEOUT = 15.0
 
-# Per-mode filter configuration. Tune here — no code changes needed elsewhere.
-_MODE_FILTER_CONFIG: Dict[str, Any] = {
-    "browse": {
-        "composite_floor": 0,        # show everything with a matching job
-        "skip_ignore_filter": True,   # discovery UI — recall over precision
-        "threshold_auto": 90,
-        "threshold_show": 75,
-        "threshold_watch": 60,
-    },
-    "chat": {
-        "composite_floor": 40,        # moderate quality gate
-        "skip_ignore_filter": False,
-        "threshold_auto": 90,
-        "threshold_show": 75,
-        "threshold_watch": 60,
-    },
-    "auto_draft": {
-        "composite_floor": 60,        # high precision — only strong matches
-        "skip_ignore_filter": False,
-        "threshold_auto": 85,
-        "threshold_show": 70,
-        "threshold_watch": 55,
-    },
-}
-_MODE_FILTER_DEFAULT = _MODE_FILTER_CONFIG["chat"]  # safe fallback
+# Pipeline timeout, mode filter config, and cache settings imported from config.search_config
 
 
 async def execute_core_search(
@@ -395,7 +377,7 @@ async def _execute_core_search_impl(
                         mode=mode,
                         transferable_industry_names=transferable_industry_names,
                     ),
-                    timeout=10.0,
+                    timeout=_RETRIEVAL_TIMEOUT,
                 )
             except asyncio.TimeoutError:
                 logger.error(f"[{thread_id}] Supabase search timed out after 10s")

@@ -464,8 +464,10 @@ from supabase import Client
 
 # Caps for performance (AC4 Compliance)
 MAX_COMPANIES_FOR_JOB_MATCHING = 50
-MAX_JOBS_PER_COMPANY = 100
-MAX_TOTAL_JOBS = 500
+from config.search_config import (
+    JOB_MATCHING_MAX_JOBS_PER_COMPANY as MAX_JOBS_PER_COMPANY,
+    JOB_MATCHING_MAX_TOTAL_JOBS as MAX_TOTAL_JOBS,
+)
 
 
 async def compute_tier_with_job_matching(
