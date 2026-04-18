@@ -472,9 +472,9 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-card px-3.5 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm [&_svg]:size-auto"
                   >
                     {isDownloadingRawCv ? (
-                      <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                      <RefreshCw className="h-4 w-4 animate-spin" />
                     ) : (
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-4 w-4" />
                     )}
                     Download PDF
                   </Button>
@@ -514,7 +514,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 
                 {uploadStatus === 'uploading' && (
                   <div className="flex items-center gap-2 text-[12px] font-medium text-primary">
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                    <RefreshCw className="h-4 w-4 animate-spin" />
                     Processing new file...
                   </div>
                 )}

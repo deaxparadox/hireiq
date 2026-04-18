@@ -330,14 +330,12 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         <div className={`landing-page-container bg-background ${isTransitioning ? 'landing-transitioning' : ''}`}>
           <div className="landing-content">
             {/* Greeting + heading - fades out during transition */}
-            <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              <p className="landing-greeting">
+            <div className={`landing-header-section mb-8 ${isTransitioning ? 'landing-header-exit' : ''}`}>
+              <p className="text-xl font-normal text-muted-foreground text-center">
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
-              <h1 className="landing-heading-explore">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-foreground via-secondary-foreground to-muted-foreground">
-                  What would you like to explore?
-                </span>
+              <h1 className="landing-heading-explore text-foreground">
+                What would you like to explore?
               </h1>
             </div>
 

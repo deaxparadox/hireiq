@@ -319,7 +319,7 @@ export default function OpportunityCard({
                   className="flex items-center gap-1.5 text-blue-500 hover:text-blue-600 font-bold transition-colors group/link font-card"
                 >
                   <span className="group-hover/link:underline underline-offset-2">Visit Website</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <ExternalLink className="w-4 h-4" />
                 </a>
               )}
             </div>

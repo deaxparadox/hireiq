@@ -194,7 +194,7 @@ export default function OpportunityJobsSection({
                       }}
                       className="text-xs cursor-pointer bg-primary-light text-primary px-3 py-1.5 rounded-md hover:bg-accent font-medium flex items-center gap-1 h-auto [&_svg]:size-auto"
                     >
-                      <Users className="w-3 h-3" />
+                      <Users className="w-4 h-4" />
                       Connect Anyway
                     </Button>
                   )}
@@ -208,7 +208,7 @@ export default function OpportunityJobsSection({
                       }}
                       className="text-xs cursor-pointer px-3 py-1.5 rounded-md font-medium flex items-center gap-1 bg-border-light text-secondary-foreground h-auto [&_svg]:size-auto"
                     >
-                      <Bell className="w-3 h-3" />
+                      <Bell className="w-4 h-4" />
                       Alert Me
                     </Button>
                   )}

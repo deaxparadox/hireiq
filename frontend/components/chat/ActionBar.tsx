@@ -119,11 +119,11 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       aria-label={ariaLabel}
     >
       {state === 'loading' ? (
-        <Loader2 className="w-3 h-3 animate-spin" strokeWidth={2} />
+        <Loader2 className="w-4 h-4 animate-spin" />
       ) : state === 'success' ? (
-        <Check className="w-3 h-3" strokeWidth={2.5} />
+        <Check className="w-4 h-4" />
       ) : (
-        <Icon className="w-3 h-3 transition-transform duration-200 group-hover/btn:scale-110" strokeWidth={2} />
+        <Icon className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" />
       )}
       <span className="text-[11px] tracking-wide">{state === 'success' ? 'Done' : label}</span>
     </Button>

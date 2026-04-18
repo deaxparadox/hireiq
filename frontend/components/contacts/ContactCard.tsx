@@ -189,7 +189,7 @@ export default function ContactCard({ contact, className = '', onDraftEmail }: C
             </>
           ) : (
             <span className="text-xs text-muted-foreground flex items-center gap-1">
-              <User className="w-3 h-3" />
+              <User className="w-4 h-4" />
               No profile
             </span>
           )}

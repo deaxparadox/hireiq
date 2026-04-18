@@ -157,17 +157,7 @@ section + section {
   transform: translateY(10px);
 }
 
-/* ========== LANDING GREETING & HEADING ========== */
-.landing-greeting {
-  font-size: 1.4rem;
-  font-weight: 500;
-  color: var(--landing-text);
-  text-align: center;
-  margin: 0;
-  letter-spacing: 0;
-  transition: opacity 300ms ease-out, transform 300ms ease-out;
-}
-
+/* ========== LANDING HEADING ========== */
 .landing-heading-explore {
   font-family: var(--font-family-serif);
   font-size: clamp(1.5rem, 3.5vw, 2.25rem);
@@ -238,27 +228,6 @@ section + section {
 }
 
 /* ========== CHAT INPUT STYLES ========== */
-.chat-input-container-large {
-  background-color: var(--color-card);
-  border-radius: 28px;
-  border-color: var(--landing-border);
-  border-width: 1px;
-  min-height: 100px;
-  max-width: 600px;
-  width: 100%;
-}
-
-.chat-input-container-small {
-  background-color: var(--color-card);
-  border-radius: 18px;
-  border-color: var(--landing-border);
-  border-width: 1px;
-  min-height: 56px;
-  max-width: 100%;
-  width: auto;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--landing-border);
-}
-
 .chat-input-textarea-large {
   max-height: 200px;
 }

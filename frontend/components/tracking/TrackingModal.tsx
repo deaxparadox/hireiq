@@ -577,7 +577,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                       reminder.is_overdue ? 'text-red-700 bg-red-100' : 'text-muted-foreground bg-border-light'
                                     }`}
                                   >
-                                    <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />
+                                    <Calendar className="w-4 h-4 inline mr-1 -mt-0.5" />
                                     {new Date(reminder.due_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                     {reminder.is_overdue && ' • Overdue'}
                                   </p>

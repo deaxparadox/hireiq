@@ -105,7 +105,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     }}
                     className="rounded-full text-xs px-3 py-1.5 h-auto text-primary-foreground hover:opacity-90 cursor-pointer [&_svg]:size-auto bg-landing-cta-bg"
                   >
-                    <Check className="w-3.5 h-3.5" />
+                    <Check className="w-4 h-4" />
                     Save
                   </Button>
                   <Button
@@ -118,7 +118,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     className="rounded-lg text-xs px-3 py-1.5 h-auto bg-card text-secondary-foreground
                       hover:bg-background cursor-pointer [&_svg]:size-auto"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-4 h-4" />
                     Cancel
                   </Button>
                 </div>
@@ -126,7 +126,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             ) : (
               /* Display mode — right-aligned colored bubble */
               <div
-                className="max-w-[80%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap bg-landing-cta-bg text-landing-cta-text"
+                className="max-w-[80%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap bg-primary text-primary-foreground"
               >
                 {message.content}
               </div>
@@ -145,7 +145,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto text-landing-text-muted"
                   title="Copy"
                 >
-                  {copied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                  {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                 </Button>
                 <Button
                   variant="ghost"
@@ -154,7 +154,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto text-landing-text-muted"
                   title="Edit"
                 >
-                  <Pencil className="w-3 h-3" />
+                  <Pencil className="w-4 h-4" />
                 </Button>
               </div>
             )}
