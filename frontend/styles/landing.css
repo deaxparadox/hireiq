@@ -213,7 +213,7 @@
   color: var(--landing-text-muted);
   line-height: 1.7;
   max-width: 520px;
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 .landing-eyebrow {

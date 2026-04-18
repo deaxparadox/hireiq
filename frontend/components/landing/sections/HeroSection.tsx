@@ -20,7 +20,7 @@ export default function HeroSection({ isAuthenticated }: { isAuthenticated: bool
         <h1 className="landing-h1-hero">
           Never apply to a random job again
         </h1>
-        <p className="landing-body-center mb-11">
+        <p className="landing-body-center mb-10">
           Trajectry is an AI agent that understands you and the labor market.
           It will target the right-fit companies and the people who can hire you.
         </p>
