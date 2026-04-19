@@ -213,6 +213,27 @@ class BrowseService:
             logger.info(f"[{thread_id}] Explicit fields (MUST): {explicit_fields}")
 
             # ============================================================
+            # STEP 1.5: Layer 1 — produce NormalizedContext (non-breaking)
+            # ============================================================
+            normalized_context = None
+            try:
+                from services.search.normalizer import normalize as l1_normalize
+
+                normalized_context = await l1_normalize(
+                    mode="browse",
+                    raw_fields=raw_fields,
+                    user_profile=user_profile or {},
+                    explicit_fields=explicit_fields,
+                    thread_id=thread_id,
+                )
+                logger.info(
+                    f"[{thread_id}] L1 NormalizedContext: industry={normalized_context.industry.value}, "
+                    f"role={normalized_context.role.value}, pfb={normalized_context.profile_fallback_fields}"
+                )
+            except Exception as e:
+                logger.warning(f"[{thread_id}] L1 normalize() failed (non-breaking): {e}")
+
+            # ============================================================
             # STEP 2: Call UNIFIED search pipeline
             # SAME function as /chat - single source of truth
             # Profile fallback merge happens inside core_search_service
