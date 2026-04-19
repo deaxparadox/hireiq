@@ -433,6 +433,36 @@ async def normalize(
 
     # ── Finalize normalized_keys ─────────────────────────────────
     final_nk = dict(nk)
+
+    # Ensure ontology keys exist when we have resolved values but no key.
+    # Browse mode passes raw values without ontology normalization — this
+    # fills the gap so Path A (category translation) has fuel.
+    if industry.is_set and not final_nk.get("target_industry"):
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            _, meta = cache.normalize_term(str(industry.value), "industries")
+            key = meta.get("key")
+            if key:
+                final_nk["target_industry"] = key
+                logger.info("[%s] Ontology key for industry %r → %r", thread_id, industry.value, key)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Industry ontology key resolution failed: %s", thread_id, e)
+
+    if role.is_set and not final_nk.get("target_role"):
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            professions = cache.profession_taxonomy.get("professions", {})
+            from graph.components.normalization import fast_profession_lookup
+            result = fast_profession_lookup(str(role.value).lower(), str(role.value), professions)
+            key = result.get("normalized_key") if result else None
+            if key:
+                final_nk["target_role"] = key
+                logger.info("[%s] Ontology key for role %r → %r", thread_id, role.value, key)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Role ontology key resolution failed: %s", thread_id, e)
+
     if expanded_terms:
         final_nk["target_industry_expanded"] = expanded_terms
 
