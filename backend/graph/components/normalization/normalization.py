@@ -696,7 +696,11 @@ async def normalize_fields(state: ConversationState) -> ConversationState:
                 # NOTE: We write all normalized values here.
                 # Final invariant enforcement will overwrite if anchor is locked.
                 normalization_results[field_name] = normalized_value
+                existing = normalization_metadata["field_results"].get(field_name, {})
+                phase0_raw_input = existing.get("raw_input") if isinstance(existing, dict) else None
                 normalization_metadata["field_results"][field_name] = result
+                if phase0_raw_input and "raw_input" not in result:
+                    normalization_metadata["field_results"][field_name]["raw_input"] = phase0_raw_input
                 normalization_metadata["strategies_used"].add(result.get("metadata", {}).get("method", strategy_name))
 
         # CRITICAL FIX: Apply cross-industry enrichments to all processed fields

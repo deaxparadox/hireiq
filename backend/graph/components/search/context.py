@@ -165,6 +165,11 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
     # PHASE 3 (2025-12): Include normalization_metadata for ontology-powered scoring
     normalization_metadata = state.get("normalization_metadata", {})
 
+    def get_raw_input(field_name):
+        field_results = normalization_metadata.get("field_results", {})
+        result = field_results.get(field_name, {})
+        return result.get("raw_input") if isinstance(result, dict) else None
+
     # NEW: Read cross-industry enrichments from normalization state
     cross_industry_enrichments = extract_cross_industry_enrichments(state, thread_id)
 
@@ -219,8 +224,8 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
             "education": current_search.get("education") if current_search else None,  # Keep legacy - not in SearchContext
             "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
             "target_role": normalized.get("target_role") or extracted.get("target_role"),
-            "original_target_industry": current_search.get("original_target_industry") if current_search else None,
-            "original_location": current_search.get("original_location") if current_search else None,
+            "original_target_industry": get_raw_input("target_industry") or (current_search.get("original_target_industry") if current_search else None) or extracted.get("target_industry"),
+            "original_location": get_raw_input("location") or (current_search.get("original_location") if current_search else None) or extracted.get("location"),
             "original_education": current_search.get("original_education") if current_search else None,
             "current_search": current_search,  # Keep for backwards compatibility
             "shown_companies": shown_companies,
@@ -298,9 +303,9 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "education": (current_search.get("education") if current_search else None) or normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
                 "target_role": normalized.get("target_role") or extracted.get("target_role"),
-                "original_target_industry": extracted.get("target_industry"),
-                "original_location": extracted.get("location"),
-                "original_education": extracted.get("education"),
+                "original_target_industry": get_raw_input("target_industry") or extracted.get("target_industry"),
+                "original_location": get_raw_input("location") or extracted.get("location"),
+                "original_education": get_raw_input("education") or extracted.get("education"),
                 "current_search": current_search,
                 "shown_companies": shown_companies,
                 "shown_company_names": shown_company_names,
@@ -347,6 +352,9 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
                 "education": normalized.get("education") or extracted.get("education"),
                 "current_role": normalized.get("current_role") or extracted.get("current_role") or (user_profile.get("current_role") if user_profile else None),
                 "target_role": normalized.get("target_role") or extracted.get("target_role"),
+                "original_target_industry": get_raw_input("target_industry") or extracted.get("target_industry"),
+                "original_location": get_raw_input("location") or extracted.get("location"),
+                "original_education": get_raw_input("education") or extracted.get("education"),
                 "current_search": None,
                 "current_exploration": None,
                 "shown_companies": [],
@@ -391,14 +399,6 @@ def gather_search_context(state: ConversationState) -> Dict[str, Any]:
             # 1. Canonical terms (from ontology normalization)
             # 2. Raw user terms (what they actually typed)
             # ═══════════════════════════════════════════════════════════════
-
-            normalization_metadata = state.get("normalization_metadata", {})
-
-            # Helper function to extract raw_input safely
-            def get_raw_input(field_name):
-                if normalization_metadata.get(field_name):
-                    return normalization_metadata[field_name].get("raw_input")
-                return None
 
             # Extract raw terms for ALL key fields
             raw_target_industry = get_raw_input("target_industry")
@@ -678,11 +678,13 @@ def _apply_post_processing(
     # Raw user term extraction
     raw_user_term = None
     raw_extractions = state.get("raw_extractions", [])
+    logger.info(f"[{thread_id}] DEBUG raw_extractions type={type(raw_extractions).__name__}, len={len(raw_extractions) if isinstance(raw_extractions, list) else 'N/A'}")
     if raw_extractions and isinstance(raw_extractions, list):
         for raw in raw_extractions:
             if isinstance(raw, dict):
                 field_hint = raw.get("field_hint", "")
                 type_hint = raw.get("type_hint", "")
+                logger.info(f"[{thread_id}] DEBUG raw_extraction entry: field_hint='{field_hint}', type_hint='{type_hint}', term='{raw.get('term')}'")
                 if "industry" in field_hint.lower() or type_hint == "industry":
                     raw_user_term = raw.get("term")
                     if raw_user_term:
@@ -692,12 +694,15 @@ def _apply_post_processing(
     if not raw_user_term:
         field_results = normalization_metadata.get("field_results", {})
         industry_result = field_results.get("target_industry", {})
+        logger.info(f"[{thread_id}] DEBUG field_results keys={list(field_results.keys())}, industry_result type={type(industry_result).__name__}, raw_input={industry_result.get('raw_input') if isinstance(industry_result, dict) else 'N/A'}")
         if isinstance(industry_result, dict):
             raw_user_term = industry_result.get("raw_input")
             if raw_user_term:
                 logger.info(f"[{thread_id}] Found raw_user_term from normalization_metadata: '{raw_user_term}'")
 
     params["raw_user_term"] = raw_user_term
+    if raw_user_term:
+        params["filters"]["_raw_user_term"] = raw_user_term
 
 
 # ============================================

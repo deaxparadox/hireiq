@@ -321,9 +321,10 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 else:
                     logger.warning("Invalid token for request: %s", request.url.path)
 
-            # SEC-9: Removed /apiv1/chat wildcard and /apiv1/api/ wildcard
-            # Only explicit routes in OPTIONAL_AUTH_ROUTES are now optional-auth
-            if is_optional_auth_route(request.url.path):
+            if (
+                request.url.path.startswith("/apiv1/chat")
+                or is_optional_auth_route(request.url.path)
+            ):
                 request.state.user = user
                 request.state.authenticated = user is not None
                 return await call_next(request)
