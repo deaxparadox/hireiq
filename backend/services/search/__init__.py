@@ -11,6 +11,7 @@ from services.search.ontology_translator import (
     translate_profession_to_onet,
     translate_onet_to_profession,
 )
+from services.search.retriever import retrieve
 
 __all__ = [
     "execute_core_search",
@@ -24,4 +25,5 @@ __all__ = [
     "translate_categories_to_industry",
     "translate_profession_to_onet",
     "translate_onet_to_profession",
+    "retrieve",
 ]

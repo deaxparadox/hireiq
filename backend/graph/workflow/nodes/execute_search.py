@@ -166,6 +166,7 @@ async def execute_search_node(
                 thread_id=thread_id,
             )
             state["normalized_context"] = normalized_context
+            search_input.normalized_context = normalized_context
             logger.info(f"[{thread_id}]   L1 NormalizedContext: industry={normalized_context.industry.value}, role={normalized_context.role.value}")
         except Exception as e:
             logger.warning(f"[{thread_id}]   L1 normalize() failed (non-breaking): {e}")

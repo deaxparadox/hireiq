@@ -240,7 +240,8 @@ class BrowseService:
             # ============================================================
             search_input = CoreSearchInput(
                 raw_fields=raw_fields,
-                explicit_fields=explicit_fields
+                explicit_fields=explicit_fields,
+                normalized_context=normalized_context,
             )
 
             result = await execute_core_search(

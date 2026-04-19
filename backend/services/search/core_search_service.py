@@ -98,6 +98,9 @@ class CoreSearchInput:
     # These fields become hard filters at job level for tiering
     explicit_fields: Set[str] = field(default_factory=set)
 
+    # Layer 2: Pre-assembled NormalizedContext (from Layer 1 normalizer)
+    normalized_context: Optional[Any] = None
+
 
 @dataclass
 class CoreSearchResult:
@@ -377,6 +380,7 @@ async def _execute_core_search_impl(
                         thread_id=thread_id,
                         mode=mode,
                         transferable_industry_names=transferable_industry_names,
+                        normalized_context=search_input.normalized_context,
                     ),
                     timeout=_RETRIEVAL_TIMEOUT,
                 )
@@ -709,20 +713,37 @@ async def _search_companies_core(
     thread_id: str,
     mode: str,
     transferable_industry_names: Optional[List[str]] = None,
+    normalized_context: Optional[Any] = None,
 ) -> CoreSearchRetrieval:
     """
     Core company retrieval - used by both /chat and /browse.
 
-    This is the SHARED multi-strategy search cascade (all SQL, no vector search):
-    1. text_search — runtime-translated jobs categories / O*NET via ontology_translator
-    2. exact_match — same SQL approach, stricter (returns empty if no job-backed IDs)
-    3. fuzzy_match — LLM generates industry variations, translates to categories, then SQL
-
-    CRITICAL: This function uses the SAME scoring logic for both modes.
+    Layer 2 path: If normalized_context is provided, uses retrieve() for
+    clean 3-path parallel retrieval. Falls back to legacy cascade otherwise.
 
     Returns:
         CoreSearchRetrieval with companies and metadata (hard_filter_fields, soft_preferences)
     """
+    logger.info(f"[{thread_id}] _search_companies_core: Starting retrieval")
+
+    # ── Layer 2 path: use retrieve() when NormalizedContext is available ──
+    if normalized_context is not None:
+        from services.search.retriever import retrieve
+
+        logger.info(f"[{thread_id}] Using Layer 2 retrieve() path")
+        try:
+            companies = await retrieve(normalized_context, limit=limit)
+            logger.info(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
+            return CoreSearchRetrieval(
+                companies=companies,
+                hard_filter_fields=[],
+                soft_preferences=normalized_context.soft_preferences,
+            )
+        except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
+            logger.error(f"[{thread_id}] Layer 2 retrieve() failed, falling back to legacy: {e}")
+            # Fall through to legacy path
+
+    # ── Legacy path: gather_search_context → build_search_parameters → multi-strategy ──
     from graph.components.search.utils import get_supabase_client
     from graph.components.search.search_engine import (
         _search_supabase_multi_strategy,
@@ -733,32 +754,24 @@ async def _search_companies_core(
         build_search_parameters,
     )
 
-    logger.info(f"[{thread_id}] _search_companies_core: Starting retrieval")
-
-    # Get Supabase client
     supabase_client, client_error = get_supabase_client()
 
     if not supabase_client:
         logger.error(f"[{thread_id}] Supabase client unavailable: {client_error}")
         return CoreSearchRetrieval(companies=[], hard_filter_fields=[], soft_preferences={})
 
-    # Build a minimal state-like dict for the existing search functions
-    # This allows us to reuse the existing search logic without modification
     pseudo_state = {
         "normalized_fields": normalized_fields,
         "normalized_keys": normalized_keys,
         "profile": profile or {},
         "thread_id": thread_id,
-        "extracted_fields": normalized_fields,  # For search context
+        "extracted_fields": normalized_fields,
         "conversation_context": {},
         "current_message": "",
     }
 
-    # Gather search context using existing function
     search_context = gather_search_context(pseudo_state)
 
-    # Story 5: Merge KG transferable industries into cross_industry_enrichments so
-    # build_search_parameters applies them via apply_cross_industry_filter_enrichment
     if transferable_industry_names:
         cie = search_context.get("cross_industry_enrichments") or {}
         existing = list(cie.get("industries_to_search") or [])
@@ -766,24 +779,16 @@ async def _search_companies_core(
         search_context["cross_industry_enrichments"] = cie
         logger.info(f"[{thread_id}] Merged {len(transferable_industry_names)} KG industries into search context")
 
-    # Build search parameters using existing function
-    # FIX (2025-01-06): Pass mode to control profile fallback behavior
     search_params = build_search_parameters(search_context, pseudo_state, thread_id, mode=mode)
-
-    # Override limit
     search_params["limit"] = limit
 
-    # Extract metadata for return
     hard_filter_fields = search_params.get("hard_filter_fields", [])
     soft_preferences = search_params.get("soft_preferences", {})
 
-    # For browse mode, we may want to be stricter about LLM fallback
-    # But the core search logic remains the same
     if mode == "browse":
         logger.info(f"[{thread_id}] Browse mode: using same search cascade")
 
     try:
-        # Execute multi-strategy search - SAME cascade for both modes
         search_results = await _search_supabase_multi_strategy(
             supabase_client, search_params, thread_id
         )
@@ -791,7 +796,6 @@ async def _search_companies_core(
         companies = search_results.get("companies", [])
         logger.info(f"[{thread_id}] Multi-strategy search returned {len(companies)} companies")
 
-        # Post-process results - SAME processing for both modes
         processed_results = await _post_process_search_results(
             search_results, search_params, search_context, thread_id
         )
@@ -806,7 +810,6 @@ async def _search_companies_core(
         )
 
     except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; keep failures actionable without swallowing interrupts.
         logger.exception("[%s] Search retrieval failed", thread_id)
         return CoreSearchRetrieval(companies=[], hard_filter_fields=hard_filter_fields, soft_preferences=soft_preferences)
 
