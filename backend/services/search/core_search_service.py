@@ -45,9 +45,6 @@ from config.search_config import (
     SEARCH_CACHE_MAX_ENTRIES as _CACHE_MAX_ENTRIES,
     SEARCH_PIPELINE_TIMEOUT as _SEARCH_PIPELINE_TIMEOUT,
     RETRIEVAL_TIMEOUT as _RETRIEVAL_TIMEOUT,
-    MODE_FILTER_CONFIG as _MODE_FILTER_CONFIG,
-    MODE_FILTER_DEFAULT as _MODE_FILTER_DEFAULT,
-    TIER_DEFAULT_SCORES as _TIER_DEFAULT_SCORES,
 )
 
 logger = logging.getLogger(__name__)
@@ -475,177 +472,19 @@ async def _execute_core_search_impl(
             logger.debug(f"[{thread_id}] STEP 3.5: Graph ranking disabled (feature flag)")
 
         # ============================================================
-        # STEP 3.7: Story 12 blacklist enforcement
-        # Exclude globally blacklisted companies before tiering/actions.
+        # STEP 4-5.5: Layer 3 rank_and_filter()
+        # Replaces: blacklist (now in Layer 2), tiering, filtering,
+        # scoring, agent actions, origin marking, sorting.
         # ============================================================
-        blacklisted_company_ids: Set[str] = set()
-        try:
-            from graph.components.search.utils import get_supabase_client
-            supabase_client, _ = get_supabase_client()
-            if supabase_client:
-                blacklist_result = (
-                    supabase_client.table("company_blacklist")
-                    .select("company_id")
-                    .execute()
-                )
-                blacklisted_company_ids = {
-                    str(row.get("company_id"))
-                    for row in (blacklist_result.data or [])
-                    if row.get("company_id")
-                }
-                if blacklisted_company_ids:
-                    companies = [
-                        company
-                        for company in companies
-                        if str(company.get("id") or company.get("company_id")) not in blacklisted_company_ids
-                    ]
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Blacklist is best-effort; suppress expected DB/transport failures.
-            logger.warning(f"[{thread_id}] Blacklist check failed; continuing without blocklist: {e}")
+        from services.search.ranker import rank_and_filter
 
-        # ============================================================
-        # STEP 4: Company Tiering
-        #
-        # SINGLE TIERING ENGINE: CompanyTieringService (2026-01-14)
-        # - Assigns Tier A/B/C based on job matching scores
-        # - Handles explicit_fields as HARD filters
-        # - Parity validated via test_tiering_parity.py (32 invariant tests)
-        #
-        # Historical note: Previously had dual paths (job_matching_service
-        # and company_tiering_service). Consolidated in Jan 2026.
-        # ============================================================
-        from graph.components.search.utils import get_supabase_client
-        from services.tiering.company_tiering_service import CompanyTieringService
-
-        supabase_client, client_error = get_supabase_client()
-
-        if supabase_client and companies:
-            # Build MatchingContext from query_context
-            matching_context = {
-                "origin": mode,
-                "query": query_context.get("search_query") or query_context.get("target_industry"),
-                "intent": "search",
-                "filters": {
-                    "target_role": query_context.get("target_role"),
-                    "target_industry": query_context.get("target_industry"),
-                    "location": query_context.get("location"),
-                    "skills": query_context.get("skills"),
-                    "career_level": query_context.get("career_level"),
-                    "visa_sponsorship": query_context.get("visa_sponsorship"),
-                    "work_env_type": query_context.get("work_env_type"),
-                    "languages": query_context.get("languages"),
-                },
-                "user_profile": user_profile,
-                "user_preferences": user_preferences or [],  # CI-2: Pass user preferences for scoring
-            }
-
-            tiering_service = CompanyTieringService()
-            tiered_companies = await tiering_service.compute_company_tiers(
-                companies=companies,
-                matching_context=matching_context,
-                explicit_fields=set(explicit_fields) if explicit_fields else None,
-                max_companies=len(companies)
-            )
-        else:
-            # Fallback: no tiering available
-            tiered_companies = companies
-            for c in tiered_companies:
-                if "tier" not in c:
-                    c["tier"] = "C"
-                    c["tier_reason"] = "Tiering unavailable"
-            logger.warning(f"[{thread_id}] Tiering unavailable: {client_error}")
-
-        # Keep only companies with ≥1 matching open job. Tier label (A/B/C) is UI-only;
-        # has_matching_jobs is the semantic gate.
-        _pre_apply_now = len(tiered_companies)
-        tiered_companies = [c for c in tiered_companies if c.get("has_matching_jobs")]
-        if _pre_apply_now != len(tiered_companies):
-            logger.info(
-                f"[{thread_id}] Apply Now filter: kept {len(tiered_companies)}/{_pre_apply_now} companies"
-            )
-
-        # ── Mode-based filter config (tune in _MODE_FILTER_CONFIG above) ──────────
-        _mcfg = _MODE_FILTER_CONFIG.get(mode, _MODE_FILTER_DEFAULT)
-        composite_floor = _mcfg["composite_floor"]
-        skip_ignore_filter = _mcfg["skip_ignore_filter"]
-
-        _pre_floor = len(tiered_companies)
-        tiered_companies = [
-            c for c in tiered_companies if int(c.get("composite_score") or 0) >= composite_floor
-        ]
-        if _pre_floor != len(tiered_companies):
-            logger.info(
-                f"[{thread_id}] Composite floor [{mode}] (>={composite_floor}): "
-                f"kept {len(tiered_companies)}/{_pre_floor} companies"
-            )
-
-        # ============================================================
-        # STEP 4.5: Story 11 threshold actions (recruiter-style selectivity)
-        # ============================================================
-        def _as_int(value: Any, default: int) -> int:
-            try:
-                return int(value)
-            except (TypeError, ValueError):
-                return default
-
-        confidence_threshold_auto = _as_int(
-            query_context.get("confidence_threshold_auto") or profile.get("confidence_threshold_auto"),
-            _mcfg["threshold_auto"],
+        ranked = await rank_and_filter(
+            ctx=search_input.normalized_context,
+            companies=companies,
+            limit=limit,
+            user_preferences=user_preferences,
         )
-        confidence_threshold_show = _as_int(
-            query_context.get("confidence_threshold_show") or profile.get("confidence_threshold_show"),
-            _mcfg["threshold_show"],
-        )
-        confidence_threshold_watch = _as_int(
-            query_context.get("confidence_threshold_watch") or profile.get("confidence_threshold_watch"),
-            _mcfg["threshold_watch"],
-        )
-        # Keep thresholds ordered defensively to avoid accidental inversions.
-        confidence_threshold_auto = max(confidence_threshold_auto, confidence_threshold_show)
-        confidence_threshold_show = max(confidence_threshold_show, confidence_threshold_watch)
-
-        action_counts = {"auto_draft": 0, "recommend": 0, "watchlist": 0, "ignore": 0}
-        filtered_companies: List[Dict[str, Any]] = []
-        for company in tiered_companies:
-            tier_default = _TIER_DEFAULT_SCORES.get(str(company.get("tier", "C")), 40)
-            composite_score = _as_int(company.get("composite_score"), tier_default)
-            company["composite_score"] = composite_score
-            if composite_score >= confidence_threshold_auto:
-                action = "auto_draft"
-            elif composite_score >= confidence_threshold_show:
-                action = "recommend"
-            elif composite_score >= confidence_threshold_watch:
-                action = "watchlist"
-            else:
-                action = "ignore"
-            company["agent_action"] = action
-            action_counts[action] += 1
-            if action != "ignore" or skip_ignore_filter:
-                filtered_companies.append(company)
-        tiered_companies = filtered_companies
-
-        # ============================================================
-        # STEP 5: Mark origin and finalize
-        # ============================================================
-        for c in tiered_companies:
-            c["origin"] = mode
-            # Ensure source is set for UI
-            if not c.get("source"):
-                c["source"] = "db" if c.get("id") or c.get("company_id") else "llm"
-            # Ensure company_id is set for frontend save button (checks company_id specifically)
-            if not c.get("company_id") and c.get("id"):
-                c["company_id"] = c["id"]
-
-        # ============================================================
-        # STEP 5.5: Sort by composite_score DESC (score is the single truth).
-        # Tier label (A/B/C) is for UI display only — it does not drive ordering.
-        # ============================================================
-        tiered_companies.sort(key=lambda c: c.get("composite_score") or 0, reverse=True)
-        logger.info(f"[{thread_id}] STEP 5.5: Sorted companies by composite_score DESC")
-
-        # Apply limit
-        final_companies = tiered_companies[:limit]
-
+        final_companies = ranked.companies
         apply_now_distribution = compute_apply_now_distribution(final_companies)
 
         elapsed_time = time.time() - start_time
@@ -665,15 +504,10 @@ async def _execute_core_search_impl(
                 "explicit_fields": list(explicit_fields),
                 "hard_filter_fields": hard_filter_fields,
                 "soft_preferences": soft_preferences,
-                "total_before_limit": len(tiered_companies),
-                "blacklist_excluded_count": len(blacklisted_company_ids),
+                "total_before_limit": ranked.metadata.get("total_before_limit", len(final_companies)),
                 "processing_time": elapsed_time,
-                "confidence_thresholds": {
-                    "auto_draft": confidence_threshold_auto,
-                    "recommend": confidence_threshold_show,
-                    "watchlist": confidence_threshold_watch,
-                },
-                "agent_action_counts": action_counts,
+                "confidence_thresholds": ranked.metadata.get("thresholds", {}),
+                "agent_action_counts": ranked.metadata.get("action_counts", {}),
                 # Graph ranking metadata (Week 1: Ontology-Powered Ranking)
                 "graph_ranking_applied": graph_ranking_applied,
                 # Story 5: transferable industries used for discovery (for response "why")
@@ -726,92 +560,25 @@ async def _search_companies_core(
     """
     logger.info(f"[{thread_id}] _search_companies_core: Starting retrieval")
 
-    # ── Layer 2 path: use retrieve() when NormalizedContext is available ──
-    if normalized_context is not None:
-        from services.search.retriever import retrieve
-
-        logger.info(f"[{thread_id}] Using Layer 2 retrieve() path")
-        try:
-            companies = await retrieve(normalized_context, limit=limit)
-            logger.info(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
-            return CoreSearchRetrieval(
-                companies=companies,
-                hard_filter_fields=[],
-                soft_preferences=normalized_context.soft_preferences,
-            )
-        except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
-            logger.error(f"[{thread_id}] Layer 2 retrieve() failed, falling back to legacy: {e}")
-            # Fall through to legacy path
-
-    # ── Legacy path: gather_search_context → build_search_parameters → multi-strategy ──
-    from graph.components.search.utils import get_supabase_client
-    from graph.components.search.search_engine import (
-        _search_supabase_multi_strategy,
-        _post_process_search_results,
-    )
-    from graph.components.search.context import (
-        gather_search_context,
-        build_search_parameters,
-    )
-
-    supabase_client, client_error = get_supabase_client()
-
-    if not supabase_client:
-        logger.error(f"[{thread_id}] Supabase client unavailable: {client_error}")
+    # ── Layer 2: retrieve() from NormalizedContext ──
+    if normalized_context is None:
+        logger.error(f"[{thread_id}] No NormalizedContext provided — cannot retrieve")
         return CoreSearchRetrieval(companies=[], hard_filter_fields=[], soft_preferences={})
 
-    pseudo_state = {
-        "normalized_fields": normalized_fields,
-        "normalized_keys": normalized_keys,
-        "profile": profile or {},
-        "thread_id": thread_id,
-        "extracted_fields": normalized_fields,
-        "conversation_context": {},
-        "current_message": "",
-    }
+    from services.search.retriever import retrieve
 
-    search_context = gather_search_context(pseudo_state)
-
-    if transferable_industry_names:
-        cie = search_context.get("cross_industry_enrichments") or {}
-        existing = list(cie.get("industries_to_search") or [])
-        cie["industries_to_search"] = list(dict.fromkeys(existing + transferable_industry_names))
-        search_context["cross_industry_enrichments"] = cie
-        logger.info(f"[{thread_id}] Merged {len(transferable_industry_names)} KG industries into search context")
-
-    search_params = build_search_parameters(search_context, pseudo_state, thread_id, mode=mode)
-    search_params["limit"] = limit
-
-    hard_filter_fields = search_params.get("hard_filter_fields", [])
-    soft_preferences = search_params.get("soft_preferences", {})
-
-    if mode == "browse":
-        logger.info(f"[{thread_id}] Browse mode: using same search cascade")
-
+    logger.info(f"[{thread_id}] Using Layer 2 retrieve() path")
     try:
-        search_results = await _search_supabase_multi_strategy(
-            supabase_client, search_params, thread_id
-        )
-
-        companies = search_results.get("companies", [])
-        logger.info(f"[{thread_id}] Multi-strategy search returned {len(companies)} companies")
-
-        processed_results = await _post_process_search_results(
-            search_results, search_params, search_context, thread_id
-        )
-
-        companies = processed_results.get("companies", [])
-        logger.info(f"[{thread_id}] After post-processing: {len(companies)} companies")
-
+        companies = await retrieve(normalized_context, limit=limit)
+        logger.info(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
         return CoreSearchRetrieval(
             companies=companies,
-            hard_filter_fields=hard_filter_fields,
-            soft_preferences=soft_preferences
+            hard_filter_fields=[],
+            soft_preferences=normalized_context.soft_preferences,
         )
-
     except (PostgrestAPIError, httpx.HTTPError, asyncio.TimeoutError, TimeoutError, ValueError, TypeError, KeyError) as e:
-        logger.exception("[%s] Search retrieval failed", thread_id)
-        return CoreSearchRetrieval(companies=[], hard_filter_fields=hard_filter_fields, soft_preferences=soft_preferences)
+        logger.exception("[%s] Layer 2 retrieve() failed", thread_id)
+        return CoreSearchRetrieval(companies=[], hard_filter_fields=[], soft_preferences={})
 
 
 # ============================================================

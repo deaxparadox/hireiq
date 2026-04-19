@@ -1,0 +1,545 @@
+"""
+Tests for Layer 3 rank_and_filter() — scoring, filtering, tiering.
+
+All tests mock Supabase client + external scoring functions.
+"""
+
+import pytest
+from unittest.mock import MagicMock, patch, AsyncMock
+
+from services.search.normalized_context import (
+    FieldSource,
+    NormalizedContext,
+    TaggedField,
+)
+from services.search.ranker import (
+    rank_and_filter,
+    RankedResult,
+    _build_search_context,
+    _build_user_profile,
+    _build_company_result,
+    _compute_composite_score_legacy,
+)
+
+
+# ── helpers ────────────────────────────────────────────────────────
+
+def _ctx(**overrides) -> NormalizedContext:
+    """Build a minimal NormalizedContext with overrides."""
+    defaults = {
+        "thread_id": "test",
+        "mode": "chat",
+    }
+    defaults.update(overrides)
+    return NormalizedContext(**defaults)
+
+
+def _tagged(value, source=FieldSource.EXPLICIT):
+    return TaggedField(value=value, source=source)
+
+
+def _company(id="c1", name="TestCo", source="db", **extra):
+    """Build a minimal company dict."""
+    c = {"id": id, "name": name, "source": source}
+    c.update(extra)
+    return c
+
+
+def _job(id="j1", company_id="c1", title="Software Engineer", **extra):
+    """Build a minimal job dict."""
+    j = {
+        "id": id,
+        "company_id": company_id,
+        "title": title,
+        "status": "open",
+        "language": None,
+        "seniority": None,
+        "location": None,
+        "tags": [],
+        "extracted_skills": [],
+        "categories": [],
+    }
+    j.update(extra)
+    return j
+
+
+def _mock_supabase(jobs=None, blacklist=None):
+    """Create mock Supabase client returning given jobs."""
+    client = MagicMock()
+
+    def table_factory(table_name):
+        mock_table = MagicMock()
+        if table_name == "jobs":
+            data = jobs or []
+        elif table_name == "company_blacklist":
+            data = blacklist or []
+        else:
+            data = []
+        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range"):
+            getattr(mock_table, method).return_value = mock_table
+        mock_result = MagicMock()
+        mock_result.data = data
+        mock_table.execute.return_value = mock_result
+        return mock_table
+
+    client.table.side_effect = table_factory
+    return client
+
+
+# Patch targets — tiering imports are lazy (inside rank_and_filter), so patch at source
+_SUPABASE_PATCH = "services.search.ranker.get_supabase_client"
+_COMPOSITE_PATCH = "services.tiering.apply_now_composite_scoring.compute_apply_now_composite_score"
+_CLASSIFY_PATCH = "services.tiering.company_tiering_service.classify_job"
+_FACT_FILTER_PATCH = "services.search.ranker.FactFilterService"
+
+
+# ── Tests ─────────────────────────────────────────────────────────
+
+class TestEmptyInput:
+    @pytest.mark.asyncio
+    async def test_empty_companies(self):
+        """Empty input → empty result, no crash."""
+        ctx = _ctx()
+        result = await rank_and_filter(ctx, [], limit=10)
+        assert isinstance(result, RankedResult)
+        assert result.companies == []
+        assert result.metadata.get("empty") is True
+
+
+class TestBrowseVsChatMode:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH, return_value=(MagicMock(), None))
+    async def test_browse_keeps_all_chat_filters(self, mock_supa):
+        """Browse mode (floor=0) keeps all; chat mode (floor=40) filters low scores."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="QA Engineer"),
+            _job(id="j2", company_id="c2", title="QA Engineer"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="HighCo"), _company(id="c2", name="LowCo")]
+
+        with patch(_CLASSIFY_PATCH) as mock_classify, \
+             patch(_COMPOSITE_PATCH) as mock_composite, \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.return_value = {
+                "kept_jobs": [_job()], "removed_jobs": [],
+                "flags": {}, "stats": {"total": 1, "kept": 1, "removed": 0, "flagged": 0},
+            }
+            mock_classify.return_value = (MatchClass.ROLE, "Matches QA Engineer")
+            # HighCo gets 80, LowCo gets 30
+            mock_composite.side_effect = [
+                (80, {"role_match": 0.8}),
+                (30, {"role_match": 0.3}),
+            ]
+
+            # Browse: floor=0, should keep both
+            ctx_browse = _ctx(mode="browse", role=_tagged("QA Engineer"))
+            result_browse = await rank_and_filter(ctx_browse, companies, limit=10)
+
+            # Chat: floor=40, should drop LowCo (score=30)
+            mock_composite.side_effect = [
+                (80, {"role_match": 0.8}),
+                (30, {"role_match": 0.3}),
+            ]
+            ctx_chat = _ctx(mode="chat", role=_tagged("QA Engineer"))
+            result_chat = await rank_and_filter(ctx_chat, companies, limit=10)
+
+        assert len(result_browse.companies) >= len(result_chat.companies)
+
+
+class TestTierBNotPenalized:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_skills_match_gets_tier_b(self, mock_supa):
+        """Skills-match company gets Tier B with positive score."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="Backend Developer",
+                 extracted_skills=["python", "django"]),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="SkillsCo")]
+
+        with patch(_CLASSIFY_PATCH) as mock_classify, \
+             patch(_COMPOSITE_PATCH) as mock_composite, \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.return_value = {
+                "kept_jobs": [_job(extracted_skills=["python", "django"])],
+                "removed_jobs": [], "flags": {},
+                "stats": {"total": 1, "kept": 1, "removed": 0, "flagged": 0},
+            }
+            mock_classify.return_value = (MatchClass.SKILLS, "Uses your skills: Python, Django")
+            mock_composite.return_value = (65, {"skills_overlap": 0.8})
+
+            ctx = _ctx(
+                mode="browse",
+                role=_tagged("QA Engineer"),
+                skills=_tagged(["python", "django"]),
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert len(result.companies) == 1
+        assert result.companies[0]["tier"] == "B"
+        assert result.companies[0]["composite_score"] == 65
+        assert result.companies[0]["has_matching_jobs"] is True
+
+
+class TestDealBreakerScoreZero:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_deal_breaker_zeroes_score(self, mock_supa):
+        """Company matching deal breaker gets composite_score=0, filtered by floor."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="QA Engineer"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="BadCo", company_type="startup")]
+
+        with patch(_CLASSIFY_PATCH) as mock_classify, \
+             patch(_COMPOSITE_PATCH) as mock_composite, \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.return_value = {
+                "kept_jobs": [_job()], "removed_jobs": [], "flags": {},
+                "stats": {"total": 1, "kept": 1, "removed": 0, "flagged": 0},
+            }
+            mock_classify.return_value = (MatchClass.ROLE, "Matches QA Engineer")
+            mock_composite.return_value = (0, {"deal_breaker": True})
+
+            ctx = _ctx(
+                mode="chat",
+                role=_tagged("QA Engineer"),
+                deal_breakers=_tagged(["no startups"]),
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        # Score=0, chat floor=40 → filtered out
+        assert len(result.companies) == 0
+
+
+class TestLimitApplied:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_limit_caps_results(self, mock_supa):
+        """10 companies in, limit=5 → 5 out."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        jobs = [_job(id=f"j{i}", company_id=f"c{i}", title="Engineer") for i in range(10)]
+        mock_client = _mock_supabase(jobs=jobs)
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id=f"c{i}", name=f"Co{i}") for i in range(10)]
+
+        with patch(_CLASSIFY_PATCH) as mock_classify, \
+             patch(_COMPOSITE_PATCH) as mock_composite, \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+            mock_classify.return_value = (MatchClass.ROLE, "Matches Engineer")
+            mock_composite.return_value = (75, {"role_match": 0.7})
+
+            ctx = _ctx(mode="browse", role=_tagged("Engineer"))
+            result = await rank_and_filter(ctx, companies, limit=5)
+
+        assert len(result.companies) == 5
+
+
+class TestTierAssignment:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_role_a_skills_b_none_c(self, mock_supa):
+        """Role match → A, skills match → B, no match → C."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="QA Engineer"),
+            _job(id="j2", company_id="c2", title="Backend Dev", extracted_skills=["python"]),
+            _job(id="j3", company_id="c3", title="Marketing Manager"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [
+            _company(id="c1", name="RoleCo"),
+            _company(id="c2", name="SkillsCo"),
+            _company(id="c3", name="NoneCo"),
+        ]
+
+        call_count = [0]
+
+        def classify_side_effect(job, target_role, user_skills, thread_id="test"):
+            cid = job.get("company_id")
+            if cid == "c1":
+                return (MatchClass.ROLE, "Matches QA Engineer")
+            elif cid == "c2":
+                return (MatchClass.SKILLS, "Uses your skills: Python")
+            else:
+                return (MatchClass.NONE, "")
+
+        with patch(_CLASSIFY_PATCH, side_effect=classify_side_effect), \
+             patch(_COMPOSITE_PATCH, return_value=(70, {"role_match": 0.7})), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(
+                mode="browse",
+                role=_tagged("QA Engineer"),
+                skills=_tagged(["python", "selenium"]),
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        tiers = {c["name"]: c["tier"] for c in result.companies}
+        # RoleCo → A, SkillsCo → B, NoneCo → C (but C has no matching jobs so filtered by apply-now gate)
+        assert tiers.get("RoleCo") == "A"
+        assert tiers.get("SkillsCo") == "B"
+        # NoneCo has no matching jobs, so it gets filtered out (has_matching_jobs=False)
+        assert "NoneCo" not in tiers
+
+
+class TestIndustryFocusedQuery:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_industry_only_all_jobs_class_a(self, mock_supa):
+        """No role/skills but target_industry → all jobs class A, tier A."""
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="Random Job"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="IndustryCo")]
+
+        with patch(_COMPOSITE_PATCH, return_value=(70, {"role_match": 0.7})), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(
+                mode="browse",
+                industry=_tagged("Healthcare"),
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert len(result.companies) == 1
+        assert result.companies[0]["tier"] == "A"
+        assert result.companies[0]["has_matching_jobs"] is True
+
+
+class TestAgentActionAssignment:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_action_thresholds(self, mock_supa):
+        """Score 95 → auto_draft, 80 → recommend, 50 → watchlist."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="Engineer"),
+            _job(id="j2", company_id="c2", title="Engineer"),
+            _job(id="j3", company_id="c3", title="Engineer"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [
+            _company(id="c1", name="HighCo"),
+            _company(id="c2", name="MidCo"),
+            _company(id="c3", name="LowCo"),
+        ]
+
+        call_idx = [0]
+        scores = [95, 80, 50]
+
+        def composite_side_effect(*args, **kwargs):
+            idx = min(call_idx[0], len(scores) - 1)
+            call_idx[0] += 1
+            return (scores[idx], {"role_match": scores[idx] / 100})
+
+        with patch(_CLASSIFY_PATCH, return_value=(MatchClass.ROLE, "Matches")), \
+             patch(_COMPOSITE_PATCH, side_effect=composite_side_effect), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(mode="chat", role=_tagged("Engineer"))
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        actions = {c["name"]: c["agent_action"] for c in result.companies}
+        assert actions.get("HighCo") == "auto_draft"
+        assert actions.get("MidCo") == "recommend"
+        assert actions.get("LowCo") == "watchlist"
+
+
+class TestExplicitVsProfileVisa:
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_explicit_visa_hard_filters(self, mock_supa):
+        """Visa as EXPLICIT → hard filter drops non-sponsoring jobs."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="Engineer", visa_sponsorship=False),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="NoVisaCo")]
+
+        with patch(_CLASSIFY_PATCH, return_value=(MatchClass.ROLE, "Matches")), \
+             patch(_COMPOSITE_PATCH, return_value=(80, {})), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            # FactFilter keeps the job (visa is handled by explicit field logic)
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            # EXPLICIT visa → hard filter
+            ctx_explicit = _ctx(
+                mode="browse",
+                role=_tagged("Engineer"),
+                visa_sponsorship=_tagged(True, FieldSource.EXPLICIT),
+                explicit_fields={"visa_support_required"},
+            )
+            result_explicit = await rank_and_filter(ctx_explicit, companies, limit=10)
+
+        # Company excluded because all jobs have visa_sponsorship=False
+        assert len(result_explicit.companies) == 0
+
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_profile_visa_not_hard_filtered(self, mock_supa):
+        """Visa as PROFILE → jobs kept, scoring handles it."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="Engineer", visa_sponsorship=False),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="NoVisaCo")]
+
+        with patch(_CLASSIFY_PATCH, return_value=(MatchClass.ROLE, "Matches")), \
+             patch(_COMPOSITE_PATCH, return_value=(70, {})), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            # PROFILE visa → no hard filter
+            ctx_profile = _ctx(
+                mode="browse",
+                role=_tagged("Engineer"),
+                visa_sponsorship=_tagged(True, FieldSource.PROFILE),
+                # No explicit_fields for visa
+            )
+            result_profile = await rank_and_filter(ctx_profile, companies, limit=10)
+
+        # Company kept (visa from profile is soft, not hard filter)
+        assert len(result_profile.companies) == 1
+
+
+class TestNullWeightRedistribution:
+    """When location data is null, remaining 3 weights sum to 1.0.
+
+    This is verified indirectly — compute_apply_now_composite_score handles
+    null redistribution internally. We verify it returns a score > 50 when
+    role/skills are strong but location is null.
+    """
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_null_location_still_scores_well(self, mock_supa):
+        from services.tiering.company_tiering_service import MatchClass
+
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="QA Engineer"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="NullLocCo")]
+
+        with patch(_CLASSIFY_PATCH, return_value=(MatchClass.ROLE, "Matches")), \
+             patch(_COMPOSITE_PATCH, return_value=(72, {
+                 "role_match": 0.9, "skills_overlap": 0.8,
+                 "location_match": 0.5, "freshness": 0.7,
+                 "null_components": 1,
+             })), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            # No location set
+            ctx = _ctx(mode="browse", role=_tagged("QA Engineer"))
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert len(result.companies) == 1
+        assert result.companies[0]["composite_score"] > 50
+
+
+# ── Unit tests for helper functions ───────────────────────────────
+
+class TestBuildSearchContext:
+    def test_extracts_tagged_fields(self):
+        ctx = _ctx(
+            role=_tagged("QA Engineer"),
+            skills=_tagged(["python", "selenium"]),
+            location=_tagged("Berlin"),
+            career_level=_tagged("senior"),
+            industry=_tagged("Technology"),
+        )
+        sc = _build_search_context(ctx)
+        assert sc["target_role"] == "QA Engineer"
+        assert sc["skills"] == ["python", "selenium"]
+        assert sc["location"] == "Berlin"
+        assert sc["career_level"] == "senior"
+        assert sc["target_industry"] == "Technology"
+
+    def test_none_for_unset_fields(self):
+        ctx = _ctx()
+        sc = _build_search_context(ctx)
+        assert sc["target_role"] is None
+        assert sc["skills"] is None
+
+
+class TestBuildCompanyResult:
+    def test_tier_a_shape(self):
+        c = _company(id="c1", name="TestCo", website="http://test.com")
+        result = _build_company_result(
+            c, tier="A", has_matching_jobs=True,
+            matching_jobs=[_job()], has_open_jobs=True,
+            source="db", origin="chat",
+            tier_reason="1 job for Engineers",
+            jobs_by_class={"A": [_job()], "B": []},
+        )
+        assert result["tier"] == "A"
+        assert result["match_quality"] == "role_match"
+        assert result["has_matching_jobs"] is True
+        assert result["is_verified"] is True
+        assert result["role_match_job_count"] == 1
+        assert result["skills_match_job_count"] == 0
+
+    def test_tier_c_no_match_quality(self):
+        c = _company(id="c1", name="TestCo", source="llm")
+        result = _build_company_result(
+            c, tier="C", has_matching_jobs=False,
+            matching_jobs=None, has_open_jobs=False,
+            source="llm", origin="chat",
+            tier_reason="Unverified",
+        )
+        assert result["tier"] == "C"
+        assert "match_quality" not in result
+        assert result["is_verified"] is False

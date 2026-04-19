@@ -12,6 +12,7 @@ from services.search.ontology_translator import (
     translate_onet_to_profession,
 )
 from services.search.retriever import retrieve
+from services.search.ranker import rank_and_filter
 
 __all__ = [
     "execute_core_search",
@@ -26,4 +27,5 @@ __all__ = [
     "translate_profession_to_onet",
     "translate_onet_to_profession",
     "retrieve",
+    "rank_and_filter",
 ]
