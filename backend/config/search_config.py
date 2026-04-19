@@ -69,7 +69,7 @@ MODE_FILTER_CONFIG = {
         "skip_ignore_filter": False,
         "threshold_auto": 90,
         "threshold_show": 75,
-        "threshold_watch": 60,
+        "threshold_watch": 40,
     },
     "auto_draft": {
         "composite_floor": 60,        # high precision — only strong matches

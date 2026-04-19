@@ -1013,10 +1013,10 @@ Complex search with background context:
     "entities": {{ "current_role": "UX Designer" }}
 }}
 
-"I'm a mechanical engineer and want to explore companies" → {{
+"I'm a project manager and want to explore companies" → {{
     "intent": "search_companies",
     "confidence": 0.9,
-    "entities": {{ "current_role": "Mechanical Engineer" }}
+    "entities": {{ "current_role": "Project Manager" }}
 }}
 
 Search refinement patterns (when user has existing search results):

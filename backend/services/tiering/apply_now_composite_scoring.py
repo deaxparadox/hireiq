@@ -97,7 +97,7 @@ def _role_match_component_for_job(
             best = max(best, ROLE_MATCH_ONET_FAMILY)
 
     job_cats = {str(c).strip().lower() for c in (job.get("categories") or []) if c}
-    user_cats = set(translate_profession_to_pl_categories(profession_key or "software_developers"))
+    user_cats = set(translate_profession_to_pl_categories(profession_key)) if profession_key else set()
     if job_cats & user_cats:
         best = max(best, ROLE_MATCH_CATEGORY)
 
@@ -147,6 +147,8 @@ def _role_match_component(
     career_level: Optional[str] = None,
 ) -> Tuple[float, bool]:
     if not matching_jobs:
+        return 0.5, True
+    if not profession_key and not target_role and not user_skill_terms:
         return 0.5, True
     scores = [
         _role_match_component_for_job(j, profession_key, target_role, user_skill_terms)
