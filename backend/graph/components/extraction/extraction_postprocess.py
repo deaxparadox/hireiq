@@ -91,6 +91,26 @@ def merge_extraction_results(
 
         # Case 1: LLM didn't extract this field - use pre-detection
         if llm_value is None:
+            # Guard: for role fields, only accept pre-detection if the raw
+            # token that triggered it is a substantive word (>= 3 chars) that
+            # actually appears in the message.  This prevents false positives
+            # like "me" → "Mechanical Engineer" when the user said "show me more".
+            if field in ("target_role", "current_role"):
+                raw_token = pre_detected.get(f"_raw_{field}_token", "")
+                token_ok = (
+                    len(raw_token) >= 3
+                    and re.search(
+                        r'\b' + re.escape(raw_token.lower()) + r'\b',
+                        message.lower(),
+                    )
+                )
+                if not token_ok:
+                    merge_log.append(
+                        f"{field}: SKIPPED pre-detection '{pre_value}' "
+                        f"(raw token '{raw_token}' not a word-boundary match in message)"
+                    )
+                    continue
+
             merged[field] = pre_value
             merge_log.append(f"{field}: used pre-detection '{pre_value}' (LLM had no value)")
             continue

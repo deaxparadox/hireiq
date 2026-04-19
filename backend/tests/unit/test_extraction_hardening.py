@@ -304,3 +304,75 @@ class TestConfidenceWeightedMerge:
         assert merged['target_industry'] == 'Fintech'
         assert merged['target_company_type'] == 'startup'
         assert merged['location'] == 'London'
+
+
+class TestPredetectionRoleGuard:
+    """Regression: pre-detection must not inject bogus roles from short tokens."""
+
+    def test_me_does_not_become_mechanical_engineer(self):
+        """'what about healthcare?' — 'me' in 'healthcare' must NOT inject Mechanical Engineer."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Mechanical Engineer',
+            '_raw_target_role_token': 'me',
+            'target_industry': 'Healthcare',
+        }
+        llm = {'target_industry': 'healthcare'}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.95, 'what about healthcare?', 'test'
+        )
+
+        assert 'target_role' not in merged or merged.get('target_role') is None, \
+            f"Bogus role leaked: {merged.get('target_role')}"
+
+    def test_show_me_more_no_role(self):
+        """'show me more' — 'me' must NOT inject Mechanical Engineer."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Mechanical Engineer',
+            '_raw_target_role_token': 'me',
+        }
+        llm = {}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.5, 'show me more', 'test'
+        )
+
+        assert 'target_role' not in merged, \
+            f"Bogus role leaked: {merged.get('target_role')}"
+
+    def test_real_role_mention_still_works(self):
+        """'software engineer jobs' — real role token should still be accepted."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Software Engineer',
+            '_raw_target_role_token': 'software engineer',
+        }
+        llm = {'location': 'London'}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.7, 'software engineer jobs in London', 'test'
+        )
+
+        assert merged.get('target_role') == 'Software Engineer'
+
+    def test_short_token_not_word_boundary(self):
+        """A 3+ char token that only appears as substring should be rejected."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Project Manager',
+            '_raw_target_role_token': 'man',  # substring of "management"
+        }
+        llm = {'target_industry': 'Management Consulting'}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.8, 'management consulting companies', 'test'
+        )
+
+        assert 'target_role' not in merged, \
+            f"Bogus role from substring match: {merged.get('target_role')}"

@@ -337,6 +337,45 @@ class TestIndustryFocusedQuery:
         assert result.companies[0]["has_matching_jobs"] is True
 
 
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_industry_focused_with_profile_role(self, mock_supa):
+        """Industry EXPLICIT + role from PROFILE → still industry-focused (all jobs class A).
+
+        Regression: profile-derived role "Mechanical Engineer" was blocking
+        industry-focused mode, causing all staffing company jobs to be
+        filtered out when user asked "show me staffing companies".
+        """
+        mock_client = _mock_supabase(jobs=[
+            _job(id="j1", company_id="c1", title="Account Manager"),
+            _job(id="j2", company_id="c1", title="Sales Rep"),
+        ])
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id="c1", name="StaffingCo")]
+
+        with patch(_COMPOSITE_PATCH, return_value=(70, {"role_match": 0.7})), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(
+                mode="chat",
+                industry=_tagged("Staffing", FieldSource.EXPLICIT),
+                role=_tagged("Mechanical Engineer", FieldSource.PROFILE),
+                skills=_tagged(["Python", "React"], FieldSource.PROFILE),
+                explicit_fields={"target_industry"},
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert len(result.companies) == 1
+        assert result.companies[0]["tier"] == "A"
+        assert result.companies[0]["has_matching_jobs"] is True
+        assert result.companies[0]["matching_job_count"] == 2
+
+
 class TestAgentActionAssignment:
     @pytest.mark.asyncio
     @patch(_SUPABASE_PATCH)

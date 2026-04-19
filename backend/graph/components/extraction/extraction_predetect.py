@@ -627,6 +627,11 @@ def detect_terms_with_ontology(message: str) -> Dict[str, str]:
     )
 
     for detected in detected_terms:
+        # Reject tokens shorter than 3 chars (e.g. "me" → "Mechanical Engineer")
+        if len(detected.term) < 3:
+            logger.debug(f"Skipping '{detected.term}' - token too short (<3 chars)")
+            continue
+
         # Skip if in negative context
         if is_in_negative_context(detected.term, detected.position[0], detected.position[1]):
             logger.debug(f"Skipping '{detected.term}' - negative context detected")
@@ -703,6 +708,11 @@ def detect_raw_extractions(message: str) -> List[Dict[str, Any]]:
     # Filter and convert to dicts
     raw_extractions: List[Dict[str, Any]] = []
     for raw in raw_terms:
+        # Reject tokens shorter than 3 chars (e.g. "me" → "Mechanical Engineer")
+        if len(raw.term) < 3:
+            logger.debug(f"Skipping raw term '{raw.term}' - token too short (<3 chars)")
+            continue
+
         if is_in_negative_context(raw.term, raw.position[0], raw.position[1]):
             logger.debug(f"Skipping raw term '{raw.term}' - negative context detected")
             continue

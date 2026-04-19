@@ -375,8 +375,18 @@ async def rank_and_filter(
     # STEP 1: Classify jobs
     # ================================================================
     target_industry = search_context.get("target_industry")
-    has_role_criteria = bool(target_role or career_level or user_skills)
-    is_industry_focused = bool(target_industry) and not has_role_criteria
+
+    # Only EXPLICIT role/skills count as "criteria" for determining
+    # industry-focused mode. Profile-derived role should not prevent
+    # industry-focused classification when user asked for an industry
+    # without mentioning a specific role.
+    _ef = ctx.explicit_fields or set()
+    has_explicit_role_criteria = (
+        ("target_role" in _ef and bool(target_role))
+        or ("career_level" in _ef and bool(career_level))
+        or ("skills" in _ef and bool(user_skills))
+    )
+    is_industry_focused = bool(target_industry) and not has_explicit_role_criteria
 
     tiered_results: List[Dict] = []
 
@@ -427,7 +437,9 @@ async def rank_and_filter(
             has_matching = True
             matching_jobs = role_match_jobs
             count = len(role_match_jobs)
-            if target_role:
+            if is_industry_focused:
+                tier_reason = f"{count} open position{'s' if count > 1 else ''}"
+            elif target_role:
                 role_display = target_role
                 if not role_display.endswith("s") and count > 1:
                     role_display = f"{role_display}s"
