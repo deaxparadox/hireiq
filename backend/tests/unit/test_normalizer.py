@@ -8,7 +8,7 @@ preserved, soft preferences.
 """
 
 import pytest
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch, AsyncMock, MagicMock
 
 from services.search.normalized_context import FieldSource, NormalizedContext, TaggedField
 from services.search.normalizer import normalize
@@ -351,8 +351,11 @@ class TestSoftPreferences:
         assert "industry" not in ctx.soft_preferences
         # location is NOT a hard filter, should be in soft_preferences
         assert ctx.soft_preferences.get("location") == "London"
-        # visa is NOT a hard filter, should be in soft_preferences
-        assert ctx.soft_preferences.get("visa_sponsorship") is True
+        # visa is now resolved from profile → hard filter, NOT in soft_preferences
+        assert "visa_sponsorship" not in ctx.soft_preferences
+        assert ctx.visa_sponsorship.is_set
+        assert ctx.visa_sponsorship.value is True
+        assert ctx.visa_sponsorship.source == FieldSource.PROFILE
 
     @pytest.mark.asyncio
     async def test_soft_prefs_empty_when_all_hardened(self):
@@ -493,3 +496,222 @@ class TestThreadId:
             thread_id="my-thread-123",
         )
         assert ctx.thread_id == "my-thread-123"
+
+
+# ── Layer 1→2 contract tests ────────────────────────────────────
+# These verify that Layer 2 (retrieve) gets what it needs:
+# every resolved field MUST have a corresponding normalized_keys entry.
+
+
+def _mock_ontology_cache(industry_map=None, profession_map=None):
+    """
+    Return patches for ontology key resolution.
+    industry_map: {"Healthcare": "healthcare_social", ...}
+    profession_map: {"software engineer": "software_developers", ...}
+    """
+    industry_map = industry_map or {}
+    profession_map = profession_map or {}
+
+    def fake_normalize_term(term, ontology_type=None):
+        key = industry_map.get(term)
+        if key:
+            return term, {"key": key, "method": "exact", "confidence": 1.0, "type": "industries"}
+        return term, {"key": None, "method": "passthrough", "confidence": 0.5, "type": ontology_type}
+
+    def fake_profession_lookup(val_lower, original, professions):
+        key = profession_map.get(val_lower)
+        if key:
+            return {"normalized_key": key}
+        return None
+
+    mock_cache = MagicMock()
+    mock_cache.normalize_term.side_effect = fake_normalize_term
+    mock_cache.profession_taxonomy = {"professions": {}}
+
+    # Patch at source modules (local imports in normalizer resolve there)
+    return (
+        patch("core.ontology_cache.get_ontology_cache", return_value=mock_cache),
+        patch("graph.components.normalization.fast_profession_lookup", side_effect=fake_profession_lookup),
+    )
+
+
+class TestLayer2Contract:
+    """
+    Contract tests: Layer 1 output must give Layer 2 retrieve() everything
+    it needs. Every set TaggedField must have a corresponding normalized_keys
+    entry so Path A (ontology-translated) has fuel.
+    """
+
+    @pytest.mark.asyncio
+    async def test_browse_healthcare_produces_both_raw_and_key(self):
+        ind_patch, role_patch = _mock_ontology_cache(
+            industry_map={"Healthcare": "healthcare_social"},
+        )
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="browse",
+                raw_fields={"target_industry": "Healthcare"},
+                explicit_fields={"target_industry"},
+                user_profile={},
+                thread_id="contract-healthcare",
+            )
+        assert ctx.raw_industry == "Healthcare"
+        assert ctx.normalized_keys.get("target_industry") == "healthcare_social"
+
+    @pytest.mark.asyncio
+    async def test_browse_staffing_produces_both_raw_and_key(self):
+        ind_patch, role_patch = _mock_ontology_cache(
+            industry_map={"staffing and recruiting": "staffing_recruiting"},
+        )
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="browse",
+                raw_fields={"target_industry": "staffing and recruiting"},
+                explicit_fields={"target_industry"},
+                user_profile={},
+                thread_id="contract-staffing",
+            )
+        assert ctx.raw_industry == "staffing and recruiting"
+        assert ctx.normalized_keys.get("target_industry") == "staffing_recruiting"
+
+    @pytest.mark.asyncio
+    async def test_chat_industry_produces_both_raw_and_key(self):
+        """Chat mode with industry but no pre-populated normalized_keys."""
+        ind_patch, role_patch = _mock_ontology_cache(
+            industry_map={"Finance": "financial_services"},
+        )
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="chat",
+                normalized_fields={"target_industry": "Finance"},
+                explicit_fields={"target_industry"},
+                normalized_keys={},  # empty — ontology fallback must fill
+                # Chat populates raw_industry from normalization_metadata
+                normalization_metadata={
+                    "field_results": {"target_industry": {"raw_input": "Finance"}}
+                },
+                user_profile={},
+                thread_id="contract-chat-ind",
+            )
+        assert ctx.raw_industry == "Finance"
+        assert ctx.normalized_keys.get("target_industry") == "financial_services"
+
+    @pytest.mark.asyncio
+    async def test_chat_industry_preserves_existing_key(self):
+        """When normalized_keys already has the key, don't overwrite."""
+        ind_patch, role_patch = _mock_ontology_cache(
+            industry_map={"Finance": "wrong_key"},
+        )
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="chat",
+                normalized_fields={"target_industry": "Finance"},
+                explicit_fields={"target_industry"},
+                normalized_keys={"target_industry": "financial_services"},
+                user_profile={},
+                thread_id="contract-chat-preserve",
+            )
+        # Existing key preserved, ontology fallback NOT called
+        assert ctx.normalized_keys["target_industry"] == "financial_services"
+
+    @pytest.mark.asyncio
+    async def test_browse_role_produces_both_raw_and_key(self):
+        ind_patch, role_patch = _mock_ontology_cache(
+            profession_map={"software engineer": "software_developers"},
+        )
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="browse",
+                raw_fields={"target_role": "Software Engineer"},
+                explicit_fields={"target_role"},
+                user_profile={},
+                thread_id="contract-role",
+            )
+        assert ctx.raw_role == "Software Engineer"
+        assert ctx.normalized_keys.get("target_role") == "software_developers"
+
+    @pytest.mark.asyncio
+    async def test_browse_industry_and_role_both_keyed(self):
+        """Both fields set → both normalized_keys populated."""
+        ind_patch, role_patch = _mock_ontology_cache(
+            industry_map={"Healthcare": "healthcare_social"},
+            profession_map={"data scientist": "data_scientists"},
+        )
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="browse",
+                raw_fields={
+                    "target_industry": "Healthcare",
+                    "target_role": "Data Scientist",
+                },
+                explicit_fields={"target_industry", "target_role"},
+                user_profile={},
+                thread_id="contract-both",
+            )
+        assert ctx.normalized_keys.get("target_industry") == "healthcare_social"
+        assert ctx.normalized_keys.get("target_role") == "data_scientists"
+
+    @pytest.mark.asyncio
+    async def test_set_field_without_ontology_match_still_has_raw(self):
+        """Unknown industry → no key, but raw_industry still set for Path B."""
+        ind_patch, role_patch = _mock_ontology_cache()  # empty maps
+        with ind_patch, role_patch:
+            ctx = await normalize(
+                mode="browse",
+                raw_fields={"target_industry": "Underwater Basket Weaving"},
+                explicit_fields={"target_industry"},
+                user_profile={},
+                thread_id="contract-unknown",
+            )
+        assert ctx.raw_industry == "Underwater Basket Weaving"
+        # No ontology match → key absent, but Path B still has fuel via raw_industry
+        assert ctx.normalized_keys.get("target_industry") is None
+
+    @pytest.mark.asyncio
+    async def test_generic_contract_industry_set_implies_key(self):
+        """Generic: if industry TaggedField is set and ontology matches, key exists."""
+        test_cases = [
+            ("Technology", "information_technology"),
+            ("Healthcare", "healthcare_social"),
+            ("Finance", "financial_services"),
+        ]
+        for display_val, expected_key in test_cases:
+            ind_patch, role_patch = _mock_ontology_cache(
+                industry_map={display_val: expected_key},
+            )
+            with ind_patch, role_patch:
+                ctx = await normalize(
+                    mode="browse",
+                    raw_fields={"target_industry": display_val},
+                    explicit_fields={"target_industry"},
+                    user_profile={},
+                    thread_id=f"contract-generic-{display_val}",
+                )
+            assert ctx.industry.is_set, f"industry should be set for {display_val}"
+            assert ctx.normalized_keys.get("target_industry") == expected_key, (
+                f"normalized_keys['target_industry'] should be {expected_key} for {display_val}"
+            )
+
+    @pytest.mark.asyncio
+    async def test_generic_contract_role_set_implies_key(self):
+        """Generic: if role TaggedField is set and ontology matches, key exists."""
+        test_cases = [
+            ("product manager", "product_managers"),
+            ("data analyst", "data_analysts"),
+        ]
+        for display_val, expected_key in test_cases:
+            ind_patch, role_patch = _mock_ontology_cache(
+                profession_map={display_val: expected_key},
+            )
+            with ind_patch, role_patch:
+                ctx = await normalize(
+                    mode="browse",
+                    raw_fields={"target_role": display_val.title()},
+                    explicit_fields={"target_role"},
+                    user_profile={},
+                    thread_id=f"contract-generic-{display_val}",
+                )
+            assert ctx.role.is_set, f"role should be set for {display_val}"
+            assert ctx.normalized_keys.get("target_role") == expected_key, (
+                f"normalized_keys['target_role'] should be {expected_key} for {display_val}"
+            )

@@ -55,6 +55,7 @@ class NormalizedContext:
     working_language: TaggedField = field(default_factory=TaggedField)
     work_env_type: TaggedField = field(default_factory=TaggedField)
     career_level: TaggedField = field(default_factory=TaggedField)
+    deal_breakers: TaggedField = field(default_factory=TaggedField)
 
     # ── Raw user terms (NEVER translated) ─────────────────────────
     raw_industry: Optional[str] = None    # ILIKE matching vs companies.industry

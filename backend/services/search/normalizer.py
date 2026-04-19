@@ -352,7 +352,12 @@ async def normalize(
 
     # ── Preference fields ────────────────────────────────────────
     visa_val = nf.get("visa_sponsorship") or ef.get("visa_sponsorship")
-    visa = _tagged(visa_val, _source_for("visa_sponsorship", expl, mode)) if visa_val else TaggedField()
+    if not visa_val and profile.get("visa_sponsorship_required"):
+        visa_val = profile["visa_sponsorship_required"]
+        pfb.append("visa_sponsorship")
+        visa = _tagged(visa_val, FieldSource.PROFILE)
+    else:
+        visa = _tagged(visa_val, _source_for("visa_sponsorship", expl, mode)) if visa_val else TaggedField()
 
     salary_val = nf.get("min_salary") or ef.get("min_salary")
     min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
@@ -370,6 +375,14 @@ async def normalize(
 
     cl_val = nf.get("career_level") or ef.get("career_level")
     career_level = _tagged(cl_val, _source_for("career_level", expl, mode)) if cl_val else TaggedField()
+
+    db_val = nf.get("deal_breakers") or ef.get("deal_breakers")
+    if not db_val and profile.get("deal_breakers"):
+        db_val = profile["deal_breakers"]
+        pfb.append("deal_breakers")
+        deal_breakers = _tagged(db_val, FieldSource.PROFILE)
+    else:
+        deal_breakers = _tagged(db_val, _source_for("deal_breakers", expl, mode)) if db_val else TaggedField()
 
     # Profession profile fallback (used by tiering, not a filter)
     if not nf.get("profession") and profile.get("profession"):
@@ -487,6 +500,7 @@ async def normalize(
         working_language=working_lang,
         work_env_type=work_env,
         career_level=career_level,
+        deal_breakers=deal_breakers,
         raw_industry=raw_industry,
         raw_role=raw_role_val,
         raw_location=raw_location_val,
