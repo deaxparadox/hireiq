@@ -745,6 +745,15 @@ EXAMPLE RESOLUTIONS:
 CRITICAL RULE: When user changes ONE field, ONLY extract that ONE field.
 Do NOT re-extract unchanged fields - they will be inherited from context.
 
+🚨 TOPIC SWITCH DETECTION (HIGHEST PRIORITY):
+If the user's current message mentions a new industry, location, or role that differs
+from previous turns, ALWAYS extract the new value as the primary field. The user is
+changing topics. Do NOT preserve previous turn values when the user explicitly names
+something new.
+Example: if previous turns discussed healthcare and the user now says
+"now fintech in Amsterdam", extract target_industry="fintech" AND location="Amsterdam".
+The old industry ("healthcare") is GONE — do NOT carry it forward.
+
 ================================================================================
 
 EXTRACTION RULES:
