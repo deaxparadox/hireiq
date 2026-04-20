@@ -610,167 +610,74 @@ async def get_profile_matches(request: Request, limit: int = 10):
         logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
         logger.info(f"   - Additional: career_level='{career_level}', languages={len(working_languages) if working_languages else 0}, skills={len(profile_skills) if profile_skills else 0}")
 
-        # 3.5 ONTOLOGY NORMALIZATION (same as chat endpoint)
-        # Normalize profile fields to get canonical keys for key-based retrieval
-        from core.ontology_cache import get_ontology_cache
-        ontology_cache = get_ontology_cache()
+        # 3.5 BUILD RAW_FIELDS AND EXPLICIT_FIELDS
+        # All profile fields are EXPLICIT (MUST constraints) — user chose them
+        raw_fields = {}
+        explicit_fields = set()
 
-        normalized_keys = {}
-        normalization_metadata = {}
-
-        # Normalize industry → industry_key
         if target_industry:
-            normalized_industry, industry_meta = ontology_cache.normalize_term(target_industry, "industry")
-            industry_key = industry_meta.get("key")
-            normalized_keys["target_industry"] = industry_key
-            normalization_metadata["industry"] = {
-                "original": target_industry,
-                "normalized": normalized_industry,
-                "key": industry_key,
-                "confidence": industry_meta.get("confidence", 0.5),
-                "method": industry_meta.get("method", "passthrough"),
-            }
-            if industry_key:
-                logger.info(f"🔑 MATCHES: Normalized '{target_industry}' → key='{industry_key}' (confidence={industry_meta.get('confidence', 0):.2f})")
-            else:
-                logger.info(f"⚠️ MATCHES: No industry_key for '{target_industry}', will use label fallback")
-
-        # Story 4: location key removed from normalized_keys contract.
+            raw_fields["target_industry"] = target_industry
+            explicit_fields.add("target_industry")
         if target_location:
-            normalized_location, location_meta = ontology_cache.normalize_term(target_location, "location")
-            normalization_metadata["location"] = {
-                "original": target_location,
-                "normalized": normalized_location,
-                "key": location_meta.get("key"),
-                "confidence": location_meta.get("confidence", 0.5),
-                "method": location_meta.get("method", "passthrough"),
-            }
-            if location_meta.get("key"):
-                logger.info(f"🔑 MATCHES: Normalized '{target_location}' (value normalized; key not stored)")
-
-        # Normalize target_role → profession key (canonical name for scoring alignment)
+            raw_fields["location"] = target_location
+            explicit_fields.add("location")
+        if target_company_type:
+            raw_fields["target_company_type"] = target_company_type
+            explicit_fields.add("target_company_type")
         if target_role:
-            normalized_role, role_meta = ontology_cache.normalize_term(target_role, "profession")
-            role_key = role_meta.get("key")
-            # Use "profession" as canonical key to align with scoring.py expectations
-            normalized_keys["profession"] = role_key
-            normalized_keys["target_role"] = role_key  # Keep for backward compat
-            if role_key:
-                logger.info(f"🔑 MATCHES: Normalized role '{target_role}' → profession key='{role_key}'")
-
-        # Normalize career_level → career_level key
-        if career_level:
-            normalized_level, level_meta = ontology_cache.normalize_term(career_level, "career_level")
-            level_key = level_meta.get("key")
-            normalized_keys["career_level"] = level_key
-            if level_key:
-                logger.info(f"🔑 MATCHES: Normalized career_level '{career_level}' → key='{level_key}'")
-
-        # Normalize working_languages → language keys (list)
+            raw_fields["target_role"] = target_role
+            explicit_fields.add("target_role")
         if working_languages:
-            language_keys = []
-            for lang in working_languages:
-                if isinstance(lang, str) and lang.strip():
-                    normalized_lang, lang_meta = ontology_cache.normalize_term(lang.strip(), "language")
-                    lang_key = lang_meta.get("key")
-                    if lang_key:
-                        language_keys.append(lang_key)
-            if language_keys:
-                normalized_keys["language"] = language_keys
-                logger.info(f"🔑 MATCHES: Normalized languages → keys={language_keys}")
-
-        # Normalize skills → skill_ids (list)
+            raw_fields["languages"] = working_languages
+            explicit_fields.add("languages")
         if profile_skills:
-            skill_ids = []
-            for skill in profile_skills:
-                if isinstance(skill, str) and skill.strip():
-                    normalized_skill, skill_meta = ontology_cache.normalize_term(skill.strip(), "skill")
-                    skill_id = skill_meta.get("key")
-                    if skill_id:
-                        skill_ids.append(skill_id)
-            if skill_ids:
-                normalized_keys["skills"] = skill_ids
-                logger.info(f"🔑 MATCHES: Normalized skills → {len(skill_ids)} skill_ids")
+            raw_fields["skills"] = profile_skills
+            explicit_fields.add("skills")
 
-        # 4. BUILD STATE for canonical search pipeline
-        # Populate state as if fields were extracted/normalized from user message
-        state = {
-            "thread_id": request_id,
-            "profile": profile,
-            "normalized_fields": {
-                "target_industry": normalization_metadata.get("industry", {}).get("normalized", target_industry),
-                "location": normalization_metadata.get("location", {}).get("normalized", target_location),
-                "target_company_type": target_company_type,
-                "target_role": target_role,
-            },
-            "extracted_fields": {
-                "target_industry": target_industry,
-                "location": target_location,
-                "target_company_type": target_company_type,
-            },
-            "extraction_metadata": {
-                "intent": "search_companies",
-                "confidence": 1.0,  # Profile data is explicit
-            },
-            "conversation_context": {},
-            "normalization_metadata": normalization_metadata,
-            # KEY-BASED RETRIEVAL: normalized_keys for industry_key filtering
-            "normalized_keys": normalized_keys,
-        }
+        # 4. LAYER 1: Normalize via ontology
+        from services.search.normalizer import normalize as l1_normalize
 
-        # 5. CALL CANONICAL SEARCH PIPELINE
-        from graph.components.search.companies import search_companies, gather_search_context, build_search_parameters
-
-        # Gather context from state (uses normalized_fields, extracted_fields, profile)
-        search_context = gather_search_context(state)
-
-        # CANONICAL STRICTNESS: Set strict_industry=True BEFORE build_search_parameters
-        # Profile industry is explicit user choice - no semantic expansion allowed
-        search_context["strict_industry"] = True
-
-        # Build search parameters from context (will inherit strict_industry from context)
-        # FIX (2025-01-06): Pass mode="browse" for matches endpoint
-        # Profile industry/location are hard filters, other fields are soft
-        search_params = build_search_parameters(search_context, state, request_id, mode="browse")
-
-        # Increase limit for tiering buffer
-        search_params["limit"] = limit * 3
-
-        # Log final derived filters actually used by DB query
-        logger.info(f"🔍 MATCHES_FILTERS [{request_id}]: {search_params.get('filters')} | strict_industry={search_params.get('strict_industry')}")
-
-        # Execute search via canonical entrypoint
-        search_results = await search_companies(state, search_context, search_params, request_id)
-        companies = search_results.get("companies", [])
-
-        logger.info(f"   - Search returned {len(companies)} companies")
-
-        # 6. APPLY TIERING
-        from services.tiering.company_tiering_service import compute_company_tiers
-
-        matching_context = {
-            "origin": "matches",
-            "user_profile": profile,
-            "filters": search_params.get("filters", {}),
-        }
-
-        tiered_companies = await compute_company_tiers(
-            companies=companies,
-            matching_context=matching_context,
-            max_companies=limit * 2
+        normalized_context = await l1_normalize(
+            mode="browse",
+            raw_fields=raw_fields,
+            user_profile=profile,
+            explicit_fields=explicit_fields,
+            thread_id=request_id,
         )
 
-        # Sprint 3b Story 1: Apply Now only — no Tier C fallback in profile matches
+        logger.info(f"   - Normalized: industry={normalized_context.industry.value}, role={normalized_context.role.value}")
+
+        # 5. CALL UNIFIED SEARCH PIPELINE
+        from services.search.core_search_service import execute_core_search, CoreSearchInput
+
+        search_input = CoreSearchInput(
+            raw_fields=raw_fields,
+            explicit_fields=explicit_fields,
+            normalized_context=normalized_context,
+        )
+
+        result = await execute_core_search(
+            search_input=search_input,
+            mode="browse",
+            user_profile=profile,
+            limit=limit * 3,
+            thread_id=request_id,
+        )
+
+        if not result.success:
+            raise HTTPException(status_code=500, detail=result.error or "Search failed")
+
+        # 6. FILTER TO APPLY NOW (Tier A/B only)
+        tiered_companies = result.companies
         apply_now_companies = [c for c in tiered_companies if c.get("tier") in ("A", "B")]
         final_companies = apply_now_companies[:limit]
 
-        logger.info(f"   - After Apply Now filter: {len(final_companies)} companies")
+        logger.info(f"   - Search returned {len(tiered_companies)} companies, {len(final_companies)} after Apply Now filter")
 
         # DEV ASSERTION: Prove DB-first for Matches
         if final_companies and settings.debug:
             assert all(c.get("company_id") for c in final_companies), \
                 "MATCHES CONTRACT VIOLATION: Apply Now companies must have company_id"
-            logger.info(f"   - DB-first assertion passed: {len(final_companies)} companies have company_id")
 
         # 7. APPLY ENRICHMENT (always on for authenticated users)
         from services.enrichment.company_enrichment_service import CompanyEnrichmentService

@@ -232,127 +232,16 @@ async def _execute_core_search_impl(
             "_mode": mode,
         }
 
-        # ============================================================
-        # STEP 2.5: PROFILE FALLBACK MERGE (single source of truth)
-        # Extracted/normalized fields OVERRIDE profile fields.
-        # Profile fields fill in missing role/skills/level for tiering.
-        # This prevents "industry-focused => everything Tier A" bug when
-        # user query is broad but profile has role criteria.
-        #
-        # TRANSPARENCY (GPT 5.2): Track which fields came from profile fallback
-        # so the UI can inform users "Filtering by your profile (QA Engineer)"
-        # ============================================================
-        profile = user_profile or {}
-        profile_fallback_fields = []  # Track fields that came from profile
+        # STEPS 2.5/2.55/2.6 handled by Layer 1 normalizer (NormalizedContext).
+        # Source profile_fallback_fields and transferable_industries from there.
+        nc = search_input.normalized_context
+        profile_fallback_fields = list(nc.profile_fallback_fields) if nc else []
+        transferable_industry_names = list(nc.transferable_industries) if nc else []
 
-        logger.debug("[%s] Profile fallback source available=%s", thread_id, bool(user_profile))
-
-        # target_role: extracted > profile.target_role > profile.current_role
-        if not query_context.get("target_role"):
-            profile_role = profile.get("target_role") or profile.get("current_role")
-            if profile_role:
-                query_context["target_role"] = profile_role
-                profile_fallback_fields.append("target_role")
-                logger.info(f"[{thread_id}] 📋 Profile fallback: target_role = {profile_role}")
-
-        # profession: extracted > profile.profession
-        if not query_context.get("profession"):
-            profile_profession = profile.get("profession")
-            if profile_profession:
-                query_context["profession"] = profile_profession
-                profile_fallback_fields.append("profession")
-                logger.info(f"[{thread_id}] 📋 Profile fallback: profession = {profile_profession}")
-
-        # skills: extracted > profile.resume_skills
-        # SCHEMA: user_profiles.resume_skills contains user's skills
-        if not query_context.get("skills"):
-            profile_skills = profile.get("resume_skills") or []
-            if profile_skills:
-                query_context["skills"] = profile_skills
-                profile_fallback_fields.append("skills")
-                logger.info(f"[{thread_id}] 📋 Profile fallback: skills = {len(profile_skills)} skills")
-
-        # career_level: comes from LLM extraction only (not a user_profiles column).
-        # No profile fallback — if extraction didn't set it, it stays unset.
-
-        # work_env_type: extracted > profile.remote_preference
-        # NOTE: Tiering already understands work_env_type as a hard constraint when explicit.
-        # When coming from profile fallback, it acts as a soft preference via existing mappings.
-        if not query_context.get("work_env_type"):
-            remote_pref = profile.get("remote_preference")
-            if remote_pref:
-                query_context["work_env_type"] = remote_pref
-                profile_fallback_fields.append("work_env_type")
-                logger.info(f"[{thread_id}] 📋 Profile fallback: work_env_type = {remote_pref}")
-
-        logger.info(f"[{thread_id}] Query context built: {list(query_context.keys())}")
         if profile_fallback_fields:
-            logger.info(f"[{thread_id}] Profile fallback fields: {profile_fallback_fields}")
-
-        # ============================================================
-        # STEP 2.55: KG transferable industries (Story 5)
-        # When user did NOT specify industry but HAS target_role, expand search
-        # with top 2-3 industries from P→I graph (profession → industry).
-        # ============================================================
-        transferable_industry_names: List[str] = []
-        if not query_context.get("target_industry") and (
-            query_context.get("target_role") or (profile and profile.get("target_role"))
-        ):
-            try:
-                from services.user.portfolio_service import portfolio_service
-
-                profile_data = {**(profile or {}), **{k: v for k, v in query_context.items() if k not in ("_explicit_fields", "_mode")}}
-                ti = await portfolio_service._build_transferable_industries(profile_data)
-                if ti and ti.primary:
-                    transferable_industry_names = [fit.industry for fit in ti.primary[:3] if fit.industry]
-                    if transferable_industry_names:
-                        logger.info(
-                            f"[{thread_id}] STEP 2.55: KG transferable industries (no target_industry): {transferable_industry_names}"
-                        )
-            except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
-                # TD1-2: Transferable industries are best-effort; suppress expected dependency/shape failures.
-                logger.warning(f"[{thread_id}] Transferable industries from KG failed: {e}")
-
-        # ============================================================
-        # STEP 2.6: Industry Hierarchy Expansion (Week 2 Feature)
-        #
-        # When enabled, expands target_industry to include all subcategories.
-        # Example: "Healthcare" → includes Biotechnology, Medical Devices, Pharma
-        #
-        # Uses OntologyCache.get_db_label_terms() for parent→child traversal.
-        # Feature flag: INDUSTRY_HIERARCHY_EXPANSION (default: True)
-        # ============================================================
-        if settings.industry_hierarchy_expansion_enabled:
-            target_industry = normalized_fields.get("target_industry")
-            target_industry_key = normalized_keys.get("target_industry")
-
-            if target_industry_key or target_industry:
-                from services.search.industry_expansion import expand_industries_for_search
-
-                # Use the normalized key if available, otherwise use the display name
-                industry_input = target_industry_key or target_industry
-
-                # Handle both single string and list inputs
-                if isinstance(industry_input, str):
-                    industry_list = [industry_input]
-                else:
-                    industry_list = industry_input
-
-                expanded_terms = expand_industries_for_search(industry_list)
-
-                if expanded_terms and len(expanded_terms) > 1:
-                    # Store expanded terms for use in search query
-                    # CRITICAL: Add to normalized_keys so it flows to search strategies
-                    # via filters["_normalized_keys"]["target_industry_expanded"]
-                    normalized_fields["target_industry_expanded"] = expanded_terms
-                    normalized_keys["target_industry_expanded"] = expanded_terms
-                    query_context["target_industry_expanded"] = expanded_terms
-                    logger.info(
-                        f"[{thread_id}] STEP 2.6: Industry expansion: "
-                        f"'{industry_input}' → {len(expanded_terms)} terms"
-                    )
-                else:
-                    logger.debug(f"[{thread_id}] STEP 2.6: No expansion for '{industry_input}'")
+            logger.info(f"[{thread_id}] Profile fallback fields (from L1): {profile_fallback_fields}")
+        if transferable_industry_names:
+            logger.info(f"[{thread_id}] Transferable industries (from L1): {transferable_industry_names}")
 
         # ============================================================
         # STEP 3: Retrieve companies (shared logic) + Story 9 cache & timeout
