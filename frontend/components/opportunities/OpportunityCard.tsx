@@ -85,22 +85,7 @@ export default function OpportunityCard({
     return undefined;
   };
 
-  // Extract positioning advice
-  const getPositioningAdvice = (): string[] | undefined => {
-    if (opportunity.positioningAdvice) {
-      return opportunity.positioningAdvice;
-    }
-
-    if (isCompany) {
-      const company = opportunity as Company;
-      return company.positioning_advice;
-    }
-
-    return undefined;
-  };
-
   const whyYouFit = getWhyYouFit();
-  const positioningAdvice = getPositioningAdvice();
 
   // Extract "Why this works" (Week 3: E→P→I graph-based explanation)
   const getWhyThisWorks = (): string | undefined => {
@@ -242,7 +227,6 @@ export default function OpportunityCard({
         <OpportunityValueSection
           description={opportunity.description}
           whyYouFit={whyYouFit}
-          positioningAdvice={positioningAdvice}
           tier={tierForTheme}
           isExpanded={isExpanded}
           industryFitExplanation={industryFitExplanation}

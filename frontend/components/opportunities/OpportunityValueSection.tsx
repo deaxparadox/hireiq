@@ -13,7 +13,6 @@ const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'tru
 export default function OpportunityValueSection({
   description,
   whyYouFit,
-  positioningAdvice,
   tier,
   isExpanded = false,
   industryFitExplanation,
@@ -28,7 +27,7 @@ export default function OpportunityValueSection({
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
 
   // Don't render if no content at all
-  if (!description && !whyYouFit && (!positioningAdvice || positioningAdvice.length === 0)) {
+  if (!description && !whyYouFit) {
     return null;
   }
 
@@ -40,13 +39,6 @@ export default function OpportunityValueSection({
   // Get colors from centralized tier theme
   const colors = getTierColorScheme(tier);
 
-  // Clean positioning advice (remove emoji and bullet points)
-  const cleanAdvice = (text: string) => {
-    return text
-      .replace(/^[•\-]\s*/, '') // Remove leading bullets
-      .replace(/[\u{1F300}-\u{1F9FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]|[\u{1F600}-\u{1F64F}]|[\u{1F680}-\u{1F6FF}]/gu, '') // Remove emoji
-      .trim();
-  };
 
   return (
     <div className="space-y-4">
@@ -151,33 +143,6 @@ export default function OpportunityValueSection({
         </div>
       )}
 
-      {/* How to position yourself — only when expanded */}
-      {isExpanded && positioningAdvice && positioningAdvice.length > 0 && (
-        <div className="pt-3 border-t mt-4 border-border-light">
-          <div className="flex items-center gap-1.5 mb-3 opacity-80">
-            <Target className="w-3.5 h-3.5 text-amber-600" />
-            <span
-              className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground"
-            >
-              Strategic Advice
-            </span>
-          </div>
-          <div className="space-y-3">
-            {positioningAdvice.slice(0, 3).map((advice, index) => (
-              <div key={index} className="flex gap-3">
-                <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold mt-0.5 shadow-sm bg-background border border-border text-muted-foreground">
-                  {index + 1}
-                </span>
-                <p
-                  className="flex-1 text-[12px] leading-relaxed font-card text-secondary-foreground"
-                >
-                  {cleanAdvice(advice)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

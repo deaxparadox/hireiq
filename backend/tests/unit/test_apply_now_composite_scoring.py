@@ -74,36 +74,36 @@ class TestSkillsOverlapComponent:
         return {"extracted_skills": extracted_skills, "tags": tags}
 
     def test_no_jobs_returns_neutral(self):
-        score, is_null = _skills_overlap_component([], {"python", "sql"})
+        score, is_null, _ = _skills_overlap_component([], {"python", "sql"})
         assert score == 0.5
         assert is_null is True
 
     def test_no_user_skills_returns_neutral(self):
-        score, is_null = _skills_overlap_component([self._job(["Python"])], set())
+        score, is_null, _ = _skills_overlap_component([self._job(["Python"])], set())
         assert score == 0.5
         assert is_null is True
 
     def test_no_skill_data_on_jobs_returns_neutral(self):
-        score, is_null = _skills_overlap_component([self._job()], {"python"})
+        score, is_null, _ = _skills_overlap_component([self._job()], {"python"})
         assert score == 0.5
         assert is_null is True
 
     def test_zero_overlap_returns_low(self):
-        score, is_null = _skills_overlap_component(
+        score, is_null, _ = _skills_overlap_component(
             [self._job(extracted_skills=["Java", "Scala"])], {"python", "sql"}
         )
         assert score == 0.2
         assert is_null is False
 
     def test_single_overlap_returns_mid(self):
-        score, is_null = _skills_overlap_component(
+        score, is_null, _ = _skills_overlap_component(
             [self._job(extracted_skills=["Python", "Java"])], {"python", "sql"}
         )
         assert score == 0.5
         assert is_null is False
 
     def test_three_overlap_returns_high(self):
-        score, is_null = _skills_overlap_component(
+        score, is_null, _ = _skills_overlap_component(
             [self._job(extracted_skills=["Python", "SQL", "Pandas", "Java"])],
             {"python", "sql", "pandas", "spark"},
         )
@@ -111,7 +111,7 @@ class TestSkillsOverlapComponent:
         assert is_null is False
 
     def test_five_overlap_returns_full(self):
-        score, is_null = _skills_overlap_component(
+        score, is_null, _ = _skills_overlap_component(
             [self._job(extracted_skills=["Python", "SQL", "Pandas", "PyTorch", "Docker", "AWS"])],
             {"python", "sql", "pandas", "pytorch", "docker"},
         )
@@ -119,7 +119,7 @@ class TestSkillsOverlapComponent:
         assert is_null is False
 
     def test_falls_back_to_tags_when_no_extracted(self):
-        score, is_null = _skills_overlap_component(
+        score, is_null, _ = _skills_overlap_component(
             [self._job(tags=["Python", "Django"])], {"python", "django"}
         )
         assert score == 0.5  # 2 overlap → mid
@@ -131,7 +131,7 @@ class TestSkillsOverlapComponent:
             self._job(extracted_skills=["Java"]),       # 0 overlap
             self._job(extracted_skills=["Python", "SQL", "Pandas"]),  # 3 overlap
         ]
-        score, is_null = _skills_overlap_component(jobs, {"python", "sql", "pandas"})
+        score, is_null, _ = _skills_overlap_component(jobs, {"python", "sql", "pandas"})
         assert score == 0.8
         assert is_null is False
 

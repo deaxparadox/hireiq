@@ -41,7 +41,6 @@ export interface BaseOpportunity {
   location?: string;
   // Card-specific fields
   whyYouFit?: string;          // Primary value prop (1-2 sentences)
-  positioningAdvice?: string[]; // 2-3 bullet points
 }
 
 export interface Company extends Omit<BaseOpportunity, 'type'> {
@@ -244,7 +243,6 @@ export interface OpportunityCardHeaderProps {
 export interface OpportunityValueSectionProps {
   description?: string;         // Company description (shown first)
   whyYouFit?: string;
-  positioningAdvice?: string[];
   /** Color theme key: Apply Now match_quality or legacy tier letter */
   tier?: Tier | 'role_match' | 'skills_match' | 'explore';
   isExpanded?: boolean;         // Controls visibility of "How to position" section

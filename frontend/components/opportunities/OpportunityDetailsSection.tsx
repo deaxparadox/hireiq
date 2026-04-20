@@ -25,14 +25,12 @@ export default function OpportunityDetailsSection({
 
   // Check if there's any content to show in expanded section
   // Note: description is now shown in OpportunityValueSection, not here
-  // Include whyYouFit/positioningAdvice so toggle shows when those sections have data
   const hasWhyYouFit = opportunity.whyYouFit || (isCompany && company?.match_reasons?.length);
-  const hasPositioningAdvice = opportunity.positioningAdvice?.length || (isCompany && company?.positioning_advice?.length);
 
   const hasContent = isCompany
     ? (company?.featured_job ||
       (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
-      hasWhyYouFit || hasPositioningAdvice)
+      hasWhyYouFit)
     : false;
 
   if (!hasContent) {

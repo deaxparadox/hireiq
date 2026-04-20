@@ -212,8 +212,6 @@ class ResponseService:
                     # Ensure a fallback industry label for UI
                     if not enriched_company.get("industry"):
                         enriched_company["industry"] = "Various"
-                    # Add placeholder match reasons
-                    enriched_company["match_reasons"] = ["Good match based on your search criteria"]
                     enriched_company["positioning_advice"] = []
                     # Calculate relevance score (fast, synchronous)
                     relevance_score = self._calculate_relevance_score(company, search_params, profile)
@@ -245,10 +243,6 @@ class ResponseService:
                     if not enriched_company.get("industry"):
                         enriched_company["industry"] = "Various"
 
-                    # Generate match reasons (LLM call)
-                    match_reasons = await self._generate_match_reasons(company, comprehensive_context)
-                    enriched_company["match_reasons"] = match_reasons
-
                     # Generate positioning advice
                     target_role = (extracted_fields or {}).get("target_role") or (profile or {}).get("target_role", "")
                     positioning_advice = await generate_positioning_advice_for_company(
@@ -276,12 +270,11 @@ class ResponseService:
                         enriched_company["career_intelligence"] = {}
                         enriched_company["key_insights"] = []
 
-                    logger.info(f"[{thread_id}] ResponseService: {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons")
+                    logger.info(f"[{thread_id}] ResponseService: {index+1}/{len(companies)} {company_name} enriched")
 
                 except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
                     # TD1-2: Avoid blind exception handling; per-company enrichment should degrade on expected transport/shape errors.
                     logger.exception("[%s] ResponseService: enrichment failed for %s", thread_id, company_name)
-                    enriched_company["match_reasons"] = ["Good match based on your search criteria"]
                     enriched_company["positioning_advice"] = []
 
                 # Calculate relevance score
@@ -329,7 +322,6 @@ class ResponseService:
                 company_copy = company.copy()
                 if not company_copy.get("industry"):
                     company_copy["industry"] = "Various"
-                company_copy["match_reasons"] = ["Matches your search criteria"]
                 company_copy["positioning_advice"] = []
                 fallback_enriched.append(company_copy)
 
@@ -340,147 +332,6 @@ class ResponseService:
                 workflow_step="enrichment_fallback",
                 error_id=str(e)
             )
-
-    async def _generate_match_reasons(
-        self,
-        company: Dict[str, Any],
-        user_context: Dict[str, Any]
-    ) -> List[str]:
-        """Generate intelligent match reasons using LLM. Stateless helper."""
-        company_name = company.get("name", "Unknown")
-
-        try:
-            reasons = await self._generate_llm_match_reasons(company, user_context)
-            if reasons:
-                return reasons[:2]
-        except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Match reason generation is best-effort; degrade gracefully on expected LLM/shape errors.
-            logger.warning(f"ResponseService: LLM match reason failed for {company_name}: {e}")
-
-        return [f"Strong match with {company_name} based on your search criteria"]
-
-    async def _generate_llm_match_reasons(
-        self,
-        company: Dict[str, Any],
-        user_context: Dict[str, Any]
-    ) -> List[str]:
-        """Generate rich, personalized match reasons using LLM."""
-        from core.llm import llm
-
-        company_name = company.get("name", "Unknown")
-        profile = user_context.get("profile", {})
-        extracted_fields = user_context.get("extracted_fields", {})
-        search_params = user_context.get("search_params", {})
-        filters = search_params.get("filters", {})
-
-        # Runtime industry label (may be synthesized upstream)
-        industry = company.get("industry") or "Various"
-
-        company_info = {
-            "name": company_name,
-            "description": (company.get("description") or "")[:300],
-            "industry": industry,
-            "location": company.get("location", ""),
-            "company_stage": company.get("company_stage", ""),
-        }
-
-        # Build user profile with fallback
-        def get_with_fallback(field_name, default=None):
-            value = extracted_fields.get(field_name)
-            if value:
-                return value
-            value = profile.get(field_name if field_name != "location" else "location_preference")
-            if value:
-                return value
-            return default
-
-        # Use resume_skills (canonical DB column name) so the downstream
-        # lookups on user_profile.get("resume_skills") actually return the
-        # user's skills. Previously this built a "skills" key while the
-        # consumer read "resume_skills", silently breaking LLM match reasons.
-        user_profile = {
-            "resume_skills": get_with_fallback("resume_skills", []),
-            "current_role": get_with_fallback("current_role", ""),
-            "target_role": get_with_fallback("target_role", ""),
-            "years_experience": get_with_fallback("years_experience", ""),
-            "target_industry": get_with_fallback("target_industry", ""),
-        }
-
-        # Check if we have enough profile data
-        # SCHEMA: user_profiles.resume_skills contains user's skills
-        has_profile = bool(
-            user_profile.get("resume_skills") or
-            (user_profile.get("current_role") and user_profile["current_role"] != "Not specified") or
-            (user_profile.get("target_role") and user_profile["target_role"] != "Not specified")
-        )
-
-        resume_skills = user_profile.get('resume_skills') or []
-        candidate_skills = ', '.join(resume_skills[:8]) if resume_skills else 'Not specified'
-        candidate_role = user_profile['current_role'] or 'Not specified'
-        candidate_target = user_profile['target_role'] or user_profile['target_industry'] or 'career opportunities'
-
-        if not has_profile:
-            # Sparse profile - focus on company facts
-            match_prompt = f"""Write ONE compelling sentence (20-30 words) about why {company_info['name']} is worth exploring.
-
-Focus on COMPANY FACTS:
-- What makes this company unique in the {company_info['industry']} space?
-- What's their market position or competitive advantage?
-
-Company: {company_info['name']}
-Industry: {company_info['industry']}
-Location: {company_info['location']}
-Description: {company_info['description'] if company_info['description'] else 'No description available'}
-
-Return EXACTLY ONE sentence, 20-30 words, NO emojis."""
-        else:
-            # Good profile - personalized prompt
-            match_prompt = f"""You're explaining to a job seeker why {company_info['name']} is a compelling match.
-
-COMPANY: {company_info['name']}
-What they do: {company_info['description'] if company_info['description'] else f"{company_info['industry']} company"}
-Location: {company_info['location']} | Stage: {company_info['company_stage']}
-
-CANDIDATE:
-Current role: {candidate_role}
-Skills: {candidate_skills}
-Looking for: {candidate_target}
-
-Write ONE compelling sentence (20-35 words) that connects something SPECIFIC about the candidate to something SPECIFIC about this company.
-
-Return EXACTLY ONE sentence, NO emojis, NO buzzwords like "passion", "cutting-edge", "leverage"."""
-
-        try:
-            response = await llm.ainvoke(match_prompt)
-            generated = response.content.strip()
-
-            # Parse response
-            reasons = []
-            for line in generated.split('\n'):
-                line = line.strip()
-                if line.startswith('- '):
-                    line = line[2:]
-                # Strip emojis
-                for emoji in ['🚀', '📈', '💰', '🔧', '🎯', '💼']:
-                    line = line.replace(emoji, '').strip()
-                if line and len(line) >= 20:
-                    # Filter placeholder text
-                    if not any(p in line for p in ['[Candidate', '[candidate', "Candidate's Specific"]):
-                        reasons.append(line)
-                        break
-
-            return reasons[:2] if reasons else []
-
-        except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Match generation is best-effort; degrade gracefully on expected LLM/shape errors.
-            logger.warning(f"ResponseService: LLM match generation failed for {company_name}: {e}")
-            # Fallback to template-based reasons
-            reasons = []
-            if filters.get("industry") and company_info.get("industry"):
-                reasons.append(f"Strong opportunity in {company_info['industry']} at {company_name}")
-            if not reasons:
-                reasons.append(f"Strong opportunity at {company_name} in the {company_info.get('industry', 'technology')} sector")
-            return reasons[:2]
 
     def _calculate_relevance_score(
         self,

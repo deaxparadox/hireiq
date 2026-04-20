@@ -531,6 +531,28 @@ async def rank_and_filter(
             )
             company["score_breakdown"] = None
 
+    # Attach matched_skills and matched_job_titles for template match reasons
+    for company in tiered_results:
+        breakdown = company.get("score_breakdown")
+        company["matched_skills"] = breakdown.get("matched_skills", []) if breakdown else []
+        jobs_by_class = company.get("jobs_by_class") or {}
+        all_match_jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
+        seen_titles: Set[str] = set()
+        matched_titles: List[str] = []
+        for j in all_match_jobs:
+            t = j.get("title")
+            if t and t not in seen_titles:
+                seen_titles.add(t)
+                matched_titles.append(t)
+            if len(matched_titles) >= 3:
+                break
+        company["matched_job_titles"] = matched_titles
+
+    # Generate template-based match reasons (zero-latency, no LLM)
+    from services.search.match_reasons import generate_match_reasons
+    for company in tiered_results:
+        company["match_reasons"] = generate_match_reasons(company, ctx)
+
     # Shim: downstream consumers expect relevance_score (0-1 float)
     for c in tiered_results:
         c["relevance_score"] = (c.get("composite_score") or 0) / 100.0

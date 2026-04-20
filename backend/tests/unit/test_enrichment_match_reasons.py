@@ -1,85 +1,83 @@
 """
-Regression test for _generate_match_reasons None handling.
+Tests for template-based match reason generation (services/search/match_reasons.py).
 
-Invariants:
-- Function must not throw when company fields are None
-- Function must not trigger fallback due to TypeError on None slicing
-
-NOTE: Tests updated to use ResponseService after migration from domains/response/enrichment.py
+Replaces old LLM-based _generate_match_reasons tests.
 """
 
-import pytest
-from unittest.mock import patch, AsyncMock
+from services.search.match_reasons import generate_match_reasons
+from services.search.normalized_context import NormalizedContext, TaggedField, FieldSource
 
 
-@pytest.mark.asyncio
-async def test_generate_match_reasons_handles_none_tech_stack():
-    """
-    Regression test: tech_stack=None must not cause TypeError.
+def _ctx(**kwargs) -> NormalizedContext:
+    """Helper to build a NormalizedContext with tagged fields."""
+    ctx = NormalizedContext()
+    for k, v in kwargs.items():
+        if hasattr(ctx, k) and isinstance(getattr(ctx, k), TaggedField):
+            object.__setattr__(ctx, k, TaggedField(value=v, source=FieldSource.EXPLICIT))
+        else:
+            object.__setattr__(ctx, k, v)
+    return ctx
 
-    Bug: company.get("tech_stack", [])[:8] raises TypeError when
-    tech_stack key exists but value is None (.get returns None, not default).
 
-    Fix: (company.get("tech_stack") or [])[:8]
-    """
-    from services.conversation.response_service import get_response_service
+def test_skills_match_reason():
+    company = {"matched_skills": ["python", "sql", "pandas"], "matched_job_titles": []}
+    ctx = _ctx(role="Data Engineer")
+    reasons = generate_match_reasons(company, ctx)
+    assert any("skills match" in r.lower() for r in reasons)
 
-    service = get_response_service()
 
+def test_role_match_reason():
+    company = {"matched_skills": [], "matched_job_titles": ["Data Engineer", "ML Engineer"]}
+    ctx = _ctx(role="Data Engineer")
+    reasons = generate_match_reasons(company, ctx)
+    assert any("hiring for" in r.lower() for r in reasons)
+
+
+def test_role_match_suppressed_when_no_role():
+    company = {"matched_skills": [], "matched_job_titles": ["Data Engineer"]}
+    ctx = _ctx()  # No role set
+    reasons = generate_match_reasons(company, ctx)
+    assert not any("hiring for" in r.lower() for r in reasons)
+
+
+def test_industry_alignment_reason():
     company = {
-        "name": "TestCorp",
-        "description": "A test company",
+        "matched_skills": [],
+        "matched_job_titles": [],
+        "industry": "Financial Services",
+    }
+    ctx = _ctx(industry="Financial Services")
+    reasons = generate_match_reasons(company, ctx)
+    assert any("target industry" in r.lower() for r in reasons)
+
+
+def test_fallback_to_tier_reason():
+    company = {
+        "matched_skills": [],
+        "matched_job_titles": [],
+        "tier_reason": "12 open positions",
+    }
+    ctx = _ctx()
+    reasons = generate_match_reasons(company, ctx)
+    assert reasons == ["12 open positions"]
+
+
+def test_max_three_reasons():
+    company = {
+        "matched_skills": ["python", "sql"],
+        "matched_job_titles": ["Engineer"],
         "industry": "Technology",
-        "tech_stack": None,  # Key exists but value is None - the bug trigger
-        "required_skills": None,  # Also test other potential None fields
+        "score_breakdown": {"location_match": 0.9},
+        "location": "Berlin, Germany",
+        "role_match_job_count": 10,
     }
-    user_context = {
-        "profile": {"profession": "Engineer"},
-        "extracted_fields": {},
-        "current_message": "test query",
-        "search_params": {},
-    }
-
-    mock_reasons = ["Great culture fit", "Strong tech alignment"]
-
-    with patch.object(
-        service,
-        "_generate_llm_match_reasons",
-        new_callable=AsyncMock,
-        return_value=mock_reasons
-    ) as mock_llm:
-        result = await service._generate_match_reasons(company, user_context)
-
-        # Invariant 1: LLM function was called (no exception before call)
-        mock_llm.assert_called_once()
-
-        # Invariant 2: Returned LLM result, not fallback
-        assert result == mock_reasons[:2]
-        assert "based on your search criteria" not in str(result)
+    ctx = _ctx(role="Engineer", industry="Technology", location="Berlin")
+    reasons = generate_match_reasons(company, ctx)
+    assert len(reasons) <= 3
 
 
-@pytest.mark.asyncio
-async def test_generate_match_reasons_fallback_only_on_llm_failure():
-    """Fallback should only trigger when LLM raises exception, not on None fields."""
-    from services.conversation.response_service import get_response_service
-
-    service = get_response_service()
-
-    company = {"name": "FailCorp", "tech_stack": None}
-    user_context = {"profile": {}, "extracted_fields": {}, "current_message": "", "search_params": {}}
-
-    with patch.object(
-        service,
-        "_generate_llm_match_reasons",
-        new_callable=AsyncMock,
-        side_effect=ValueError("LLM unavailable")
-    ) as mock_llm:
-        result = await service._generate_match_reasons(company, user_context)
-
-        # LLM was attempted (None handling didn't prevent call)
-        mock_llm.assert_called_once()
-
-        # Fallback triggered due to LLM error, not None TypeError
-        assert len(result) == 1
-        assert "FailCorp" in result[0]
-        assert "based on your search criteria" in result[0]
+def test_handles_none_fields_gracefully():
+    company = {"matched_skills": None, "matched_job_titles": None, "industry": None}
+    ctx = _ctx()
+    reasons = generate_match_reasons(company, ctx)
+    assert isinstance(reasons, list)

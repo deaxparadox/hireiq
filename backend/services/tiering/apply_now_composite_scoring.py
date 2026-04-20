@@ -273,16 +273,18 @@ def _freshness_component(matching_jobs: List[Dict[str, Any]]) -> Tuple[float, bo
 def _skills_overlap_component(
     matching_jobs: List[Dict[str, Any]],
     user_skill_terms: Set[str],
-) -> Tuple[float, bool]:
+) -> Tuple[float, bool, Set[str]]:
     """User skills ∩ job extracted_skills (falls back to tags).
 
-    Returns (0.5, True) when no skill data exists on any job — treated as
+    Returns (0.5, True, set()) when no skill data exists on any job — treated as
     neutral rather than penalising companies that simply haven't been enriched.
+    Third return value = union of matched skill names across all jobs.
     """
     if not matching_jobs or not user_skill_terms:
-        return 0.5, True
+        return 0.5, True, set()
     best = 0
     any_data = False
+    all_matched: Set[str] = set()
     for job in matching_jobs:
         skills = {
             str(s).strip().lower()
@@ -291,16 +293,18 @@ def _skills_overlap_component(
         }
         if skills:
             any_data = True
-            best = max(best, len(user_skill_terms & skills))
+            overlap = user_skill_terms & skills
+            all_matched |= overlap
+            best = max(best, len(overlap))
     if not any_data:
-        return 0.5, True
+        return 0.5, True, set()
     if best >= SKILLS_BAND_FULL:
-        return SKILLS_SCORE_FULL, False
+        return SKILLS_SCORE_FULL, False, all_matched
     if best >= SKILLS_BAND_HIGH:
-        return SKILLS_SCORE_HIGH, False
+        return SKILLS_SCORE_HIGH, False, all_matched
     if best >= SKILLS_BAND_MID:
-        return SKILLS_SCORE_MID, False
-    return SKILLS_SCORE_ZERO, False
+        return SKILLS_SCORE_MID, False, all_matched
+    return SKILLS_SCORE_ZERO, False, all_matched
 
 
 # ── Deal breaker ────────────────────────────────────────────────────
@@ -448,7 +452,7 @@ def compute_apply_now_composite_score(
     r_score, r_null = _role_match_component(
         matching_jobs, profession_key, target_role, user_skill_terms, career_level
     )
-    sk_score, sk_null = _skills_overlap_component(matching_jobs, user_skill_terms)
+    sk_score, sk_null, matched_skill_set = _skills_overlap_component(matching_jobs, user_skill_terms)
 
     l_score, l_null = _location_match_component(
         company, matching_jobs, str(target_location), remote_preference
@@ -531,5 +535,6 @@ def compute_apply_now_composite_score(
         "weights": weights_dict,
         "preference_penalty_applied": preference_penalty_applied,
         "preference_penalty_reason": preference_penalty_reason,
+        "matched_skills": sorted(matched_skill_set)[:6],
     }
     return final, breakdown
