@@ -141,7 +141,16 @@
             "farm services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Farming",
+        "Ranching",
+        "Horticulture",
+        "Animal Feed Manufacturing",
+        "Dairy Product Manufacturing",
+        "Veterinary",
+        "Fisheries"
+      ]
     },
     "mining_quarrying_oil_gas": {
       "canonical_name": "Mining, Quarrying & Oil/Gas Extraction",
@@ -201,7 +210,12 @@
             "drilling services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Mining",
+        "Oil, Gas, and Mining",
+        "Oil and Gas"
+      ]
     },
     "utilities": {
       "canonical_name": "Energy & Utilities",
@@ -280,7 +294,10 @@
             "water systems"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Utilities"
+      ]
     },
     "construction": {
       "canonical_name": "Construction",
@@ -365,7 +382,14 @@
             "water treatment"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Construction",
+        "Building Construction",
+        "Building Materials",
+        "Highway, Street, and Bridge Construction",
+        "Civil Engineering"
+      ]
     },
     "manufacturing": {
       "canonical_name": "Manufacturing",
@@ -421,7 +445,10 @@
         "Textile Manufacturing",
         "Transportation Equipment Manufacturing",
         "Commercial and Service Industry Machinery Manufacturing",
-        "Commercial and Industrial Machinery Maintenance"
+        "Commercial and Industrial Machinery Maintenance",
+        "3D printing",
+        "nanotechnology",
+        "additive manufacturing"
       ],
       "subcategories": {
         "food_manufacturing": {
@@ -436,6 +463,9 @@
             "food manufacturing",
             "food",
             "food industry"
+          ],
+          "linkedin_labels": [
+            "Food Production"
           ]
         },
         "beverage_tobacco": {
@@ -669,6 +699,9 @@
             "vehicles",
             "transportation",
             "electric vehicles"
+          ],
+          "linkedin_labels": [
+            "Automotive"
           ]
         },
         "electric_vehicle_manufacturing": {
@@ -786,6 +819,9 @@
             "furniture",
             "fixtures",
             "home furnishings"
+          ],
+          "linkedin_labels": [
+            "Furniture"
           ]
         },
         "miscellaneous_manufacturing": {
@@ -849,6 +885,9 @@
             "medical devices",
             "drug discovery",
             "clinical trials"
+          ],
+          "linkedin_labels": [
+            "Biotechnology Research"
           ]
         },
         "food_tech": {
@@ -871,7 +910,52 @@
             "food innovation"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Manufacturing",
+        "Apparel Manufacturing",
+        "Appliances, Electrical, and Electronics Manufacturing",
+        "Audio and Video Equipment Manufacturing",
+        "Automation Machinery Manufacturing",
+        "Beverage Manufacturing",
+        "Chemical Manufacturing",
+        "Computers and Electronics Manufacturing",
+        "Defense and Space Manufacturing",
+        "Electrical Equipment Manufacturing",
+        "Fabricated Metal Products",
+        "Food and Beverage Manufacturing",
+        "Furniture and Home Furnishings Manufacturing",
+        "Glass Product Manufacturing",
+        "Glass, Ceramics and Concrete Manufacturing",
+        "Industrial Automation",
+        "Industrial Machinery Manufacturing",
+        "Machinery Manufacturing",
+        "Medical Equipment Manufacturing",
+        "Metal Treatments",
+        "Motor Vehicle Manufacturing",
+        "Motor Vehicle Parts Manufacturing",
+        "Nanotechnology Research",
+        "Packaging & Containers",
+        "Packaging and Containers Manufacturing",
+        "Paint, Coating, and Adhesive Manufacturing",
+        "Paper & Forest Products",
+        "Paper and Forest Product Manufacturing",
+        "Personal Care Product Manufacturing",
+        "Pharmaceutical Manufacturing",
+        "Plastics Manufacturing",
+        "Primary Metal Manufacturing",
+        "Renewable Energy Equipment Manufacturing",
+        "Renewable Energy Semiconductor Manufacturing",
+        "Semiconductor Manufacturing",
+        "Shipbuilding",
+        "Sporting Goods Manufacturing",
+        "Textile Manufacturing",
+        "Transportation Equipment Manufacturing",
+        "Commercial and Service Industry Machinery Manufacturing",
+        "Commercial and Industrial Machinery Maintenance",
+        "Aviation & Aerospace",
+        "Nanotechnology"
+      ]
     },
     "wholesale_trade": {
       "canonical_name": "Wholesale Trade",
@@ -934,7 +1018,17 @@
             "brokers"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Wholesale",
+        "Wholesale Appliances, Electrical, and Electronics",
+        "Wholesale Building Materials",
+        "Wholesale Import and Export",
+        "Wholesale Metals and Minerals",
+        "Wholesale Motor Vehicles and Parts",
+        "Consumer Goods",
+        "Import & Export"
+      ]
     },
     "retail_trade": {
       "canonical_name": "Retail Trade",
@@ -1120,7 +1214,20 @@
             "digital retail"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Retail",
+        "Retail Apparel and Fashion",
+        "Retail Appliances, Electrical, and Electronic Equipment",
+        "Retail Art Supplies",
+        "Retail Groceries",
+        "Retail Health and Personal Care Products",
+        "Retail Luxury Goods and Jewelry",
+        "Retail Motor Vehicles",
+        "Retail Office Equipment",
+        "Retail Pharmacies",
+        "Consumer Electronics"
+      ]
     },
     "transportation_warehousing": {
       "canonical_name": "Transportation & Warehousing",
@@ -1319,7 +1426,24 @@
             "car sharing"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Freight and Package Transportation",
+        "Ground Passenger Transportation",
+        "Maritime Transportation",
+        "Maritime",
+        "Rail Transportation",
+        "Truck Transportation",
+        "Urban Transit Services",
+        "Transportation, Logistics, Supply Chain and Storage",
+        "Transportation/Trucking/Railroad",
+        "Transportation Programs",
+        "Warehousing and Storage",
+        "Shuttles and Special Needs Transportation Services",
+        "Taxi and Limousine Services",
+        "Airlines and Aviation",
+        "Package/Freight Delivery"
+      ]
     },
     "information": {
       "canonical_name": "Information",
@@ -1384,6 +1508,9 @@
             "publishing",
             "media publishing",
             "content publishing"
+          ],
+          "linkedin_labels": [
+            "Newspaper Publishing"
           ]
         },
         "motion_picture": {
@@ -1555,9 +1682,31 @@
             "entertainment",
             "sound",
             "music platform"
+          ],
+          "linkedin_labels": [
+            "Entertainment"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "IT Services and IT Consulting",
+        "Information Services",
+        "Information Technology & Services",
+        "Software Development",
+        "Technology, Information and Internet",
+        "Technology, Information and Media",
+        "Business Intelligence Platforms",
+        "Computer Games",
+        "Internet Marketplace Platforms",
+        "Online Audio and Video Media",
+        "Social Networking Platforms",
+        "Telecommunications",
+        "Book and Periodical Publishing",
+        "Newspaper Publishing",
+        "Movies, Videos, and Sound",
+        "Broadcast Media Production and Distribution",
+        "Computer and Network Security"
+      ]
     },
     "finance_insurance": {
       "canonical_name": "Finance & Insurance",
@@ -1718,7 +1867,15 @@
             "investment funds"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Accounting",
+        "Banking",
+        "Capital Markets",
+        "Financial Services",
+        "Insurance",
+        "Investment Management"
+      ]
     },
     "real_estate": {
       "canonical_name": "Real Estate & Rental/Leasing",
@@ -1794,7 +1951,12 @@
             "construction technology"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Real Estate",
+        "Leasing Non-residential Real Estate",
+        "Leasing Residential Real Estate"
+      ]
     },
     "professional_scientific": {
       "canonical_name": "Professional, Scientific & Technical Services",
@@ -1888,6 +2050,9 @@
             "tax preparation",
             "bookkeeping",
             "auditing"
+          ],
+          "linkedin_labels": [
+            "Accounting"
           ]
         },
         "architectural_engineering": {
@@ -1901,6 +2066,10 @@
             "architecture",
             "engineering",
             "design services"
+          ],
+          "linkedin_labels": [
+            "Civil Engineering",
+            "Engineering Services"
           ]
         },
         "specialized_design": {
@@ -2100,6 +2269,9 @@
             "IT services",
             "software development",
             "systems design"
+          ],
+          "linkedin_labels": [
+            "IT Services and IT Consulting"
           ]
         },
         "management_consulting": {
@@ -2150,7 +2322,8 @@
             "martech",
             "marketing technology",
             "adtech",
-            "advertising technology"
+            "advertising technology",
+            "marketing automation"
           ]
         },
         "other_professional": {
@@ -2231,7 +2404,36 @@
             "deep learning"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Business Consulting and Services",
+        "Engineering Services",
+        "Architecture and Planning",
+        "Design",
+        "Design Services",
+        "Graphic Design",
+        "Law Practice",
+        "Legal Services",
+        "Marketing Services",
+        "Advertising Services",
+        "Professional Services",
+        "Professional Training and Coaching",
+        "Public Relations and Communications Services",
+        "Research",
+        "Research Services",
+        "Strategic Management Services",
+        "Translation and Localization",
+        "Outsourcing and Offshoring Consulting",
+        "Outsourcing/Offshoring",
+        "Mechanical Or Industrial Engineering",
+        "Veterinary Services",
+        "Events Services",
+        "Security and Investigations",
+        "International Trade and Development",
+        "Think Tanks",
+        "Human Resources",
+        "Market Research"
+      ]
     },
     "management_companies": {
       "canonical_name": "Management of Companies & Enterprises",
@@ -2261,7 +2463,11 @@
             "corporate management"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Holding Companies",
+        "Executive Offices"
+      ]
     },
     "administrative_support": {
       "canonical_name": "Administrative & Support Services",
@@ -2322,9 +2528,28 @@
             "waste management",
             "environmental services",
             "remediation"
+          ],
+          "linkedin_labels": [
+            "Environmental Services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Administrative and Support Services",
+        "Consumer Services",
+        "Facilities Services",
+        "Human Resources",
+        "Human Resources Services",
+        "Staffing and Recruiting",
+        "Security Guards and Patrol Services",
+        "Landscaping Services",
+        "Laundry and Drycleaning Services",
+        "Commercial and Industrial Equipment Rental",
+        "Waste Collection",
+        "Waste Treatment and Disposal",
+        "Vehicle Repair and Maintenance",
+        "Printing Services"
+      ]
     },
     "educational_services": {
       "canonical_name": "Educational Services",
@@ -2478,7 +2703,18 @@
             "skill development"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Education",
+        "Education Administration Programs",
+        "Education Management",
+        "E-Learning Providers",
+        "E-learning",
+        "Higher Education",
+        "Language Schools",
+        "Libraries",
+        "Primary and Secondary Education"
+      ]
     },
     "healthcare_social": {
       "canonical_name": "Health Care & Social Assistance",
@@ -2599,7 +2835,27 @@
             "digital therapeutics"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Biotechnology",
+        "Biotechnology Research",
+        "Dentists",
+        "Health and Human Services",
+        "Health, Wellness & Fitness",
+        "Home Health Care Services",
+        "Hospitals and Health Care",
+        "Medical Device",
+        "Medical Practices",
+        "Medical and Diagnostic Laboratories",
+        "Mental Health Care",
+        "Nursing Homes and Residential Care Facilities",
+        "Alternative Medicine",
+        "Individual and Family Services",
+        "Services for the Elderly and Disabled",
+        "Child Day Care Services",
+        "Wellness and Fitness Services",
+        "Public Health"
+      ]
     },
     "arts_entertainment": {
       "canonical_name": "Arts, Entertainment & Recreation",
@@ -2631,7 +2887,8 @@
         "Sporting Goods",
         "Sports Teams and Clubs",
         "Artists and Writers",
-        "Media Production"
+        "Media Production",
+        "sports tech"
       ],
       "subcategories": {
         "performing_arts": {
@@ -2677,6 +2934,9 @@
             "museums",
             "cultural institutions",
             "historical sites"
+          ],
+          "linkedin_labels": [
+            "Historical Sites"
           ]
         },
         "amusement_recreation": {
@@ -2692,7 +2952,27 @@
             "entertainment venues"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Arts & Crafts",
+        "Entertainment",
+        "Entertainment Providers",
+        "Fine Art",
+        "Museums",
+        "Museums, Historical Sites, and Zoos",
+        "Music",
+        "Musicians",
+        "Performing Arts",
+        "Performing Arts and Spectator Sports",
+        "Spectator Sports",
+        "Gambling Facilities and Casinos",
+        "Amusement Parks and Arcades",
+        "Recreational Facilities",
+        "Sporting Goods",
+        "Sports Teams and Clubs",
+        "Artists and Writers",
+        "Media Production"
+      ]
     },
     "accommodation_food": {
       "canonical_name": "Accommodation & Food Services",
@@ -2764,7 +3044,17 @@
             "hospitality tech"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Hospitality",
+        "Caterers",
+        "Food & Beverages",
+        "Food Production",
+        "Food and Beverage Services",
+        "Restaurants",
+        "Leisure, Travel & Tourism",
+        "Travel Arrangements"
+      ]
     },
     "other_services": {
       "canonical_name": "Other Services (except Public Administration)",
@@ -2830,7 +3120,11 @@
             "domestic services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Death Care Services",
+        "Personal Care Services"
+      ]
     },
     "public_administration": {
       "canonical_name": "Public Administration",
@@ -2934,6 +3228,9 @@
             "economic development",
             "regulatory agencies",
             "economic programs"
+          ],
+          "linkedin_labels": [
+            "Economic Programs"
           ]
         },
         "space_research": {
@@ -3003,7 +3300,27 @@
             "regional"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Government Administration",
+        "Government Relations",
+        "Government Relations Services",
+        "Administration of Justice",
+        "Air, Water, and Waste Program Management",
+        "Fire Protection",
+        "International Affairs",
+        "Military and International Affairs",
+        "Public Policy",
+        "Public Policy Offices",
+        "Public Safety",
+        "Political Organizations",
+        "Legislative Offices",
+        "Law Enforcement",
+        "Judiciary",
+        "Emergency Services",
+        "Armed Forces",
+        "International Trade and Development"
+      ]
     },
     "nonprofit_social": {
       "canonical_name": "Non-Profit & Social Impact",
@@ -3061,7 +3378,18 @@
             "impact investing"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Civic and Social Organizations",
+        "Community Development and Urban Planning",
+        "Community Services",
+        "Fundraising",
+        "Non-profit Organization Management",
+        "Non-profit Organizations",
+        "Philanthropic Fundraising Services",
+        "Philanthropy",
+        "Political Organizations"
+      ]
     },
     "creator_economy_digital": {
       "canonical_name": "Creator Economy & Digital Content",
@@ -3302,7 +3630,13 @@
             "EHS"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Renewable Energy Power Generation",
+        "Renewables & Environment",
+        "Services for Renewable Energy",
+        "Environmental Services"
+      ]
     },
     "mining_metals": {
       "canonical_name": "Mining & Metals",
@@ -3683,7 +4017,8 @@
         "lifestyle brands",
         "premium brands",
         "designer brands",
-        "Apparel & Fashion"
+        "Apparel & Fashion",
+        "fashion tech"
       ],
       "subcategories": {
         "luxury_brand": {
@@ -3736,7 +4071,10 @@
             "VIP management"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Apparel & Fashion"
+      ]
     },
     "hospitality_tourism": {
       "canonical_name": "Hospitality & Tourism",
@@ -4081,7 +4419,10 @@
             "religious fundraising"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Religious Institutions"
+      ]
     },
     "battery_energy_storage": {
       "canonical_name": "Battery Energy Storage",
@@ -4712,7 +5053,10 @@
             "live analytics"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Market Research"
+      ]
     },
     "international_trade": {
       "canonical_name": "International Trade & Global Commerce",
@@ -5057,7 +5401,6 @@
           "keywords": [
             "twitch",
             "streamer",
-            "gaming",
             "esports",
             "live streaming"
           ]
@@ -5123,7 +5466,8 @@
         "virtual reality",
         "augmented reality",
         "mixed reality",
-        "metaverse"
+        "metaverse",
+        "VR/AR"
       ],
       "subcategories": {
         "virtual_reality": {
@@ -6459,6 +6803,9 @@
       ],
       "keywords": [
         "cpg"
+      ],
+      "linkedin_labels": [
+        "Consumer Goods"
       ]
     },
     "fmcg": {
@@ -6498,7 +6845,10 @@
       "keywords": [
         "cybersec"
       ],
-      "maps_to": "cybersecurity"
+      "maps_to": "cybersecurity",
+      "linkedin_labels": [
+        "Computer and Network Security"
+      ]
     },
     "ot": {
       "canonical_name": "Operational Technology",
@@ -6623,6 +6973,9 @@
         "systems design",
         "custom programming",
         "IT consulting"
+      ],
+      "linkedin_labels": [
+        "IT Services and IT Consulting"
       ]
     },
     "automotive": {
@@ -6644,6 +6997,9 @@
         "motor vehicles",
         "car manufacturing",
         "automotive sector"
+      ],
+      "linkedin_labels": [
+        "Automotive"
       ]
     },
     "publishing": {
@@ -6660,6 +7016,9 @@
         "magazine publishing",
         "newspaper publishing",
         "digital publishing"
+      ],
+      "linkedin_labels": [
+        "Newspaper Publishing"
       ]
     },
     "architectural_engineering": {
@@ -6677,6 +7036,10 @@
         "engineering services",
         "structural engineering",
         "civil engineering"
+      ],
+      "linkedin_labels": [
+        "Civil Engineering",
+        "Engineering Services"
       ]
     },
     "clothing_accessories": {
