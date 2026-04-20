@@ -174,6 +174,23 @@ def _resolve_conflict(
     pre_str = str(pre_value).lower()
     llm_str = str(llm_value).lower()
 
+    # Rule 0: Ontology validation gate — an unmappable LLM value is useless
+    # downstream (cats=0 → Path A returns nothing). If pre-detection resolved
+    # in the ontology but LLM's value doesn't, pre-detection wins regardless
+    # of LLM confidence.
+    if field in ("target_industry", "target_role", "current_role"):
+        try:
+            from core.ontology_cache import get_ontology_cache
+            ontology = get_ontology_cache()
+            _ont_type = {"target_industry": "industry", "target_role": "profession", "current_role": "profession"}.get(field)
+            if _ont_type:
+                pre_canonical = ontology.lookup_term(pre_value, _ont_type)
+                llm_canonical = ontology.lookup_term(llm_value, _ont_type)
+                if pre_canonical and not llm_canonical:
+                    return pre_value, f"pre-detection '{pre_value}' (LLM value '{llm_value}' failed ontology resolution)"
+        except (ImportError, RuntimeError):
+            pass
+
     # Rule 1: High-confidence LLM overrides pre-detection
     if llm_confidence >= LLM_OVERRIDE_THRESHOLD:
         return llm_value, f"LLM override '{llm_value}' (confidence {llm_confidence:.2f} >= {LLM_OVERRIDE_THRESHOLD})"
@@ -207,8 +224,8 @@ def _resolve_conflict(
         ontology_type = ontology_type_map.get(field)
 
         if ontology_type:
-            pre_canonical = ontology.get_canonical_for_term(pre_value, ontology_type)
-            llm_canonical = ontology.get_canonical_for_term(llm_value, ontology_type)
+            pre_canonical = ontology.lookup_term(pre_value, ontology_type)
+            llm_canonical = ontology.lookup_term(llm_value, ontology_type)
 
             # Prefer value that has ontology match
             if pre_canonical and not llm_canonical:
@@ -216,8 +233,7 @@ def _resolve_conflict(
             if llm_canonical and not pre_canonical:
                 return llm_value, f"LLM '{llm_value}' (has ontology match)"
 
-    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
-        # TD1-2: Avoid blind exception handling; ontology lookup is best-effort.
+    except (ImportError, RuntimeError):
         pass
 
     # Rule 4: Default - prefer pre-detection (more specific pattern matching)
