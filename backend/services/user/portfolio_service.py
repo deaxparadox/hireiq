@@ -926,8 +926,8 @@ class PortfolioGeneratorService:
         1. Build headline (pure, no LLM)
         2. Fetch assessments (1 Supabase query)
         3. Build interview_profile (pure, no LLM)
-        4. Build skill_plan via GraphInsightsService.skill_gap() (no LLM)
-        5. Build transferable_industries via career_graph_service (no LLM)
+        4. Build career_intelligence via GraphInsightsService.skill_gap() (no LLM)
+        5. Build market_view via hiring_signals_service (companies + jobs tables)
         6. 1 LLM call for professional pitch
         7. Assemble response
 
@@ -990,10 +990,9 @@ class PortfolioGeneratorService:
             profile_data, assessment_data
         )
 
-        # 4. Skill plan via GraphInsightsService (legacy, kept for backward compat)
-        skill_plan = await self._build_skill_plan(profile_data, target_role, target_industry)
-
-        # 4a. Career intelligence (new 4-block layout)
+        # 4. Career intelligence (4-block layout replacing legacy skill_plan)
+        # skill_plan is no longer computed at runtime — career_intelligence supersedes it.
+        # The _build_skill_plan method is retained for existing unit tests.
         career_intelligence = await self._build_career_intelligence(
             profile_data, target_role, target_industry, assessment_data
         )
@@ -1145,7 +1144,7 @@ class PortfolioGeneratorService:
             ),
             interview_profile=interview_profile,
             interview_profile_hints=interview_profile_hints,
-            skill_plan=skill_plan,
+            skill_plan=None,
             career_intelligence=career_intelligence,
             transferable_industries=transferable_industries,
             market_view=market_view,
