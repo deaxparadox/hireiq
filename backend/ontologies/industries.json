@@ -653,6 +653,7 @@
         "automotive": {
           "canonical_name": "Transportation Equipment Manufacturing",
           "description": "Manufacturing of vehicles and transportation equipment",
+          "parent_industry": "manufacturing",
           "naics_codes": [
             "336"
           ],
@@ -1096,6 +1097,7 @@
         "ecommerce": {
           "canonical_name": "E-commerce & Online Retail",
           "description": "Online retail platforms, marketplaces, and digital commerce solutions",
+          "parent_industry": "retail_trade",
           "naics_codes": [
             "454110",
             "518210"
@@ -1891,6 +1893,7 @@
         "architectural_engineering": {
           "canonical_name": "Architectural, Engineering & Related Services",
           "description": "Architecture, engineering, and design services",
+          "parent_industry": "construction",
           "naics_codes": [
             "5413"
           ],
@@ -2089,6 +2092,7 @@
         "computer_systems": {
           "canonical_name": "Computer Systems Design & Related Services",
           "description": "Custom computer programming and systems design",
+          "parent_industry": "information",
           "naics_codes": [
             "5415"
           ],
@@ -2140,6 +2144,7 @@
           "synonyms": [
             "advertising",
             "marketing",
+            "digital marketing",
             "public relations",
             "PR",
             "martech",
@@ -4479,6 +4484,7 @@
         "iot_digital_integration": {
           "canonical_name": "IoT & Connected Systems Integration",
           "description": "Internet of Things integration, smart systems, and connected device management",
+          "parent_industry": "information",
           "naics_codes": [
             "541511",
             "541330"
@@ -4578,7 +4584,6 @@
           ],
           "keywords": [
             "Python",
-            "R",
             "machine learning models",
             "predictive modeling",
             "statistical analysis"
@@ -4890,6 +4895,7 @@
     "web3_blockchain": {
       "canonical_name": "Web3 & Blockchain Technology",
       "description": "Blockchain technology, cryptocurrency, DeFi, NFTs, and decentralized applications",
+      "parent_industry": "information",
       "naics_codes": [
         "541511",
         "522320"
@@ -5413,6 +5419,7 @@
     "space_aerospace": {
       "canonical_name": "Space Technology & Aerospace",
       "description": "Commercial space, satellites, launch services, and aerospace technology",
+      "parent_industry": "manufacturing",
       "naics_codes": [
         "336411",
         "541715"
@@ -5731,6 +5738,7 @@
     "mental_health_tech": {
       "canonical_name": "Mental Health Technology",
       "description": "Digital mental health, teletherapy, and mental wellness technology",
+      "parent_industry": "healthcare_social",
       "naics_codes": [
         "621330",
         "541511"
@@ -5946,6 +5954,7 @@
         "regtech": {
           "canonical_name": "RegTech & Compliance Technology",
           "description": "Regulatory technology and compliance automation",
+          "parent_industry": "finance_insurance",
           "naics_codes": [
             "541511",
             "541219"
@@ -6246,6 +6255,8 @@
     },
     "cleantech": {
       "canonical_name": "Clean Technology",
+      "description": "Technologies focused on environmental sustainability",
+      "parent_industry": "utilities",
       "synonyms": [
         "cleantech",
         "clean tech",
@@ -6253,8 +6264,7 @@
         "green tech",
         "climate tech",
         "sustainability tech"
-      ],
-      "description": "Technologies focused on environmental sustainability"
+      ]
     },
     "agritech": {
       "canonical_name": "Agricultural Technology",
@@ -6466,6 +6476,7 @@
     "scm": {
       "canonical_name": "Supply Chain Management",
       "description": "Supply chain management and logistics optimization",
+      "parent_industry": "transportation_warehousing",
       "synonyms": [
         "scm",
         "supply chain management",
