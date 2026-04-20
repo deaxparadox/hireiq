@@ -25,11 +25,11 @@ export default function HeroSection({ isAuthenticated }: { isAuthenticated: bool
           It will target the right-fit companies and the people who can hire you.
         </p>
         <div className="flex gap-3.5 justify-center flex-wrap">
-          <Link href="/app" className="landing-btn-outline">
+          <Link href="/app/chat" className="landing-btn-outline">
             Explore Matches
           </Link>
           <Link
-            href={isAuthenticated ? '/app' : '/auth/signup'}
+            href={isAuthenticated ? '/app/matches' : '/auth/signup'}
             className="landing-btn-primary"
           >
             Personalise My Path
