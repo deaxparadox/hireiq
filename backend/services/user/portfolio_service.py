@@ -689,6 +689,53 @@ def _is_certification(name: str) -> bool:
     return any(pat in name_lower for pat in CERT_PATTERNS)
 
 
+_EXCLUDED_SKILL_CATEGORIES = frozenset({"hr", "soft_skills", "certifications"})
+_EXCLUDED_SKILL_TYPES = frozenset({"soft", "certification"})
+
+_CATEGORY_DISPLAY = {
+    "software_development": "Software Engineering",
+    "data_analytics": "Data & Analytics",
+    "artificial_intelligence": "AI & Machine Learning",
+    "cloud_infrastructure": "Cloud & Infrastructure",
+    "engineering": "Engineering",
+    "science": "Science",
+    "finance_accounting": "Finance",
+    "design_creative": "Design",
+    "business_management": "Business",
+    "domain_specific": "Domain Knowledge",
+}
+
+
+def _is_hard_skill_gap(name: str) -> bool:
+    """Return True if the skill is a genuine hard-skill gap (not HR/soft/cert)."""
+    if _is_certification(name):
+        return False
+    try:
+        from core.ontology_cache import get_ontology_cache
+        hit = get_ontology_cache().lookup_term(name, "skill")
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        return True
+    if not hit:
+        return True
+    if hit.get("category") in _EXCLUDED_SKILL_CATEGORIES:
+        return False
+    if hit.get("skill_type") in _EXCLUDED_SKILL_TYPES:
+        return False
+    return True
+
+
+def _skill_category_label(skill_name: str) -> Optional[str]:
+    """Look up the display label for a skill's ontology category."""
+    try:
+        from core.ontology_cache import get_ontology_cache
+        hit = get_ontology_cache().lookup_term(skill_name, "skill")
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        return None
+    if not hit:
+        return None
+    return _CATEGORY_DISPLAY.get(hit.get("category", ""))
+
+
 def _why_it_matters(skill_name: str, target_role: str) -> str:
     """Return a 1-sentence explanation of why a skill matters. Pure function.
 
@@ -699,6 +746,9 @@ def _why_it_matters(skill_name: str, target_role: str) -> str:
         k_normalized = k.replace(" ", "").replace("-", "")
         if k_normalized in key or key in k_normalized:
             return v
+    cat_label = _skill_category_label(skill_name)
+    if cat_label:
+        return f"Core {cat_label} competency for {target_role} roles."
     return f"Frequently required for {target_role} positions."
 
 
@@ -1190,14 +1240,23 @@ class PortfolioGeneratorService:
                     seen_names.add(name_lower)
                     unique_skills.append(item)
 
-            # Filter out certifications
-            unique_skills = [s for s in unique_skills if not _is_certification(s.get("name", ""))]
+            # Filter out soft skills, HR, and certifications
+            unique_skills = [s for s in unique_skills if _is_hard_skill_gap(s.get("name", ""))]
 
-            # Build skill gap items from top 5 (after dedup + cert filter)
+            # Detect transition type once for reason text
+            current_role = profile_data.get("current_role")
+            transition_type = _detect_career_transition(current_role, target_role)
+
+            # Build skill gap items from top 5 (after dedup + filter)
             hard_skill_gaps: List[SkillGapItem] = []
             for item in unique_skills[:5]:
                 skill_name = item.get("name", item.get("skill_id", "Unknown"))
-                reason = f"Key requirement for {target_role} roles"
+                if transition_type == "pivot":
+                    reason = f"Bridges your background into {target_role} requirements"
+                elif transition_type == "lateral":
+                    reason = f"Deepens expertise for {target_role} progression"
+                else:
+                    reason = f"Key requirement for {target_role} roles"
                 if target_industry:
                     reason += f" in {target_industry}"
                 reason += "."
