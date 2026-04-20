@@ -77,6 +77,7 @@ export default function OpportunityCardHeader({
       tier_reason: company.tier_reason,              // Tooltip: "1 job using Python, Node.js"
       role_match_job_count: company.role_match_job_count,   // Tier A: "15 role matches"
       skills_match_job_count: company.skills_match_job_count, // Tier B: "1 skill match"
+      tier_c_fallback: company.tier_c_fallback,
     };
 
     // Check if we have tier data

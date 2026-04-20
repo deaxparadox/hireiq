@@ -582,3 +582,118 @@ class TestBuildCompanyResult:
         assert result["tier"] == "C"
         assert "match_quality" not in result
         assert result["is_verified"] is False
+
+
+class TestTierCFallback:
+    """When Apply Now filter drops ALL companies, Tier C fallback returns results."""
+
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_zero_matches_returns_tier_c_fallback(self, mock_supa):
+        """6 companies, 0 job matches → returns up to 5 Tier C fallback."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        # 6 companies, each with jobs that don't match the role
+        jobs = [
+            _job(id=f"j{i}", company_id=f"c{i}", title="Marketing Manager")
+            for i in range(6)
+        ]
+        mock_client = _mock_supabase(jobs=jobs)
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [
+            _company(id=f"c{i}", name=f"Co{i}", location="Amsterdam, Netherlands")
+            for i in range(6)
+        ]
+
+        with patch(_CLASSIFY_PATCH, return_value=(MatchClass.NONE, "")), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(
+                mode="chat",
+                role=_tagged("Software Engineer"),
+                location=_tagged("Amsterdam, Netherlands"),
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert len(result.companies) > 0
+        assert len(result.companies) <= 5
+        assert result.metadata.get("tier_c_fallback") is True
+        for c in result.companies:
+            assert c.get("tier_c_fallback") is True
+            assert c.get("has_matching_jobs") is False
+
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_tier_a_exists_no_fallback(self, mock_supa):
+        """When Tier A matches exist, no Tier C fallback is used."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        jobs = [
+            _job(id="j1", company_id="c1", title="Staffing Consultant"),
+            _job(id="j2", company_id="c2", title="Marketing Manager"),
+        ]
+        mock_client = _mock_supabase(jobs=jobs)
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [
+            _company(id="c1", name="StaffingCo"),
+            _company(id="c2", name="OtherCo"),
+        ]
+
+        def classify_side(job, target_role, user_skills, thread_id="test"):
+            if job.get("company_id") == "c1":
+                return (MatchClass.ROLE, "Matches Staffing Consultant")
+            return (MatchClass.NONE, "")
+
+        with patch(_CLASSIFY_PATCH, side_effect=classify_side), \
+             patch(_COMPOSITE_PATCH, return_value=(70, {"role_match": 0.7})), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(
+                mode="chat",
+                industry=_tagged("Staffing"),
+                location=_tagged("Netherlands"),
+            )
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert result.metadata.get("tier_c_fallback") is False
+        # Only StaffingCo (Tier A) should be in results
+        names = [c["name"] for c in result.companies]
+        assert "StaffingCo" in names
+
+    @pytest.mark.asyncio
+    @patch(_SUPABASE_PATCH)
+    async def test_fallback_caps_at_5(self, mock_supa):
+        """Tier C fallback returns at most 5 companies."""
+        from services.tiering.company_tiering_service import MatchClass
+
+        jobs = [
+            _job(id=f"j{i}", company_id=f"c{i}", title="Accountant")
+            for i in range(8)
+        ]
+        mock_client = _mock_supabase(jobs=jobs)
+        mock_supa.return_value = (mock_client, None)
+
+        companies = [_company(id=f"c{i}", name=f"Co{i}") for i in range(8)]
+
+        with patch(_CLASSIFY_PATCH, return_value=(MatchClass.NONE, "")), \
+             patch(_FACT_FILTER_PATCH) as MockFilter:
+            MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
+                "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
+                "stats": {"total": len(jobs_arg), "kept": len(jobs_arg), "removed": 0, "flagged": 0},
+            }
+
+            ctx = _ctx(mode="chat", role=_tagged("Software Engineer"))
+            result = await rank_and_filter(ctx, companies, limit=10)
+
+        assert len(result.companies) == 5
+        assert result.metadata.get("tier_c_fallback") is True
