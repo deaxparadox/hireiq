@@ -4526,6 +4526,7 @@
     },
     "data_analytics": {
       "canonical_name": "Data Analytics & Business Intelligence",
+      "parent_industry": "information",
       "description": "Companies providing data analysis and business intelligence solutions",
       "synonyms": [
         "data analytics",
@@ -4721,8 +4722,7 @@
         "international trade",
         "import",
         "export",
-        "global commerce",
-        "logistics"
+        "global commerce"
       ],
       "subcategories": {
         "import_export_services": {
@@ -5117,10 +5117,7 @@
         "virtual reality",
         "augmented reality",
         "mixed reality",
-        "metaverse",
-        "software",
-        "platform",
-        "api"
+        "metaverse"
       ],
       "subcategories": {
         "virtual_reality": {
@@ -5297,6 +5294,7 @@
     },
     "artificial_intelligence": {
       "canonical_name": "Artificial Intelligence & Machine Learning",
+      "parent_industry": "information",
       "description": "AI/ML development, automation, robotics, and intelligent systems",
       "naics_codes": [
         "541511",
@@ -5510,10 +5508,7 @@
         "quantum tech",
         "quantum information",
         "qubits",
-        "quantum",
-        "software",
-        "platform",
-        "api"
+        "quantum"
       ],
       "growth_trend": "emerging",
       "subcategories": {
@@ -5750,10 +5745,7 @@
         "teletherapy",
         "mental wellness",
         "Mental Health Care",
-        "mental health care",
-        "software",
-        "platform",
-        "api"
+        "mental health care"
       ],
       "growth_trend": "high_growth",
       "subcategories": {
@@ -5910,10 +5902,7 @@
         "govtech",
         "smart cities",
         "civic tech",
-        "public sector technology",
-        "software",
-        "platform",
-        "api"
+        "public sector technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -5991,10 +5980,7 @@
         "defense tech",
         "military technology",
         "national security",
-        "dual-use technology",
-        "software",
-        "platform",
-        "api"
+        "dual-use technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -6074,10 +6060,7 @@
         "pet tech",
         "animal tech",
         "veterinary tech",
-        "pet care technology",
-        "software",
-        "platform",
-        "api"
+        "pet care technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -6151,10 +6134,7 @@
       "synonyms": [
         "sleep tech",
         "sleep wellness",
-        "rest technology",
-        "software",
-        "platform",
-        "api"
+        "rest technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -6225,10 +6205,7 @@
         "unicorn",
         "unicorns",
         "growth stage",
-        "early stage",
-        "software",
-        "platform",
-        "api"
+        "early stage"
       ],
       "keywords": [
         "startup",
@@ -6275,10 +6252,7 @@
         "greentech",
         "green tech",
         "climate tech",
-        "sustainability tech",
-        "software",
-        "platform",
-        "api"
+        "sustainability tech"
       ],
       "description": "Technologies focused on environmental sustainability"
     },
@@ -6291,9 +6265,6 @@
         "farming tech",
         "foodtech",
         "food tech",
-        "software",
-        "platform",
-        "api",
         "agriculture technology"
       ],
       "description": "Technology for agriculture and food production"

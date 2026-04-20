@@ -2319,13 +2319,9 @@ class OntologyCache:
         """
         Get DB-matchable terms for an ontology key.
 
-        Returns ONLY canonical names that could appear in DB labels.
-        NO synonyms, NO .title() transformations.
-
         For industries:
-          - Matched entry canonical name
-          - Subcategory canonicals (if this is a parent entry)
-          - Parent canonical (if this is a subcategory)
+          - LinkedIn labels from INDUSTRY_KEY_TO_LINKEDIN_LABELS reverse index (primary)
+          - NAICS canonical name + subcategory/parent canonicals (secondary)
 
         For locations (Phase 2):
           - database_locations from the entry (e.g., ["Amsterdam, Netherlands", ...])
@@ -2338,27 +2334,34 @@ class OntologyCache:
             limit: Max terms to return (default 15)
 
         Returns:
-            List of canonical names, e.g., ["Finance & Insurance", "Financial Technology", ...]
-
-        Note (documented limitation):
-            Only matches DB labels present as canonicals (parent/subcategories).
-            No synonym-based label expansion. "Investment Banking" won't be found
-            via "banking" unless it's an ontology canonical.
+            List of DB-matchable labels, LinkedIn labels first, NAICS canonicals last.
         """
         terms = []
 
         if taxonomy_type == "industry":
+            # 1. LinkedIn labels from reverse index (these match actual DB values)
+            try:
+                from services.search.ontology_translator import INDUSTRY_KEY_TO_LINKEDIN_LABELS
+            except ImportError:
+                INDUSTRY_KEY_TO_LINKEDIN_LABELS = {}
+
+            linkedin_labels = INDUSTRY_KEY_TO_LINKEDIN_LABELS.get(key, [])
+            terms.extend(linkedin_labels)
+
+            # 2. Also include parent's LinkedIn labels (for subcategories/themes)
             entry, parent_entry = self._find_industry_entry_with_parent(key)
             if entry:
-                # 1. Matched entry canonical
+                parent_key = entry.get('parent_industry')
+                if parent_key and INDUSTRY_KEY_TO_LINKEDIN_LABELS:
+                    parent_linkedin = INDUSTRY_KEY_TO_LINKEDIN_LABELS.get(parent_key, [])
+                    terms.extend(parent_linkedin)
+
+                # 3. NAICS canonicals (secondary, for completeness)
                 canonical = entry.get("canonical_name")
                 if canonical:
                     terms.append(canonical)
 
-                # 2. If this is a parent, add subcategory canonicals
-                # Since taxonomy is flattened, find all entries with parent_industry == key
                 if not entry.get('parent_industry'):
-                    # This is a top-level entry - find children
                     industries = self.industry_taxonomy.get('industries', {})
                     for child_key, child_entry in industries.items():
                         if child_entry.get('parent_industry') == key:
@@ -2366,13 +2369,10 @@ class OntologyCache:
                             if child_canonical:
                                 terms.append(child_canonical)
 
-                # 3. If this is a subcategory, add parent canonical
                 if parent_entry:
                     parent_canonical = parent_entry.get("canonical_name")
                     if parent_canonical:
                         terms.append(parent_canonical)
-
-                # NO SYNONYMS - they're for normalization, not DB search
 
         elif taxonomy_type == "profession":
             professions = self.profession_taxonomy.get('professions', {})

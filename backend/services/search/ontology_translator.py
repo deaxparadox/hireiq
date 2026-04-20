@@ -282,7 +282,7 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Technology, Information and Internet": "information",
     "Technology, Information and Media": "information",
     "Business Intelligence Platforms": "information",
-    "Computer and Network Security": "information",
+    "Computer and Network Security": "cybersec",
     "Computer Games": "information",
     "Internet Marketplace Platforms": "information",
     "Online Audio and Video Media": "information",
@@ -309,7 +309,7 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Graphic Design": "professional_services",
     "Law Practice": "professional_services",
     "Legal Services": "professional_services",
-    "Market Research": "professional_services",
+    "Market Research": "data_analytics",
     "Marketing Services": "professional_services",
     "Advertising Services": "professional_services",
     "Professional Services": "professional_services",
@@ -333,7 +333,7 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Human Resources Services": "administrative_support",
     "Staffing and Recruiting": "administrative_support",
     "Security Guards and Patrol Services": "administrative_support",
-    "Security and Investigations": "administrative_support",
+    "Security and Investigations": "professional_services",
     "Landscaping Services": "administrative_support",
     "Laundry and Drycleaning Services": "administrative_support",
     "Commercial and Industrial Equipment Rental": "administrative_support",
@@ -403,7 +403,7 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Air, Water, and Waste Program Management": "public_administration",
     "Fire Protection": "public_administration",
     "International Affairs": "public_administration",
-    "International Trade and Development": "public_administration",
+    "International Trade and Development": "professional_services",
     "Military and International Affairs": "public_administration",
     "Public Policy": "public_administration",
     "Public Policy Offices": "public_administration",
@@ -416,8 +416,8 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Non-profit Organizations": "nonprofit_social",
     "Philanthropic Fundraising Services": "nonprofit_social",
     "Philanthropy": "nonprofit_social",
-    "Political Organizations": "nonprofit_social",
-    "Think Tanks": "nonprofit_social",
+    "Political Organizations": "public_administration",
+    "Think Tanks": "professional_services",
     "Religious Institutions": "religious_cultural",
     "Renewable Energy Power Generation": "energy_oil_gas",
     "Renewables & Environment": "energy_oil_gas",
@@ -426,7 +426,21 @@ LINKEDIN_TO_INDUSTRY_KEY: Dict[str, str] = {
     "Apparel & Fashion": "fashion_luxury",
     "Airlines and Aviation": "transportation_warehousing",
     "Aviation & Aerospace": "manufacturing",
+    "Veterinary": "agriculture_forestry_fishing",
+    "Package/Freight Delivery": "transportation_warehousing",
+    "Nanotechnology": "manufacturing",
+    "Legislative Offices": "public_administration",
+    "Law Enforcement": "public_administration",
+    "Judiciary": "public_administration",
+    "Fisheries": "agriculture_forestry_fishing",
+    "Emergency Services": "public_administration",
 }
+
+# Reverse index: ontology key → list of LinkedIn labels (for DB ILIKE matching).
+# Built automatically from LINKEDIN_TO_INDUSTRY_KEY at module load time.
+INDUSTRY_KEY_TO_LINKEDIN_LABELS: Dict[str, List[str]] = {}
+for _label, _key in LINKEDIN_TO_INDUSTRY_KEY.items():
+    INDUSTRY_KEY_TO_LINKEDIN_LABELS.setdefault(_key, []).append(_label)
 
 
 def resolve_industry_key(linkedin_industry: Optional[str]) -> Optional[str]:
