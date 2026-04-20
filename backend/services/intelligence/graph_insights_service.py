@@ -245,6 +245,11 @@ class GraphInsightsService:
             key=lambda x: x["weight"],
             reverse=True,
         )
+        matched_skills = sorted(
+            [required[k] for k in matched],
+            key=lambda x: x["weight"],
+            reverse=True,
+        )
 
         total = len(required)
         match_pct = round((len(matched) / total) * 100, 1) if total > 0 else 0.0
@@ -252,6 +257,7 @@ class GraphInsightsService:
         return {
             "target_role": target_role_key,
             "missing_skills": missing_skills,
+            "matched_skills": matched_skills,
             "match_pct": match_pct,
         }
 

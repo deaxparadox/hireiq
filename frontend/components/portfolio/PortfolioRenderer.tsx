@@ -83,6 +83,47 @@ interface SkillPlan {
   external_sources?: string[] | null;
 }
 
+interface TransferableStrength {
+  skill: string;
+  category: string | null;
+  weight: number;
+  verified: boolean;
+}
+
+interface CriticalGap {
+  skill: string;
+  weight: number;
+  why_it_matters: string;
+  suggested_providers: string[];
+}
+
+interface ProofGap {
+  skill: string;
+  weight: number;
+  adjacent_skill: string;
+  evidence_hint: string;
+}
+
+interface NextMove {
+  timeframe: string;
+  action_type: string;
+  action: string;
+  target_skill: string;
+}
+
+interface CareerIntelligence {
+  target_role: string;
+  current_role: string | null;
+  readiness_pct: number;
+  readiness_label: string;
+  transition_type: string | null;
+  has_assessment: boolean;
+  transferable_strengths: TransferableStrength[];
+  critical_gaps: CriticalGap[];
+  proof_gaps: ProofGap[];
+  next_moves: NextMove[];
+}
+
 interface IndustryFit {
   industry: string;
   reason: string;
@@ -125,6 +166,7 @@ interface PersonaSummaryResponse {
   interview_profile: InterviewProfile | null;
   interview_profile_hints?: InterviewProfileHint[] | null;
   skill_plan: SkillPlan | null;
+  career_intelligence: CareerIntelligence | null;
   transferable_industries: TransferableIndustries | null;
   market_view?: MarketView | null;
   metadata: PersonaMetadata;
@@ -204,7 +246,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [lastProfileHash, setLastProfileHash] = useState<string>('');
   const [hasTriggered, setHasTriggered] = useState(false);
-  const [showAllGaps, setShowAllGaps] = useState(false);
 
   const generateProfileHash = (profile: Record<string, unknown>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
@@ -345,7 +386,6 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     setPersonaData(null);
     setError(null);
     setLastProfileHash('');
-    setShowAllGaps(false);
     generatePortfolio(true);
   };
 
@@ -487,11 +527,8 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // SUCCESS STATE — 3-block persona layout
   // ═══════════════════════════════════════════════════════════════════════
 
-  const { persona, interview_profile, skill_plan, transferable_industries, market_view, metadata } = personaData;
+  const { persona, interview_profile, career_intelligence, transferable_industries, market_view, metadata } = personaData;
 
-  const visibleGaps = skill_plan
-    ? (showAllGaps ? skill_plan.hard_skill_gaps : skill_plan.hard_skill_gaps.slice(0, 3))
-    : [];
 
   return (
     <div className="portfolio-container">
@@ -616,7 +653,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 {personaData.interview_profile_hints && personaData.interview_profile_hints.length > 0 && (
                   <div>
                     <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                      Tips{skill_plan?.target_role ? ` for ${skill_plan.target_role}` : ''}:
+                      Tips{career_intelligence?.target_role ? ` for ${career_intelligence.target_role}` : ''}:
                     </p>
                     <ul className="space-y-2">
                       {personaData.interview_profile_hints.map((hint, i) => (
@@ -643,44 +680,67 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 </IconBadge>
               }
               title="Career intelligence"
-              subtitle="Skill gaps and quick, actionable next steps."
+              subtitle={career_intelligence?.transition_type === 'pivot'
+                ? `Your path from ${career_intelligence.current_role || 'current role'} → ${career_intelligence.target_role}`
+                : "Skill gaps, strengths, and actionable next steps."
+              }
             />
 
-            {skill_plan ? (
-              <div>
-                {skill_plan.hard_skill_gaps.length > 0 ? (
-                  <div className="space-y-3">
-                    {visibleGaps.map((gap, i) => (
-                      <div
-                        key={i}
-                        className="rounded-xl border border-border bg-surface-hover p-4"
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className="shrink-0 h-7 w-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center text-[12px] font-bold">
+            {career_intelligence ? (
+              <div className="space-y-4">
+                {/* Readiness badge */}
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1">
+                    <span className="text-[12px] font-semibold text-primary">
+                      {Math.round(career_intelligence.readiness_pct)}% readiness
+                    </span>
+                  </div>
+                  <span className="text-[12px] text-muted-foreground">
+                    {career_intelligence.readiness_label}
+                  </span>
+                </div>
+
+                {/* Block 1: Transferable Strengths */}
+                {career_intelligence.transferable_strengths.length > 0 && (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                    <p className="text-[12px] font-semibold text-emerald-800 mb-2">
+                      Transferable strengths
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {career_intelligence.transferable_strengths.map((s, i) => (
+                        <span
+                          key={i}
+                          className="inline-flex items-center gap-1 text-[12px] bg-emerald-100 text-emerald-900 px-2.5 py-1 rounded-full border border-emerald-200"
+                        >
+                          {s.skill}
+                          {s.category && (
+                            <span className="text-[10px] text-emerald-600">({s.category})</span>
+                          )}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Block 2: Critical Gaps */}
+                {career_intelligence.critical_gaps.length > 0 && (
+                  <div className="rounded-xl border border-red-200 bg-red-50/60 p-4">
+                    <p className="text-[12px] font-semibold text-red-800 mb-2">
+                      Critical gaps
+                    </p>
+                    <div className="space-y-2.5">
+                      {career_intelligence.critical_gaps.map((gap, i) => (
+                        <div key={i} className="flex items-start gap-2.5">
+                          <div className="shrink-0 h-5 w-5 rounded bg-red-200 text-red-800 flex items-center justify-center text-[11px] font-bold mt-0.5">
                             {i + 1}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="font-semibold text-[13.5px] text-foreground">
-                              <span className="bg-primary/10 text-primary px-2 py-0.5 rounded-md">
-                                {gap.skill}
-                              </span>
-                            </p>
-                            {gap.why_it_matters && (
-                              <p className="text-[12.5px] text-secondary-foreground mt-1 leading-relaxed">
-                                <span className="inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground mr-2">
-                                  Why it matters
-                                </span>
-                                <span className="font-medium">{gap.why_it_matters}</span>
-                              </p>
-                            )}
-                            <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">
-                              <span className="inline-flex items-center rounded-full border border-border bg-card px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground mr-2">
-                                Reason
-                              </span>
-                              {gap.reason}
+                            <p className="text-[13px] font-semibold text-foreground">{gap.skill}</p>
+                            <p className="text-[12px] text-secondary-foreground mt-0.5 leading-relaxed">
+                              {gap.why_it_matters}
                             </p>
                             {gap.suggested_providers.length > 0 && (
-                              <div className="flex flex-wrap items-center gap-2 mt-3">
+                              <div className="flex flex-wrap gap-1.5 mt-2">
                                 {gap.suggested_providers.map((p, j) => {
                                   const baseUrl = PROVIDER_URLS[p];
                                   const url = baseUrl ? `${baseUrl}${encodeURIComponent(gap.skill)}` : null;
@@ -690,15 +750,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                                       href={url}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-[12px] bg-card border border-border text-secondary-foreground px-2.5 py-1 rounded-full hover:border-primary hover:text-primary transition-colors"
+                                      className="text-[11px] bg-white border border-red-200 text-red-700 px-2 py-0.5 rounded-full hover:border-primary hover:text-primary transition-colors"
                                     >
                                       {p}
                                     </a>
                                   ) : (
-                                    <span
-                                      key={j}
-                                      className="text-[12px] bg-card border border-border text-secondary-foreground px-2.5 py-1 rounded-full"
-                                    >
+                                    <span key={j} className="text-[11px] bg-white border border-red-200 text-red-700 px-2 py-0.5 rounded-full">
                                       {p}
                                     </span>
                                   );
@@ -707,20 +764,55 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                             )}
                           </div>
                         </div>
-                      </div>
-                    ))}
-
-                    {skill_plan.hard_skill_gaps.length > 3 && !showAllGaps && (
-                      <Button
-                        variant="link"
-                        onClick={() => setShowAllGaps(true)}
-                        className="text-[12.5px] font-semibold text-primary mt-1 cursor-pointer hover:underline h-auto p-0"
-                      >
-                        Show {skill_plan.hard_skill_gaps.length - 3} more gaps
-                      </Button>
-                    )}
+                      ))}
+                    </div>
                   </div>
-                ) : (
+                )}
+
+                {/* Block 3: Proof Gaps */}
+                {career_intelligence.proof_gaps.length > 0 && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                    <p className="text-[12px] font-semibold text-amber-800 mb-2">
+                      Proof gaps
+                    </p>
+                    <div className="space-y-2">
+                      {career_intelligence.proof_gaps.map((pg, i) => (
+                        <div key={i} className="text-[12.5px] text-secondary-foreground">
+                          <span className="font-semibold text-foreground">{pg.skill}</span>
+                          <span className="mx-1.5 text-amber-500">&larr;</span>
+                          <span className="text-amber-700">{pg.adjacent_skill}</span>
+                          <p className="text-[11.5px] text-muted-foreground mt-0.5 leading-relaxed">
+                            {pg.evidence_hint}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Block 4: Next Moves */}
+                {career_intelligence.next_moves.length > 0 && (
+                  <div className="rounded-xl border border-blue-200 bg-blue-50/60 p-4">
+                    <p className="text-[12px] font-semibold text-blue-800 mb-2">
+                      Next moves
+                    </p>
+                    <div className="space-y-2">
+                      {career_intelligence.next_moves.map((move, i) => (
+                        <div key={i} className="flex items-start gap-2.5">
+                          <span className="shrink-0 text-[11px] font-bold text-blue-600 bg-blue-100 px-2 py-0.5 rounded mt-0.5">
+                            {move.timeframe}
+                          </span>
+                          <span className="text-[12.5px] text-secondary-foreground leading-relaxed">
+                            {move.action}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* No gaps at all — great match */}
+                {career_intelligence.critical_gaps.length === 0 && career_intelligence.proof_gaps.length === 0 && (
                   <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-[13px] text-emerald-900">
                     <span className="font-semibold">Great match.</span> No critical skill gaps identified.
                   </div>
@@ -728,7 +820,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
             ) : (
               <div className="rounded-xl border border-border bg-surface-hover p-4 text-[13px] text-secondary-foreground">
-                Add a target role to your profile to see skill gap analysis.
+                Add a target role to your profile to see career intelligence.
               </div>
             )}
           </div>

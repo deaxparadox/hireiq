@@ -71,6 +71,48 @@ class SkillPlan(BaseModel):
     external_demand_level: Optional[str] = None  # Stub: "high" / "medium" / "low" / null
     external_sources: Optional[List[str]] = None  # Stub: ["ESCO", "EMSI"] / null
 
+class TransferableStrength(BaseModel):
+    """A user skill that matches the target role's requirements"""
+    skill: str
+    category: Optional[str] = None         # e.g. "Engineering", "Data & Analytics"
+    weight: float                          # KG edge weight (relevance to target)
+    verified: bool = False                 # True if assessment technical_depth >= 0.7
+
+class CriticalGap(BaseModel):
+    """Must-have skill with no current evidence (no adjacent skill in same category)"""
+    skill: str
+    weight: float
+    why_it_matters: str                    # Skill-specific explanation
+    suggested_providers: List[str]
+
+class ProofGap(BaseModel):
+    """Missing skill where user has adjacent evidence in same ontology category"""
+    skill: str
+    weight: float
+    adjacent_skill: str                    # User's existing skill in same category
+    evidence_hint: str                     # e.g. "Your Python experience suggests familiarity"
+
+class NextMove(BaseModel):
+    """A single action in the 30/60/90 day plan"""
+    timeframe: str                         # "30 days" | "60 days" | "90 days"
+    action_type: str                       # "learn" | "build_proof" | "validate" | "apply"
+    action: str                            # Actionable instruction
+    target_skill: str                      # Which gap this addresses
+
+class CareerIntelligence(BaseModel):
+    """4-block career intelligence: strengths, critical gaps, proof gaps, next moves"""
+    target_role: str
+    current_role: Optional[str] = None
+    readiness_pct: float                   # Blended: skill match + assessment signals
+    readiness_label: str                   # "Early in journey" / "Developing fit" / etc.
+    transition_type: Optional[str] = None  # "pivot" | "lateral" | None
+    has_assessment: bool = False
+    transferable_strengths: List[TransferableStrength]
+    critical_gaps: List[CriticalGap]
+    proof_gaps: List[ProofGap]
+    next_moves: List[NextMove]
+
+
 class IndustryFit(BaseModel):
     """A single transferable industry from graph traversal"""
     industry: str
@@ -125,7 +167,8 @@ class PersonaSummaryResponse(BaseModel):
     persona: PersonaBlock
     interview_profile: Optional[InterviewProfile] = None   # None if no assessment
     interview_profile_hints: Optional[List[InterviewProfileHint]] = None  # When no assessment
-    skill_plan: Optional[SkillPlan] = None                 # None if no target_role
+    skill_plan: Optional[SkillPlan] = None                 # None if no target_role (legacy)
+    career_intelligence: Optional[CareerIntelligence] = None  # None if no target_role
     transferable_industries: Optional[TransferableIndustries] = None  # None if graph fails
     market_view: Optional[MarketView] = None               # None if no target_role or KG fails
     metadata: PersonaMetadata

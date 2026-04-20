@@ -25,6 +25,11 @@ from models.portfolio_schemas import (
     RecruiterView,
     SkillGapItem,
     SkillPlan,
+    TransferableStrength,
+    CriticalGap,
+    ProofGap,
+    NextMove,
+    CareerIntelligence,
     IndustryFit,
     TransferableIndustries,
     MarketViewItem,
@@ -985,8 +990,13 @@ class PortfolioGeneratorService:
             profile_data, assessment_data
         )
 
-        # 4. Skill plan via GraphInsightsService
+        # 4. Skill plan via GraphInsightsService (legacy, kept for backward compat)
         skill_plan = await self._build_skill_plan(profile_data, target_role, target_industry)
+
+        # 4a. Career intelligence (new 4-block layout)
+        career_intelligence = await self._build_career_intelligence(
+            profile_data, target_role, target_industry, assessment_data
+        )
 
         # 4b. Resolve profession key ONCE — shared by transferable_industries + market_view
         resolved_profession_key: Optional[str] = None
@@ -1136,6 +1146,7 @@ class PortfolioGeneratorService:
             interview_profile=interview_profile,
             interview_profile_hints=interview_profile_hints,
             skill_plan=skill_plan,
+            career_intelligence=career_intelligence,
             transferable_industries=transferable_industries,
             market_view=market_view,
             metadata=PersonaMetadata(
@@ -1241,6 +1252,224 @@ class PortfolioGeneratorService:
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; skill_plan is best-effort.
             logger.warning("Failed to build skill_plan: %s", e)
+            return None
+
+    # ─── Career intelligence builder ────────────────────────────────────
+
+    async def _build_career_intelligence(
+        self,
+        profile_data: Dict[str, Any],
+        target_role: Optional[str],
+        target_industry: Optional[str],
+        assessment_data: Optional[Dict[str, Any]] = None,
+    ) -> Optional[CareerIntelligence]:
+        """Build 4-block career intelligence. No LLM — all template-based."""
+        if not target_role:
+            return None
+
+        try:
+            from core.ontology_cache import get_ontology_cache
+            from services.intelligence.graph_insights_service import get_graph_insights_service
+
+            cache = get_ontology_cache()
+            normalized_role, meta = cache.normalize_term(target_role, "professions")
+            profession_key = meta.get("key", normalized_role)
+            display_role = normalized_role
+
+            resume_skills = _sanitize_skills(profile_data.get("resume_skills"))
+
+            svc = get_graph_insights_service()
+            gap_result = svc.skill_gap(
+                user_skills=resume_skills,
+                target_role_key=profession_key,
+            )
+
+            # Fallback: try alt key if 0% match
+            if gap_result and gap_result.get("match_pct", 0) == 0.0 and resume_skills:
+                alt_key = normalized_role.lower().replace(" ", "_")
+                if alt_key != profession_key:
+                    alt_result = svc.skill_gap(
+                        user_skills=resume_skills,
+                        target_role_key=alt_key,
+                    )
+                    if alt_result and alt_result.get("match_pct", 0) > 0:
+                        gap_result = alt_result
+                        profession_key = alt_key
+
+            if not gap_result:
+                return None
+
+            current_role = profile_data.get("current_role")
+            transition_type = _detect_career_transition(current_role, target_role)
+            match_pct = gap_result.get("match_pct", 0.0)
+
+            # ── Block 1: Transferable Strengths ──
+            matched_raw = gap_result.get("matched_skills", [])
+            # Deduplicate by name
+            seen_names: set = set()
+            transferable_strengths: List[TransferableStrength] = []
+            has_high_tech_depth = (
+                assessment_data is not None
+                and isinstance(assessment_data.get("technical_depth"), (int, float))
+                and assessment_data["technical_depth"] >= 0.7
+            )
+            tech_categories = {"Software Engineering", "Data & Analytics", "AI & Machine Learning", "Cloud & Infrastructure", "Engineering"}
+            for item in matched_raw:
+                name = item.get("name", item.get("skill_id", ""))
+                name_lower = name.lower()
+                if name_lower in seen_names or not name_lower:
+                    continue
+                seen_names.add(name_lower)
+                cat = _skill_category_label(name)
+                verified = has_high_tech_depth and (cat in tech_categories) if cat else False
+                transferable_strengths.append(TransferableStrength(
+                    skill=name,
+                    category=cat,
+                    weight=item.get("weight", 0.0),
+                    verified=verified,
+                ))
+                if len(transferable_strengths) >= 5:
+                    break
+
+            # ── Classify missing skills into proof gaps vs critical gaps ──
+            missing_raw = gap_result.get("missing_skills", [])
+            # Deduplicate missing
+            seen_missing: set = set()
+            unique_missing: List[Dict[str, Any]] = []
+            for item in missing_raw:
+                name_lower = item.get("name", "").lower()
+                if name_lower and name_lower not in seen_missing:
+                    seen_missing.add(name_lower)
+                    unique_missing.append(item)
+
+            # Build a map of user skill categories for proof gap detection
+            user_skills_by_category: Dict[str, str] = {}
+            for skill_str in resume_skills:
+                cat = _skill_category_label(skill_str)
+                if cat and cat not in user_skills_by_category:
+                    user_skills_by_category[cat] = skill_str
+
+            # ── Block 3: Proof Gaps (has adjacent skill in same category) ──
+            proof_gaps: List[ProofGap] = []
+            proof_gap_names: set = set()
+            for item in unique_missing:
+                if len(proof_gaps) >= 3:
+                    break
+                skill_name = item.get("name", item.get("skill_id", ""))
+                if not skill_name:
+                    continue
+                cat = _skill_category_label(skill_name)
+                if cat and cat in user_skills_by_category:
+                    adjacent = user_skills_by_category[cat]
+                    proof_gaps.append(ProofGap(
+                        skill=skill_name,
+                        weight=item.get("weight", 0.0),
+                        adjacent_skill=adjacent,
+                        evidence_hint=f"Your {adjacent} experience suggests familiarity with {skill_name}.",
+                    ))
+                    proof_gap_names.add(skill_name.lower())
+
+            # ── Block 2: Critical Gaps (hard skill, NOT a proof gap) ──
+            critical_gaps: List[CriticalGap] = []
+            for item in unique_missing:
+                if len(critical_gaps) >= 3:
+                    break
+                skill_name = item.get("name", item.get("skill_id", ""))
+                if not skill_name:
+                    continue
+                if skill_name.lower() in proof_gap_names:
+                    continue
+                if not _is_hard_skill_gap(skill_name):
+                    continue
+                critical_gaps.append(CriticalGap(
+                    skill=skill_name,
+                    weight=item.get("weight", 0.0),
+                    why_it_matters=_why_it_matters(skill_name, display_role),
+                    suggested_providers=["Coursera", "Udemy"],
+                ))
+
+            # ── Readiness score ──
+            if assessment_data:
+                tech_d = assessment_data.get("technical_depth", 0) or 0
+                domain_d = assessment_data.get("domain_expertise", 0) or 0
+                problem_d = assessment_data.get("problem_solving_rigor", 0) or 0
+                assessment_avg = (float(tech_d) + float(domain_d) + float(problem_d)) / 3.0
+                readiness_pct = round(0.7 * match_pct + 0.3 * assessment_avg * 100, 1)
+            else:
+                readiness_pct = match_pct
+
+            readiness_label = _match_label(readiness_pct)
+
+            # ── Block 4: Next Moves (30/60/90) ──
+            next_moves: List[NextMove] = []
+
+            # 30-day: learn top critical gap
+            if critical_gaps:
+                next_moves.append(NextMove(
+                    timeframe="30 days",
+                    action_type="learn",
+                    action=f"Learn {critical_gaps[0].skill} fundamentals",
+                    target_skill=critical_gaps[0].skill,
+                ))
+            elif proof_gaps:
+                next_moves.append(NextMove(
+                    timeframe="30 days",
+                    action_type="learn",
+                    action=f"Learn {proof_gaps[0].skill} fundamentals",
+                    target_skill=proof_gaps[0].skill,
+                ))
+
+            # 60-day: build proof
+            proof_target = ""
+            if proof_gaps:
+                proof_target = proof_gaps[0].skill
+            elif len(critical_gaps) >= 2:
+                proof_target = critical_gaps[1].skill
+            elif critical_gaps:
+                proof_target = critical_gaps[0].skill
+            if proof_target:
+                action_text = f"Build a project demonstrating {proof_target}"
+                if assessment_data and (assessment_data.get("impact_evidence") or 1.0) < 0.6:
+                    action_text += " with measurable outcomes"
+                next_moves.append(NextMove(
+                    timeframe="60 days",
+                    action_type="build_proof",
+                    action=action_text,
+                    target_skill=proof_target,
+                ))
+
+            # 90-day: apply or validate
+            if readiness_pct > 60:
+                next_moves.append(NextMove(
+                    timeframe="90 days",
+                    action_type="apply",
+                    action=f"Apply to entry-level {display_role} roles",
+                    target_skill=display_role,
+                ))
+            else:
+                cert_category = _skill_category_label(critical_gaps[0].skill) if critical_gaps else "your target domain"
+                next_moves.append(NextMove(
+                    timeframe="90 days",
+                    action_type="validate",
+                    action=f"Pursue certification in {cert_category or 'your target domain'}",
+                    target_skill=critical_gaps[0].skill if critical_gaps else display_role,
+                ))
+
+            return CareerIntelligence(
+                target_role=display_role,
+                current_role=current_role,
+                readiness_pct=readiness_pct,
+                readiness_label=readiness_label,
+                transition_type=transition_type,
+                has_assessment=assessment_data is not None,
+                transferable_strengths=transferable_strengths,
+                critical_gaps=critical_gaps,
+                proof_gaps=proof_gaps,
+                next_moves=next_moves,
+            )
+
+        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.warning("Failed to build career_intelligence: %s", e)
             return None
 
     # ─── Transferable industries builder ─────────────────────────────────
