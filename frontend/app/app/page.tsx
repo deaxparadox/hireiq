@@ -16,7 +16,7 @@ function AppPage() {
   const { profile, loading: profileLoading } = useProfile();
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || profileLoading) return;
     if (searchParams?.get('view') === 'profile') return;
 
     if (!session?.access_token) {
