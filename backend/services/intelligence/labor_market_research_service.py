@@ -92,9 +92,17 @@ async def generate_labor_market_research(
             "generated_at": datetime.now(timezone.utc).isoformat(),
         }
 
-    # Get P->I edge weights (which industries employ this profession)
-    profession_data = _profession_entries(cache).get(profession_key, {})
-    industry_weights = profession_data.get("industries", {})
+    # Get P->I edge weights from profession_to_industries.json (not professions.json)
+    p2i_mappings = cache.profession_to_industry.get("mappings", {})
+    p2i_data = p2i_mappings.get(profession_key, {})
+    distribution = p2i_data.get("industry_distribution", {})
+    primary = distribution.get("primary_industries", [])
+    secondary = distribution.get("secondary_industries", [])
+    industry_weights = {
+        entry["to_key"]: entry.get("employment_share", 0)
+        for entry in primary + secondary
+        if entry.get("to_key")
+    }
 
     if not industry_weights:
         logger.warning(f"LMR: No industry weights for profession '{profession_key}'")
