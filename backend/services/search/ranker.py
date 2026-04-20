@@ -542,29 +542,32 @@ async def rank_and_filter(
     composite_floor = mcfg["composite_floor"]
     skip_ignore_filter = mcfg["skip_ignore_filter"]
 
-    # Apply has_matching_jobs gate (only companies with ≥1 matching job pass)
+    # Apply has_matching_jobs gate
     _pre_apply_now = len(tiered_results)
-    tier_c_companies = [c for c in tiered_results if not c.get("has_matching_jobs")]
-    tiered_results = [c for c in tiered_results if c.get("has_matching_jobs")]
     tier_c_fallback_used = False
-    if _pre_apply_now != len(tiered_results):
-        logger.info("[%s] Apply Now filter: %d/%d", thread_id, len(tiered_results), _pre_apply_now)
 
-    # Tier C fallback: when Apply Now filter drops ALL companies but Tier C
-    # companies exist (right industry/location, no matching job title), return
-    # up to 5 Tier C companies instead of zero results.
-    # Only include companies that have open jobs (just none matching the role) —
-    # don't resurrect companies with no jobs at all.
-    if not tiered_results and tier_c_companies:
-        viable_fallback = [c for c in tier_c_companies if c.get("has_open_jobs")]
-        if viable_fallback:
-            viable_fallback.sort(key=lambda c: c.get("composite_score") or 0, reverse=True)
-            tiered_results = viable_fallback[:5]
-            tier_c_fallback_used = True
-            for c in tiered_results:
-                c["tier_c_fallback"] = True
-                c["has_matching_jobs"] = False
-            logger.info("[%s] Tier C fallback: %d companies (no A/B matches)", thread_id, len(tiered_results))
+    if is_industry_focused:
+        # Industry-focused: skip gate — all companies survive.
+        # Companies with matching jobs score higher naturally via composite.
+        logger.info("[%s] Industry-focused: skipping has_matching_jobs gate (%d companies)", thread_id, _pre_apply_now)
+    else:
+        # Role-focused: only companies with >=1 matching job pass
+        tier_c_companies = [c for c in tiered_results if not c.get("has_matching_jobs")]
+        tiered_results = [c for c in tiered_results if c.get("has_matching_jobs")]
+        if _pre_apply_now != len(tiered_results):
+            logger.info("[%s] Apply Now filter: %d/%d", thread_id, len(tiered_results), _pre_apply_now)
+
+        # Tier C fallback: when gate drops ALL companies but Tier C exist
+        if not tiered_results and tier_c_companies:
+            viable_fallback = [c for c in tier_c_companies if c.get("has_open_jobs")]
+            if viable_fallback:
+                viable_fallback.sort(key=lambda c: c.get("composite_score") or 0, reverse=True)
+                tiered_results = viable_fallback[:5]
+                tier_c_fallback_used = True
+                for c in tiered_results:
+                    c["tier_c_fallback"] = True
+                    c["has_matching_jobs"] = False
+                logger.info("[%s] Tier C fallback: %d companies (no A/B matches)", thread_id, len(tiered_results))
 
     # Composite floor
     _pre_floor = len(tiered_results)

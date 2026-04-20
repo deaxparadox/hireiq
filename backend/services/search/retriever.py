@@ -165,26 +165,56 @@ async def _path_a_jobs_backed(
 
 async def _path_b_industry_ilike(
     client: Any,
-    raw_industry: Optional[str],
+    ctx: NormalizedContext,
     location: str,
     company_name: Optional[str],
     cap: int,
     thread_id: str,
 ) -> List[Dict]:
     """
-    Path B: raw industry string → companies.industry ILIKE.
-    Catches LinkedIn industry labels that have no ontology mapping.
+    Path B: industry ILIKE using three sources (no tokenization):
+      1. raw_industry (user's exact words)
+      2. ctx.industry.value (canonical name from Layer 1)
+      3. get_db_label_terms(key, "industry") (ontology's DB-matching terms)
     """
-    if not raw_industry:
-        return []
+    from core.ontology_cache import get_ontology_cache
 
-    safe = _sanitize_ilike(raw_industry)
-    if not safe:
+    terms: List[str] = []
+    seen: Set[str] = set()
+
+    def _add(t: str) -> None:
+        safe = _sanitize_ilike(t.strip())
+        if safe and safe.lower() not in seen:
+            seen.add(safe.lower())
+            terms.append(safe)
+
+    if ctx.raw_industry:
+        _add(ctx.raw_industry)
+
+    if ctx.industry and ctx.industry.is_set and ctx.industry.value:
+        _add(str(ctx.industry.value))
+
+    industry_key = ctx.normalized_keys.get("target_industry")
+    cache = get_ontology_cache() if industry_key else None
+    if industry_key and cache:
+        for db_term in cache.get_db_label_terms(str(industry_key), "industry", limit=10):
+            _add(db_term)
+
+    # Synonym fallback: only when precise terms (raw + canonical + db_labels)
+    # produce fewer than 3 ILIKE options (e.g. AI, Fintech).
+    # Skip short synonyms (<4 chars) — "ai", "ml", "PR" match too broadly in ILIKE.
+    if len(terms) < 3 and cache and ctx.raw_industry:
+        for syn in cache.get_synonyms_for_term(ctx.raw_industry, "industry"):
+            if len(syn.strip()) >= 4:
+                _add(syn)
+
+    if not terms:
         return []
 
     try:
         query = client.table("companies").select("*")
-        query = query.ilike("industry", f"%{safe}%")
+        ilike_clauses = ",".join(f"industry.ilike.%{t}%" for t in terms)
+        query = query.or_(ilike_clauses)
         if company_name:
             query = query.ilike("name", f"%{_sanitize_ilike(company_name)}%")
         if location:
@@ -194,7 +224,7 @@ async def _path_b_industry_ilike(
 
         result = query.limit(cap).execute()
         companies = result.data or []
-        logger.info("[%s] Path B: %d companies (raw_industry=%r)", thread_id, len(companies), raw_industry)
+        logger.info("[%s] Path B: %d companies (%d ilike terms: %s)", thread_id, len(companies), len(terms), terms[:5])
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
@@ -314,7 +344,7 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200) -> List[Dict]:
     # Run all three paths + blacklist fetch in parallel
     path_a, path_b, path_c, blacklist_ids = await asyncio.gather(
         _path_a_jobs_backed(client, categories, onet_codes, location, company_name_val, cap, thread_id),
-        _path_b_industry_ilike(client, ctx.raw_industry, location, company_name_val, cap, thread_id),
+        _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id),
         _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id),
         asyncio.to_thread(_fetch_blacklist, client, thread_id),
         return_exceptions=True,
@@ -334,8 +364,24 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200) -> List[Dict]:
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Merge and dedupe (path A has priority)
-    all_companies = list(path_a) + list(path_b) + list(path_c)
+    # Industry-focused: Path A's broad PL categories add noise when there's
+    # no role to match. Path B (industry ILIKE) is the primary source.
+    _ef = ctx.explicit_fields or set()
+    _industry_focused = (
+        bool(ctx.industry and ctx.industry.is_set)
+        and "target_role" not in _ef
+        and "skills" not in _ef
+        and "career_level" not in _ef
+    )
+
+    if _industry_focused:
+        all_companies = list(path_b) + list(path_c)
+        logger.info(
+            "[%s] Industry-focused merge: B=%d + C=%d (skipped A=%d)",
+            thread_id, len(path_b), len(path_c), len(path_a),
+        )
+    else:
+        all_companies = list(path_a) + list(path_b) + list(path_c)
     deduped = _dedupe_by_id(all_companies)
 
     # Blacklist exclusion
