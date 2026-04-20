@@ -506,6 +506,43 @@ def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
     return f"{name0}-leaning professional with complementary strength in {name1}."
 
 
+def _detect_career_transition(current_role: Optional[str], target_role: Optional[str]) -> Optional[str]:
+    """Detect if the candidate is making a lateral move or a career pivot.
+
+    Returns 'lateral', 'pivot', or None (insufficient data).
+    """
+    if not current_role or not target_role:
+        return None
+
+    import re
+    from core.ontology_cache import get_ontology_cache
+
+    prefix_re = re.compile(
+        r"^(Sr\.?|Senior|Lead|Junior|Principal|Staff|Chief|Head\s+of|VP\s+of|Director\s+of)\s+",
+        re.IGNORECASE,
+    )
+
+    stripped_current = prefix_re.sub("", current_role).strip()
+    stripped_target = prefix_re.sub("", target_role).strip()
+
+    try:
+        cache = get_ontology_cache()
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        return None
+
+    current_hit = cache.lookup_term(stripped_current, "profession")
+    target_hit = cache.lookup_term(stripped_target, "profession")
+
+    current_key = current_hit.get("key") if current_hit else None
+    target_key = target_hit.get("key") if target_hit else None
+
+    if not current_key and not target_key:
+        return None
+    if not current_key or not target_key:
+        return "pivot"
+    return "lateral" if current_key == target_key else "pivot"
+
+
 def _collect_certification_snippets(profile_data: Dict[str, Any]) -> List[str]:
     """Pull likely certification lines from quantified achievements."""
     qa = profile_data.get("quantified_achievements")
@@ -1003,20 +1040,51 @@ class PortfolioGeneratorService:
             if interview_profile and interview_profile.strengths:
                 labs = ", ".join(s.label for s in interview_profile.strengths[:3])
                 augment.append(f"Validated interview strengths (AI conversation): {labs}")
+
+            transition_type = _detect_career_transition(current_role, target_role)
+            if transition_type == "pivot":
+                augment.append(
+                    f"Career transition: cross-domain pivot from {current_role} to {target_role}. "
+                    "Identify which skills and experiences bridge these domains."
+                )
+            elif transition_type == "lateral":
+                augment.append(
+                    f"Career progression: lateral/upward move from {current_role} to {target_role}."
+                )
+
             if augment:
                 profile_summary = profile_summary + "\n\n" + "\n".join(augment)
 
             if len(profile_summary) >= 50:
-                prompt = (
+                # Base prompt
+                prompt_parts = [
                     "Write a 4-6 sentence professional pitch in the voice of a strong recruiter "
-                    "briefing a hiring manager before an interview. "
+                    "briefing a hiring manager before an interview.",
+                ]
+                # Transition-specific guidance
+                if transition_type == "pivot":
+                    prompt_parts.append(
+                        "This candidate is making a deliberate career pivot across domains. "
+                        "Frame the transition as intentional and strategic. Explain which skills "
+                        "and experiences transfer to the new domain and why this background is "
+                        "an advantage, not a gap."
+                    )
+                elif transition_type == "lateral":
+                    prompt_parts.append(
+                        "This candidate is progressing within their domain. Emphasize depth of "
+                        "expertise, growth trajectory, and readiness for the next level."
+                    )
+                # Rules (always)
+                prompt_parts.append(
                     "Be specific and forward-looking; no generic filler. "
                     "Weave technical and role skills into flowing sentences — never output a bare "
                     "comma-separated skill list. "
                     "Make clear what level they operate at and how their track record supports "
                     "their stated target role. "
-                    "Do not use first person. Do not include the person's name or email.\n\n"
-                    f"Profile:\n{profile_summary}\n\nPitch:"
+                    "Do not use first person. Do not include the person's name or email."
+                )
+                prompt = (
+                    " ".join(prompt_parts) + f"\n\nProfile:\n{profile_summary}\n\nPitch:"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
@@ -1545,6 +1613,8 @@ class PortfolioGeneratorService:
             summary_parts.append(f"Preferred Location: {profile_data['target_location']}")
         if profile_data.get("current_role"):
             summary_parts.append(f"Current Role: {profile_data['current_role']}")
+        if profile_data.get("years_experience"):
+            summary_parts.append(f"Years of Experience: {profile_data['years_experience']}")
 
         if profile_data.get("resume_skills"):
             skills = profile_data["resume_skills"]
