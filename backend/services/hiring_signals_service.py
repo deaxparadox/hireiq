@@ -139,6 +139,8 @@ class IndustryDemand:
 
 _THIRTY_DAYS = timedelta(days=30)
 _SIXTY_DAYS = timedelta(days=60)
+_NINETY_DAYS = timedelta(days=90)
+_TWELVE_MONTHS = timedelta(days=365)
 
 # Demand classification thresholds (based on activity score)
 _DEMAND_HIGH_SCORE = 50.0
@@ -410,6 +412,92 @@ class HiringSignalsService:
 
         return out
 
+    def compute_market_signals(
+        self,
+        target_role: str,
+        target_industry: str,
+    ) -> Dict[str, Any]:
+        """Compute three-axis market signals for a single industry.
+
+        Returns dict with keys: activity, job_count_90d, employer_count, fill_speed.
+        """
+        try:
+            companies = self._fetch_companies_by_industry(target_industry)
+        except (PostgrestAPIError, Exception) as e:
+            logger.warning("HS market_signals: fetch companies failed for %s: %s", target_industry, e)
+            return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+
+        if not companies:
+            return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+
+        company_ids = [c["id"] for c in companies if c.get("id")]
+        if not company_ids:
+            return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+
+        try:
+            all_jobs = self._fetch_jobs_for_market_signals(company_ids)
+        except (PostgrestAPIError, Exception) as e:
+            logger.warning("HS market_signals: fetch jobs failed for %s: %s", target_industry, e)
+            return {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+
+        now = datetime.now(timezone.utc)
+        cutoff_90d = now - _NINETY_DAYS
+
+        # Activity: jobs first seen in last 90 days
+        job_count_90d = 0
+        for job in all_jobs:
+            ts = _parse_ts(job.get("first_seen_at"))
+            if ts and ts >= cutoff_90d:
+                job_count_90d += 1
+
+        if job_count_90d >= 10:
+            activity = "active_hiring"
+        elif job_count_90d >= 3:
+            activity = "some_hiring"
+        elif job_count_90d >= 1:
+            activity = "limited"
+        else:
+            activity = "no_data"
+
+        # Employer breadth: distinct companies with open jobs
+        open_company_ids = set()
+        for job in all_jobs:
+            if job.get("status") == "open" and job.get("company_id"):
+                open_company_ids.add(job["company_id"])
+        employer_count = len(open_company_ids) if open_company_ids else None
+
+        # Fill speed: median days to close for closed/filled jobs
+        fill_days: List[float] = []
+        for job in all_jobs:
+            if job.get("status") in ("closed", "filled"):
+                ts_first = _parse_ts(job.get("first_seen_at"))
+                ts_last = _parse_ts(job.get("last_seen_at"))
+                if ts_first and ts_last and ts_last > ts_first:
+                    fill_days.append((ts_last - ts_first).total_seconds() / 86400)
+
+        fill_speed = None
+        if len(fill_days) >= 3:
+            fill_days.sort()
+            median = fill_days[len(fill_days) // 2]
+            if median < 30:
+                fill_speed = "fast"
+            elif median <= 60:
+                fill_speed = "normal"
+            else:
+                fill_speed = "slow"
+
+        logger.info(
+            "HS market_signals: industry=%s | jobs_90d=%d | employers=%s | fill_speed=%s",
+            target_industry, job_count_90d, employer_count, fill_speed,
+        )
+
+        return {
+            "activity": activity,
+            "job_count_90d": job_count_90d,
+            "employer_count": employer_count,
+            "fill_speed": fill_speed,
+        }
+
     # ──────────────────────────────────────────────────────────────────────
     # Private helpers
     # ──────────────────────────────────────────────────────────────────────
@@ -454,6 +542,28 @@ class HiringSignalsService:
             if cid:
                 grouped.setdefault(cid, []).append(job)
         return grouped
+
+    def _fetch_jobs_for_market_signals(
+        self,
+        company_ids: List[str],
+    ) -> List[Dict[str, Any]]:
+        """Fetch ALL jobs (not just open) with first_seen_at in last 12 months.
+
+        Returns flat list of job rows for market signal computation.
+        """
+        if not company_ids:
+            return []
+
+        cutoff = (datetime.now(timezone.utc) - _TWELVE_MONTHS).isoformat()
+        result = (
+            self._db.table("jobs")
+            .select("id, company_id, status, first_seen_at, last_seen_at")
+            .in_("company_id", company_ids)
+            .gte("first_seen_at", cutoff)
+            .limit(5000)
+            .execute()
+        )
+        return result.data or []
 
 
 # ──────────────────────────────────────────────────────────────────────────────

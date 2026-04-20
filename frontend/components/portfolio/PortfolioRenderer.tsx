@@ -99,11 +99,10 @@ interface TransferableIndustries {
 
 interface MarketViewItem {
   industry_name: string;
-  demand_weight: number;
-  demand_level: string;
-  competition_count: number;
-  competition_level: string;
-  role_type: string;
+  activity: string;
+  job_count_90d: number;
+  employer_count: number | null;
+  fill_speed: string | null;
   opportunity_label: string;
   market_hint: string;
 }
@@ -148,6 +147,7 @@ const OPPORTUNITY_STYLE: Record<string, { dot: string; bg: string; border: strin
   hot_crowded:  { dot: "bg-red-500",    bg: "bg-red-50",    border: "border-red-200",   text: "text-red-800" },
   competitive:  { dot: "bg-amber-500",  bg: "bg-amber-50",  border: "border-amber-200", text: "text-amber-800" },
   tough:        { dot: "bg-gray-400",   bg: "bg-gray-50",   border: "border-gray-200",  text: "text-gray-700" },
+  no_data:      { dot: "bg-gray-300",   bg: "bg-gray-50",   border: "border-gray-200",  text: "text-gray-500" },
 };
 
 const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
@@ -157,6 +157,7 @@ const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
   hot_crowded: "Hot & crowded",
   competitive: "Competitive",
   tough: "Tough market",
+  no_data: "No data",
 };
 
 /** Sprint 3c Story 4 — compact badge copy for experience_level_tag */
@@ -322,7 +323,10 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       return value && value !== '' && (!Array.isArray(value) || value.length > 0);
     }).length;
 
-    if (filledFields >= 5 && (!hasTriggered || !personaData)) {
+    const currentHash = generateProfileHash(profileData);
+    const profileChanged = hasTriggered && personaData && lastProfileHash !== currentHash;
+
+    if (filledFields >= 5 && (!hasTriggered || !personaData || profileChanged)) {
       generatePortfolio(false);
     } else if (filledFields < 5 && personaData) {
       setPersonaData(null);
@@ -603,7 +607,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               <div className="space-y-4">
                 <div className="rounded-xl border border-border bg-surface-hover p-4">
                   <p className="text-[13px] text-secondary-foreground leading-relaxed">
-                    You haven&apos;t completed an AI interview yet. Do a quick voice chat with Akira to unlock strengths, one growth edge, and recruiter-oriented notes.
+                    {persona.ai_verified
+                      ? "Your AI interview scores are building — do another voice chat with Akira to unlock detailed strengths and growth insights."
+                      : "You haven\u0027t completed an AI interview yet. Do a quick voice chat with Akira to unlock strengths, one growth edge, and recruiter-oriented notes."}
                   </p>
                 </div>
 
@@ -782,20 +788,28 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                           {item.market_hint}
                         </p>
 
-                        {(item.demand_level || item.competition_level) && (
-                          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                            {item.demand_level && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
-                                Demand: <span className="font-semibold text-secondary-foreground">{item.demand_level}</span>
+                        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
+                            <span className="font-semibold text-secondary-foreground">
+                              {item.activity === "active_hiring" ? "Active hiring" :
+                               item.activity === "some_hiring" ? "Some hiring" :
+                               item.activity === "limited" ? "Limited" : "No data"}
+                            </span>
+                          </span>
+                          {item.employer_count != null && item.employer_count > 0 && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
+                              <span className="font-semibold text-secondary-foreground">{item.employer_count} employer{item.employer_count !== 1 ? "s" : ""}</span>
+                            </span>
+                          )}
+                          {item.fill_speed && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
+                              <span className="font-semibold text-secondary-foreground">
+                                {item.fill_speed === "fast" ? "Fills quickly" :
+                                 item.fill_speed === "normal" ? "Normal pace" : "Fills slowly"}
                               </span>
-                            )}
-                            {item.competition_level && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
-                                Competition: <span className="font-semibold text-secondary-foreground">{item.competition_level}</span>
-                              </span>
-                            )}
-                          </div>
-                        )}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>

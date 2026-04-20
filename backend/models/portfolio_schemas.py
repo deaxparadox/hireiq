@@ -87,19 +87,19 @@ class TransferableIndustries(BaseModel):
 
 
 class MarketViewItem(BaseModel):
-    """Single industry in the market heatmap — demand vs competition for the user's role.
+    """Single industry in the market heatmap — three honest axes from PredictLeads data.
 
-    Demand proxy: P→I edge weight (how much this industry needs your role).
-    Competition proxy: I→P edge count (how many profession types target this industry).
+    Activity: job count in last 90 days.
+    Employer breadth: distinct companies with open jobs.
+    Fill speed: median days to close/fill.
     """
     industry_key: str                      # KG node key, e.g. "information"
     industry_name: str                     # Display name, e.g. "Information & Technology"
-    demand_weight: float                   # Raw P→I edge weight [0.0–1.0]
-    demand_level: str                      # "high" | "moderate" | "low"
-    competition_count: int                 # I→P profession count
-    competition_level: str                 # "high" | "moderate" | "low"
-    role_type: str                         # "core" | "support" | "specialist"
-    opportunity_label: str                 # "sweet_spot" | "hot_crowded" | "high_leverage" | "competitive" | "niche" | "tough"
+    activity: str                          # "active_hiring" | "some_hiring" | "limited" | "no_data"
+    job_count_90d: int = 0                 # Raw job count for transparency
+    employer_count: Optional[int] = None   # Distinct companies with open jobs (None if 0)
+    fill_speed: Optional[str] = None       # "fast" | "normal" | "slow" | None
+    opportunity_label: str                 # "sweet_spot" | "hot_crowded" | "high_leverage" | "competitive" | "niche" | "no_data"
     market_hint: str                       # 1 plain-language sentence (template-based, no LLM)
 
 

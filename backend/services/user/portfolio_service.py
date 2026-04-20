@@ -212,44 +212,16 @@ ROLE_FAMILY_HINTS: Dict[str, List[str]] = {
 }
 
 
-# ─── Market view thresholds & templates ──────────────────────────────────────
-# Demand proxy: P→I edge weight (how much an industry needs the user's role)
-DEMAND_HIGH_THRESHOLD: float = 0.50
-DEMAND_MODERATE_THRESHOLD: float = 0.35
-
-# Competition proxy: I→P edge count (how many profession types target this industry)
-# Based on real KG distribution: median=3, p95≈20, max=229
-COMPETITION_HIGH_THRESHOLD: int = 50
-COMPETITION_MODERATE_THRESHOLD: int = 10
-
-# Max industries to show in the market heatmap
+# ─── Market view constants ───────────────────────────────────────────────────
 MARKET_VIEW_MAX_INDUSTRIES: int = 5
 
-# Opportunity label priority for sorting (lower = better opportunity)
 OPPORTUNITY_SORT_ORDER: Dict[str, int] = {
     "sweet_spot": 0,
     "high_leverage": 1,
     "niche": 2,
     "hot_crowded": 3,
     "competitive": 4,
-    "tough": 5,
-}
-
-# Template-based market hints — no LLM calls
-MARKET_HINT_TEMPLATES: Dict[str, str] = {
-    "sweet_spot": "{demand_adj} demand for {role} in {industry}, with relatively few competing candidates.",
-    "hot_crowded": "{demand_adj} demand for {role}, but {count} other roles also target {industry}.",
-    "high_leverage": "Emerging {role} demand in {industry} with few specialists — your skills give you an edge.",
-    "competitive": "Moderate demand in {industry}, but competition is stiff across {count} roles.",
-    "niche": "{role} is a niche specialization in {industry} — few openings but very few competing candidates.",
-    "tough": "Limited {role} demand in {industry} and competition across {count} roles — consider only with a specific connection.",
-}
-
-# Display-friendly demand level adjectives for hint templates
-DEMAND_ADJECTIVE: Dict[str, str] = {
-    "high": "High",
-    "moderate": "Growing",
-    "low": "Limited",
+    "no_data": 5,
 }
 
 # Sprint 3c Story 4 — seniority tags (machine) and recruiter-style labels (human)
@@ -855,67 +827,51 @@ def _should_boost_stem(profile_data: Dict[str, Any]) -> bool:
     return has_stem_edu and has_ml_skills
 
 
-def _classify_demand(weight: float) -> str:
-    """Classify P→I edge weight into demand level. Pure function."""
-    if weight >= DEMAND_HIGH_THRESHOLD:
-        return "high"
-    if weight >= DEMAND_MODERATE_THRESHOLD:
-        return "moderate"
-    return "low"
-
-
-def _classify_competition(count: int) -> str:
-    """Classify I→P profession count into competition level. Pure function."""
-    if count >= COMPETITION_HIGH_THRESHOLD:
-        return "high"
-    if count >= COMPETITION_MODERATE_THRESHOLD:
-        return "moderate"
-    return "low"
-
-
-def _classify_opportunity(
-    demand_level: str,
-    competition_level: str,
-    role_type: str,
-) -> str:
-    """Deterministic 2x2 classification into opportunity label. Pure function.
-
-    Support roles in crowded industries get upgraded because fewer candidates
-    have the user's specific specialization.
-    """
-    if demand_level == "high" and competition_level == "low":
-        return "sweet_spot"
-    if demand_level == "high" and competition_level in ("moderate", "high"):
-        # Support roles stand out even in crowded industries
-        if role_type == "support":
+def _opportunity_from_signals(activity: str, fill_speed: Optional[str]) -> str:
+    """Map activity + fill_speed axes to an opportunity label. Pure function."""
+    if activity == "active_hiring":
+        if fill_speed == "slow":
             return "sweet_spot"
         return "hot_crowded"
-    if demand_level == "moderate" and competition_level == "low":
-        return "high_leverage"
-    if demand_level == "moderate" and competition_level in ("moderate", "high"):
-        if role_type == "support":
+    if activity == "some_hiring":
+        if fill_speed == "slow":
             return "high_leverage"
         return "competitive"
-    if competition_level == "low":
+    if activity == "limited":
         return "niche"
-    return "tough"
+    return "no_data"
 
 
-def _generate_market_hint(
-    label: str,
-    role: str,
+def _compose_market_hint(
+    activity: str,
+    job_count_90d: int,
+    employer_count: Optional[int],
+    fill_speed: Optional[str],
     industry_name: str,
-    competition_count: int,
-    demand_level: str,
+    target_role: str,
 ) -> str:
-    """Generate a plain-language hint from template. No LLM. Pure function."""
-    template = MARKET_HINT_TEMPLATES.get(label, MARKET_HINT_TEMPLATES["tough"])
-    return template.format(
-        demand_adj=DEMAND_ADJECTIVE.get(demand_level, "Moderate"),
-        role=role,
-        industry=industry_name,
-        count=competition_count,
-    )
+    """Compose a 1-liner from the three signal axes. No LLM. Pure function."""
+    if activity == "no_data":
+        return f"No current job data for {target_role} roles in {industry_name}."
+
+    parts: List[str] = []
+
+    # Activity line
+    activity_label = {"active_hiring": "Active hiring", "some_hiring": "Some activity", "limited": "Limited"}.get(activity, activity)
+    if employer_count and employer_count > 1:
+        parts.append(f"{activity_label} — {job_count_90d} openings across {employer_count} employers in {industry_name}.")
+    elif employer_count == 1:
+        parts.append(f"{activity_label} — {job_count_90d} openings at 1 company in {industry_name}.")
+    else:
+        parts.append(f"{activity_label} — {job_count_90d} opening{'s' if job_count_90d != 1 else ''} found in {industry_name} in the past 90 days.")
+
+    # Fill speed addendum
+    if fill_speed == "fast":
+        parts.append("Roles fill quickly.")
+    elif fill_speed == "slow":
+        parts.append("Roles stay open 60+ days.")
+
+    return " ".join(parts)
 
 
 def _generate_recommendation(
@@ -924,18 +880,22 @@ def _generate_recommendation(
 ) -> str:
     """Generate 1-2 sentence strategic recommendation. Template-based, no LLM."""
     best = [it for it in items if it.opportunity_label in ("sweet_spot", "high_leverage")]
-    crowded = [it for it in items if it.opportunity_label == "hot_crowded"]
+    active = [it for it in items if it.activity == "active_hiring" and it.opportunity_label not in ("sweet_spot", "high_leverage")]
+    has_data = [it for it in items if it.activity != "no_data"]
 
-    if not best and not crowded:
-        return f"Explore niche markets where {target_role} specialists are rare — low volume but high leverage."
+    if not has_data:
+        return f"No hiring data available yet for {target_role} roles. Check back as more data comes in."
 
     parts: List[str] = []
     if best:
         names = " and ".join(it.industry_name for it in best[:2])
-        parts.append(f"Your best odds are in {names} — strong demand with fewer competing candidates.")
-    if crowded:
-        names = " and ".join(it.industry_name for it in crowded[:2])
-        parts.append(f"{names} {'has' if len(crowded) == 1 else 'have'} the most openings but also the most competition.")
+        parts.append(f"Your best odds are in {names} — demand is strong and roles stay open longer.")
+    if active:
+        names = " and ".join(it.industry_name for it in active[:2])
+        parts.append(f"{names} {'is' if len(active) == 1 else 'are'} actively hiring but roles fill fast — move quickly.")
+
+    if not parts:
+        return f"Explore niche markets where {target_role} specialists are rare — low volume but high leverage."
 
     return " ".join(parts)
 
@@ -1465,7 +1425,7 @@ class PortfolioGeneratorService:
             kg = get_knowledge_graph()
             prof_node_id = f"profession:{profession_key}"
 
-            # Demand: get P→I edges for this role, sorted by weight desc
+            # KG determines WHICH industries are relevant (taxonomy)
             p2i_edges = kg.get_neighbors(
                 node_id=prof_node_id,
                 edge_type=EdgeType.PROFESSION_INDUSTRY,
@@ -1479,45 +1439,52 @@ class PortfolioGeneratorService:
 
             for edge in p2i_edges:
                 ind_key = edge.dst.split(":")[1] if ":" in edge.dst else edge.dst
-                role_type = edge.attrs.get("role_type", "core") or "core"
 
-                # Map to display name; skip unmapped entries
                 display_name, _ = _map_to_vertical(ind_key, ind_key)
                 if display_name is None:
                     continue
-                # Deduplicate by display vertical name
                 if display_name in seen_verticals:
                     continue
                 seen_verticals.add(display_name)
 
-                # Competition: count I→P edges for this industry
-                i2p_edges = kg.get_neighbors(
-                    node_id=edge.dst,
-                    edge_type=EdgeType.INDUSTRY_PROFESSION,
-                )
-                competition_count = len(i2p_edges)
-
-                # SC-13 / HS-LITE: override demand classification with real job data
-                hs_demand = None
+                # Real data scores each industry via HS service
                 if hs_service is not None:
                     try:
-                        hs_demand = hs_service.compute_industry_demand(
+                        signals = hs_service.compute_market_signals(
                             target_role=display_role,
                             target_industry=display_name,
                         )
                     except Exception as hs_err:
-                        logger.debug("HS-LITE demand failed for %s: %s", display_name, hs_err)
+                        logger.debug("HS market_signals failed for %s: %s", display_name, hs_err)
+                        signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+                else:
+                    signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
 
-                item = self._build_market_item(
+                activity = signals["activity"]
+                job_count_90d = signals["job_count_90d"]
+                employer_count = signals["employer_count"]
+                fill_speed = signals["fill_speed"]
+
+                opportunity_label = _opportunity_from_signals(activity, fill_speed)
+                market_hint = _compose_market_hint(
+                    activity=activity,
+                    job_count_90d=job_count_90d,
+                    employer_count=employer_count,
+                    fill_speed=fill_speed,
+                    industry_name=display_name,
+                    target_role=display_role,
+                )
+
+                items.append(MarketViewItem(
                     industry_key=ind_key,
                     industry_name=display_name,
-                    demand_weight=edge.weight,
-                    competition_count=competition_count,
-                    role_type=role_type,
-                    target_role=display_role,
-                    hs_demand=hs_demand,
-                )
-                items.append(item)
+                    activity=activity,
+                    job_count_90d=job_count_90d,
+                    employer_count=employer_count,
+                    fill_speed=fill_speed,
+                    opportunity_label=opportunity_label,
+                    market_hint=market_hint,
+                ))
 
                 if len(items) >= MARKET_VIEW_MAX_INDUSTRIES:
                     break
@@ -1525,14 +1492,12 @@ class PortfolioGeneratorService:
             if not items:
                 return None
 
-            # Sort by opportunity quality (best opportunities first)
             items.sort(key=lambda it: OPPORTUNITY_SORT_ORDER.get(it.opportunity_label, 5))
-
             recommendation = _generate_recommendation(items, display_role)
 
             logger.info(
-                "market_view built: role=%s, industries=%d, hs_lite=%s",
-                display_role, len(items), "yes" if hs_service else "no (KG fallback)",
+                "market_view built: role=%s, industries=%d, hs_service=%s",
+                display_role, len(items), "yes" if hs_service else "no",
             )
 
             result = MarketView(
@@ -1544,59 +1509,8 @@ class PortfolioGeneratorService:
             return result
 
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; market_view is best-effort.
             logger.error("Failed to build market_view: %s", e)
             return None
-
-    @staticmethod
-    def _build_market_item(
-        industry_key: str,
-        industry_name: str,
-        demand_weight: float,
-        competition_count: int,
-        role_type: str,
-        target_role: str,
-        hs_demand: Any = None,
-    ) -> MarketViewItem:
-        """Classify a single industry into a MarketViewItem.
-
-        SC-13 / HS-LITE: when hs_demand is provided, uses real job-count-based
-        demand_level and competition_hint instead of static KG thresholds.
-        Falls back to KG classification when hs_demand is None.
-        Pure function (no I/O, deterministic for same inputs).
-        """
-        # Demand level: prefer real HS-LITE data, fall back to KG edge weight
-        if hs_demand is not None and hs_demand.total_open_jobs > 0:
-            demand_level = hs_demand.demand_level
-        else:
-            demand_level = _classify_demand(demand_weight)
-
-        competition_level = _classify_competition(competition_count)
-        opportunity_label = _classify_opportunity(demand_level, competition_level, role_type)
-
-        # Market hint: prefer HS-LITE real numbers, fall back to template
-        if hs_demand is not None and hs_demand.competition_hint:
-            market_hint = hs_demand.competition_hint
-        else:
-            market_hint = _generate_market_hint(
-                label=opportunity_label,
-                role=target_role,
-                industry_name=industry_name,
-                competition_count=competition_count,
-                demand_level=demand_level,
-            )
-
-        return MarketViewItem(
-            industry_key=industry_key,
-            industry_name=industry_name,
-            demand_weight=round(demand_weight, 3),
-            demand_level=demand_level,
-            competition_count=competition_count,
-            competition_level=competition_level,
-            role_type=role_type,
-            opportunity_label=opportunity_label,
-            market_hint=market_hint,
-        )
 
     def _extract_education_key(
         self,
