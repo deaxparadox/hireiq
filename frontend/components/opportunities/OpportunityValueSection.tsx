@@ -51,37 +51,29 @@ export default function OpportunityValueSection({
   return (
     <div className="space-y-4">
       {/* Why you match — shown FIRST when prominent mode (Matches view) */}
-      {showMatchReasonsProminent && (
-        <div 
+      {showMatchReasonsProminent && whyYouFit && (
+        <div
           className={`rounded-xl border transition-all duration-300 ${
             compact ? 'p-2.5 bg-emerald-50/30 border-emerald-100/50 min-h-[76px]' : 'p-4 bg-emerald-50/50 border-emerald-100 min-h-[90px]'
           }`}
         >
-          {whyYouFit ? (
-            <>
-              {!hideValueHeadings && (
-                <div className={`flex items-center gap-1.5 mb-1.5 opacity-80 ${compact ? 'mb-1' : 'mb-2'}`}>
-                  <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
-                  <span
-                    className={`font-bold uppercase tracking-wider font-card text-muted-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
-                  >
-                    Why you match
-                  </span>
-                </div>
-              )}
-              <p
-                className={`font-medium leading-relaxed font-card text-foreground ${
-                  compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
-                }`}
+          {!hideValueHeadings && (
+            <div className={`flex items-center gap-1.5 mb-1.5 opacity-80 ${compact ? 'mb-1' : 'mb-2'}`}>
+              <Target className={`${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} ${colors.iconColor}`} />
+              <span
+                className={`font-bold uppercase tracking-wider font-card text-muted-foreground ${compact ? 'text-[12px]' : 'text-[12px]'}`}
               >
-                {whyYouFit}
-              </p>
-            </>
-          ) : (
-             <div className="flex items-center justify-start h-full opacity-30 italic text-[11px] ml-5 text-muted-foreground">
-               No specific match reason provided
-             </div>
+                Why you match
+              </span>
+            </div>
           )}
+          <p
+            className={`font-medium leading-relaxed font-card text-foreground ${
+              compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
+            }`}
+          >
+            {whyYouFit}
+          </p>
         </div>
       )}
 
