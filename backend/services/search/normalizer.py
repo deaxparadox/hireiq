@@ -462,6 +462,18 @@ async def normalize(
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Industry ontology key resolution failed: %s", thread_id, e)
 
+    # Resolve canonical display name for industry so Path B can tokenize it
+    if industry.is_set:
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            detected = cache.detect_and_map_single_term(str(industry.value), "industry")
+            if detected and detected.canonical:
+                industry = TaggedField(value=detected.canonical, source=industry.source)
+                logger.info("[%s] Industry canonical: %r → %r", thread_id, raw_industry, detected.canonical)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Industry canonical resolution failed: %s", thread_id, e)
+
     if role.is_set and not final_nk.get("target_role"):
         try:
             from core.ontology_cache import get_ontology_cache
