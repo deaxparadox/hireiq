@@ -96,6 +96,12 @@ NEGATIVE_CONTEXT_PATTERNS = [
 # SPECIALIZED_TERMS: Company types and work arrangements
 # Not in main ontologies, kept as module-level constant
 # ============================================
+NOT_AN_INDUSTRY = {
+    "visa sponsorship", "remote work", "work from home",
+    "dutch language", "english language", "german language",
+    "french language", "spanish language",
+}
+
 SPECIALIZED_TERMS: Dict[str, Dict[str, str]] = {
     # Company types
     'ngo': {'field': 'target_company_type', 'value': 'Non-Governmental Organization'},
@@ -640,6 +646,14 @@ def detect_terms_with_ontology(message: str) -> Dict[str, str]:
         # Map to state field
         field_name = detected.state_field.value
 
+        # Skip preference terms that are NOT industries
+        if field_name == "target_industry" and any(
+            excl in message_lower for excl in NOT_AN_INDUSTRY
+            if detected.term.lower() in excl or excl in detected.term.lower()
+        ):
+            logger.info(f"⛔ Skipping '{detected.term}' → NOT an industry (preference term)")
+            continue
+
         # Only set if not already set (first match wins for each field)
         if field_name not in extracted:
             extracted[field_name] = detected.canonical
@@ -715,6 +729,14 @@ def detect_raw_extractions(message: str) -> List[Dict[str, Any]]:
 
         if is_in_negative_context(raw.term, raw.position[0], raw.position[1]):
             logger.debug(f"Skipping raw term '{raw.term}' - negative context detected")
+            continue
+
+        # Skip preference terms that are NOT industries
+        if raw.type_hint == "industry" and any(
+            excl in message_lower for excl in NOT_AN_INDUSTRY
+            if raw.term.lower() in excl or excl in raw.term.lower()
+        ):
+            logger.info(f"⛔ Skipping raw '{raw.term}' → NOT an industry (preference term)")
             continue
 
         raw_extractions.append({
@@ -964,6 +986,7 @@ def detect_career_transition(message: str) -> Dict[str, str]:
 
 __all__ = [
     # Constants
+    'NOT_AN_INDUSTRY',
     'SPECIALIZED_TERMS',
     'KNOWN_PHRASES',
     'KNOWN_ACRONYMS',

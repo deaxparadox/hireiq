@@ -789,6 +789,16 @@ INDUSTRY KEYWORDS (ALWAYS EXTRACT):
 
 NEVER skip extracting industry when it's mentioned explicitly in the message!
 
+🚫 PREFERENCE TERMS — NOT INDUSTRIES (DO NOT EXTRACT AS target_industry):
+The following describe what the user wants FROM a company, not what industry the company is in:
+• "visa sponsorship" / "sponsor visa" / "work permit" → extract as visa_sponsorship: "yes", NOT target_industry
+• "remote work" / "work from home" / "remote companies" → note as work preference, NOT target_industry
+• "Dutch language" / "English language" / "German language" → extract as working_language: "Dutch"/"English"/"German", NOT target_industry
+• "companies with visa sponsorship" → visa_sponsorship: "yes", target_industry: null
+• "remote AI jobs" → target_industry: "AI", (remote is a preference, not an industry)
+• "Dutch language companies" → working_language: "Dutch", target_industry: null
+If the query ONLY contains preference terms and no actual industry, set target_industry to null.
+
 CONVERSATION FLOW DETECTION (PRIORITY RULE):
 - Messages that START with greetings should be classified as "conversation_flow"
 - "Hi, I'm looking for..." → conversation_flow (greeting)
