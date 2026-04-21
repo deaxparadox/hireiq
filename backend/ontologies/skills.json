@@ -7996,7 +7996,7 @@
           "canonical_name": "Cloud Certifications",
           "skills": [
             {
-              "id": "CERT001",
+              "id": "SK6650",
               "name": "AWS Solutions Architect",
               "type": "certification",
               "synonyms": [
@@ -8017,7 +8017,7 @@
               "validity_period": "3 years"
             },
             {
-              "id": "CERT002",
+              "id": "SK6651",
               "name": "Azure Solutions Architect",
               "type": "certification",
               "synonyms": [
@@ -8036,7 +8036,7 @@
               "issuing_body": "Microsoft"
             },
             {
-              "id": "CERT003",
+              "id": "SK6652",
               "name": "Google Cloud Professional",
               "type": "certification",
               "synonyms": [
@@ -8054,7 +8054,7 @@
               "issuing_body": "Google"
             },
             {
-              "id": "CERT004",
+              "id": "SK6653",
               "name": "Kubernetes Administrator",
               "type": "certification",
               "synonyms": [
@@ -8078,7 +8078,7 @@
           "canonical_name": "Project Management Certifications",
           "skills": [
             {
-              "id": "CERT010",
+              "id": "SK6881",
               "name": "PMP",
               "type": "certification",
               "synonyms": [
@@ -8095,7 +8095,7 @@
               "issuing_body": "PMI"
             },
             {
-              "id": "CERT011",
+              "id": "SK6882",
               "name": "Certified Scrum Master",
               "type": "certification",
               "synonyms": [
@@ -8113,7 +8113,7 @@
               "issuing_body": "Scrum Alliance"
             },
             {
-              "id": "CERT012",
+              "id": "SK6654",
               "name": "PRINCE2",
               "type": "certification",
               "synonyms": [
@@ -8136,7 +8136,7 @@
           "canonical_name": "Security Certifications",
           "skills": [
             {
-              "id": "CERT020",
+              "id": "SK6883",
               "name": "CISSP",
               "type": "certification",
               "synonyms": [
@@ -8154,7 +8154,7 @@
               "issuing_body": "ISC2"
             },
             {
-              "id": "CERT021",
+              "id": "SK6884",
               "name": "CompTIA Security+",
               "type": "certification",
               "synonyms": [
@@ -8172,7 +8172,7 @@
               "issuing_body": "CompTIA"
             },
             {
-              "id": "CERT022",
+              "id": "SK6885",
               "name": "CEH",
               "type": "certification",
               "synonyms": [
@@ -8305,7 +8305,7 @@
           "canonical_name": "Data Certifications",
           "skills": [
             {
-              "id": "CERT030",
+              "id": "SK6655",
               "name": "Google Data Engineer",
               "type": "certification",
               "synonyms": [
@@ -8324,7 +8324,7 @@
               "issuing_body": "Google"
             },
             {
-              "id": "CERT031",
+              "id": "SK6656",
               "name": "AWS Data Analytics",
               "type": "certification",
               "synonyms": [
@@ -8342,7 +8342,7 @@
               "issuing_body": "Amazon Web Services"
             },
             {
-              "id": "CERT032",
+              "id": "SK6657",
               "name": "Databricks Certified",
               "type": "certification",
               "synonyms": [
@@ -8439,7 +8439,7 @@
           "canonical_name": "Finance Certifications",
           "skills": [
             {
-              "id": "CERT040",
+              "id": "SK6658",
               "name": "CFA",
               "type": "certification",
               "synonyms": [
@@ -8459,7 +8459,7 @@
               "issuing_body": "CFA Institute"
             },
             {
-              "id": "CERT041",
+              "id": "SK6886",
               "name": "CPA",
               "type": "certification",
               "synonyms": [
@@ -8478,7 +8478,7 @@
               "issuing_body": "AICPA"
             },
             {
-              "id": "CERT042",
+              "id": "SK6659",
               "name": "FRM",
               "type": "certification",
               "synonyms": [
@@ -8502,7 +8502,7 @@
           "name": "Accounting Certifications",
           "skills": [
             {
-              "id": "acca",
+              "id": "SK6660",
               "name": "ACCA",
               "synonyms": [
                 "association of chartered certified accountants",
@@ -9531,7 +9531,7 @@
               ]
             },
             {
-              "id": "data_science_general",
+              "id": "SK6661",
               "name": "Data Science",
               "synonyms": [
                 "data science",
@@ -9547,7 +9547,7 @@
               ]
             },
             {
-              "id": "artificial_intelligence",
+              "id": "SK6662",
               "name": "Artificial Intelligence",
               "synonyms": [
                 "artificial intelligence",
@@ -9562,7 +9562,7 @@
               ]
             },
             {
-              "id": "statistical_modeling",
+              "id": "SK6663",
               "name": "Statistical Modeling",
               "synonyms": [
                 "statistical modeling",
@@ -9579,7 +9579,7 @@
               ]
             },
             {
-              "id": "operations_research",
+              "id": "SK6664",
               "name": "Operations Research",
               "synonyms": [
                 "operations research",
@@ -9948,7 +9948,7 @@
           "name": "Business Analytics",
           "skills": [
             {
-              "id": "dashboards",
+              "id": "SK6665",
               "name": "Dashboards",
               "synonyms": [
                 "dashboard design",
@@ -9957,7 +9957,7 @@
               "related_skills": []
             },
             {
-              "id": "business_metrics",
+              "id": "SK6666",
               "name": "Business Metrics",
               "synonyms": [
                 "kpis",
@@ -9966,7 +9966,7 @@
               "related_skills": []
             },
             {
-              "id": "requirements_gathering",
+              "id": "SK6667",
               "name": "Requirements Gathering",
               "synonyms": [
                 "business requirements",
@@ -9975,7 +9975,7 @@
               "related_skills": []
             },
             {
-              "id": "bpmn",
+              "id": "SK6668",
               "name": "BPMN",
               "synonyms": [
                 "business process modeling notation",
@@ -9984,7 +9984,7 @@
               "related_skills": []
             },
             {
-              "id": "dashboarding",
+              "id": "SK6669",
               "name": "Dashboarding",
               "synonyms": [
                 "dashboard creation"
@@ -9992,7 +9992,7 @@
               "related_skills": []
             },
             {
-              "id": "kpi_modeling",
+              "id": "SK6670",
               "name": "KPI Modeling",
               "synonyms": [
                 "metrics modeling",
@@ -10001,7 +10001,7 @@
               "related_skills": []
             },
             {
-              "id": "insights_generation",
+              "id": "SK6671",
               "name": "Insights Generation",
               "synonyms": [
                 "business insights",
@@ -10071,7 +10071,7 @@
           "name": "Design Core",
           "skills": [
             {
-              "id": "visual_identity",
+              "id": "SK6672",
               "name": "Visual Identity",
               "synonyms": [
                 "brand identity",
@@ -10080,7 +10080,7 @@
               "related_skills": []
             },
             {
-              "id": "ethnographic_research",
+              "id": "SK6834",
               "name": "Ethnographic Research",
               "synonyms": [
                 "ethnography",
@@ -10089,7 +10089,7 @@
               "related_skills": []
             },
             {
-              "id": "persona_development",
+              "id": "SK6835",
               "name": "Persona Development",
               "synonyms": [
                 "user personas",
@@ -10098,7 +10098,7 @@
               "related_skills": []
             },
             {
-              "id": "campaign_ideation",
+              "id": "SK6673",
               "name": "Campaign Ideation",
               "synonyms": [
                 "creative ideation",
@@ -10107,7 +10107,7 @@
               "related_skills": []
             },
             {
-              "id": "design_leadership",
+              "id": "SK6674",
               "name": "Design Leadership",
               "synonyms": [
                 "creative leadership",
@@ -10116,7 +10116,7 @@
               "related_skills": []
             },
             {
-              "id": "storytelling",
+              "id": "SK6836",
               "name": "Storytelling",
               "synonyms": [
                 "brand storytelling",
@@ -11083,7 +11083,7 @@
           "name": "Investment Finance",
           "skills": [
             {
-              "id": "cim",
+              "id": "SK6837",
               "name": "CIM",
               "synonyms": [
                 "confidential information memorandum",
@@ -11092,7 +11092,7 @@
               "related_skills": []
             },
             {
-              "id": "portfolio_monitoring",
+              "id": "SK6675",
               "name": "Portfolio Monitoring",
               "synonyms": [
                 "portfolio management",
@@ -11101,7 +11101,7 @@
               "related_skills": []
             },
             {
-              "id": "investment_memos",
+              "id": "SK6676",
               "name": "Investment Memos",
               "synonyms": [
                 "investment memoranda",
@@ -11110,7 +11110,7 @@
               "related_skills": []
             },
             {
-              "id": "deal_screening",
+              "id": "SK6677",
               "name": "Deal Screening",
               "synonyms": [
                 "deal sourcing",
@@ -11119,7 +11119,7 @@
               "related_skills": []
             },
             {
-              "id": "value_creation",
+              "id": "SK6678",
               "name": "Value Creation",
               "synonyms": [
                 "value add",
@@ -11128,7 +11128,7 @@
               "related_skills": []
             },
             {
-              "id": "management_reporting",
+              "id": "SK6679",
               "name": "Management Reporting",
               "synonyms": [
                 "mgmt reporting",
@@ -11137,7 +11137,7 @@
               "related_skills": []
             },
             {
-              "id": "anaplan",
+              "id": "SK6838",
               "name": "Anaplan",
               "synonyms": [
                 "anaplan modeling"
@@ -11150,7 +11150,7 @@
           "name": "Treasury",
           "skills": [
             {
-              "id": "liquidity_planning",
+              "id": "SK6680",
               "name": "Liquidity Planning",
               "synonyms": [
                 "liquidity management",
@@ -11159,7 +11159,7 @@
               "related_skills": []
             },
             {
-              "id": "hedging",
+              "id": "SK6681",
               "name": "Hedging",
               "synonyms": [
                 "financial hedging",
@@ -11168,7 +11168,7 @@
               "related_skills": []
             },
             {
-              "id": "fx_risk",
+              "id": "SK6682",
               "name": "FX Risk",
               "synonyms": [
                 "foreign exchange risk",
@@ -11348,7 +11348,7 @@
               "demand_trend": "stable"
             },
             {
-              "id": "epidemiology",
+              "id": "SK6683",
               "name": "Epidemiology",
               "synonyms": [
                 "epidemiology",
@@ -11363,7 +11363,7 @@
               ]
             },
             {
-              "id": "biostatistics",
+              "id": "SK6684",
               "name": "Biostatistics",
               "synonyms": [
                 "biostatistics",
@@ -11501,7 +11501,7 @@
           "name": "Healthcare Operations",
           "skills": [
             {
-              "id": "healthcare_operations",
+              "id": "SK6839",
               "name": "Healthcare Operations",
               "synonyms": [
                 "hospital operations",
@@ -11510,7 +11510,7 @@
               "related_skills": []
             },
             {
-              "id": "revenue_cycle",
+              "id": "SK6685",
               "name": "Revenue Cycle",
               "synonyms": [
                 "revenue cycle management",
@@ -11520,7 +11520,7 @@
               "related_skills": []
             },
             {
-              "id": "healthcare_analytics",
+              "id": "SK6840",
               "name": "Healthcare Analytics",
               "synonyms": [
                 "health analytics",
@@ -11773,7 +11773,7 @@
           "name": "Marketing Core",
           "skills": [
             {
-              "id": "product_launches",
+              "id": "SK6841",
               "name": "Product Launches",
               "synonyms": [
                 "product launch",
@@ -11782,7 +11782,7 @@
               "related_skills": []
             },
             {
-              "id": "partnerships_mktg",
+              "id": "SK6686",
               "name": "Partnerships",
               "synonyms": [
                 "strategic partnerships",
@@ -11791,7 +11791,7 @@
               "related_skills": []
             },
             {
-              "id": "market_expansion",
+              "id": "SK6687",
               "name": "Market Expansion",
               "synonyms": [
                 "market development",
@@ -11800,7 +11800,7 @@
               "related_skills": []
             },
             {
-              "id": "lead_qualification",
+              "id": "SK6688",
               "name": "Lead Qualification",
               "synonyms": [
                 "lead scoring",
@@ -11970,7 +11970,7 @@
           "name": "Project Management Core",
           "skills": [
             {
-              "id": "roadmap_planning",
+              "id": "SK6689",
               "name": "Roadmap Planning",
               "synonyms": [
                 "roadmapping",
@@ -11979,7 +11979,7 @@
               "related_skills": []
             },
             {
-              "id": "stakeholder_alignment",
+              "id": "SK6690",
               "name": "Stakeholder Alignment",
               "synonyms": [
                 "stakeholder management"
@@ -11987,7 +11987,7 @@
               "related_skills": []
             },
             {
-              "id": "pmo_skills",
+              "id": "SK6842",
               "name": "PMO",
               "synonyms": [
                 "project management office",
@@ -12393,7 +12393,7 @@
           "name": "HR Operations",
           "skills": [
             {
-              "id": "policy_design_hr",
+              "id": "SK6843",
               "name": "Policy Design",
               "synonyms": [
                 "hr policy",
@@ -12402,7 +12402,7 @@
               "related_skills": []
             },
             {
-              "id": "sourcing",
+              "id": "SK6844",
               "name": "Sourcing",
               "synonyms": [
                 "candidate sourcing",
@@ -12411,7 +12411,7 @@
               "related_skills": []
             },
             {
-              "id": "ats",
+              "id": "SK6845",
               "name": "ATS",
               "synonyms": [
                 "applicant tracking system",
@@ -12420,7 +12420,7 @@
               "related_skills": []
             },
             {
-              "id": "employer_branding",
+              "id": "SK6846",
               "name": "Employer Branding",
               "synonyms": [
                 "employment brand",
@@ -12429,7 +12429,7 @@
               "related_skills": []
             },
             {
-              "id": "hiring_funnels",
+              "id": "SK6691",
               "name": "Hiring Funnels",
               "synonyms": [
                 "recruitment funnel",
@@ -12438,7 +12438,7 @@
               "related_skills": []
             },
             {
-              "id": "bonus_cycles",
+              "id": "SK6692",
               "name": "Bonus Cycles",
               "synonyms": [
                 "incentive planning",
@@ -12447,7 +12447,7 @@
               "related_skills": []
             },
             {
-              "id": "equity_plans",
+              "id": "SK6693",
               "name": "Equity Plans",
               "synonyms": [
                 "stock options",
@@ -12457,7 +12457,7 @@
               "related_skills": []
             },
             {
-              "id": "competency_design",
+              "id": "SK6694",
               "name": "Competency Design",
               "synonyms": [
                 "competency frameworks",
@@ -12466,7 +12466,7 @@
               "related_skills": []
             },
             {
-              "id": "training_programs",
+              "id": "SK6695",
               "name": "Training Programs",
               "synonyms": [
                 "training design",
@@ -12713,7 +12713,7 @@
               "related_skills": []
             },
             {
-              "id": "marketing_mix",
+              "id": "SK6696",
               "name": "Marketing Mix",
               "synonyms": [
                 "4ps",
@@ -12825,7 +12825,7 @@
           "name": "Strategic Planning",
           "skills": [
             {
-              "id": "portfolio_strategy",
+              "id": "SK6697",
               "name": "Portfolio Strategy",
               "synonyms": [
                 "portfolio management strategy"
@@ -12833,7 +12833,7 @@
               "related_skills": []
             },
             {
-              "id": "market_modeling",
+              "id": "SK6698",
               "name": "Market Modeling",
               "synonyms": [
                 "market models",
@@ -12842,7 +12842,7 @@
               "related_skills": []
             },
             {
-              "id": "competitor_benchmarking",
+              "id": "SK6699",
               "name": "Competitor Benchmarking",
               "synonyms": [
                 "competitive benchmarking",
@@ -12966,7 +12966,7 @@
           "name": "Legal Skills",
           "skills": [
             {
-              "id": "arbitration",
+              "id": "SK6700",
               "name": "Arbitration",
               "synonyms": [
                 "dispute resolution",
@@ -12975,7 +12975,7 @@
               "related_skills": []
             },
             {
-              "id": "labeling_legal",
+              "id": "SK6701",
               "name": "Labeling",
               "synonyms": [
                 "product labeling",
@@ -12984,7 +12984,7 @@
               "related_skills": []
             },
             {
-              "id": "corporate_filings",
+              "id": "SK6702",
               "name": "Corporate Filings",
               "synonyms": [
                 "statutory filings",
@@ -12993,7 +12993,7 @@
               "related_skills": []
             },
             {
-              "id": "shareholder_compliance",
+              "id": "SK6703",
               "name": "Shareholder Compliance",
               "synonyms": [
                 "shareholder relations",
@@ -13118,7 +13118,7 @@
               "related_skills": []
             },
             {
-              "id": "public_policy_skill",
+              "id": "SK6847",
               "name": "Public Policy",
               "synonyms": [
                 "public policy",
@@ -13137,7 +13137,7 @@
           "name": "Policy Research",
           "skills": [
             {
-              "id": "socio_economic_research",
+              "id": "SK6704",
               "name": "Socio-Economic Research",
               "synonyms": [
                 "social research",
@@ -13146,7 +13146,7 @@
               "related_skills": []
             },
             {
-              "id": "impact_evaluation",
+              "id": "SK6705",
               "name": "Impact Evaluation",
               "synonyms": [
                 "impact assessment",
@@ -13155,7 +13155,7 @@
               "related_skills": []
             },
             {
-              "id": "stata",
+              "id": "SK6706",
               "name": "Stata",
               "synonyms": [
                 "stata analysis",
@@ -13164,7 +13164,7 @@
               "related_skills": []
             },
             {
-              "id": "stakeholder_lobbying",
+              "id": "SK6707",
               "name": "Stakeholder Lobbying",
               "synonyms": [
                 "government lobbying",
@@ -13173,7 +13173,7 @@
               "related_skills": []
             },
             {
-              "id": "regulatory_tracking",
+              "id": "SK6708",
               "name": "Regulatory Tracking",
               "synonyms": [
                 "policy tracking",
@@ -13182,7 +13182,7 @@
               "related_skills": []
             },
             {
-              "id": "program_monitoring",
+              "id": "SK6709",
               "name": "Program Monitoring",
               "synonyms": [
                 "project monitoring",
@@ -13191,7 +13191,7 @@
               "related_skills": []
             },
             {
-              "id": "impact_metrics",
+              "id": "SK6710",
               "name": "Impact Metrics",
               "synonyms": [
                 "outcome metrics",
@@ -13200,7 +13200,7 @@
               "related_skills": []
             },
             {
-              "id": "sdgs",
+              "id": "SK6711",
               "name": "SDGs",
               "synonyms": [
                 "sustainable development goals",
@@ -13302,7 +13302,7 @@
           "name": "Tax",
           "skills": [
             {
-              "id": "tax_returns",
+              "id": "SK6712",
               "name": "Tax Returns",
               "synonyms": [
                 "tax filing",
@@ -13312,7 +13312,7 @@
               "related_skills": []
             },
             {
-              "id": "tax_research",
+              "id": "SK6713",
               "name": "Tax Research",
               "synonyms": [
                 "tax law research",
@@ -13321,7 +13321,7 @@
               "related_skills": []
             },
             {
-              "id": "international_tax",
+              "id": "SK6714",
               "name": "International Tax",
               "synonyms": [
                 "cross-border tax",
@@ -13341,7 +13341,7 @@
           "name": "Research Skills",
           "skills": [
             {
-              "id": "research_skills_general",
+              "id": "SK6715",
               "name": "Research Skills",
               "synonyms": [
                 "research skills",
@@ -13355,7 +13355,7 @@
               ]
             },
             {
-              "id": "academic_writing",
+              "id": "SK6716",
               "name": "Academic Writing",
               "synonyms": [
                 "academic writing",
@@ -13624,7 +13624,7 @@
               "related_skills": []
             },
             {
-              "id": "procurement_mgmt",
+              "id": "SK6848",
               "name": "Procurement",
               "synonyms": [
                 "purchasing",
@@ -13634,7 +13634,7 @@
               "related_skills": []
             },
             {
-              "id": "inventory_mgmt",
+              "id": "SK6849",
               "name": "Inventory Management",
               "synonyms": [
                 "stock management",
@@ -13643,7 +13643,7 @@
               "related_skills": []
             },
             {
-              "id": "demand_planning",
+              "id": "SK6717",
               "name": "Demand Planning",
               "synonyms": [
                 "demand forecasting",
@@ -13652,7 +13652,7 @@
               "related_skills": []
             },
             {
-              "id": "sop",
+              "id": "SK6850",
               "name": "S&OP",
               "synonyms": [
                 "sales and operations planning",
@@ -13772,7 +13772,7 @@
               "related_skills": []
             },
             {
-              "id": "fda_regulations",
+              "id": "SK6718",
               "name": "FDA Regulations",
               "synonyms": [
                 "fda",
@@ -13786,7 +13786,7 @@
               "related_skills": []
             },
             {
-              "id": "clinical_trials",
+              "id": "SK6851",
               "name": "Clinical Trials",
               "synonyms": [
                 "clinical research",
@@ -13796,7 +13796,7 @@
               "related_skills": []
             },
             {
-              "id": "drug_approval",
+              "id": "SK6719",
               "name": "Drug Approval",
               "synonyms": [
                 "nda",
@@ -13806,7 +13806,7 @@
               "related_skills": []
             },
             {
-              "id": "pharmacovigilance",
+              "id": "SK6852",
               "name": "Pharmacovigilance",
               "synonyms": [
                 "drug safety",
@@ -13816,7 +13816,7 @@
               "related_skills": []
             },
             {
-              "id": "regulatory_submissions",
+              "id": "SK6853",
               "name": "Regulatory Submissions",
               "synonyms": [
                 "regulatory filings",
@@ -13945,7 +13945,7 @@
               "related_skills": []
             },
             {
-              "id": "market_risk",
+              "id": "SK6720",
               "name": "Market Risk",
               "synonyms": [
                 "market risk analysis",
@@ -13954,7 +13954,7 @@
               "related_skills": []
             },
             {
-              "id": "risk_modeling",
+              "id": "SK6854",
               "name": "Risk Modeling",
               "synonyms": [
                 "risk models",
@@ -13963,7 +13963,7 @@
               "related_skills": []
             },
             {
-              "id": "var_analysis",
+              "id": "SK6721",
               "name": "VaR",
               "synonyms": [
                 "value at risk",
@@ -13978,7 +13978,7 @@
           "name": "Investment Banking",
           "skills": [
             {
-              "id": "leveraged_finance",
+              "id": "SK6722",
               "name": "Leveraged Finance",
               "synonyms": [
                 "lbo",
@@ -13988,7 +13988,7 @@
               "related_skills": []
             },
             {
-              "id": "pitch_decks",
+              "id": "SK6855",
               "name": "Pitch Decks",
               "synonyms": [
                 "pitch books",
@@ -13998,7 +13998,7 @@
               "related_skills": []
             },
             {
-              "id": "deal_structuring",
+              "id": "SK6723",
               "name": "Deal Structuring",
               "synonyms": [
                 "transaction structuring",
@@ -14118,7 +14118,7 @@
               "related_skills": []
             },
             {
-              "id": "actuarial_science",
+              "id": "SK6856",
               "name": "Actuarial Science",
               "synonyms": [
                 "actuarial analysis",
@@ -14127,7 +14127,7 @@
               "related_skills": []
             },
             {
-              "id": "loss_ratio",
+              "id": "SK6724",
               "name": "Loss Ratio",
               "synonyms": [
                 "claims ratio",
@@ -14136,7 +14136,7 @@
               "related_skills": []
             },
             {
-              "id": "life_insurance",
+              "id": "SK6725",
               "name": "Life Insurance",
               "synonyms": [
                 "life products",
@@ -14145,7 +14145,7 @@
               "related_skills": []
             },
             {
-              "id": "pc_insurance",
+              "id": "SK6726",
               "name": "P&C Insurance",
               "synonyms": [
                 "property casualty",
@@ -14160,7 +14160,7 @@
           "name": "Underwriting",
           "skills": [
             {
-              "id": "lapse_studies",
+              "id": "SK6727",
               "name": "Lapse Studies",
               "synonyms": [
                 "lapse analysis",
@@ -14169,7 +14169,7 @@
               "related_skills": []
             },
             {
-              "id": "underwriting_models",
+              "id": "SK6728",
               "name": "Underwriting Models",
               "synonyms": [
                 "risk underwriting",
@@ -14178,7 +14178,7 @@
               "related_skills": []
             },
             {
-              "id": "claims_review",
+              "id": "SK6729",
               "name": "Claims Review",
               "synonyms": [
                 "claims analysis",
@@ -14187,7 +14187,7 @@
               "related_skills": []
             },
             {
-              "id": "actuarial_coordination",
+              "id": "SK6730",
               "name": "Actuarial Coordination",
               "synonyms": [
                 "actuarial liaison"
@@ -14297,7 +14297,7 @@
               "related_skills": []
             },
             {
-              "id": "re_finance",
+              "id": "SK6731",
               "name": "Real Estate Finance",
               "synonyms": [
                 "property finance",
@@ -14306,7 +14306,7 @@
               "related_skills": []
             },
             {
-              "id": "property_valuation",
+              "id": "SK6732",
               "name": "Property Valuation",
               "synonyms": [
                 "real estate valuation",
@@ -14315,7 +14315,7 @@
               "related_skills": []
             },
             {
-              "id": "cap_rate",
+              "id": "SK6733",
               "name": "Cap Rate",
               "synonyms": [
                 "capitalization rate",
@@ -14324,7 +14324,7 @@
               "related_skills": []
             },
             {
-              "id": "noi",
+              "id": "SK6734",
               "name": "NOI",
               "synonyms": [
                 "net operating income",
@@ -14333,7 +14333,7 @@
               "related_skills": []
             },
             {
-              "id": "reit",
+              "id": "SK6735",
               "name": "REIT",
               "synonyms": [
                 "real estate investment trust",
@@ -14456,7 +14456,7 @@
           "name": "Higher Education",
           "skills": [
             {
-              "id": "student_services",
+              "id": "SK6736",
               "name": "Student Services",
               "synonyms": [
                 "student affairs",
@@ -14465,7 +14465,7 @@
               "related_skills": []
             },
             {
-              "id": "academic_admin",
+              "id": "SK6737",
               "name": "Academic Administration",
               "synonyms": [
                 "academic affairs",
@@ -14474,7 +14474,7 @@
               "related_skills": []
             },
             {
-              "id": "university_governance",
+              "id": "SK6738",
               "name": "University Governance",
               "synonyms": [
                 "academic governance",
@@ -14488,7 +14488,7 @@
           "name": "Education Administration",
           "skills": [
             {
-              "id": "student_supervision",
+              "id": "SK6739",
               "name": "Student Supervision",
               "synonyms": [
                 "student advising",
@@ -14497,7 +14497,7 @@
               "related_skills": []
             },
             {
-              "id": "academic_scheduling",
+              "id": "SK6740",
               "name": "Academic Scheduling",
               "synonyms": [
                 "course scheduling",
@@ -14516,7 +14516,7 @@
           "name": "Operations Core",
           "skills": [
             {
-              "id": "kpi_frameworks",
+              "id": "SK6741",
               "name": "KPI Frameworks",
               "synonyms": [
                 "kpi design",
@@ -14525,7 +14525,7 @@
               "related_skills": []
             },
             {
-              "id": "operational_dashboards",
+              "id": "SK6742",
               "name": "Operational Dashboards",
               "synonyms": [
                 "ops dashboards",
@@ -14534,7 +14534,7 @@
               "related_skills": []
             },
             {
-              "id": "vendor_management",
+              "id": "SK6857",
               "name": "Vendor Management",
               "synonyms": [
                 "supplier management",
@@ -14543,7 +14543,7 @@
               "related_skills": []
             },
             {
-              "id": "facility_planning",
+              "id": "SK6743",
               "name": "Facility Planning",
               "synonyms": [
                 "facilities planning",
@@ -14552,7 +14552,7 @@
               "related_skills": []
             },
             {
-              "id": "expense_control",
+              "id": "SK6744",
               "name": "Expense Control",
               "synonyms": [
                 "cost control",
@@ -14561,7 +14561,7 @@
               "related_skills": []
             },
             {
-              "id": "pnl_management",
+              "id": "SK6745",
               "name": "P&L",
               "synonyms": [
                 "p&l management",
@@ -14571,7 +14571,7 @@
               "related_skills": []
             },
             {
-              "id": "budget_ownership",
+              "id": "SK6746",
               "name": "Budget Ownership",
               "synonyms": [
                 "budget management",
@@ -14580,7 +14580,7 @@
               "related_skills": []
             },
             {
-              "id": "sales_leadership",
+              "id": "SK6747",
               "name": "Sales Leadership",
               "synonyms": [
                 "sales management",
@@ -14589,7 +14589,7 @@
               "related_skills": []
             },
             {
-              "id": "org_design",
+              "id": "SK6748",
               "name": "Org Design",
               "synonyms": [
                 "organizational design",
@@ -14608,7 +14608,7 @@
           "name": "Corporate Communications",
           "skills": [
             {
-              "id": "media_relations",
+              "id": "SK6858",
               "name": "Media Relations",
               "synonyms": [
                 "press relations",
@@ -14617,7 +14617,7 @@
               "related_skills": []
             },
             {
-              "id": "speechwriting",
+              "id": "SK6749",
               "name": "Speechwriting",
               "synonyms": [
                 "speech writing",
@@ -14626,7 +14626,7 @@
               "related_skills": []
             },
             {
-              "id": "crisis_communications",
+              "id": "SK6859",
               "name": "Crisis Communications",
               "synonyms": [
                 "crisis comms",
@@ -14635,7 +14635,7 @@
               "related_skills": []
             },
             {
-              "id": "editorial_planning",
+              "id": "SK6860",
               "name": "Editorial Planning",
               "synonyms": [
                 "content calendar",
@@ -14644,7 +14644,7 @@
               "related_skills": []
             },
             {
-              "id": "copy_editing",
+              "id": "SK6750",
               "name": "Copy Editing",
               "synonyms": [
                 "copyediting",
@@ -14663,7 +14663,7 @@
           "name": "Laboratory Research",
           "skills": [
             {
-              "id": "wet_lab",
+              "id": "SK6751",
               "name": "Wet Lab",
               "synonyms": [
                 "wet lab techniques",
@@ -14672,7 +14672,7 @@
               "related_skills": []
             },
             {
-              "id": "assay_development",
+              "id": "SK6752",
               "name": "Assay Development",
               "synonyms": [
                 "assay design",
@@ -14681,7 +14681,7 @@
               "related_skills": []
             },
             {
-              "id": "glp",
+              "id": "SK6753",
               "name": "GLP",
               "synonyms": [
                 "good laboratory practice"
@@ -14689,7 +14689,7 @@
               "related_skills": []
             },
             {
-              "id": "publications",
+              "id": "SK6754",
               "name": "Publications",
               "synonyms": [
                 "scientific publications",
@@ -14703,7 +14703,7 @@
           "name": "Environmental Science",
           "skills": [
             {
-              "id": "eia",
+              "id": "SK6755",
               "name": "EIA",
               "synonyms": [
                 "environmental impact assessment"
@@ -14711,7 +14711,7 @@
               "related_skills": []
             },
             {
-              "id": "air_quality",
+              "id": "SK6756",
               "name": "Air Quality",
               "synonyms": [
                 "air quality assessment",
@@ -14720,7 +14720,7 @@
               "related_skills": []
             },
             {
-              "id": "water_quality",
+              "id": "SK6757",
               "name": "Water Quality",
               "synonyms": [
                 "water quality assessment",
@@ -14729,7 +14729,7 @@
               "related_skills": []
             },
             {
-              "id": "iso_14001",
+              "id": "SK6758",
               "name": "ISO 14001",
               "synonyms": [
                 "environmental management system",
@@ -14738,7 +14738,7 @@
               "related_skills": []
             },
             {
-              "id": "gri",
+              "id": "SK6759",
               "name": "GRI",
               "synonyms": [
                 "global reporting initiative",
@@ -14747,7 +14747,7 @@
               "related_skills": []
             },
             {
-              "id": "csrd",
+              "id": "SK6760",
               "name": "CSRD",
               "synonyms": [
                 "corporate sustainability reporting directive"
@@ -14755,7 +14755,7 @@
               "related_skills": []
             },
             {
-              "id": "sustainability_reporting",
+              "id": "SK6761",
               "name": "Sustainability Reporting",
               "synonyms": [
                 "esg reporting",
@@ -14774,7 +14774,7 @@
           "name": "Economics Core",
           "skills": [
             {
-              "id": "macroeconomic_modeling",
+              "id": "SK6762",
               "name": "Macroeconomic Modeling",
               "synonyms": [
                 "macro modeling",
@@ -14783,7 +14783,7 @@
               "related_skills": []
             },
             {
-              "id": "econometrics",
+              "id": "SK6861",
               "name": "Econometrics",
               "synonyms": [
                 "econometric analysis",
@@ -14792,7 +14792,7 @@
               "related_skills": []
             },
             {
-              "id": "policy_forecasting",
+              "id": "SK6763",
               "name": "Policy Forecasting",
               "synonyms": [
                 "economic forecasting"
@@ -14800,7 +14800,7 @@
               "related_skills": []
             },
             {
-              "id": "farm_economics",
+              "id": "SK6862",
               "name": "Farm Economics",
               "synonyms": [
                 "agricultural economics",
@@ -14809,7 +14809,7 @@
               "related_skills": []
             },
             {
-              "id": "policy_impact",
+              "id": "SK6764",
               "name": "Policy Impact",
               "synonyms": [
                 "policy analysis",
@@ -14828,7 +14828,7 @@
           "name": "Clinical Operations",
           "skills": [
             {
-              "id": "site_monitoring",
+              "id": "SK6863",
               "name": "Site Monitoring",
               "synonyms": [
                 "clinical monitoring",
@@ -14837,7 +14837,7 @@
               "related_skills": []
             },
             {
-              "id": "protocol_compliance",
+              "id": "SK6864",
               "name": "Protocol Compliance",
               "synonyms": [
                 "protocol adherence"
@@ -14845,7 +14845,7 @@
               "related_skills": []
             },
             {
-              "id": "trial_documentation",
+              "id": "SK6865",
               "name": "Trial Documentation",
               "synonyms": [
                 "clinical documentation",
@@ -14854,7 +14854,7 @@
               "related_skills": []
             },
             {
-              "id": "case_processing",
+              "id": "SK6765",
               "name": "Case Processing",
               "synonyms": [
                 "safety case processing",
@@ -14863,7 +14863,7 @@
               "related_skills": []
             },
             {
-              "id": "safety_signal_detection",
+              "id": "SK6766",
               "name": "Safety Signal Detection",
               "synonyms": [
                 "signal detection",
@@ -14872,7 +14872,7 @@
               "related_skills": []
             },
             {
-              "id": "meddra",
+              "id": "SK6767",
               "name": "MedDRA",
               "synonyms": [
                 "medical dictionary for regulatory activities"
@@ -14890,7 +14890,7 @@
           "name": "Engineering Core",
           "skills": [
             {
-              "id": "circuit_design",
+              "id": "SK6768",
               "name": "Circuit Design",
               "synonyms": [
                 "electronic circuit design",
@@ -14899,7 +14899,7 @@
               "related_skills": []
             },
             {
-              "id": "protection_systems",
+              "id": "SK6769",
               "name": "Protection Systems",
               "synonyms": [
                 "electrical protection",
@@ -14908,7 +14908,7 @@
               "related_skills": []
             },
             {
-              "id": "autocad_electrical",
+              "id": "SK6770",
               "name": "AutoCAD Electrical",
               "synonyms": [
                 "electrical cad",
@@ -14917,7 +14917,7 @@
               "related_skills": []
             },
             {
-              "id": "structural_modeling",
+              "id": "SK6771",
               "name": "Structural Modeling",
               "synonyms": [
                 "structural analysis",
@@ -14926,7 +14926,7 @@
               "related_skills": []
             },
             {
-              "id": "eurocodes",
+              "id": "SK6772",
               "name": "Eurocodes",
               "synonyms": [
                 "eurocode standards",
@@ -14935,7 +14935,7 @@
               "related_skills": []
             },
             {
-              "id": "project_coordination",
+              "id": "SK6773",
               "name": "Project Coordination",
               "synonyms": [
                 "engineering coordination"
@@ -14943,7 +14943,7 @@
               "related_skills": []
             },
             {
-              "id": "layout_planning",
+              "id": "SK6774",
               "name": "Layout Planning",
               "synonyms": [
                 "facility layout",
@@ -14952,7 +14952,7 @@
               "related_skills": []
             },
             {
-              "id": "work_studies",
+              "id": "SK6775",
               "name": "Work Studies",
               "synonyms": [
                 "time and motion",
@@ -14961,7 +14961,7 @@
               "related_skills": []
             },
             {
-              "id": "iso_9001",
+              "id": "SK6776",
               "name": "ISO 9001",
               "synonyms": [
                 "quality management system"
@@ -14969,7 +14969,7 @@
               "related_skills": []
             },
             {
-              "id": "qms",
+              "id": "SK6777",
               "name": "QMS",
               "synonyms": [
                 "quality management",
@@ -14978,7 +14978,7 @@
               "related_skills": []
             },
             {
-              "id": "fmea",
+              "id": "SK6778",
               "name": "FMEA",
               "synonyms": [
                 "failure mode effects analysis"
@@ -14986,7 +14986,7 @@
               "related_skills": []
             },
             {
-              "id": "capa",
+              "id": "SK6866",
               "name": "CAPA",
               "synonyms": [
                 "corrective and preventive action",
@@ -15004,7 +15004,7 @@
               ]
             },
             {
-              "id": "root_cause_analysis",
+              "id": "SK6779",
               "name": "Root Cause Analysis",
               "synonyms": [
                 "RCA",
@@ -15022,7 +15022,7 @@
               ]
             },
             {
-              "id": "process_validation",
+              "id": "SK6780",
               "name": "Process Validation",
               "synonyms": [
                 "IQ OQ PQ",
@@ -15039,7 +15039,7 @@
               ]
             },
             {
-              "id": "npi",
+              "id": "SK6781",
               "name": "New Product Introduction",
               "synonyms": [
                 "NPI",
@@ -15055,7 +15055,7 @@
               ]
             },
             {
-              "id": "eu_mdr",
+              "id": "SK6782",
               "name": "EU MDR",
               "synonyms": [
                 "EU MDR 2017/745",
@@ -15070,7 +15070,7 @@
               ]
             },
             {
-              "id": "cost_of_quality",
+              "id": "SK6783",
               "name": "Cost of Quality",
               "synonyms": [
                 "cost of poor quality",
@@ -15085,7 +15085,7 @@
               ]
             },
             {
-              "id": "supplier_quality_management",
+              "id": "SK6784",
               "name": "Supplier Quality Management",
               "synonyms": [
                 "supplier quality",
@@ -15102,7 +15102,7 @@
               ]
             },
             {
-              "id": "welding_engineering",
+              "id": "SK6785",
               "name": "Welding",
               "synonyms": [
                 "welding",
@@ -15123,7 +15123,7 @@
           "name": "Robotics & Automation",
           "skills": [
             {
-              "id": "robotics",
+              "id": "SK6786",
               "name": "Robotics",
               "synonyms": [
                 "robotics engineering",
@@ -15140,7 +15140,7 @@
               ]
             },
             {
-              "id": "embedded_systems",
+              "id": "SK6787",
               "name": "Embedded Systems",
               "synonyms": [
                 "embedded software",
@@ -15158,7 +15158,7 @@
               ]
             },
             {
-              "id": "plc_programming",
+              "id": "SK6788",
               "name": "PLC Programming",
               "synonyms": [
                 "PLC",
@@ -15176,7 +15176,7 @@
               ]
             },
             {
-              "id": "slam",
+              "id": "SK6789",
               "name": "SLAM",
               "synonyms": [
                 "simultaneous localization and mapping",
@@ -15191,7 +15191,7 @@
               ]
             },
             {
-              "id": "ros",
+              "id": "SK6790",
               "name": "ROS",
               "synonyms": [
                 "Robot Operating System",
@@ -15205,7 +15205,7 @@
               ]
             },
             {
-              "id": "systems_engineering",
+              "id": "SK6791",
               "name": "Systems Engineering",
               "synonyms": [
                 "systems design",
@@ -15222,7 +15222,7 @@
               ]
             },
             {
-              "id": "solidworks",
+              "id": "SK6792",
               "name": "SolidWorks",
               "synonyms": [
                 "Solid Works",
@@ -15240,7 +15240,7 @@
               ]
             },
             {
-              "id": "mechanical_engineering",
+              "id": "SK6793",
               "name": "Mechanical Engineering",
               "synonyms": [
                 "mechanical engineering",
@@ -15256,7 +15256,7 @@
               ]
             },
             {
-              "id": "control_systems",
+              "id": "SK6794",
               "name": "Control Systems",
               "synonyms": [
                 "control systems",
@@ -15273,7 +15273,7 @@
               ]
             },
             {
-              "id": "signal_processing",
+              "id": "SK6795",
               "name": "Signal Processing",
               "synonyms": [
                 "signal processing",
@@ -15289,7 +15289,7 @@
               ]
             },
             {
-              "id": "digital_electronics",
+              "id": "SK6796",
               "name": "Digital Electronics",
               "synonyms": [
                 "digital electronics",
@@ -15305,7 +15305,7 @@
               ]
             },
             {
-              "id": "fpga",
+              "id": "SK6797",
               "name": "FPGA",
               "synonyms": [
                 "FPGA",
@@ -15322,7 +15322,7 @@
               ]
             },
             {
-              "id": "finite_element_analysis",
+              "id": "SK6798",
               "name": "Finite Element Analysis",
               "synonyms": [
                 "finite element analysis",
@@ -15340,7 +15340,7 @@
               ]
             },
             {
-              "id": "cfd",
+              "id": "SK6799",
               "name": "CFD",
               "synonyms": [
                 "CFD",
@@ -15356,7 +15356,7 @@
               ]
             },
             {
-              "id": "gis",
+              "id": "SK6867",
               "name": "GIS",
               "synonyms": [
                 "GIS",
@@ -15374,7 +15374,7 @@
               ]
             },
             {
-              "id": "remote_sensing",
+              "id": "SK6800",
               "name": "Remote Sensing",
               "synonyms": [
                 "remote sensing",
@@ -15399,7 +15399,7 @@
           "name": "Architecture Core",
           "skills": [
             {
-              "id": "concept_design",
+              "id": "SK6801",
               "name": "Concept Design",
               "synonyms": [
                 "conceptual design",
@@ -15408,7 +15408,7 @@
               "related_skills": []
             },
             {
-              "id": "bim",
+              "id": "SK6802",
               "name": "BIM",
               "synonyms": [
                 "building information modeling"
@@ -15416,7 +15416,7 @@
               "related_skills": []
             },
             {
-              "id": "autocad",
+              "id": "SK6868",
               "name": "AutoCAD",
               "synonyms": [
                 "autocad drafting",
@@ -15425,7 +15425,7 @@
               "related_skills": []
             },
             {
-              "id": "revit",
+              "id": "SK6869",
               "name": "Revit",
               "synonyms": [
                 "autodesk revit",
@@ -15434,7 +15434,7 @@
               "related_skills": []
             },
             {
-              "id": "zoning",
+              "id": "SK6870",
               "name": "Zoning",
               "synonyms": [
                 "zoning regulations",
@@ -15443,7 +15443,7 @@
               "related_skills": []
             },
             {
-              "id": "land_use",
+              "id": "SK6803",
               "name": "Land-Use",
               "synonyms": [
                 "land use planning",
@@ -15452,7 +15452,7 @@
               "related_skills": []
             },
             {
-              "id": "mobility_planning",
+              "id": "SK6804",
               "name": "Mobility Planning",
               "synonyms": [
                 "transportation planning",
@@ -15471,7 +15471,7 @@
           "name": "Psychology Core",
           "skills": [
             {
-              "id": "assessments_psych",
+              "id": "SK6805",
               "name": "Assessments",
               "synonyms": [
                 "psychological assessments",
@@ -15480,7 +15480,7 @@
               "related_skills": []
             },
             {
-              "id": "cbt",
+              "id": "SK6871",
               "name": "CBT",
               "synonyms": [
                 "cognitive behavioral therapy"
@@ -15488,7 +15488,7 @@
               "related_skills": []
             },
             {
-              "id": "psychometrics",
+              "id": "SK6806",
               "name": "Psychometrics",
               "synonyms": [
                 "psychometric testing",
@@ -15507,7 +15507,7 @@
           "name": "Merchandising",
           "skills": [
             {
-              "id": "assortment_planning",
+              "id": "SK6872",
               "name": "Assortment Planning",
               "synonyms": [
                 "product assortment",
@@ -15516,7 +15516,7 @@
               "related_skills": []
             },
             {
-              "id": "category_performance",
+              "id": "SK6807",
               "name": "Category Performance",
               "synonyms": [
                 "category analysis",
@@ -15525,7 +15525,7 @@
               "related_skills": []
             },
             {
-              "id": "pricing_analysis",
+              "id": "SK6808",
               "name": "Pricing Analysis",
               "synonyms": [
                 "price optimization",
@@ -15534,7 +15534,7 @@
               "related_skills": []
             },
             {
-              "id": "sap_ibp",
+              "id": "SK6873",
               "name": "SAP IBP",
               "synonyms": [
                 "integrated business planning",
@@ -15553,7 +15553,7 @@
           "name": "Travel Core",
           "skills": [
             {
-              "id": "itinerary_design",
+              "id": "SK6809",
               "name": "Itinerary Design",
               "synonyms": [
                 "travel planning",
@@ -15562,7 +15562,7 @@
               "related_skills": []
             },
             {
-              "id": "vendor_contracts",
+              "id": "SK6810",
               "name": "Vendor Contracts",
               "synonyms": [
                 "supplier contracts",
@@ -15571,7 +15571,7 @@
               "related_skills": []
             },
             {
-              "id": "customer_experience",
+              "id": "SK6811",
               "name": "Customer Experience",
               "synonyms": [
                 "cx",
@@ -15590,7 +15590,7 @@
           "name": "Technical Writing",
           "skills": [
             {
-              "id": "sops",
+              "id": "SK6812",
               "name": "SOPs",
               "synonyms": [
                 "standard operating procedures"
@@ -15598,7 +15598,7 @@
               "related_skills": []
             },
             {
-              "id": "manuals",
+              "id": "SK6813",
               "name": "Manuals",
               "synonyms": [
                 "user manuals",
@@ -15607,7 +15607,7 @@
               "related_skills": []
             },
             {
-              "id": "manuscript_review",
+              "id": "SK6814",
               "name": "Manuscript Review",
               "synonyms": [
                 "document review",
@@ -15626,7 +15626,7 @@
           "name": "Trade Compliance",
           "skills": [
             {
-              "id": "trade_compliance",
+              "id": "SK6815",
               "name": "Trade Compliance",
               "synonyms": [
                 "export compliance",
@@ -15635,7 +15635,7 @@
               "related_skills": []
             },
             {
-              "id": "incoterms",
+              "id": "SK6816",
               "name": "Incoterms",
               "synonyms": [
                 "international commercial terms"
@@ -15643,7 +15643,7 @@
               "related_skills": []
             },
             {
-              "id": "customs_documentation",
+              "id": "SK6817",
               "name": "Customs Documentation",
               "synonyms": [
                 "customs forms",
@@ -15652,7 +15652,7 @@
               "related_skills": []
             },
             {
-              "id": "reach",
+              "id": "SK6818",
               "name": "REACH",
               "synonyms": [
                 "reach regulation",
@@ -15661,7 +15661,7 @@
               "related_skills": []
             },
             {
-              "id": "rohs",
+              "id": "SK6819",
               "name": "RoHS",
               "synonyms": [
                 "rohs compliance",
@@ -15670,7 +15670,7 @@
               "related_skills": []
             },
             {
-              "id": "conflict_minerals",
+              "id": "SK6820",
               "name": "Conflict Minerals",
               "synonyms": [
                 "conflict-free minerals",
@@ -15679,7 +15679,7 @@
               "related_skills": []
             },
             {
-              "id": "customs_governance",
+              "id": "SK6821",
               "name": "Customs Governance",
               "synonyms": [
                 "customs management"
@@ -15697,7 +15697,7 @@
           "name": "Food Quality",
           "skills": [
             {
-              "id": "haccp",
+              "id": "SK6874",
               "name": "HACCP",
               "synonyms": [
                 "hazard analysis critical control points"
@@ -15705,7 +15705,7 @@
               "related_skills": []
             },
             {
-              "id": "iso_22000",
+              "id": "SK6875",
               "name": "ISO 22000",
               "synonyms": [
                 "food safety management"
@@ -15713,7 +15713,7 @@
               "related_skills": []
             },
             {
-              "id": "supplier_audits",
+              "id": "SK6822",
               "name": "Supplier Audits",
               "synonyms": [
                 "vendor audits",
@@ -15732,7 +15732,7 @@
           "name": "Journalism",
           "skills": [
             {
-              "id": "investigative_reporting",
+              "id": "SK6823",
               "name": "Investigative Reporting",
               "synonyms": [
                 "investigative journalism"
@@ -15740,7 +15740,7 @@
               "related_skills": []
             },
             {
-              "id": "interviews",
+              "id": "SK6824",
               "name": "Interviews",
               "synonyms": [
                 "interviewing",
@@ -15749,7 +15749,7 @@
               "related_skills": []
             },
             {
-              "id": "fact_checking",
+              "id": "SK6825",
               "name": "Fact-Checking",
               "synonyms": [
                 "fact verification"
@@ -15767,7 +15767,7 @@
           "name": "Museum Core",
           "skills": [
             {
-              "id": "collection_management",
+              "id": "SK6826",
               "name": "Collection Management",
               "synonyms": [
                 "collections care"
@@ -15775,7 +15775,7 @@
               "related_skills": []
             },
             {
-              "id": "exhibitions",
+              "id": "SK6827",
               "name": "Exhibitions",
               "synonyms": [
                 "exhibition design",
@@ -15784,7 +15784,7 @@
               "related_skills": []
             },
             {
-              "id": "archival",
+              "id": "SK6828",
               "name": "Archival",
               "synonyms": [
                 "archival management",
@@ -15803,7 +15803,7 @@
           "name": "Compliance Core",
           "skills": [
             {
-              "id": "regulatory_frameworks",
+              "id": "SK6876",
               "name": "Regulatory Frameworks",
               "synonyms": [
                 "compliance frameworks"
@@ -15811,7 +15811,7 @@
               "related_skills": []
             },
             {
-              "id": "audits",
+              "id": "SK6877",
               "name": "Audits",
               "synonyms": [
                 "compliance audits",
@@ -15830,7 +15830,7 @@
           "name": "Procurement Core",
           "skills": [
             {
-              "id": "tenders",
+              "id": "SK6829",
               "name": "Tenders",
               "synonyms": [
                 "tender management",
@@ -15839,7 +15839,7 @@
               "related_skills": []
             },
             {
-              "id": "contracting",
+              "id": "SK6830",
               "name": "Contracting",
               "synonyms": [
                 "contract negotiation",
@@ -15848,7 +15848,7 @@
               "related_skills": []
             },
             {
-              "id": "supplier_negotiations",
+              "id": "SK6831",
               "name": "Supplier Negotiations",
               "synonyms": [
                 "vendor negotiations"
@@ -15866,7 +15866,7 @@
           "name": "Facilities Core",
           "skills": [
             {
-              "id": "building_compliance",
+              "id": "SK6832",
               "name": "Building Compliance",
               "synonyms": [
                 "facilities compliance"
@@ -15874,7 +15874,7 @@
               "related_skills": []
             },
             {
-              "id": "facility_budgeting",
+              "id": "SK6833",
               "name": "Facility Budgeting",
               "synonyms": [
                 "facilities budgeting"
@@ -15892,7 +15892,7 @@
           "name": "Training Core",
           "skills": [
             {
-              "id": "training_delivery",
+              "id": "SK6878",
               "name": "Training Delivery",
               "synonyms": [
                 "training facilitation"
@@ -15900,7 +15900,7 @@
               "related_skills": []
             },
             {
-              "id": "instructional_design",
+              "id": "SK6879",
               "name": "Instructional Design",
               "synonyms": [
                 "curriculum design",
@@ -15909,7 +15909,7 @@
               "related_skills": []
             },
             {
-              "id": "facilitation",
+              "id": "SK6880",
               "name": "Facilitation",
               "synonyms": [
                 "workshop facilitation",
