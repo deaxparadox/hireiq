@@ -202,22 +202,26 @@ async def _execute_core_search_impl(
             normalized_keys = search_input.normalized_keys or {}
             logger.info(f"[{thread_id}] Using pre-normalized fields (from workflow): {list(normalized_fields.keys())}")
         else:
-            # RAW FIELDS (/browse path) - need to normalize
-            from services.extraction.normalization_service import get_normalization_service
+            # RAW FIELDS (/browse path) - use L1 normalizer (same pipeline as /chat)
+            from services.search.normalizer import normalize as l1_normalize
 
-            normalization_service = get_normalization_service()
-            result = await normalization_service.normalize(
-                extracted_fields=search_input.raw_fields or {},
-                raw_extractions=[],
-                conversation_context={},
-                active_context={},
-                extraction_metadata={},
-                profile=user_profile or {},
-                thread_id=thread_id
+            normalized_context = await l1_normalize(
+                mode="browse",
+                raw_fields=search_input.raw_fields or {},
+                user_profile=user_profile or {},
+                explicit_fields=search_input.explicit_fields,
+                thread_id=thread_id,
             )
-            normalized_fields = result.normalized_fields
-            normalized_keys = result.normalized_keys
-            logger.info(f"[{thread_id}] Normalized raw fields from /browse: {list(normalized_fields.keys())}")
+            search_input.normalized_context = normalized_context
+            normalized_fields = {
+                k: v for k, v in {
+                    "target_industry": normalized_context.industry.value if normalized_context.industry.value else None,
+                    "current_role": normalized_context.role.value if normalized_context.role.value else None,
+                    "target_skills": normalized_context.skills.value if normalized_context.skills.value else None,
+                }.items() if v
+            }
+            normalized_keys = normalized_context.normalized_keys or {}
+            logger.info(f"[{thread_id}] L1-normalized /browse fields: {list(normalized_fields.keys())}")
 
         # ============================================================
         # STEP 2: Build query_context with explicit_fields awareness
