@@ -560,6 +560,29 @@ async def rank_and_filter(
                 break
         company["matched_job_titles"] = matched_titles
 
+    # HS-2: Compute intent grades from hiring signals (pure computation, no extra DB queries)
+    try:
+        from services.hiring_signals_service import get_hiring_signals_service
+        from services.signals.intent_scorer import score_batch_intent
+
+        _hs_service = get_hiring_signals_service()
+        if _hs_service:
+            _signals_map = {}
+            for company in tiered_results:
+                _cid = str(company.get("company_id") or company.get("id") or "")
+                if _cid and _cid in jobs_by_company:
+                    _sig = _hs_service.compute_signals(
+                        _cid, jobs_by_company[_cid], company_by_id.get(_cid, company)
+                    )
+                    _signals_map[_cid] = _sig.to_dict()
+            score_batch_intent(tiered_results, _signals_map)
+        else:
+            score_batch_intent(tiered_results, {})
+    except Exception as e:
+        logger.warning("[%s] Intent scoring failed, defaulting to F: %s", thread_id, e)
+        from services.signals.intent_scorer import score_batch_intent
+        score_batch_intent(tiered_results, {})
+
     # Generate template-based match reasons (zero-latency, no LLM)
     from services.search.match_reasons import generate_match_reasons
     for company in tiered_results:
@@ -740,6 +763,9 @@ def _build_company_result(
         "relevance_score": company.get("relevance_score"),
         "graph_score": company.get("graph_score"),
         "graph_why": company.get("graph_why"),
+        "intent_grade": company.get("intent_grade"),
+        "intent_score": company.get("intent_score"),
+        "intent_signals": company.get("intent_signals"),
     }
     if match_quality is not None:
         result["match_quality"] = match_quality
