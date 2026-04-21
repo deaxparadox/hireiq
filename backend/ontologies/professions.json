@@ -35,14 +35,9 @@
       "isco_major_group": "1",
       "synonyms": [
         "management",
-        "executives",
         "directors",
         "administrators",
-        "consultant",
-        "management consultant",
-        "strategy consultant",
-        "business consultant",
-        "devops engineer"
+        "consultant"
       ],
       "subcategories": {
         "chief_executives": {
@@ -85,10 +80,6 @@
           "synonyms": [
             "administrative managers",
             "commercial managers",
-            "operations managers",
-            "engineering manager",
-            "em",
-            "tech lead",
             "team lead"
           ]
         },
@@ -99,11 +90,7 @@
           "synonyms": [
             "production managers",
             "operations managers",
-            "service managers",
-            "engineering manager",
-            "em",
-            "tech lead",
-            "team lead"
+            "tech lead"
           ]
         },
         "hospitality_managers": {
@@ -126,12 +113,7 @@
             "delivery managers",
             "project manager",
             "pjm",
-            "delivery manager",
-            "program manager",
-            "technical program manager",
-            "tpm",
-            "scrum master",
-            "agile coach"
+            "program manager"
           ]
         },
         "product_managers": {
@@ -144,7 +126,6 @@
             "digital product managers",
             "product manager",
             "pm",
-            "product owner",
             "po",
             "product lead"
           ]
@@ -154,7 +135,6 @@
           "description": "Advise organizations on strategy and operations",
           "isco_unit_group": "2421",
           "synonyms": [
-            "strategy consultant",
             "business consultant"
           ]
         },
@@ -162,9 +142,7 @@
           "canonical_name": "Corporate Strategy Manager",
           "description": "Develop and execute corporate strategy",
           "isco_unit_group": "1211",
-          "synonyms": [
-            "strategy manager"
-          ]
+          "synonyms": []
         },
         "business_development_manager": {
           "canonical_name": "Business Development Manager",
@@ -172,7 +150,6 @@
           "isco_unit_group": "1221",
           "synonyms": [
             "BD manager",
-            "biz dev",
             "BDR",
             "business development representative",
             "business development rep"
@@ -190,9 +167,7 @@
           "canonical_name": "Project Manager",
           "description": "Plan and execute projects",
           "isco_unit_group": "2421",
-          "synonyms": [
-            "program manager"
-          ]
+          "synonyms": []
         },
         "airline_operations_manager": {
           "canonical_name": "Airline Operations Manager",
@@ -230,17 +205,13 @@
           "canonical_name": "Air Cargo Manager",
           "description": "Manage air freight operations and logistics",
           "synonyms": [
-            "cargo operations manager",
-            "freight manager"
+            "cargo operations manager"
           ]
         },
         "branch_manager": {
           "canonical_name": "Branch Manager",
           "description": "Manage retail or bank branch operations and staff",
-          "synonyms": [
-            "store manager",
-            "retail manager"
-          ]
+          "synonyms": []
         },
         "club_general_manager": {
           "canonical_name": "Club General Manager",
@@ -261,10 +232,7 @@
         "community_relations_manager": {
           "canonical_name": "Community Relations Manager",
           "description": "Manage corporate community engagement and CSR programs",
-          "synonyms": [
-            "community manager",
-            "CSR manager"
-          ]
+          "synonyms": []
         },
         "content_acquisition_manager": {
           "canonical_name": "Content Acquisition Manager",
@@ -278,8 +246,7 @@
           "canonical_name": "Customer Value Manager",
           "description": "Maximize customer lifetime value through retention strategies",
           "synonyms": [
-            "CLV manager",
-            "customer success manager"
+            "CLV manager"
           ]
         },
         "destination_marketing_manager": {
@@ -356,8 +323,6 @@
           "canonical_name": "Fashion Buyer",
           "description": "Select and purchase fashion merchandise for retail",
           "synonyms": [
-            "retail buyer",
-            "merchandise buyer",
             "apparel buyer"
           ]
         }
@@ -371,14 +336,11 @@
         "professional",
         "specialists",
         "experts",
-        "consultants",
         "finance",
         "fp&a",
         "corporate finance",
         "business finance",
         "financial planning",
-        "financial analyst",
-        "investment analyst",
         "nurse manager",
         "charge nurse",
         "clinical operations",
@@ -387,49 +349,25 @@
         "care coordination",
         "digital marketing",
         "growth marketing",
-        "brand strategy",
         "performance marketing",
-        "digital marketer",
-        "growth marketer",
         "full stack developer",
-        "bi analyst",
         "senior product manager",
         "technical lead",
         "chief architect",
         "digital marketing manager",
         "seo specialist",
-        "social media manager",
         "senior financial analyst",
         "fp&a analyst",
-        "cpa",
         "controller",
-        "cfo",
-        "portfolio manager",
-        "risk analyst",
         "technical recruiter",
-        "hr manager",
         "people operations",
         "compensation analyst",
         "benefits specialist",
-        "operations manager",
-        "supply chain manager",
-        "logistics manager",
-        "procurement manager",
         "facilities manager",
         "office manager",
-        "nurse practitioner",
-        "physician",
-        "physician assistant",
         "medical assistant",
-        "occupational therapist",
         "clinical research coordinator",
         "healthcare administrator",
-        "lawyer",
-        "attorney",
-        "paralegal",
-        "legal counsel",
-        "compliance officer",
-        "contract manager",
         "regulatory affairs",
         "sales representative",
         "talent development specialist",
@@ -440,7 +378,6 @@
         "corporate strategy",
         "business transformation",
         "operations excellence",
-        "corporate counsel",
         "compliance counsel",
         "commercial contracts attorney",
         "legal business partner",
@@ -451,7 +388,6 @@
         "program evaluation",
         "senior accountant",
         "financial reporting specialist",
-        "external auditor",
         "internal audit analyst",
         "compliance accounting",
         "consumer insights",
@@ -466,7 +402,6 @@
         "investment banking",
         "buy-side analyst",
         "private equity",
-        "pe associate",
         "tax manager",
         "transfer pricing specialist",
         "tax compliance",
@@ -476,7 +411,6 @@
         "rewards specialist",
         "compensation strategy",
         "brand management",
-        "brand manager",
         "category leadership",
         "category manager",
         "marketing strategy",
@@ -496,8 +430,6 @@
         "regulatory compliance",
         "aml analyst",
         "risk governance",
-        "actuarial analyst",
-        "pricing actuary",
         "risk modelling actuary",
         "insurance analytics",
         "asset management",
@@ -510,58 +442,40 @@
         "student affairs",
         "Corporate Development",
         "Analyst",
-        "Tax Accountant",
         "HR",
         "Marketing",
-        "Risk Manager",
-        "Actuary",
         "Academic Administrator",
-        "Dean",
         "Real Estate",
         "Agri-Economist",
         "Agricultural Economist",
         "Assistant Professor",
         "Audit Manager",
-        "BD Manager",
         "BU Head",
         "Business Controller",
         "Business Excellence",
         "C&B Manager",
-        "CRA",
         "Category Planner",
         "Communications Manager",
         "Compliance Lead",
         "Compliance Specialist",
         "Corporate Lawyer",
-        "Corporate Strategy Manager",
-        "Corporate Trainer",
         "Country Manager",
-        "Credit Risk Analyst",
         "Curator",
         "Designer",
-        "Drug Safety Specialist",
-        "ESG Manager",
         "Economist",
         "Editor",
         "Editorial Manager",
         "Education Administrator",
         "Environmental Analyst",
-        "Environmental Scientist",
         "Executive Assistant",
         "Export Manager",
-        "FP&A Manager",
         "Facility Lead",
-        "HRBP",
         "Hospital Operations Manager",
         "Import Manager",
         "Indirect Tax Specialist",
         "Industrial Engineer",
         "Insights Specialist",
-        "Internal Auditor",
         "Investment Associate",
-        "Key Account Manager",
-        "L&D Specialist",
-        "Lecturer",
         "Market Risk Analyst",
         "Merchandiser",
         "Museum Curator",
@@ -571,38 +485,20 @@
         "Policy Researcher",
         "Public Affairs Manager",
         "Quality Auditor",
-        "Quality Engineer",
-        "RA Specialist",
         "RE Analyst",
         "Supply Chain Planner",
-        "Sustainability Consultant",
         "TA Manager",
-        "Training Specialist",
         "Travel Program Manager",
-        "Treasury Analyst",
         "Treasury Manager",
         "Underwriter",
         "Urban Designer",
         "Urban Planner",
         "Workplace Manager",
         "Clinical Research Associate",
-        "General Manager",
-        "Graphic Designer",
         "UX Researcher",
-        "Art Director",
-        "Technical Writer",
-        "Journalist",
-        "Reporter",
-        "Psychologist",
-        "Clinical Psychologist",
-        "Architect",
-        "Civil Engineer",
-        "Structural Engineer",
-        "Electrical Engineer",
         "NGO",
         "Public Policy",
-        "Food Safety",
-        "Compliance Manager"
+        "Food Safety"
       ],
       "subcategories": {
         "science_engineering": {
@@ -643,10 +539,7 @@
           "synonyms": [
             "business professionals",
             "consultants",
-            "analysts",
-            "business development",
-            "bd",
-            "biz dev"
+            "analysts"
           ]
         },
         "ict_professionals": {
@@ -664,7 +557,6 @@
           "description": "Provide legal, social and cultural services",
           "isco_minor_group": "26",
           "synonyms": [
-            "lawyers",
             "legal professionals",
             "social workers"
           ]
@@ -674,38 +566,19 @@
           "description": "Research, analyze, design and develop software systems and applications",
           "isco_unit_group": "2512",
           "synonyms": [
-            "software engineer",
             "developer",
-            "programmer",
             "software architect",
-            "software developer",
             "swe",
             "sde",
             "software dev",
-            "coder",
             "frontend engineer",
-            "front-end developer",
             "backend engineer",
-            "back-end developer",
             "backend developer",
             "fullstack engineer",
-            "full-stack developer",
-            "mobile engineer",
-            "mobile developer",
-            "ios developer",
-            "android developer",
-            "developer advocate",
-            "developer relations",
-            "devrel",
             "software engineer ii",
             "software engineer iii",
-            "senior software engineer",
-            "staff engineer",
-            "principal engineer",
             "junior developer",
             "graduate developer",
-            "web developer",
-            "application developer",
             "applications developer",
             "application engineer",
             "python developer",
@@ -728,7 +601,6 @@
             "rust developer",
             "scala developer",
             "kotlin developer",
-            "swift developer",
             "typescript developer",
             "javascript developer",
             "js developer",
@@ -771,11 +643,7 @@
           "synonyms": [
             "web developer",
             "frontend developer",
-            "fullstack developer",
-            "web designer",
-            "developer advocate",
-            "developer relations",
-            "devrel"
+            "web designer"
           ]
         },
         "applications_programmers": {
@@ -783,9 +651,7 @@
           "description": "Write and maintain program code for software applications",
           "isco_unit_group": "2514",
           "synonyms": [
-            "programmer",
-            "application developer",
-            "coding specialist"
+            "application developer"
           ]
         },
         "software_analysts": {
@@ -793,12 +659,7 @@
           "description": "Analyze business requirements and design technical solutions",
           "isco_unit_group": "2511",
           "synonyms": [
-            "systems analyst",
-            "business analyst",
-            "technical analyst",
-            "developer advocate",
-            "developer relations",
-            "devrel"
+            "technical analyst"
           ]
         },
         "database_designers": {
@@ -807,11 +668,8 @@
           "isco_unit_group": "2521",
           "synonyms": [
             "database administrator",
-            "DBA",
             "data architect",
-            "data engineer",
-            "analytics engineer",
-            "bi developer"
+            "analytics engineer"
           ]
         },
         "systems_administrators": {
@@ -819,11 +677,7 @@
           "description": "Install, configure, and maintain computer systems and networks",
           "isco_unit_group": "2522",
           "synonyms": [
-            "system administrator",
-            "network administrator",
-            "IT operations",
-            "systems engineer",
-            "infrastructure engineer"
+            "IT operations"
           ]
         },
         "computer_network": {
@@ -843,12 +697,7 @@
           "synonyms": [
             "data scientist",
             "data analyst",
-            "business intelligence analyst",
-            "ds",
-            "data science",
-            "ml scientist",
-            "ml engineer",
-            "machine learning engineer"
+            "ds"
           ]
         },
         "cybersecurity_specialists": {
@@ -856,36 +705,22 @@
           "description": "Protect computer systems and networks from cyber threats",
           "isco_unit_group": "2529",
           "synonyms": [
-            "cybersecurity analyst",
             "information security specialist",
-            "security engineer",
-            "cybersecurity engineer",
-            "infosec engineer",
-            "security analyst",
-            "infosec analyst"
+            "cybersecurity engineer"
           ]
         },
         "ai_specialists": {
           "canonical_name": "Artificial Intelligence & Machine Learning Specialists",
           "description": "Develop and implement AI and machine learning solutions",
           "isco_unit_group": "2120",
-          "synonyms": [
-            "machine learning engineer",
-            "AI researcher"
-          ]
+          "synonyms": []
         },
         "devops_engineers": {
           "canonical_name": "DevOps Engineers",
           "description": "Bridge development and operations through automation and continuous integration",
           "isco_unit_group": "2522",
           "synonyms": [
-            "DevOps engineer",
-            "site reliability engineer",
-            "platform engineer",
-            "sre",
-            "infrastructure engineer",
-            "cloud engineer",
-            "systems engineer"
+            "DevOps engineer"
           ]
         },
         "cloud_architects": {
@@ -894,9 +729,7 @@
           "isco_unit_group": "2511",
           "synonyms": [
             "cloud architect",
-            "cloud engineer",
-            "solutions architect",
-            "implementation engineer"
+            "cloud engineer"
           ]
         },
         "ux_designers": {
@@ -906,10 +739,7 @@
           "synonyms": [
             "UX designer",
             "UI designer",
-            "user experience designer",
-            "ux researcher",
-            "user researcher",
-            "design researcher"
+            "ux researcher"
           ]
         },
         "product_designers": {
@@ -917,9 +747,7 @@
           "description": "Design physical and digital products, focusing on user needs and business objectives",
           "isco_unit_group": "2166",
           "synonyms": [
-            "product designer",
             "product design lead",
-            "design lead",
             "digital product designer"
           ]
         },
@@ -929,7 +757,6 @@
           "isco_unit_group": "2166",
           "synonyms": [
             "creative director",
-            "art director",
             "design director",
             "creative lead"
           ]
@@ -949,8 +776,6 @@
           "description": "Design interactive elements and user interface behaviors for digital products",
           "isco_unit_group": "2166",
           "synonyms": [
-            "interaction designer",
-            "IxD designer",
             "interface designer"
           ]
         },
@@ -959,7 +784,6 @@
           "description": "Design and develop manufactured products, considering function, aesthetics, and user experience",
           "isco_unit_group": "2163",
           "synonyms": [
-            "industrial designer",
             "product design engineer",
             "consumer product designer"
           ]
@@ -981,8 +805,6 @@
           "description": "Create visual concepts and designs for various media and digital platforms",
           "isco_unit_group": "2166",
           "synonyms": [
-            "visual designer",
-            "graphic designer",
             "digital designer"
           ]
         },
@@ -1001,9 +823,7 @@
           "description": "Plan and execute digital marketing campaigns and strategies",
           "isco_unit_group": "2431",
           "synonyms": [
-            "digital marketer",
-            "online marketing specialist",
-            "growth marketer"
+            "online marketing specialist"
           ]
         },
         "financial_analysts": {
@@ -1011,10 +831,7 @@
           "description": "Evaluate investment opportunities and provide financial guidance to organizations",
           "isco_unit_group": "2412",
           "synonyms": [
-            "financial analyst",
-            "investment analyst",
-            "budget analyst",
-            "financial planner"
+            "budget analyst"
           ]
         },
         "marketing_specialists": {
@@ -1024,11 +841,8 @@
           "synonyms": [
             "marketing specialist",
             "sales professional",
-            "brand manager",
             "marketing coordinator",
-            "growth manager",
-            "product marketing",
-            "pmm"
+            "product marketing"
           ]
         },
         "human_resources_specialists": {
@@ -1037,7 +851,6 @@
           "isco_unit_group": "2423",
           "synonyms": [
             "hr specialist",
-            "recruiter",
             "talent acquisition",
             "hr business partner"
           ]
@@ -1048,8 +861,6 @@
           "isco_unit_group": "2411",
           "synonyms": [
             "accountant",
-            "auditor",
-            "tax specialist",
             "financial controller"
           ]
         },
@@ -1062,17 +873,10 @@
             "sales director",
             "sales team lead",
             "regional sales manager",
-            "sales engineer",
-            "solutions engineer",
-            "account executive",
-            "ae",
-            "account manager",
-            "pre-sales engineer",
             "sales operations director",
             "sales operations manager",
             "VP sales",
-            "VP of sales",
-            "sales operations"
+            "VP of sales"
           ]
         },
         "marketing_managers": {
@@ -1080,16 +884,10 @@
           "description": "Plan, organize, and coordinate marketing and advertising campaigns and strategies",
           "isco_unit_group": "1431",
           "synonyms": [
-            "marketing manager",
             "advertising manager",
             "marketing director",
             "advertising executive",
-            "brand manager",
-            "growth manager",
-            "growth marketer",
-            "product marketing",
             "product marketing manager",
-            "pmm",
             "senior marketing manager",
             "sr marketing manager",
             "head of marketing",
@@ -1118,10 +916,8 @@
           "description": "Study market conditions, analyze consumer behavior, and provide business insights",
           "isco_unit_group": "2413",
           "synonyms": [
-            "market researcher",
             "market research analyst",
-            "consumer insights analyst",
-            "business analyst"
+            "consumer insights analyst"
           ]
         },
         "computer_programmers": {
@@ -1141,8 +937,6 @@
           "isco_unit_group": "2110",
           "synonyms": [
             "research scientist",
-            "scientist",
-            "researcher",
             "laboratory scientist",
             "applied scientist",
             "research engineer",
@@ -1154,8 +948,7 @@
             "postdoc",
             "postdoctoral researcher",
             "post-doctoral researcher",
-            "research fellow",
-            "lab technician"
+            "research fellow"
           ]
         },
         "chemists": {
@@ -1197,9 +990,7 @@
           "isco_unit_group": "2634",
           "synonyms": [
             "psychologist",
-            "therapist",
-            "counselor",
-            "clinical psychologist"
+            "therapist"
           ]
         },
         "nurses": {
@@ -1208,8 +999,6 @@
           "isco_unit_group": "2221",
           "synonyms": [
             "nurse",
-            "registered nurse",
-            "rn",
             "nursing specialist"
           ]
         },
@@ -1218,7 +1007,6 @@
           "description": "Prepare and dispense medications, provide pharmaceutical advice",
           "isco_unit_group": "2262",
           "synonyms": [
-            "pharmacist",
             "clinical pharmacist",
             "pharmaceutical specialist"
           ]
@@ -1228,10 +1016,7 @@
           "description": "Help patients restore movement and manage pain through physical therapy",
           "isco_unit_group": "2264",
           "synonyms": [
-            "physical therapist",
-            "physiotherapist",
-            "pt",
-            "rehabilitation therapist"
+            "physiotherapist"
           ]
         },
         "dentists": {
@@ -1249,12 +1034,7 @@
           "canonical_name": "Veterinarians",
           "description": "Provide medical care and treatment to animals",
           "isco_unit_group": "2250",
-          "synonyms": [
-            "veterinarian",
-            "vet",
-            "animal doctor",
-            "veterinary surgeon"
-          ]
+          "synonyms": []
         },
         "architects": {
           "canonical_name": "Architects",
@@ -1263,29 +1043,21 @@
           "synonyms": [
             "architect",
             "building designer",
-            "architectural designer",
-            "implementation engineer",
-            "solutions architect"
+            "architectural designer"
           ]
         },
         "civil_engineers": {
           "canonical_name": "Civil Engineers",
           "description": "Design and oversee construction of infrastructure projects",
           "isco_unit_group": "2142",
-          "synonyms": [
-            "civil engineer",
-            "structural engineer",
-            "construction engineer"
-          ]
+          "synonyms": []
         },
         "mechanical_engineers": {
           "canonical_name": "Mechanical Engineers",
           "description": "Design, develop, and test mechanical systems and devices",
           "isco_unit_group": "2144",
           "synonyms": [
-            "mechanical engineer",
-            "design engineer",
-            "manufacturing engineer"
+            "design engineer"
           ]
         },
         "electrical_engineers": {
@@ -1293,8 +1065,6 @@
           "description": "Design and develop electrical systems and equipment",
           "isco_unit_group": "2151",
           "synonyms": [
-            "electrical engineer",
-            "electronics engineer",
             "power systems engineer"
           ]
         },
@@ -1302,18 +1072,13 @@
           "canonical_name": "Chemical Engineers",
           "description": "Design processes for manufacturing chemicals, fuel, food, and other products",
           "isco_unit_group": "2145",
-          "synonyms": [
-            "chemical engineer",
-            "process engineer",
-            "materials engineer"
-          ]
+          "synonyms": []
         },
         "environmental_engineers": {
           "canonical_name": "Environmental Engineers",
           "description": "Develop solutions to environmental problems using engineering principles",
           "isco_unit_group": "2143",
           "synonyms": [
-            "environmental engineer",
             "sustainability engineer",
             "pollution control engineer"
           ]
@@ -1323,7 +1088,6 @@
           "description": "Combine engineering principles with biological sciences to develop medical devices",
           "isco_unit_group": "2149",
           "synonyms": [
-            "biomedical engineer",
             "medical engineer",
             "clinical engineer"
           ]
@@ -1333,8 +1097,6 @@
           "description": "Design and develop aircraft, spacecraft, satellites, and missiles",
           "isco_unit_group": "2149",
           "synonyms": [
-            "aerospace engineer",
-            "aeronautical engineer",
             "astronautical engineer",
             "space engineer"
           ]
@@ -1355,9 +1117,6 @@
           "description": "Design, build, and maintain robots and robotic systems",
           "isco_unit_group": "2149",
           "synonyms": [
-            "robotics engineer",
-            "robot engineer",
-            "automation engineer",
             "robotic systems engineer"
           ]
         },
@@ -1419,9 +1178,7 @@
           "isco_unit_group": "2120",
           "synonyms": [
             "statistician",
-            "data analyst",
-            "mathematical scientist",
-            "biostatistician"
+            "mathematical scientist"
           ]
         },
         "musicians": {
@@ -1429,10 +1186,7 @@
           "description": "Compose, arrange, conduct, and perform musical works",
           "isco_unit_group": "2652",
           "synonyms": [
-            "musician",
             "composer",
-            "performer",
-            "instrumentalist",
             "vocalist",
             "singer"
           ]
@@ -1459,10 +1213,6 @@
             "author",
             "novelist",
             "screenwriter",
-            "copywriter",
-            "content writer",
-            "technical writer",
-            "tech writer",
             "documentation writer"
           ]
         },
@@ -1471,8 +1221,6 @@
           "description": "Research, investigate, and report news and current events for various media",
           "isco_unit_group": "2642",
           "synonyms": [
-            "journalist",
-            "reporter",
             "news correspondent",
             "media correspondent",
             "news writer"
@@ -1483,10 +1231,8 @@
           "description": "Take and edit photographs for commercial, artistic, or documentary purposes",
           "isco_unit_group": "2654",
           "synonyms": [
-            "photographer",
             "commercial photographer",
-            "portrait photographer",
-            "photojournalist"
+            "portrait photographer"
           ]
         },
         "content_marketers": {
@@ -1495,9 +1241,7 @@
           "isco_unit_group": "2431",
           "synonyms": [
             "content marketer",
-            "content strategist",
-            "content marketing manager",
-            "digital content specialist"
+            "content marketing manager"
           ]
         },
         "archaeologists": {
@@ -1565,8 +1309,6 @@
           "synonyms": [
             "fashion merchandiser",
             "fashion buyer",
-            "retail buyer",
-            "apparel buyer",
             "fashion purchasing manager"
           ]
         },
@@ -1587,8 +1329,7 @@
           "isco_unit_group": "2269",
           "synonyms": [
             "occupational therapist",
-            "OT",
-            "rehabilitation therapist"
+            "OT"
           ]
         },
         "speech_pathologists": {
@@ -1662,11 +1403,9 @@
           "description": "Perform complex medical laboratory tests",
           "isco_unit_group": "3212",
           "synonyms": [
-            "medical technologist",
             "clinical laboratory scientist",
             "lab technician",
-            "MLS",
-            "MLT"
+            "MLS"
           ]
         },
         "health_informatics": {
@@ -1701,7 +1440,6 @@
             "animator",
             "2D animator",
             "3D animator",
-            "motion designer",
             "character animator",
             "visual effects artist",
             "VFX artist"
@@ -1715,7 +1453,6 @@
             "game designer",
             "level designer",
             "gameplay designer",
-            "game developer",
             "narrative designer"
           ]
         },
@@ -1737,11 +1474,7 @@
           "description": "Edit and assemble recorded footage into finished productions",
           "isco_unit_group": "2166",
           "synonyms": [
-            "video editor",
-            "film editor",
-            "post-production editor",
-            "multimedia editor",
-            "content editor"
+            "multimedia editor"
           ]
         },
         "music_producers": {
@@ -1762,7 +1495,6 @@
           "synonyms": [
             "copywriter",
             "advertising writer",
-            "content writer",
             "creative writer",
             "marketing writer"
           ]
@@ -1785,7 +1517,6 @@
           "synonyms": [
             "prompt engineer",
             "AI prompt specialist",
-            "LLM engineer",
             "prompt designer"
           ]
         },
@@ -1817,9 +1548,6 @@
           "description": "Design and implement blockchain-based solutions",
           "isco_unit_group": "2512",
           "synonyms": [
-            "blockchain developer",
-            "web3 developer",
-            "smart contract developer",
             "DeFi developer",
             "crypto developer"
           ]
@@ -1843,7 +1571,6 @@
           "synonyms": [
             "IoT engineer",
             "IoT developer",
-            "embedded systems engineer",
             "connected devices engineer"
           ]
         },
@@ -1910,7 +1637,6 @@
           "synonyms": [
             "biostatistician",
             "statistical geneticist",
-            "epidemiologist",
             "clinical statistician"
           ]
         },
@@ -2013,7 +1739,6 @@
           "isco_unit_group": "2634",
           "synonyms": [
             "clinical psychologist",
-            "psychologist",
             "mental health psychologist"
           ]
         },
@@ -2023,7 +1748,6 @@
           "isco_unit_group": "2611",
           "synonyms": [
             "corporate attorney",
-            "business lawyer",
             "corporate counsel",
             "transactional attorney"
           ]
@@ -2055,7 +1779,6 @@
           "isco_unit_group": "3411",
           "synonyms": [
             "paralegal",
-            "legal assistant",
             "legal secretary"
           ]
         },
@@ -2064,8 +1787,6 @@
           "description": "Ensure organizational compliance with laws and regulations",
           "isco_unit_group": "2421",
           "synonyms": [
-            "compliance manager",
-            "regulatory compliance officer",
             "compliance analyst"
           ]
         },
@@ -2104,20 +1825,13 @@
           "canonical_name": "Quantitative Analysts",
           "description": "Develop mathematical models for financial analysis",
           "isco_unit_group": "2120",
-          "synonyms": [
-            "quant",
-            "quantitative analyst",
-            "quant developer",
-            "quantitative researcher"
-          ]
+          "synonyms": []
         },
         "risk_analysts": {
           "canonical_name": "Risk Analysts",
           "description": "Assess and manage financial and operational risks",
           "isco_unit_group": "2412",
           "synonyms": [
-            "risk analyst",
-            "risk manager",
             "credit risk analyst"
           ]
         },
@@ -2127,7 +1841,6 @@
           "isco_unit_group": "2120",
           "synonyms": [
             "actuary",
-            "actuarial analyst",
             "pricing actuary"
           ]
         },
@@ -2137,8 +1850,6 @@
           "isco_unit_group": "2411",
           "synonyms": [
             "auditor",
-            "internal auditor",
-            "external auditor",
             "CPA"
           ]
         },
@@ -2159,8 +1870,6 @@
           "isco_unit_group": "2412",
           "synonyms": [
             "CFP",
-            "financial advisor",
-            "wealth advisor",
             "financial planner"
           ]
         },
@@ -2180,7 +1889,6 @@
           "isco_unit_group": "2142",
           "synonyms": [
             "structural engineer",
-            "SE",
             "building engineer"
           ]
         },
@@ -2209,7 +1917,6 @@
           "isco_unit_group": "2149",
           "synonyms": [
             "systems engineer",
-            "systems architect",
             "integration engineer"
           ]
         },
@@ -2218,9 +1925,7 @@
           "description": "Design and implement control systems",
           "isco_unit_group": "2152",
           "synonyms": [
-            "controls engineer",
-            "automation engineer",
-            "control systems engineer"
+            "controls engineer"
           ]
         },
         "manufacturing_engineers": {
@@ -2228,9 +1933,7 @@
           "description": "Design and improve manufacturing processes",
           "isco_unit_group": "2141",
           "synonyms": [
-            "manufacturing engineer",
-            "process engineer",
-            "production engineer"
+            "manufacturing engineer"
           ]
         },
         "motion_graphics_designers": {
@@ -2238,7 +1941,6 @@
           "description": "Create animated visual elements for media",
           "isco_unit_group": "2166",
           "synonyms": [
-            "motion designer",
             "motion graphics artist",
             "animation designer"
           ]
@@ -2249,8 +1951,7 @@
           "isco_unit_group": "2161",
           "synonyms": [
             "interior designer",
-            "space designer",
-            "interior decorator"
+            "space designer"
           ]
         },
         "landscape_architects": {
@@ -2268,7 +1969,6 @@
           "isco_unit_group": "2166",
           "synonyms": [
             "art director",
-            "AD",
             "visual director"
           ]
         },
@@ -2286,11 +1986,7 @@
           "canonical_name": "Technical Writers",
           "description": "Create technical documentation and manuals",
           "isco_unit_group": "2641",
-          "synonyms": [
-            "technical writer",
-            "documentation specialist",
-            "tech writer"
-          ]
+          "synonyms": []
         },
         "microbiologists": {
           "canonical_name": "Microbiologists",
@@ -2337,9 +2033,7 @@
           "description": "Advise organizations on business strategy and operations",
           "isco_unit_group": "2421",
           "synonyms": [
-            "management consultant",
-            "business consultant",
-            "strategy consultant"
+            "management consultant"
           ]
         },
         "operations_managers": {
@@ -2348,7 +2042,6 @@
           "isco_unit_group": "1219",
           "synonyms": [
             "operations manager",
-            "ops manager",
             "operations director"
           ]
         },
@@ -2357,9 +2050,7 @@
           "description": "Manage supply chain operations and logistics",
           "isco_unit_group": "1324",
           "synonyms": [
-            "supply chain manager",
-            "SCM manager",
-            "logistics manager"
+            "supply chain manager"
           ]
         },
         "purchasing_managers": {
@@ -2376,32 +2067,21 @@
           "canonical_name": "Business Analysts",
           "description": "Analyze business processes and requirements",
           "isco_unit_group": "2421",
-          "synonyms": [
-            "business analyst",
-            "BA",
-            "requirements analyst"
-          ]
+          "synonyms": []
         },
         "growth_hackers": {
           "canonical_name": "Growth Marketers",
           "description": "Drive rapid business growth through experimentation",
           "isco_unit_group": "2431",
           "synonyms": [
-            "growth hacker",
-            "growth marketer",
-            "growth manager",
-            "growth lead"
+            "growth marketer"
           ]
         },
         "customer_success_managers": {
           "canonical_name": "Customer Success Managers",
           "description": "Ensure customer satisfaction and retention",
           "isco_unit_group": "2431",
-          "synonyms": [
-            "CSM",
-            "customer success manager",
-            "client success manager"
-          ]
+          "synonyms": []
         },
         "instructional_designers": {
           "canonical_name": "Instructional Designers",
@@ -2410,7 +2090,6 @@
           "synonyms": [
             "instructional designer",
             "ID",
-            "learning designer",
             "curriculum designer"
           ]
         },
@@ -2420,7 +2099,6 @@
           "isco_unit_group": "2351",
           "synonyms": [
             "academic advisor",
-            "student advisor",
             "academic counselor"
           ]
         },
@@ -2449,12 +2127,7 @@
           "canonical_name": "Software Engineer",
           "description": "Design, develop, and maintain software systems",
           "isco_unit_group": "2512",
-          "synonyms": [
-            "software developer",
-            "programmer",
-            "coder",
-            "dev"
-          ]
+          "synonyms": []
         },
         "frontend_developer": {
           "canonical_name": "Frontend Developer",
@@ -2463,7 +2136,6 @@
           "synonyms": [
             "front-end developer",
             "UI developer",
-            "web developer",
             "frontend dev",
             "front-end dev",
             "frontend eng"
@@ -2500,8 +2172,7 @@
           "isco_unit_group": "2511",
           "synonyms": [
             "devops",
-            "dev ops engineer",
-            "platform engineer"
+            "dev ops engineer"
           ]
         },
         "site_reliability_engineer": {
@@ -2509,7 +2180,6 @@
           "description": "Ensure system reliability and performance",
           "isco_unit_group": "2511",
           "synonyms": [
-            "SRE",
             "reliability engineer"
           ]
         },
@@ -2519,7 +2189,6 @@
           "isco_unit_group": "2512",
           "synonyms": [
             "quality assurance engineer",
-            "test engineer",
             "QA"
           ]
         },
@@ -2527,10 +2196,7 @@
           "canonical_name": "Automation Engineer",
           "description": "Develop automated testing and deployment systems",
           "isco_unit_group": "2512",
-          "synonyms": [
-            "test automation engineer",
-            "SDET"
-          ]
+          "synonyms": []
         },
         "data_scientist": {
           "canonical_name": "Data Scientist",
@@ -2564,8 +2230,7 @@
           "description": "Create reports and dashboards for business insights",
           "isco_unit_group": "2511",
           "synonyms": [
-            "BI analyst",
-            "reporting analyst"
+            "BI analyst"
           ]
         },
         "ml_engineer": {
@@ -2582,7 +2247,6 @@
           "description": "Build and deploy machine learning models",
           "isco_unit_group": "2512",
           "synonyms": [
-            "ML engineer",
             "AI/ML engineer"
           ]
         },
@@ -2614,9 +2278,7 @@
           "canonical_name": "Solutions Architect",
           "description": "Design technical solutions for business problems",
           "isco_unit_group": "2511",
-          "synonyms": [
-            "technical architect"
-          ]
+          "synonyms": []
         },
         "enterprise_architect": {
           "canonical_name": "Enterprise Architect",
@@ -2675,7 +2337,6 @@
           "description": "Define product strategy and roadmap",
           "isco_unit_group": "1221",
           "synonyms": [
-            "product lead",
             "product person",
             "product owner",
             "PdM"
@@ -2686,25 +2347,21 @@
           "description": "Design user experiences for products",
           "isco_unit_group": "2166",
           "synonyms": [
-            "user experience designer",
-            "product designer"
+            "user experience designer"
           ]
         },
         "ux_researcher": {
           "canonical_name": "UX Researcher",
           "description": "Research user needs and behaviors",
           "isco_unit_group": "2166",
-          "synonyms": [
-            "user researcher"
-          ]
+          "synonyms": []
         },
         "investment_banking_associate": {
           "canonical_name": "Investment Banking Associate",
           "description": "Execute financial transactions and analysis",
           "isco_unit_group": "2411",
           "synonyms": [
-            "IB associate",
-            "investment banker"
+            "IB associate"
           ]
         },
         "private_equity_associate": {
@@ -2736,9 +2393,7 @@
           "canonical_name": "Treasury Manager",
           "description": "Manage corporate cash and liquidity",
           "isco_unit_group": "2411",
-          "synonyms": [
-            "treasury analyst"
-          ]
+          "synonyms": []
         },
         "credit_risk_analyst": {
           "canonical_name": "Credit Risk Analyst",
@@ -2794,7 +2449,6 @@
           "description": "Recruit and hire talent",
           "isco_unit_group": "2423",
           "synonyms": [
-            "recruiter",
             "TA specialist"
           ]
         },
@@ -2811,8 +2465,7 @@
           "description": "Design and deliver training programs",
           "isco_unit_group": "2424",
           "synonyms": [
-            "L&D specialist",
-            "training specialist"
+            "L&D specialist"
           ]
         },
         "organizational_development_consultant": {
@@ -2897,7 +2550,6 @@
           "description": "Advise on corporate legal matters",
           "isco_unit_group": "2611",
           "synonyms": [
-            "corporate attorney",
             "business lawyer"
           ]
         },
@@ -2905,9 +2557,7 @@
           "canonical_name": "Compliance Manager",
           "description": "Ensure regulatory compliance",
           "isco_unit_group": "2611",
-          "synonyms": [
-            "compliance officer"
-          ]
+          "synonyms": []
         },
         "contracts_manager": {
           "canonical_name": "Contracts Manager",
@@ -2946,10 +2596,7 @@
           "canonical_name": "ESG Manager",
           "description": "Manage environmental, social, governance initiatives",
           "isco_unit_group": "2422",
-          "synonyms": [
-            "sustainability manager",
-            "CSR manager"
-          ]
+          "synonyms": []
         },
         "research_scientist": {
           "canonical_name": "Research Scientist",
@@ -2967,8 +2614,7 @@
           "synonyms": [
             "CRA",
             "clinical researcher",
-            "clinical research scientist",
-            "clinical trial manager"
+            "clinical research scientist"
           ]
         },
         "regulatory_affairs_specialist": {
@@ -3053,7 +2699,6 @@
           "isco_unit_group": "2141",
           "synonyms": [
             "IE",
-            "process engineer",
             "continuous improvement",
             "continuous improvement engineer",
             "CI engineer",
@@ -3067,7 +2712,6 @@
           "description": "Design and improve manufacturing processes",
           "isco_unit_group": "2141",
           "synonyms": [
-            "production engineer",
             "industrialization",
             "industrialization engineer",
             "NPI engineer",
@@ -3097,7 +2741,6 @@
           "description": "Manage purchasing and vendor relationships",
           "isco_unit_group": "1324",
           "synonyms": [
-            "purchasing manager",
             "procurement",
             "procurement specialist",
             "procurement officer",
@@ -3232,10 +2875,7 @@
           "synonyms": [
             "business associates",
             "administrative associates",
-            "coordinators",
-            "business development",
-            "bd",
-            "biz dev"
+            "coordinators"
           ]
         },
         "legal_social_associate": {
@@ -3264,7 +2904,6 @@
           "isco_unit_group": "3211",
           "synonyms": [
             "medical technician",
-            "lab technician",
             "radiologic technologist",
             "medical equipment operator"
           ]
@@ -3350,9 +2989,6 @@
             "qa technician",
             "inspector",
             "testing technician",
-            "qa engineer",
-            "test engineer",
-            "sdet",
             "quality assurance"
           ]
         }
@@ -3387,12 +3023,9 @@
             "call center",
             "reception",
             "customer success",
-            "csm",
-            "customer success manager",
             "client success",
             "customer support",
             "customer care",
-            "help desk",
             "support agent"
           ]
         },
@@ -3426,11 +3059,6 @@
         "service workers",
         "sales workers",
         "retail workers",
-        "sales engineer",
-        "solutions engineer",
-        "account executive",
-        "ae",
-        "account manager",
         "pre-sales engineer"
       ],
       "subcategories": {
@@ -3452,13 +3080,7 @@
             "sales",
             "retail",
             "shop assistants",
-            "sales representatives",
-            "sales engineer",
-            "solutions engineer",
-            "account executive",
-            "ae",
-            "account manager",
-            "pre-sales engineer"
+            "sales representatives"
           ]
         },
         "personal_care": {
@@ -3511,9 +3133,7 @@
             "security guard",
             "security officer",
             "watchman",
-            "loss prevention officer",
-            "cybersecurity engineer",
-            "infosec engineer"
+            "loss prevention officer"
           ]
         },
         "chefs": {
@@ -3521,7 +3141,6 @@
           "description": "Plan menus, prepare and cook food in restaurants and other establishments",
           "isco_unit_group": "5120",
           "synonyms": [
-            "chef",
             "cook",
             "culinary artist",
             "kitchen manager"
@@ -3587,9 +3206,7 @@
           "description": "Manage retail stores, supervise staff, and ensure customer satisfaction",
           "isco_unit_group": "1420",
           "synonyms": [
-            "store manager",
             "retail manager",
-            "shop manager",
             "branch manager"
           ]
         },
@@ -3708,7 +3325,6 @@
       "synonyms": [
         "farmers",
         "agricultural workers",
-        "fishermen",
         "forestry workers"
       ],
       "subcategories": {
@@ -3717,7 +3333,6 @@
           "description": "Grow and harvest crops for commercial markets",
           "isco_minor_group": "61",
           "synonyms": [
-            "farmers",
             "crop growers",
             "agricultural producers"
           ]
@@ -3799,8 +3414,6 @@
           "description": "Create handicrafts and printing products",
           "isco_minor_group": "73",
           "synonyms": [
-            "craftsmen",
-            "artisans",
             "printing workers"
           ]
         },
@@ -3813,7 +3426,6 @@
             "electronics technicians",
             "electrical workers",
             "embedded engineer",
-            "firmware engineer",
             "hardware engineer"
           ]
         },
@@ -3832,8 +3444,7 @@
           "description": "Perform specialized craft and trade work",
           "isco_minor_group": "75",
           "synonyms": [
-            "specialized craftsmen",
-            "trade specialists"
+            "specialized craftsmen"
           ]
         },
         "plumbers": {
@@ -3841,7 +3452,6 @@
           "description": "Install, maintain, and repair water supply and drainage systems",
           "isco_unit_group": "7126",
           "synonyms": [
-            "plumber",
             "pipefitter",
             "pipe installer",
             "drainage specialist"
@@ -3865,7 +3475,6 @@
           "isco_minor_group": "81",
           "synonyms": [
             "plant operators",
-            "machine operators",
             "equipment operators"
           ]
         },
@@ -3897,7 +3506,6 @@
       "isco_major_group": "9",
       "synonyms": [
         "elementary workers",
-        "laborers",
         "general workers"
       ],
       "subcategories": {
@@ -3926,9 +3534,7 @@
           "description": "Perform physical labor in various industries",
           "isco_minor_group": "93",
           "synonyms": [
-            "laborers",
-            "construction workers",
-            "general workers"
+            "laborers"
           ]
         },
         "food_preparation": {
@@ -3999,7 +3605,6 @@
           "isco_minor_group": "03",
           "synonyms": [
             "enlisted personnel",
-            "military personnel",
             "soldiers"
           ]
         }
@@ -4008,7 +3613,6 @@
     "prompt_engineer": {
       "canonical_name": "Prompt Engineer",
       "synonyms": [
-        "prompt engineer",
         "ai prompt engineer",
         "llm engineer"
       ],
@@ -4018,10 +3622,7 @@
       "canonical_name": "DevSecOps Engineer",
       "synonyms": [
         "devsecops",
-        "devsecops engineer",
-        "appsec engineer",
-        "application security engineer",
-        "security engineer"
+        "devsecops engineer"
       ],
       "description": "Integrates security into DevOps practices"
     },
@@ -4039,14 +3640,8 @@
     "technical_product_manager": {
       "canonical_name": "Technical Product Manager",
       "synonyms": [
-        "tpm",
         "technical product manager",
-        "technical pm",
-        "platform pm",
-        "consultant",
-        "management consultant",
-        "strategy consultant",
-        "business consultant"
+        "platform pm"
       ],
       "description": "Product manager with deep technical expertise"
     },
@@ -4085,7 +3680,6 @@
       "canonical_name": "Machine Learning Engineer",
       "synonyms": [
         "mle",
-        "mlops engineer",
         "machine learning engineer"
       ],
       "description": "Engineer specializing in machine learning systems"
@@ -4108,13 +3702,10 @@
             "energy oil gas",
             "energy commercial manager",
             "energy trader",
-            "pipeline scheduler",
-            "hse manager",
             "energy regulatory affairs manager",
             "carbon & ghg analyst",
             "carbon ghg analyst",
             "bunker trader",
-            "spectrum manager",
             "commodity trader (agri)",
             "agri commodity trader"
           ]
@@ -4125,8 +3716,6 @@
           "isco_minor_group": "21",
           "synonyms": [
             "mining metals",
-            "mine planner",
-            "mining investment analyst",
             "community relations manager"
           ]
         },
@@ -4139,8 +3728,7 @@
             "airline operations manager",
             "airline revenue manager",
             "airport manager",
-            "air cargo manager",
-            "hotel revenue manager"
+            "air cargo manager"
           ]
         },
         "maritime": {
@@ -4148,11 +3736,7 @@
           "description": "Maritime & Shipping Professionals roles",
           "isco_minor_group": "21",
           "synonyms": [
-            "maritime",
-            "ship manager",
-            "shipbroker",
-            "port manager",
-            "maritime claims handler"
+            "maritime"
           ]
         },
         "sports": {
@@ -4161,8 +3745,6 @@
           "isco_minor_group": "21",
           "synonyms": [
             "sports",
-            "sports marketing manager",
-            "sports event manager",
             "club general manager"
           ]
         },
@@ -4172,15 +3754,9 @@
           "isco_minor_group": "21",
           "synonyms": [
             "entertainment",
-            "sports agent",
-            "media rights manager",
-            "film producer",
-            "line producer",
             "talent manager",
-            "talent manager entertainment",
             "content acquisition manager",
-            "distribution manager (film)",
-            "film distribution manager"
+            "distribution manager (film)"
           ]
         },
         "fashion_luxury": {
@@ -4189,11 +3765,7 @@
           "isco_minor_group": "21",
           "synonyms": [
             "fashion luxury",
-            "luxury brand manager",
-            "fashion buyer",
-            "merchandising manager",
-            "clienteling manager",
-            "licensing manager"
+            "clienteling manager"
           ]
         },
         "hospitality": {
@@ -4202,9 +3774,6 @@
           "isco_minor_group": "21",
           "synonyms": [
             "hospitality",
-            "hotel general manager",
-            "mice manager",
-            "travel product manager",
             "destination marketing manager"
           ]
         },
@@ -4213,12 +3782,7 @@
           "description": "Wealth Management Professionals roles",
           "isco_minor_group": "21",
           "synonyms": [
-            "wealth management",
-            "wealth manager",
-            "private banker",
-            "retail banking product manager",
-            "branch manager",
-            "financial advisor"
+            "wealth management"
           ]
         },
         "telecom": {
@@ -4227,11 +3791,8 @@
           "isco_minor_group": "21",
           "synonyms": [
             "telecom",
-            "telecom product manager",
             "pricing manager (telecom)",
-            "telecom pricing manager",
             "wholesale manager (telecom)",
-            "telecom wholesale manager",
             "customer value manager"
           ]
         },
@@ -4241,10 +3802,7 @@
           "isco_minor_group": "21",
           "synonyms": [
             "agribusiness",
-            "agribusiness strategy manager",
-            "rural marketing manager",
-            "food safety manager",
-            "seed business manager"
+            "agribusiness strategy manager"
           ]
         },
         "nonprofit": {
@@ -4253,8 +3811,6 @@
           "isco_minor_group": "21",
           "synonyms": [
             "nonprofit",
-            "religious institution administrator",
-            "heritage site manager",
             "fundraising manager (nonprofit)",
             "fundraising manager nonprofit"
           ]
@@ -4270,8 +3826,6 @@
           "description": "Install, maintain, and repair electrical systems",
           "isco_unit_group": "7411",
           "synonyms": [
-            "electrician",
-            "electrical technician",
             "journeyman electrician",
             "master electrician",
             "industrial electrician"
@@ -4282,11 +3836,8 @@
           "description": "Install and maintain heating, ventilation, and air conditioning systems",
           "isco_unit_group": "7127",
           "synonyms": [
-            "HVAC technician",
             "HVAC installer",
-            "refrigeration technician",
-            "heating technician",
-            "AC technician"
+            "heating technician"
           ]
         },
         "carpenters": {
@@ -4294,11 +3845,9 @@
           "description": "Construct, install, and repair structures made of wood",
           "isco_unit_group": "7115",
           "synonyms": [
-            "carpenter",
             "finish carpenter",
             "rough carpenter",
-            "cabinet maker",
-            "woodworker"
+            "cabinet maker"
           ]
         },
         "welders": {
@@ -4306,8 +3855,6 @@
           "description": "Join metal parts using heat and pressure",
           "isco_unit_group": "7212",
           "synonyms": [
-            "welder",
-            "welding technician",
             "MIG welder",
             "TIG welder",
             "pipe welder",
@@ -4320,7 +3867,6 @@
           "isco_unit_group": "7223",
           "synonyms": [
             "machinist",
-            "CNC machinist",
             "precision machinist",
             "tool and die maker",
             "machine operator"
@@ -4410,9 +3956,6 @@
         }
       },
       "synonyms": [
-        "technicians",
-        "tradespeople",
-        "skilled trades",
         "trade workers"
       ]
     },
@@ -4574,10 +4117,7 @@
           "description": "Stub entry - needs enrichment",
           "isco_unit_group": null,
           "synonyms": [
-            "attorneys",
-            "lawyers",
-            "legal professionals",
-            "legal counsel"
+            "attorneys"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -4604,8 +4144,7 @@
           "synonyms": [
             "BI developer",
             "business intelligence developer",
-            "BI engineer",
-            "BI analyst"
+            "BI engineer"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -4674,7 +4213,6 @@
           "synonyms": [
             "business analyst",
             "BA",
-            "business systems analyst",
             "requirements analyst"
           ],
           "status": "stub",
@@ -4687,8 +4225,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "business intelligence analyst",
-            "BI analyst",
-            "data analyst",
             "reporting analyst"
           ],
           "status": "stub",
@@ -4741,7 +4277,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "chartering broker",
-            "ship broker",
             "charter broker",
             "freight broker"
           ],
@@ -4757,8 +4292,7 @@
             "chef",
             "head chef",
             "executive chef",
-            "culinary professional",
-            "cook"
+            "culinary professional"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -4783,9 +4317,7 @@
           "isco_unit_group": null,
           "synonyms": [
             "civil engineer",
-            "structural engineer",
-            "construction engineer",
-            "infrastructure engineer"
+            "construction engineer"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -4798,7 +4330,6 @@
           "synonyms": [
             "community managers",
             "online community managers",
-            "community moderators",
             "community leads"
           ],
           "status": "stub",
@@ -4909,7 +4440,6 @@
           "synonyms": [
             "cybersecurity analyst",
             "security analyst",
-            "information security analyst",
             "cyber analyst"
           ],
           "status": "stub",
@@ -4951,7 +4481,6 @@
           "synonyms": [
             "design researcher",
             "UX researcher",
-            "user researcher",
             "design research specialist"
           ],
           "status": "stub",
@@ -5019,8 +4548,7 @@
           "isco_unit_group": null,
           "synonyms": [
             "dropshippers",
-            "dropshipping entrepreneurs",
-            "e-commerce resellers"
+            "dropshipping entrepreneurs"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -5047,8 +4575,7 @@
           "synonyms": [
             "electrical engineer",
             "EE",
-            "electronics engineer",
-            "power systems engineer"
+            "electronics engineer"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -5075,7 +4602,6 @@
           "synonyms": [
             "embedded systems engineer",
             "embedded software engineer",
-            "firmware developer",
             "embedded developer"
           ],
           "status": "stub",
@@ -5239,8 +4765,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "financial advisor",
-            "financial planner",
-            "wealth advisor",
             "financial consultant"
           ],
           "status": "stub",
@@ -5323,7 +4847,6 @@
           "synonyms": [
             "fundraising manager",
             "nonprofit fundraiser",
-            "development manager",
             "donor relations manager"
           ],
           "status": "stub",
@@ -5350,8 +4873,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "growth hacker",
-            "growth marketer",
-            "growth specialist",
             "growth engineer",
             "growth"
           ],
@@ -5418,7 +4939,6 @@
           "synonyms": [
             "hotel revenue manager",
             "revenue manager",
-            "yield manager",
             "pricing manager hotel"
           ],
           "status": "stub",
@@ -5476,7 +4996,6 @@
             "information security analyst",
             "infosec analyst",
             "IT security analyst",
-            "cybersecurity analyst",
             "SOC analyst",
             "security operations center analyst",
             "security operations analyst"
@@ -5491,9 +5010,7 @@
           "isco_unit_group": null,
           "synonyms": [
             "infrastructure engineer",
-            "infra engineer",
-            "platform engineer",
-            "systems engineer"
+            "infra engineer"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -5605,7 +5122,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "lawyers",
-            "attorneys",
             "legal practitioners",
             "counselors at law",
             "solicitors"
@@ -5647,7 +5163,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "logistics manager",
-            "supply chain manager",
             "distribution manager",
             "logistics coordinator"
           ],
@@ -6001,7 +5516,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "pharmacist",
-            "chemist",
             "druggist",
             "pharmacy professional",
             "PharmD"
@@ -6030,7 +5544,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "physical therapist",
-            "physiotherapist",
             "PT",
             "physio",
             "rehabilitation therapist"
@@ -6073,7 +5586,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "plumber",
-            "pipefitter",
             "plumbing technician",
             "pipe fitter"
           ],
@@ -6116,8 +5628,7 @@
           "synonyms": [
             "port manager",
             "harbor master",
-            "port director",
-            "port operations manager"
+            "port director"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -6155,7 +5666,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "private banker",
-            "wealth manager",
             "private banking advisor",
             "high-net-worth advisor"
           ],
@@ -6391,7 +5901,6 @@
           "synonyms": [
             "robotics engineer",
             "robot engineer",
-            "automation engineer",
             "robotics developer",
             "AGV engineer",
             "AMR engineer",
@@ -6437,8 +5946,7 @@
           "synonyms": [
             "scrum master",
             "SM",
-            "agile scrum master",
-            "scrum coach"
+            "agile scrum master"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -6451,8 +5959,7 @@
           "synonyms": [
             "SDET",
             "software development engineer in test",
-            "test automation engineer",
-            "QA engineer"
+            "test automation engineer"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -6548,7 +6055,6 @@
           "synonyms": [
             "software developer",
             "software engineer",
-            "programmer",
             "coder",
             "dev"
           ],
@@ -6630,7 +6136,6 @@
           "synonyms": [
             "SRE",
             "site reliability engineer",
-            "reliability engineer",
             "platform reliability engineer"
           ],
           "status": "stub",
@@ -6656,7 +6161,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "strategy consultant",
-            "management consultant",
             "strategic advisor",
             "strategy advisor"
           ],
@@ -6697,7 +6201,6 @@
           "synonyms": [
             "sustainability and ESG specialists",
             "ESG analysts",
-            "sustainability consultants",
             "ESG specialists"
           ],
           "status": "stub",
@@ -6823,9 +6326,7 @@
           "isco_unit_group": null,
           "synonyms": [
             "technical architect",
-            "tech architect",
-            "solutions architect",
-            "enterprise architect"
+            "tech architect"
           ],
           "status": "stub",
           "added_date": "2025-12-26",
@@ -6922,8 +6423,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "test engineer",
-            "QA engineer",
-            "quality engineer",
             "testing engineer"
           ],
           "status": "stub",
@@ -7102,7 +6601,6 @@
           "synonyms": [
             "visual designer",
             "graphic designer",
-            "UI designer",
             "visual communication designer"
           ],
           "status": "stub",
@@ -7256,8 +6754,6 @@
           "isco_unit_group": null,
           "synonyms": [
             "marketing manager",
-            "marketing director",
-            "marketing lead",
             "brand manager"
           ],
           "status": "stub",
@@ -7274,9 +6770,7 @@
       "isco_unit_group": "2521",
       "synonyms": [
         "data engineer",
-        "data pipeline engineer",
-        "ETL developer",
-        "data infrastructure engineer"
+        "data pipeline engineer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7296,8 +6790,6 @@
       "description": "Operationalize machine learning models and manage ML infrastructure",
       "isco_unit_group": "2522",
       "synonyms": [
-        "mlops engineer",
-        "ml engineer",
         "machine learning operations",
         "ai ops"
       ],
@@ -7320,7 +6812,6 @@
       "isco_unit_group": "2522",
       "synonyms": [
         "platform engineer",
-        "infrastructure engineer",
         "developer platform engineer"
       ],
       "typical_career_levels": [
@@ -7340,9 +6831,6 @@
       "description": "Ensure reliability and performance of production systems at scale",
       "isco_unit_group": "2522",
       "synonyms": [
-        "sre",
-        "site reliability engineer",
-        "reliability engineer",
         "production engineer"
       ],
       "typical_career_levels": [
@@ -7364,7 +6852,6 @@
       "synonyms": [
         "solutions architect",
         "sa",
-        "technical architect",
         "enterprise architect"
       ],
       "typical_career_levels": [
@@ -7405,10 +6892,7 @@
       "description": "Create documentation, guides, and technical content for software products",
       "isco_unit_group": "2641",
       "synonyms": [
-        "technical writer",
-        "documentation engineer",
-        "tech writer",
-        "api writer"
+        "documentation engineer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7425,12 +6909,7 @@
       "canonical_name": "Customer Success Managers",
       "description": "Ensure customer outcomes, drive adoption, and manage ongoing relationships",
       "isco_unit_group": "2431",
-      "synonyms": [
-        "csm",
-        "customer success manager",
-        "client success manager",
-        "account manager"
-      ],
+      "synonyms": [],
       "typical_career_levels": [
         "IC2",
         "IC3",
@@ -7473,8 +6952,7 @@
       "synonyms": [
         "security engineer",
         "application security engineer",
-        "appsec engineer",
-        "infosec engineer"
+        "appsec engineer"
       ],
       "typical_career_levels": [
         "IC3",
@@ -7494,7 +6972,6 @@
       "synonyms": [
         "penetration tester",
         "pen tester",
-        "ethical hacker",
         "offensive security"
       ],
       "typical_career_levels": [
@@ -7515,7 +6992,6 @@
       "synonyms": [
         "ai ethics specialist",
         "responsible ai",
-        "ai governance",
         "ml ethics"
       ],
       "typical_career_levels": [
@@ -7535,9 +7011,7 @@
       "description": "Conduct user research to inform product and design decisions",
       "isco_unit_group": "2166",
       "synonyms": [
-        "design researcher",
         "ux researcher",
-        "user researcher",
         "research designer"
       ],
       "typical_career_levels": [
@@ -7577,9 +7051,7 @@
       "isco_unit_group": "2166",
       "synonyms": [
         "motion designer",
-        "motion graphics designer",
-        "animator",
-        "vfx artist"
+        "motion graphics designer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7621,8 +7093,7 @@
       "synonyms": [
         "content designer",
         "ux writer",
-        "product writer",
-        "content strategist"
+        "product writer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7738,7 +7209,6 @@
       "canonical_name": "Blockchain & Cryptocurrency Specialists",
       "description": "Develop and implement blockchain solutions and cryptocurrency systems",
       "synonyms": [
-        "blockchain developer",
         "crypto specialist",
         "DeFi engineer"
       ],
@@ -7775,7 +7245,6 @@
       "canonical_name": "Growth Hackers & Performance Marketers",
       "description": "Drive rapid business growth through data-driven marketing strategies",
       "synonyms": [
-        "growth hacker",
         "performance marketer",
         "growth specialist"
       ],
@@ -7795,14 +7264,9 @@
       "description": "Create digital content for social media and online platforms including YouTube, TikTok, and streaming",
       "synonyms": [
         "content creator",
-        "social media manager",
         "digital content specialist",
-        "youtuber",
-        "youtube creator",
         "influencer",
-        "tiktoker",
-        "streamer",
-        "vlogger"
+        "streamer"
       ]
     },
     "prompt_engineers": {
@@ -8014,7 +7478,6 @@
       "synonyms": [
         "freelance writer",
         "content writer",
-        "copywriter",
         "blog writer",
         "ghostwriter"
       ],
@@ -8048,7 +7511,6 @@
       "description": "Promote products and services through affiliate marketing programs, earning commissions on sales",
       "synonyms": [
         "affiliate marketer",
-        "performance marketer",
         "commission-based marketer"
       ],
       "skills": [
@@ -8097,9 +7559,7 @@
       "canonical_name": "Freelance Social Media Managers",
       "description": "Manage social media accounts, create content strategies, and engage audiences for businesses and personal brands",
       "synonyms": [
-        "social media manager",
-        "social media specialist",
-        "community manager"
+        "social media manager"
       ],
       "skills": [
         "social_media_strategy",
@@ -8147,8 +7607,7 @@
       "description": "Create designs for t-shirts, mugs, and other products sold through print-on-demand platforms",
       "synonyms": [
         "pod designer",
-        "print on demand designer",
-        "product designer"
+        "print on demand designer"
       ],
       "skills": [
         "graphic_design",
@@ -8439,7 +7898,6 @@
       "canonical_name": "Compliance & Risk Management Specialists",
       "description": "Ensure regulatory compliance and manage organizational risk",
       "synonyms": [
-        "compliance officer",
         "risk manager",
         "regulatory specialist"
       ]

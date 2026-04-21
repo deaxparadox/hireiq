@@ -2449,17 +2449,26 @@ class OntologyCache:
         try:
             mappings = self.skill_profession_mappings.get("mappings", {})
 
-            # Try exact key match first
-            profession_data = mappings.get(profession_key)
+            # Build candidate keys: exact, strip-s, add-s
+            alt_key = profession_key.rstrip("s") if profession_key.endswith("s") else profession_key + "s"
+            candidates = [k for k in [profession_key, alt_key] if k in mappings]
 
-            # Try with/without _s suffix (handles software_developer vs software_developers)
-            if not profession_data:
-                alt_key = profession_key.rstrip("s") if profession_key.endswith("s") else profession_key + "s"
-                profession_data = mappings.get(alt_key)
-
-            if not profession_data:
+            if not candidates:
                 logger.debug(f"No skill mappings found for profession key: {profession_key}")
                 return []
+
+            # Pick the variant with the most career levels (richest data)
+            def _richness(k: str) -> int:
+                d = mappings[k]
+                levels = d.get("career_levels", {})
+                total = 0
+                for ld in levels.values():
+                    total += len(ld.get("required_skills", []))
+                    total += len(ld.get("preferred_skills", []))
+                return total
+
+            best_key = max(candidates, key=_richness)
+            profession_data = mappings[best_key]
 
             # Collect required skills from all career levels
             skills = []
@@ -2470,15 +2479,24 @@ class OntologyCache:
                 for skill in level_data.get("required_skills", []):
                     skill_key = skill.get("to_key")
                     skill_name = skill.get("to_name")
-                    # Dedupe by key, preserve order
                     if skill_key and skill_key not in seen_keys and skill_name:
                         seen_keys.add(skill_key)
                         skills.append(skill_name)
 
+            # Fallback: if fewer than 3 required_skills, supplement with preferred_skills
+            if len(skills) < 3:
+                for level_name, level_data in career_levels.items():
+                    for skill in level_data.get("preferred_skills", []):
+                        skill_key = skill.get("to_key")
+                        skill_name = skill.get("to_name")
+                        if skill_key and skill_key not in seen_keys and skill_name:
+                            seen_keys.add(skill_key)
+                            skills.append(skill_name)
+
             # Cap at limit (guardrail)
             result = skills[:limit]
             if result:
-                logger.debug(f"Profession '{profession_key}' → {len(result)} core skills")
+                logger.debug(f"Profession '{profession_key}' → {len(result)} core skills (from '{best_key}')")
             return result
 
         except (RuntimeError, ValueError, TypeError, KeyError) as e:
