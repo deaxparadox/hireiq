@@ -163721,12 +163721,6 @@
               "to_name": "Problem Solving & Root Cause Analysis",
               "min_proficiency": "intermediate",
               "importance": "medium"
-            },
-            {
-              "to_key": "SK2840",
-              "to_name": "Finite Element Analysis Software",
-              "min_proficiency": "intermediate",
-              "importance": "high"
             }
           ],
           "preferred_skills": [
