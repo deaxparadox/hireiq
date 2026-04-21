@@ -247,40 +247,34 @@ class TestValidationIntegration:
         assert "another_unknown" not in result
 
 
-class TestConfidenceWeightedMerge:
-    """Phase 3 Hardening: Confidence-weighted merge tests."""
+class TestLLMPrimaryMerge:
+    """LLM-primary merge: LLM wins, pre-detection fills gaps."""
 
     def test_merge_function_exists(self):
-        """merge_extraction_results should be importable."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
         assert callable(merge_extraction_results)
 
-    def test_high_confidence_llm_overrides_predetection(self):
-        """LLM with confidence >= 0.8 should override pre-detection."""
+    def test_llm_always_wins_on_conflict(self):
+        """LLM value takes priority regardless of confidence."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Technology'}
         llm = {'target_industry': 'Fintech'}
 
         merged, log = merge_extraction_results(pre, llm, 0.85, 'fintech startups', 'test')
-
         assert merged['target_industry'] == 'Fintech'
-        assert any('LLM override' in entry for entry in log)
 
-    def test_low_confidence_prefers_predetection(self):
-        """Low confidence LLM should defer to pre-detection when value in message."""
+    def test_llm_wins_even_at_low_confidence(self):
+        """LLM is primary even when confidence is low."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Fintech'}
         llm = {'target_industry': 'Technology'}
 
         merged, log = merge_extraction_results(pre, llm, 0.5, 'fintech startups', 'test')
+        assert merged['target_industry'] == 'Technology'
 
-        assert merged['target_industry'] == 'Fintech'
-        assert any('pre-detection' in entry for entry in log)
-
-    def test_no_conflict_uses_llm(self):
-        """When values match, no conflict resolution needed."""
+    def test_llm_value_used_when_both_present(self):
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'AI'}
@@ -288,12 +282,10 @@ class TestConfidenceWeightedMerge:
 
         merged, log = merge_extraction_results(pre, llm, 0.9, 'AI companies in London', 'test')
 
-        # Both AI and Artificial Intelligence are considered matching
-        assert 'location' in merged
+        assert merged['target_industry'] == 'Artificial Intelligence'
         assert merged['location'] == 'London'
 
     def test_predetection_fills_missing_llm_fields(self):
-        """Pre-detection should fill in fields LLM missed."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Fintech', 'target_company_type': 'startup'}

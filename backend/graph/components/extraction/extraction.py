@@ -681,12 +681,25 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
     acronym_hint = ""
 
     # Safe access - only add hint if we specifically detected an industry
+    # BUT skip the hint if the raw token is also a known location (country/city).
+    # The LLM has sentence-level context to decide which field it belongs to;
+    # a forced hint would bias it toward the wrong field (e.g. "netherlands" as industry).
     detected_industry = pre_detected.get('target_industry')
     if detected_industry:
-        # Use raw token for hint (preserves surface form like "fintech" instead of "Financial Technology")
         raw_token = pre_detected.get('_raw_target_industry_token', detected_industry)
-        acronym_hint = f"\n\n🔍 CRITICAL: Detected '{raw_token}' in query - MUST extract as target_industry"
-        logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {raw_token}")
+        # Check if this token is also a location — if so, don't force the LLM
+        _skip_hint = False
+        try:
+            from core.ontology_cache import get_ontology_cache
+            _ont = get_ontology_cache()
+            if _ont.lookup_term(raw_token, "location"):
+                _skip_hint = True
+                logger.info(f"[{thread_id}] Skipping industry hint for '{raw_token}' (also a known location)")
+        except (ImportError, RuntimeError):
+            pass
+        if not _skip_hint:
+            acronym_hint = f"\n\n🔍 CRITICAL: Detected '{raw_token}' in query - MUST extract as target_industry"
+            logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {raw_token}")
 
     # Pre-detect career transition patterns before LLM call
     # This helps ensure accurate extraction of both current_role and target_role
