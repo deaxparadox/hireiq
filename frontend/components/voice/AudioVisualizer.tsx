@@ -93,7 +93,7 @@ export default function AudioVisualizer({ room, isConnected, onLevelsChange, sho
 
       if (!analyser) {
         const bgGradient = ctx.createLinearGradient(0, 0, w, 0);
-        bgGradient.addColorStop(0, "rgba(241, 245, 249, 0.6)");
+        bgGradient.addColorStop(0, "rgba(33, 51, 68, 0.6)");
         bgGradient.addColorStop(1, "rgba(226, 232, 240, 0.6)");
         ctx.fillStyle = bgGradient;
         ctx.fillRect(0, 0, w, h);

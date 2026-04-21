@@ -200,17 +200,15 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     }
   };
   const activeIndex = getNavIndex();
-  const ITEM_HEIGHT = 64;
+  const ITEM_HEIGHT = 76;
 
   // Shared nav item: same width, padding, min-height, icon + label for consistency
   const navItemBase =
-    'w-full h-16 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
+    'w-full h-[76px] flex flex-col items-center justify-center gap-2 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
-    `${navItemBase} border-transparent hover:bg-black/5`;
-  const navItemStyle = (active: boolean) =>
-    active ? { color: 'var(--landing-text)' } : { color: 'var(--landing-text-muted)' };
+    `${navItemBase} border-transparent hover:bg-[rgba(37,137,201,0.06)] hover:text-primary ${active ? 'text-primary' : 'text-landing-text'}`;
   const navIconClass = 'w-6 h-6 shrink-0';
-  const navLabelClass = 'text-[13px] font-medium leading-none text-center';
+  const navLabelClass = 'font-medium leading-none text-center tracking-normal';
 
   return (
     <>
@@ -234,82 +232,70 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           </Link>
         </div>
 
-        {/* Main Navigation - vertical stack, consistent padding and icons */}
-        <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
-          {/* Animated active background indicator */}
-          <div 
-            className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0"
-            style={{ 
-              transform: `translateY(${activeIndex * ITEM_HEIGHT}px)`,
-              transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)',
-              backgroundColor: 'var(--color-border-light)',
-              borderColor: 'var(--landing-cta-bg)'
-            }}
-          />
+          {/* Main Navigation */}
+          <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
+            {/* Animated active background indicator */}
+            <div
+              className="absolute left-0 top-0 w-full h-[76px] border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-[rgba(37,137,201,0.06)] border-landing-cta-bg"
+              style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
+            />
 
-          <button
-            type="button"
-            onClick={handleMatchesNavigation}
-            className={`${navItemClass(activeNav === 'discover')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
-            style={navItemStyle(activeNav === 'discover')}
-          >
-            <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Matches</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNewChat?.()}
-            className={`${navItemClass(activeNav === 'home')} appearance-none border-0 bg-transparent m-0 font-inherit text-inherit cursor-pointer`}
-            style={navItemStyle(activeNav === 'home')}
-          >
-            <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Explore</span>
-          </button>
-
-          <Link
-            href="/app/pipeline"
-            className={navItemClass(activeNav === 'saved')}
-            style={navItemStyle(activeNav === 'saved')}
-          >
-            <svg 
-              xmlns="http://www.w3.org/2000/svg" 
-              fill="none" 
-              viewBox="0 0 24 24" 
-              strokeWidth={1.5} 
-              stroke="currentColor" 
-              className={navIconClass}
-              aria-hidden
+            <button
+              type="button"
+              onClick={handleMatchesNavigation}
+              className={`${navItemClass(activeNav === 'discover')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
-            </svg>
-            <span className={navLabelClass}>Shortlist</span>
-          </Link>
+              <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={`text-[11px] ${navLabelClass}`}>Matches</span>
+            </button>
 
-          <Link
-            href="/app/tracking"
-            className={navItemClass(activeNav === 'tracking')}
-            style={navItemStyle(activeNav === 'tracking')}
-          >
-            <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Tracking</span>
-          </Link>
+            <button
+              type="button"
+              onClick={() => onNewChat?.()}
+              className={`${navItemClass(activeNav === 'home')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
+            >
+              <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={`text-[11px] ${navLabelClass}`}>Explore</span>
+            </button>
 
-          <Link
-            ref={profileButtonRef}
-            href={profileHref}
-            className={`${navItemClass(activeNav === 'profile')} relative`}
-            style={navItemStyle(activeNav === 'profile')}
-            onMouseEnter={handleMouseEnterProfile}
-            onMouseLeave={() => setShowTooltip(false)}
-          >
-            <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
-            <span className={navLabelClass}>Profile</span>
-            {profileCompletion > 0 && profileCompletion < 100 && (
-              <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
-            )}
-          </Link>
-        </nav>
+            <Link
+              href="/app/pipeline"
+              className={navItemClass(activeNav === 'saved')}
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className={navIconClass}
+                aria-hidden
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
+              </svg>
+              <span className={`text-[11px] ${navLabelClass}`}>Shortlist</span>
+            </Link>
+
+            <Link
+              href="/app/tracking"
+              className={navItemClass(activeNav === 'tracking')}
+            >
+              <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={`text-[11px] ${navLabelClass}`}>Tracking</span>
+            </Link>
+
+            <Link
+              href={profileHref}
+              className={`${navItemClass(activeNav === 'profile')} relative`}
+              title={`Profile: ${profileCompletion}% complete`}
+            >
+              <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={`text-[11px] ${navLabelClass}`}>Profile</span>
+              {profileCompletion > 0 && profileCompletion < 100 && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
+              )}
+            </Link>
+          </nav>
 
         {/* Bottom Section - User Avatar only */}
         <div className="py-4 flex flex-col items-center gap-3">
