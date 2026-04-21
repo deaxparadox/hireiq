@@ -531,6 +531,15 @@ async def rank_and_filter(
             )
             company["score_breakdown"] = None
 
+    if is_industry_focused:
+        for company in tiered_results:
+            if company.get("has_open_jobs"):
+                job_count = company.get("role_match_job_count", 0) or len(
+                    (company.get("jobs_by_class") or {}).get("A", [])
+                )
+                volume_bonus = min(30, job_count * 0.5)
+                company["composite_score"] = min(100, (company.get("composite_score") or 0) + int(volume_bonus))
+
     # Attach matched_skills and matched_job_titles for template match reasons
     for company in tiered_results:
         breakdown = company.get("score_breakdown")
@@ -636,7 +645,8 @@ async def rank_and_filter(
         if not c.get("company_id") and c.get("id"):
             c["company_id"] = c["id"]
 
-    tiered_results.sort(key=lambda c: c.get("composite_score") or 0, reverse=True)
+    tier_order = {"A": 0, "B": 1, "C": 2}
+    tiered_results.sort(key=lambda c: (tier_order.get(c.get("tier", "C"), 2), -(c.get("composite_score") or 0)))
     final = tiered_results[:limit]
 
     elapsed = time.time() - start
