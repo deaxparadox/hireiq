@@ -426,6 +426,10 @@ class BrowseService:
                 "employees_max": c.get("employees_max"),
                 "funding_stage": c.get("funding_stage"),
                 "social_url": c.get("social_url"),
+                # HS-2: Intent scoring fields
+                "intent_grade": c.get("intent_grade"),
+                "intent_score": c.get("intent_score"),
+                "intent_signals": c.get("intent_signals"),
             })
 
         return transformed

@@ -8,6 +8,7 @@ import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
 import IndustryFitBadge, { type IndustryFitBadgeInput } from './IndustryFitBadge';
 import StatusDropdown from './StatusDropdown';
+import IntentGradeBadge from '@/components/signals/IntentGradeBadge';
 import { deriveIndustryDisplay } from './industryTranslator';
 import { Button } from '@/components/ui/button';
 
@@ -125,6 +126,19 @@ export default function OpportunityCardHeader({
         };
         tags.push(
           <IndustryFitBadge key="industry-fit" input={industryFitInput} size="xs" />
+        );
+      }
+
+      // HS-2: Intent grade badge (only for A/B/C — D/F hidden)
+      if (company.intent_grade) {
+        tags.push(
+          <IntentGradeBadge
+            key="intent-grade"
+            grade={company.intent_grade}
+            score={company.intent_score}
+            signals={company.intent_signals}
+            size="xs"
+          />
         );
       }
 

@@ -120,6 +120,13 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   //                 and your CS degree aligns with this industry (92% relevance)"
   why_this_works?: string;
 
+  // ============================================================
+  // HIRING INTENT SIGNALS (HS-2: Intent Scoring)
+  // ============================================================
+  intent_grade?: string;       // A-F letter grade
+  intent_score?: number;       // 0-100 activity score
+  intent_signals?: string[];   // Human-readable signal descriptions
+
   // Discover/browse fields
   is_trending?: boolean;
   is_new?: boolean;
