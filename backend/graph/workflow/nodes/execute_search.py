@@ -234,10 +234,9 @@ async def execute_search_node(
             source="execute_search"
         )
 
-        # Only persist if we have meaningful search parameters
-        if search_ctx.industry or search_ctx.location or search_ctx.role:
-            set_search_context(state, search_ctx)
-            logger.info(f"[{thread_id}]   ✅ search_context PERSISTED: industry={search_ctx.industry}, location={search_ctx.location}")
+        # Always persist search context (even partial) for returning-user detection
+        set_search_context(state, search_ctx)
+        logger.info(f"[{thread_id}]   search_context PERSISTED: industry={search_ctx.industry}, location={search_ctx.location}")
 
         # ======================================================================
         # STEP 5: Update context with shown companies
