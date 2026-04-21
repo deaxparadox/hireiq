@@ -326,8 +326,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         include_narrative: true,
       };
 
-      const endpoint = forceRegenerate ? '/portfolio/regenerate' : '/portfolio/generate';
-      const data: PersonaSummaryResponse = await apiClient(endpoint, {
+      const data: PersonaSummaryResponse = await apiClient('/portfolio/generate', {
         method: 'POST',
         body: JSON.stringify(requestBody),
       });
