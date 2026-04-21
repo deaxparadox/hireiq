@@ -430,6 +430,13 @@ class BrowseService:
                 "intent_grade": c.get("intent_grade"),
                 "intent_score": c.get("intent_score"),
                 "intent_signals": c.get("intent_signals"),
+                # Ranker provenance fields (TierBadge, action recs)
+                "agent_action": c.get("agent_action"),
+                "tier_c_fallback": c.get("tier_c_fallback"),
+                "is_verified": c.get("is_verified"),
+                "source": c.get("source"),
+                "origin": c.get("origin"),
+                "relevance_score": c.get("relevance_score"),
             })
 
         return transformed
