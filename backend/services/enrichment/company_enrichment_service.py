@@ -326,12 +326,6 @@ class CompanyEnrichmentService:
                 }
             )
 
-            # Generate match_reasons (2 items) - Why user fits this company
-            match_reasons = await _generate_match_reasons(
-                company=company,
-                user_context=user_context
-            )
-
             # Generate positioning_advice (2-3 items) - How to position yourself
             positioning_advice = await generate_positioning_advice_for_company(
                 company=company,
@@ -346,9 +340,8 @@ class CompanyEnrichmentService:
                 target_role=target_role
             )
 
-            # Build enrichment data
+            # Build enrichment data (match_reasons preserved from ranker — not overwritten)
             enrichment_data = {
-                "match_reasons": match_reasons,
                 "positioning_advice": positioning_advice,
                 "career_intelligence": career_intelligence
             }
@@ -366,22 +359,8 @@ class CompanyEnrichmentService:
             enriched_company = {**company, **enrichment_data}
 
             self.logger.info(f"✅ Successfully enriched {company_name}")
-            self.logger.info(f"   - Match reasons: {len(match_reasons)}")
             self.logger.info(f"   - Positioning advice: {len(positioning_advice)}")
             self.logger.info(f"   - Career intelligence: {bool(career_intelligence)}")
-
-            # Structured diagnostic logging for "Why you'd fit" investigation
-            self.logger.info(
-                "ENRICHMENT_COMPLETE",
-                extra={
-                    "company_name": company_name,
-                    "match_reasons_count": len(match_reasons),
-                    "match_reasons_preview": match_reasons[0][:100] if match_reasons else None,
-                    "is_generic_fallback": match_reasons and "based on your search criteria" in match_reasons[0],
-                    "positioning_advice_count": len(positioning_advice),
-                    "has_career_intelligence": bool(career_intelligence),
-                }
-            )
 
             return enriched_company
 

@@ -220,8 +220,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     industries_array = enriched_company.get("industries", [])
                     if industries_array:
                         enriched_company["industry"] = industries_array[0]
-                # Add placeholder match reasons
-                enriched_company["match_reasons"] = ["Good match based on your search criteria"]
+                # match_reasons preserved from ranker — not overwritten
                 enriched_company["positioning_advice"] = []
                 # Calculate relevance score (fast, synchronous)
                 relevance_score = _calculate_relevance_score(company, search_params, profile)
@@ -253,9 +252,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     if industries_array and len(industries_array) > 0:
                         enriched_company["industry"] = industries_array[0]
 
-                # Generate match reasons (LLM call - this is the bottleneck we're parallelizing)
-                match_reasons = await _generate_match_reasons(company, comprehensive_context)
-                enriched_company["match_reasons"] = match_reasons
+                # match_reasons preserved from ranker — not overwritten by LLM
 
                 # Generate positioning advice (NEW: tells user HOW to position themselves)
                 # This is distinct from match_reasons which explain WHY they match
@@ -396,12 +393,12 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     enriched_company["career_intelligence"] = {}
                     enriched_company["key_insights"] = []
 
-                logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(match_reasons)} reasons, {len(positioning_advice)} positioning tips")
+                logger.info(f"[{thread_id}] ✨ {index+1}/{len(companies)} {company_name}: {len(enriched_company.get('match_reasons', []))} reasons, {len(positioning_advice)} positioning tips")
 
             except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
                 # TD1-2: Avoid blind exception handling; per-company enrichment failures should be explicit.
                 logger.error(f"[{thread_id}] ❌ Failed enrichment for {company_name}: {e}")
-                enriched_company["match_reasons"] = [f"Good match based on your search criteria"]
+                # match_reasons preserved from ranker — not overwritten
                 enriched_company["positioning_advice"] = []
 
             # Calculate relevance score (fast, synchronous)
@@ -494,8 +491,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
                     company_copy["industry"] = industries_array[0]
 
             try:
-                match_reasons = await _generate_match_reasons(company, comprehensive_context)
-                company_copy["match_reasons"] = match_reasons
+                # match_reasons preserved from ranker — not overwritten by LLM
 
                 # Generate positioning advice in fallback as well
                 target_role = extracted_fields.get("target_role") or fresh_db_profile.get("target_role", "")
@@ -508,7 +504,7 @@ async def enrich_results(state: ConversationState) -> ConversationState:
             except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as fallback_error:
                 # TD1-2: Avoid blind exception handling; fallback enrichment is best-effort and should degrade on expected transport/shape errors.
                 logger.error(f"[{thread_id}] Fallback failed for {company.get('name', 'Unknown')}: {fallback_error}")
-                company_copy["match_reasons"] = ["Matches your search criteria"]
+                # match_reasons preserved from ranker — not overwritten
                 company_copy["positioning_advice"] = []
 
             return company_copy
