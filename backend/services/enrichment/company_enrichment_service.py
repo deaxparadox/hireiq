@@ -11,7 +11,6 @@ Key Features:
 - Code reuse: Shares logic with chat enrichment workflow
 
 Enrichment Fields Generated:
-- match_reasons (2 items): Why this company matches user profile
 - positioning_advice (2-3 items): How to position yourself
 - career_intelligence: Skill gaps, career paths, industry fit
 - featured_job: Recommended role (if available)
@@ -25,7 +24,6 @@ from typing import Any, Dict, List, Optional
 from postgrest.exceptions import APIError as PostgrestAPIError
 import httpx
 
-from graph.components.enrichment.enrichment import _generate_match_reasons
 from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
 from services.intelligence.career_intelligence_service import compute_full_intelligence
 from utils.enrichment_cache import EnrichmentCache
@@ -42,9 +40,7 @@ def build_enrichment_context(
     """
     Build consistent enrichment context for both /browse and /chat endpoints.
 
-    This function ensures both endpoints pass the same context structure to
-    _generate_match_reasons(), preventing the browse endpoint from producing
-    generic fallback text due to missing profession_skills.
+    Build consistent enrichment context for both /browse and /chat endpoints.
 
     Args:
         user_profile: User profile from database (with resume_skills, current_role, etc.)
@@ -53,7 +49,7 @@ def build_enrichment_context(
         search_params: Search parameters (empty for browse)
 
     Returns:
-        Dict with all fields needed by _generate_match_reasons()
+        Dict with enrichment context for positioning advice and career intelligence
     """
     extracted_fields = extracted_fields or {}
     search_params = search_params or {}
@@ -67,7 +63,7 @@ def build_enrichment_context(
     )
 
     # Fetch profession_skills from ontology cache if we have a profession_key
-    # This enables the fallback in _generate_llm_match_reasons when user skills are sparse
+    # Profession skills enrich positioning advice and career intelligence
     profession_skills = []
     if profession_key:
         try:
