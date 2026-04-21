@@ -377,16 +377,19 @@ async def rank_and_filter(
     target_industry = search_context.get("target_industry")
 
     # Only EXPLICIT role/skills count as "criteria" for determining
-    # industry-focused mode. Profile-derived role should not prevent
-    # industry-focused classification when user asked for an industry
-    # without mentioning a specific role.
+    # is_industry_focused: True only when there is genuinely NO role
+    # (not from profile, not from explicit). All jobs → class A, no classification.
+    # _skip_apply_now_gate: True when role comes from profile (not explicit),
+    # so Tier C companies with open jobs still survive instead of being filtered out.
     _ef = ctx.explicit_fields or set()
+    has_any_role = bool(target_role)
     has_explicit_role_criteria = (
         ("target_role" in _ef and bool(target_role))
         or ("career_level" in _ef and bool(career_level))
         or ("skills" in _ef and bool(user_skills))
     )
-    is_industry_focused = bool(target_industry) and not has_explicit_role_criteria
+    is_industry_focused = bool(target_industry) and not has_any_role
+    _skip_apply_now_gate = is_industry_focused or (bool(target_industry) and not has_explicit_role_criteria)
 
     tiered_results: List[Dict] = []
 
@@ -577,10 +580,10 @@ async def rank_and_filter(
     _pre_apply_now = len(tiered_results)
     tier_c_fallback_used = False
 
-    if is_industry_focused:
-        # Industry-focused: skip gate — all companies survive.
+    if _skip_apply_now_gate:
+        # Industry-focused or profile-sourced role: skip gate — all companies survive.
         # Companies with matching jobs score higher naturally via composite.
-        logger.info("[%s] Industry-focused: skipping has_matching_jobs gate (%d companies)", thread_id, _pre_apply_now)
+        logger.info("[%s] Skipping has_matching_jobs gate (%d companies, industry_focused=%s)", thread_id, _pre_apply_now, is_industry_focused)
     else:
         # Role-focused: only companies with >=1 matching job pass
         tier_c_companies = [c for c in tiered_results if not c.get("has_matching_jobs")]
