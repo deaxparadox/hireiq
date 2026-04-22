@@ -11056,65 +11056,6 @@
       },
       "onet_code": "15-1211.00"
     },
-    "financial_analyst": {
-      "canonical_name": "Financial Analyst",
-      "description": "Analyze financial data and provide investment recommendations",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "industry": "Finance & Insurance",
-            "employment_share": 0.55,
-            "confidence": 0.95,
-            "role_type": "core",
-            "to_name": "Finance & Insurance",
-            "to_key": "finance_insurance"
-          },
-          {
-            "industry": "Professional Services",
-            "employment_share": 0.2,
-            "confidence": 0.92,
-            "role_type": "core",
-            "to_name": "Professional Services",
-            "to_key": "other_professional"
-          },
-          {
-            "industry": "Real Estate",
-            "employment_share": 0.08,
-            "confidence": 0.85,
-            "role_type": "support",
-            "to_name": "Real Estate",
-            "to_key": "real_estate"
-          }
-        ],
-        "secondary_industries": [
-          {
-            "industry": "Manufacturing",
-            "employment_share": 0.07,
-            "confidence": 0.82,
-            "role_type": "support",
-            "to_name": "Manufacturing",
-            "to_key": "manufacturing"
-          },
-          {
-            "industry": "Health Care & Social Assistance",
-            "employment_share": 0.05,
-            "confidence": 0.8,
-            "role_type": "support",
-            "to_name": "Health Care & Social Assistance",
-            "to_key": "healthcare_social"
-          },
-          {
-            "industry": "Information",
-            "employment_share": 0.05,
-            "confidence": 0.78,
-            "role_type": "support",
-            "to_name": "Information",
-            "to_key": "information"
-          }
-        ]
-      },
-      "onet_code": "13-2051.00"
-    },
     "marketing_analyst": {
       "canonical_name": "Marketing Analyst",
       "description": "Analyze marketing data and campaign effectiveness",
@@ -11860,65 +11801,6 @@
       },
       "onet_code": "29-1069.00"
     },
-    "biomedical_engineer": {
-      "canonical_name": "Biomedical Engineer",
-      "description": "Design medical devices and healthcare systems",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "industry": "Manufacturing",
-            "employment_share": 0.4,
-            "confidence": 0.95,
-            "role_type": "core",
-            "to_name": "Manufacturing",
-            "to_key": "manufacturing"
-          },
-          {
-            "industry": "Health Care & Social Assistance",
-            "employment_share": 0.25,
-            "confidence": 0.92,
-            "role_type": "core",
-            "to_name": "Health Care & Social Assistance",
-            "to_key": "healthcare_social"
-          },
-          {
-            "industry": "Pharmaceuticals",
-            "employment_share": 0.15,
-            "confidence": 0.88,
-            "role_type": "support",
-            "to_name": "Pharmaceuticals",
-            "to_key": "healthcare_social"
-          }
-        ],
-        "secondary_industries": [
-          {
-            "industry": "Professional Services",
-            "employment_share": 0.1,
-            "confidence": 0.85,
-            "role_type": "support",
-            "to_name": "Professional Services",
-            "to_key": "other_professional"
-          },
-          {
-            "industry": "Public Administration",
-            "employment_share": 0.05,
-            "confidence": 0.8,
-            "role_type": "support",
-            "to_name": "Public Administration",
-            "to_key": "public_administration"
-          },
-          {
-            "industry": "Educational Services",
-            "employment_share": 0.05,
-            "confidence": 0.78,
-            "role_type": "support",
-            "to_name": "Educational Services",
-            "to_key": "educational_services"
-          }
-        ]
-      },
-      "onet_code": "17-2031.00"
-    },
     "teacher": {
       "canonical_name": "Teacher",
       "description": "Educate students in academic subjects",
@@ -12652,85 +12534,6 @@
         "secondary_industries": []
       },
       "alias_of": "ux_researcher"
-    },
-    "design_researcher": {
-      "canonical_name": "Design Researcher",
-      "description": "Alias for UX Researcher: UX Researcher - Ux Design professional",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "industry": "Information",
-            "employment_share": 0.6,
-            "confidence": 0.95,
-            "role_type": "ux_design",
-            "description": "UX Researcher roles in Information sector",
-            "to_name": "Information",
-            "to_key": "information"
-          },
-          {
-            "industry": "Professional, Scientific & Technical Services",
-            "employment_share": 0.4,
-            "confidence": 0.9,
-            "role_type": "ux_design",
-            "description": "UX Researcher roles in Professional Scientific sector",
-            "to_name": "Professional, Scientific & Technical Services",
-            "to_key": "professional_services"
-          }
-        ],
-        "secondary_industries": []
-      },
-      "alias_of": "ux_researcher"
-    },
-    "interaction_designer": {
-      "canonical_name": "Interaction Designer",
-      "description": "Alias for Product Designer: Design user experiences and interfaces for digital products",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "industry": "Information",
-            "employment_share": 0.5,
-            "confidence": 0.95,
-            "role_type": "core",
-            "to_name": "Information",
-            "to_key": "information"
-          },
-          {
-            "industry": "Professional Services",
-            "employment_share": 0.22,
-            "confidence": 0.9,
-            "role_type": "core",
-            "to_name": "Professional Services",
-            "to_key": "other_professional"
-          },
-          {
-            "industry": "Arts, Entertainment & Recreation",
-            "employment_share": 0.12,
-            "confidence": 0.85,
-            "role_type": "core",
-            "to_name": "Arts, Entertainment & Recreation",
-            "to_key": "arts_entertainment"
-          }
-        ],
-        "secondary_industries": [
-          {
-            "industry": "Finance & Insurance",
-            "employment_share": 0.08,
-            "confidence": 0.82,
-            "role_type": "support",
-            "to_name": "Finance & Insurance",
-            "to_key": "finance_insurance"
-          },
-          {
-            "industry": "Retail Trade",
-            "employment_share": 0.08,
-            "confidence": 0.8,
-            "role_type": "support",
-            "to_name": "Retail Trade",
-            "to_key": "retail_trade"
-          }
-        ]
-      },
-      "alias_of": "product_designer"
     },
     "technical_architect": {
       "canonical_name": "Technical Architect",
@@ -18841,59 +18644,6 @@
         ]
       }
     },
-    "chef": {
-      "canonical_name": "Chefs and Head Cooks",
-      "description": "Direct and participate in food preparation and cooking activities",
-      "isco_code": "3434",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "to_key": "accommodation_food",
-            "to_name": "Accommodation & Food Services",
-            "employment_share": 0.7912,
-            "weight": 0.72,
-            "confidence": 0.95,
-            "role_type": "core"
-          },
-          {
-            "to_key": "healthcare_social",
-            "to_name": "Health Care & Social Assistance",
-            "employment_share": 0.0879,
-            "weight": 0.08,
-            "confidence": 0.85,
-            "role_type": "support"
-          }
-        ],
-        "secondary_industries": [
-          {
-            "to_key": "educational_services",
-            "to_name": "Educational Services",
-            "employment_share": 0.0659,
-            "weight": 0.06,
-            "confidence": 0.82,
-            "role_type": "support"
-          },
-          {
-            "to_key": "arts_entertainment",
-            "to_name": "Arts, Entertainment & Recreation",
-            "employment_share": 0.0549,
-            "weight": 0.05,
-            "confidence": 0.8,
-            "role_type": "support"
-          }
-        ],
-        "tertiary_industries": [
-          {
-            "to_key": "retail_trade",
-            "to_name": "Retail Trade",
-            "employment_share": 0.04,
-            "weight": 0.04,
-            "confidence": 0.75,
-            "role_type": "peripheral"
-          }
-        ]
-      }
-    },
     "hotel_manager": {
       "canonical_name": "Lodging Managers",
       "description": "Plan, direct, and coordinate lodging facility operations",
@@ -19235,41 +18985,6 @@
         ]
       }
     },
-    "journalist": {
-      "canonical_name": "Reporters and Correspondents",
-      "description": "Collect and analyze facts about newsworthy events",
-      "isco_code": "2642",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "to_key": "information",
-            "to_name": "Information",
-            "employment_share": 0.7386,
-            "weight": 0.65,
-            "confidence": 0.95,
-            "role_type": "core"
-          }
-        ],
-        "secondary_industries": [
-          {
-            "to_key": "professional_services",
-            "to_name": "Professional Services",
-            "employment_share": 0.1705,
-            "weight": 0.15,
-            "confidence": 0.82,
-            "role_type": "support"
-          },
-          {
-            "to_key": "educational_services",
-            "to_name": "Educational Services",
-            "employment_share": 0.0909,
-            "weight": 0.08,
-            "confidence": 0.78,
-            "role_type": "support"
-          }
-        ]
-      }
-    },
     "film_director": {
       "canonical_name": "Producers and Directors",
       "description": "Produce or direct stage, television, radio, video, or film productions",
@@ -19300,49 +19015,6 @@
             "employment_share": 0.1111,
             "weight": 0.1,
             "confidence": 0.8,
-            "role_type": "support"
-          }
-        ]
-      }
-    },
-    "musician": {
-      "canonical_name": "Musicians and Singers",
-      "description": "Play musical instruments or sing in performances",
-      "isco_code": "2652",
-      "industry_distribution": {
-        "primary_industries": [
-          {
-            "to_key": "arts_entertainment",
-            "to_name": "Arts, Entertainment & Recreation",
-            "employment_share": 0.5914,
-            "weight": 0.55,
-            "confidence": 0.92,
-            "role_type": "core"
-          }
-        ],
-        "secondary_industries": [
-          {
-            "to_key": "educational_services",
-            "to_name": "Educational Services",
-            "employment_share": 0.2151,
-            "weight": 0.2,
-            "confidence": 0.85,
-            "role_type": "support"
-          },
-          {
-            "to_key": "accommodation_food",
-            "to_name": "Accommodation & Food Services",
-            "employment_share": 0.1075,
-            "weight": 0.1,
-            "confidence": 0.78,
-            "role_type": "support"
-          },
-          {
-            "to_key": "information",
-            "to_name": "Information",
-            "employment_share": 0.086,
-            "weight": 0.08,
-            "confidence": 0.75,
             "role_type": "support"
           }
         ]
@@ -24323,42 +23995,6 @@
         ]
       }
     },
-    "marketing_manager": {
-      "canonical_name": "Marketing Manager",
-      "description": "",
-      "industry_distribution": {
-        "primary_industries": [],
-        "secondary_industries": [
-          {
-            "industry": "Talent & Artist Management",
-            "employment_share": 0.3333,
-            "confidence": 0.48,
-            "role_type": "specialist",
-            "description": "Inferred via semantic similarity (0.48)",
-            "to_name": "Talent & Artist Management",
-            "to_key": "talent_management"
-          },
-          {
-            "industry": "Advertising, Public Relations & Related Services",
-            "employment_share": 0.3333,
-            "confidence": 0.47,
-            "role_type": "specialist",
-            "description": "Inferred via semantic similarity (0.47)",
-            "to_name": "Advertising, Public Relations & Related Services",
-            "to_key": "advertising"
-          },
-          {
-            "industry": "Luxury Brand Management",
-            "employment_share": 0.3333,
-            "confidence": 0.46,
-            "role_type": "specialist",
-            "description": "Inferred via semantic similarity (0.46)",
-            "to_name": "Luxury Brand Management",
-            "to_key": "luxury_brand"
-          }
-        ]
-      }
-    },
     "principal_software_engineer": {
       "canonical_name": "Principal Software Engineer",
       "description": "Principal-level software engineering across technology and technology-enabled industries",
@@ -24628,6 +24264,370 @@
             "description": "Tech consulting, R&D services, professional software solutions",
             "to_name": "Professional, Scientific & Technical Services",
             "to_key": "professional_services"
+          }
+        ]
+      }
+    },
+    "biomedical_engineers": {
+      "canonical_name": "Biomedical Engineers",
+      "description": "Design medical devices and healthcare systems",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.4,
+            "confidence": 0.95,
+            "role_type": "core",
+            "to_name": "Manufacturing",
+            "to_key": "manufacturing"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.25,
+            "confidence": 0.92,
+            "role_type": "core",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Pharmaceuticals",
+            "employment_share": 0.15,
+            "confidence": 0.88,
+            "role_type": "support",
+            "to_name": "Pharmaceuticals",
+            "to_key": "healthcare_social"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.1,
+            "confidence": 0.85,
+            "role_type": "support",
+            "to_name": "Professional Services",
+            "to_key": "other_professional"
+          },
+          {
+            "industry": "Public Administration",
+            "employment_share": 0.05,
+            "confidence": 0.8,
+            "role_type": "support",
+            "to_name": "Public Administration",
+            "to_key": "public_administration"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.05,
+            "confidence": 0.78,
+            "role_type": "support",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          }
+        ]
+      },
+      "onet_code": "17-2031.00"
+    },
+    "chefs": {
+      "canonical_name": "Chefs and Head Cooks",
+      "description": "Direct and participate in food preparation and cooking activities",
+      "isco_code": "3434",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "to_key": "accommodation_food",
+            "to_name": "Accommodation & Food Services",
+            "employment_share": 0.7912,
+            "weight": 0.72,
+            "confidence": 0.95,
+            "role_type": "core"
+          },
+          {
+            "to_key": "healthcare_social",
+            "to_name": "Health Care & Social Assistance",
+            "employment_share": 0.0879,
+            "weight": 0.08,
+            "confidence": 0.85,
+            "role_type": "support"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "to_key": "educational_services",
+            "to_name": "Educational Services",
+            "employment_share": 0.0659,
+            "weight": 0.06,
+            "confidence": 0.82,
+            "role_type": "support"
+          },
+          {
+            "to_key": "arts_entertainment",
+            "to_name": "Arts, Entertainment & Recreation",
+            "employment_share": 0.0549,
+            "weight": 0.05,
+            "confidence": 0.8,
+            "role_type": "support"
+          }
+        ],
+        "tertiary_industries": [
+          {
+            "to_key": "retail_trade",
+            "to_name": "Retail Trade",
+            "employment_share": 0.04,
+            "weight": 0.04,
+            "confidence": 0.75,
+            "role_type": "peripheral"
+          }
+        ]
+      }
+    },
+    "design_researchers": {
+      "canonical_name": "Design Researchers",
+      "description": "Alias for UX Researcher: UX Researcher - Ux Design professional",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.6,
+            "confidence": 0.95,
+            "role_type": "ux_design",
+            "description": "UX Researcher roles in Information sector",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.4,
+            "confidence": 0.9,
+            "role_type": "ux_design",
+            "description": "UX Researcher roles in Professional Scientific sector",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          }
+        ],
+        "secondary_industries": []
+      },
+      "alias_of": "ux_researcher"
+    },
+    "financial_analysts": {
+      "canonical_name": "Financial Analysts",
+      "description": "Analyze financial data and provide investment recommendations",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.55,
+            "confidence": 0.95,
+            "role_type": "core",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.2,
+            "confidence": 0.92,
+            "role_type": "core",
+            "to_name": "Professional Services",
+            "to_key": "other_professional"
+          },
+          {
+            "industry": "Real Estate",
+            "employment_share": 0.08,
+            "confidence": 0.85,
+            "role_type": "support",
+            "to_name": "Real Estate",
+            "to_key": "real_estate"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.07,
+            "confidence": 0.82,
+            "role_type": "support",
+            "to_name": "Manufacturing",
+            "to_key": "manufacturing"
+          },
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.05,
+            "confidence": 0.8,
+            "role_type": "support",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Information",
+            "employment_share": 0.05,
+            "confidence": 0.78,
+            "role_type": "support",
+            "to_name": "Information",
+            "to_key": "information"
+          }
+        ]
+      },
+      "onet_code": "13-2051.00"
+    },
+    "interaction_designers": {
+      "canonical_name": "Interaction Designers",
+      "description": "Alias for Product Designer: Design user experiences and interfaces for digital products",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.5,
+            "confidence": 0.95,
+            "role_type": "core",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Professional Services",
+            "employment_share": 0.22,
+            "confidence": 0.9,
+            "role_type": "core",
+            "to_name": "Professional Services",
+            "to_key": "other_professional"
+          },
+          {
+            "industry": "Arts, Entertainment & Recreation",
+            "employment_share": 0.12,
+            "confidence": 0.85,
+            "role_type": "core",
+            "to_name": "Arts, Entertainment & Recreation",
+            "to_key": "arts_entertainment"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.08,
+            "confidence": 0.82,
+            "role_type": "support",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.08,
+            "confidence": 0.8,
+            "role_type": "support",
+            "to_name": "Retail Trade",
+            "to_key": "retail_trade"
+          }
+        ]
+      },
+      "alias_of": "product_designer"
+    },
+    "journalists": {
+      "canonical_name": "Reporters and Correspondents",
+      "description": "Collect and analyze facts about newsworthy events",
+      "isco_code": "2642",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "to_key": "information",
+            "to_name": "Information",
+            "employment_share": 0.7386,
+            "weight": 0.65,
+            "confidence": 0.95,
+            "role_type": "core"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "to_key": "professional_services",
+            "to_name": "Professional Services",
+            "employment_share": 0.1705,
+            "weight": 0.15,
+            "confidence": 0.82,
+            "role_type": "support"
+          },
+          {
+            "to_key": "educational_services",
+            "to_name": "Educational Services",
+            "employment_share": 0.0909,
+            "weight": 0.08,
+            "confidence": 0.78,
+            "role_type": "support"
+          }
+        ]
+      }
+    },
+    "marketing_managers": {
+      "canonical_name": "Marketing Managers",
+      "description": "",
+      "industry_distribution": {
+        "primary_industries": [],
+        "secondary_industries": [
+          {
+            "industry": "Talent & Artist Management",
+            "employment_share": 0.3333,
+            "confidence": 0.48,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.48)",
+            "to_name": "Talent & Artist Management",
+            "to_key": "talent_management"
+          },
+          {
+            "industry": "Advertising, Public Relations & Related Services",
+            "employment_share": 0.3333,
+            "confidence": 0.47,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.47)",
+            "to_name": "Advertising, Public Relations & Related Services",
+            "to_key": "advertising"
+          },
+          {
+            "industry": "Luxury Brand Management",
+            "employment_share": 0.3333,
+            "confidence": 0.46,
+            "role_type": "specialist",
+            "description": "Inferred via semantic similarity (0.46)",
+            "to_name": "Luxury Brand Management",
+            "to_key": "luxury_brand"
+          }
+        ]
+      }
+    },
+    "musicians": {
+      "canonical_name": "Musicians and Singers",
+      "description": "Play musical instruments or sing in performances",
+      "isco_code": "2652",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "to_key": "arts_entertainment",
+            "to_name": "Arts, Entertainment & Recreation",
+            "employment_share": 0.5914,
+            "weight": 0.55,
+            "confidence": 0.92,
+            "role_type": "core"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "to_key": "educational_services",
+            "to_name": "Educational Services",
+            "employment_share": 0.2151,
+            "weight": 0.2,
+            "confidence": 0.85,
+            "role_type": "support"
+          },
+          {
+            "to_key": "accommodation_food",
+            "to_name": "Accommodation & Food Services",
+            "employment_share": 0.1075,
+            "weight": 0.1,
+            "confidence": 0.78,
+            "role_type": "support"
+          },
+          {
+            "to_key": "information",
+            "to_name": "Information",
+            "employment_share": 0.086,
+            "weight": 0.08,
+            "confidence": 0.75,
+            "role_type": "support"
           }
         ]
       }
