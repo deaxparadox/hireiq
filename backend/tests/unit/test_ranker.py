@@ -310,8 +310,9 @@ class TestTierAssignment:
 class TestIndustryFocusedQuery:
     @pytest.mark.asyncio
     @patch(_SUPABASE_PATCH)
-    async def test_industry_only_all_jobs_class_a(self, mock_supa):
-        """No role/skills but target_industry → all jobs class A, tier A."""
+    async def test_industry_only_no_role_match_survives_as_tier_c(self, mock_supa):
+        """No role/skills, target_industry only → jobs classified individually.
+        Non-matching jobs → Tier C, but company survives (gate skipped)."""
         mock_client = _mock_supabase(jobs=[
             _job(id="j1", company_id="c1", title="Random Job"),
         ])
@@ -333,18 +334,19 @@ class TestIndustryFocusedQuery:
             result = await rank_and_filter(ctx, companies, limit=10)
 
         assert len(result.companies) == 1
-        assert result.companies[0]["tier"] == "A"
-        assert result.companies[0]["has_matching_jobs"] is True
+        assert result.companies[0]["tier"] == "C"
+        assert result.companies[0]["has_matching_jobs"] is False
 
 
     @pytest.mark.asyncio
     @patch(_SUPABASE_PATCH)
     async def test_industry_focused_with_profile_role(self, mock_supa):
-        """Industry EXPLICIT + role from PROFILE → still industry-focused (all jobs class A).
+        """Industry EXPLICIT + role from PROFILE → industry-focused.
+        Jobs classified individually: non-matching jobs → Tier C.
+        KEY: company still appears (not dropped) even with 0 matching jobs.
 
-        Regression: profile-derived role "Mechanical Engineer" was blocking
-        industry-focused mode, causing all staffing company jobs to be
-        filtered out when user asked "show me staffing companies".
+        Regression: profile-derived role was blocking industry-focused mode,
+        causing companies to be dropped when user asked "show me staffing companies".
         """
         mock_client = _mock_supabase(jobs=[
             _job(id="j1", company_id="c1", title="Account Manager"),
@@ -370,10 +372,11 @@ class TestIndustryFocusedQuery:
             )
             result = await rank_and_filter(ctx, companies, limit=10)
 
+        # Company survives (gate skipped) but as Tier C — no matching jobs
         assert len(result.companies) == 1
-        assert result.companies[0]["tier"] == "A"
-        assert result.companies[0]["has_matching_jobs"] is True
-        assert result.companies[0]["matching_job_count"] == 2
+        assert result.companies[0]["tier"] == "C"
+        assert result.companies[0]["has_matching_jobs"] is False
+        assert result.companies[0]["matching_job_count"] == 0
 
 
 class TestAgentActionAssignment:

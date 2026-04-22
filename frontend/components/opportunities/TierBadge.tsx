@@ -112,8 +112,12 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
   // Apply Now — role match quality
   if (isRoleApply) {
     const count = role_match_job_count ?? matching_job_count ?? 0;
-    const label =
-      count > 0
+    // Use backend tier_reason when available — it distinguishes
+    // "N open positions" (industry-focused) from "N jobs for Role"
+    // (role-focused) automatically.
+    const label = tier_reason
+      ? `Apply now · ${tier_reason}`
+      : count > 0
         ? `Apply now · ${count} role match${count !== 1 ? 'es' : ''}`
         : 'Apply now · Role fit';
 
@@ -132,8 +136,9 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
   // Apply Now — skills match quality
   if (isSkillsApply) {
     const skillsCount = skills_match_job_count ?? 0;
-    const label =
-      skillsCount > 0
+    const label = tier_reason
+      ? `Apply now · ${tier_reason}`
+      : skillsCount > 0
         ? `Apply now · ${skillsCount} skill match${skillsCount !== 1 ? 'es' : ''}`
         : 'Apply now · Skills fit';
 

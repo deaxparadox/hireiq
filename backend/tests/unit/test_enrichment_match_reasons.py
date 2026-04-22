@@ -51,7 +51,8 @@ def test_industry_alignment_reason():
     assert any("target industry" in r.lower() for r in reasons)
 
 
-def test_fallback_to_tier_reason():
+def test_no_fallback_to_tier_reason():
+    """tier_reason should NOT appear in match reasons — it's used in badge only."""
     company = {
         "matched_skills": [],
         "matched_job_titles": [],
@@ -59,7 +60,7 @@ def test_fallback_to_tier_reason():
     }
     ctx = _ctx()
     reasons = generate_match_reasons(company, ctx)
-    assert reasons == ["12 open positions"]
+    assert reasons == []
 
 
 def test_max_three_reasons():

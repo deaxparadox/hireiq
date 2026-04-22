@@ -23,7 +23,7 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
-  const { signIn, user, error, clearError } = useAuth();
+  const { signIn, user, session, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawReturnUrl = searchParams?.get('returnUrl') ?? '';
@@ -65,10 +65,12 @@ function LoginContent() {
 
   // Redirect if already authenticated
   useEffect(() => {
-    if (user) {
-      void routeAfterLogin();
+    if (user && session?.access_token) {
+      syncBackendSessionCookie(session.access_token, BACKEND_URL)
+        .catch(() => {})
+        .then(() => routeAfterLogin());
     }
-  }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

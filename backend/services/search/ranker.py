@@ -336,12 +336,15 @@ async def rank_and_filter(
                         user_locations = [str(user_loc).strip().lower()]
 
                     job_location = str(job.get("location", "")).lower()
-                    location_match = any(
-                        ul in job_location or job_location in ul
-                        for ul in user_locations
-                    )
-                    if not location_match:
-                        exclude = True
+                    if not job_location or job_location == "none":
+                        pass  # keep job — company already location-filtered
+                    else:
+                        location_match = any(
+                            ul in job_location or job_location in ul
+                            for ul in user_locations
+                        )
+                        if not location_match:
+                            exclude = True
 
                 if not exclude:
                     filtered.append(job)
@@ -382,19 +385,19 @@ async def rank_and_filter(
     target_industry = search_context.get("target_industry")
 
     # Only EXPLICIT role/skills count as "criteria" for determining
-    # is_industry_focused: True only when there is genuinely NO role
-    # (not from profile, not from explicit). All jobs → class A, no classification.
-    # _skip_apply_now_gate: True when role comes from profile (not explicit),
-    # so Tier C companies with open jobs still survive instead of being filtered out.
+    # is_industry_focused.  When the user asks for an industry without
+    # explicitly mentioning a role (role may exist from profile fallback),
+    # treat the query as industry-focused: skip the apply-now gate so
+    # companies survive even with 0 matching jobs (as Tier C).
+    # Jobs are STILL classified individually against the user's profile.
     _ef = ctx.explicit_fields or set()
-    has_any_role = bool(target_role)
     has_explicit_role_criteria = (
         ("target_role" in _ef and bool(target_role))
         or ("career_level" in _ef and bool(career_level))
         or ("skills" in _ef and bool(user_skills))
     )
-    is_industry_focused = bool(target_industry) and not has_any_role
-    _skip_apply_now_gate = is_industry_focused or (bool(target_industry) and not has_explicit_role_criteria)
+    is_industry_focused = bool(target_industry) and not has_explicit_role_criteria
+    _skip_apply_now_gate = is_industry_focused
 
     tiered_results: List[Dict] = []
 
@@ -412,30 +415,24 @@ async def rank_and_filter(
             tiered_results.append(tiered)
             continue
 
-        if is_industry_focused:
-            for job in company_jobs:
-                job["_match_class"] = "A"
-                job["_match_reason"] = f"role at {target_industry} company"
-                job["relevance_reason"] = f"role at {target_industry} company"
-            jobs_by_class = {"A": company_jobs, "B": []}
-            role_match_jobs = company_jobs
-            skills_match_jobs = []
-        else:
-            role_match_jobs = []
-            skills_match_jobs = []
-            for job in company_jobs:
-                match_class, match_reason = classify_job(
-                    job=job, target_role=target_role,
-                    user_skills=user_skills, thread_id=thread_id,
-                )
-                job["_match_class"] = match_class.value
-                job["_match_reason"] = match_reason
-                job["relevance_reason"] = match_reason if match_reason else "Active role at this company"
-                if match_class == MatchClass.ROLE:
-                    role_match_jobs.append(job)
-                elif match_class == MatchClass.SKILLS:
-                    skills_match_jobs.append(job)
-            jobs_by_class = {"A": role_match_jobs, "B": skills_match_jobs}
+        # Always classify jobs individually against user's profile.
+        # is_industry_focused only affects the company-level gate
+        # (_skip_apply_now_gate), NOT job classification.
+        role_match_jobs = []
+        skills_match_jobs = []
+        for job in company_jobs:
+            match_class, match_reason = classify_job(
+                job=job, target_role=target_role,
+                user_skills=user_skills, thread_id=thread_id,
+            )
+            job["_match_class"] = match_class.value
+            job["_match_reason"] = match_reason
+            job["relevance_reason"] = match_reason if match_reason else "Active role at this company"
+            if match_class == MatchClass.ROLE:
+                role_match_jobs.append(job)
+            elif match_class == MatchClass.SKILLS:
+                skills_match_jobs.append(job)
+        jobs_by_class = {"A": role_match_jobs, "B": skills_match_jobs}
 
         # ================================================================
         # STEP 5: Derive tier labels
@@ -445,9 +442,7 @@ async def rank_and_filter(
             has_matching = True
             matching_jobs = role_match_jobs
             count = len(role_match_jobs)
-            if is_industry_focused:
-                tier_reason = f"{count} open position{'s' if count > 1 else ''}"
-            elif target_role:
+            if target_role:
                 role_display = target_role
                 if not role_display.endswith("s") and count > 1:
                     role_display = f"{role_display}s"
@@ -476,7 +471,10 @@ async def rank_and_filter(
             tier = "C"
             has_matching = False
             matching_jobs = None
-            tier_reason = f"{len(company_jobs)} jobs available (none match your profile)"
+            if is_industry_focused and target_industry:
+                tier_reason = f"Hiring in {target_industry}"
+            else:
+                tier_reason = f"{len(company_jobs)} jobs available (none match your profile)"
 
         tiered = _build_company_result(
             company, tier=tier, has_matching_jobs=has_matching,
@@ -484,6 +482,7 @@ async def rank_and_filter(
             source="db", origin=ctx.mode, tier_reason=tier_reason,
             jobs_by_class=jobs_by_class,
         )
+        tiered["_total_open_jobs"] = len(company_jobs)
         tiered_results.append(tiered)
 
     # Unverified (LLM) companies → Tier C
@@ -542,16 +541,28 @@ async def rank_and_filter(
     if is_industry_focused:
         for company in tiered_results:
             if company.get("has_open_jobs"):
-                job_count = company.get("role_match_job_count", 0) or len(
-                    (company.get("jobs_by_class") or {}).get("A", [])
-                )
-                volume_bonus = min(30, job_count * 0.5)
+                total_jobs = company.get("_total_open_jobs", 0)
+                volume_bonus = min(30, total_jobs * 0.5)
                 company["composite_score"] = min(100, (company.get("composite_score") or 0) + int(volume_bonus))
 
     # Attach matched_skills and matched_job_titles for template match reasons
+    user_skill_lower = {str(s).strip().lower() for s in user_skills if s}
     for company in tiered_results:
-        breakdown = company.get("score_breakdown")
-        company["matched_skills"] = breakdown.get("matched_skills", []) if breakdown else []
+        # matched_skills: scan ALL jobs at the company (not just A/B)
+        # so WHY YOU MATCH reflects the company's full tech stack overlap
+        cid = str(company.get("company_id") or company.get("id") or "")
+        all_company_jobs = jobs_by_company.get(cid, [])
+        if user_skill_lower and all_company_jobs:
+            all_job_skills: Set[str] = set()
+            for job in all_company_jobs:
+                for tag in (job.get("extracted_skills") or job.get("tags") or []):
+                    t = str(tag).strip().lower()
+                    if t:
+                        all_job_skills.add(t)
+            company["matched_skills"] = [s for s in user_skill_lower if s in all_job_skills]
+        else:
+            breakdown = company.get("score_breakdown")
+            company["matched_skills"] = breakdown.get("matched_skills", []) if breakdown else []
         jobs_by_class = company.get("jobs_by_class") or {}
         all_match_jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
         seen_titles: Set[str] = set()
@@ -677,7 +688,11 @@ async def rank_and_filter(
             c["company_id"] = c["id"]
 
     tier_order = {"A": 0, "B": 1, "C": 2}
-    tiered_results.sort(key=lambda c: (tier_order.get(c.get("tier", "C"), 2), -(c.get("composite_score") or 0)))
+    tiered_results.sort(key=lambda c: (
+        tier_order.get(c.get("tier", "C"), 2),
+        -(c.get("role_match_job_count") or c.get("matching_job_count") or 0),
+        -(c.get("composite_score") or 0),
+    ))
     final = tiered_results[:limit]
 
     elapsed = time.time() - start
