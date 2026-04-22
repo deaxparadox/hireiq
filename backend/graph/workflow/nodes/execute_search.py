@@ -12,7 +12,8 @@ Orchestration Only - thin wrapper that calls domain functions.
 UPDATED (2025-01-05): Unified Pipeline with /browse
 - Now uses SAME tiering logic as /browse via job_matching_service.py
 - Passes explicit_fields for HARD MUST filtering (visa, career_level, etc.)
-- Explicit fields extracted from extraction_metadata + sticky_context.explicit_when_set
+- Uses raw_fields (same as /browse) — no sticky context in search input
+- Explicit fields from THIS turn's extraction only (no accumulated anchors)
 
 Tiering (2024-12-24, updated 2025-01-05):
 - Applies Tier A/B/C to companies AFTER search, BEFORE context update
@@ -60,36 +61,22 @@ logger = logging.getLogger(__name__)
 
 def _build_explicit_fields_from_state(state: ConversationState, thread_id: str) -> Set[str]:
     """
-    Extract explicit_fields from conversation state.
+    Extract explicit_fields from THIS turn's extraction only.
 
-    Sources:
-    1. extraction_metadata.explicit_fields - what user said THIS turn
-    2. sticky_context.explicit_when_set - anchored fields from previous turns
-
-    Returns:
-        Set of field names that are explicitly set (MUST constraints for tiering)
+    Sticky context (previous turns) is intentionally excluded so that
+    search behaves statelessly — same as /browse.  Context memory for
+    "show me more" / "what about healthcare?" is handled by the routing
+    node, not here.
     """
     extraction_metadata = state.get("extraction_metadata", {})
-    active_context = state.get("active_context", {})
-    sticky_context = active_context.get("sticky_context", {})
-
-    # Get explicit fields from extraction (this turn's explicit mentions)
     explicit_fields_dict = extraction_metadata.get("explicit_fields", {})
-    # Get anchored explicit fields (from previous turns, but were explicit when set)
-    explicit_when_set = sticky_context.get("explicit_when_set", {})
 
-    # Build explicit_fields set: fields that are True in either source
     explicit_fields: Set[str] = set()
     for field_name, is_explicit in explicit_fields_dict.items():
         if is_explicit:
             explicit_fields.add(field_name)
-    for field_name, is_explicit in explicit_when_set.items():
-        if is_explicit:
-            explicit_fields.add(field_name)
 
-    logger.info(f"[{thread_id}] 🎯 Explicit fields: {explicit_fields}")
-    logger.info(f"[{thread_id}]   - From extraction (this turn): {[k for k,v in explicit_fields_dict.items() if v]}")
-    logger.info(f"[{thread_id}]   - From anchor (previous turns): {[k for k,v in explicit_when_set.items() if v]}")
+    logger.info(f"[{thread_id}] Explicit fields (this turn only): {explicit_fields}")
 
     return explicit_fields
 
@@ -122,57 +109,37 @@ async def execute_search_node(
         logger.info(f"[{thread_id}] EXECUTE_SEARCH: Using unified core_search_service")
 
         # ======================================================================
-        # STEP 1: Build CoreSearchInput from conversation state
-        # /chat path uses pre-normalized fields from extract_and_normalize node
+        # STEP 1: Build CoreSearchInput from extracted_fields (this turn only)
+        # Uses raw_fields path (same as /browse) so core_search_service
+        # runs its own L1 normalization — no sticky context contamination.
         # ======================================================================
-        normalized_fields = state.get("normalized_fields", {})
-        normalized_keys = dict(state.get("normalized_keys", {}) or {})
-        # Story 4: location keys are no longer part of search contract.
-        normalized_keys.pop("location", None)
+        extracted_fields = state.get("extracted_fields", {})
         profile = state.get("profile", {})
-        # Story 7: search/tiering receive only Candidate + SearchBrief (never PrivateFactSheet)
         profile_for_search = get_candidate_and_brief_from_profile(profile)
 
-        # Extract explicit_fields from state (MUST constraints for tiering)
         explicit_fields = _build_explicit_fields_from_state(state, thread_id)
 
-        # Build search input
+        raw_fields = {}
+        FIELD_KEYS = [
+            "target_industry", "target_role", "location", "skills",
+            "visa_sponsorship", "career_level", "languages", "work_arrangement",
+        ]
+        for key in FIELD_KEYS:
+            val = extracted_fields.get(key)
+            if val:
+                raw_fields[key] = val
+
         search_input = CoreSearchInput(
-            normalized_fields=normalized_fields,
-            normalized_keys=normalized_keys,
-            explicit_fields=explicit_fields
+            raw_fields=raw_fields,
+            explicit_fields=explicit_fields,
         )
 
-        logger.info(f"[{thread_id}]   Normalized fields: {list(normalized_fields.keys())}")
-        logger.info(f"[{thread_id}]   Normalized keys: {list(normalized_keys.keys())}")
-
-        # ======================================================================
-        # STEP 1.5: Layer 1 — produce NormalizedContext (non-breaking)
-        # Runs alongside old code; stored on state for future layers.
-        # ======================================================================
-        try:
-            from services.search.normalizer import normalize as l1_normalize
-
-            normalized_context = await l1_normalize(
-                mode="chat",
-                normalized_fields=normalized_fields,
-                normalized_keys=normalized_keys,
-                extracted_fields=state.get("extracted_fields", {}),
-                extraction_metadata=state.get("extraction_metadata", {}),
-                normalization_metadata=state.get("normalization_metadata", {}),
-                raw_extractions=state.get("raw_extractions", []),
-                user_profile=profile_for_search,
-                explicit_fields=explicit_fields,
-                thread_id=thread_id,
-            )
-            state["normalized_context"] = normalized_context
-            search_input.normalized_context = normalized_context
-            logger.info(f"[{thread_id}]   L1 NormalizedContext: industry={normalized_context.industry.value}, role={normalized_context.role.value}")
-        except Exception as e:
-            logger.warning(f"[{thread_id}]   L1 normalize() failed (non-breaking): {e}")
+        logger.info(f"[{thread_id}]   raw_fields (from extraction): {list(raw_fields.keys())}")
+        logger.info(f"[{thread_id}]   explicit_fields: {explicit_fields}")
 
         # ======================================================================
         # STEP 2: Call unified search pipeline
+        # L1 normalization now happens inside core_search_service (raw_fields path)
         # SAME function as /browse - single source of truth
         # Profile fallback merge happens inside core_search_service
         # CI-2: Pass user_preferences for scoring adjustments
@@ -223,13 +190,12 @@ async def execute_search_node(
         # ======================================================================
         from core.search_context import SearchContext, set_search_context
 
-        # Build SearchContext from the normalized fields that were used for search
         search_ctx = SearchContext(
-            industry=normalized_fields.get("target_industry"),
-            location=normalized_fields.get("location"),
-            role=normalized_fields.get("current_role"),
-            company_type=normalized_fields.get("target_company_type"),
-            skills=normalized_fields.get("target_skills", []),
+            industry=raw_fields.get("target_industry"),
+            location=raw_fields.get("location"),
+            role=raw_fields.get("target_role"),
+            company_type=extracted_fields.get("target_company_type"),
+            skills=raw_fields.get("skills", []),
             turn_number=state.get("turn_count", 0),
             source="execute_search"
         )
