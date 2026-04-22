@@ -421,8 +421,7 @@ class ResponseService:
         reference_resolution: Dict[str, Any] = None,
         user_fact_sheet: Optional[Dict[str, Any]] = None,
         previous_sessions: Optional[List[Dict[str, Any]]] = None,
-        thread_id: str = "unknown",
-        search_context: Optional[Dict[str, Any]] = None,
+        thread_id: str = "unknown"
     ) -> ResponseGenerationResult:
         """
         Generate contextual response with panel data.
@@ -505,7 +504,6 @@ class ResponseService:
                 "thread_id": thread_id,
                 "user_fact_sheet": user_fact_sheet or {},
                 "previous_sessions": previous_sessions or [],
-                "search_context": search_context or {},
             }
 
             # Gather response context

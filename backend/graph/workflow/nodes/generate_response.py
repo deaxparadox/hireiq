@@ -123,8 +123,7 @@ async def generate_response_node(
             user_greeting=state.get("user_greeting"),  # Pre-set greeting for initialization
             user_fact_sheet=state.get("user_fact_sheet"),
             previous_sessions=state.get("previous_sessions"),
-            thread_id=thread_id,
-            search_context=state.get("search_context"),
+            thread_id=thread_id
         )
         state["response"] = response_result.response
         state["response_type"] = response_result.response_type

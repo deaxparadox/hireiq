@@ -145,22 +145,7 @@ def _resolve_location(
     explicit_fields: Set[str],
     profile_fallback_fields: List[str],
     thread_id: str,
-    nm: Optional[Dict] = None,
 ) -> TaggedField:
-    raw_value = nf.get("location")
-    if isinstance(raw_value, list):
-        raw_location = _get_raw_input(nm or {}, "location")
-        if raw_location:
-            raw_value = raw_location
-        elif raw_value:
-            first = str(raw_value[0])
-            parts = [p.strip() for p in first.split(",")]
-            raw_value = parts[-1] if len(parts) > 1 else first
-        else:
-            raw_value = None
-        if raw_value:
-            nf["location"] = raw_value
-
     if nf.get("location"):
         return _tagged(nf["location"], _source_for("location", explicit_fields, mode))
     if ef.get("location"):
@@ -326,7 +311,7 @@ async def normalize(
     logger.info("[%s] NORMALIZE (mode=%s): fields=%s", thread_id, mode, list(nf.keys()))
 
     # ── Resolve location (needed by industry broadening check) ───
-    location = _resolve_location(nf, ef, profile, mode, expl, pfb, thread_id, nm=nm)
+    location = _resolve_location(nf, ef, profile, mode, expl, pfb, thread_id)
 
     # ── Company type ─────────────────────────────────────────────
     ct_val = nf.get("target_company_type") or ef.get("target_company_type")
