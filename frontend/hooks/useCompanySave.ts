@@ -203,7 +203,16 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
             trackEvent('company_saved', { already_saved: true, ...analyticsExtra });
           } else {
             setSavedCompanyIds((prev) => [...prev, companyId]);
-            toast.success('Company saved', `${company.name} added to your list`);
+            toast.addToast({
+              type: 'success',
+              title: 'Company saved',
+              message: `${company.name} added to your list`,
+              duration: 6000,
+              action: {
+                label: 'View in Shortlist →',
+                onClick: () => { window.location.href = '/app/pipeline'; },
+              },
+            });
             trackEvent('company_saved', { already_saved: false, ...analyticsExtra });
           }
         } catch (error) {
