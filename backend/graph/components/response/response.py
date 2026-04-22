@@ -568,7 +568,9 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
     routing_decision = state.get("routing_decision", {})
 
     # Get search context for better continuation handling
-    search_context = context.get("search_context", {})
+    # BUGFIX: Read from state["search_context"] (canonical location) since dual-writes
+    # to conversation_context["current_search"] were removed in Phase 4 migration
+    search_context = state.get("search_context") or context.get("search_context", {})
 
     # shown_companies: Read from conversation_context (written by post_search_context.py)
     # Contains full company objects for "tell me more" type queries
@@ -603,12 +605,12 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         has_resolved_reference = True
         logging.info(f"Using {len(enriched_results)} resolved reference(s) for response")
 
-    # 🔧 FIX: Use current_search from conversation_context (accumulated) instead of search_context (outdated)
-    current_criteria = context.get("current_search", {})
+    # BUGFIX: conversation_context["current_search"] is no longer written (dual-writes removed).
+    # Use state["search_context"] as canonical source, fall back to conversation_context for legacy.
+    current_criteria = search_context if isinstance(search_context, dict) else context.get("current_search", {})
     thread_id = state.get("thread_id", "unknown")
-    # FIXED: Changed from logging.error to logging.debug (was incorrectly using ERROR level for debug output)
     logging.debug(f"🟡 Response Generation [{thread_id}]: Using current_criteria = {current_criteria}")
-    
+
     # Check multiple sources for companies
     companies_from_query = query_results.get("companies", [])
     companies_to_use = enriched_results or companies_from_query
@@ -622,12 +624,11 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
 
     # Calculate inline_display_count using the same logic as panel_data (FIX: prevent count mismatch)
     user_message = state.get("current_message", "")
-    current_search = context.get("current_search", {})
     inline_display_count = _determine_inline_display_count(
         intent=intent,
         user_message=user_message,
         total_companies=len(companies_to_use),
-        current_search=current_search
+        current_search=current_criteria
     )
 
     # ═══════════════════════════════════════════════════════════════════════════
@@ -706,7 +707,13 @@ def _gather_response_context(state: ConversationState) -> Dict[str, Any]:
         "is_refinement": intent == "refine_search",
         "previous_searches": len(context.get("search_history", [])),
         "current_search_criteria": current_criteria,
-        
+
+        # Search context (canonical) — needed by _detect_sparse_criteria
+        "search_context": search_context,
+        "industry": search_context.get("industry") if isinstance(search_context, dict) else None,
+        "location": search_context.get("location") if isinstance(search_context, dict) else None,
+        "role": search_context.get("role") if isinstance(search_context, dict) else None,
+
         # User profile for personalization
         "user_profile": profile,
         "user_name": profile.get("resume_full_name"),
