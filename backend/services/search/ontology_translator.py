@@ -357,8 +357,11 @@ def _industry_fallback(industry_key: str) -> List[str]:
     if categories:
         return _dedupe_keep_order([c for c in categories if c in PL_CATEGORIES])
 
-    # Safe default keeps search broad but not empty.
+    # Safe default: manufacturing-containing terms get manufacturing,
+    # everything else gets broad IT default.
     logger.debug("Ontology translator fallback used for industry_key=%s", industry_key)
+    if "manufactur" in key or "metal" in key or "product" in key:
+        return ["manufacturing", "production"]
     return ["software_development", "engineering", "it"]
 
 

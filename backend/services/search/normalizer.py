@@ -410,11 +410,17 @@ async def normalize(
         or ef.get("target_role")
         or nf.get("target_role") or nf.get("current_role")
     )
+    # Fallback: if role was resolved from profile but raw sources missed it
+    if not raw_role_val and role.is_set:
+        raw_role_val = str(role.value)
+
     raw_location_val = (
         _get_raw_input(nm, "location")
         or ef.get("location")
         or nf.get("location")
     )
+    if not raw_location_val and location.is_set:
+        raw_location_val = str(location.value)
     raw_user_term = _extract_raw_user_term(nm, raw_extractions)
 
     # ── Soft preferences ─────────────────────────────────────────
@@ -443,11 +449,6 @@ async def normalize(
             role.value, profile, thread_id,
         )
 
-    # ── Industry hierarchy expansion ─────────────────────────────
-    expanded_terms = _resolve_industry_expansion(
-        industry.value if industry.is_set else None, nk,
-    )
-
     # ── Finalize normalized_keys ─────────────────────────────────
     final_nk = dict(nk)
 
@@ -465,6 +466,12 @@ async def normalize(
                 logger.info("[%s] Ontology key for industry %r → %r", thread_id, industry.value, key)
         except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.debug("[%s] Industry ontology key resolution failed: %s", thread_id, e)
+
+    # ── Industry hierarchy expansion (AFTER key resolution so both
+    #    chat and browse use the resolved ontology key, not the raw value) ──
+    expanded_terms = _resolve_industry_expansion(
+        industry.value if industry.is_set else None, final_nk,
+    )
 
     # Resolve canonical display name for industry so Path B can tokenize it
     if industry.is_set:

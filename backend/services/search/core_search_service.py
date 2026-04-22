@@ -209,7 +209,7 @@ async def _execute_core_search_impl(
 
             logger.info(f"[{thread_id}] L1 normalize: mode={mode}, raw_fields={list((search_input.raw_fields or {}).keys())}")
             normalized_context = await l1_normalize(
-                mode="browse",
+                mode=mode,
                 raw_fields=search_input.raw_fields or {},
                 user_profile=user_profile or {},
                 explicit_fields=search_input.explicit_fields,

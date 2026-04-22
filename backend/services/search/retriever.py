@@ -51,23 +51,37 @@ def _build_category_set(ctx: NormalizedContext) -> List[str]:
 
     industry_key = ctx.normalized_keys.get("target_industry")
     if industry_key:
-        for c in translate_industry_to_categories(str(industry_key)):
+        source1 = translate_industry_to_categories(str(industry_key))
+        for c in source1:
             if c not in seen:
                 seen.add(c)
                 cats.append(c)
+        logger.info("[%s] CATEGORIES SOURCE 1 (industry_key=%s): %s", ctx.thread_id, industry_key, source1)
+
+    logger.info(
+        "[%s] CATEGORIES SOURCE: transferable=%s, expanded=%s",
+        ctx.thread_id, ctx.transferable_industries, ctx.expanded_industry_terms,
+    )
 
     for term in ctx.expanded_industry_terms:
-        for c in translate_user_industry_phrase_to_categories(term):
+        source2 = translate_user_industry_phrase_to_categories(term)
+        for c in source2:
             if c not in seen:
                 seen.add(c)
                 cats.append(c)
+        if source2:
+            logger.info("[%s] CATEGORIES SOURCE 2 (expanded term=%r): %s", ctx.thread_id, term, source2)
 
     for term in ctx.transferable_industries:
-        for c in translate_user_industry_phrase_to_categories(term):
+        source3 = translate_user_industry_phrase_to_categories(term)
+        for c in source3:
             if c not in seen:
                 seen.add(c)
                 cats.append(c)
+        if source3:
+            logger.info("[%s] CATEGORIES SOURCE 3 (transferable=%r): %s", ctx.thread_id, term, source3)
 
+    logger.info("[%s] CATEGORIES FINAL: %s", ctx.thread_id, cats)
     return cats
 
 

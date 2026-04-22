@@ -76,10 +76,5 @@ def generate_match_reasons(
         if company_industry.lower() in [t.lower() for t in transferable]:
             reasons.append(f"Your experience transfers well to {company_industry}")
 
-    # Return top 3, or fallback
-    if reasons:
-        return reasons[:3]
-    tier_reason = company.get("tier_reason")
-    if tier_reason:
-        return [tier_reason]
-    return []
+    # Return top 3
+    return reasons[:3]
