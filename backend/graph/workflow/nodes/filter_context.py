@@ -73,9 +73,10 @@ async def filter_context_node(
         )
 
         # Apply results to state (explicit state mutation)
+        # NOTE: panel_data is NOT written here — generate_response owns it exclusively.
+        # Filter metadata goes to filter_metadata; companies go to query_results.
         if result.success and not result.fallback_to_search:
-            state["panel_data"] = {
-                "companies": result.filtered_companies,
+            state["filter_metadata"] = {
                 "filter_applied": result.filter_applied,
                 "filter_criteria": result.filter_criteria,
                 "original_count": result.original_count,

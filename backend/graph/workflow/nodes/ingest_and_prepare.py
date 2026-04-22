@@ -152,6 +152,7 @@ async def ingest_and_prepare_node(
             logger.info(f"[{thread_id}] Preserved search state ({clear_result.preserve_reason})")
 
         state["_skip_to_response"] = False
+        state["skip_response_generation"] = False
         logger.info(f"[{thread_id}] INGEST_AND_PREPARE: Complete")
 
         if node_tracker:

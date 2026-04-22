@@ -65,6 +65,8 @@ def create_initial_state(thread_id: str) -> Dict[str, Any]:
         "post_search_context_completed": False,
         "enrichment_completed": False,
         "authenticated": False,
+        "skip_response_generation": False,
+        "filter_metadata": {},
     }
 
 

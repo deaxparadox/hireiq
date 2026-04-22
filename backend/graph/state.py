@@ -322,6 +322,12 @@ class ConversationState(TypedDict):
     # ============================================
     normalized_context: Optional[Any]
 
+    # Skip flag — set by clarify_user so generate_response doesn't overwrite its response
+    skip_response_generation: Optional[bool]
+
+    # Filter metadata — written by filter_context, separate from panel_data
+    filter_metadata: Optional[Dict[str, Any]]
+
 
 # Helper functions for working with enhanced state structure
 

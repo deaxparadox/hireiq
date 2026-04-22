@@ -216,11 +216,7 @@ async def extract_and_normalize_node(
         state["conversation_context"] = context_result.conversation_context
         state["profile"] = context_result.profile
         state["dimensions"] = context_result.dimensions
-        # CRITICAL: Persist search_context to state for returning user detection
-        # This ensures search parameters survive browser close/reopen
-        if context_result.search_context:
-            state["search_context"] = context_result.search_context
-            logger.debug(f"[{thread_id}] search_context written to state")
+        # search_context is NOT written here — single writer is execute_search
         context = state.get("conversation_context", {})
         logger.info(f"[{thread_id}]   Context updated: turn={context.get('turn_count', 0)}")
 

@@ -59,6 +59,13 @@ async def generate_response_node(
     try:
         logger.info(f"[{thread_id}] GENERATE_RESPONSE: Starting")
 
+        # Skip if upstream node (clarify_user) already set the response
+        if state.get("skip_response_generation"):
+            logger.info(f"[{thread_id}]   Skipping — response already set by upstream node")
+            if node_tracker:
+                node_tracker.track_node_end("generate_response", True, thread_id, state)
+            return state
+
         # Step 1: Enrich results if we have companies from search
         query_results = state.get("query_results") or {}
         companies = query_results.get("companies", [])

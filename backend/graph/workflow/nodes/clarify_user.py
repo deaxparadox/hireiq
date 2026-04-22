@@ -76,6 +76,9 @@ async def clarify_user_node(
             state["response"] = result.response
             state["response_type"] = result.response_type
 
+        # Signal generate_response to skip its LLM call — clarification is final
+        state["skip_response_generation"] = True
+
         logger.info(f"[{thread_id}]   Clarification: {len(result.response)} chars")
         logger.info(f"[{thread_id}] CLARIFY_USER: Complete")
 
@@ -97,4 +100,5 @@ async def clarify_user_node(
         # Fallback clarification
         state["response"] = "What would you like to explore? I can help you find companies and opportunities."
         state["response_type"] = "clarification"
+        state["skip_response_generation"] = True
         return state
