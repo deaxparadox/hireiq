@@ -232,6 +232,10 @@ class ConversationState(TypedDict):
     
     # Routing decisions
     next_action: str
+
+    # Feedback and learning
+    interaction_feedback: Dict[str, Any]
+    extraction_success: bool
     
     # NEW: Enhanced Contextual Routing Fields
     
