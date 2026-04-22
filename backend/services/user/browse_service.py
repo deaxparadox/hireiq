@@ -358,86 +358,25 @@ class BrowseService:
         company_scores: Dict[str, int],
         sort: str
     ) -> List[Dict[str, Any]]:
-        """Transform companies to frontend-friendly format."""
+        """Transform companies to frontend-friendly format.
+
+        Uses the shared transform_company_for_frontend() to ensure /browse
+        and /chat return the same base field set, then adds browse-specific
+        fields (is_trending, is_new, match_score) on top.
+        """
+        from services.search.company_fields import transform_company_for_frontend
 
         transformed = []
         for idx, c in enumerate(companies):
-            # Preserve company_id from core_search_service, fallback to id
             company_id = c.get("company_id") or c.get("id")
-            match_score = company_scores.get(company_id, 0) if company_scores else None
+            base = transform_company_for_frontend(c)
 
-            # Sprint 3b Story 1: public browse payload uses match_quality (no `tier` key)
-            tier_internal = c.get("tier", "C")
-            tier_reason = c.get("tier_reason", "")
-            match_quality = c.get("match_quality")
-            if not match_quality and tier_internal == "A":
-                match_quality = "role_match"
-            elif not match_quality and tier_internal == "B":
-                match_quality = "skills_match"
+            # Browse-specific fields
+            base["is_trending"] = sort == 'trending' and idx < 3
+            base["is_new"] = sort == 'newest' and idx < 5
+            base["match_score"] = company_scores.get(company_id, 0) if company_scores else None
 
-            transformed.append({
-                "id": company_id,
-                "company_id": company_id,  # Required for frontend save button
-                "name": c.get("name"),
-                "industry": c.get("industry"),
-                "categories": c.get("categories", []),
-                "location": c.get("location"),
-                "location_data": c.get("location_data", []),
-                "description": c.get("description"),
-                "website": c.get("website"),
-                "open_job_count": c.get("open_job_count", 0),
-                "salary_range": c.get("salary_range"),
-                "is_trending": sort == 'trending' and idx < 3,
-                "is_new": sort == 'newest' and idx < 5,
-                "match_score": match_score,
-                # Apply Now fields (aligned with /chat panel after sanitization)
-                "match_quality": match_quality,
-                "tier_reason": tier_reason,
-                "has_matching_jobs": c.get("has_matching_jobs", tier_internal in ("A", "B")),
-                "matching_job_count": c.get("matching_job_count", 0),  # DEPRECATED
-                "matching_jobs": c.get("matching_jobs", []),
-                "has_open_jobs": c.get("has_open_jobs", c.get("open_job_count", 0) > 0),  # Required for TierBadge
-                # Eligibility class job counts (GPT 5.2 - PREFERRED over matching_job_count)
-                "role_match_job_count": c.get("role_match_job_count", 0),
-                "skills_match_job_count": c.get("skills_match_job_count", 0),
-                "jobs_by_class": c.get("jobs_by_class", {"A": [], "B": []}),
-                # Enrichment fields
-                "match_reasons": c.get("match_reasons"),
-                "positioning_advice": c.get("positioning_advice"),
-                "career_intelligence": c.get("career_intelligence"),
-                "skill_match_score": c.get("skill_match_score"),
-                "industry_fit_score": c.get("industry_fit_score"),
-                "overall_career_score": c.get("overall_career_score"),
-                "key_insights": c.get("key_insights"),
-                # Graph ranking fields (Week 1 - ontology-powered P→I traversal)
-                "graph_score": c.get("graph_score"),
-                "graph_why": c.get("graph_why"),
-                # Sprint 3b Story 2 / 4 — scoring + lazy browse
-                "composite_score": c.get("composite_score"),
-                "score_breakdown": c.get("score_breakdown"),
-                "match_percentage": c.get("match_percentage"),
-                "matching_skills": c.get("matching_skills") or [],
-                # Sprint 2c display fields
-                "logo_url": c.get("logo_url"),
-                "company_type": c.get("company_type"),
-                "founded_year": c.get("founded_year"),
-                "specialties": c.get("specialties"),
-                "employees_min": c.get("employees_min"),
-                "employees_max": c.get("employees_max"),
-                "funding_stage": c.get("funding_stage"),
-                "social_url": c.get("social_url"),
-                # HS-2: Intent scoring fields
-                "intent_grade": c.get("intent_grade"),
-                "intent_score": c.get("intent_score"),
-                "intent_signals": c.get("intent_signals"),
-                # Ranker provenance fields (TierBadge, action recs)
-                "agent_action": c.get("agent_action"),
-                "tier_c_fallback": c.get("tier_c_fallback"),
-                "is_verified": c.get("is_verified"),
-                "source": c.get("source"),
-                "origin": c.get("origin"),
-                "relevance_score": c.get("relevance_score"),
-            })
+            transformed.append(base)
 
         return transformed
 

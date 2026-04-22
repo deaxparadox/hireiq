@@ -195,16 +195,19 @@ async def _execute_core_search_impl(
     try:
         # ============================================================
         # STEP 1: Get normalized fields (avoid double-normalization)
+        # Both /chat and /browse take the raw_fields path since neither
+        # sets search_input.normalized_fields. L1 runs for both endpoints.
         # ============================================================
         if search_input.normalized_fields is not None:
-            # PRE-NORMALIZED (/chat path) - use as-is
+            # PRE-NORMALIZED path (unused by current callers, reserved for future)
             normalized_fields = search_input.normalized_fields
             normalized_keys = search_input.normalized_keys or {}
-            logger.info(f"[{thread_id}] Using pre-normalized fields (from workflow): {list(normalized_fields.keys())}")
+            logger.info(f"[{thread_id}] Using pre-normalized fields (skip L1): {list(normalized_fields.keys())}")
         else:
-            # RAW FIELDS (/browse path) - use L1 normalizer (same pipeline as /chat)
+            # RAW FIELDS path — used by both /chat and /browse
             from services.search.normalizer import normalize as l1_normalize
 
+            logger.info(f"[{thread_id}] L1 normalize: mode={mode}, raw_fields={list((search_input.raw_fields or {}).keys())}")
             normalized_context = await l1_normalize(
                 mode="browse",
                 raw_fields=search_input.raw_fields or {},
@@ -221,7 +224,7 @@ async def _execute_core_search_impl(
                 }.items() if v
             }
             normalized_keys = normalized_context.normalized_keys or {}
-            logger.info(f"[{thread_id}] L1-normalized /browse fields: {list(normalized_fields.keys())}")
+            logger.info(f"[{thread_id}] L1-normalized ({mode}): {list(normalized_fields.keys())}")
 
         # ============================================================
         # STEP 2: Build query_context with explicit_fields awareness

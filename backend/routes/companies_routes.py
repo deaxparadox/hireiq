@@ -472,7 +472,12 @@ async def browse_companies(
         )
 
         if not result.success:
-            raise HTTPException(status_code=500, detail=f"Browse failed: {result.error_id}")
+            logger.error(f"Browse search failed: {result.error_id}")
+            return ApiListResponse(
+                data=[],
+                count=0,
+                error="Search temporarily unavailable. Please try again.",
+            )
 
         effective_industry = industry if industry is not None else result.normalized_term
 
@@ -492,7 +497,11 @@ async def browse_companies(
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling in request path; keep failures actionable.
         logger.exception("BROWSE_COMPANIES FAILED")
-        raise HTTPException(status_code=500, detail="Failed to browse companies")
+        return ApiListResponse(
+            data=[],
+            count=0,
+            error="Search temporarily unavailable. Please try again.",
+        )
 
 
 @router.get("/api/companies/{company_id}/enrichment")

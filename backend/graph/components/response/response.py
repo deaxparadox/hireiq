@@ -478,6 +478,8 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         )
 
     if companies_to_display:
+        from services.search.company_fields import transform_company_for_frontend
+
         context = state.get("conversation_context", {})
         metadata = state.get("extraction_metadata", {})
 
@@ -505,10 +507,13 @@ def _check_and_add_panel_data(state: ConversationState, thread_id: str):
         if existing_panel_data:
             logger.info(f"[{thread_id}] Updating existing panel_data with new companies")
 
+        # Apply canonical field transform so chat returns identical fields to /browse
+        transformed = [transform_company_for_frontend(c) for c in companies_to_display[:10]]
+
         # ALWAYS create/update panel data when we have companies
         panel_data = {
             "action": "show_companies",
-            "companies": companies_to_display[:10],  # The NEW companies
+            "companies": transformed,  # The NEW companies
             "inline_display_count": inline_display_count,  # NEW: How many to show inline
             "isNewSearch": not is_continuation,
             "totalShown": len(shown_companies),  # Total from context

@@ -583,6 +583,8 @@ class ResponseService:
         thread_id: str
     ) -> Dict[str, Any]:
         """Build panel data for company display. Stateless helper."""
+        from services.search.company_fields import transform_company_for_frontend
+
         companies_from_query = (query_results or {}).get("companies", [])
         companies_to_display = enriched_results or companies_from_query
 
@@ -603,9 +605,12 @@ class ResponseService:
             current_search=context.get("current_search", {})
         )
 
+        # Apply canonical field transform so chat returns identical fields to /browse
+        transformed = [transform_company_for_frontend(c) for c in companies_to_display[:10]]
+
         panel_data = {
             "action": "show_companies",
-            "companies": companies_to_display[:10],
+            "companies": transformed,
             "inline_display_count": inline_display_count,
             "isNewSearch": not is_continuation,
             "totalShown": len(shown_companies),
