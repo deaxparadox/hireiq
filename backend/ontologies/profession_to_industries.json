@@ -2,8 +2,8 @@
   "schema_metadata": {
     "version": "3.0.0",
     "last_updated": "2025-12-19T10:28:15.371402",
-    "total_mappings": 521,
-    "total_professions": 411,
+    "total_mappings": 524,
+    "total_professions": 524,
     "total_industry_connections": 234,
     "description": "Comprehensive mapping from professions to relevant industries",
     "standards_basis": [
@@ -24355,6 +24355,279 @@
             "description": "Inferred via semantic similarity (0.46)",
             "to_name": "Luxury Brand Management",
             "to_key": "luxury_brand"
+          }
+        ]
+      }
+    },
+    "principal_software_engineer": {
+      "canonical_name": "Principal Software Engineer",
+      "description": "Principal-level software engineering across technology and technology-enabled industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3333,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Software companies, tech platforms, media",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Computer Systems Design & Related Services",
+            "employment_share": 0.2381,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Software consulting, custom development",
+            "to_name": "Computer Systems Design & Related Services",
+            "to_key": "computer_systems"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.1429,
+            "confidence": 0.9,
+            "role_type": "support",
+            "description": "Financial software, trading systems, fintech",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.0762,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Industrial software, automation systems",
+            "to_name": "Manufacturing",
+            "to_key": "manufacturing"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.0571,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Healthcare software, electronic health records",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.0476,
+            "confidence": 0.8,
+            "role_type": "support",
+            "description": "E-commerce platforms, retail systems",
+            "to_name": "Retail Trade",
+            "to_key": "retail_trade"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.0286,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Logistics software, transportation apps",
+            "to_name": "Transportation & Warehousing",
+            "to_key": "transportation_warehousing"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.0286,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational software, learning management systems",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.0476,
+            "confidence": 0.8,
+            "role_type": "support",
+            "description": "Tech consulting, R&D services, professional software solutions",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          }
+        ]
+      }
+    },
+    "prompt_engineer": {
+      "canonical_name": "Prompt Engineer",
+      "description": "AI prompt engineering across technology and technology-enabled industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3333,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Software companies, tech platforms, media",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Computer Systems Design & Related Services",
+            "employment_share": 0.2381,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Software consulting, custom development",
+            "to_name": "Computer Systems Design & Related Services",
+            "to_key": "computer_systems"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.1429,
+            "confidence": 0.9,
+            "role_type": "support",
+            "description": "Financial software, trading systems, fintech",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.0762,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Industrial software, automation systems",
+            "to_name": "Manufacturing",
+            "to_key": "manufacturing"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.0571,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Healthcare software, electronic health records",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.0476,
+            "confidence": 0.8,
+            "role_type": "support",
+            "description": "E-commerce platforms, retail systems",
+            "to_name": "Retail Trade",
+            "to_key": "retail_trade"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.0286,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Logistics software, transportation apps",
+            "to_name": "Transportation & Warehousing",
+            "to_key": "transportation_warehousing"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.0286,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational software, learning management systems",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.0476,
+            "confidence": 0.8,
+            "role_type": "support",
+            "description": "Tech consulting, R&D services, professional software solutions",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          }
+        ]
+      }
+    },
+    "staff_software_engineer": {
+      "canonical_name": "Staff Software Engineer",
+      "description": "Staff-level software engineering across technology and technology-enabled industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "employment_share": 0.3333,
+            "confidence": 0.95,
+            "role_type": "core",
+            "description": "Software companies, tech platforms, media",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Computer Systems Design & Related Services",
+            "employment_share": 0.2381,
+            "confidence": 0.92,
+            "role_type": "core",
+            "description": "Software consulting, custom development",
+            "to_name": "Computer Systems Design & Related Services",
+            "to_key": "computer_systems"
+          },
+          {
+            "industry": "Finance & Insurance",
+            "employment_share": 0.1429,
+            "confidence": 0.9,
+            "role_type": "support",
+            "description": "Financial software, trading systems, fintech",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Manufacturing",
+            "employment_share": 0.0762,
+            "confidence": 0.85,
+            "role_type": "support",
+            "description": "Industrial software, automation systems",
+            "to_name": "Manufacturing",
+            "to_key": "manufacturing"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Health Care & Social Assistance",
+            "employment_share": 0.0571,
+            "confidence": 0.82,
+            "role_type": "support",
+            "description": "Healthcare software, electronic health records",
+            "to_name": "Health Care & Social Assistance",
+            "to_key": "healthcare_social"
+          },
+          {
+            "industry": "Retail Trade",
+            "employment_share": 0.0476,
+            "confidence": 0.8,
+            "role_type": "support",
+            "description": "E-commerce platforms, retail systems",
+            "to_name": "Retail Trade",
+            "to_key": "retail_trade"
+          },
+          {
+            "industry": "Transportation & Warehousing",
+            "employment_share": 0.0286,
+            "confidence": 0.78,
+            "role_type": "support",
+            "description": "Logistics software, transportation apps",
+            "to_name": "Transportation & Warehousing",
+            "to_key": "transportation_warehousing"
+          },
+          {
+            "industry": "Educational Services",
+            "employment_share": 0.0286,
+            "confidence": 0.75,
+            "role_type": "support",
+            "description": "Educational software, learning management systems",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          },
+          {
+            "industry": "Professional, Scientific & Technical Services",
+            "employment_share": 0.0476,
+            "confidence": 0.8,
+            "role_type": "support",
+            "description": "Tech consulting, R&D services, professional software solutions",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
           }
         ]
       }
