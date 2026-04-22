@@ -217,7 +217,6 @@ export default function OpportunityCard({
           onSave={onSave ? handleSave : undefined}
           isSaved={isSaved}
           isSaving={isSaving}
-          showGraphEnrich={showGraphEnrich}
           companyStatus={companyStatus}
           onStatusChange={onStatusChange}
           compact={compact}

@@ -240,7 +240,6 @@ export interface OpportunityCardHeaderProps {
   onSave?: (opportunity: Opportunity) => void;
   isSaved?: boolean;
   isSaving?: boolean;
-  showGraphEnrich?: boolean;  // Server-driven feature flag
   // Phase 1 Tracking: Status dropdown in header (always visible)
   companyStatus?: CompanyStatus;
   onStatusChange?: (newStatus: CompanyStatus) => void;

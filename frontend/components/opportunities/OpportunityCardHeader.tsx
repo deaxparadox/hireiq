@@ -6,27 +6,19 @@ import React from 'react';
 import { Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
-import IndustryFitBadge, { type IndustryFitBadgeInput } from './IndustryFitBadge';
 import StatusDropdown from './StatusDropdown';
-import IntentGradeBadge from '@/components/signals/IntentGradeBadge';
 import { deriveIndustryDisplay } from './industryTranslator';
 import { Button } from '@/components/ui/button';
-
-// Environment variable fallback for graph enrich UI elements
-const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
 export default function OpportunityCardHeader({
   opportunity,
   onSave,
   isSaved = false,
   isSaving = false,
-  showGraphEnrich,
   companyStatus,
   onStatusChange,
   compact = false,
 }: OpportunityCardHeaderProps) {
-  // Use server-driven flag if provided, otherwise fall back to env var
-  const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
   // Story 5: industry is optional; detect company by type first.
   const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
   const company = isCompany ? (opportunity as Company) : null;
@@ -112,34 +104,6 @@ export default function OpportunityCardHeader({
       const hiringBadge = getHiringBadge();
       if (hiringBadge) {
         tags.push(hiringBadge);
-      }
-
-      // ============================================================
-      // INDUSTRY FIT BADGE (Week 1: Ontology-Powered Ranking)
-      // Shows P→I employment share when graph_score > 0
-      // Gated by shouldShowGraphEnrich feature flag
-      // ============================================================
-      if (shouldShowGraphEnrich && company.graph_score && company.graph_score > 0) {
-        const industryFitInput: IndustryFitBadgeInput = {
-          graph_score: company.graph_score,
-          graph_why: company.graph_why,
-        };
-        tags.push(
-          <IndustryFitBadge key="industry-fit" input={industryFitInput} size="xs" />
-        );
-      }
-
-      // HS-2: Intent grade badge (only for A/B/C — D/F hidden)
-      if (company.intent_grade) {
-        tags.push(
-          <IntentGradeBadge
-            key="intent-grade"
-            grade={company.intent_grade}
-            score={company.intent_score}
-            signals={company.intent_signals}
-            size="xs"
-          />
-        );
       }
 
     }
