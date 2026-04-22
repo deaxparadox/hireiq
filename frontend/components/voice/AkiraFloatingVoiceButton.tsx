@@ -5,11 +5,13 @@ import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { MessageSquare, Mic, X, PhoneOff, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useLiveKit } from "@/hooks/useLiveKit";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/Toast";
 import { FluidOrb } from "./FluidOrb";
 import AudioVisualizer from "./AudioVisualizer";
+import type { Room } from 'livekit-client';
 
 function generateUniqueRoomName(): string {
   const prefix = "voice";
@@ -71,7 +73,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
       const uniqueRoom = generateUniqueRoomName();
       try {
         await connect(uniqueRoom);
-      } catch (err: any) {
+      } catch (err: unknown) {
         setShowCallUI(false);
         // Error is handled by useLiveKit and displayed via useEffect below if needed
       }
@@ -87,21 +89,24 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
-            className="mb-4 p-6 rounded-[32px] bg-white/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
+            className="mb-4 p-6 rounded-[32px] bg-card/80 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.1)] w-80 flex flex-col items-center gap-4"
           >
             <div className="flex justify-between w-full items-center mb-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#3b82f6]">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                 {isConnecting ? "Connecting..." : "Live with Akira"}
               </span>
-              <button 
+              <Button
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   disconnect();
                   setShowCallUI(false);
                 }}
-                className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                className="p-1 hover:bg-black/5 rounded-full transition-colors h-auto w-auto [&_svg]:size-auto"
+                aria-label="Close"
               >
-                <X className="w-4 h-4 text-gray-400" />
-              </button>
+                <X className="w-4 h-4 text-muted-foreground" />
+              </Button>
             </div>
 
             <div className="relative h-32 w-32 flex items-center justify-center scale-75">
@@ -116,7 +121,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
               <>
                 <div className="w-full">
                   <AudioVisualizer
-                    room={room}
+                    room={room as Room | null}
                     isConnected={isConnected}
                     onLevelsChange={setAudioLevels}
                     showBars={false}
@@ -124,23 +129,25 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-4 mt-2">
-                   <button
+                   <Button
+                    variant="ghost"
                     onClick={toggleMicrophone}
-                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                      isMuted 
-                        ? "bg-red-500 text-white" 
-                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all p-0 [&_svg]:size-auto ${
+                      isMuted
+                        ? "bg-red-500 text-white hover:bg-red-600"
+                        : "bg-muted text-secondary-foreground hover:bg-muted"
                     }`}
                   >
                     <Mic className={`w-5 h-5 ${isMuted ? "opacity-100" : "opacity-70"}`} />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={handleToggleCall}
-                    className="h-10 px-6 rounded-full bg-red-500 text-white font-medium flex items-center gap-2 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20"
+                    className="h-10 px-6 rounded-full bg-red-500 text-white font-medium flex items-center gap-2 hover:bg-red-600 transition-colors shadow-lg shadow-red-500/20 [&_svg]:size-auto"
                   >
                     <PhoneOff className="w-4 h-4" />
                     <span className="text-sm">End</span>
-                  </button>
+                  </Button>
                 </div>
               </>
             )}
@@ -148,7 +155,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
             {isConnecting && (
               <div className="flex flex-col items-center gap-2 py-4">
                 <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-                <p className="text-sm text-gray-500">Connecting to voice...</p>
+                <p className="text-sm text-muted-foreground">Connecting to voice...</p>
               </div>
             )}
           </motion.div>
@@ -160,14 +167,15 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleToggleCall}
+        aria-label={isConnected ? "End voice call" : "Talk to Akira"}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         className={`relative group h-14 rounded-full flex items-center gap-2 transition-all duration-500 ease-out shadow-lg overflow-hidden ${
           isConnected 
-            ? "w-14 bg-white/90 backdrop-blur-md" 
+            ? "w-14 bg-card/90 backdrop-blur-md"
             : isHovered 
-              ? "px-4 w-44 bg-gradient-to-r from-[#2589C9] to-[#4296CD]" 
-              : "w-14 bg-[#2589C9]"
+              ? "px-4 w-44 bg-gradient-to-r from-primary to-primary"
+              : "w-14 bg-primary"
         }`}
       >
         <div className="flex items-center justify-center w-14 h-14 shrink-0">
@@ -202,7 +210,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         </AnimatePresence>
 
         {/* Ambient Glow */}
-        <div className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-white`}></div>
+        <div className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-card`}></div>
       </motion.button>
     </div>
   );

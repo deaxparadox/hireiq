@@ -141,7 +141,16 @@
             "farm services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Farming",
+        "Ranching",
+        "Horticulture",
+        "Animal Feed Manufacturing",
+        "Dairy Product Manufacturing",
+        "Veterinary",
+        "Fisheries"
+      ]
     },
     "mining_quarrying_oil_gas": {
       "canonical_name": "Mining, Quarrying & Oil/Gas Extraction",
@@ -201,7 +210,12 @@
             "drilling services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Mining",
+        "Oil, Gas, and Mining",
+        "Oil and Gas"
+      ]
     },
     "utilities": {
       "canonical_name": "Energy & Utilities",
@@ -280,7 +294,10 @@
             "water systems"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Utilities"
+      ]
     },
     "construction": {
       "canonical_name": "Construction",
@@ -365,7 +382,14 @@
             "water treatment"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Construction",
+        "Building Construction",
+        "Building Materials",
+        "Highway, Street, and Bridge Construction",
+        "Civil Engineering"
+      ]
     },
     "manufacturing": {
       "canonical_name": "Manufacturing",
@@ -382,6 +406,9 @@
         "manufacturing",
         "production",
         "industrial",
+        "industrial engineering",
+        "mechanical engineer",
+        "mechanical engineering",
         "Apparel Manufacturing",
         "Appliances, Electrical, and Electronics Manufacturing",
         "Audio and Video Equipment Manufacturing",
@@ -421,7 +448,10 @@
         "Textile Manufacturing",
         "Transportation Equipment Manufacturing",
         "Commercial and Service Industry Machinery Manufacturing",
-        "Commercial and Industrial Machinery Maintenance"
+        "Commercial and Industrial Machinery Maintenance",
+        "3D printing",
+        "nanotechnology",
+        "additive manufacturing"
       ],
       "subcategories": {
         "food_manufacturing": {
@@ -436,6 +466,9 @@
             "food manufacturing",
             "food",
             "food industry"
+          ],
+          "linkedin_labels": [
+            "Food Production"
           ]
         },
         "beverage_tobacco": {
@@ -653,6 +686,7 @@
         "automotive": {
           "canonical_name": "Transportation Equipment Manufacturing",
           "description": "Manufacturing of vehicles and transportation equipment",
+          "parent_industry": "manufacturing",
           "naics_codes": [
             "336"
           ],
@@ -668,6 +702,9 @@
             "vehicles",
             "transportation",
             "electric vehicles"
+          ],
+          "linkedin_labels": [
+            "Automotive"
           ]
         },
         "electric_vehicle_manufacturing": {
@@ -785,6 +822,9 @@
             "furniture",
             "fixtures",
             "home furnishings"
+          ],
+          "linkedin_labels": [
+            "Furniture"
           ]
         },
         "miscellaneous_manufacturing": {
@@ -848,6 +888,9 @@
             "medical devices",
             "drug discovery",
             "clinical trials"
+          ],
+          "linkedin_labels": [
+            "Biotechnology Research"
           ]
         },
         "food_tech": {
@@ -870,7 +913,52 @@
             "food innovation"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Manufacturing",
+        "Apparel Manufacturing",
+        "Appliances, Electrical, and Electronics Manufacturing",
+        "Audio and Video Equipment Manufacturing",
+        "Automation Machinery Manufacturing",
+        "Beverage Manufacturing",
+        "Chemical Manufacturing",
+        "Computers and Electronics Manufacturing",
+        "Defense and Space Manufacturing",
+        "Electrical Equipment Manufacturing",
+        "Fabricated Metal Products",
+        "Food and Beverage Manufacturing",
+        "Furniture and Home Furnishings Manufacturing",
+        "Glass Product Manufacturing",
+        "Glass, Ceramics and Concrete Manufacturing",
+        "Industrial Automation",
+        "Industrial Machinery Manufacturing",
+        "Machinery Manufacturing",
+        "Medical Equipment Manufacturing",
+        "Metal Treatments",
+        "Motor Vehicle Manufacturing",
+        "Motor Vehicle Parts Manufacturing",
+        "Nanotechnology Research",
+        "Packaging & Containers",
+        "Packaging and Containers Manufacturing",
+        "Paint, Coating, and Adhesive Manufacturing",
+        "Paper & Forest Products",
+        "Paper and Forest Product Manufacturing",
+        "Personal Care Product Manufacturing",
+        "Pharmaceutical Manufacturing",
+        "Plastics Manufacturing",
+        "Primary Metal Manufacturing",
+        "Renewable Energy Equipment Manufacturing",
+        "Renewable Energy Semiconductor Manufacturing",
+        "Semiconductor Manufacturing",
+        "Shipbuilding",
+        "Sporting Goods Manufacturing",
+        "Textile Manufacturing",
+        "Transportation Equipment Manufacturing",
+        "Commercial and Service Industry Machinery Manufacturing",
+        "Commercial and Industrial Machinery Maintenance",
+        "Aviation & Aerospace",
+        "Nanotechnology"
+      ]
     },
     "wholesale_trade": {
       "canonical_name": "Wholesale Trade",
@@ -933,7 +1021,17 @@
             "brokers"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Wholesale",
+        "Wholesale Appliances, Electrical, and Electronics",
+        "Wholesale Building Materials",
+        "Wholesale Import and Export",
+        "Wholesale Metals and Minerals",
+        "Wholesale Motor Vehicles and Parts",
+        "Consumer Goods",
+        "Import & Export"
+      ]
     },
     "retail_trade": {
       "canonical_name": "Retail Trade",
@@ -1096,6 +1194,7 @@
         "ecommerce": {
           "canonical_name": "E-commerce & Online Retail",
           "description": "Online retail platforms, marketplaces, and digital commerce solutions",
+          "parent_industry": "retail_trade",
           "naics_codes": [
             "454110",
             "518210"
@@ -1118,7 +1217,20 @@
             "digital retail"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Retail",
+        "Retail Apparel and Fashion",
+        "Retail Appliances, Electrical, and Electronic Equipment",
+        "Retail Art Supplies",
+        "Retail Groceries",
+        "Retail Health and Personal Care Products",
+        "Retail Luxury Goods and Jewelry",
+        "Retail Motor Vehicles",
+        "Retail Office Equipment",
+        "Retail Pharmacies",
+        "Consumer Electronics"
+      ]
     },
     "transportation_warehousing": {
       "canonical_name": "Transportation & Warehousing",
@@ -1317,7 +1429,24 @@
             "car sharing"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Freight and Package Transportation",
+        "Ground Passenger Transportation",
+        "Maritime Transportation",
+        "Maritime",
+        "Rail Transportation",
+        "Truck Transportation",
+        "Urban Transit Services",
+        "Transportation, Logistics, Supply Chain and Storage",
+        "Transportation/Trucking/Railroad",
+        "Transportation Programs",
+        "Warehousing and Storage",
+        "Shuttles and Special Needs Transportation Services",
+        "Taxi and Limousine Services",
+        "Airlines and Aviation",
+        "Package/Freight Delivery"
+      ]
     },
     "information": {
       "canonical_name": "Information",
@@ -1382,6 +1511,9 @@
             "publishing",
             "media publishing",
             "content publishing"
+          ],
+          "linkedin_labels": [
+            "Newspaper Publishing"
           ]
         },
         "motion_picture": {
@@ -1553,9 +1685,31 @@
             "entertainment",
             "sound",
             "music platform"
+          ],
+          "linkedin_labels": [
+            "Entertainment"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "IT Services and IT Consulting",
+        "Information Services",
+        "Information Technology & Services",
+        "Software Development",
+        "Technology, Information and Internet",
+        "Technology, Information and Media",
+        "Business Intelligence Platforms",
+        "Computer Games",
+        "Internet Marketplace Platforms",
+        "Online Audio and Video Media",
+        "Social Networking Platforms",
+        "Telecommunications",
+        "Book and Periodical Publishing",
+        "Newspaper Publishing",
+        "Movies, Videos, and Sound",
+        "Broadcast Media Production and Distribution",
+        "Computer and Network Security"
+      ]
     },
     "finance_insurance": {
       "canonical_name": "Finance & Insurance",
@@ -1716,7 +1870,15 @@
             "investment funds"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Accounting",
+        "Banking",
+        "Capital Markets",
+        "Financial Services",
+        "Insurance",
+        "Investment Management"
+      ]
     },
     "real_estate": {
       "canonical_name": "Real Estate & Rental/Leasing",
@@ -1792,7 +1954,12 @@
             "construction technology"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Real Estate",
+        "Leasing Non-residential Real Estate",
+        "Leasing Residential Real Estate"
+      ]
     },
     "professional_scientific": {
       "canonical_name": "Professional, Scientific & Technical Services",
@@ -1886,11 +2053,15 @@
             "tax preparation",
             "bookkeeping",
             "auditing"
+          ],
+          "linkedin_labels": [
+            "Accounting"
           ]
         },
         "architectural_engineering": {
           "canonical_name": "Architectural, Engineering & Related Services",
           "description": "Architecture, engineering, and design services",
+          "parent_industry": "construction",
           "naics_codes": [
             "5413"
           ],
@@ -1898,6 +2069,10 @@
             "architecture",
             "engineering",
             "design services"
+          ],
+          "linkedin_labels": [
+            "Civil Engineering",
+            "Engineering Services"
           ]
         },
         "specialized_design": {
@@ -2089,6 +2264,7 @@
         "computer_systems": {
           "canonical_name": "Computer Systems Design & Related Services",
           "description": "Custom computer programming and systems design",
+          "parent_industry": "information",
           "naics_codes": [
             "5415"
           ],
@@ -2096,6 +2272,9 @@
             "IT services",
             "software development",
             "systems design"
+          ],
+          "linkedin_labels": [
+            "IT Services and IT Consulting"
           ]
         },
         "management_consulting": {
@@ -2140,12 +2319,14 @@
           "synonyms": [
             "advertising",
             "marketing",
+            "digital marketing",
             "public relations",
             "PR",
             "martech",
             "marketing technology",
             "adtech",
-            "advertising technology"
+            "advertising technology",
+            "marketing automation"
           ]
         },
         "other_professional": {
@@ -2226,7 +2407,36 @@
             "deep learning"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Business Consulting and Services",
+        "Engineering Services",
+        "Architecture and Planning",
+        "Design",
+        "Design Services",
+        "Graphic Design",
+        "Law Practice",
+        "Legal Services",
+        "Marketing Services",
+        "Advertising Services",
+        "Professional Services",
+        "Professional Training and Coaching",
+        "Public Relations and Communications Services",
+        "Research",
+        "Research Services",
+        "Strategic Management Services",
+        "Translation and Localization",
+        "Outsourcing and Offshoring Consulting",
+        "Outsourcing/Offshoring",
+        "Mechanical Or Industrial Engineering",
+        "Veterinary Services",
+        "Events Services",
+        "Security and Investigations",
+        "International Trade and Development",
+        "Think Tanks",
+        "Human Resources",
+        "Market Research"
+      ]
     },
     "management_companies": {
       "canonical_name": "Management of Companies & Enterprises",
@@ -2256,7 +2466,11 @@
             "corporate management"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Holding Companies",
+        "Executive Offices"
+      ]
     },
     "administrative_support": {
       "canonical_name": "Administrative & Support Services",
@@ -2317,9 +2531,28 @@
             "waste management",
             "environmental services",
             "remediation"
+          ],
+          "linkedin_labels": [
+            "Environmental Services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Administrative and Support Services",
+        "Consumer Services",
+        "Facilities Services",
+        "Human Resources",
+        "Human Resources Services",
+        "Staffing and Recruiting",
+        "Security Guards and Patrol Services",
+        "Landscaping Services",
+        "Laundry and Drycleaning Services",
+        "Commercial and Industrial Equipment Rental",
+        "Waste Collection",
+        "Waste Treatment and Disposal",
+        "Vehicle Repair and Maintenance",
+        "Printing Services"
+      ]
     },
     "educational_services": {
       "canonical_name": "Educational Services",
@@ -2473,7 +2706,18 @@
             "skill development"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Education",
+        "Education Administration Programs",
+        "Education Management",
+        "E-Learning Providers",
+        "E-learning",
+        "Higher Education",
+        "Language Schools",
+        "Libraries",
+        "Primary and Secondary Education"
+      ]
     },
     "healthcare_social": {
       "canonical_name": "Health Care & Social Assistance",
@@ -2594,7 +2838,27 @@
             "digital therapeutics"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Biotechnology",
+        "Biotechnology Research",
+        "Dentists",
+        "Health and Human Services",
+        "Health, Wellness & Fitness",
+        "Home Health Care Services",
+        "Hospitals and Health Care",
+        "Medical Device",
+        "Medical Practices",
+        "Medical and Diagnostic Laboratories",
+        "Mental Health Care",
+        "Nursing Homes and Residential Care Facilities",
+        "Alternative Medicine",
+        "Individual and Family Services",
+        "Services for the Elderly and Disabled",
+        "Child Day Care Services",
+        "Wellness and Fitness Services",
+        "Public Health"
+      ]
     },
     "arts_entertainment": {
       "canonical_name": "Arts, Entertainment & Recreation",
@@ -2626,7 +2890,8 @@
         "Sporting Goods",
         "Sports Teams and Clubs",
         "Artists and Writers",
-        "Media Production"
+        "Media Production",
+        "sports tech"
       ],
       "subcategories": {
         "performing_arts": {
@@ -2672,6 +2937,9 @@
             "museums",
             "cultural institutions",
             "historical sites"
+          ],
+          "linkedin_labels": [
+            "Historical Sites"
           ]
         },
         "amusement_recreation": {
@@ -2687,7 +2955,27 @@
             "entertainment venues"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Arts & Crafts",
+        "Entertainment",
+        "Entertainment Providers",
+        "Fine Art",
+        "Museums",
+        "Museums, Historical Sites, and Zoos",
+        "Music",
+        "Musicians",
+        "Performing Arts",
+        "Performing Arts and Spectator Sports",
+        "Spectator Sports",
+        "Gambling Facilities and Casinos",
+        "Amusement Parks and Arcades",
+        "Recreational Facilities",
+        "Sporting Goods",
+        "Sports Teams and Clubs",
+        "Artists and Writers",
+        "Media Production"
+      ]
     },
     "accommodation_food": {
       "canonical_name": "Accommodation & Food Services",
@@ -2759,7 +3047,17 @@
             "hospitality tech"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Hospitality",
+        "Caterers",
+        "Food & Beverages",
+        "Food Production",
+        "Food and Beverage Services",
+        "Restaurants",
+        "Leisure, Travel & Tourism",
+        "Travel Arrangements"
+      ]
     },
     "other_services": {
       "canonical_name": "Other Services (except Public Administration)",
@@ -2825,7 +3123,11 @@
             "domestic services"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Death Care Services",
+        "Personal Care Services"
+      ]
     },
     "public_administration": {
       "canonical_name": "Public Administration",
@@ -2929,6 +3231,9 @@
             "economic development",
             "regulatory agencies",
             "economic programs"
+          ],
+          "linkedin_labels": [
+            "Economic Programs"
           ]
         },
         "space_research": {
@@ -2998,7 +3303,27 @@
             "regional"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Government Administration",
+        "Government Relations",
+        "Government Relations Services",
+        "Administration of Justice",
+        "Air, Water, and Waste Program Management",
+        "Fire Protection",
+        "International Affairs",
+        "Military and International Affairs",
+        "Public Policy",
+        "Public Policy Offices",
+        "Public Safety",
+        "Political Organizations",
+        "Legislative Offices",
+        "Law Enforcement",
+        "Judiciary",
+        "Emergency Services",
+        "Armed Forces",
+        "International Trade and Development"
+      ]
     },
     "nonprofit_social": {
       "canonical_name": "Non-Profit & Social Impact",
@@ -3056,7 +3381,18 @@
             "impact investing"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Civic and Social Organizations",
+        "Community Development and Urban Planning",
+        "Community Services",
+        "Fundraising",
+        "Non-profit Organization Management",
+        "Non-profit Organizations",
+        "Philanthropic Fundraising Services",
+        "Philanthropy",
+        "Political Organizations"
+      ]
     },
     "creator_economy_digital": {
       "canonical_name": "Creator Economy & Digital Content",
@@ -3297,7 +3633,13 @@
             "EHS"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Renewable Energy Power Generation",
+        "Renewables & Environment",
+        "Services for Renewable Energy",
+        "Environmental Services"
+      ]
     },
     "mining_metals": {
       "canonical_name": "Mining & Metals",
@@ -3678,7 +4020,8 @@
         "lifestyle brands",
         "premium brands",
         "designer brands",
-        "Apparel & Fashion"
+        "Apparel & Fashion",
+        "fashion tech"
       ],
       "subcategories": {
         "luxury_brand": {
@@ -3731,7 +4074,10 @@
             "VIP management"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Apparel & Fashion"
+      ]
     },
     "hospitality_tourism": {
       "canonical_name": "Hospitality & Tourism",
@@ -4076,7 +4422,10 @@
             "religious fundraising"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Religious Institutions"
+      ]
     },
     "battery_energy_storage": {
       "canonical_name": "Battery Energy Storage",
@@ -4479,6 +4828,7 @@
         "iot_digital_integration": {
           "canonical_name": "IoT & Connected Systems Integration",
           "description": "Internet of Things integration, smart systems, and connected device management",
+          "parent_industry": "information",
           "naics_codes": [
             "541511",
             "541330"
@@ -4526,6 +4876,7 @@
     },
     "data_analytics": {
       "canonical_name": "Data Analytics & Business Intelligence",
+      "parent_industry": "information",
       "description": "Companies providing data analysis and business intelligence solutions",
       "synonyms": [
         "data analytics",
@@ -4577,7 +4928,6 @@
           ],
           "keywords": [
             "Python",
-            "R",
             "machine learning models",
             "predictive modeling",
             "statistical analysis"
@@ -4706,7 +5056,10 @@
             "live analytics"
           ]
         }
-      }
+      },
+      "linkedin_labels": [
+        "Market Research"
+      ]
     },
     "international_trade": {
       "canonical_name": "International Trade & Global Commerce",
@@ -4721,8 +5074,7 @@
         "international trade",
         "import",
         "export",
-        "global commerce",
-        "logistics"
+        "global commerce"
       ],
       "subcategories": {
         "import_export_services": {
@@ -4890,6 +5242,7 @@
     "web3_blockchain": {
       "canonical_name": "Web3 & Blockchain Technology",
       "description": "Blockchain technology, cryptocurrency, DeFi, NFTs, and decentralized applications",
+      "parent_industry": "information",
       "naics_codes": [
         "541511",
         "522320"
@@ -5051,7 +5404,6 @@
           "keywords": [
             "twitch",
             "streamer",
-            "gaming",
             "esports",
             "live streaming"
           ]
@@ -5118,9 +5470,7 @@
         "augmented reality",
         "mixed reality",
         "metaverse",
-        "software",
-        "platform",
-        "api"
+        "VR/AR"
       ],
       "subcategories": {
         "virtual_reality": {
@@ -5297,6 +5647,7 @@
     },
     "artificial_intelligence": {
       "canonical_name": "Artificial Intelligence & Machine Learning",
+      "parent_industry": "information",
       "description": "AI/ML development, automation, robotics, and intelligent systems",
       "naics_codes": [
         "541511",
@@ -5415,6 +5766,7 @@
     "space_aerospace": {
       "canonical_name": "Space Technology & Aerospace",
       "description": "Commercial space, satellites, launch services, and aerospace technology",
+      "parent_industry": "manufacturing",
       "naics_codes": [
         "336411",
         "541715"
@@ -5510,10 +5862,7 @@
         "quantum tech",
         "quantum information",
         "qubits",
-        "quantum",
-        "software",
-        "platform",
-        "api"
+        "quantum"
       ],
       "growth_trend": "emerging",
       "subcategories": {
@@ -5736,6 +6085,7 @@
     "mental_health_tech": {
       "canonical_name": "Mental Health Technology",
       "description": "Digital mental health, teletherapy, and mental wellness technology",
+      "parent_industry": "healthcare_social",
       "naics_codes": [
         "621330",
         "541511"
@@ -5750,10 +6100,7 @@
         "teletherapy",
         "mental wellness",
         "Mental Health Care",
-        "mental health care",
-        "software",
-        "platform",
-        "api"
+        "mental health care"
       ],
       "growth_trend": "high_growth",
       "subcategories": {
@@ -5910,10 +6257,7 @@
         "govtech",
         "smart cities",
         "civic tech",
-        "public sector technology",
-        "software",
-        "platform",
-        "api"
+        "public sector technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -5957,6 +6301,7 @@
         "regtech": {
           "canonical_name": "RegTech & Compliance Technology",
           "description": "Regulatory technology and compliance automation",
+          "parent_industry": "finance_insurance",
           "naics_codes": [
             "541511",
             "541219"
@@ -5991,10 +6336,7 @@
         "defense tech",
         "military technology",
         "national security",
-        "dual-use technology",
-        "software",
-        "platform",
-        "api"
+        "dual-use technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -6074,10 +6416,7 @@
         "pet tech",
         "animal tech",
         "veterinary tech",
-        "pet care technology",
-        "software",
-        "platform",
-        "api"
+        "pet care technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -6151,10 +6490,7 @@
       "synonyms": [
         "sleep tech",
         "sleep wellness",
-        "rest technology",
-        "software",
-        "platform",
-        "api"
+        "rest technology"
       ],
       "growth_trend": "growing",
       "subcategories": {
@@ -6225,10 +6561,7 @@
         "unicorn",
         "unicorns",
         "growth stage",
-        "early stage",
-        "software",
-        "platform",
-        "api"
+        "early stage"
       ],
       "keywords": [
         "startup",
@@ -6269,18 +6602,16 @@
     },
     "cleantech": {
       "canonical_name": "Clean Technology",
+      "description": "Technologies focused on environmental sustainability",
+      "parent_industry": "utilities",
       "synonyms": [
         "cleantech",
         "clean tech",
         "greentech",
         "green tech",
         "climate tech",
-        "sustainability tech",
-        "software",
-        "platform",
-        "api"
-      ],
-      "description": "Technologies focused on environmental sustainability"
+        "sustainability tech"
+      ]
     },
     "agritech": {
       "canonical_name": "Agricultural Technology",
@@ -6291,9 +6622,6 @@
         "farming tech",
         "foodtech",
         "food tech",
-        "software",
-        "platform",
-        "api",
         "agriculture technology"
       ],
       "description": "Technology for agriculture and food production"
@@ -6478,6 +6806,9 @@
       ],
       "keywords": [
         "cpg"
+      ],
+      "linkedin_labels": [
+        "Consumer Goods"
       ]
     },
     "fmcg": {
@@ -6495,6 +6826,7 @@
     "scm": {
       "canonical_name": "Supply Chain Management",
       "description": "Supply chain management and logistics optimization",
+      "parent_industry": "transportation_warehousing",
       "synonyms": [
         "scm",
         "supply chain management",
@@ -6516,7 +6848,10 @@
       "keywords": [
         "cybersec"
       ],
-      "maps_to": "cybersecurity"
+      "maps_to": "cybersecurity",
+      "linkedin_labels": [
+        "Computer and Network Security"
+      ]
     },
     "ot": {
       "canonical_name": "Operational Technology",
@@ -6641,6 +6976,9 @@
         "systems design",
         "custom programming",
         "IT consulting"
+      ],
+      "linkedin_labels": [
+        "IT Services and IT Consulting"
       ]
     },
     "automotive": {
@@ -6662,6 +7000,9 @@
         "motor vehicles",
         "car manufacturing",
         "automotive sector"
+      ],
+      "linkedin_labels": [
+        "Automotive"
       ]
     },
     "publishing": {
@@ -6678,6 +7019,9 @@
         "magazine publishing",
         "newspaper publishing",
         "digital publishing"
+      ],
+      "linkedin_labels": [
+        "Newspaper Publishing"
       ]
     },
     "architectural_engineering": {
@@ -6695,6 +7039,10 @@
         "engineering services",
         "structural engineering",
         "civil engineering"
+      ],
+      "linkedin_labels": [
+        "Civil Engineering",
+        "Engineering Services"
       ]
     },
     "clothing_accessories": {

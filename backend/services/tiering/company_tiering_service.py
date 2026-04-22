@@ -44,6 +44,7 @@ from services.search.job_matching_service import (
     _match_role_with_ontology,  # Shared role matching logic (ontology-based)
 )
 from services.tiering.apply_now_composite_scoring import compute_apply_now_composite_score
+from config.search_config import TIERING_MAX_TOTAL_JOBS, TIERING_MAX_JOBS_PER_COMPANY
 
 logger = logging.getLogger(__name__)
 
@@ -905,7 +906,7 @@ class CompanyTieringService:
                 from services.hiring_signals_service import get_hiring_signals_service
 
                 cache = get_ontology_cache()
-                _, role_meta = cache.normalize_term(target_role_for_market, "professions")
+                _, role_meta = cache.normalize_term(target_role_for_market, "profession")
                 profession_key = role_meta.get("key", target_role_for_market)
                 if not profession_key:
                     profession_key = str(target_role_for_market).lower().replace(" ", "_")
@@ -1040,8 +1041,8 @@ class CompanyTieringService:
             # - No 60-day last_seen_at filter (include all open jobs)
             # - Total job limit: 1000 (increased from 500 to handle larger result sets)
             # - Per-company limit: 100 (ensures fair distribution)
-            MAX_TOTAL_JOBS = 1000
-            MAX_JOBS_PER_COMPANY = 100
+            MAX_TOTAL_JOBS = TIERING_MAX_TOTAL_JOBS
+            MAX_JOBS_PER_COMPANY = TIERING_MAX_JOBS_PER_COMPANY
 
             # SIGNAL QUALITY NOTE:
             # - language: Job-specific language requirement

@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, ChevronLeft, Mail } from 'lucide-react';
-import { Spinner } from '../ui/ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import AuthModalShell from './AuthModalShell';
+import ErrorAlert from '../custom-ui/ErrorAlert';
 
 interface ForgotPasswordModalProps {
   isOpen: boolean;
@@ -39,69 +43,70 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
   return (
     <AuthModalShell isOpen={isOpen} onClose={onClose}>
             {onBackToLogin && !isSent && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={onBackToLogin}
-                className="flex items-center cursor-pointer gap-1.5 text-gray-400 hover:text-gray-900 transition-colors text-sm font-semibold group mb-6"
+                className="flex items-center cursor-pointer gap-1.5 text-muted-foreground hover:text-foreground hover:bg-transparent text-sm font-semibold group mb-6 h-auto p-0 [&_svg]:size-auto"
               >
                 <ChevronLeft className="w-4 h-4  transition-transform group-hover:-translate-x-0.5" />
                 <span>Back to sign in</span>
-              </button>
+              </Button>
             )}
 
             <div className="mb-8 flex items-start justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
+                <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
                   {isSent ? 'Check your inbox' : 'Reset password'}
                 </h2>
-                <p className="text-[15px] text-gray-500 leading-relaxed font-medium">
+                <p className="text-[15px] text-muted-foreground leading-relaxed font-medium">
                   {isSent
                     ? `We've sent a secure reset link to ${email}. Please check your spam folder too.`
                     : 'Enter your email address and we\'ll send you a secure link to reset your password.'}
                 </p>
               </div>
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={onClose}
-                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 transition-all shrink-0"
+                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 h-auto w-auto [&_svg]:size-auto"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
-              </button>
+              </Button>
             </div>
 
             {error && (
-              <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-medium animate-in slide-in-from-top-2">
-                {error}
-              </div>
+              <ErrorAlert message={error} className="mb-6 font-medium animate-in slide-in-from-top-2" />
             )}
 
             {!isSent ? (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="space-y-2">
-                  <label htmlFor="reset-email" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
+                  <Label htmlFor="reset-email" className="block text-sm font-bold text-secondary-foreground uppercase tracking-wider ml-1">
                     Email address
-                  </label>
+                  </Label>
                   <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-[var(--color-accent)]" />
-                    <input
+                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
+                    <Input
                       id="reset-email"
                       type="email"
                       autoComplete="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.com"
-                      className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-all text-gray-900 font-medium placeholder:text-gray-400"
+                      className="w-full pl-12 pr-4 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
                       required
                       autoFocus
                     />
                   </div>
                 </div>
 
-                <button
+                <Button
                   type="submit"
                   disabled={!email || isSubmitting}
-                  className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
+                  className="w-full py-4 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />
@@ -111,25 +116,26 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                       <Mail className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </>
                   )}
-                </button>
+                </Button>
               </form>
             ) : (
               <div className="space-y-4">
-                <button
+                <Button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-4 bg-[#2589C9] hover:bg-[#063E5F] text-white rounded-xl font-bold text-[15px] transition-all shadow-md"
+                  className="w-full py-4 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl font-bold text-[15px] transition-all shadow-md"
                 >
                   Return to app
-                </button>
+                </Button>
                 <div className="text-center pt-2">
-                  <span className="text-sm text-gray-400 font-medium">Didn't get the email? </span>
-                  <button
+                  <span className="text-sm text-muted-foreground font-medium">Didn't get the email? </span>
+                  <Button
+                    variant="link"
                     onClick={() => { setIsSent(false); clearError(); }}
-                    className="text-sm font-bold text-[#2589C9] hover:underline underline-offset-4 decoration-2 cursor-pointer"
+                    className="text-sm font-bold text-primary hover:underline underline-offset-4 decoration-2 cursor-pointer h-auto p-0"
                   >
                     Try another address
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

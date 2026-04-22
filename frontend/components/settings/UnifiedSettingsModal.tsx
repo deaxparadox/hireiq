@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { X, Settings, HelpCircle, Globe, Zap, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import SettingsModal from './SettingsModal';
 import HelpModal from './HelpModal';
 import LanguageSelector from './LanguageSelector';
@@ -62,23 +63,23 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
     embedExtra: 'overflow-hidden',
   });
 
-  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
-
   return (
-    <div className={wrapperClass} style={pageBg}>
+    <div className={`${wrapperClass}${embedInPage ? ' bg-landing-bg' : ''}`}>
       {/* Standardized Section Header */}
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
           {embedInPage ? (
-            <button
+            <Button
+              variant="ghost"
+              size="icon"
               onClick={handleBack}
               aria-label="Back"
-              className="p-1 hover:bg-black/5 rounded-md transition-colors"
+              className="h-auto w-auto p-1 hover:bg-black/5 rounded-md [&_svg]:size-auto"
             >
-              <ArrowLeft className="w-4 h-4 text-[var(--color-text-secondary)]" />
-            </button>
+              <ArrowLeft className="w-4 h-4 text-secondary-foreground" />
+            </Button>
           ) : (
-            <Settings className="w-5 h-5 text-[var(--color-text-secondary)]" />
+            <Settings className="w-5 h-5 text-secondary-foreground" />
           )}
         </div>
         <div className="section-header-text">
@@ -90,28 +91,29 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
           </p>
         </div>
         {!embedInPage && (
-          <button onClick={onClose} aria-label="Close" className="section-header-close">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         )}
       </header>
 
       {/* Tabs Nav */}
-      <nav className="flex px-6 gap-6 border-b border-[var(--color-border)] shrink-0" style={{ backgroundColor: 'var(--color-card)' }} aria-label="Settings sections">
+      <nav className="flex px-6 gap-6 border-b border-border bg-card shrink-0" aria-label="Settings sections">
         {TABS.map((tab) => (
-          <button
+          <Button
             key={tab.key}
+            variant="ghost"
             type="button"
-            className={`py-3 text-sm font-medium cursor-pointer border-b-2 transition-colors flex items-center gap-2 ${
+            className={`py-3 text-sm font-medium cursor-pointer border-b-2 rounded-none h-auto px-0 flex items-center gap-2 hover:bg-transparent [&_svg]:size-auto ${
               activeTab === tab.key
-                ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
-                : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text-secondary)]'
+                ? 'border-primary text-primary'
+                : 'border-transparent text-muted-foreground hover:text-secondary-foreground'
             }`}
             onClick={() => setActiveTab(tab.key)}
           >
             <tab.icon className="w-4 h-4" />
             {tab.label}
-          </button>
+          </Button>
         ))}
       </nav>
 

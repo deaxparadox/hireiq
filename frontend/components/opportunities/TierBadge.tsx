@@ -21,6 +21,7 @@ export interface TierBadgeInput {
   role_match_job_count?: number;  // Jobs matching user's target ROLE (Tier A)
   skills_match_job_count?: number;  // Jobs using user's SKILLS (Tier B)
   tier_reason?: string;  // Human-readable tier reason from backend
+  tier_c_fallback?: boolean;  // Tier C fallback: no A/B matches, showing nearby companies
 }
 
 export interface TierBadgeOutput {
@@ -176,6 +177,19 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
       textClass: 'text-gray-400',
       borderClass: 'border-gray-200',
       tooltip: 'Job information not available for this company',
+    };
+  }
+
+  // Tier C fallback: no A/B matches found, but company has open jobs in user's area
+  if (input.tier_c_fallback && tier === 'C') {
+    return {
+      label: 'Hiring · No role match',
+      bgClass: 'bg-sky-50',
+      textClass: 'text-sky-700',
+      borderClass: 'border-sky-100',
+      tooltip: tier_reason
+        ? `${tier_reason} — worth exploring even though none match your target role`
+        : 'This company is hiring but has no openings matching your target role',
     };
   }
 

@@ -96,13 +96,13 @@ export default function StepMeetAkira() {
                   </div>
                   <div className="signal-cell">
                     <div className="signal-label">Trajectory</div>
-                    <div className="signal-value text-[var(--landing-accent)]">87 / 100</div>
+                    <div className="signal-value text-landing-accent">87 / 100</div>
                   </div>
                 </div>
                 <div className="outreach-heading">Outreach queue</div>
                 <div className="outreach-item">
                   <div className="outreach-left">
-                    <div className="outreach-dot" style={{ background: '#1a73e8' }}>M</div>
+                    <div className="outreach-dot bg-primary text-primary-foreground">M</div>
                     <div>
                       <div className="outreach-name">Miro</div>
                       <div className="outreach-role">Sr. Product Designer</div>
@@ -112,7 +112,7 @@ export default function StepMeetAkira() {
                 </div>
                 <div className="outreach-item">
                   <div className="outreach-left">
-                    <div className="outreach-dot" style={{ background: '#111' }}>B</div>
+                    <div className="outreach-dot bg-foreground text-primary-foreground">B</div>
                     <div>
                       <div className="outreach-name">Bunq</div>
                       <div className="outreach-role">Design Lead</div>
@@ -122,7 +122,7 @@ export default function StepMeetAkira() {
                 </div>
                 <div className="outreach-item">
                   <div className="outreach-left">
-                    <div className="outreach-dot" style={{ background: '#7C3AED' }}>M</div>
+                    <div className="outreach-dot bg-purple-600 text-primary-foreground">M</div>
                     <div>
                       <div className="outreach-name">MessageBird</div>
                       <div className="outreach-role">Principal Designer</div>

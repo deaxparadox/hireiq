@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import { Button } from '@/components/ui/button';
 import { apiClient } from '@/lib/apiClient';
 import { debugLog, debugError } from '@/lib/debugLog';
 
@@ -38,7 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       }
 
       try {
-        const data: any = await apiClient('/user/role', {
+        const data = await apiClient<{ role: string }>('/user/role', {
         });
         if (data.role !== 'admin') {
           router.push('/');
@@ -57,8 +58,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (authLoading || !authChecked) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <LoadingSpinner text="Connecting to Admin Portal..." size="xl" className="[&_p]:text-gray-500 [&_svg]:text-[var(--color-accent)]" />
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <LoadingSpinner text="Connecting to Admin Portal..." size="xl" className="[&_p]:text-muted-foreground [&_svg]:text-primary" />
       </div>
     );
   }
@@ -70,14 +71,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-muted flex">
       {/* Admin Sidebar */}
       <aside 
-        className={`fixed inset-y-0 left-0 z-50 bg-white border-r border-gray-200 transition-all duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 bg-card border-r border-border transition-all duration-300 ease-in-out ${
           isSidebarOpen ? 'w-64' : 'w-20'
         } hidden md:flex flex-col`}
       >
-        <div className="h-16 flex items-center px-6 border-b border-gray-100">
+        <div className="h-16 flex items-center px-6 border-b border-border-light">
           <Link href="/" className="flex items-center gap-3 overflow-hidden">
             <Image
               src="/Tlogo2.png"
@@ -103,11 +104,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 href={item.href}
                 className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group ${
                   isActive 
-                    ? 'bg-[var(--color-accent)] text-white shadow-sm' 
-                    : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-[inherit] cursor-pointer'
+                    ? 'bg-primary text-white shadow-sm' 
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground font-[inherit] cursor-pointer'
                 }`}
               >
-                <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-muted-foreground group-hover:text-secondary-foreground'}`} />
                 {isSidebarOpen && (
                   <span className="text-sm font-semibold whitespace-nowrap">{item.name}</span>
                 )}
@@ -119,10 +120,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           })}
         </nav>
 
-        <div className="p-4 border-t border-gray-100">
+        <div className="p-4 border-t border-border-light">
           <Link
             href="/app"
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-gray-500 hover:bg-red-50 hover:text-red-600 transition-all group font-[inherit] cursor-pointer`}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted-foreground hover:bg-red-50 hover:text-red-600 transition-all group font-[inherit] cursor-pointer`}
           >
             <ArrowLeft className="w-5 h-5 shrink-0 group-hover:-translate-x-1 transition-transform" />
             {isSidebarOpen && <span className="text-sm font-semibold">Exit Admin</span>}
@@ -130,12 +131,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
         
         {/* Toggle Button */}
-        <button 
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute -right-3 top-13 w-6 h-6 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer"
+          className="absolute -right-3 top-13 w-6 h-6 bg-card border border-border rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer p-0 [&_svg]:size-auto"
         >
-          <ChevronRight className={`w-3 h-3 text-gray-400 transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
-        </button>
+          <ChevronRight className={`w-3 h-3 text-muted-foreground transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
+        </Button>
       </aside>
 
       {/* Main Content */}

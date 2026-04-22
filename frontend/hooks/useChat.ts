@@ -3,6 +3,7 @@ import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
+import { useAuth } from './useAuth';
 import type {
   Message,
   PanelData,
@@ -36,12 +37,8 @@ interface UseChatOptions {
 }
 
 export const useChat = (options?: UseChatOptions) => {
-  // P2.4: EventSource lives in a useRef instead of a module-level mutable
-  // variable. Two reasons:
-  //   1. Module-level state leaks across hook instances (multiple chat
-  //      panels rendered simultaneously would clobber each other).
-  //   2. Cleanup on unmount can now reliably close the connection -- the
-  //      module-level version had no clean unmount hook.
+  const { session, loading: authLoading } = useAuth();
+
   const progressEventSourceRef = useRef<EventSource | null>(null);
   // Core state
   const [messages, setMessages] = useState<Message[]>([]);
@@ -112,13 +109,17 @@ export const useChat = (options?: UseChatOptions) => {
     };
   }, []);
 
-  // PRESERVED: Your initialization logic
+  // Wait for auth to resolve before initializing conversation
+  const hasInitializedRef = useRef(false);
   useEffect(() => {
+    if (authLoading || hasInitializedRef.current) return;
+    hasInitializedRef.current = true;
+
     if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEYS.sessionId)) {
       setCheckingExistingSession(true);
     }
     initializeConversation();
-  }, []);
+  }, [authLoading]);
 
   useEffect(() => {
     if (sessionId && typeof window !== 'undefined') {
@@ -144,8 +145,16 @@ export const useChat = (options?: UseChatOptions) => {
     }
   };
 
+  interface InteractionError {
+    status?: number;
+    detail?: {
+      error?: string;
+      requires_refresh?: boolean;
+    };
+  }
+
   // NEW: Handle user interaction errors with session recovery
-  const handleInteractionError = async (error: any): Promise<boolean> => {
+  const handleInteractionError = async (error: InteractionError): Promise<boolean> => {
     debugLog('Handling interaction error:', error);
     if (error.status === 422 && error.detail?.error === 'session_invalid') {
       debugLog('Session invalid, attempting recovery...');
@@ -242,6 +251,29 @@ export const useChat = (options?: UseChatOptions) => {
 
   // PRESERVED: Your complete initializeConversation function
   const initializeConversation = async () => {
+    // When unauthenticated, skip the API call and go straight to the fallback path
+    if (!session?.access_token) {
+      debugLog('No auth session — skipping /chat/initialize API call');
+      setMessages([{
+        id: nextMessageId.current++,
+        type: 'bot',
+        content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
+      }]);
+
+      const restoredMessages = loadSessionFromStorage();
+      if (restoredMessages.length > 1) {
+        setMessages(restoredMessages);
+        const maxId = Math.max(...restoredMessages.map(m => m.id));
+        nextMessageId.current = maxId + 1;
+      }
+
+      const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
+      setSessionId(newSessionId);
+      setIsLoading(false);
+      setHasInitialized(true);
+      return;
+    }
+
     try {
       debugLog('Initializing conversation...');
       let existingSessionId = null;
@@ -249,13 +281,19 @@ export const useChat = (options?: UseChatOptions) => {
         existingSessionId = localStorage.getItem(STORAGE_KEYS.sessionId);
       }
       debugLog('Existing session from localStorage');
-      
-      const data = await apiClient<any>('/chat/initialize', {
+
+      const data = await apiClient<{
+        is_returning: boolean;
+        message: string;
+        session_id: string;
+        profile?: Record<string, unknown>;
+        last_interaction?: string;
+      }>('/chat/initialize', {
         method: 'POST',
         body: JSON.stringify({ session_id: existingSessionId }),
       });
       debugLog('Initialization response');
-      
+
       setIsReturningUser(data.is_returning);
 
       // Use the greeting from backend - it always has the latest welcome message
@@ -394,7 +432,11 @@ export const useChat = (options?: UseChatOptions) => {
 
     try {
       debugLog('Sending message');
-      const data = await apiClient<any>('/chat', {
+      const data = await apiClient<{
+        message: string;
+        panel_data?: PanelData;
+        extracted_fields?: Record<string, unknown>;
+      }>('/chat', {
         method: 'POST',
         body: JSON.stringify({
           content: userMessage.content,
@@ -471,7 +513,10 @@ export const useChat = (options?: UseChatOptions) => {
       };
       setMessages(prev => [...prev, userMessage]);
 
-      const data = await apiClient<any>('/chat/upload', {
+      const data = await apiClient<{
+        message: string;
+        extracted_fields?: Record<string, unknown>;
+      }>('/chat/upload', {
         method: 'POST',
         body: formData,
       });

@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Building2, Sparkles, Target } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { useCompanySave } from '../../hooks/useCompanySave';
 import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
@@ -12,10 +13,10 @@ import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
-import MatchesEmptyState from '../ui/MatchesEmptyState';
-import MatchesOnboarding from '../ui/MatchesOnboarding';
-import SignupNudgeModal from '../ui/SignupNudgeModal';
-import { Spinner } from '../ui/ios-spinner';
+import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
+import MatchesOnboarding from '../custom-ui/MatchesOnboarding';
+import SignupNudgeModal from '../custom-ui/SignupNudgeModal';
+import { Spinner } from '../custom-ui/ios-spinner';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
@@ -115,7 +116,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
     try {
       // P3.6: apiClient sends auth via httpOnly session cookie
-      const data: any = await apiClient('/api/companies/browse?limit=8&sort=best_match', {
+      const data = await apiClient<{ data?: Company[] }>('/api/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
       });
       // TD1-7: List endpoints return {data, count}.
@@ -152,10 +153,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     embedExtra: 'overflow-hidden',
   });
 
-  const pageBg = embedInPage ? { backgroundColor: 'var(--landing-bg)' } : undefined;
-
   return (
-    <div className={wrapperClass} style={pageBg}>
+    <div className={`${wrapperClass} ${embedInPage ? 'bg-landing-bg' : ''}`}>
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
           <Target className="w-5 h-5" strokeWidth={1.5} />
@@ -165,9 +164,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           <p className="section-header-subtitle">Companies that match your profile and goals.</p>
         </div>
         {!embedInPage && (
-          <button type="button" onClick={onClose} aria-label="Close" className="section-header-close">
+          <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
             <X className="w-5 h-5" />
-          </button>
+          </Button>
         )}
       </header>
 
@@ -187,7 +186,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       <div className="flex-1 overflow-hidden">
         {/* Anonymous users: Show empty state ONLY */}
         {!session?.access_token && (
-          <div className="h-full flex items-center justify-center p-6 md:p-12" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="h-full flex items-center justify-center p-6 md:p-12 bg-landing-bg">
             <MatchesEmptyState
               onSignUp={() => onNavigateToAuth?.()}
               onExplore={() => {
@@ -200,7 +199,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
         {/* Authenticated users: Show curated matches directly */}
         {session?.access_token && (
-          <div className="h-full flex flex-col" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="h-full flex flex-col bg-landing-bg">
             {/* Companies Grid — horizontal inset matches Shortlist (SavedCompaniesKanban); full width, no max-w so cards align with pipeline pages */}
             <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
               <div className="w-full min-w-0">
@@ -210,26 +209,26 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                     <div className="flex flex-col items-center justify-center pt-8 pb-4">
                       {/* New Minimal Circular Loader (iOS Style) */}
                       <div className="relative mb-8 flex justify-center">
-                        <Spinner size="xl" className="text-[var(--color-accent)]" />
+                        <Spinner size="xl" className="text-primary" />
                       </div>
                       
                       <div className="text-center space-y-3 max-w-xs mx-auto">
-                        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-widest font-card">
+                        <h3 className="text-sm font-bold uppercase tracking-widest font-card text-foreground">
                           Personalizing matches
                         </h3>
                         
                         {/* Progress Bar Container */}
-                        <div className="w-full bg-gray-100 h-1 rounded-full overflow-hidden relative">
+                        <div className="w-full h-1 rounded-full overflow-hidden relative bg-border-light">
                           <div 
-                            className="absolute top-0 left-0 h-full bg-[var(--color-accent)] transition-all duration-700 ease-out rounded-full"
+                            className="absolute top-0 left-0 h-full bg-primary transition-all duration-700 ease-out rounded-full"
                             style={{ width: `${((loadingStep + 1) / LOADING_STEPS.length) * 100}%` }}
                           />
                         </div>
 
-                        <p className="text-[13px] text-[var(--color-accent)] font-semibold animate-pulse font-card">
+                        <p className="text-[13px] text-primary font-semibold animate-pulse font-card">
                           {LOADING_STEPS[loadingStep]}
                         </p>
-                        <p className="text-[11px] text-gray-400 font-medium italic mt-1 leading-relaxed font-card">
+                        <p className="text-[11px] font-medium italic mt-1 leading-relaxed font-card text-muted-foreground">
                           Our AI is curating the best targets for your profile based on your targets & experience...
                         </p>
                       </div>
@@ -247,8 +246,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Error State */}
                 {error && !loading && (
                   <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40" style={{ color: 'var(--color-text-muted)' }} />
-                    <p style={{ color: 'var(--color-text-muted)' }}>{error}</p>
+                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
+                    <p className="text-muted-foreground">{error}</p>
                   </div>
                 )}
 
@@ -303,16 +302,13 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <div className="mt-8 flex justify-center">
                     <div
-                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border bg-gray-50/50 shadow-sm transition-all hover:bg-gray-50 font-card"
-                      style={{
-                        borderColor: 'var(--color-border-light)',
-                      }}
+                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border shadow-sm transition-all font-card border-border-light bg-background"
                     >
-                      <span className="text-sm font-semibold text-gray-700">
+                      <span className="text-sm font-semibold text-secondary-foreground">
                         {companies.length} Matches Found
                       </span>
-                      <div className="w-px h-3 bg-gray-200"></div>
-                      <div className="flex items-center gap-1.5 text-[var(--color-accent)] font-bold text-xs uppercase tracking-tight">
+                      <div className="w-px h-3 bg-border"></div>
+                      <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-tight">
                         <span className="text-[14px]">✨</span>
                         <span>Personalized for you</span>
                       </div>

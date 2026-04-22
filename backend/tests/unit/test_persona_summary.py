@@ -1050,11 +1050,8 @@ class TestGeneratePersonaSummary:
         # No interview hints when assessment exists
         assert result.interview_profile_hints is None
 
-        # Skill plan
-        assert result.skill_plan is not None
-        assert result.skill_plan.match_pct == 72.0
-        assert result.skill_plan.match_label == "Strong emerging fit"
-        assert len(result.skill_plan.hard_skill_gaps) == 1
+        # Skill plan (legacy — no longer computed at runtime, superseded by career_intelligence)
+        assert result.skill_plan is None
 
         # Transferable industries (currently skipped in favor of market_view)
         # assert result.transferable_industries is not None
@@ -1233,11 +1230,12 @@ class TestResponseShapeInvariant:
             interview_profile=None,
             interview_profile_hints=None,
             skill_plan=None,
+            career_intelligence=None,
             transferable_industries=None,
             market_view=None,
             metadata=PersonaMetadata(has_assessment=False, profile_completion=0.0, llm_calls=1, generation_time_ms=100),
         )
         data = response.dict()
         top_keys = set(data.keys())
-        expected = {"persona", "interview_profile", "interview_profile_hints", "skill_plan", "transferable_industries", "market_view", "metadata"}
+        expected = {"persona", "interview_profile", "interview_profile_hints", "skill_plan", "career_intelligence", "transferable_industries", "market_view", "metadata"}
         assert top_keys == expected

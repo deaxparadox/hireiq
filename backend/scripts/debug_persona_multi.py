@@ -178,14 +178,14 @@ async def debug_one_user(user: Dict[str, Any], index: int):
     # P→I
     print("\n  >> P→I (profession → industries):")
     if target_role:
-        _, role_meta = cache.normalize_term(target_role, "professions")
+        _, role_meta = cache.normalize_term(target_role, "profession")
         p_key = role_meta.get("key", target_role)
         print(f"     profession_key = {p_key}")
         try:
             p2i = graph_svc.get_industries(p_key, limit=5)
             if not p2i:
                 # Try alt key
-                normalized_role, _ = cache.normalize_term(target_role, "professions")
+                normalized_role, _ = cache.normalize_term(target_role, "profession")
                 alt_key = normalized_role.lower().replace(" ", "_")
                 if alt_key != p_key:
                     p2i = graph_svc.get_industries(alt_key, limit=5)

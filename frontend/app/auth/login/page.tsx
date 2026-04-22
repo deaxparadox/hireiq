@@ -6,9 +6,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
+import { syncBackendSessionCookie } from '@/lib/authSession';
+import { BACKEND_URL } from '@/lib/config';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
-import { Spinner } from '@/components/ui/ios-spinner';
+import { Spinner } from '@/components/custom-ui/ios-spinner';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal';
 import AuthPageShell from '@/components/auth/AuthPageShell';
 
@@ -21,7 +26,9 @@ function LoginContent() {
   const { signIn, user, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams?.get('returnUrl') ?? '';
+  const rawReturnUrl = searchParams?.get('returnUrl') ?? '';
+  // Only allow relative paths to prevent open-redirect attacks
+  const returnUrl = rawReturnUrl.startsWith('/') && !rawReturnUrl.startsWith('//') ? rawReturnUrl : '';
   // PKCE flow: email confirmation redirects here with ?email_confirmed=true
   // but does NOT auto-create a session (code is not exchanged). User must sign in manually.
   const isEmailConfirmed = searchParams?.get('email_confirmed') === 'true';
@@ -37,7 +44,7 @@ function LoginContent() {
       return;
     }
     try {
-      const data: any = await apiClient('/user/profile-completeness');
+      const data = await apiClient<{ missing_required?: string[]; can_proceed_to_matches?: boolean }>('/user/profile-completeness');
       const missingRequired: string[] = data.missing_required || [];
       const totalRequired = 9; // REQUIRED_FOR_FULL_PROFILE has 9 fields
 
@@ -71,8 +78,9 @@ function LoginContent() {
     clearError();
 
     try {
-      const { error: loginErr } = await signIn(email, password);
-      if (!loginErr) {
+      const { error: loginErr, session } = await signIn(email, password);
+      if (!loginErr && session) {
+        await syncBackendSessionCookie(session.access_token, BACKEND_URL);
         await routeAfterLogin();
       }
     } catch (err) {
@@ -89,7 +97,7 @@ function LoginContent() {
         {/* Title and Subheading */}
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
-             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-white">
+             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-card">
                 <Image
                   src="/akira.png"
                   alt="Akira"
@@ -99,10 +107,10 @@ function LoginContent() {
                 />
              </div>
           </div>
-          <h1 className="text-[32px] font-bold mb-3 tracking-tight" style={{ color: 'var(--auth-heading)' }}>
+          <h1 className="text-[32px] font-bold mb-3 tracking-tight text-auth-heading">
             Welcome back
           </h1>
-          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed px-4" style={{ color: 'var(--auth-body)' }}>
+          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed px-4 text-auth-body">
             Sign in to view your latest matches and continue your conversations with Trajectry.
           </p>
         </div>
@@ -126,65 +134,67 @@ function LoginContent() {
             <div className="space-y-4">
               {/* Email */}
               <div className="relative group">
-                <label htmlFor="login-email" className="sr-only">Email address</label>
-                <input
+                <Label htmlFor="login-email" className="sr-only">Email address</Label>
+                <Input
                   id="login-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Email address"
-                  className="auth-input placeholder:text-gray-400"
+                  className="auth-input placeholder:text-muted-foreground"
                   required
                 />
               </div>
 
               {/* Password */}
               <div className="relative group">
-                <label htmlFor="login-password" className="sr-only">Password</label>
-                <input
+                <Label htmlFor="login-password" className="sr-only">Password</Label>
+                <Input
                   id="login-password"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Password"
-                  className="auth-input placeholder:text-gray-400"
+                  className="auth-input placeholder:text-muted-foreground"
                   required
                 />
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-2 cursor-pointer transition-colors"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </Button>
               </div>
 
               {/* Forgot Password Link */}
               <div className="flex justify-end pr-1">
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   onClick={() => setIsForgotPasswordOpen(true)}
-                  className="text-[13px] font-bold hover:underline underline-offset-4"
-                  style={{ color: 'var(--color-accent)' }}
+                  className="text-[13px] font-bold h-auto p-0 text-primary"
                 >
                   Forgot password?
-                </button>
+                </Button>
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
               disabled={isSubmitting || !email || !password}
-              className="auth-btn-primary flex items-center justify-center gap-2 mt-2"
+              className="auth-btn-primary w-full flex items-center justify-center gap-2 mt-2"
             >
               {isSubmitting ? <Spinner size="sm" /> : "Sign in"}
-            </button>
+            </Button>
           </form>
 
           <div className="auth-footer-divider mt-8 pt-8 text-center">
-             <p className="text-[14px]" style={{ color: 'var(--auth-body)' }}>
+             <p className="text-[14px] text-auth-body">
                Don't have an account?{' '}
-               <Link href="/auth/signup" className="font-bold hover:underline" style={{ color: 'var(--color-accent)' }}>
+               <Link href="/auth/signup" className="font-bold hover:underline text-primary">
                  Create profile
                </Link>
              </p>
@@ -193,8 +203,8 @@ function LoginContent() {
 
         {/* Footer */}
         <div className="mt-8 text-center">
-           <p className="text-[12px] text-gray-400">
-             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-gray-600">Privacy Policy</Link>
+           <p className="text-[12px] text-muted-foreground">
+             By continuing, you agree to our <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
            </p>
         </div>
         </div>

@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { X, Bookmark, Wand2, User, Lock, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 
 interface SignupNudgeModalProps {
@@ -65,8 +66,8 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
     },
     [NUDGE_REASONS.PERSONALIZE]: {
       icon: Wand2,
-      iconBg: 'bg-[var(--color-accent-light)]',
-      iconColor: 'text-[var(--color-accent)]',
+      iconBg: 'bg-primary-light',
+      iconColor: 'text-primary',
       title: 'Get personalized matches',
       description: 'Sign up to see why YOU specifically fit each company based on your skills and goals.',
       benefits: [
@@ -89,8 +90,8 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
     },
     [NUDGE_REASONS.PROFILE_VIEW]: {
       icon: User,
-      iconBg: 'bg-[var(--color-accent-light)]',
-      iconColor: 'text-[var(--color-accent)]',
+      iconBg: 'bg-primary-light',
+      iconColor: 'text-primary',
       title: 'Unlock detailed insights',
       description: 'Create a profile to see exactly how your experience matches each company.',
       benefits: [
@@ -112,15 +113,17 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+      <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
         {/* Close button */}
-        <button
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-lg transition-colors z-10"
+          className="absolute top-4 right-4 p-2 hover:bg-muted rounded-lg transition-colors z-10 h-auto w-auto [&_svg]:size-auto"
         >
-          <X className="w-5 h-5 text-gray-400" />
-        </button>
+          <X className="w-5 h-5 text-muted-foreground" />
+        </Button>
 
         {/* Content */}
         <div className="p-8">
@@ -130,10 +133,10 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
           </div>
 
           {/* Title & Description */}
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+          <h2 className="text-xl font-semibold text-foreground mb-2">
             {title}
           </h2>
-          <p className="text-gray-500 mb-6">
+          <p className="text-muted-foreground mb-6">
             {description}
           </p>
 
@@ -146,31 +149,32 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <span className="text-sm text-gray-600">{benefit}</span>
+                <span className="text-sm text-secondary-foreground">{benefit}</span>
               </li>
             ))}
           </ul>
 
           {/* CTAs */}
           <div className="space-y-3">
-            <button
+            <Button
               onClick={onSignUp}
-              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-[var(--color-accent)] text-white font-medium rounded-xl hover:bg-[var(--color-accent-hover)] transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-6 py-3 bg-primary text-white font-medium rounded-xl hover:bg-primary-hover transition-colors h-auto [&_svg]:size-auto"
             >
               <User className="w-4 h-4" />
               Sign Up Free
-            </button>
+            </Button>
 
-            <button
+            <Button
+              variant="ghost"
               onClick={onClose}
-              className="w-full px-6 py-3 text-gray-500 font-medium rounded-xl hover:bg-gray-50 transition-colors"
+              className="w-full px-6 py-3 text-muted-foreground font-medium rounded-xl hover:bg-muted transition-colors h-auto"
             >
               Maybe Later
-            </button>
+            </Button>
           </div>
 
           {/* Footer */}
-          <p className="text-xs text-gray-400 text-center mt-4">
+          <p className="text-xs text-muted-foreground text-center mt-4">
             No credit card required
           </p>
         </div>

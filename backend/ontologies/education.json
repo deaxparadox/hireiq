@@ -2,10 +2,10 @@
   "schema_metadata": {
     "version": "5.0.0",
     "last_updated": "2025-11-29T14:59:59.487420Z",
-    "total_fields": 380,
+    "total_fields": 254,
     "total_broad_fields": 11,
-    "total_narrow_fields": 102,
-    "total_detailed_fields": 215,
+    "total_narrow_fields": 243,
+    "total_detailed_fields": 0,
     "description": "Comprehensive education field classification based on ISCED-F 2013 standards with interdisciplinary fields and skills integration",
     "standards_basis": [
       "ISCED-F 2013",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as Sentry from "@sentry/nextjs";
 import { debugError } from "@/lib/debugLog";
 import { AlertTriangle, Home, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface ErrorProps {
   error: Error & { digest?: string };
@@ -43,14 +44,14 @@ export default function Error({ error, reset }: ErrorProps) {
         </p>
         <div className="error-divider w-12 h-px mx-auto mb-10" />
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <button
+          <Button
             type="button"
             onClick={reset}
             className="error-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-colors hover:opacity-90"
           >
             <RefreshCw className="w-4 h-4" aria-hidden />
             Try again
-          </button>
+          </Button>
           <Link
             href="/"
             className="error-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-80"

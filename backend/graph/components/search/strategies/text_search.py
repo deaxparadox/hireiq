@@ -149,9 +149,18 @@ async def supabase_text_search(
         )
 
         query = client.table("companies").select("*")
-
+        raw_user_term = filters.get("_raw_user_term")
+        or_clauses = []
         if company_ids:
-            query = query.in_("id", list(company_ids))
+            ids_csv = ",".join(company_ids)
+            or_clauses.append(f"id.in.({ids_csv})")
+        if raw_user_term:
+            safe_term = raw_user_term.replace("%", "").replace("(", "").replace(")", "").replace(",", "")
+            or_clauses.append(f"industry.ilike.%{safe_term}%")
+        if or_clauses:
+            query = query.or_(",".join(or_clauses))
+        elif not company_name and not location:
+            return []
 
         if company_name:
             query = query.ilike("name", f"%{company_name}%")

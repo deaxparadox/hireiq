@@ -13,12 +13,7 @@ export default function MatchesPage() {
   const { session, loading: authLoading } = useAuth();
 
   useEffect(() => {
-    if (authLoading) {
-      return;
-    }
-
-    if (!session?.access_token) {
-      router.replace(`/auth/login?returnUrl=${encodeURIComponent('/app/matches')}`);
+    if (authLoading || !session?.access_token) {
       return;
     }
 
@@ -26,7 +21,7 @@ export default function MatchesPage() {
 
     const verifyAccess = async () => {
       try {
-        const data: any = await apiClient('/user/profile-completeness', {
+        const data = await apiClient<{ can_proceed_to_matches?: boolean }>('/user/profile-completeness', {
         });
 
         if (!cancelled && !data.can_proceed_to_matches) {
@@ -47,7 +42,7 @@ export default function MatchesPage() {
   }, [authLoading, router, session?.access_token]);
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-card">
       <DiscoverModal
         isOpen={true}
         onClose={() => router.push('/app/chat')}

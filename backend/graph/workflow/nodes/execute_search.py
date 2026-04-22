@@ -147,6 +147,31 @@ async def execute_search_node(
         logger.info(f"[{thread_id}]   Normalized keys: {list(normalized_keys.keys())}")
 
         # ======================================================================
+        # STEP 1.5: Layer 1 — produce NormalizedContext (non-breaking)
+        # Runs alongside old code; stored on state for future layers.
+        # ======================================================================
+        try:
+            from services.search.normalizer import normalize as l1_normalize
+
+            normalized_context = await l1_normalize(
+                mode="chat",
+                normalized_fields=normalized_fields,
+                normalized_keys=normalized_keys,
+                extracted_fields=state.get("extracted_fields", {}),
+                extraction_metadata=state.get("extraction_metadata", {}),
+                normalization_metadata=state.get("normalization_metadata", {}),
+                raw_extractions=state.get("raw_extractions", []),
+                user_profile=profile_for_search,
+                explicit_fields=explicit_fields,
+                thread_id=thread_id,
+            )
+            state["normalized_context"] = normalized_context
+            search_input.normalized_context = normalized_context
+            logger.info(f"[{thread_id}]   L1 NormalizedContext: industry={normalized_context.industry.value}, role={normalized_context.role.value}")
+        except Exception as e:
+            logger.warning(f"[{thread_id}]   L1 normalize() failed (non-breaking): {e}")
+
+        # ======================================================================
         # STEP 2: Call unified search pipeline
         # SAME function as /browse - single source of truth
         # Profile fallback merge happens inside core_search_service
@@ -209,10 +234,9 @@ async def execute_search_node(
             source="execute_search"
         )
 
-        # Only persist if we have meaningful search parameters
-        if search_ctx.industry or search_ctx.location or search_ctx.role:
-            set_search_context(state, search_ctx)
-            logger.info(f"[{thread_id}]   ✅ search_context PERSISTED: industry={search_ctx.industry}, location={search_ctx.location}")
+        # Always persist search context (even partial) for returning-user detection
+        set_search_context(state, search_ctx)
+        logger.info(f"[{thread_id}]   search_context PERSISTED: industry={search_ctx.industry}, location={search_ctx.location}")
 
         # ======================================================================
         # STEP 5: Update context with shown companies

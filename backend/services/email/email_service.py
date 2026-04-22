@@ -253,6 +253,30 @@ class EmailService:
                 error=f"Cannot send: recipient suppressed ({suppression_reason})",
             )
 
+        # Deduplication: block same (user_id, to_email) within 24 hours
+        try:
+            service_client = self._get_service_client()
+            if service_client is not None:
+                from datetime import timedelta
+                cutoff = (datetime.utcnow() - timedelta(hours=24)).isoformat()
+                dup_check = (
+                    service_client.table("sent_emails")
+                    .select("id")
+                    .eq("user_id", user_id)
+                    .eq("to_email", to_email)
+                    .gte("created_at", cutoff)
+                    .limit(1)
+                    .execute()
+                )
+                if dup_check.data:
+                    logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": to_email})
+                    return EmailResult(
+                        success=False,
+                        error="Cannot send: duplicate email to same recipient within 24 hours",
+                    )
+        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.warning("DEDUP_CHECK_ERROR", extra={"error": str(e)})
+
         # Generate email ID first
         email_id = str(uuid.uuid4())
 

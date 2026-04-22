@@ -16,7 +16,7 @@ function AppPage() {
   const { profile, loading: profileLoading } = useProfile();
 
   useEffect(() => {
-    if (authLoading) return;
+    if (authLoading || profileLoading) return;
     if (searchParams?.get('view') === 'profile') return;
 
     if (!session?.access_token) {
@@ -28,7 +28,7 @@ function AppPage() {
   }, [authLoading, profileLoading, session?.access_token, router, searchParams, profile]);
 
   return (
-    <div className="flex flex-1 items-center justify-center bg-[var(--color-card)]">
+    <div className="flex flex-1 items-center justify-center bg-card">
       <div className="auth-spinner w-8 h-8" />
     </div>
   );
@@ -36,7 +36,7 @@ function AppPage() {
 
 export default function AppPageWrapper() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-muted flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>}>
       <AppPage />
     </Suspense>
   );

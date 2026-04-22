@@ -1255,7 +1255,7 @@ YOUR RESPONSE MUST FOLLOW THIS EXACT FORMAT:
 REQUIRED EXAMPLE FORMAT:
 "I found {total_company_count} companies... [market context]
 
-Among these, {top_companies[0]} and {top_companies[1]} stand out... [why they're notable]
+Among these, {top_companies[0] if len(top_companies) > 0 else 'the top match'} {('and ' + top_companies[1] + ' ') if len(top_companies) > 1 else ''}stand out... [why they're notable]
 
 The mix of {company_types_str} means... [trade-offs and considerations]
 

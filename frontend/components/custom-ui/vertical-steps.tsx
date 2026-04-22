@@ -38,10 +38,10 @@ function StepConnector({
   if (connectorStyle === 'straight') {
     return (
       <div className="absolute top-8 bottom-[-46px] pointer-events-none left-1/2 -translate-x-1/2 w-[4px]">
-        <div className="absolute inset-0 rounded-full bg-[#1A1A1A] opacity-5" />
+        <div className="absolute inset-0 rounded-full bg-foreground opacity-5" />
         <motion.div
           style={{ scaleY, opacity, transformOrigin: 'top' }}
-          className="absolute inset-0 rounded-full bg-[#1A1A1A]"
+          className="absolute inset-0 rounded-full bg-foreground"
         />
       </div>
     );
@@ -58,7 +58,7 @@ function StepConnector({
       >
         <path
           d="M 7.5 0 C 7.5 0 31 40.192 31 79.633 C 31 119.074 13.928 157.764 13.928 157.764 C 13.928 157.764 0 192.572 0 227.881 C 0 263.19 18.5 299 18.5 299"
-          stroke="#1A1A1A"
+          stroke="currentColor"
           strokeWidth="3.5"
           fill="none"
           strokeLinecap="round"
@@ -67,7 +67,7 @@ function StepConnector({
         <motion.path
           style={{ pathLength, opacity }}
           d="M 7.5 0 C 7.5 0 31 40.192 31 79.633 C 31 119.074 13.928 157.764 13.928 157.764 C 13.928 157.764 0 192.572 0 227.881 C 0 263.19 18.5 299 18.5 299"
-          stroke="#1A1A1A"
+          stroke="currentColor"
           strokeWidth="3.5"
           fill="none"
           strokeLinecap="round"
@@ -98,7 +98,7 @@ export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStep
         <div key={index} className="flex gap-8 group relative z-10">
           {/* Timeline Node */}
           <div className="flex flex-col items-center relative py-1 shrink-0 w-8">
-            <span className="text-[14px] font-bold text-gray-300 transition-colors group-hover:text-black">
+            <span className="text-[14px] font-bold text-muted-foreground transition-colors group-hover:text-foreground">
               {step.number}
             </span>
             
@@ -117,16 +117,16 @@ export function VerticalSteps({ steps, connectorStyle = 'curved' }: VerticalStep
           {/* Content */}
           <div className="flex flex-col gap-2 pt-0.5">
             <div className="flex items-center gap-3">
-              <h3 className="text-[20px] font-bold text-[#1a1a1a]">
+              <h3 className="text-[20px] font-bold text-foreground">
                 {step.title}
               </h3>
               {step.tag && (
-                <span className="bg-[#F6F4ED] text-[#1a1a1a] text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-60">
+                <span className="bg-muted text-foreground text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider opacity-60">
                   {step.tag}
                 </span>
               )}
             </div>
-            <p className="text-[15px] text-gray-500 leading-relaxed font-medium">
+            <p className="text-[15px] text-muted-foreground leading-relaxed font-medium">
               {step.description}
             </p>
           </div>

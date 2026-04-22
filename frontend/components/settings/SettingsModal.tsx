@@ -5,6 +5,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bell, Palette, Shield, Download, Check } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
@@ -122,27 +124,28 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
         )}
 
         {activeTab === 'appearance' && (
-          <div className="p-6 rounded-xl border border-gray-200 bg-white">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Theme</h3>
-            <p className="text-sm text-gray-500 mb-4">
+          <div className="p-6 rounded-xl border border-border bg-card">
+            <h3 className="text-sm font-semibold text-foreground mb-2">Theme</h3>
+            <p className="text-sm text-muted-foreground mb-4">
               Choose how the application looks
             </p>
             <div className="grid grid-cols-3 gap-3">
               {['light', 'dark', 'system'].map((theme) => (
-                <button
+                <Button
                   key={theme}
+                  variant="outline"
                   onClick={() => handleSettingChange('theme', theme)}
-                  className={`p-4 rounded-lg border-2 text-sm font-medium transition-colors ${
+                  className={`p-4 rounded-lg border-2 text-sm font-medium h-auto ${
                     settings.theme === theme
-                      ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                      : 'border-gray-200 text-gray-600 hover:border-gray-300 bg-white'
+                      ? 'border-primary bg-accent text-primary'
+                      : 'border-border text-secondary-foreground hover:border-border bg-card'
                   }`}
                 >
                   {theme.charAt(0).toUpperCase() + theme.slice(1)}
-                </button>
+                </Button>
               ))}
             </div>
-            <p className="text-xs text-gray-400 mt-4">
+            <p className="text-xs text-muted-foreground mt-4">
               Dark theme coming soon
             </p>
           </div>
@@ -150,20 +153,24 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
 
         {activeTab === 'privacy' && (
           <>
-            <div className="p-6 rounded-xl border border-gray-200 bg-white">
-              <h3 className="text-sm font-semibold text-gray-900 mb-2">Profile Visibility</h3>
-              <p className="text-sm text-gray-500 mb-4">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <h3 className="text-sm font-semibold text-foreground mb-2">Profile Visibility</h3>
+              <p className="text-sm text-muted-foreground mb-4">
                 Control who can see your profile
               </p>
-              <select
+              <Select
                 value={settings.profileVisibility}
-                onChange={(e) => handleSettingChange('profileVisibility', e.target.value)}
-                className="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-sm focus:border-[var(--color-accent)] focus:outline-none bg-white"
+                onValueChange={(val) => handleSettingChange('profileVisibility', val)}
               >
-                <option value="public">Public - Anyone can see</option>
-                <option value="recruiters_only">Recruiters Only</option>
-                <option value="private">Private - Only you</option>
-              </select>
+                <SelectTrigger className="w-full px-4 py-3 border-2 border-border rounded-lg text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring bg-card h-auto">
+                  <SelectValue placeholder="Select visibility" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="public">Public - Anyone can see</SelectItem>
+                  <SelectItem value="recruiters_only">Recruiters Only</SelectItem>
+                  <SelectItem value="private">Private - Only you</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <SettingToggle
@@ -180,43 +187,44 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               onChange={(value) => handleSettingChange('allowDataCollection', value)}
             />
 
-            <div className="p-6 rounded-xl border border-gray-200 bg-white">
-              <h3 className="text-sm font-semibold text-gray-900 mb-2">Legal Information</h3>
-              <p className="text-sm text-gray-500 mb-4">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <h3 className="text-sm font-semibold text-foreground mb-2">Legal Information</h3>
+              <p className="text-sm text-muted-foreground mb-4">
                 Review how we process your data, analytics preferences, and voice interactions before enabling optional tracking.
               </p>
               <div className="flex flex-wrap gap-4 text-sm">
-                <Link href="/privacy" className="font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+                <Link href="/privacy" className="font-medium text-primary hover:underline underline-offset-4">
                   Privacy Policy
                 </Link>
-                <Link href="/terms" className="font-medium text-[var(--color-accent)] hover:underline underline-offset-4">
+                <Link href="/terms" className="font-medium text-primary hover:underline underline-offset-4">
                   Terms of Service
                 </Link>
               </div>
             </div>
 
-            <div className="p-6 rounded-xl border border-gray-200 bg-white">
-              <h3 className="text-sm font-semibold text-gray-900 mb-2">Data Management</h3>
-              <p className="text-sm text-gray-500 mb-4">
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <h3 className="text-sm font-semibold text-foreground mb-2">Data Management</h3>
+              <p className="text-sm text-muted-foreground mb-4">
                 Download a copy of all your data including profile, conversations, and saved companies.
               </p>
-              <button
+              <Button
+                variant="secondary"
                 onClick={handleExportData}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-secondary-foreground bg-muted hover:bg-muted rounded-lg h-auto [&_svg]:size-auto"
               >
                 <Download className="w-4 h-4" />
                 Export My Data
-              </button>
+              </Button>
             </div>
           </>
         )}
       </div>
 
       {/* Save FAB */}
-      <button
+      <Button
         onClick={handleSave}
         disabled={isSaving}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-white rounded-full shadow-lg flex items-center justify-center transition-all disabled:opacity-50 z-50"
+        className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-primary-hover text-white rounded-full shadow-lg flex items-center justify-center z-50 [&_svg]:size-auto"
         title="Save Settings"
       >
         {isSaving ? (
@@ -224,7 +232,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
         ) : (
           <Check className="w-6 h-6" />
         )}
-      </button>
+      </Button>
     </SettingsLayout>
   );
 };
@@ -238,25 +246,26 @@ interface SettingToggleProps {
 }
 
 const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, checked, onChange }) => (
-  <div className="flex items-center justify-between p-6 rounded-xl border border-gray-200 bg-white">
+  <div className="flex items-center justify-between p-6 rounded-xl border border-border bg-card">
     <div>
-      <p className="text-sm font-semibold text-gray-900">{title}</p>
-      <p className="text-sm text-gray-500 mt-0.5">{description}</p>
+      <p className="text-sm font-semibold text-foreground">{title}</p>
+      <p className="text-sm text-muted-foreground mt-0.5">{description}</p>
     </div>
-    <button
+    <Button
+      variant="ghost"
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer ${
-        checked ? 'bg-[var(--color-accent)]' : 'bg-gray-200'
+      className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer p-0 ${
+        checked ? 'bg-primary hover:bg-primary' : 'bg-muted hover:bg-muted'
       }`}
     >
       <span
-        className={`absolute top-0.5 left-0.5 w-6 h-6 bg-white rounded-full shadow transition-transform ${
+        className={`absolute top-0.5 left-0.5 w-6 h-6 bg-card rounded-full shadow transition-transform ${
           checked ? 'translate-x-5' : 'translate-x-0'
         }`}
       />
-    </button>
+    </Button>
   </div>
 );
 

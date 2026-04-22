@@ -115,20 +115,20 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
   }, [progress?.step_index, hasRealProgress]);
 
   return (
-    <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300">
+    <div className="w-full animate-in fade-in slide-in-from-bottom-2 duration-300" role="status" aria-live="polite">
       {/* Thinking stream container - clean minimal design */}
       <div className="flex flex-col gap-2">
         {/* Current thinking step with animated indicator */}
         <div className="flex items-center gap-3">
           {/* Animated spinner */}
           <div className="relative w-4 h-4">
-            <div className="absolute inset-0 rounded-full border-2 border-gray-200" />
-            <div className="absolute inset-0 rounded-full border-2 border-[var(--color-accent)] border-t-transparent animate-spin" />
+            <div className="absolute inset-0 rounded-full border-2 border-border" />
+            <div className="absolute inset-0 rounded-full border-2 border-primary border-t-transparent animate-spin" />
           </div>
 
           {/* Thinking text with fade transition */}
           <span
-            className={`text-sm text-gray-500 transition-opacity duration-200 ${
+            className={`text-sm transition-opacity duration-200 text-muted-foreground ${
               isTransitioning ? 'opacity-0' : 'opacity-100'
             }`}
           >
@@ -148,8 +148,8 @@ const TypingIndicator: React.FC<TypingIndicatorProps> = ({ variant = 'search', p
               key={idx}
               className={`h-1 rounded-full transition-all duration-300 ${
                 idx <= currentStepIndex
-                  ? 'w-4 bg-[var(--color-accent)]'
-                  : 'w-1 bg-gray-200'
+                  ? 'w-4 bg-primary'
+                  : 'w-1 bg-border'
               }`}
             />
           ))}

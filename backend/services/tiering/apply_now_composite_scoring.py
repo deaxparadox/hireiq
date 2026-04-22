@@ -5,8 +5,6 @@ Apply Now composite ranking (0-100).
   role_match 0.40, skills_overlap 0.25, location_match 0.20, freshness 0.15
 
 All 4 components almost always have real data — no null-forcing rule needed.
-market_view, company_fit, logistics, industry_depth are kept as functions but
-used only for UI display signals, not scoring.
 """
 
 from __future__ import annotations
@@ -16,54 +14,41 @@ from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from services.search.ontology_translator import (
-    translate_categories_to_industry,
     translate_profession_to_onet,
     translate_profession_to_pl_categories,
-    translate_user_industry_phrase_to_categories,
 )
 from services.search.job_matching_service import _match_role_with_ontology
 
+from config.search_config import (
+    WEIGHT_ROLE,
+    WEIGHT_SKILLS,
+    WEIGHT_LOCATION,
+    WEIGHT_FRESHNESS,
+    SKILLS_BAND_FULL,
+    SKILLS_BAND_HIGH,
+    SKILLS_BAND_MID,
+    SKILLS_SCORE_FULL,
+    SKILLS_SCORE_HIGH,
+    SKILLS_SCORE_MID,
+    SKILLS_SCORE_ZERO,
+    FRESHNESS_RECENT_DAYS,
+    FRESHNESS_MODERATE_DAYS,
+    FRESHNESS_SCORE_RECENT,
+    FRESHNESS_SCORE_MODERATE,
+    FRESHNESS_SCORE_OLD,
+    SENIORITY_MISALIGNMENT_PENALTY,
+    LOCATION_CONTINENT_MATCH_SCORE,
+    STARTUP_MAX_EMPLOYEES,
+    ENTERPRISE_MIN_EMPLOYEES,
+    ROLE_MATCH_ONET_EXACT,
+    ROLE_MATCH_ONET_FAMILY,
+    ROLE_MATCH_CATEGORY,
+    ROLE_MATCH_TITLE,
+    ROLE_MATCH_SKILLS_BOOST,
+)
+
 logger = logging.getLogger(__name__)
 
-# Active scoring weights (4-component formula)
-WEIGHT_ROLE = 0.40
-WEIGHT_SKILLS = 0.25
-WEIGHT_LOCATION = 0.20
-WEIGHT_FRESHNESS = 0.15
-
-# Retained for reference / UI display signals — not used in composite score
-WEIGHT_MARKET = 0.0
-WEIGHT_CATEGORY = 0.0
-WEIGHT_COMPANY_FIT = 0.0
-WEIGHT_LOGISTICS = 0.0
-WEIGHT_INDUSTRY_DEPTH = 0.0
-
-OPPORTUNITY_LABEL_SCORE: Dict[str, float] = {
-    "sweet_spot": 1.0,
-    "high_leverage": 1.0,
-    "niche": 0.8,
-    "competitive": 0.5,
-    "hot_crowded": 0.5,
-    "tough": 0.3,
-}
-
-_SIZE_TYPE_BANDS: Dict[str, Tuple[int, int]] = {
-    "startup": (1, 80),
-    "scaleup": (50, 800),
-    "mid": (200, 5000),
-    "mid-sized": (200, 5000),
-    "large": (2000, 50000),
-    "enterprise": (5000, 500000),
-}
-
-_COMPANY_TYPE_TO_PREFERENCE: Dict[str, Set[str]] = {
-    "startup": {"privately held", "self-owned"},
-    "scaleup": {"privately held"},
-    "mid": {"privately held", "public company"},
-    "mid-sized": {"privately held", "public company"},
-    "large": {"public company", "privately held"},
-    "enterprise": {"public company"},
-}
 
 _LEVEL_TO_SENIORITY: Dict[str, Set[str]] = {
     "junior": {"intern", "junior", "entry", "entry_level", "non_manager"},
@@ -78,17 +63,6 @@ _LEVEL_TO_SENIORITY: Dict[str, Set[str]] = {
     "c-level": {"c-level", "executive", "vp"},
 }
 
-_TECH_CATEGORIES = {
-    "software_development", "engineering", "data_science", "devops",
-    "information_technology", "cybersecurity", "artificial_intelligence",
-}
-
-_CLIENT_FACING_CATEGORIES = {
-    "sales", "marketing", "customer_service", "business_development",
-    "consulting", "account_management", "public_relations",
-}
-
-
 def _norm_tokens(s: str) -> Set[str]:
     return {t for t in str(s).lower().replace(",", " ").split() if len(t) > 1}
 
@@ -97,56 +71,6 @@ def _onet_family(code: Optional[str]) -> str:
     if not code:
         return ""
     return str(code).strip().split(".")[0].strip()
-
-
-def _market_score_from_label(label: Optional[str]) -> float:
-    if not label:
-        return 0.5
-    return OPPORTUNITY_LABEL_SCORE.get(str(label).strip().lower(), 0.5)
-
-
-def _industry_key_variants(key: str) -> Set[str]:
-    k = str(key).strip().lower()
-    out = {k}
-    if k.endswith("_technology"):
-        out.add(k[: -len("_technology")])
-    if "_" in k:
-        out.add(k.split("_")[0])
-    return out
-
-
-def _lookup_market_opportunity(
-    dominant_industry_key: str,
-    market_view: Any,
-) -> Tuple[float, bool]:
-    if not dominant_industry_key:
-        return 0.5, True
-    if market_view is None or not getattr(market_view, "industries", None):
-        return 0.5, True
-    want = _industry_key_variants(dominant_industry_key)
-    for item in market_view.industries:
-        ik = str(item.industry_key or "").lower()
-        iname = str(item.industry_name or "").lower()
-        if ik in want or want.intersection(_industry_key_variants(ik)):
-            return _market_score_from_label(item.opportunity_label), False
-        if dominant_industry_key.lower() in iname or any(v in iname for v in want if len(v) > 4):
-            return _market_score_from_label(item.opportunity_label), False
-    return 0.5, False
-
-
-def _dominant_industry_from_jobs(matching_jobs: List[Dict[str, Any]]) -> str:
-    all_cats: List[str] = []
-    for job in matching_jobs:
-        for c in job.get("categories") or []:
-            if c:
-                all_cats.append(str(c).strip().lower())
-    if not all_cats:
-        return ""
-    counts: Dict[str, int] = {}
-    for c in all_cats:
-        counts[c] = counts.get(c, 0) + 1
-    top_cat = max(counts.items(), key=lambda kv: kv[1])[0]
-    return translate_categories_to_industry([top_cat])
 
 
 # ── Role match (absorbs seniority penalty) ──────────────────────────
@@ -168,23 +92,23 @@ def _role_match_component_for_job(
     for prefix in user_onet:
         p = _onet_family(prefix)
         if jc and (jc == p or jc.startswith(p) or p.startswith(jc)):
-            best = max(best, 1.0)
+            best = max(best, ROLE_MATCH_ONET_EXACT)
         elif jf and (jf == p or jf.startswith(p) or p.startswith(jf)):
-            best = max(best, 0.8)
+            best = max(best, ROLE_MATCH_ONET_FAMILY)
 
     job_cats = {str(c).strip().lower() for c in (job.get("categories") or []) if c}
-    user_cats = set(translate_profession_to_pl_categories(profession_key or "software_developers"))
+    user_cats = set(translate_profession_to_pl_categories(profession_key)) if profession_key else set()
     if job_cats & user_cats:
-        best = max(best, 0.5)
+        best = max(best, ROLE_MATCH_CATEGORY)
 
     if target_role and job.get("title"):
         if _match_role_with_ontology(target_role, str(job.get("title")), "composite"):
-            best = max(best, 0.3)
+            best = max(best, ROLE_MATCH_TITLE)
 
     # SC-1: prefer extracted_skills (real skills from description) over tags (PL keywords)
     tag_terms = {str(t).strip().lower() for t in (job.get("extracted_skills") or job.get("tags") or []) if t}
     if user_skill_terms and tag_terms and user_skill_terms.intersection(tag_terms):
-        best = min(1.0, best + 0.1)
+        best = min(1.0, best + ROLE_MATCH_SKILLS_BOOST)
 
     return best
 
@@ -224,13 +148,15 @@ def _role_match_component(
 ) -> Tuple[float, bool]:
     if not matching_jobs:
         return 0.5, True
+    if not profession_key and not target_role and not user_skill_terms:
+        return 0.5, True
     scores = [
         _role_match_component_for_job(j, profession_key, target_role, user_skill_terms)
         for j in matching_jobs
     ]
     best = max(scores)
     if career_level and _is_seniority_misaligned(matching_jobs, career_level):
-        best *= 0.6
+        best *= SENIORITY_MISALIGNMENT_PENALTY
     return best, False
 
 
@@ -299,55 +225,11 @@ def _location_match_component(
 
     for continent in ("europe", "asia", "americas", "africa", "oceania"):
         if continent in tl and continent in blob:
-            return 0.4, False
+            return LOCATION_CONTINENT_MATCH_SCORE, False
 
     if blob.strip():
         return 0.2, False
     return 0.5, True
-
-
-# ── Category alignment ──────────────────────────────────────────────
-
-def _category_alignment_component(
-    company: Dict[str, Any],
-    matching_jobs: List[Dict[str, Any]],
-    profession_key: Optional[str],
-    target_industry_phrase: Optional[str],
-    user_skill_terms: Set[str],
-) -> Tuple[float, bool]:
-    user_cats: Set[str] = set()
-    if profession_key:
-        user_cats.update(translate_profession_to_pl_categories(profession_key))
-    user_cats.update(translate_user_industry_phrase_to_categories(target_industry_phrase))
-
-    if not user_cats:
-        return 0.5, True
-
-    job_cats: Set[str] = set()
-    for job in matching_jobs:
-        for c in job.get("categories") or []:
-            job_cats.add(str(c).strip().lower())
-
-    overlap = len(user_cats.intersection(job_cats))
-    if overlap >= 3:
-        base = 1.0
-    elif overlap >= 1:
-        base = 0.6
-    else:
-        base = 0.0
-
-    ind = str(company.get("industry") or "").strip().lower()
-    tip = str(target_industry_phrase or "").strip().lower()
-    if ind and tip and (tip in ind or ind in tip):
-        base = min(1.0, base + 0.1)
-
-    specs = company.get("specialties") or []
-    if user_skill_terms and specs:
-        spec_l = {str(s).strip().lower() for s in specs if s}
-        if user_skill_terms.intersection(spec_l):
-            base = min(1.0, base + 0.1)
-
-    return base, False
 
 
 # ── Freshness ───────────────────────────────────────────────────────
@@ -369,12 +251,12 @@ def _freshness_component(matching_jobs: List[Dict[str, Any]]) -> Tuple[float, bo
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
             age = now - dt
-            if age <= timedelta(days=2):
-                best = max(best, 1.0)
-            elif age <= timedelta(days=7):
-                best = max(best, 0.7)
+            if age <= timedelta(days=FRESHNESS_RECENT_DAYS):
+                best = max(best, FRESHNESS_SCORE_RECENT)
+            elif age <= timedelta(days=FRESHNESS_MODERATE_DAYS):
+                best = max(best, FRESHNESS_SCORE_MODERATE)
             else:
-                best = max(best, 0.4)
+                best = max(best, FRESHNESS_SCORE_OLD)
         except (ValueError, TypeError):
             continue
     if not any_ts:
@@ -386,215 +268,23 @@ def _freshness_component(matching_jobs: List[Dict[str, Any]]) -> Tuple[float, bo
 
 # ── Company fit (absorbs size + assessment + credibility) ───────────
 
-def _company_fit_component(
-    company: Dict[str, Any],
-    user_profile: Dict[str, Any],
-    assessment_data: Optional[Dict[str, Any]],
-    matching_jobs: List[Dict[str, Any]],
-) -> Tuple[float, bool]:
-    signals: List[float] = []
-
-    # Size alignment: reuse _SIZE_TYPE_BANDS logic
-    target_company_type = user_profile.get("target_company_type")
-    if target_company_type:
-        t = str(target_company_type).strip().lower()
-        band = None
-        for key, b in _SIZE_TYPE_BANDS.items():
-            if key in t:
-                band = b
-                break
-        if band:
-            cmin = company.get("employees_min")
-            cmax = company.get("employees_max")
-            try:
-                emin = int(cmin) if cmin is not None else None
-                emax = int(cmax) if cmax is not None else None
-            except (TypeError, ValueError):
-                emin, emax = None, None
-            if emin is not None or emax is not None:
-                lo, hi = band
-                c_lo = emin if emin is not None else emax or 0
-                c_hi = emax if emax is not None else emin or c_lo
-                if not (c_hi < lo or c_lo > hi):
-                    signals.append(1.0)  # was +5
-                else:
-                    signals.append(0.0)
-            else:
-                # Fallback: company_type string match
-                company_type = str(company.get("company_type") or "").strip().lower()
-                matched = False
-                if company_type:
-                    for key, valid_types in _COMPANY_TYPE_TO_PREFERENCE.items():
-                        if key in t and company_type in valid_types:
-                            signals.append(0.6)  # was +3
-                            matched = True
-                            break
-                if not matched:
-                    signals.append(0.0)
-
-    # Assessment bonus
-    if assessment_data and matching_jobs:
-        all_cats: Set[str] = set()
-        for job in matching_jobs:
-            for c in job.get("categories") or []:
-                if c:
-                    all_cats.add(str(c).strip().lower())
-
-        assessment_score = 0.0
-        tech_depth = assessment_data.get("technical_depth")
-        if tech_depth is not None:
-            try:
-                if float(tech_depth) >= 0.75 and all_cats.intersection(_TECH_CATEGORIES):
-                    assessment_score += 0.5  # was +3
-            except (TypeError, ValueError):
-                pass
-        comm_clarity = assessment_data.get("communication_clarity")
-        if comm_clarity is not None:
-            try:
-                if float(comm_clarity) >= 0.75 and all_cats.intersection(_CLIENT_FACING_CATEGORIES):
-                    assessment_score += 0.5  # was +3
-            except (TypeError, ValueError):
-                pass
-        if assessment_score > 0:
-            signals.append(min(1.0, assessment_score))
-
-    # Credibility threshold (now included in final score)
-    if assessment_data:
-        cred = assessment_data.get("overall_credibility")
-        if cred is not None:
-            try:
-                if float(cred) >= 0.85:
-                    signals.append(1.0)  # was +5
-                else:
-                    signals.append(0.0)
-            except (TypeError, ValueError):
-                pass
-
-    if not signals:
-        return 0.5, True
-    return sum(signals) / len(signals), False
-
-
-# ── Logistics match (absorbs remote + salary) ──────────────────────
-
-def _logistics_match_component(
-    matching_jobs: List[Dict[str, Any]],
-    user_profile: Dict[str, Any],
-) -> Tuple[float, bool]:
-    signals: List[float] = []
-
-    # Remote preference — profile stores this under multiple field names depending on
-    # whether it came from voicebot (work_arrangement/work_env_type) or direct save.
-    remote_preference = (
-        user_profile.get("remote_preference")
-        or user_profile.get("work_arrangement")
-        or user_profile.get("work_env_type")
-    )
-    if remote_preference and matching_jobs:
-        pref = str(remote_preference).strip().lower()
-        if pref in ("remote", "hybrid", "onsite", "flexible"):
-            aligned = 0
-            conflicting = 0
-            total_with_data = 0
-            for job in matching_jobs:
-                emp_type = str(job.get("employment_type") or "").lower()
-                job_location = str(job.get("location") or "").lower()
-                is_remote = any(
-                    kw in emp_type or kw in job_location
-                    for kw in ("remote", "wfh", "work from home", "anywhere")
-                )
-                is_onsite = any(
-                    kw in emp_type
-                    for kw in ("onsite", "on-site", "in-office", "office")
-                )
-                is_hybrid = "hybrid" in emp_type or "hybrid" in job_location
-                if not (is_remote or is_onsite or is_hybrid):
-                    continue
-                total_with_data += 1
-                if pref == "remote":
-                    if is_remote:
-                        aligned += 1
-                    elif is_onsite:
-                        conflicting += 1
-                elif pref == "onsite":
-                    if is_onsite or is_hybrid:
-                        aligned += 1
-                elif pref == "hybrid":
-                    if is_hybrid or is_remote:
-                        aligned += 1
-                    elif is_onsite:
-                        conflicting += 1
-                elif pref == "flexible":
-                    aligned += 1
-            if total_with_data > 0:
-                if aligned > 0:
-                    signals.append(1.0)  # was +3
-                elif conflicting == total_with_data:
-                    signals.append(0.0)  # was -3
-                else:
-                    signals.append(0.5)
-
-    # Salary match
-    raw_min_salary = user_profile.get("min_salary_fulltime")
-    min_sal = None
-    if raw_min_salary is not None and raw_min_salary != "":
-        try:
-            v = int(raw_min_salary)
-            if v > 0:
-                min_sal = v
-        except (TypeError, ValueError):
-            pass
-    if min_sal and matching_jobs:
-        salary_matched = False
-        for job in matching_jobs:
-            job_max = job.get("salary_max_usd") or job.get("salary_max")
-            try:
-                jmax = int(job_max) if job_max is not None else None
-            except (TypeError, ValueError):
-                continue
-            if jmax is None:
-                continue
-            time_unit = str(job.get("salary_time_unit") or "").lower()
-            if time_unit in ("monthly", "month", "per_month"):
-                jmax *= 12
-            if jmax >= min_sal:
-                salary_matched = True
-                break
-        signals.append(1.0 if salary_matched else 0.0)
-
-    if not signals:
-        return 0.5, True
-    return sum(signals) / len(signals), False
-
-
-# ── Industry depth (reads pre-computed graph_score) ────────────────
-
-def _industry_depth_component(company: Dict[str, Any]) -> Tuple[float, bool]:
-    gs = company.get("graph_score")
-    if gs is None:
-        return 0.5, True
-    try:
-        val = float(gs)
-        return max(0.0, min(1.0, val)), False
-    except (TypeError, ValueError):
-        return 0.5, True
-
-
 # ── Skills overlap ─────────────────────────────────────────────────
 
 def _skills_overlap_component(
     matching_jobs: List[Dict[str, Any]],
     user_skill_terms: Set[str],
-) -> Tuple[float, bool]:
+) -> Tuple[float, bool, Set[str]]:
     """User skills ∩ job extracted_skills (falls back to tags).
 
-    Returns (0.5, True) when no skill data exists on any job — treated as
+    Returns (0.5, True, set()) when no skill data exists on any job — treated as
     neutral rather than penalising companies that simply haven't been enriched.
+    Third return value = union of matched skill names across all jobs.
     """
     if not matching_jobs or not user_skill_terms:
-        return 0.5, True
+        return 0.5, True, set()
     best = 0
     any_data = False
+    all_matched: Set[str] = set()
     for job in matching_jobs:
         skills = {
             str(s).strip().lower()
@@ -603,16 +293,18 @@ def _skills_overlap_component(
         }
         if skills:
             any_data = True
-            best = max(best, len(user_skill_terms & skills))
+            overlap = user_skill_terms & skills
+            all_matched |= overlap
+            best = max(best, len(overlap))
     if not any_data:
-        return 0.5, True
-    if best >= 5:
-        return 1.0, False
-    if best >= 3:
-        return 0.8, False
-    if best >= 1:
-        return 0.5, False
-    return 0.2, False
+        return 0.5, True, set()
+    if best >= SKILLS_BAND_FULL:
+        return SKILLS_SCORE_FULL, False, all_matched
+    if best >= SKILLS_BAND_HIGH:
+        return SKILLS_SCORE_HIGH, False, all_matched
+    if best >= SKILLS_BAND_MID:
+        return SKILLS_SCORE_MID, False, all_matched
+    return SKILLS_SCORE_ZERO, False, all_matched
 
 
 # ── Deal breaker ────────────────────────────────────────────────────
@@ -661,7 +353,7 @@ def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool
             # Check 3: Small employee count as startup signal
             if employees_max is not None:
                 try:
-                    if int(employees_max) < 50:
+                    if int(employees_max) < STARTUP_MAX_EMPLOYEES:
                         return True
                 except (TypeError, ValueError):
                     pass
@@ -675,7 +367,7 @@ def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool
             # Check 2: Large employee count as enterprise signal
             if employees_min is not None:
                 try:
-                    if int(employees_min) > 5000:
+                    if int(employees_min) > ENTERPRISE_MIN_EMPLOYEES:
                         return True
                 except (TypeError, ValueError):
                     pass
@@ -760,7 +452,7 @@ def compute_apply_now_composite_score(
     r_score, r_null = _role_match_component(
         matching_jobs, profession_key, target_role, user_skill_terms, career_level
     )
-    sk_score, sk_null = _skills_overlap_component(matching_jobs, user_skill_terms)
+    sk_score, sk_null, matched_skill_set = _skills_overlap_component(matching_jobs, user_skill_terms)
 
     l_score, l_null = _location_match_component(
         company, matching_jobs, str(target_location), remote_preference
@@ -777,19 +469,24 @@ def compute_apply_now_composite_score(
         "freshness": f_score,
     }
 
-    weights_dict = {
-        "role": WEIGHT_ROLE,
-        "skills": WEIGHT_SKILLS,
-        "location": WEIGHT_LOCATION,
-        "freshness": WEIGHT_FRESHNESS,
-    }
+    # Redistribute null component weights to non-null components proportionally.
+    # Without redistribution, null components (scored 0.5) drag scores toward 50.
+    _scored = [
+        ("role", WEIGHT_ROLE, r_score, r_null),
+        ("skills", WEIGHT_SKILLS, sk_score, sk_null),
+        ("location", WEIGHT_LOCATION, l_score, l_null),
+        ("freshness", WEIGHT_FRESHNESS, f_score, f_null),
+    ]
+    active = [(name, w, s) for name, w, s, is_null in _scored if not is_null]
 
-    raw = (
-        WEIGHT_ROLE * r_score
-        + WEIGHT_SKILLS * sk_score
-        + WEIGHT_LOCATION * l_score
-        + WEIGHT_FRESHNESS * f_score
-    )
+    if active:
+        total_active_weight = sum(w for _, w, _ in active)
+        raw = sum((w / total_active_weight) * s for _, w, s in active)
+        weights_dict = {name: round(w / total_active_weight, 4) for name, w, _ in active}
+    else:
+        raw = 0.5  # all null → neutral
+        weights_dict = {}
+
     final = max(0, min(100, int(round(raw * 100))))
 
     # CI-2: Apply preference-based adjustments (M0b Sprint)
@@ -838,5 +535,6 @@ def compute_apply_now_composite_score(
         "weights": weights_dict,
         "preference_penalty_applied": preference_penalty_applied,
         "preference_penalty_reason": preference_penalty_reason,
+        "matched_skills": sorted(matched_skill_set)[:6],
     }
     return final, breakdown

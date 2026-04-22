@@ -38,6 +38,7 @@ from livekit.agents import AgentServer, AgentSession, room_io
 from livekit.plugins import openai, noise_cancellation
 from openai.types.beta.realtime.session import InputAudioTranscription, TurnDetection
 
+from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
 from agents.agent_tools import AkiraAgent
 from agents.prompts import build_prompt
@@ -76,9 +77,9 @@ VOICE = os.getenv("AKIRA_VOICE", "shimmer").lower()
 #     800ms gives natural pauses room to breathe ("So... I'm thinking...").
 #   PREFIX: how much pre-speech audio to send. 500ms helps the model hear
 #     the start of words that begin softly.
-VAD_THRESHOLD = float(os.getenv("AKIRA_VAD_THRESHOLD", "0.7"))
-VAD_PREFIX_PADDING_MS = int(os.getenv("AKIRA_VAD_PREFIX_MS", "500"))
-VAD_SILENCE_DURATION_MS = int(os.getenv("AKIRA_VAD_SILENCE_MS", "800"))
+VAD_THRESHOLD = settings.AKIRA_VAD_THRESHOLD
+VAD_PREFIX_PADDING_MS = settings.AKIRA_VAD_PREFIX_MS
+VAD_SILENCE_DURATION_MS = settings.AKIRA_VAD_SILENCE_MS
 
 SESSION_TIMEOUT_SECONDS = 15 * 60      # 15 min hard cap
 IDLE_AFTER_SAVE_TIMEOUT = 60            # disconnect 60s after profile save

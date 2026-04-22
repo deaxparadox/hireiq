@@ -8,7 +8,9 @@ import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
 import IndustryFitBadge, { type IndustryFitBadgeInput } from './IndustryFitBadge';
 import StatusDropdown from './StatusDropdown';
+import IntentGradeBadge from '@/components/signals/IntentGradeBadge';
 import { deriveIndustryDisplay } from './industryTranslator';
+import { Button } from '@/components/ui/button';
 
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
@@ -76,6 +78,7 @@ export default function OpportunityCardHeader({
       tier_reason: company.tier_reason,              // Tooltip: "1 job using Python, Node.js"
       role_match_job_count: company.role_match_job_count,   // Tier A: "15 role matches"
       skills_match_job_count: company.skills_match_job_count, // Tier B: "1 skill match"
+      tier_c_fallback: company.tier_c_fallback,
     };
 
     // Check if we have tier data
@@ -126,6 +129,19 @@ export default function OpportunityCardHeader({
         );
       }
 
+      // HS-2: Intent grade badge (only for A/B/C — D/F hidden)
+      if (company.intent_grade) {
+        tags.push(
+          <IntentGradeBadge
+            key="intent-grade"
+            grade={company.intent_grade}
+            score={company.intent_score}
+            signals={company.intent_signals}
+            size="xs"
+          />
+        );
+      }
+
     }
     return tags;
   };
@@ -156,13 +172,13 @@ export default function OpportunityCardHeader({
     <div className={`flex items-start ${compact ? 'gap-2' : 'gap-3'}`}>
       {/* Avatar/Icon */}
       <div
-        className={`flex-shrink-0 rounded-lg bg-gray-50 border border-gray-200 flex items-center justify-center ${
+        className={`flex-shrink-0 rounded-lg flex items-center justify-center bg-background border border-border ${
           compact ? 'w-9 h-9' : 'w-10 h-10'
         }`}
       >
         {isCompany ? (
           <span
-            className={`font-bold text-gray-500 font-card ${compact ? 'text-base' : 'text-lg'}`}
+            className={`font-bold font-card text-muted-foreground ${compact ? 'text-base' : 'text-lg'}`}
           >
             {getCompanyInitial()}
           </span>
@@ -175,7 +191,7 @@ export default function OpportunityCardHeader({
       <div className={`flex-1 min-w-0 ${compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
         {/* Name and meta - compact */}
         <p
-          className={`font-bold text-gray-900 truncate leading-tight mb-0.5 font-card ${
+          className={`font-bold truncate leading-tight mb-0.5 font-card text-foreground ${
             compact ? 'text-[15px]' : 'text-lg'
           }`}
         >
@@ -184,19 +200,19 @@ export default function OpportunityCardHeader({
 
         {/* Meta row - industry and location stacked for better readability */}
         <div
-          className={`flex flex-col gap-0.5 text-gray-600 mb-1.5 ${
+          className={`flex flex-col gap-0.5 mb-1.5 text-secondary-foreground ${
             compact ? 'text-[11px]' : 'text-xs'
           }`}
         >
           {isCompany && company ? (
             <>
               <span className="inline-flex items-center gap-1">
-                <Briefcase className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                <Briefcase className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
                 <span className="truncate">{deriveIndustryDisplay(company.industry, company.categories)}</span>
               </span>
               {getDisplayLocation() && (
                 <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                  <MapPin className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
                   <span className="truncate">{getDisplayLocation()}</span>
                 </span>
               )}
@@ -239,15 +255,17 @@ export default function OpportunityCardHeader({
           // Show disabled heart with tooltip for Tier C companies
           return (
             <div className="relative group flex-shrink-0">
-              <button
+              <Button
+                variant="ghost"
+                size="icon"
                 disabled
                 aria-label="Save available for verified companies"
-                className="p-2 rounded-lg bg-gray-50 text-gray-300 cursor-not-allowed"
+                className="p-2 rounded-lg cursor-not-allowed bg-background text-border h-auto w-auto [&_svg]:size-auto"
               >
                 <Heart className="w-4 h-4" />
-              </button>
+              </Button>
               {/* Tooltip */}
-              <div className="absolute right-0 top-full mt-1 px-2 py-1 bg-gray-800 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
+              <div className="absolute right-0 top-full mt-1 px-2 py-1 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none bg-foreground">
                 Save available for verified companies
               </div>
             </div>
@@ -256,17 +274,19 @@ export default function OpportunityCardHeader({
 
         // Show normal save button for verified companies (Tier A/B)
         return (
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={handleSave}
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 p-2 rounded-lg transition-all duration-200 cursor-pointer
+              flex-shrink-0 p-2 rounded-lg cursor-pointer h-auto w-auto [&_svg]:size-auto
               ${isSaving
-                ? 'bg-gray-100 text-gray-400 cursor-wait'
+                ? 'bg-border-light text-muted-foreground cursor-wait'
                 : isSaved
                 ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
-                : 'bg-gray-50 text-gray-400 hover:bg-gray-100 hover:text-rose-500'
+                : 'bg-background text-muted-foreground hover:bg-border-light hover:text-rose-500'
               }
             `}
           >
@@ -275,7 +295,7 @@ export default function OpportunityCardHeader({
             ) : (
               <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
             )}
-          </button>
+          </Button>
         );
       })()}
     </div>

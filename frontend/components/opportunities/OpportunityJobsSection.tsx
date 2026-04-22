@@ -6,6 +6,7 @@
 import React from 'react';
 import { Briefcase, ChevronDown, ChevronUp, Loader2, Users, Bell } from 'lucide-react';
 import InlineJobCard, { InlineJob } from '../dashboard/InlineJobCard';
+import { Button } from '@/components/ui/button';
 
 export interface OpportunityJobsSectionProps {
   companyName: string;
@@ -70,20 +71,21 @@ export default function OpportunityJobsSection({
 
   return (
     <div
-      className={`shrink-0 border-t border-gray-100 ${compact ? 'mt-1.5 pt-2.5' : 'mt-3 pt-4'}`}
+      className={`shrink-0 border-t border-border-light ${compact ? 'mt-1.5 pt-2.5' : 'mt-3 pt-4'}`}
       aria-label={tierViewJobsDisabled ? `${companyName}: ${blockedHint}` : undefined}
     >
       {/* Jobs Header - Always visible */}
-      <button
+      <Button
+        variant="ghost"
         type="button"
         onClick={handleToggle}
-        className={`group flex w-full items-center justify-between text-left focus:outline-none ${
+        className={`group flex w-full items-center justify-between text-left focus:outline-none focus:ring-2 focus:ring-ring h-auto p-0 hover:bg-transparent [&_svg]:size-auto ${
           compact ? 'min-h-[52px]' : 'min-h-[56px]'
         }`}
       >
         <div className="flex min-w-0 items-center gap-2">
           <div
-            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-subtle)]/50 text-[var(--color-accent)] ${
+            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-accent/50 text-primary ${
               compact ? 'scale-90' : ''
             }`}
           >
@@ -91,12 +93,12 @@ export default function OpportunityJobsSection({
           </div>
           <div className="flex min-w-0 flex-col justify-center">
             <span
-              className={`font-bold uppercase tracking-wider text-[var(--color-accent)] font-card ${compact ? 'text-[9px]' : 'text-[10px]'}`}
+              className={`font-bold uppercase tracking-wider text-primary font-card ${compact ? 'text-[9px]' : 'text-[10px]'}`}
             >
               Job Matches
             </span>
             <span
-              className={`line-clamp-2 font-semibold leading-snug text-gray-500 ${
+              className={`line-clamp-2 font-semibold leading-snug text-muted-foreground ${
                 compact ? 'mt-0.5 min-h-[2.75rem] text-[11px]' : 'mt-1 min-h-[3rem] text-[12px]'
               }`}
             >
@@ -113,18 +115,18 @@ export default function OpportunityJobsSection({
 
         <div className="flex h-7 w-7 shrink-0 items-center justify-center">
           {!tierViewJobsDisabled && jobsLoading ? (
-            <Loader2 className="h-4 w-4 text-[var(--color-accent)] animate-spin opacity-50" />
+            <Loader2 className="h-4 w-4 text-primary animate-spin opacity-50" />
           ) : (
-            <div className={`rounded-full p-1 group-hover:bg-gray-50 transition-colors ${isExpanded ? 'bg-gray-50' : ''}`}>
+            <div className={`rounded-full p-1 group-hover:bg-background transition-colors ${isExpanded ? 'bg-background' : ''}`}>
               {isExpanded ? (
-                <ChevronUp className="h-3.5 w-3.5 text-gray-400" />
+                <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
               ) : (
-                <ChevronDown className="h-3.5 w-3.5 text-gray-400" />
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
               )}
             </div>
           )}
         </div>
-      </button>
+      </Button>
 
       {/* Expanded: Tier C = message + CTAs; else jobs list / empty state */}
       {isExpanded && (
@@ -132,86 +134,83 @@ export default function OpportunityJobsSection({
           {tierViewJobsDisabled ? (
             <div className="space-y-3 pl-8">
               <p
-                className={`leading-relaxed text-gray-500 font-medium font-card ${compact ? 'text-[11px]' : 'text-[12px]'}`}
+                className={`leading-relaxed font-medium font-card text-muted-foreground ${compact ? 'text-[11px]' : 'text-[12px]'}`}
               >
                 {blockedHint}
               </p>
               {(onConnectAnyway || onSaveForAlerts) && (
                 <div className="grid grid-cols-2 gap-2 mt-1">
                   {onConnectAnyway && (
-                    <button
+                    <Button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg font-bold text-white transition-all shadow-sm hover:opacity-90 active:scale-95 sm:min-h-[44px] font-card ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full font-bold text-white shadow-sm hover:opacity-90 active:scale-95 sm:min-h-[44px] font-card bg-primary h-auto [&_svg]:size-auto ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
-                      style={{ backgroundColor: 'var(--color-accent)' }}
                     >
                       <Users className="h-3.5 w-3.5 shrink-0 opacity-90" aria-hidden />
                       <span className="truncate leading-tight uppercase tracking-wider">Connect</span>
-                    </button>
+                    </Button>
                   )}
                   {onSaveForAlerts && (
-                    <button
+                    <Button
+                      variant="outline"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border font-bold transition-all shadow-sm hover:bg-gray-50 active:scale-95 sm:min-h-[44px] font-card ${
+                      className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border font-bold shadow-sm hover:bg-background active:scale-95 sm:min-h-[44px] font-card border-landing-border text-landing-text bg-card h-auto [&_svg]:size-auto ${
                         compact ? 'px-2 py-2 text-[10px]' : 'px-3 py-2.5 text-[11px]'
                       }`}
-                      style={{
-                        borderColor: 'var(--landing-border)',
-                        color: 'var(--landing-text)',
-                        backgroundColor: 'var(--color-card)',
-                      }}
                     >
                       <Bell className="h-3.5 w-3.5 shrink-0 opacity-80" aria-hidden />
                       <span className="truncate leading-tight uppercase tracking-wider">Alert Me</span>
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}
             </div>
           ) : jobsLoading ? (
-            <div className="flex items-center justify-start py-4 pl-8 text-gray-500">
+            <div className="flex items-center justify-start py-4 pl-8 text-muted-foreground">
               <Loader2 className="w-4 h-4 animate-spin mr-2" />
               <span className="text-sm">Loading jobs...</span>
             </div>
           ) : jobCount === 0 ? (
             <div className="text-left py-4 pl-8">
-              <p className="text-sm text-gray-500 mb-3">No matching jobs found right now</p>
+              <p className="text-sm mb-3 text-muted-foreground">No matching jobs found right now</p>
               {(onConnectAnyway || onSaveForAlerts) && (
                 <div className="flex items-center justify-start gap-2">
                   {onConnectAnyway && (
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onConnectAnyway();
                       }}
-                      className="text-xs cursor-pointer bg-[var(--color-accent-light)] text-[var(--color-accent)] px-3 py-1.5 rounded-md hover:bg-[var(--color-accent-subtle)] transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer bg-primary-light text-primary px-3 py-1.5 rounded-md hover:bg-accent font-medium flex items-center gap-1 h-auto [&_svg]:size-auto"
                     >
-                      <Users className="w-3 h-3" />
+                      <Users className="w-4 h-4" />
                       Connect Anyway
-                    </button>
+                    </Button>
                   )}
                   {onSaveForAlerts && (
-                    <button
+                    <Button
+                      variant="ghost"
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSaveForAlerts();
                       }}
-                      className="text-xs cursor-pointer bg-gray-100 text-gray-700 px-3 py-1.5 rounded-md hover:bg-gray-200 transition-colors font-medium flex items-center gap-1"
+                      className="text-xs cursor-pointer px-3 py-1.5 rounded-md font-medium flex items-center gap-1 bg-border-light text-secondary-foreground h-auto [&_svg]:size-auto"
                     >
-                      <Bell className="w-3 h-3" />
+                      <Bell className="w-4 h-4" />
                       Alert Me
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

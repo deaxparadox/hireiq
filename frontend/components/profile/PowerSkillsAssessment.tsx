@@ -2,7 +2,8 @@
 // Quick assessment to determine power skills through scenario-based questions
 
 import React, { useState } from 'react';
-import { ArrowLeftIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // No longer persisted to profile (soft skills removed in 012 schema); assessment still runs for display
 interface PowerSkillsAssessmentProps {
@@ -316,16 +317,16 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-lg font-semibold text-[var(--color-text-primary)]">Power Skills Assessment</h2>
-          <span className="text-sm text-[var(--color-text-muted)]">
+          <h2 className="text-lg font-semibold text-foreground">Power Skills Assessment</h2>
+          <span className="text-sm text-muted-foreground">
             Question {currentQuestion + 1} of {totalQuestions}
           </span>
         </div>
 
         {/* Progress bar */}
-        <div className="w-full h-2 bg-[var(--color-border)] rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-border rounded-full overflow-hidden">
           <div
-            className="h-full bg-[var(--color-accent)] transition-all duration-300"
+            className="h-full bg-primary transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -333,61 +334,65 @@ const PowerSkillsAssessment: React.FC<PowerSkillsAssessmentProps> = ({ onComplet
 
       {/* Question */}
       <div className="flex-1">
-        <p className="text-base text-[var(--color-text-secondary)] mb-6">{question.question}</p>
+        <p className="text-base text-secondary-foreground mb-6">{question.question}</p>
 
         <div className="space-y-3">
           {question.options.map((option) => (
-            <button
+            <Button
               key={option.value}
+              variant="outline"
               onClick={() => handleAnswer(option.value)}
-              className={`w-full text-left px-4 py-3 rounded-lg border-2 transition-all duration-200 ${
+              className={`w-full text-left justify-start px-4 py-3 rounded-lg border-2 h-auto cursor-pointer ${
                 answers[question.id] === option.value
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)] text-[var(--color-accent)]'
-                  : 'border-[var(--color-border)] hover:border-[var(--color-accent-light)] hover:bg-[var(--color-background)]'
+                  ? 'border-primary bg-accent text-primary'
+                  : 'border-border hover:border-primary-light hover:bg-background'
               }`}
             >
               <span className="text-sm">{option.label}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between mt-8 pt-4 border-t border-[var(--color-border)]">
-        <button
+      <div className="flex items-center justify-between mt-8 pt-4 border-t border-border">
+        <Button
+          variant="ghost"
           onClick={onCancel}
-          className="px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
->
+          className="px-4 py-2 text-sm text-secondary-foreground hover:text-foreground h-auto"
+        >
           Cancel
-        </button>
+        </Button>
 
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="ghost"
             onClick={handlePrevious}
             disabled={currentQuestion === 0}
-            className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1 px-4 py-2 text-sm text-secondary-foreground hover:text-foreground h-auto [&_svg]:size-auto"
           >
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeft className="w-4 h-4" />
             Previous
-          </button>
+          </Button>
 
           {isLastQuestion ? (
-            <button
+            <Button
               onClick={handleComplete}
               disabled={!allAnswered}
-              className="px-6 py-2 bg-[var(--color-accent)] text-white rounded-lg text-sm font-medium hover:bg-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover h-auto"
             >
               Complete
-            </button>
+            </Button>
           ) : (
-            <button
+            <Button
+              variant="ghost"
               onClick={handleNext}
               disabled={!currentAnswered}
-              className="flex items-center gap-1 px-4 py-2 text-sm text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-1 px-4 py-2 text-sm text-primary hover:text-primary-hover h-auto [&_svg]:size-auto"
             >
               Next
-              <ArrowRightIcon className="w-4 h-4" />
-            </button>
+              <ArrowRight className="w-4 h-4" />
+            </Button>
           )}
         </div>
       </div>

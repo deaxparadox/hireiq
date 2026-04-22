@@ -1,0 +1,519 @@
+"""
+Layer 1 Normalizer — single entry point for search context assembly.
+
+Absorbs:
+- gather_search_context()       (context.py)
+- build_search_parameters()     (context.py)
+- resolve_target_role()         (context.py)
+- build_soft_preferences()      (context.py)
+- Profile fallback merge        (core_search_service.py STEP 2.5)
+- KG transferable industries    (core_search_service.py STEP 2.55)
+- Industry hierarchy expansion  (core_search_service.py STEP 2.6)
+- Raw user term extraction      (_apply_post_processing)
+"""
+
+import logging
+from typing import Any, Dict, List, Literal, Optional, Set
+
+from services.search.normalized_context import (
+    FieldSource,
+    NormalizedContext,
+    TaggedField,
+    _tagged,
+)
+
+logger = logging.getLogger(__name__)
+
+# Profile key -> filter key for soft preferences
+_SOFT_PREFERENCE_MAPPINGS = {
+    "target_industry": "industry",
+    "target_location": "location",
+    "target_company_type": "company_type",
+    "visa_sponsorship_required": "visa_sponsorship",
+    "min_salary_fulltime": "min_salary",
+    "working_language_pref": "working_language",
+}
+
+
+# ── helpers ──────────────────────────────────────────────────────
+
+
+def _get_raw_input(nm: Dict, field_name: str) -> Optional[str]:
+    fr = nm.get("field_results", {})
+    r = fr.get(field_name, {})
+    return r.get("raw_input") if isinstance(r, dict) else None
+
+
+def _extract_raw_user_term(
+    nm: Dict,
+    raw_extractions: Optional[List] = None,
+) -> Optional[str]:
+    if raw_extractions and isinstance(raw_extractions, list):
+        for raw in raw_extractions:
+            if isinstance(raw, dict):
+                fh = raw.get("field_hint", "")
+                th = raw.get("type_hint", "")
+                if "industry" in fh.lower() or th == "industry":
+                    term = raw.get("term")
+                    if term:
+                        return term
+    fr = nm.get("field_results", {})
+    ind = fr.get("target_industry", {})
+    if isinstance(ind, dict):
+        return ind.get("raw_input")
+    return None
+
+
+def _source_for(
+    field_name: str,
+    explicit_fields: Set[str],
+    mode: str = "chat",
+) -> FieldSource:
+    if field_name in explicit_fields:
+        return FieldSource.EXPLICIT
+    return FieldSource.PROFILE
+
+
+# ── field resolvers ──────────────────────────────────────────────
+
+
+def _resolve_industry(
+    nf: Dict, ef: Dict, nm: Dict,
+    profile: Dict, mode: str,
+    explicit_fields: Set[str],
+    profile_fallback_fields: List[str],
+    thread_id: str,
+) -> TaggedField:
+    gated = (
+        nm.get("field_results", {})
+        .get("target_industry", {})
+        .get("ontology_gated", False)
+    )
+
+    if nf.get("target_industry"):
+        return _tagged(
+            nf["target_industry"],
+            _source_for("target_industry", explicit_fields, mode),
+        )
+
+    if not gated and ef.get("target_industry"):
+        return _tagged(
+            ef["target_industry"],
+            _source_for("target_industry", explicit_fields, mode),
+        )
+
+    if nf.get("education"):
+        return _tagged(nf["education"], FieldSource.INFERRED)
+
+    if profile.get("target_industry"):
+        profile_fallback_fields.append("industry")
+        return _tagged(profile["target_industry"], FieldSource.PROFILE)
+
+    return TaggedField()
+
+
+def _resolve_role(
+    nf: Dict, ef: Dict,
+    profile: Dict, mode: str,
+    explicit_fields: Set[str],
+    profile_fallback_fields: List[str],
+    thread_id: str,
+) -> TaggedField:
+    if nf.get("target_role"):
+        return _tagged(nf["target_role"], _source_for("target_role", explicit_fields, mode))
+    if ef.get("target_role"):
+        return _tagged(ef["target_role"], _source_for("target_role", explicit_fields, mode))
+
+    if nf.get("current_role"):
+        return _tagged(nf["current_role"], _source_for("current_role", explicit_fields, mode))
+    if ef.get("current_role"):
+        return _tagged(ef["current_role"], _source_for("current_role", explicit_fields, mode))
+
+    if profile:
+        role = profile.get("target_role") or profile.get("current_role")
+        if role:
+            profile_fallback_fields.append("role")
+            logger.info("[%s] ROLE FALLBACK: %s", thread_id, role)
+            return _tagged(role, FieldSource.PROFILE)
+
+    return TaggedField()
+
+
+def _resolve_location(
+    nf: Dict, ef: Dict,
+    profile: Dict, mode: str,
+    explicit_fields: Set[str],
+    profile_fallback_fields: List[str],
+    thread_id: str,
+) -> TaggedField:
+    if nf.get("location"):
+        return _tagged(nf["location"], _source_for("location", explicit_fields, mode))
+    if ef.get("location"):
+        return _tagged(ef["location"], _source_for("location", explicit_fields, mode))
+
+    if profile.get("target_location"):
+        profile_fallback_fields.append("location")
+        logger.info("[%s] LOCATION FALLBACK: %s", thread_id, profile["target_location"])
+        return _tagged(profile["target_location"], FieldSource.PROFILE)
+
+    return TaggedField()
+
+
+def _resolve_skills(
+    nf: Dict, ef: Dict,
+    profile: Dict,
+    explicit_fields: Set[str],
+    mode: str,
+    profile_fallback_fields: List[str],
+) -> TaggedField:
+    skills = nf.get("skills") or ef.get("skills")
+    if skills:
+        return _tagged(skills, _source_for("skills", explicit_fields, mode))
+    profile_skills = profile.get("resume_skills") or []
+    if profile_skills:
+        profile_fallback_fields.append("skills")
+        return _tagged(profile_skills, FieldSource.PROFILE)
+    return TaggedField()
+
+
+def _build_soft_preferences(
+    hard_filter_keys: Set[str],
+    profile: Dict,
+) -> Dict[str, Any]:
+    soft: Dict[str, Any] = {}
+    for profile_key, filter_key in _SOFT_PREFERENCE_MAPPINGS.items():
+        if filter_key not in hard_filter_keys and profile.get(profile_key):
+            soft[filter_key] = profile[profile_key]
+    return soft
+
+
+def _extract_cross_industry_enrichments(
+    nf: Dict, ef: Dict, nm: Dict, thread_id: str,
+) -> Dict[str, Any]:
+    has_explicit_target = (
+        ef.get("target_industry") is not None
+        or nf.get("target_industry") is not None
+    )
+    if has_explicit_target:
+        target = ef.get("target_industry") or nf.get("target_industry")
+        return {"skip_reason": "explicit_target_industry", "explicit_target": target}
+
+    enrichments: Dict[str, Any] = {
+        "industries_to_search": [],
+        "primary_industries": [],
+        "secondary_industries": [],
+        "source_fields": [],
+    }
+    field_results = nm.get("field_results", {})
+    for field_name in ("current_role", "education"):
+        fr = field_results.get(field_name, {})
+        fe = fr.get("enrichments", {}) if isinstance(fr, dict) else {}
+        if not isinstance(fe, dict):
+            continue
+        its = fe.get("industries_to_search", [])
+        if its:
+            enrichments["industries_to_search"].extend(its)
+            enrichments["source_fields"].append(field_name)
+        enrichments["primary_industries"].extend(fe.get("primary_industries", []))
+        enrichments["secondary_industries"].extend(fe.get("secondary_industries", []))
+
+    for key in ("industries_to_search", "primary_industries", "secondary_industries"):
+        enrichments[key] = list(dict.fromkeys(enrichments[key]))
+
+    return enrichments
+
+
+async def _resolve_transferable_industries(
+    role: Optional[str], profile: Dict, thread_id: str,
+) -> List[str]:
+    if not role:
+        return []
+    try:
+        from services.user.portfolio_service import portfolio_service
+
+        profile_data = {**profile, "target_role": role}
+        ti = await portfolio_service._build_transferable_industries(profile_data)
+        if ti and ti.primary:
+            names = [fit.industry for fit in ti.primary[:3] if fit.industry]
+            if names:
+                logger.info("[%s] KG transferable industries: %s", thread_id, names)
+            return names
+    except (ImportError, AttributeError, KeyError, TypeError, ValueError) as e:
+        logger.warning("[%s] KG transferable industries failed: %s", thread_id, e)
+    return []
+
+
+def _resolve_industry_expansion(
+    industry_value: Optional[str],
+    normalized_keys: Dict[str, str],
+) -> List[str]:
+    from config.settings import settings
+
+    if not settings.industry_hierarchy_expansion_enabled:
+        return []
+    key = normalized_keys.get("target_industry")
+    target = key or industry_value
+    if not target:
+        return []
+    try:
+        from services.search.industry_expansion import expand_industries_for_search
+
+        inputs = [target] if isinstance(target, str) else target
+        expanded = expand_industries_for_search(inputs)
+        return expanded if expanded and len(expanded) > 1 else []
+    except (ImportError, RuntimeError, ValueError, TypeError) as e:
+        logger.warning("Industry expansion failed: %s", e)
+        return []
+
+
+# ── main entry point ─────────────────────────────────────────────
+
+
+async def normalize(
+    *,
+    mode: Literal["chat", "browse"],
+    # Chat inputs (pre-normalized from extract_and_normalize)
+    normalized_fields: Optional[Dict[str, Any]] = None,
+    normalized_keys: Optional[Dict[str, str]] = None,
+    extracted_fields: Optional[Dict[str, Any]] = None,
+    extraction_metadata: Optional[Dict[str, Any]] = None,
+    normalization_metadata: Optional[Dict[str, Any]] = None,
+    raw_extractions: Optional[List] = None,
+    # Browse inputs (raw UI values; ontology normalization runs downstream)
+    raw_fields: Optional[Dict[str, Any]] = None,
+    # Shared
+    user_profile: Optional[Dict[str, Any]] = None,
+    explicit_fields: Optional[Set[str]] = None,
+    thread_id: str = "unknown",
+) -> NormalizedContext:
+    """
+    Layer 1: Assemble a single NormalizedContext from all input sources.
+
+    Chat path: receives pre-normalized fields from extract_and_normalize.
+    Browse path: receives raw UI values; ontology normalization happens
+    downstream in core_search_service (unchanged for now).
+    """
+    # Coerce to dicts
+    if normalized_fields is not None:
+        nf = dict(normalized_fields)
+    elif raw_fields is not None:
+        nf = dict(raw_fields)
+    else:
+        nf = {}
+
+    nk = dict(normalized_keys or {})
+    ef = dict(extracted_fields or {})
+    nm = dict(normalization_metadata or {})
+    profile = dict(user_profile or {})
+    expl = set(explicit_fields or set())
+    pfb: List[str] = []
+
+    logger.info("[%s] NORMALIZE (mode=%s): fields=%s", thread_id, mode, list(nf.keys()))
+
+    # ── Resolve location (needed by industry broadening check) ───
+    location = _resolve_location(nf, ef, profile, mode, expl, pfb, thread_id)
+
+    # ── Company type ─────────────────────────────────────────────
+    ct_val = nf.get("target_company_type") or ef.get("target_company_type")
+    company_type = (
+        _tagged(ct_val, _source_for("target_company_type", expl, mode))
+        if ct_val
+        else TaggedField()
+    )
+
+    # ── Industry ─────────────────────────────────────────────────
+    industry = _resolve_industry(
+        nf, ef, nm, profile, mode, expl,
+        profile_fallback_fields=pfb,
+        thread_id=thread_id,
+    )
+
+    # ── Role ─────────────────────────────────────────────────────
+    role = _resolve_role(nf, ef, profile, mode, expl, pfb, thread_id)
+
+    # ── Company name ─────────────────────────────────────────────
+    cn_val = nf.get("company") or ef.get("company")
+    company_name = (
+        _tagged(cn_val, _source_for("company", expl, mode))
+        if cn_val
+        else TaggedField()
+    )
+
+    # ── Skills ───────────────────────────────────────────────────
+    skills = _resolve_skills(nf, ef, profile, expl, mode, pfb)
+
+    # ── Preference fields ────────────────────────────────────────
+    visa_val = nf.get("visa_sponsorship") or ef.get("visa_sponsorship")
+    if not visa_val and profile.get("visa_sponsorship_required"):
+        visa_val = profile["visa_sponsorship_required"]
+        pfb.append("visa_sponsorship")
+        visa = _tagged(visa_val, FieldSource.PROFILE)
+    else:
+        visa = _tagged(visa_val, _source_for("visa_sponsorship", expl, mode)) if visa_val else TaggedField()
+
+    salary_val = nf.get("min_salary") or ef.get("min_salary")
+    min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
+
+    lang_val = nf.get("working_language") or ef.get("working_language")
+    working_lang = _tagged(lang_val, _source_for("working_language", expl, mode)) if lang_val else TaggedField()
+
+    wenv_val = nf.get("work_env_type") or ef.get("work_env_type")
+    if not wenv_val and profile.get("remote_preference"):
+        wenv_val = profile["remote_preference"]
+        pfb.append("work_env_type")
+        work_env = _tagged(wenv_val, FieldSource.PROFILE)
+    else:
+        work_env = _tagged(wenv_val, _source_for("work_env_type", expl, mode)) if wenv_val else TaggedField()
+
+    cl_val = nf.get("career_level") or ef.get("career_level")
+    career_level = _tagged(cl_val, _source_for("career_level", expl, mode)) if cl_val else TaggedField()
+
+    db_val = nf.get("deal_breakers") or ef.get("deal_breakers")
+    if not db_val and profile.get("deal_breakers"):
+        db_val = profile["deal_breakers"]
+        pfb.append("deal_breakers")
+        deal_breakers = _tagged(db_val, FieldSource.PROFILE)
+    else:
+        deal_breakers = _tagged(db_val, _source_for("deal_breakers", expl, mode)) if db_val else TaggedField()
+
+    # Profession profile fallback (used by tiering, not a filter)
+    if not nf.get("profession") and profile.get("profession"):
+        pfb.append("profession")
+
+    # ── Raw user terms (NEVER translated) ────────────────────────
+    # raw_* must NEVER be None when the user mentioned that field.
+    # Priority: normalization_metadata.raw_input > extracted_fields > normalized_fields
+    raw_industry = (
+        _get_raw_input(nm, "target_industry")
+        or ef.get("target_industry")
+        or nf.get("target_industry") or nf.get("industry")
+    )
+    raw_role_val = (
+        _get_raw_input(nm, "current_role")
+        or _get_raw_input(nm, "target_role")
+        or ef.get("current_role")
+        or ef.get("target_role")
+        or nf.get("target_role") or nf.get("current_role")
+    )
+    raw_location_val = (
+        _get_raw_input(nm, "location")
+        or ef.get("location")
+        or nf.get("location")
+    )
+    raw_user_term = _extract_raw_user_term(nm, raw_extractions)
+
+    # ── Soft preferences ─────────────────────────────────────────
+    hard_filter_keys: Set[str] = set()
+    if industry.is_set:
+        hard_filter_keys.add("industry")
+    if location.is_set:
+        hard_filter_keys.add("location")
+    if company_type.is_set:
+        hard_filter_keys.add("company_type")
+    if visa.is_set:
+        hard_filter_keys.add("visa_sponsorship")
+    if min_salary.is_set:
+        hard_filter_keys.add("min_salary")
+    if working_lang.is_set:
+        hard_filter_keys.add("working_language")
+    soft_prefs = _build_soft_preferences(hard_filter_keys, profile)
+
+    # ── Cross-industry enrichments ───────────────────────────────
+    cross_ind = _extract_cross_industry_enrichments(nf, ef, nm, thread_id)
+
+    # ── KG transferable industries ───────────────────────────────
+    transferable: List[str] = []
+    if not industry.is_set and role.is_set:
+        transferable = await _resolve_transferable_industries(
+            role.value, profile, thread_id,
+        )
+
+    # ── Industry hierarchy expansion ─────────────────────────────
+    expanded_terms = _resolve_industry_expansion(
+        industry.value if industry.is_set else None, nk,
+    )
+
+    # ── Finalize normalized_keys ─────────────────────────────────
+    final_nk = dict(nk)
+
+    # Ensure ontology keys exist when we have resolved values but no key.
+    # Browse mode passes raw values without ontology normalization — this
+    # fills the gap so Path A (category translation) has fuel.
+    if industry.is_set and not final_nk.get("target_industry"):
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            _, meta = cache.normalize_term(str(industry.value), "industries")
+            key = meta.get("key")
+            if key:
+                final_nk["target_industry"] = key
+                logger.info("[%s] Ontology key for industry %r → %r", thread_id, industry.value, key)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Industry ontology key resolution failed: %s", thread_id, e)
+
+    # Resolve canonical display name for industry so Path B can tokenize it
+    if industry.is_set:
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            detected = cache.detect_and_map_single_term(str(industry.value), "industry")
+            if detected and detected.canonical:
+                industry = TaggedField(value=detected.canonical, source=industry.source)
+                logger.info("[%s] Industry canonical: %r → %r", thread_id, raw_industry, detected.canonical)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Industry canonical resolution failed: %s", thread_id, e)
+
+    if role.is_set and not final_nk.get("target_role"):
+        try:
+            from core.ontology_cache import get_ontology_cache
+            cache = get_ontology_cache()
+            professions = cache.profession_taxonomy.get("professions", {})
+            from graph.components.normalization import fast_profession_lookup
+            result = fast_profession_lookup(str(role.value).lower(), str(role.value), professions)
+            key = result.get("normalized_key") if result else None
+            if key:
+                final_nk["target_role"] = key
+                logger.info("[%s] Ontology key for role %r → %r", thread_id, role.value, key)
+        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            logger.debug("[%s] Role ontology key resolution failed: %s", thread_id, e)
+
+    if expanded_terms:
+        final_nk["target_industry_expanded"] = expanded_terms
+
+    logger.info(
+        "[%s] NORMALIZE COMPLETE: industry=%s role=%s location=%s pfb=%s",
+        thread_id,
+        industry.value if industry.is_set else None,
+        role.value if role.is_set else None,
+        location.value if location.is_set else None,
+        pfb,
+    )
+
+    return NormalizedContext(
+        industry=industry,
+        location=location,
+        role=role,
+        company_type=company_type,
+        company_name=company_name,
+        skills=skills,
+        visa_sponsorship=visa,
+        min_salary=min_salary,
+        working_language=working_lang,
+        work_env_type=work_env,
+        career_level=career_level,
+        deal_breakers=deal_breakers,
+        raw_industry=raw_industry,
+        raw_role=raw_role_val,
+        raw_location=raw_location_val,
+        raw_user_term=raw_user_term,
+        soft_preferences=soft_prefs,
+        normalized_keys=final_nk,
+        mode=mode,
+        explicit_fields=expl,
+        cross_industry_enrichments=cross_ind,
+        expanded_industry_terms=expanded_terms,
+        transferable_industries=transferable,
+        normalization_metadata=nm,
+        profile_fallback_fields=pfb,
+        thread_id=thread_id,
+    )

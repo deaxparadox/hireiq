@@ -35,14 +35,10 @@
       "isco_major_group": "1",
       "synonyms": [
         "management",
-        "executives",
         "directors",
         "administrators",
         "consultant",
-        "management consultant",
-        "strategy consultant",
-        "business consultant",
-        "devops engineer"
+        "manager"
       ],
       "subcategories": {
         "chief_executives": {
@@ -75,7 +71,9 @@
             "coo",
             "chief operating officer",
             "cfo",
-            "chief financial officer"
+            "chief financial officer",
+            "chief executiv",
+            "chief executive"
           ]
         },
         "administrative_managers": {
@@ -85,11 +83,8 @@
           "synonyms": [
             "administrative managers",
             "commercial managers",
-            "operations managers",
-            "engineering manager",
-            "em",
-            "tech lead",
-            "team lead"
+            "team lead",
+            "administrative manager"
           ]
         },
         "production_managers": {
@@ -99,11 +94,11 @@
           "synonyms": [
             "production managers",
             "operations managers",
-            "service managers",
-            "engineering manager",
-            "em",
             "tech lead",
-            "team lead"
+            "production manager",
+            "Engineering Director",
+            "Director of Engineering",
+            "VP Engineering"
           ]
         },
         "hospitality_managers": {
@@ -113,7 +108,8 @@
           "synonyms": [
             "hotel managers",
             "retail managers",
-            "service managers"
+            "service managers",
+            "hospitality manager"
           ]
         },
         "project_managers": {
@@ -126,12 +122,7 @@
             "delivery managers",
             "project manager",
             "pjm",
-            "delivery manager",
-            "program manager",
-            "technical program manager",
-            "tpm",
-            "scrum master",
-            "agile coach"
+            "program manager"
           ]
         },
         "product_managers": {
@@ -144,27 +135,15 @@
             "digital product managers",
             "product manager",
             "pm",
-            "product owner",
             "po",
             "product lead"
-          ]
-        },
-        "management_consultant": {
-          "canonical_name": "Management Consultant",
-          "description": "Advise organizations on strategy and operations",
-          "isco_unit_group": "2421",
-          "synonyms": [
-            "strategy consultant",
-            "business consultant"
           ]
         },
         "corporate_strategy_manager": {
           "canonical_name": "Corporate Strategy Manager",
           "description": "Develop and execute corporate strategy",
           "isco_unit_group": "1211",
-          "synonyms": [
-            "strategy manager"
-          ]
+          "synonyms": []
         },
         "business_development_manager": {
           "canonical_name": "Business Development Manager",
@@ -172,26 +151,9 @@
           "isco_unit_group": "1221",
           "synonyms": [
             "BD manager",
-            "biz dev",
             "BDR",
             "business development representative",
             "business development rep"
-          ]
-        },
-        "operations_manager": {
-          "canonical_name": "Operations Manager",
-          "description": "Oversee daily business operations",
-          "isco_unit_group": "1219",
-          "synonyms": [
-            "ops manager"
-          ]
-        },
-        "project_manager": {
-          "canonical_name": "Project Manager",
-          "description": "Plan and execute projects",
-          "isco_unit_group": "2421",
-          "synonyms": [
-            "program manager"
           ]
         },
         "airline_operations_manager": {
@@ -230,17 +192,13 @@
           "canonical_name": "Air Cargo Manager",
           "description": "Manage air freight operations and logistics",
           "synonyms": [
-            "cargo operations manager",
-            "freight manager"
+            "cargo operations manager"
           ]
         },
         "branch_manager": {
           "canonical_name": "Branch Manager",
           "description": "Manage retail or bank branch operations and staff",
-          "synonyms": [
-            "store manager",
-            "retail manager"
-          ]
+          "synonyms": []
         },
         "club_general_manager": {
           "canonical_name": "Club General Manager",
@@ -261,10 +219,7 @@
         "community_relations_manager": {
           "canonical_name": "Community Relations Manager",
           "description": "Manage corporate community engagement and CSR programs",
-          "synonyms": [
-            "community manager",
-            "CSR manager"
-          ]
+          "synonyms": []
         },
         "content_acquisition_manager": {
           "canonical_name": "Content Acquisition Manager",
@@ -278,8 +233,7 @@
           "canonical_name": "Customer Value Manager",
           "description": "Maximize customer lifetime value through retention strategies",
           "synonyms": [
-            "CLV manager",
-            "customer success manager"
+            "CLV manager"
           ]
         },
         "destination_marketing_manager": {
@@ -356,8 +310,6 @@
           "canonical_name": "Fashion Buyer",
           "description": "Select and purchase fashion merchandise for retail",
           "synonyms": [
-            "retail buyer",
-            "merchandise buyer",
             "apparel buyer"
           ]
         }
@@ -371,14 +323,11 @@
         "professional",
         "specialists",
         "experts",
-        "consultants",
         "finance",
         "fp&a",
         "corporate finance",
         "business finance",
         "financial planning",
-        "financial analyst",
-        "investment analyst",
         "nurse manager",
         "charge nurse",
         "clinical operations",
@@ -387,49 +336,25 @@
         "care coordination",
         "digital marketing",
         "growth marketing",
-        "brand strategy",
         "performance marketing",
-        "digital marketer",
-        "growth marketer",
         "full stack developer",
-        "bi analyst",
         "senior product manager",
         "technical lead",
         "chief architect",
         "digital marketing manager",
         "seo specialist",
-        "social media manager",
         "senior financial analyst",
         "fp&a analyst",
-        "cpa",
         "controller",
-        "cfo",
-        "portfolio manager",
-        "risk analyst",
         "technical recruiter",
-        "hr manager",
         "people operations",
         "compensation analyst",
         "benefits specialist",
-        "operations manager",
-        "supply chain manager",
-        "logistics manager",
-        "procurement manager",
         "facilities manager",
         "office manager",
-        "nurse practitioner",
-        "physician",
-        "physician assistant",
         "medical assistant",
-        "occupational therapist",
         "clinical research coordinator",
         "healthcare administrator",
-        "lawyer",
-        "attorney",
-        "paralegal",
-        "legal counsel",
-        "compliance officer",
-        "contract manager",
         "regulatory affairs",
         "sales representative",
         "talent development specialist",
@@ -440,7 +365,6 @@
         "corporate strategy",
         "business transformation",
         "operations excellence",
-        "corporate counsel",
         "compliance counsel",
         "commercial contracts attorney",
         "legal business partner",
@@ -451,7 +375,6 @@
         "program evaluation",
         "senior accountant",
         "financial reporting specialist",
-        "external auditor",
         "internal audit analyst",
         "compliance accounting",
         "consumer insights",
@@ -466,7 +389,6 @@
         "investment banking",
         "buy-side analyst",
         "private equity",
-        "pe associate",
         "tax manager",
         "transfer pricing specialist",
         "tax compliance",
@@ -476,7 +398,6 @@
         "rewards specialist",
         "compensation strategy",
         "brand management",
-        "brand manager",
         "category leadership",
         "category manager",
         "marketing strategy",
@@ -496,8 +417,6 @@
         "regulatory compliance",
         "aml analyst",
         "risk governance",
-        "actuarial analyst",
-        "pricing actuary",
         "risk modelling actuary",
         "insurance analytics",
         "asset management",
@@ -510,58 +429,40 @@
         "student affairs",
         "Corporate Development",
         "Analyst",
-        "Tax Accountant",
         "HR",
         "Marketing",
-        "Risk Manager",
-        "Actuary",
         "Academic Administrator",
-        "Dean",
         "Real Estate",
         "Agri-Economist",
         "Agricultural Economist",
         "Assistant Professor",
         "Audit Manager",
-        "BD Manager",
         "BU Head",
         "Business Controller",
         "Business Excellence",
         "C&B Manager",
-        "CRA",
         "Category Planner",
         "Communications Manager",
         "Compliance Lead",
         "Compliance Specialist",
         "Corporate Lawyer",
-        "Corporate Strategy Manager",
-        "Corporate Trainer",
         "Country Manager",
-        "Credit Risk Analyst",
         "Curator",
         "Designer",
-        "Drug Safety Specialist",
-        "ESG Manager",
         "Economist",
         "Editor",
         "Editorial Manager",
         "Education Administrator",
         "Environmental Analyst",
-        "Environmental Scientist",
         "Executive Assistant",
         "Export Manager",
-        "FP&A Manager",
         "Facility Lead",
-        "HRBP",
         "Hospital Operations Manager",
         "Import Manager",
         "Indirect Tax Specialist",
         "Industrial Engineer",
         "Insights Specialist",
-        "Internal Auditor",
         "Investment Associate",
-        "Key Account Manager",
-        "L&D Specialist",
-        "Lecturer",
         "Market Risk Analyst",
         "Merchandiser",
         "Museum Curator",
@@ -571,38 +472,20 @@
         "Policy Researcher",
         "Public Affairs Manager",
         "Quality Auditor",
-        "Quality Engineer",
-        "RA Specialist",
         "RE Analyst",
         "Supply Chain Planner",
-        "Sustainability Consultant",
         "TA Manager",
-        "Training Specialist",
         "Travel Program Manager",
-        "Treasury Analyst",
         "Treasury Manager",
         "Underwriter",
         "Urban Designer",
         "Urban Planner",
         "Workplace Manager",
         "Clinical Research Associate",
-        "General Manager",
-        "Graphic Designer",
         "UX Researcher",
-        "Art Director",
-        "Technical Writer",
-        "Journalist",
-        "Reporter",
-        "Psychologist",
-        "Clinical Psychologist",
-        "Architect",
-        "Civil Engineer",
-        "Structural Engineer",
-        "Electrical Engineer",
         "NGO",
         "Public Policy",
-        "Food Safety",
-        "Compliance Manager"
+        "Food Safety"
       ],
       "subcategories": {
         "science_engineering": {
@@ -622,7 +505,8 @@
           "synonyms": [
             "doctors",
             "healthcare professionals",
-            "medical professionals"
+            "medical professionals",
+            "health professional"
           ]
         },
         "teaching_professionals": {
@@ -633,7 +517,8 @@
             "teachers",
             "educators",
             "instructors",
-            "professors"
+            "professors",
+            "teaching professional"
           ]
         },
         "business_admin": {
@@ -643,10 +528,7 @@
           "synonyms": [
             "business professionals",
             "consultants",
-            "analysts",
-            "business development",
-            "bd",
-            "biz dev"
+            "analysts"
           ]
         },
         "ict_professionals": {
@@ -656,7 +538,8 @@
           "synonyms": [
             "IT professionals",
             "software developers",
-            "tech professionals"
+            "tech professionals",
+            "ict professional"
           ]
         },
         "legal_professionals": {
@@ -664,9 +547,9 @@
           "description": "Provide legal, social and cultural services",
           "isco_minor_group": "26",
           "synonyms": [
-            "lawyers",
             "legal professionals",
-            "social workers"
+            "social workers",
+            "legal professional"
           ]
         },
         "software_developers": {
@@ -674,38 +557,19 @@
           "description": "Research, analyze, design and develop software systems and applications",
           "isco_unit_group": "2512",
           "synonyms": [
-            "software engineer",
             "developer",
-            "programmer",
             "software architect",
-            "software developer",
             "swe",
             "sde",
             "software dev",
-            "coder",
             "frontend engineer",
-            "front-end developer",
             "backend engineer",
-            "back-end developer",
             "backend developer",
             "fullstack engineer",
-            "full-stack developer",
-            "mobile engineer",
-            "mobile developer",
-            "ios developer",
-            "android developer",
-            "developer advocate",
-            "developer relations",
-            "devrel",
             "software engineer ii",
             "software engineer iii",
-            "senior software engineer",
-            "staff engineer",
-            "principal engineer",
             "junior developer",
             "graduate developer",
-            "web developer",
-            "application developer",
             "applications developer",
             "application engineer",
             "python developer",
@@ -728,7 +592,6 @@
             "rust developer",
             "scala developer",
             "kotlin developer",
-            "swift developer",
             "typescript developer",
             "javascript developer",
             "js developer",
@@ -761,7 +624,13 @@
             "mern stack developer",
             "flutter developer",
             "react native developer",
-            "mobile application developer"
+            "mobile application developer",
+            "coder",
+            "dev",
+            "software developer",
+            "software engineer",
+            "mobile developer",
+            "Mobile Developer (Flutter/React Native)"
           ]
         },
         "web_developers": {
@@ -771,11 +640,7 @@
           "synonyms": [
             "web developer",
             "frontend developer",
-            "fullstack developer",
-            "web designer",
-            "developer advocate",
-            "developer relations",
-            "devrel"
+            "web designer"
           ]
         },
         "applications_programmers": {
@@ -783,9 +648,8 @@
           "description": "Write and maintain program code for software applications",
           "isco_unit_group": "2514",
           "synonyms": [
-            "programmer",
             "application developer",
-            "coding specialist"
+            "applications programmer"
           ]
         },
         "software_analysts": {
@@ -793,12 +657,8 @@
           "description": "Analyze business requirements and design technical solutions",
           "isco_unit_group": "2511",
           "synonyms": [
-            "systems analyst",
-            "business analyst",
             "technical analyst",
-            "developer advocate",
-            "developer relations",
-            "devrel"
+            "software analyst"
           ]
         },
         "database_designers": {
@@ -807,11 +667,9 @@
           "isco_unit_group": "2521",
           "synonyms": [
             "database administrator",
-            "DBA",
             "data architect",
-            "data engineer",
             "analytics engineer",
-            "bi developer"
+            "database designer"
           ]
         },
         "systems_administrators": {
@@ -819,11 +677,8 @@
           "description": "Install, configure, and maintain computer systems and networks",
           "isco_unit_group": "2522",
           "synonyms": [
-            "system administrator",
-            "network administrator",
             "IT operations",
-            "systems engineer",
-            "infrastructure engineer"
+            "systems administrator"
           ]
         },
         "computer_network": {
@@ -843,12 +698,7 @@
           "synonyms": [
             "data scientist",
             "data analyst",
-            "business intelligence analyst",
-            "ds",
-            "data science",
-            "ml scientist",
-            "ml engineer",
-            "machine learning engineer"
+            "ds"
           ]
         },
         "cybersecurity_specialists": {
@@ -856,13 +706,9 @@
           "description": "Protect computer systems and networks from cyber threats",
           "isco_unit_group": "2529",
           "synonyms": [
-            "cybersecurity analyst",
             "information security specialist",
-            "security engineer",
             "cybersecurity engineer",
-            "infosec engineer",
-            "security analyst",
-            "infosec analyst"
+            "cybersecurity specialist"
           ]
         },
         "ai_specialists": {
@@ -870,8 +716,7 @@
           "description": "Develop and implement AI and machine learning solutions",
           "isco_unit_group": "2120",
           "synonyms": [
-            "machine learning engineer",
-            "AI researcher"
+            "ai specialist"
           ]
         },
         "devops_engineers": {
@@ -879,13 +724,7 @@
           "description": "Bridge development and operations through automation and continuous integration",
           "isco_unit_group": "2522",
           "synonyms": [
-            "DevOps engineer",
-            "site reliability engineer",
-            "platform engineer",
-            "sre",
-            "infrastructure engineer",
-            "cloud engineer",
-            "systems engineer"
+            "DevOps engineer"
           ]
         },
         "cloud_architects": {
@@ -894,9 +733,7 @@
           "isco_unit_group": "2511",
           "synonyms": [
             "cloud architect",
-            "cloud engineer",
-            "solutions architect",
-            "implementation engineer"
+            "cloud engineer"
           ]
         },
         "ux_designers": {
@@ -906,10 +743,7 @@
           "synonyms": [
             "UX designer",
             "UI designer",
-            "user experience designer",
-            "ux researcher",
-            "user researcher",
-            "design researcher"
+            "ux researcher"
           ]
         },
         "product_designers": {
@@ -917,10 +751,12 @@
           "description": "Design physical and digital products, focusing on user needs and business objectives",
           "isco_unit_group": "2166",
           "synonyms": [
-            "product designer",
             "product design lead",
+            "digital product designer",
             "design lead",
-            "digital product designer"
+            "industrial designer",
+            "product designer",
+            "ux/ui designer"
           ]
         },
         "creative_directors": {
@@ -929,7 +765,6 @@
           "isco_unit_group": "2166",
           "synonyms": [
             "creative director",
-            "art director",
             "design director",
             "creative lead"
           ]
@@ -949,9 +784,11 @@
           "description": "Design interactive elements and user interface behaviors for digital products",
           "isco_unit_group": "2166",
           "synonyms": [
+            "interface designer",
             "interaction designer",
-            "IxD designer",
-            "interface designer"
+            "interactive designer",
+            "ixd designer",
+            "ui interaction designer"
           ]
         },
         "industrial_designers": {
@@ -959,9 +796,9 @@
           "description": "Design and develop manufactured products, considering function, aesthetics, and user experience",
           "isco_unit_group": "2163",
           "synonyms": [
-            "industrial designer",
             "product design engineer",
-            "consumer product designer"
+            "consumer product designer",
+            "industrial designer"
           ]
         },
         "design_strategists": {
@@ -981,9 +818,10 @@
           "description": "Create visual concepts and designs for various media and digital platforms",
           "isco_unit_group": "2166",
           "synonyms": [
-            "visual designer",
+            "digital designer",
             "graphic designer",
-            "digital designer"
+            "visual communication designer",
+            "visual designer"
           ]
         },
         "brand_designers": {
@@ -1001,9 +839,11 @@
           "description": "Plan and execute digital marketing campaigns and strategies",
           "isco_unit_group": "2431",
           "synonyms": [
-            "digital marketer",
             "online marketing specialist",
-            "growth marketer"
+            "digital marketer",
+            "digital marketing specialist",
+            "internet marketer",
+            "online marketer"
           ]
         },
         "financial_analysts": {
@@ -1011,10 +851,11 @@
           "description": "Evaluate investment opportunities and provide financial guidance to organizations",
           "isco_unit_group": "2412",
           "synonyms": [
-            "financial analyst",
-            "investment analyst",
             "budget analyst",
-            "financial planner"
+            "finance analyst",
+            "financial analyst",
+            "financial modeling analyst",
+            "investment analyst"
           ]
         },
         "marketing_specialists": {
@@ -1024,11 +865,8 @@
           "synonyms": [
             "marketing specialist",
             "sales professional",
-            "brand manager",
             "marketing coordinator",
-            "growth manager",
-            "product marketing",
-            "pmm"
+            "product marketing"
           ]
         },
         "human_resources_specialists": {
@@ -1037,9 +875,9 @@
           "isco_unit_group": "2423",
           "synonyms": [
             "hr specialist",
-            "recruiter",
             "talent acquisition",
-            "hr business partner"
+            "hr business partner",
+            "human resources specialist"
           ]
         },
         "accountants": {
@@ -1048,8 +886,6 @@
           "isco_unit_group": "2411",
           "synonyms": [
             "accountant",
-            "auditor",
-            "tax specialist",
             "financial controller"
           ]
         },
@@ -1062,17 +898,10 @@
             "sales director",
             "sales team lead",
             "regional sales manager",
-            "sales engineer",
-            "solutions engineer",
-            "account executive",
-            "ae",
-            "account manager",
-            "pre-sales engineer",
             "sales operations director",
             "sales operations manager",
             "VP sales",
-            "VP of sales",
-            "sales operations"
+            "VP of sales"
           ]
         },
         "marketing_managers": {
@@ -1080,23 +909,19 @@
           "description": "Plan, organize, and coordinate marketing and advertising campaigns and strategies",
           "isco_unit_group": "1431",
           "synonyms": [
-            "marketing manager",
             "advertising manager",
             "marketing director",
             "advertising executive",
-            "brand manager",
-            "growth manager",
-            "growth marketer",
-            "product marketing",
             "product marketing manager",
-            "pmm",
             "senior marketing manager",
             "sr marketing manager",
             "head of marketing",
             "marketing head",
             "marketing lead",
             "VP marketing",
-            "VP of marketing"
+            "VP of marketing",
+            "brand manager",
+            "marketing manager"
           ]
         },
         "business_executives": {
@@ -1110,7 +935,8 @@
             "general manager",
             "business development",
             "bd",
-            "biz dev"
+            "biz dev",
+            "business executiv"
           ]
         },
         "market_researchers": {
@@ -1118,10 +944,9 @@
           "description": "Study market conditions, analyze consumer behavior, and provide business insights",
           "isco_unit_group": "2413",
           "synonyms": [
-            "market researcher",
             "market research analyst",
             "consumer insights analyst",
-            "business analyst"
+            "market researcher"
           ]
         },
         "computer_programmers": {
@@ -1141,8 +966,6 @@
           "isco_unit_group": "2110",
           "synonyms": [
             "research scientist",
-            "scientist",
-            "researcher",
             "laboratory scientist",
             "applied scientist",
             "research engineer",
@@ -1154,8 +977,7 @@
             "postdoc",
             "postdoctoral researcher",
             "post-doctoral researcher",
-            "research fellow",
-            "lab technician"
+            "research fellow"
           ]
         },
         "chemists": {
@@ -1197,9 +1019,7 @@
           "isco_unit_group": "2634",
           "synonyms": [
             "psychologist",
-            "therapist",
-            "counselor",
-            "clinical psychologist"
+            "therapist"
           ]
         },
         "nurses": {
@@ -1208,9 +1028,8 @@
           "isco_unit_group": "2221",
           "synonyms": [
             "nurse",
-            "registered nurse",
-            "rn",
-            "nursing specialist"
+            "nursing specialist",
+            "nurs"
           ]
         },
         "pharmacists": {
@@ -1218,9 +1037,12 @@
           "description": "Prepare and dispense medications, provide pharmaceutical advice",
           "isco_unit_group": "2262",
           "synonyms": [
-            "pharmacist",
             "clinical pharmacist",
-            "pharmaceutical specialist"
+            "pharmaceutical specialist",
+            "druggist",
+            "pharmacist",
+            "pharmacy professional",
+            "pharmd"
           ]
         },
         "physical_therapists": {
@@ -1228,8 +1050,9 @@
           "description": "Help patients restore movement and manage pain through physical therapy",
           "isco_unit_group": "2264",
           "synonyms": [
-            "physical therapist",
             "physiotherapist",
+            "physical therapist",
+            "physio",
             "pt",
             "rehabilitation therapist"
           ]
@@ -1250,9 +1073,10 @@
           "description": "Provide medical care and treatment to animals",
           "isco_unit_group": "2250",
           "synonyms": [
-            "veterinarian",
-            "vet",
             "animal doctor",
+            "dvm",
+            "vet",
+            "veterinarian",
             "veterinary surgeon"
           ]
         },
@@ -1263,9 +1087,7 @@
           "synonyms": [
             "architect",
             "building designer",
-            "architectural designer",
-            "implementation engineer",
-            "solutions architect"
+            "architectural designer"
           ]
         },
         "civil_engineers": {
@@ -1274,7 +1096,6 @@
           "isco_unit_group": "2142",
           "synonyms": [
             "civil engineer",
-            "structural engineer",
             "construction engineer"
           ]
         },
@@ -1283,9 +1104,11 @@
           "description": "Design, develop, and test mechanical systems and devices",
           "isco_unit_group": "2144",
           "synonyms": [
-            "mechanical engineer",
             "design engineer",
-            "manufacturing engineer"
+            "machine design engineer",
+            "me",
+            "mechanical design engineer",
+            "mechanical engineer"
           ]
         },
         "electrical_engineers": {
@@ -1293,9 +1116,10 @@
           "description": "Design and develop electrical systems and equipment",
           "isco_unit_group": "2151",
           "synonyms": [
+            "power systems engineer",
+            "ee",
             "electrical engineer",
-            "electronics engineer",
-            "power systems engineer"
+            "electronics engineer"
           ]
         },
         "chemical_engineers": {
@@ -1304,8 +1128,8 @@
           "isco_unit_group": "2145",
           "synonyms": [
             "chemical engineer",
-            "process engineer",
-            "materials engineer"
+            "chemical engineering specialist",
+            "process engineer"
           ]
         },
         "environmental_engineers": {
@@ -1313,9 +1137,11 @@
           "description": "Develop solutions to environmental problems using engineering principles",
           "isco_unit_group": "2143",
           "synonyms": [
-            "environmental engineer",
             "sustainability engineer",
-            "pollution control engineer"
+            "pollution control engineer",
+            "environmental engineer",
+            "environmental engineering specialist",
+            "green engineer"
           ]
         },
         "biomedical_engineers": {
@@ -1323,9 +1149,12 @@
           "description": "Combine engineering principles with biological sciences to develop medical devices",
           "isco_unit_group": "2149",
           "synonyms": [
-            "biomedical engineer",
             "medical engineer",
-            "clinical engineer"
+            "clinical engineer",
+            "bioengineering specialist",
+            "biomedical engineer",
+            "bme",
+            "medical device engineer"
           ]
         },
         "aerospace_engineers": {
@@ -1333,10 +1162,12 @@
           "description": "Design and develop aircraft, spacecraft, satellites, and missiles",
           "isco_unit_group": "2149",
           "synonyms": [
-            "aerospace engineer",
-            "aeronautical engineer",
             "astronautical engineer",
-            "space engineer"
+            "space engineer",
+            "aeronautical engineer",
+            "aerospace engineer",
+            "aviation engineer",
+            "rocket engineer"
           ]
         },
         "automotive_engineers": {
@@ -1355,10 +1186,14 @@
           "description": "Design, build, and maintain robots and robotic systems",
           "isco_unit_group": "2149",
           "synonyms": [
-            "robotics engineer",
+            "robotic systems engineer",
+            "agv engineer",
+            "amr engineer",
+            "mobile robotics engineer",
             "robot engineer",
-            "automation engineer",
-            "robotic systems engineer"
+            "robotics developer",
+            "robotics engineer",
+            "robotics software engineer"
           ]
         },
         "mechatronics_engineers": {
@@ -1419,9 +1254,7 @@
           "isco_unit_group": "2120",
           "synonyms": [
             "statistician",
-            "data analyst",
-            "mathematical scientist",
-            "biostatistician"
+            "mathematical scientist"
           ]
         },
         "musicians": {
@@ -1429,12 +1262,13 @@
           "description": "Compose, arrange, conduct, and perform musical works",
           "isco_unit_group": "2652",
           "synonyms": [
-            "musician",
             "composer",
-            "performer",
-            "instrumentalist",
             "vocalist",
-            "singer"
+            "singer",
+            "instrumentalist",
+            "musician",
+            "performing musician",
+            "session musician"
           ]
         },
         "actors": {
@@ -1459,10 +1293,6 @@
             "author",
             "novelist",
             "screenwriter",
-            "copywriter",
-            "content writer",
-            "technical writer",
-            "tech writer",
             "documentation writer"
           ]
         },
@@ -1471,11 +1301,14 @@
           "description": "Research, investigate, and report news and current events for various media",
           "isco_unit_group": "2642",
           "synonyms": [
-            "journalist",
-            "reporter",
             "news correspondent",
             "media correspondent",
-            "news writer"
+            "news writer",
+            "correspondent",
+            "journalist",
+            "news reporter",
+            "press reporter",
+            "reporter"
           ]
         },
         "photographers": {
@@ -1483,10 +1316,12 @@
           "description": "Take and edit photographs for commercial, artistic, or documentary purposes",
           "isco_unit_group": "2654",
           "synonyms": [
-            "photographer",
             "commercial photographer",
             "portrait photographer",
-            "photojournalist"
+            "camera operator",
+            "photographer",
+            "photojournalist",
+            "professional photographer"
           ]
         },
         "content_marketers": {
@@ -1495,9 +1330,7 @@
           "isco_unit_group": "2431",
           "synonyms": [
             "content marketer",
-            "content strategist",
-            "content marketing manager",
-            "digital content specialist"
+            "content marketing manager"
           ]
         },
         "archaeologists": {
@@ -1565,8 +1398,6 @@
           "synonyms": [
             "fashion merchandiser",
             "fashion buyer",
-            "retail buyer",
-            "apparel buyer",
             "fashion purchasing manager"
           ]
         },
@@ -1587,8 +1418,7 @@
           "isco_unit_group": "2269",
           "synonyms": [
             "occupational therapist",
-            "OT",
-            "rehabilitation therapist"
+            "OT"
           ]
         },
         "speech_pathologists": {
@@ -1662,11 +1492,13 @@
           "description": "Perform complex medical laboratory tests",
           "isco_unit_group": "3212",
           "synonyms": [
-            "medical technologist",
             "clinical laboratory scientist",
             "lab technician",
             "MLS",
-            "MLT"
+            "clinical laboratory technologist",
+            "med tech",
+            "medical technologist",
+            "mlt"
           ]
         },
         "health_informatics": {
@@ -1677,7 +1509,8 @@
             "health informatics specialist",
             "clinical informatics",
             "healthcare IT specialist",
-            "health data analyst"
+            "health data analyst",
+            "health informatic"
           ]
         },
         "medical_coders": {
@@ -1701,7 +1534,6 @@
             "animator",
             "2D animator",
             "3D animator",
-            "motion designer",
             "character animator",
             "visual effects artist",
             "VFX artist"
@@ -1715,7 +1547,6 @@
             "game designer",
             "level designer",
             "gameplay designer",
-            "game developer",
             "narrative designer"
           ]
         },
@@ -1737,11 +1568,11 @@
           "description": "Edit and assemble recorded footage into finished productions",
           "isco_unit_group": "2166",
           "synonyms": [
-            "video editor",
+            "multimedia editor",
             "film editor",
             "post-production editor",
-            "multimedia editor",
-            "content editor"
+            "video editor",
+            "video post-production"
           ]
         },
         "music_producers": {
@@ -1762,7 +1593,6 @@
           "synonyms": [
             "copywriter",
             "advertising writer",
-            "content writer",
             "creative writer",
             "marketing writer"
           ]
@@ -1785,7 +1615,6 @@
           "synonyms": [
             "prompt engineer",
             "AI prompt specialist",
-            "LLM engineer",
             "prompt designer"
           ]
         },
@@ -1817,11 +1646,12 @@
           "description": "Design and implement blockchain-based solutions",
           "isco_unit_group": "2512",
           "synonyms": [
-            "blockchain developer",
-            "web3 developer",
-            "smart contract developer",
             "DeFi developer",
-            "crypto developer"
+            "crypto developer",
+            "blockchain developer",
+            "blockchain engineer",
+            "smart contract developer",
+            "web3 developer"
           ]
         },
         "vr_ar_developers": {
@@ -1833,7 +1663,8 @@
             "AR developer",
             "XR developer",
             "immersive tech developer",
-            "metaverse developer"
+            "metaverse developer",
+            "vr ar developer"
           ]
         },
         "iot_engineers": {
@@ -1843,7 +1674,6 @@
           "synonyms": [
             "IoT engineer",
             "IoT developer",
-            "embedded systems engineer",
             "connected devices engineer"
           ]
         },
@@ -1910,7 +1740,6 @@
           "synonyms": [
             "biostatistician",
             "statistical geneticist",
-            "epidemiologist",
             "clinical statistician"
           ]
         },
@@ -1922,7 +1751,8 @@
             "bioinformatics scientist",
             "computational biologist",
             "genomics analyst",
-            "bioinformatician"
+            "bioinformatician",
+            "bioinformatic"
           ]
         },
         "cardiologists": {
@@ -2013,7 +1843,6 @@
           "isco_unit_group": "2634",
           "synonyms": [
             "clinical psychologist",
-            "psychologist",
             "mental health psychologist"
           ]
         },
@@ -2023,9 +1852,9 @@
           "isco_unit_group": "2611",
           "synonyms": [
             "corporate attorney",
-            "business lawyer",
             "corporate counsel",
-            "transactional attorney"
+            "transactional attorney",
+            "corporate lawyer"
           ]
         },
         "litigation_attorneys": {
@@ -2046,7 +1875,8 @@
           "synonyms": [
             "IP attorney",
             "patent lawyer",
-            "intellectual property lawyer"
+            "intellectual property lawyer",
+            "patent attorney"
           ]
         },
         "paralegals": {
@@ -2055,7 +1885,6 @@
           "isco_unit_group": "3411",
           "synonyms": [
             "paralegal",
-            "legal assistant",
             "legal secretary"
           ]
         },
@@ -2064,9 +1893,11 @@
           "description": "Ensure organizational compliance with laws and regulations",
           "isco_unit_group": "2421",
           "synonyms": [
+            "compliance analyst",
+            "cco",
             "compliance manager",
-            "regulatory compliance officer",
-            "compliance analyst"
+            "compliance officer",
+            "regulatory compliance officer"
           ]
         },
         "contract_managers": {
@@ -2076,7 +1907,8 @@
           "synonyms": [
             "contracts manager",
             "contract administrator",
-            "contract specialist"
+            "contract specialist",
+            "contract manager"
           ]
         },
         "investment_bankers": {
@@ -2105,10 +1937,7 @@
           "description": "Develop mathematical models for financial analysis",
           "isco_unit_group": "2120",
           "synonyms": [
-            "quant",
-            "quantitative analyst",
-            "quant developer",
-            "quantitative researcher"
+            "quantitative analyst"
           ]
         },
         "risk_analysts": {
@@ -2116,9 +1945,11 @@
           "description": "Assess and manage financial and operational risks",
           "isco_unit_group": "2412",
           "synonyms": [
+            "credit risk analyst",
+            "enterprise risk analyst",
             "risk analyst",
-            "risk manager",
-            "credit risk analyst"
+            "risk assessment analyst",
+            "risk management analyst"
           ]
         },
         "actuaries": {
@@ -2127,8 +1958,9 @@
           "isco_unit_group": "2120",
           "synonyms": [
             "actuary",
-            "actuarial analyst",
-            "pricing actuary"
+            "pricing actuary",
+            "actuari",
+            "actuarie"
           ]
         },
         "auditors": {
@@ -2137,8 +1969,6 @@
           "isco_unit_group": "2411",
           "synonyms": [
             "auditor",
-            "internal auditor",
-            "external auditor",
             "CPA"
           ]
         },
@@ -2150,7 +1980,8 @@
             "tax accountant",
             "tax advisor",
             "tax consultant",
-            "tax preparer"
+            "tax preparer",
+            "tax specialist"
           ]
         },
         "financial_planners": {
@@ -2159,8 +1990,6 @@
           "isco_unit_group": "2412",
           "synonyms": [
             "CFP",
-            "financial advisor",
-            "wealth advisor",
             "financial planner"
           ]
         },
@@ -2180,7 +2009,6 @@
           "isco_unit_group": "2142",
           "synonyms": [
             "structural engineer",
-            "SE",
             "building engineer"
           ]
         },
@@ -2209,7 +2037,6 @@
           "isco_unit_group": "2149",
           "synonyms": [
             "systems engineer",
-            "systems architect",
             "integration engineer"
           ]
         },
@@ -2218,9 +2045,7 @@
           "description": "Design and implement control systems",
           "isco_unit_group": "2152",
           "synonyms": [
-            "controls engineer",
-            "automation engineer",
-            "control systems engineer"
+            "controls engineer"
           ]
         },
         "manufacturing_engineers": {
@@ -2228,9 +2053,7 @@
           "description": "Design and improve manufacturing processes",
           "isco_unit_group": "2141",
           "synonyms": [
-            "manufacturing engineer",
-            "process engineer",
-            "production engineer"
+            "manufacturing engineer"
           ]
         },
         "motion_graphics_designers": {
@@ -2238,9 +2061,9 @@
           "description": "Create animated visual elements for media",
           "isco_unit_group": "2166",
           "synonyms": [
-            "motion designer",
             "motion graphics artist",
-            "animation designer"
+            "animation designer",
+            "motion graphics designer"
           ]
         },
         "interior_designers": {
@@ -2249,8 +2072,7 @@
           "isco_unit_group": "2161",
           "synonyms": [
             "interior designer",
-            "space designer",
-            "interior decorator"
+            "space designer"
           ]
         },
         "landscape_architects": {
@@ -2268,7 +2090,6 @@
           "isco_unit_group": "2166",
           "synonyms": [
             "art director",
-            "AD",
             "visual director"
           ]
         },
@@ -2287,9 +2108,7 @@
           "description": "Create technical documentation and manuals",
           "isco_unit_group": "2641",
           "synonyms": [
-            "technical writer",
-            "documentation specialist",
-            "tech writer"
+            "technical writer"
           ]
         },
         "microbiologists": {
@@ -2337,9 +2156,7 @@
           "description": "Advise organizations on business strategy and operations",
           "isco_unit_group": "2421",
           "synonyms": [
-            "management consultant",
-            "business consultant",
-            "strategy consultant"
+            "management consultant"
           ]
         },
         "operations_managers": {
@@ -2348,7 +2165,6 @@
           "isco_unit_group": "1219",
           "synonyms": [
             "operations manager",
-            "ops manager",
             "operations director"
           ]
         },
@@ -2357,9 +2173,7 @@
           "description": "Manage supply chain operations and logistics",
           "isco_unit_group": "1324",
           "synonyms": [
-            "supply chain manager",
-            "SCM manager",
-            "logistics manager"
+            "supply chain manager"
           ]
         },
         "purchasing_managers": {
@@ -2377,8 +2191,8 @@
           "description": "Analyze business processes and requirements",
           "isco_unit_group": "2421",
           "synonyms": [
+            "ba",
             "business analyst",
-            "BA",
             "requirements analyst"
           ]
         },
@@ -2387,10 +2201,8 @@
           "description": "Drive rapid business growth through experimentation",
           "isco_unit_group": "2431",
           "synonyms": [
-            "growth hacker",
             "growth marketer",
-            "growth manager",
-            "growth lead"
+            "growth hacker"
           ]
         },
         "customer_success_managers": {
@@ -2398,9 +2210,7 @@
           "description": "Ensure customer satisfaction and retention",
           "isco_unit_group": "2431",
           "synonyms": [
-            "CSM",
-            "customer success manager",
-            "client success manager"
+            "customer success manager"
           ]
         },
         "instructional_designers": {
@@ -2410,7 +2220,6 @@
           "synonyms": [
             "instructional designer",
             "ID",
-            "learning designer",
             "curriculum designer"
           ]
         },
@@ -2420,7 +2229,6 @@
           "isco_unit_group": "2351",
           "synonyms": [
             "academic advisor",
-            "student advisor",
             "academic counselor"
           ]
         },
@@ -2449,12 +2257,7 @@
           "canonical_name": "Software Engineer",
           "description": "Design, develop, and maintain software systems",
           "isco_unit_group": "2512",
-          "synonyms": [
-            "software developer",
-            "programmer",
-            "coder",
-            "dev"
-          ]
+          "synonyms": []
         },
         "frontend_developer": {
           "canonical_name": "Frontend Developer",
@@ -2463,7 +2266,6 @@
           "synonyms": [
             "front-end developer",
             "UI developer",
-            "web developer",
             "frontend dev",
             "front-end dev",
             "frontend eng"
@@ -2494,22 +2296,11 @@
             "full-stack developer"
           ]
         },
-        "devops_engineer": {
-          "canonical_name": "DevOps Engineer",
-          "description": "Bridge development and operations with automation",
-          "isco_unit_group": "2511",
-          "synonyms": [
-            "devops",
-            "dev ops engineer",
-            "platform engineer"
-          ]
-        },
         "site_reliability_engineer": {
           "canonical_name": "Site Reliability Engineer",
           "description": "Ensure system reliability and performance",
           "isco_unit_group": "2511",
           "synonyms": [
-            "SRE",
             "reliability engineer"
           ]
         },
@@ -2519,7 +2310,6 @@
           "isco_unit_group": "2512",
           "synonyms": [
             "quality assurance engineer",
-            "test engineer",
             "QA"
           ]
         },
@@ -2527,19 +2317,7 @@
           "canonical_name": "Automation Engineer",
           "description": "Develop automated testing and deployment systems",
           "isco_unit_group": "2512",
-          "synonyms": [
-            "test automation engineer",
-            "SDET"
-          ]
-        },
-        "data_scientist": {
-          "canonical_name": "Data Scientist",
-          "description": "Extract insights from data using statistical methods and ML",
-          "isco_unit_group": "2120",
-          "synonyms": [
-            "data science",
-            "ML scientist"
-          ]
+          "synonyms": []
         },
         "data_analyst": {
           "canonical_name": "Data Analyst",
@@ -2564,8 +2342,7 @@
           "description": "Create reports and dashboards for business insights",
           "isco_unit_group": "2511",
           "synonyms": [
-            "BI analyst",
-            "reporting analyst"
+            "BI analyst"
           ]
         },
         "ml_engineer": {
@@ -2582,8 +2359,11 @@
           "description": "Build and deploy machine learning models",
           "isco_unit_group": "2512",
           "synonyms": [
-            "ML engineer",
-            "AI/ML engineer"
+            "AI/ML engineer",
+            "AI/ML Developer",
+            "AI/ML Engineer or Developer",
+            "AI ML Engineer",
+            "AI ML Developer"
           ]
         },
         "ai_engineer": {
@@ -2602,21 +2382,11 @@
             "cloud infrastructure engineer"
           ]
         },
-        "cloud_architect": {
-          "canonical_name": "Cloud Architect",
-          "description": "Design cloud solutions and architecture",
-          "isco_unit_group": "2511",
-          "synonyms": [
-            "cloud solutions architect"
-          ]
-        },
         "solutions_architect": {
           "canonical_name": "Solutions Architect",
           "description": "Design technical solutions for business problems",
           "isco_unit_group": "2511",
-          "synonyms": [
-            "technical architect"
-          ]
+          "synonyms": []
         },
         "enterprise_architect": {
           "canonical_name": "Enterprise Architect",
@@ -2670,41 +2440,18 @@
             "ethical hacker"
           ]
         },
-        "product_manager": {
-          "canonical_name": "Product Manager",
-          "description": "Define product strategy and roadmap",
-          "isco_unit_group": "1221",
-          "synonyms": [
-            "product lead",
-            "product person",
-            "product owner",
-            "PdM"
-          ]
-        },
-        "ux_designer": {
-          "canonical_name": "UX Designer",
-          "description": "Design user experiences for products",
-          "isco_unit_group": "2166",
-          "synonyms": [
-            "user experience designer",
-            "product designer"
-          ]
-        },
         "ux_researcher": {
           "canonical_name": "UX Researcher",
           "description": "Research user needs and behaviors",
           "isco_unit_group": "2166",
-          "synonyms": [
-            "user researcher"
-          ]
+          "synonyms": []
         },
         "investment_banking_associate": {
           "canonical_name": "Investment Banking Associate",
           "description": "Execute financial transactions and analysis",
           "isco_unit_group": "2411",
           "synonyms": [
-            "IB associate",
-            "investment banker"
+            "IB associate"
           ]
         },
         "private_equity_associate": {
@@ -2736,9 +2483,7 @@
           "canonical_name": "Treasury Manager",
           "description": "Manage corporate cash and liquidity",
           "isco_unit_group": "2411",
-          "synonyms": [
-            "treasury analyst"
-          ]
+          "synonyms": []
         },
         "credit_risk_analyst": {
           "canonical_name": "Credit Risk Analyst",
@@ -2746,14 +2491,6 @@
           "isco_unit_group": "2411",
           "synonyms": [
             "credit analyst"
-          ]
-        },
-        "actuary": {
-          "canonical_name": "Actuary",
-          "description": "Analyze financial risk using mathematics",
-          "isco_unit_group": "2120",
-          "synonyms": [
-            "actuarial analyst"
           ]
         },
         "underwriter": {
@@ -2772,15 +2509,6 @@
             "tax specialist"
           ]
         },
-        "auditor": {
-          "canonical_name": "Auditor",
-          "description": "Examine financial records for accuracy",
-          "isco_unit_group": "2411",
-          "synonyms": [
-            "internal auditor",
-            "external auditor"
-          ]
-        },
         "hr_business_partner": {
           "canonical_name": "HR Business Partner",
           "description": "Align HR strategy with business goals",
@@ -2794,7 +2522,6 @@
           "description": "Recruit and hire talent",
           "isco_unit_group": "2423",
           "synonyms": [
-            "recruiter",
             "TA specialist"
           ]
         },
@@ -2811,8 +2538,7 @@
           "description": "Design and deliver training programs",
           "isco_unit_group": "2424",
           "synonyms": [
-            "L&D specialist",
-            "training specialist"
+            "L&D specialist"
           ]
         },
         "organizational_development_consultant": {
@@ -2845,14 +2571,6 @@
           "isco_unit_group": "1221",
           "synonyms": [
             "online marketing manager"
-          ]
-        },
-        "content_strategist": {
-          "canonical_name": "Content Strategist",
-          "description": "Develop content strategy and governance",
-          "isco_unit_group": "2431",
-          "synonyms": [
-            "content strategy"
           ]
         },
         "social_media_manager": {
@@ -2892,22 +2610,11 @@
             "market researcher"
           ]
         },
-        "corporate_lawyer": {
-          "canonical_name": "Corporate Lawyer",
-          "description": "Advise on corporate legal matters",
-          "isco_unit_group": "2611",
-          "synonyms": [
-            "corporate attorney",
-            "business lawyer"
-          ]
-        },
         "compliance_manager": {
           "canonical_name": "Compliance Manager",
           "description": "Ensure regulatory compliance",
           "isco_unit_group": "2611",
-          "synonyms": [
-            "compliance officer"
-          ]
+          "synonyms": []
         },
         "contracts_manager": {
           "canonical_name": "Contracts Manager",
@@ -2915,14 +2622,6 @@
           "isco_unit_group": "2611",
           "synonyms": [
             "contract manager"
-          ]
-        },
-        "paralegal": {
-          "canonical_name": "Paralegal",
-          "description": "Support lawyers with legal research",
-          "isco_unit_group": "3411",
-          "synonyms": [
-            "legal assistant"
           ]
         },
         "policy_analyst": {
@@ -2946,19 +2645,7 @@
           "canonical_name": "ESG Manager",
           "description": "Manage environmental, social, governance initiatives",
           "isco_unit_group": "2422",
-          "synonyms": [
-            "sustainability manager",
-            "CSR manager"
-          ]
-        },
-        "research_scientist": {
-          "canonical_name": "Research Scientist",
-          "description": "Conduct scientific research",
-          "isco_unit_group": "2110",
-          "synonyms": [
-            "scientist",
-            "researcher"
-          ]
+          "synonyms": []
         },
         "clinical_research_associate": {
           "canonical_name": "Clinical Research Associate",
@@ -2967,8 +2654,7 @@
           "synonyms": [
             "CRA",
             "clinical researcher",
-            "clinical research scientist",
-            "clinical trial manager"
+            "clinical research scientist"
           ]
         },
         "regulatory_affairs_specialist": {
@@ -3053,35 +2739,12 @@
           "isco_unit_group": "2141",
           "synonyms": [
             "IE",
-            "process engineer",
             "continuous improvement",
             "continuous improvement engineer",
             "CI engineer",
             "kaizen engineer",
             "process improvement engineer",
             "lean engineer"
-          ]
-        },
-        "manufacturing_engineer": {
-          "canonical_name": "Manufacturing Engineer",
-          "description": "Design and improve manufacturing processes",
-          "isco_unit_group": "2141",
-          "synonyms": [
-            "production engineer",
-            "industrialization",
-            "industrialization engineer",
-            "NPI engineer",
-            "new product introduction",
-            "mechanical manufacturing engineering",
-            "manufacturing quality engineer"
-          ]
-        },
-        "supply_chain_manager": {
-          "canonical_name": "Supply Chain Manager",
-          "description": "Oversee supply chain operations",
-          "isco_unit_group": "1324",
-          "synonyms": [
-            "SCM manager"
           ]
         },
         "supply_chain_planner": {
@@ -3097,19 +2760,10 @@
           "description": "Manage purchasing and vendor relationships",
           "isco_unit_group": "1324",
           "synonyms": [
-            "purchasing manager",
             "procurement",
             "procurement specialist",
             "procurement officer",
             "buyer"
-          ]
-        },
-        "architect": {
-          "canonical_name": "Architect",
-          "description": "Design buildings and structures",
-          "isco_unit_group": "2161",
-          "synonyms": [
-            "building architect"
           ]
         },
         "urban_planner": {
@@ -3121,14 +2775,6 @@
             "town planner"
           ]
         },
-        "interior_designer": {
-          "canonical_name": "Interior Designer",
-          "description": "Design interior spaces",
-          "isco_unit_group": "2163",
-          "synonyms": [
-            "interior decorator"
-          ]
-        },
         "corporate_trainer": {
           "canonical_name": "Corporate Trainer",
           "description": "Deliver training programs in corporations",
@@ -3137,28 +2783,12 @@
             "business trainer"
           ]
         },
-        "academic_advisor": {
-          "canonical_name": "Academic Advisor",
-          "description": "Guide students on academic matters",
-          "isco_unit_group": "2359",
-          "synonyms": [
-            "student advisor"
-          ]
-        },
         "education_consultant": {
           "canonical_name": "Education Consultant",
           "description": "Advise on educational strategies",
           "isco_unit_group": "2351",
           "synonyms": [
             "educational consultant"
-          ]
-        },
-        "instructional_designer": {
-          "canonical_name": "Instructional Designer",
-          "description": "Design educational content and programs",
-          "isco_unit_group": "2351",
-          "synonyms": [
-            "learning designer"
           ]
         },
         "edtech_specialist": {
@@ -3192,6 +2822,19 @@
           "synonyms": [
             "case worker"
           ]
+        },
+        "mlops_engineers": {
+          "canonical_name": "MLOps Engineers",
+          "description": "Engineers specializing in deploying, monitoring, and maintaining ML systems in production",
+          "isco_unit_group": "2512",
+          "synonyms": [
+            "mlops engineer",
+            "ML operations engineer",
+            "machine learning operations",
+            "ML platform engineer",
+            "ML infrastructure engineer",
+            "MLOps"
+          ]
         }
       }
     },
@@ -3202,7 +2845,8 @@
       "synonyms": [
         "technicians",
         "associate professionals",
-        "technical specialists"
+        "technical specialists",
+        "technician"
       ],
       "subcategories": {
         "science_engineering_technicians": {
@@ -3212,7 +2856,8 @@
           "synonyms": [
             "engineering technicians",
             "science technicians",
-            "technical assistants"
+            "technical assistants",
+            "science engineering technician"
           ]
         },
         "health_associate": {
@@ -3232,10 +2877,7 @@
           "synonyms": [
             "business associates",
             "administrative associates",
-            "coordinators",
-            "business development",
-            "bd",
-            "biz dev"
+            "coordinators"
           ]
         },
         "legal_social_associate": {
@@ -3255,7 +2897,8 @@
           "synonyms": [
             "IT technicians",
             "computer technicians",
-            "help desk"
+            "help desk",
+            "ict technician"
           ]
         },
         "medical_technicians": {
@@ -3264,7 +2907,6 @@
           "isco_unit_group": "3211",
           "synonyms": [
             "medical technician",
-            "lab technician",
             "radiologic technologist",
             "medical equipment operator"
           ]
@@ -3338,7 +2980,8 @@
             "drafter",
             "cad technician",
             "technical drawer",
-            "design technician"
+            "design technician",
+            "drafting technician"
           ]
         },
         "quality_control_technicians": {
@@ -3350,9 +2993,6 @@
             "qa technician",
             "inspector",
             "testing technician",
-            "qa engineer",
-            "test engineer",
-            "sdet",
             "quality assurance"
           ]
         }
@@ -3387,12 +3027,9 @@
             "call center",
             "reception",
             "customer success",
-            "csm",
-            "customer success manager",
             "client success",
             "customer support",
             "customer care",
-            "help desk",
             "support agent"
           ]
         },
@@ -3403,7 +3040,8 @@
           "synonyms": [
             "accounting clerks",
             "inventory clerks",
-            "bookkeepers"
+            "bookkeepers",
+            "numerical clerk"
           ]
         },
         "other_clerical": {
@@ -3426,12 +3064,9 @@
         "service workers",
         "sales workers",
         "retail workers",
-        "sales engineer",
-        "solutions engineer",
-        "account executive",
-        "ae",
-        "account manager",
-        "pre-sales engineer"
+        "pre-sales engineer",
+        "service sal",
+        "service sale"
       ],
       "subcategories": {
         "personal_service": {
@@ -3453,12 +3088,7 @@
             "retail",
             "shop assistants",
             "sales representatives",
-            "sales engineer",
-            "solutions engineer",
-            "account executive",
-            "ae",
-            "account manager",
-            "pre-sales engineer"
+            "sales worker"
           ]
         },
         "personal_care": {
@@ -3479,7 +3109,9 @@
             "security",
             "police",
             "firefighters",
-            "protective services"
+            "protective services",
+            "protective servic",
+            "protective service"
           ]
         },
         "police_officers": {
@@ -3511,9 +3143,7 @@
             "security guard",
             "security officer",
             "watchman",
-            "loss prevention officer",
-            "cybersecurity engineer",
-            "infosec engineer"
+            "loss prevention officer"
           ]
         },
         "chefs": {
@@ -3521,10 +3151,13 @@
           "description": "Plan menus, prepare and cook food in restaurants and other establishments",
           "isco_unit_group": "5120",
           "synonyms": [
-            "chef",
             "cook",
             "culinary artist",
-            "kitchen manager"
+            "kitchen manager",
+            "chef",
+            "culinary professional",
+            "executive chef",
+            "head chef"
           ]
         },
         "waiters": {
@@ -3587,9 +3220,7 @@
           "description": "Manage retail stores, supervise staff, and ensure customer satisfaction",
           "isco_unit_group": "1420",
           "synonyms": [
-            "store manager",
             "retail manager",
-            "shop manager",
             "branch manager"
           ]
         },
@@ -3674,7 +3305,8 @@
             "trainer",
             "fitness coach",
             "sports coach",
-            "athletic trainer"
+            "athletic trainer",
+            "coache"
           ]
         },
         "army_soldiers": {
@@ -3708,7 +3340,6 @@
       "synonyms": [
         "farmers",
         "agricultural workers",
-        "fishermen",
         "forestry workers"
       ],
       "subcategories": {
@@ -3717,9 +3348,9 @@
           "description": "Grow and harvest crops for commercial markets",
           "isco_minor_group": "61",
           "synonyms": [
-            "farmers",
             "crop growers",
-            "agricultural producers"
+            "agricultural producers",
+            "market gardener"
           ]
         },
         "animal_producers": {
@@ -3729,7 +3360,8 @@
           "synonyms": [
             "livestock farmers",
             "animal breeders",
-            "poultry farmers"
+            "poultry farmers",
+            "animal producer"
           ]
         },
         "mixed_farming": {
@@ -3748,7 +3380,8 @@
           "synonyms": [
             "foresters",
             "tree workers",
-            "logging workers"
+            "logging workers",
+            "forestry worker"
           ]
         },
         "fishery_workers": {
@@ -3758,7 +3391,8 @@
           "synonyms": [
             "fishermen",
             "aquaculture workers",
-            "marine workers"
+            "marine workers",
+            "fishery worker"
           ]
         }
       }
@@ -3771,7 +3405,9 @@
         "craftsmen",
         "skilled trades",
         "tradespeople",
-        "artisans"
+        "artisans",
+        "craft trad",
+        "craft trade"
       ],
       "subcategories": {
         "building_construction": {
@@ -3799,8 +3435,6 @@
           "description": "Create handicrafts and printing products",
           "isco_minor_group": "73",
           "synonyms": [
-            "craftsmen",
-            "artisans",
             "printing workers"
           ]
         },
@@ -3813,7 +3447,6 @@
             "electronics technicians",
             "electrical workers",
             "embedded engineer",
-            "firmware engineer",
             "hardware engineer"
           ]
         },
@@ -3832,8 +3465,7 @@
           "description": "Perform specialized craft and trade work",
           "isco_minor_group": "75",
           "synonyms": [
-            "specialized craftsmen",
-            "trade specialists"
+            "specialized craftsmen"
           ]
         },
         "plumbers": {
@@ -3841,10 +3473,12 @@
           "description": "Install, maintain, and repair water supply and drainage systems",
           "isco_unit_group": "7126",
           "synonyms": [
-            "plumber",
             "pipefitter",
             "pipe installer",
-            "drainage specialist"
+            "drainage specialist",
+            "pipe fitter",
+            "plumber",
+            "plumbing technician"
           ]
         }
       }
@@ -3856,7 +3490,8 @@
       "synonyms": [
         "operators",
         "machine operators",
-        "assemblers"
+        "assemblers",
+        "plant operator"
       ],
       "subcategories": {
         "stationary_operators": {
@@ -3865,8 +3500,8 @@
           "isco_minor_group": "81",
           "synonyms": [
             "plant operators",
-            "machine operators",
-            "equipment operators"
+            "equipment operators",
+            "stationary operator"
           ]
         },
         "assemblers": {
@@ -3876,7 +3511,8 @@
           "synonyms": [
             "assembly workers",
             "production assemblers",
-            "manufacturing assemblers"
+            "manufacturing assemblers",
+            "assembler"
           ]
         },
         "drivers": {
@@ -3886,7 +3522,8 @@
           "synonyms": [
             "drivers",
             "vehicle operators",
-            "transport workers"
+            "transport workers",
+            "driver"
           ]
         }
       }
@@ -3897,8 +3534,8 @@
       "isco_major_group": "9",
       "synonyms": [
         "elementary workers",
-        "laborers",
-        "general workers"
+        "general workers",
+        "elementary occupation"
       ],
       "subcategories": {
         "cleaners": {
@@ -3908,7 +3545,8 @@
           "synonyms": [
             "cleaners",
             "maintenance workers",
-            "janitors"
+            "janitors",
+            "cleaner"
           ]
         },
         "agricultural_laborers": {
@@ -3918,7 +3556,8 @@
           "synonyms": [
             "farm workers",
             "agricultural laborers",
-            "field workers"
+            "field workers",
+            "agricultural laborer"
           ]
         },
         "construction_laborers": {
@@ -3927,8 +3566,7 @@
           "isco_minor_group": "93",
           "synonyms": [
             "laborers",
-            "construction workers",
-            "general workers"
+            "construction laborer"
           ]
         },
         "food_preparation": {
@@ -3948,7 +3586,8 @@
           "synonyms": [
             "street vendors",
             "hawkers",
-            "street service workers"
+            "street service workers",
+            "street vendor"
           ]
         },
         "refuse_workers": {
@@ -3958,7 +3597,8 @@
           "synonyms": [
             "refuse collectors",
             "waste workers",
-            "general laborers"
+            "general laborers",
+            "refuse worker"
           ]
         }
       }
@@ -3970,7 +3610,9 @@
       "synonyms": [
         "military",
         "armed forces",
-        "defense personnel"
+        "defense personnel",
+        "armed forc",
+        "armed force"
       ],
       "subcategories": {
         "commissioned_officers": {
@@ -3980,7 +3622,8 @@
           "synonyms": [
             "military officers",
             "commissioned officers",
-            "senior military"
+            "senior military",
+            "commissioned officer"
           ]
         },
         "non_commissioned": {
@@ -3999,54 +3642,24 @@
           "isco_minor_group": "03",
           "synonyms": [
             "enlisted personnel",
-            "military personnel",
             "soldiers"
           ]
         }
       }
     },
-    "prompt_engineer": {
-      "canonical_name": "Prompt Engineer",
-      "synonyms": [
-        "prompt engineer",
-        "ai prompt engineer",
-        "llm engineer"
-      ],
-      "description": "Specializes in crafting effective prompts for AI models"
-    },
     "devsecops_engineer": {
       "canonical_name": "DevSecOps Engineer",
       "synonyms": [
         "devsecops",
-        "devsecops engineer",
-        "appsec engineer",
-        "application security engineer",
-        "security engineer"
+        "devsecops engineer"
       ],
       "description": "Integrates security into DevOps practices"
-    },
-    "quantitative_analyst": {
-      "canonical_name": "Quantitative Analyst",
-      "synonyms": [
-        "quant",
-        "quantitative analyst",
-        "quant analyst",
-        "quantitative researcher",
-        "quant developer"
-      ],
-      "description": "Applies mathematical and statistical methods in finance"
     },
     "technical_product_manager": {
       "canonical_name": "Technical Product Manager",
       "synonyms": [
-        "tpm",
         "technical product manager",
-        "technical pm",
-        "platform pm",
-        "consultant",
-        "management consultant",
-        "strategy consultant",
-        "business consultant"
+        "platform pm"
       ],
       "description": "Product manager with deep technical expertise"
     },
@@ -4085,7 +3698,6 @@
       "canonical_name": "Machine Learning Engineer",
       "synonyms": [
         "mle",
-        "mlops engineer",
         "machine learning engineer"
       ],
       "description": "Engineer specializing in machine learning systems"
@@ -4097,7 +3709,8 @@
       "synonyms": [
         "specialized",
         "industry professionals",
-        "niche professionals"
+        "niche professionals",
+        "specialized professional"
       ],
       "subcategories": {
         "energy_oil_gas": {
@@ -4108,15 +3721,13 @@
             "energy oil gas",
             "energy commercial manager",
             "energy trader",
-            "pipeline scheduler",
-            "hse manager",
             "energy regulatory affairs manager",
             "carbon & ghg analyst",
             "carbon ghg analyst",
             "bunker trader",
-            "spectrum manager",
             "commodity trader (agri)",
-            "agri commodity trader"
+            "agri commodity trader",
+            "energy oil ga"
           ]
         },
         "mining_metals": {
@@ -4125,9 +3736,8 @@
           "isco_minor_group": "21",
           "synonyms": [
             "mining metals",
-            "mine planner",
-            "mining investment analyst",
-            "community relations manager"
+            "community relations manager",
+            "mining metal"
           ]
         },
         "aviation": {
@@ -4139,8 +3749,7 @@
             "airline operations manager",
             "airline revenue manager",
             "airport manager",
-            "air cargo manager",
-            "hotel revenue manager"
+            "air cargo manager"
           ]
         },
         "maritime": {
@@ -4148,11 +3757,7 @@
           "description": "Maritime & Shipping Professionals roles",
           "isco_minor_group": "21",
           "synonyms": [
-            "maritime",
-            "ship manager",
-            "shipbroker",
-            "port manager",
-            "maritime claims handler"
+            "maritime"
           ]
         },
         "sports": {
@@ -4161,9 +3766,8 @@
           "isco_minor_group": "21",
           "synonyms": [
             "sports",
-            "sports marketing manager",
-            "sports event manager",
-            "club general manager"
+            "club general manager",
+            "sport"
           ]
         },
         "entertainment": {
@@ -4172,15 +3776,9 @@
           "isco_minor_group": "21",
           "synonyms": [
             "entertainment",
-            "sports agent",
-            "media rights manager",
-            "film producer",
-            "line producer",
             "talent manager",
-            "talent manager entertainment",
             "content acquisition manager",
-            "distribution manager (film)",
-            "film distribution manager"
+            "distribution manager (film)"
           ]
         },
         "fashion_luxury": {
@@ -4189,11 +3787,7 @@
           "isco_minor_group": "21",
           "synonyms": [
             "fashion luxury",
-            "luxury brand manager",
-            "fashion buyer",
-            "merchandising manager",
-            "clienteling manager",
-            "licensing manager"
+            "clienteling manager"
           ]
         },
         "hospitality": {
@@ -4202,9 +3796,6 @@
           "isco_minor_group": "21",
           "synonyms": [
             "hospitality",
-            "hotel general manager",
-            "mice manager",
-            "travel product manager",
             "destination marketing manager"
           ]
         },
@@ -4213,12 +3804,7 @@
           "description": "Wealth Management Professionals roles",
           "isco_minor_group": "21",
           "synonyms": [
-            "wealth management",
-            "wealth manager",
-            "private banker",
-            "retail banking product manager",
-            "branch manager",
-            "financial advisor"
+            "wealth management"
           ]
         },
         "telecom": {
@@ -4227,11 +3813,8 @@
           "isco_minor_group": "21",
           "synonyms": [
             "telecom",
-            "telecom product manager",
             "pricing manager (telecom)",
-            "telecom pricing manager",
             "wholesale manager (telecom)",
-            "telecom wholesale manager",
             "customer value manager"
           ]
         },
@@ -4241,10 +3824,7 @@
           "isco_minor_group": "21",
           "synonyms": [
             "agribusiness",
-            "agribusiness strategy manager",
-            "rural marketing manager",
-            "food safety manager",
-            "seed business manager"
+            "agribusiness strategy manager"
           ]
         },
         "nonprofit": {
@@ -4253,8 +3833,6 @@
           "isco_minor_group": "21",
           "synonyms": [
             "nonprofit",
-            "religious institution administrator",
-            "heritage site manager",
             "fundraising manager (nonprofit)",
             "fundraising manager nonprofit"
           ]
@@ -4270,11 +3848,13 @@
           "description": "Install, maintain, and repair electrical systems",
           "isco_unit_group": "7411",
           "synonyms": [
-            "electrician",
-            "electrical technician",
             "journeyman electrician",
             "master electrician",
-            "industrial electrician"
+            "industrial electrician",
+            "electrical installer",
+            "electrical technician",
+            "electrician",
+            "wireman"
           ]
         },
         "hvac_technicians": {
@@ -4282,11 +3862,12 @@
           "description": "Install and maintain heating, ventilation, and air conditioning systems",
           "isco_unit_group": "7127",
           "synonyms": [
-            "HVAC technician",
             "HVAC installer",
-            "refrigeration technician",
             "heating technician",
-            "AC technician"
+            "ac technician",
+            "heating and cooling technician",
+            "hvac technician",
+            "refrigeration technician"
           ]
         },
         "carpenters": {
@@ -4294,10 +3875,12 @@
           "description": "Construct, install, and repair structures made of wood",
           "isco_unit_group": "7115",
           "synonyms": [
-            "carpenter",
             "finish carpenter",
             "rough carpenter",
             "cabinet maker",
+            "cabinetmaker",
+            "carpenter",
+            "joiner",
             "woodworker"
           ]
         },
@@ -4306,12 +3889,14 @@
           "description": "Join metal parts using heat and pressure",
           "isco_unit_group": "7212",
           "synonyms": [
-            "welder",
-            "welding technician",
             "MIG welder",
             "TIG welder",
             "pipe welder",
-            "structural welder"
+            "structural welder",
+            "fabricator",
+            "metal welder",
+            "welder",
+            "welding technician"
           ]
         },
         "machinists": {
@@ -4320,7 +3905,6 @@
           "isco_unit_group": "7223",
           "synonyms": [
             "machinist",
-            "CNC machinist",
             "precision machinist",
             "tool and die maker",
             "machine operator"
@@ -4405,15 +3989,15 @@
           "synonyms": [
             "wind technician",
             "wind turbine tech",
-            "wind energy technician"
+            "wind energy technician",
+            "wind turbine technician"
           ]
         }
       },
       "synonyms": [
-        "technicians",
-        "tradespeople",
-        "skilled trades",
-        "trade workers"
+        "trade workers",
+        "technicians trad",
+        "technicians trade"
       ]
     },
     "other_professions": {
@@ -4423,2848 +4007,10 @@
       "synonyms": [
         "other professions",
         "miscellaneous professions",
-        "other roles"
+        "other roles",
+        "other profession"
       ],
-      "subcategories": {
-        "account_executive": {
-          "canonical_name": "Account Executive",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "account executive",
-            "AE",
-            "sales executive",
-            "account exec",
-            "SDR",
-            "sales development representative",
-            "sales development rep"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "account_manager": {
-          "canonical_name": "Account Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "account manager",
-            "AM",
-            "client manager",
-            "key account manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "acting_instructors": {
-          "canonical_name": "Acting Instructors",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "acting instructors",
-            "acting teachers",
-            "drama coaches",
-            "acting coaches"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "aerospace_engineer": {
-          "canonical_name": "Aerospace Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "aerospace engineer",
-            "aeronautical engineer",
-            "aviation engineer",
-            "rocket engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "affiliate_marketers": {
-          "canonical_name": "Affiliate Marketers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "affiliate marketers",
-            "affiliate marketing specialists",
-            "performance marketers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "agile_coach": {
-          "canonical_name": "Agile Coach",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "agile coach",
-            "scrum coach",
-            "agile consultant",
-            "agility coach"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "android_developer": {
-          "canonical_name": "Android Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "android developer",
-            "android engineer",
-            "android programmer",
-            "android app developer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "ar_filters_creators": {
-          "canonical_name": "Ar Filters Creators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "AR filter creators",
-            "augmented reality filter designers",
-            "AR effects creators",
-            "AR lens creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "athletic_director": {
-          "canonical_name": "Athletic Director",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "athletic director",
-            "AD",
-            "sports director",
-            "athletics administrator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "attorney": {
-          "canonical_name": "Attorney",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "attorney",
-            "lawyer",
-            "legal counsel",
-            "solicitor",
-            "barrister"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "attorneys": {
-          "canonical_name": "Attorneys",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "attorneys",
-            "lawyers",
-            "legal professionals",
-            "legal counsel"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "beta_testers": {
-          "canonical_name": "Beta Testers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "beta testers",
-            "QA testers",
-            "software testers",
-            "product testers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "bi_developer": {
-          "canonical_name": "Bi Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "BI developer",
-            "business intelligence developer",
-            "BI engineer",
-            "BI analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "biomedical_engineer": {
-          "canonical_name": "Biomedical Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "biomedical engineer",
-            "bioengineering specialist",
-            "medical device engineer",
-            "BME"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "blockchain_developer": {
-          "canonical_name": "Blockchain Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "blockchain developer",
-            "blockchain engineer",
-            "smart contract developer",
-            "web3 developer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "blockchain_specialists": {
-          "canonical_name": "Blockchain Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "blockchain specialists",
-            "blockchain experts",
-            "distributed ledger specialists",
-            "DLT specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "broadcast_technician": {
-          "canonical_name": "Broadcast Technician",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "broadcast technician",
-            "broadcast engineer",
-            "broadcasting technician",
-            "TV technician"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "business_analyst": {
-          "canonical_name": "Business Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "business analyst",
-            "BA",
-            "business systems analyst",
-            "requirements analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "business_intelligence_analyst": {
-          "canonical_name": "Business Intelligence Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "business intelligence analyst",
-            "BI analyst",
-            "data analyst",
-            "reporting analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "carpenter": {
-          "canonical_name": "Carpenter",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "carpenter",
-            "woodworker",
-            "joiner",
-            "cabinetmaker"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "change_management_consultants": {
-          "canonical_name": "Change Management Consultants",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "change management consultants",
-            "organizational change consultants",
-            "transformation consultants"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "change_management_specialists": {
-          "canonical_name": "Change Management Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "change management specialists",
-            "change managers",
-            "organizational change specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "chartering_broker": {
-          "canonical_name": "Chartering Broker",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "chartering broker",
-            "ship broker",
-            "charter broker",
-            "freight broker"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "chef": {
-          "canonical_name": "Chef",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "chef",
-            "head chef",
-            "executive chef",
-            "culinary professional",
-            "cook"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "chemical_engineer": {
-          "canonical_name": "Chemical Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "chemical engineer",
-            "process engineer",
-            "chemical engineering specialist"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "civil_engineer": {
-          "canonical_name": "Civil Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "civil engineer",
-            "structural engineer",
-            "construction engineer",
-            "infrastructure engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "community_managers": {
-          "canonical_name": "Community Managers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "community managers",
-            "online community managers",
-            "community moderators",
-            "community leads"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "compliance_and_risk_management_specialists": {
-          "canonical_name": "Compliance And Risk Management Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "compliance and risk management specialists",
-            "compliance specialists",
-            "risk management specialists",
-            "GRC specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "compliance_officer": {
-          "canonical_name": "Compliance Officer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "compliance officer",
-            "compliance manager",
-            "regulatory compliance officer",
-            "CCO"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "computer_vision_engineer": {
-          "canonical_name": "Computer Vision Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "computer vision engineer",
-            "CV engineer",
-            "image processing engineer",
-            "vision AI engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "content_creators": {
-          "canonical_name": "Content Creators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "content creators",
-            "digital content creators",
-            "content producers",
-            "online creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "content_creators_and_social_media_specialists": {
-          "canonical_name": "Content Creators And Social Media Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "content creators and social media specialists",
-            "social media content creators",
-            "digital content specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "crypto_traders": {
-          "canonical_name": "Crypto Traders",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "crypto traders",
-            "cryptocurrency traders",
-            "digital asset traders",
-            "bitcoin traders"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "customer_success_manager": {
-          "canonical_name": "Customer Success Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "customer success manager",
-            "CSM",
-            "client success manager",
-            "customer success lead"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "cybersecurity_analyst": {
-          "canonical_name": "Cybersecurity Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "cybersecurity analyst",
-            "security analyst",
-            "information security analyst",
-            "cyber analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "dance_instructors": {
-          "canonical_name": "Dance Instructors",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "dance instructors",
-            "dance teachers",
-            "choreography instructors",
-            "dance coaches"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "delivery_manager": {
-          "canonical_name": "Delivery Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "delivery manager",
-            "release delivery manager",
-            "project delivery manager",
-            "service delivery manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "design_researcher": {
-          "canonical_name": "Design Researcher",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "design researcher",
-            "UX researcher",
-            "user researcher",
-            "design research specialist"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "digital_marketer": {
-          "canonical_name": "Digital Marketer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "digital marketer",
-            "online marketer",
-            "digital marketing specialist",
-            "internet marketer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "digital_nomad_consultants": {
-          "canonical_name": "Digital Nomad Consultants",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "digital nomad consultants",
-            "remote work consultants",
-            "location independent consultants"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "diplomat": {
-          "canonical_name": "Diplomat",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "diplomat",
-            "foreign service officer",
-            "embassy official",
-            "diplomatic officer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "discord_moderators": {
-          "canonical_name": "Discord Moderators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "Discord moderators",
-            "Discord server managers",
-            "community moderators",
-            "Discord admins"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "dropshippers": {
-          "canonical_name": "Dropshippers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "dropshippers",
-            "dropshipping entrepreneurs",
-            "e-commerce resellers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "education_administrators": {
-          "canonical_name": "Education Administrators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "education administrators",
-            "school administrators",
-            "academic administrators",
-            "education managers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "electrical_engineer": {
-          "canonical_name": "Electrical Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "electrical engineer",
-            "EE",
-            "electronics engineer",
-            "power systems engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "electrician": {
-          "canonical_name": "Electrician",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "electrician",
-            "electrical technician",
-            "wireman",
-            "electrical installer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "embedded_systems_engineer": {
-          "canonical_name": "Embedded Systems Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "embedded systems engineer",
-            "embedded software engineer",
-            "firmware developer",
-            "embedded developer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "engineering_manager": {
-          "canonical_name": "Engineering Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "engineering manager",
-            "EM",
-            "engineering lead",
-            "development manager",
-            "tech manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "environmental_analysts": {
-          "canonical_name": "Environmental Analysts",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "environmental analysts",
-            "environmental data analysts",
-            "ecological analysts"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "environmental_consultants": {
-          "canonical_name": "Environmental Consultants",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "environmental consultants",
-            "environmental advisors",
-            "eco consultants"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "environmental_engineer": {
-          "canonical_name": "Environmental Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "environmental engineer",
-            "environmental engineering specialist",
-            "green engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "etsy_sellers": {
-          "canonical_name": "Etsy Sellers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "Etsy sellers",
-            "Etsy shop owners",
-            "handmade sellers",
-            "craft sellers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "event_coordinator": {
-          "canonical_name": "Event Coordinator",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "event coordinator",
-            "event planner",
-            "event organizer",
-            "events coordinator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "event_manager": {
-          "canonical_name": "Event Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "event manager",
-            "events manager",
-            "event director",
-            "event planning manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "farm_manager": {
-          "canonical_name": "Farm Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "farm manager",
-            "agricultural manager",
-            "ranch manager",
-            "farm operations manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "film_director": {
-          "canonical_name": "Film Director",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "film director",
-            "movie director",
-            "director",
-            "filmmaker"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "film_distribution_manager": {
-          "canonical_name": "Film Distribution Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "film distribution manager",
-            "distribution executive",
-            "film distributor"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "film_producer": {
-          "canonical_name": "Film Producer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "film producer",
-            "movie producer",
-            "producer",
-            "executive producer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "financial_advisor": {
-          "canonical_name": "Financial Advisor",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "financial advisor",
-            "financial planner",
-            "wealth advisor",
-            "financial consultant"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "financial_analyst": {
-          "canonical_name": "Financial Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "financial analyst",
-            "finance analyst",
-            "investment analyst",
-            "financial modeling analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "firmware_engineer": {
-          "canonical_name": "Firmware Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "firmware engineer",
-            "firmware developer",
-            "embedded firmware engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "fleet_manager": {
-          "canonical_name": "Fleet Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "fleet manager",
-            "fleet operations manager",
-            "vehicle fleet manager",
-            "transport manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "food_safety_manager": {
-          "canonical_name": "Food Safety Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "food safety manager",
-            "food quality manager",
-            "HACCP manager",
-            "food hygiene manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "freelance_writers": {
-          "canonical_name": "Freelance Writers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "freelance writers",
-            "freelance authors",
-            "independent writers",
-            "contract writers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "fundraising_manager_nonprofit": {
-          "canonical_name": "Fundraising Manager Nonprofit",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "fundraising manager",
-            "nonprofit fundraiser",
-            "development manager",
-            "donor relations manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "game_developer": {
-          "canonical_name": "Game Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "game developer",
-            "game programmer",
-            "game engineer",
-            "video game developer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "growth_hacker": {
-          "canonical_name": "Growth Hacker",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "growth hacker",
-            "growth marketer",
-            "growth specialist",
-            "growth engineer",
-            "growth"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "growth_manager": {
-          "canonical_name": "Growth Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "growth manager",
-            "growth lead",
-            "growth marketing manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "heritage_site_manager": {
-          "canonical_name": "Heritage Site Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "heritage site manager",
-            "cultural heritage manager",
-            "historic site manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "hotel_general_manager": {
-          "canonical_name": "Hotel General Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "hotel general manager",
-            "hotel GM",
-            "general manager hotel"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "hotel_manager": {
-          "canonical_name": "Hotel Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "hotel manager",
-            "hospitality manager",
-            "lodging manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "hotel_revenue_manager": {
-          "canonical_name": "Hotel Revenue Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "hotel revenue manager",
-            "revenue manager",
-            "yield manager",
-            "pricing manager hotel"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "hr_manager": {
-          "canonical_name": "Hr Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "HR manager",
-            "human resources manager",
-            "people manager",
-            "HR director",
-            "human resource manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "hse_manager": {
-          "canonical_name": "Hse Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "HSE manager",
-            "health safety and environment manager",
-            "EHS manager",
-            "safety manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "hvac_technician": {
-          "canonical_name": "Hvac Technician",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "HVAC technician",
-            "heating and cooling technician",
-            "AC technician",
-            "refrigeration technician"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "information_security_analyst": {
-          "canonical_name": "Information Security Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "information security analyst",
-            "infosec analyst",
-            "IT security analyst",
-            "cybersecurity analyst",
-            "SOC analyst",
-            "security operations center analyst",
-            "security operations analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "infrastructure_engineer": {
-          "canonical_name": "Infrastructure Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "infrastructure engineer",
-            "infra engineer",
-            "platform engineer",
-            "systems engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "innovation_and_randd_specialists": {
-          "canonical_name": "Innovation And Randd Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "innovation and R&D specialists",
-            "R&D specialists",
-            "research and development specialists",
-            "innovation specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "instagram_influencers": {
-          "canonical_name": "Instagram Influencers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "Instagram influencers",
-            "Instagram content creators",
-            "IG influencers",
-            "Instagram personalities"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "interaction_designer": {
-          "canonical_name": "Interaction Designer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "interaction designer",
-            "IxD designer",
-            "interactive designer",
-            "UI interaction designer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "international_affairs_specialist": {
-          "canonical_name": "International Affairs Specialist",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "international affairs specialist",
-            "international relations specialist",
-            "foreign affairs specialist",
-            "global affairs specialist"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "international_trade_and_logistics_specialists": {
-          "canonical_name": "International Trade And Logistics Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "international trade and logistics specialists",
-            "trade specialists",
-            "import export specialists",
-            "global logistics specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "ios_developer": {
-          "canonical_name": "Ios Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "iOS developer",
-            "iPhone developer",
-            "iOS engineer",
-            "Swift developer",
-            "Apple developer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "journalist": {
-          "canonical_name": "Journalist",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "journalist",
-            "reporter",
-            "news reporter",
-            "correspondent",
-            "press reporter"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "lawyers": {
-          "canonical_name": "Lawyers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "lawyers",
-            "attorneys",
-            "legal practitioners",
-            "counselors at law",
-            "solicitors"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "licensing_manager": {
-          "canonical_name": "Licensing Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "licensing manager",
-            "license manager",
-            "IP licensing manager",
-            "brand licensing manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "line_producer": {
-          "canonical_name": "Line Producer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "line producer",
-            "production manager film",
-            "below-the-line producer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "logistics_manager": {
-          "canonical_name": "Logistics Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "logistics manager",
-            "supply chain manager",
-            "distribution manager",
-            "logistics coordinator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "luxury_brand_manager": {
-          "canonical_name": "Luxury Brand Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "luxury brand manager",
-            "luxury marketing manager",
-            "premium brand manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "maritime_and_offshore_engineers": {
-          "canonical_name": "Maritime And Offshore Engineers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "maritime and offshore engineers",
-            "marine engineers",
-            "offshore engineers",
-            "naval engineers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "maritime_claims_handler": {
-          "canonical_name": "Maritime Claims Handler",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "maritime claims handler",
-            "marine claims adjuster",
-            "P&I claims handler"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "maritime_logistics_specialist": {
-          "canonical_name": "Maritime Logistics Specialist",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "maritime logistics specialist",
-            "shipping logistics specialist",
-            "marine logistics coordinator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "marketing_analyst": {
-          "canonical_name": "Marketing Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "marketing analyst",
-            "market analyst",
-            "marketing data analyst",
-            "marketing research analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "mechanical_engineer": {
-          "canonical_name": "Mechanical Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "mechanical engineer",
-            "ME",
-            "machine design engineer",
-            "mechanical design engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "media_rights_manager": {
-          "canonical_name": "Media Rights Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "media rights manager",
-            "content rights manager",
-            "licensing rights manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "medical_technologist": {
-          "canonical_name": "Medical Technologist",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "medical technologist",
-            "clinical laboratory technologist",
-            "med tech",
-            "MLT"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "merchandising_manager": {
-          "canonical_name": "Merchandising Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "merchandising manager",
-            "merchandise manager",
-            "visual merchandising manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "merchandising_specialists": {
-          "canonical_name": "Merchandising Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "merchandising specialists",
-            "merchandise planners",
-            "retail merchandisers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "mice_manager": {
-          "canonical_name": "Mice Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "MICE manager",
-            "meetings and events manager",
-            "conference manager",
-            "events and conventions manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "micro_influencers": {
-          "canonical_name": "Micro Influencers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "micro-influencers",
-            "niche influencers",
-            "micro content creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "mine_planner": {
-          "canonical_name": "Mine Planner",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "mine planner",
-            "mining planner",
-            "mine planning engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "mining_investment_analyst": {
-          "canonical_name": "Mining Investment Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "mining investment analyst",
-            "mining analyst",
-            "resources analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "ml_ops_engineer": {
-          "canonical_name": "Ml Ops Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "MLOps engineer",
-            "machine learning operations engineer",
-            "ML infrastructure engineer",
-            "ML platform engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "mobile_developer": {
-          "canonical_name": "Mobile Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "mobile developer",
-            "mobile app developer",
-            "mobile engineer",
-            "app developer",
-            "mobile dev"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "music_instructors": {
-          "canonical_name": "Music Instructors",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "music instructors",
-            "music teachers",
-            "music tutors",
-            "music educators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "musician": {
-          "canonical_name": "Musician",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "musician",
-            "instrumentalist",
-            "performing musician",
-            "session musician"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "nft_artists": {
-          "canonical_name": "Nft Artists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "NFT artists",
-            "digital artists NFT",
-            "crypto artists",
-            "NFT creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "ngo_program_manager": {
-          "canonical_name": "Ngo Program Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "NGO program manager",
-            "nonprofit program manager",
-            "development program manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "nlp_engineer": {
-          "canonical_name": "Nlp Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "NLP engineer",
-            "natural language processing engineer",
-            "computational linguist",
-            "NLP developer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "online_coaches": {
-          "canonical_name": "Online Coaches",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "online coaches",
-            "virtual coaches",
-            "digital coaches",
-            "e-coaches"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "online_fitness_coaches": {
-          "canonical_name": "Online Fitness Coaches",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "online fitness coaches",
-            "virtual personal trainers",
-            "remote fitness coaches"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "online_resellers": {
-          "canonical_name": "Online Resellers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "online resellers",
-            "e-commerce resellers",
-            "online flippers",
-            "internet resellers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "online_tutors": {
-          "canonical_name": "Online Tutors",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "online tutors",
-            "virtual tutors",
-            "e-tutors",
-            "remote tutors"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "pharmacist": {
-          "canonical_name": "Pharmacist",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "pharmacist",
-            "chemist",
-            "druggist",
-            "pharmacy professional",
-            "PharmD"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "photographer": {
-          "canonical_name": "Photographer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "photographer",
-            "professional photographer",
-            "photojournalist",
-            "camera operator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "physical_therapist": {
-          "canonical_name": "Physical Therapist",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "physical therapist",
-            "physiotherapist",
-            "PT",
-            "physio",
-            "rehabilitation therapist"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "physician": {
-          "canonical_name": "Physician",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "physician",
-            "doctor",
-            "medical doctor",
-            "MD",
-            "clinician"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "pipeline_scheduler": {
-          "canonical_name": "Pipeline Scheduler",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "pipeline scheduler",
-            "pipeline planner",
-            "pipeline operations scheduler"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "plumber": {
-          "canonical_name": "Plumber",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "plumber",
-            "pipefitter",
-            "plumbing technician",
-            "pipe fitter"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "podcast_hosts": {
-          "canonical_name": "Podcast Hosts",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "podcast hosts",
-            "podcasters",
-            "podcast presenters",
-            "podcast creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "policy_analysts": {
-          "canonical_name": "Policy Analysts",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "policy analysts",
-            "public policy analysts",
-            "policy researchers",
-            "policy advisors"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "port_manager": {
-          "canonical_name": "Port Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "port manager",
-            "harbor master",
-            "port director",
-            "port operations manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "port_operations_manager": {
-          "canonical_name": "Port Operations Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "port operations manager",
-            "terminal operations manager",
-            "port logistics manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "print_on_demand_designers": {
-          "canonical_name": "Print On Demand Designers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "print on demand designers",
-            "POD designers",
-            "custom merchandise designers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "private_banker": {
-          "canonical_name": "Private Banker",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "private banker",
-            "wealth manager",
-            "private banking advisor",
-            "high-net-worth advisor"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "product_designer": {
-          "canonical_name": "Product Designer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "product designer",
-            "industrial designer",
-            "UX/UI designer",
-            "design lead"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "professor": {
-          "canonical_name": "Professor",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "professor",
-            "university professor",
-            "academic",
-            "lecturer",
-            "faculty member"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "proofreaders": {
-          "canonical_name": "Proofreaders",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "proofreaders",
-            "copy editors",
-            "editorial proofreaders",
-            "text editors"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "public_affairs_managers": {
-          "canonical_name": "Public Affairs Managers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "public affairs managers",
-            "government relations managers",
-            "public policy managers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "quality_assurance_and_control_specialists": {
-          "canonical_name": "Quality Assurance And Control Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "quality assurance and control specialists",
-            "QA specialists",
-            "quality control specialists",
-            "QC specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "real_estate_analysts": {
-          "canonical_name": "Real Estate Analysts",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "real estate analysts",
-            "property analysts",
-            "real estate market analysts"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "recruiter": {
-          "canonical_name": "Recruiter",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "recruiter",
-            "talent acquisition specialist",
-            "headhunter",
-            "staffing specialist",
-            "hiring manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "registered_nurse": {
-          "canonical_name": "Registered Nurse",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "registered nurse",
-            "RN",
-            "staff nurse",
-            "clinical nurse"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "release_manager": {
-          "canonical_name": "Release Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "release manager",
-            "release engineer",
-            "deployment manager",
-            "release coordinator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "religious_institution_administrator": {
-          "canonical_name": "Religious Institution Administrator",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "religious institution administrator",
-            "church administrator",
-            "faith-based organization manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "remote_work_coordinators": {
-          "canonical_name": "Remote Work Coordinators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "remote work coordinators",
-            "distributed team coordinators",
-            "remote operations coordinators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "restaurant_manager": {
-          "canonical_name": "Restaurant Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "restaurant manager",
-            "food service manager",
-            "dining manager",
-            "restaurant GM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "retail_banking_product_manager": {
-          "canonical_name": "Retail Banking Product Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "retail banking product manager",
-            "banking product manager",
-            "consumer banking PM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "retail_buyer": {
-          "canonical_name": "Retail Buyer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "retail buyer",
-            "purchasing agent",
-            "merchandise buyer",
-            "procurement buyer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "retail_store_manager": {
-          "canonical_name": "Retail Store Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "retail store manager",
-            "store manager",
-            "shop manager",
-            "branch manager retail"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "risk_analyst": {
-          "canonical_name": "Risk Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "risk analyst",
-            "risk assessment analyst",
-            "risk management analyst",
-            "enterprise risk analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "robotics_engineer": {
-          "canonical_name": "Robotics Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "robotics engineer",
-            "robot engineer",
-            "automation engineer",
-            "robotics developer",
-            "AGV engineer",
-            "AMR engineer",
-            "mobile robotics engineer",
-            "robotics software engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "rural_marketing_manager": {
-          "canonical_name": "Rural Marketing Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "rural marketing manager",
-            "agricultural marketing manager",
-            "rural market specialist"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sales_engineer": {
-          "canonical_name": "Sales Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sales engineer",
-            "SE",
-            "technical sales engineer",
-            "presales engineer",
-            "solutions engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "scrum_master": {
-          "canonical_name": "Scrum Master",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "scrum master",
-            "SM",
-            "agile scrum master",
-            "scrum coach"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sdet": {
-          "canonical_name": "Sdet",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "SDET",
-            "software development engineer in test",
-            "test automation engineer",
-            "QA engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "security_architect": {
-          "canonical_name": "Security Architect",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "security architect",
-            "cybersecurity architect",
-            "information security architect",
-            "security design engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "seed_business_manager": {
-          "canonical_name": "Seed Business Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "seed business manager",
-            "seed sales manager",
-            "agricultural seed manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "ship_manager": {
-          "canonical_name": "Ship Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "ship manager",
-            "vessel manager",
-            "fleet superintendent",
-            "marine superintendent"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "shipbroker": {
-          "canonical_name": "Shipbroker",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "shipbroker",
-            "ship broker",
-            "chartering agent",
-            "maritime broker"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "shipping_manager": {
-          "canonical_name": "Shipping Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "shipping manager",
-            "freight manager",
-            "dispatch manager",
-            "shipping coordinator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "social_media_managers": {
-          "canonical_name": "Social Media Managers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "social media managers",
-            "social media specialists",
-            "social media coordinators",
-            "SMM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "software_developer": {
-          "canonical_name": "Software Developer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "software developer",
-            "software engineer",
-            "programmer",
-            "coder",
-            "dev"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "spectrum_manager": {
-          "canonical_name": "Spectrum Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "spectrum manager",
-            "radio frequency manager",
-            "spectrum coordinator",
-            "RF spectrum manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sports_agent": {
-          "canonical_name": "Sports Agent",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sports agent",
-            "athlete agent",
-            "player agent",
-            "talent agent sports"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sports_event_manager": {
-          "canonical_name": "Sports Event Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sports event manager",
-            "sporting events coordinator",
-            "sports event planner"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sports_manager": {
-          "canonical_name": "Sports Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sports manager",
-            "athletics manager",
-            "sports administrator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sports_marketing_manager": {
-          "canonical_name": "Sports Marketing Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sports marketing manager",
-            "sports brand manager",
-            "athletic marketing manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sre": {
-          "canonical_name": "Sre",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "SRE",
-            "site reliability engineer",
-            "reliability engineer",
-            "platform reliability engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "stock_photographers": {
-          "canonical_name": "Stock Photographers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "stock photographers",
-            "stock photo contributors",
-            "commercial photographers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "strategy_consultant": {
-          "canonical_name": "Strategy Consultant",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "strategy consultant",
-            "management consultant",
-            "strategic advisor",
-            "strategy advisor"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "strategy_manager": {
-          "canonical_name": "Strategy Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "strategy manager",
-            "strategic planning manager",
-            "corporate strategy manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "supply_chain_analyst": {
-          "canonical_name": "Supply Chain Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "supply chain analyst",
-            "logistics analyst",
-            "supply chain planning analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sustainability_and_esg_specialists": {
-          "canonical_name": "Sustainability And Esg Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sustainability and ESG specialists",
-            "ESG analysts",
-            "sustainability consultants",
-            "ESG specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sustainability_specialists": {
-          "canonical_name": "Sustainability Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sustainability specialists",
-            "sustainability consultants",
-            "green energy specialists",
-            "environmental sustainability specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sustainable_agriculture_and_food_innovation_specialists": {
-          "canonical_name": "Sustainable Agriculture And Food Innovation Specialists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sustainable agriculture and food innovation specialists",
-            "agri-food innovation specialists",
-            "sustainable farming specialists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "sustainable_lifestyle_influencers": {
-          "canonical_name": "Sustainable Lifestyle Influencers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "sustainable lifestyle influencers",
-            "eco influencers",
-            "green living influencers",
-            "sustainability influencers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "system_administrator": {
-          "canonical_name": "System Administrator",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "system administrator",
-            "sysadmin",
-            "systems admin",
-            "IT administrator",
-            "server administrator"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "system_architect": {
-          "canonical_name": "System Architect",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "system architect",
-            "systems architect",
-            "IT architect",
-            "solution architect"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "systems_analyst": {
-          "canonical_name": "Systems Analyst",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "systems analyst",
-            "IT systems analyst",
-            "business systems analyst",
-            "computer systems analyst"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "talent_manager_entertainment": {
-          "canonical_name": "Talent Manager Entertainment",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "talent manager entertainment",
-            "artist manager",
-            "entertainment manager",
-            "talent agent"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "teacher": {
-          "canonical_name": "Teacher",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "teacher",
-            "educator",
-            "instructor",
-            "school teacher",
-            "classroom teacher"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "technical_architect": {
-          "canonical_name": "Technical Architect",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "technical architect",
-            "tech architect",
-            "solutions architect",
-            "enterprise architect"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "technical_program_manager": {
-          "canonical_name": "Technical Program Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "technical program manager",
-            "TPM",
-            "tech program manager",
-            "engineering program manager",
-            "program director",
-            "technical project manager",
-            "technical PM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "technical_support": {
-          "canonical_name": "Technical Support",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "technical support",
-            "tech support",
-            "IT support",
-            "helpdesk",
-            "support engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "technical_writer": {
-          "canonical_name": "Technical Writer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "technical writer",
-            "tech writer",
-            "documentation specialist",
-            "API writer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "telecom_pricing_manager": {
-          "canonical_name": "Telecom Pricing Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "telecom pricing manager",
-            "telecommunications pricing analyst",
-            "pricing manager telecom"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "telecom_product_manager": {
-          "canonical_name": "Telecom Product Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "telecom product manager",
-            "telecommunications product manager",
-            "telecom PM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "telecom_wholesale_manager": {
-          "canonical_name": "Telecom Wholesale Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "telecom wholesale manager",
-            "wholesale telecom manager",
-            "carrier relations manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "test_engineer": {
-          "canonical_name": "Test Engineer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "test engineer",
-            "QA engineer",
-            "quality engineer",
-            "testing engineer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "tiktok_creators": {
-          "canonical_name": "Tiktok Creators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "TikTok creators",
-            "TikTok content creators",
-            "TikTok influencers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "tour_guide": {
-          "canonical_name": "Tour Guide",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "tour guide",
-            "tourist guide",
-            "travel guide",
-            "sightseeing guide"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "training_for_pre-school_teachers": {
-          "canonical_name": "Training For Pre-School Teachers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "training for pre-school teachers",
-            "early childhood education",
-            "preschool teacher training",
-            "ECE training"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "training_for_subject_teachers": {
-          "canonical_name": "Training For Subject Teachers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "training for subject teachers",
-            "subject teacher education",
-            "secondary teacher training"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "transcriptionists": {
-          "canonical_name": "Transcriptionists",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "transcriptionists",
-            "transcribers",
-            "audio transcriptionists",
-            "medical transcriptionists"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "travel_product_manager": {
-          "canonical_name": "Travel Product Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "travel product manager",
-            "tourism product manager",
-            "travel PM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "twitch_streamers": {
-          "canonical_name": "Twitch Streamers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "Twitch streamers",
-            "live streamers",
-            "gaming streamers",
-            "Twitch content creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "user_generated_content_creators": {
-          "canonical_name": "User Generated Content Creators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "UGC creators",
-            "user generated content creators",
-            "UGC content creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "user_researcher": {
-          "canonical_name": "User Researcher",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "user researcher",
-            "UX researcher",
-            "usability researcher",
-            "user experience researcher"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "veterinarian": {
-          "canonical_name": "Veterinarian",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "veterinarian",
-            "vet",
-            "animal doctor",
-            "veterinary surgeon",
-            "DVM"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "video_editor": {
-          "canonical_name": "Video Editor",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "video editor",
-            "film editor",
-            "post-production editor",
-            "video post-production"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "virtual_assistants": {
-          "canonical_name": "Virtual Assistants",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "virtual assistants",
-            "VA",
-            "remote assistants",
-            "online assistants"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "visual_designer": {
-          "canonical_name": "Visual Designer",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "visual designer",
-            "graphic designer",
-            "UI designer",
-            "visual communication designer"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "visual_merchandiser": {
-          "canonical_name": "Visual Merchandiser",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "visual merchandiser",
-            "display designer",
-            "retail visual designer",
-            "store display specialist"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "voice_actors": {
-          "canonical_name": "Voice Actors",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "voice actors",
-            "voice over artists",
-            "voiceover talent",
-            "voice talent"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "voice_coaches": {
-          "canonical_name": "Voice Coaches",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "voice coaches",
-            "vocal coaches",
-            "singing teachers",
-            "speech coaches"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "vr_content_creators": {
-          "canonical_name": "Vr Content Creators",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "VR content creators",
-            "virtual reality creators",
-            "VR developers",
-            "immersive content creators"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "warehouse_manager": {
-          "canonical_name": "Warehouse Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "warehouse manager",
-            "distribution center manager",
-            "warehouse supervisor",
-            "logistics warehouse manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "water_management_and_hydraulic_engineers": {
-          "canonical_name": "Water Management And Hydraulic Engineers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "water management and hydraulic engineers",
-            "water engineers",
-            "hydraulic engineers",
-            "water resources engineers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "wealth_manager": {
-          "canonical_name": "Wealth Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "wealth manager",
-            "wealth advisor",
-            "private wealth manager",
-            "investment advisor"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "welder": {
-          "canonical_name": "Welder",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "welder",
-            "welding technician",
-            "fabricator",
-            "metal welder"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "youtubers": {
-          "canonical_name": "Youtubers",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "YouTubers",
-            "YouTube creators",
-            "YouTube content creators",
-            "video bloggers",
-            "vloggers"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "fp_and_a_manager": {
-          "canonical_name": "Fp And A Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "FP&A manager",
-            "financial planning and analysis manager",
-            "FPA manager",
-            "finance planning manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        },
-        "marketing_manager": {
-          "canonical_name": "Marketing Manager",
-          "description": "Stub entry - needs enrichment",
-          "isco_unit_group": null,
-          "synonyms": [
-            "marketing manager",
-            "marketing director",
-            "marketing lead",
-            "brand manager"
-          ],
-          "status": "stub",
-          "added_date": "2025-12-26",
-          "added_reason": "referenced_by_mapping"
-        }
-      }
+      "subcategories": {}
     }
   },
   "emerging_roles": {
@@ -7274,9 +4020,7 @@
       "isco_unit_group": "2521",
       "synonyms": [
         "data engineer",
-        "data pipeline engineer",
-        "ETL developer",
-        "data infrastructure engineer"
+        "data pipeline engineer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7296,8 +4040,6 @@
       "description": "Operationalize machine learning models and manage ML infrastructure",
       "isco_unit_group": "2522",
       "synonyms": [
-        "mlops engineer",
-        "ml engineer",
         "machine learning operations",
         "ai ops"
       ],
@@ -7320,7 +4062,6 @@
       "isco_unit_group": "2522",
       "synonyms": [
         "platform engineer",
-        "infrastructure engineer",
         "developer platform engineer"
       ],
       "typical_career_levels": [
@@ -7340,9 +4081,6 @@
       "description": "Ensure reliability and performance of production systems at scale",
       "isco_unit_group": "2522",
       "synonyms": [
-        "sre",
-        "site reliability engineer",
-        "reliability engineer",
         "production engineer"
       ],
       "typical_career_levels": [
@@ -7364,7 +4102,6 @@
       "synonyms": [
         "solutions architect",
         "sa",
-        "technical architect",
         "enterprise architect"
       ],
       "typical_career_levels": [
@@ -7405,10 +4142,11 @@
       "description": "Create documentation, guides, and technical content for software products",
       "isco_unit_group": "2641",
       "synonyms": [
-        "technical writer",
         "documentation engineer",
+        "api writer",
+        "documentation specialist",
         "tech writer",
-        "api writer"
+        "technical writer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7426,10 +4164,10 @@
       "description": "Ensure customer outcomes, drive adoption, and manage ongoing relationships",
       "isco_unit_group": "2431",
       "synonyms": [
-        "csm",
-        "customer success manager",
         "client success manager",
-        "account manager"
+        "csm",
+        "customer success lead",
+        "customer success manager"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7473,8 +4211,7 @@
       "synonyms": [
         "security engineer",
         "application security engineer",
-        "appsec engineer",
-        "infosec engineer"
+        "appsec engineer"
       ],
       "typical_career_levels": [
         "IC3",
@@ -7494,7 +4231,6 @@
       "synonyms": [
         "penetration tester",
         "pen tester",
-        "ethical hacker",
         "offensive security"
       ],
       "typical_career_levels": [
@@ -7515,7 +4251,6 @@
       "synonyms": [
         "ai ethics specialist",
         "responsible ai",
-        "ai governance",
         "ml ethics"
       ],
       "typical_career_levels": [
@@ -7535,10 +4270,10 @@
       "description": "Conduct user research to inform product and design decisions",
       "isco_unit_group": "2166",
       "synonyms": [
-        "design researcher",
         "ux researcher",
-        "user researcher",
-        "research designer"
+        "research designer",
+        "design research specialist",
+        "design researcher"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7577,9 +4312,7 @@
       "isco_unit_group": "2166",
       "synonyms": [
         "motion designer",
-        "motion graphics designer",
-        "animator",
-        "vfx artist"
+        "motion graphics designer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7621,8 +4354,7 @@
       "synonyms": [
         "content designer",
         "ux writer",
-        "product writer",
-        "content strategist"
+        "product writer"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7738,7 +4470,6 @@
       "canonical_name": "Blockchain & Cryptocurrency Specialists",
       "description": "Develop and implement blockchain solutions and cryptocurrency systems",
       "synonyms": [
-        "blockchain developer",
         "crypto specialist",
         "DeFi engineer"
       ],
@@ -7775,9 +4506,11 @@
       "canonical_name": "Growth Hackers & Performance Marketers",
       "description": "Drive rapid business growth through data-driven marketing strategies",
       "synonyms": [
-        "growth hacker",
         "performance marketer",
-        "growth specialist"
+        "growth specialist",
+        "growth",
+        "growth engineer",
+        "growth hacker"
       ],
       "typical_career_levels": [
         "IC2",
@@ -7795,14 +4528,9 @@
       "description": "Create digital content for social media and online platforms including YouTube, TikTok, and streaming",
       "synonyms": [
         "content creator",
-        "social media manager",
         "digital content specialist",
-        "youtuber",
-        "youtube creator",
         "influencer",
-        "tiktoker",
-        "streamer",
-        "vlogger"
+        "streamer"
       ]
     },
     "prompt_engineers": {
@@ -8014,7 +4742,6 @@
       "synonyms": [
         "freelance writer",
         "content writer",
-        "copywriter",
         "blog writer",
         "ghostwriter"
       ],
@@ -8048,7 +4775,6 @@
       "description": "Promote products and services through affiliate marketing programs, earning commissions on sales",
       "synonyms": [
         "affiliate marketer",
-        "performance marketer",
         "commission-based marketer"
       ],
       "skills": [
@@ -8097,9 +4823,7 @@
       "canonical_name": "Freelance Social Media Managers",
       "description": "Manage social media accounts, create content strategies, and engage audiences for businesses and personal brands",
       "synonyms": [
-        "social media manager",
-        "social media specialist",
-        "community manager"
+        "social media manager"
       ],
       "skills": [
         "social_media_strategy",
@@ -8147,8 +4871,7 @@
       "description": "Create designs for t-shirts, mugs, and other products sold through print-on-demand platforms",
       "synonyms": [
         "pod designer",
-        "print on demand designer",
-        "product designer"
+        "print on demand designer"
       ],
       "skills": [
         "graphic_design",
@@ -8439,7 +5162,6 @@
       "canonical_name": "Compliance & Risk Management Specialists",
       "description": "Ensure regulatory compliance and manage organizational risk",
       "synonyms": [
-        "compliance officer",
         "risk manager",
         "regulatory specialist"
       ]

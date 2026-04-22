@@ -20,6 +20,7 @@ import {
   ChevronDown,
   AlertCircle
 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -36,7 +37,7 @@ interface Activity {
   company_id?: string;
   contact_id?: string;
   job_id?: string;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
   created_at: string;
   company_name?: string;
   contact_name?: string;
@@ -56,8 +57,8 @@ const ACTIVITY_CONFIGS: Record<string, {
   },
   company_status_changed: {
     icon: RefreshCw,
-    color: 'text-[var(--color-accent)]',
-    bgColor: 'bg-[var(--color-accent-light)]',
+    color: 'text-primary',
+    bgColor: 'bg-primary-light',
     label: 'Status changed',
   },
   company_removed: {
@@ -74,8 +75,8 @@ const ACTIVITY_CONFIGS: Record<string, {
   },
   email_drafted: {
     icon: FileText,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-secondary-foreground',
+    bgColor: 'bg-muted',
     label: 'Drafted email',
   },
   email_sent: {
@@ -128,8 +129,8 @@ const ACTIVITY_CONFIGS: Record<string, {
   },
   note_added: {
     icon: FileText,
-    color: 'text-gray-600',
-    bgColor: 'bg-gray-100',
+    color: 'text-secondary-foreground',
+    bgColor: 'bg-muted',
     label: 'Added note',
   },
 };
@@ -181,7 +182,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         url += `&company_id=${companyId}`;
       }
 
-      const data: any = await apiClient(url, {
+      const data = await apiClient<{ data?: Activity[]; count?: number }>(url, {
       });
 
       // TD1-7: List endpoints return {data, count}.
@@ -259,8 +260,8 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
   const getActivityConfig = (type: string) => {
     return ACTIVITY_CONFIGS[type] || {
       icon: Activity,
-      color: 'text-gray-600',
-      bgColor: 'bg-gray-100',
+      color: 'text-secondary-foreground',
+      bgColor: 'bg-muted',
       label: type,
     };
   };
@@ -280,24 +281,24 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       {/* Header with Filter */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 opacity-70">
-          <Activity className="h-3.5 w-3.5 text-gray-400" />
+          <Activity className="h-3.5 w-3.5 text-muted-foreground" />
           <span 
-            className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
+            className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card"
           >
             Activity Timeline
           </span>
         </div>
 
         <div className="relative">
-          <button
+          <Button
+            variant="outline"
             onClick={() => setShowFilter(!showFilter)}
-            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-[var(--color-border)] rounded-lg hover:bg-[var(--color-background)] transition-all hover:shadow-sm font-card"
-            style={{ color: 'var(--color-text-secondary)' }}
+            className="flex items-center gap-2 px-3 py-1.5 text-[12px] font-bold uppercase tracking-wider border border-border rounded-lg hover:bg-background hover:shadow-sm font-card h-auto [&_svg]:size-auto text-secondary-foreground"
           >
             <Filter className="w-3.5 h-3.5" />
             {ACTIVITY_TYPE_OPTIONS.find(o => o.value === filterType)?.label || 'All Activities'}
             <ChevronDown className="w-3.5 h-3.5" />
-          </button>
+          </Button>
 
           {showFilter && (
             <>
@@ -305,20 +306,21 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                 className="fixed inset-0 z-10"
                 onClick={() => setShowFilter(false)}
               />
-              <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-[var(--color-border)] z-20 py-1 animate-dropdownSlideIn">
+              <div className="absolute right-0 mt-2 w-52 bg-card rounded-xl shadow-xl border border-border z-20 py-1 animate-dropdownSlideIn">
                 {ACTIVITY_TYPE_OPTIONS.map((option) => (
-                  <button
+                  <Button
                     key={option.value}
+                    variant="ghost"
                     onClick={() => {
                       setFilterType(option.value);
                       setShowFilter(false);
                     }}
-                    className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-[var(--color-background)] transition-colors font-card ${
-                      filterType === option.value ? 'bg-[var(--color-accent-subtle)] text-[var(--color-accent)]' : 'text-[var(--color-text-secondary)]'
+                    className={`w-full px-4 py-2 text-left text-[13px] font-medium hover:bg-background font-card h-auto rounded-none justify-start ${
+                      filterType === option.value ? 'bg-accent text-primary' : 'text-secondary-foreground'
                     }`}
                   >
                     {option.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </>
@@ -333,33 +335,34 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
         <div className="text-center py-20 rounded-xl border border-red-100 bg-red-50/30">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
-          <button
+          <Button
+            variant="outline"
             onClick={() => fetchActivities(true)}
-            className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 transition-colors"
+            className="mt-4 px-4 py-2 bg-card border border-red-200 text-red-600 rounded-full font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
           >
             Try again
-          </button>
+          </Button>
         </div>
       ) : activities.length === 0 ? (
-        <div className="flex flex-col items-center text-center py-24 bg-white rounded-xl border border-[var(--color-border)] shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mb-6 shadow-inner">
-            <Activity className="w-8 h-8 text-[var(--color-accent)]" />
+        <div className="flex flex-col items-center text-center py-24 bg-card rounded-xl border border-border shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
+            <Activity className="w-8 h-8 text-primary" />
           </div>
-          <h3 className="text-[16px] font-bold text-[var(--color-text-primary)] mb-2 font-card">
+          <h3 className="text-[16px] font-bold text-foreground mb-2 font-card">
             No activities yet
           </h3>
-          <p className="text-sm text-[var(--color-text-muted)] max-w-xs leading-relaxed font-card">
+          <p className="text-sm text-muted-foreground max-w-xs leading-relaxed font-card">
             Your timeline will fill up as you save companies, send emails, and track applications.
           </p>
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-[var(--color-border)] shadow-sm overflow-hidden divide-y divide-[var(--color-border-light)]">
+        <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden divide-y divide-border-light">
           {Object.entries(groupedActivities).map(([date, dayActivities]) => (
             <div key={date}>
               {/* Date Header: Standardised Kicker Pattern */}
-              <div className="px-5 py-3 bg-[var(--color-background)] border-b border-[var(--color-border-light)]">
+              <div className="px-5 py-3 bg-background border-b border-border-light">
                 <span
-                  className="font-bold uppercase tracking-widest text-gray-500 text-[11px] font-card"
+                  className="font-bold uppercase tracking-widest text-muted-foreground text-[11px] font-card"
                 >
                   {new Date(date).toLocaleDateString('en-US', {
                     weekday: 'long',
@@ -370,7 +373,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
               </div>
 
               {/* Activities for this date */}
-              <div className="divide-y divide-[var(--color-border-light)]">
+              <div className="divide-y divide-border-light">
                 {dayActivities.map((activity, index) => {
                   const config = getActivityConfig(activity.activity_type);
                   const Icon = config.icon;
@@ -378,30 +381,30 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                   return (
                     <div
                       key={activity.id}
-                      className="flex items-center gap-4 p-4 hover:bg-[var(--color-border-light)] transition-all group cursor-default"
+                      className="flex items-center gap-4 p-4 hover:bg-border-light transition-all group cursor-default"
                     >
                       {/* Icon Container: Standardized scale */}
-                      <div className={`w-9 h-9 rounded-full ${config.bgColor} flex items-center justify-center flex-shrink-0 border border-transparent group-hover:border-[var(--color-accent-subtle)] transition-colors`}>
+                      <div className={`w-9 h-9 rounded-full ${config.bgColor} flex items-center justify-center flex-shrink-0 border border-transparent group-hover:border-accent transition-colors`}>
                         <Icon className={`w-4 h-4 ${config.color} group-hover:scale-110 transition-transform`} />
                       </div>
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[13px] font-bold text-[var(--color-text-primary)] leading-snug font-card">
+                        <p className="text-[13px] font-bold text-foreground leading-snug font-card">
                           {getActivityDescription(activity)}
                         </p>
 
                         {/* Metadata: Premium Kicker Style */}
                         {activity.metadata && Object.keys(activity.metadata).length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-2">
-                            {(activity.metadata.old_status || activity.metadata.new_status) && (
-                              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-gray-50 text-gray-500 border border-gray-100 italic">
-                                {activity.metadata.old_status || '?'} → {activity.metadata.new_status}
+                            {!!(activity.metadata.old_status || activity.metadata.new_status) && (
+                              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border-light italic">
+                                {String(activity.metadata.old_status || '?')} → {String(activity.metadata.new_status)}
                               </span>
                             )}
-                            {activity.metadata.job_title && (
+                            {!!activity.metadata.job_title && (
                               <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100">
-                                {activity.metadata.job_title}
+                                {String(activity.metadata.job_title)}
                               </span>
                             )}
                           </div>
@@ -409,7 +412,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                       </div>
 
                       <div className="text-right flex flex-col items-end gap-1">
-                        <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap font-card">
+                        <p className="text-[11px] font-medium text-muted-foreground whitespace-nowrap font-card">
                           {formatRelativeTime(activity.created_at)}
                         </p>
                       </div>
@@ -422,13 +425,14 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
 
           {/* Load More: Premium Pill Button */}
           {hasMore && (
-            <div className="p-6 text-center bg-[var(--color-background)]/50">
-              <button
+            <div className="p-6 text-center bg-background/50">
+              <Button
+                variant="outline"
                 onClick={loadMore}
-                className="px-6 py-2.5 bg-white border border-[var(--color-border)] rounded-full text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] hover:border-[var(--color-accent-light)] hover:shadow-md transition-all active:scale-95 font-card"
+                className="px-6 py-2.5 bg-card border border-border rounded-full text-[12px] font-bold uppercase tracking-wider text-secondary-foreground hover:text-primary hover:border-primary-light hover:shadow-md active:scale-95 font-card h-auto"
               >
                 Load more activities
-              </button>
+              </Button>
             </div>
           )}
         </div>

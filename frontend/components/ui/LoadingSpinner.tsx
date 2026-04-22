@@ -2,7 +2,7 @@
 "use client";
 
 import React from 'react';
-import { Spinner } from './ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
 import { cn } from '@/lib/utils';
 
 interface LoadingSpinnerProps {
@@ -18,9 +18,9 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
 }) => {
   return (
     <div className={cn("flex flex-col items-center justify-center gap-4", className)}>
-      <Spinner size={size} className="text-[var(--color-accent)]" />
+      <Spinner size={size} className="text-primary" />
       {text && (
-        <p className="text-sm font-bold text-[var(--color-text-primary)] uppercase tracking-widest animate-pulse font-card">
+        <p className="text-sm font-bold text-foreground uppercase tracking-widest animate-pulse font-card">
           {text}
         </p>
       )}

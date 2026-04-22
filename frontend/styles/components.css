@@ -84,8 +84,9 @@ html.lenis, html.lenis body {
 
 /* Smooth section transitions */
 section + section {
-  border-top: 1px solid rgba(0, 0, 0, 0.03);
+  border-top: 1px solid var(--color-divider);
 }
+
 
 /* ========== LANDING PAGE ========== */
 .landing-page-container {
@@ -125,11 +126,11 @@ section + section {
   letter-spacing: 0.08em;
   font-size: 0.6rem;
   margin-top: 0.2rem;
-  color: #0284c7; /* Sky 700 */
-  background: rgba(186, 230, 253, 0.15); /* Sky 200 at 15% */
+  color: var(--landing-hint-accent);
+  background: var(--landing-hint-bg);
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
-  border: 1px solid #bae6fd; /* Sky 200 */
+  border: 1px solid var(--landing-hint-border);
 }
 
 .landing-header-section {
@@ -156,17 +157,7 @@ section + section {
   transform: translateY(10px);
 }
 
-/* ========== LANDING GREETING & HEADING ========== */
-.landing-greeting {
-  font-size: 1.4rem;
-  font-weight: 500;
-  color: var(--landing-text);
-  text-align: center;
-  margin: 0;
-  letter-spacing: 0;
-  transition: opacity 300ms ease-out, transform 300ms ease-out;
-}
-
+/* ========== LANDING HEADING ========== */
 .landing-heading-explore {
   font-family: var(--font-family-serif);
   font-size: clamp(1.5rem, 3.5vw, 2.25rem);
@@ -237,27 +228,6 @@ section + section {
 }
 
 /* ========== CHAT INPUT STYLES ========== */
-.chat-input-container-large {
-  background-color: var(--color-card);
-  border-radius: 28px;
-  border-color: var(--landing-border);
-  border-width: 1px;
-  min-height: 100px;
-  max-width: 600px;
-  width: 100%;
-}
-
-.chat-input-container-small {
-  background-color: var(--color-card);
-  border-radius: 18px;
-  border-color: var(--landing-border);
-  border-width: 1px;
-  min-height: 56px;
-  max-width: 100%;
-  width: auto;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06), 0 0 0 1px var(--landing-border);
-}
-
 .chat-input-textarea-large {
   max-height: 200px;
 }
@@ -283,7 +253,9 @@ section + section {
   color: var(--landing-cta-text);
   border-radius: 50%;
   padding: 0.5rem;
-  transition: all 0.2s ease-in-out;
+  transition: opacity 0.2s ease-in-out,
+              transform 0.2s ease-in-out,
+              box-shadow 0.2s ease-in-out;
   transform: rotate(0deg);
 }
 
@@ -334,6 +306,32 @@ section + section {
   animation: spin 1s ease-in-out infinite;
 }
 
+/* ========== KPI TILE GLOWS (TrackingModal overview) ========== */
+.kpi-tile-glow-blue {
+  background: radial-gradient(900px 220px at 20% 0%, rgba(37,137,201,0.10) 0%, transparent 60%),
+              radial-gradient(700px 180px at 90% 20%, rgba(37,137,201,0.07) 0%, transparent 55%);
+}
+
+.kpi-tile-glow-green {
+  background: radial-gradient(900px 220px at 20% 0%, rgba(16,185,129,0.10) 0%, transparent 60%),
+              radial-gradient(700px 180px at 90% 20%, rgba(16,185,129,0.07) 0%, transparent 55%);
+}
+
+.kpi-tile-glow-red {
+  background: radial-gradient(900px 220px at 20% 0%, rgba(239,68,68,0.10) 0%, transparent 60%),
+              radial-gradient(700px 180px at 90% 20%, rgba(239,68,68,0.07) 0%, transparent 55%);
+}
+
+.kpi-tile-glow-amber {
+  background: radial-gradient(900px 220px at 20% 0%, rgba(245,158,11,0.10) 0%, transparent 60%),
+              radial-gradient(700px 180px at 90% 20%, rgba(245,158,11,0.07) 0%, transparent 55%);
+}
+
+/* ========== PIPELINE CONNECTOR (TrackingModal stepper) ========== */
+.pipeline-connector {
+  background: linear-gradient(90deg, var(--step-color, #e5e5e5) 0%, rgba(229,229,229,0.9) 70%, rgba(229,229,229,0) 100%);
+}
+
 /* ========== DROPDOWN ANIMATION ========== */
 @keyframes dropdownSlideIn {
   from {
@@ -344,10 +342,6 @@ section + section {
     opacity: 1;
     transform: translateX(0) scale(1);
   }
-}
-
-.dropdown-animate-in {
-  animation: dropdownSlideIn 0.2s ease-out;
 }
 
 

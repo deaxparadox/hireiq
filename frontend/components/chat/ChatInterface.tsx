@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useChat } from '../../hooks/useChat';
 import { useAuth } from '../../hooks/useAuth';
@@ -8,15 +8,17 @@ import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useCompanySave } from '../../hooks/useCompanySave';
 import { useSavedCompanyIds } from '../../hooks/useSavedCompanyIds';
 import { useToast } from '../ui/Toast';
+import type { Company } from '../../types';
 import { debugLog, debugWarn } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { Virtuoso, VirtuosoHandle } from 'react-virtuoso';
 import MessageBubble from './MessageBubble';
 import ChatInput from './ChatInput';
 import TypingIndicator from './TypingIndicator';
-import { Spinner } from '../ui/ios-spinner';
+import { Spinner } from '../custom-ui/ios-spinner';
 import { AkiraOnboarding } from '../voice/AkiraOnboarding';
 import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface ChatInterfaceProps {
   fileUploadTrigger?: File | null;
@@ -94,7 +96,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     trackEvent('voice_session_started', { source: 'chat_input' });
   }, []);
 
-  // Landing page prompt cycling
   const [currentPromptIndex, setCurrentPromptIndex] = useState(0);
 
   useEffect(() => {
@@ -104,6 +105,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }, 6000);
     return () => clearInterval(interval);
   }, [hasMessages]);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const virtuosoRef = useRef<VirtuosoHandle>(null);
 
@@ -208,7 +210,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     analyticsExtra: { source: 'chat' },
   });
 
-  const handleSaveCompany = async (company: any) => {
+  const handleSaveCompany = async (company: Company) => {
     debugLog('💾 Save company:', company.name);
 
     // Auth gate stays here -- chat has its own UX around login prompts.
@@ -232,11 +234,22 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   };
 
 
+  const handleBubbleSendMessage = useCallback((msg: string) => {
+    setInputValue(msg);
+    setTimeout(() => { sendMessage(msg); }, 100);
+  }, [sendMessage]);
+
+  const virtuosoComponents = useMemo(() => ({
+    Footer: () => <div className="pb-20" />,
+  }), []);
+
+  const virtuosoStyle = useMemo(() => ({ height: '100%' as const }), []);
+
   if (isLoading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center layout-background gap-4 animate-fade-in">
-        <Spinner size="xl" className="text-[var(--color-accent)]" />
-        <p className="text-sm font-bold text-gray-900 uppercase tracking-widest font-card">
+        <Spinner size="xl" className="text-primary" />
+        <p className="text-sm font-bold uppercase tracking-widest font-card text-foreground">
           Loading
         </p>
       </div>
@@ -278,27 +291,20 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                         onEditMessage={handleEditMessage}
                         onSaveCompany={handleSaveCompany}
                         savedCompanyIds={savedCompanyIds}
-                        onSendMessage={(msg) => {
-                          setInputValue(msg);
-                          setTimeout(() => {
-                            sendMessage(msg);
-                          }, 100);
-                        }}
+                        onSendMessage={handleBubbleSendMessage}
                         userInitial={userInitial}
                       />
                     </div>
                   );
                 }}
-                components={{
-                  Footer: () => <div className="pb-20" />,
-                }}
-                style={{ height: '100%' }}
+                components={virtuosoComponents}
+                style={virtuosoStyle}
               />
             </div>
           </div>
 
           {/* Input pinned at bottom — blends seamlessly with page */}
-          <div className="flex-shrink-0 z-20 chat-input-enter" style={{ backgroundColor: 'var(--landing-bg)' }}>
+          <div className="flex-shrink-0 z-20 chat-input-enter bg-landing-bg">
             <div className="max-w-3xl mx-auto px-4 md:px-6 pb-4 md:pb-6 pt-3">
               <ChatInput
                 value={inputValue}
@@ -321,24 +327,15 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
       {/* Perplexity-style Landing Page - Centered heading + input */}
       {!hasMessages && (
-        <div className={`landing-page-container ${isTransitioning ? 'landing-transitioning' : ''}`}>
-          {/* Decorative gradient orbs */}
-          <div className={`landing-orbs ${isTransitioning ? 'landing-header-exit' : ''}`}>
-            <div className="landing-orb landing-orb-1" />
-            <div className="landing-orb landing-orb-2" />
-            <div className="landing-orb landing-orb-3" />
-          </div>
-
+        <div className={`landing-page-container bg-background ${isTransitioning ? 'landing-transitioning' : ''}`}>
           <div className="landing-content">
             {/* Greeting + heading - fades out during transition */}
-            <div className={`landing-header-section ${isTransitioning ? 'landing-header-exit' : ''}`}>
-              <p className="landing-greeting">
+            <div className={`landing-header-section mb-8 ${isTransitioning ? 'landing-header-exit' : ''}`}>
+              <p className="text-xl font-normal text-muted-foreground text-center">
                 {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
               </p>
-              <h1 className="landing-heading-explore">
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-text-primary)] via-gray-700 to-gray-500">
-                  What would you like to explore?
-                </span>
+              <h1 className="landing-heading-explore text-foreground">
+                What would you like to explore?
               </h1>
             </div>
 
@@ -359,30 +356,29 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 }
               />
 
-              {/* Enhanced Cycling Hint Section */}
-              <div 
-                className={`landing-hint ${isTransitioning ? 'landing-hint-exit' : ''}`}
-                style={{ marginTop: '2rem' }}
+              {/* Cycling Hint Section */}
+              <div
+                className={`landing-hint mt-8 ${isTransitioning ? 'landing-hint-exit' : ''}`}
               >
                 <div className="flex items-center justify-center relative min-h-[28px] w-full">
                   {EXAMPLE_PROMPTS.map((prompt: string, idx: number) => (
                     <div
                       key={idx}
                       className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ease-in-out ${
-                        currentPromptIndex === idx 
-                          ? 'opacity-100 translate-y-0 pointer-events-auto' 
+                        currentPromptIndex === idx
+                          ? 'opacity-100 translate-y-0 pointer-events-auto'
                           : 'opacity-0 translate-y-2 pointer-events-none'
                       }`}
                     >
                       <span className="landing-hint-try mr-2.5">Try</span>
-                      <button
+                      <Button
+                        variant="ghost"
                         type="button"
                         onClick={() => setInputValue(prompt)}
-                        className="text-[16px] text-gray-700 font-medium leading-5 hover:text-[var(--color-accent)] transition-colors cursor-pointer whitespace-nowrap"
-                        style={{ color: 'var(--landing-text)' }}
+                        className="h-auto p-0 rounded-none text-[16px] font-medium leading-5 hover:bg-transparent hover:text-primary transition-colors cursor-pointer whitespace-nowrap text-secondary-foreground"
                       >
                         &ldquo;{prompt}&rdquo;
-                      </button>
+                      </Button>
                     </div>
                   ))}
                 </div>
@@ -399,18 +395,21 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="p-6 rounded-[32px] bg-white/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
+              className="p-6 rounded-[32px] bg-card/90 backdrop-blur-xl border border-white/50 shadow-[0_20px_50px_rgba(0,0,0,0.15)] w-80 flex flex-col items-center gap-4"
             >
               <div className="flex justify-between w-full items-center mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#3b82f6]">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                   Akira Voice Session
                 </span>
-                <button 
+                <Button
+                  variant="ghost"
+                  size="icon"
                   onClick={() => setIsVoiceOpen(false)}
-                  className="p-1 hover:bg-black/5 rounded-full transition-colors"
+                  className="h-auto w-auto p-1 hover:bg-black/5 rounded-full [&_svg]:size-auto"
+                  aria-label="Close"
                 >
-                  <X className="w-4 h-4 text-gray-400" />
-                </button>
+                  <X className="w-4 h-4 text-muted-foreground" />
+                </Button>
               </div>
 
               <div className="w-full h-full min-h-[300px]">
@@ -426,7 +425,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   );
 };
 
-// Example prompts for the landing page 'Try' section
 const EXAMPLE_PROMPTS = [
   "I'm a frontend developer looking for remote jobs",
   "Show me software engineering jobs in Bangalore",

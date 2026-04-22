@@ -11,7 +11,6 @@ Key Features:
 - Code reuse: Shares logic with chat enrichment workflow
 
 Enrichment Fields Generated:
-- match_reasons (2 items): Why this company matches user profile
 - positioning_advice (2-3 items): How to position yourself
 - career_intelligence: Skill gaps, career paths, industry fit
 - featured_job: Recommended role (if available)
@@ -25,7 +24,6 @@ from typing import Any, Dict, List, Optional
 from postgrest.exceptions import APIError as PostgrestAPIError
 import httpx
 
-from graph.components.enrichment.enrichment import _generate_match_reasons
 from services.intelligence.positioning_advice_service import generate_positioning_advice_for_company
 from services.intelligence.career_intelligence_service import compute_full_intelligence
 from utils.enrichment_cache import EnrichmentCache
@@ -42,9 +40,7 @@ def build_enrichment_context(
     """
     Build consistent enrichment context for both /browse and /chat endpoints.
 
-    This function ensures both endpoints pass the same context structure to
-    _generate_match_reasons(), preventing the browse endpoint from producing
-    generic fallback text due to missing profession_skills.
+    Build consistent enrichment context for both /browse and /chat endpoints.
 
     Args:
         user_profile: User profile from database (with resume_skills, current_role, etc.)
@@ -53,7 +49,7 @@ def build_enrichment_context(
         search_params: Search parameters (empty for browse)
 
     Returns:
-        Dict with all fields needed by _generate_match_reasons()
+        Dict with enrichment context for positioning advice and career intelligence
     """
     extracted_fields = extracted_fields or {}
     search_params = search_params or {}
@@ -67,7 +63,7 @@ def build_enrichment_context(
     )
 
     # Fetch profession_skills from ontology cache if we have a profession_key
-    # This enables the fallback in _generate_llm_match_reasons when user skills are sparse
+    # Profession skills enrich positioning advice and career intelligence
     profession_skills = []
     if profession_key:
         try:
@@ -160,7 +156,8 @@ class CompanyEnrichmentService:
             cc["matching_skills"] = matched
 
             # Drop LLM-heavy fields so browse payloads stay lean.
-            for k in ("match_reasons", "positioning_advice", "career_intelligence"):
+            # Note: match_reasons is template-based (zero-cost), keep it.
+            for k in ("positioning_advice", "career_intelligence"):
                 cc.pop(k, None)
             out.append(cc)
         return out
@@ -326,12 +323,6 @@ class CompanyEnrichmentService:
                 }
             )
 
-            # Generate match_reasons (2 items) - Why user fits this company
-            match_reasons = await _generate_match_reasons(
-                company=company,
-                user_context=user_context
-            )
-
             # Generate positioning_advice (2-3 items) - How to position yourself
             positioning_advice = await generate_positioning_advice_for_company(
                 company=company,
@@ -346,9 +337,8 @@ class CompanyEnrichmentService:
                 target_role=target_role
             )
 
-            # Build enrichment data
+            # Build enrichment data (match_reasons preserved from ranker — not overwritten)
             enrichment_data = {
-                "match_reasons": match_reasons,
                 "positioning_advice": positioning_advice,
                 "career_intelligence": career_intelligence
             }
@@ -366,22 +356,8 @@ class CompanyEnrichmentService:
             enriched_company = {**company, **enrichment_data}
 
             self.logger.info(f"✅ Successfully enriched {company_name}")
-            self.logger.info(f"   - Match reasons: {len(match_reasons)}")
             self.logger.info(f"   - Positioning advice: {len(positioning_advice)}")
             self.logger.info(f"   - Career intelligence: {bool(career_intelligence)}")
-
-            # Structured diagnostic logging for "Why you'd fit" investigation
-            self.logger.info(
-                "ENRICHMENT_COMPLETE",
-                extra={
-                    "company_name": company_name,
-                    "match_reasons_count": len(match_reasons),
-                    "match_reasons_preview": match_reasons[0][:100] if match_reasons else None,
-                    "is_generic_fallback": match_reasons and "based on your search criteria" in match_reasons[0],
-                    "positioning_advice_count": len(positioning_advice),
-                    "has_career_intelligence": bool(career_intelligence),
-                }
-            )
 
             return enriched_company
 

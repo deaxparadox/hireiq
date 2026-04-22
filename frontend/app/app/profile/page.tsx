@@ -46,7 +46,7 @@ function ProfilePage() {
   }
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-card">
       <ProfileModal
         isOpen={true}
         onClose={handleBack}
@@ -65,7 +65,7 @@ function ProfilePage() {
 
 export default function ProfilePageWrapper() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-muted flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>}>
       <ProfilePage />
     </Suspense> )
 };

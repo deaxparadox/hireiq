@@ -681,12 +681,25 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
     acronym_hint = ""
 
     # Safe access - only add hint if we specifically detected an industry
+    # BUT skip the hint if the raw token is also a known location (country/city).
+    # The LLM has sentence-level context to decide which field it belongs to;
+    # a forced hint would bias it toward the wrong field (e.g. "netherlands" as industry).
     detected_industry = pre_detected.get('target_industry')
     if detected_industry:
-        # Use raw token for hint (preserves surface form like "fintech" instead of "Financial Technology")
         raw_token = pre_detected.get('_raw_target_industry_token', detected_industry)
-        acronym_hint = f"\n\n🔍 CRITICAL: Detected '{raw_token}' in query - MUST extract as target_industry"
-        logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {raw_token}")
+        # Check if this token is also a location — if so, don't force the LLM
+        _skip_hint = False
+        try:
+            from core.ontology_cache import get_ontology_cache
+            _ont = get_ontology_cache()
+            if _ont.lookup_term(raw_token, "location"):
+                _skip_hint = True
+                logger.info(f"[{thread_id}] Skipping industry hint for '{raw_token}' (also a known location)")
+        except (ImportError, RuntimeError):
+            pass
+        if not _skip_hint:
+            acronym_hint = f"\n\n🔍 CRITICAL: Detected '{raw_token}' in query - MUST extract as target_industry"
+            logger.info(f"[{thread_id}] Injecting acronym hint into LLM prompt: {raw_token}")
 
     # Pre-detect career transition patterns before LLM call
     # This helps ensure accurate extraction of both current_role and target_role
@@ -745,6 +758,15 @@ EXAMPLE RESOLUTIONS:
 CRITICAL RULE: When user changes ONE field, ONLY extract that ONE field.
 Do NOT re-extract unchanged fields - they will be inherited from context.
 
+🚨 TOPIC SWITCH DETECTION (HIGHEST PRIORITY):
+If the user's current message mentions a new industry, location, or role that differs
+from previous turns, ALWAYS extract the new value as the primary field. The user is
+changing topics. Do NOT preserve previous turn values when the user explicitly names
+something new.
+Example: if previous turns discussed healthcare and the user now says
+"now fintech in Amsterdam", extract target_industry="fintech" AND location="Amsterdam".
+The old industry ("healthcare") is GONE — do NOT carry it forward.
+
 ================================================================================
 
 EXTRACTION RULES:
@@ -779,6 +801,16 @@ INDUSTRY KEYWORDS (ALWAYS EXTRACT):
 - "automotive firms" → target_industry: "automotive"
 
 NEVER skip extracting industry when it's mentioned explicitly in the message!
+
+🚫 PREFERENCE TERMS — NOT INDUSTRIES (DO NOT EXTRACT AS target_industry):
+The following describe what the user wants FROM a company, not what industry the company is in:
+• "visa sponsorship" / "sponsor visa" / "work permit" → extract as visa_sponsorship: "yes", NOT target_industry
+• "remote work" / "work from home" / "remote companies" → note as work preference, NOT target_industry
+• "Dutch language" / "English language" / "German language" → extract as working_language: "Dutch"/"English"/"German", NOT target_industry
+• "companies with visa sponsorship" → visa_sponsorship: "yes", target_industry: null
+• "remote AI jobs" → target_industry: "AI", (remote is a preference, not an industry)
+• "Dutch language companies" → working_language: "Dutch", target_industry: null
+If the query ONLY contains preference terms and no actual industry, set target_industry to null.
 
 CONVERSATION FLOW DETECTION (PRIORITY RULE):
 - Messages that START with greetings should be classified as "conversation_flow"
@@ -1013,10 +1045,10 @@ Complex search with background context:
     "entities": {{ "current_role": "UX Designer" }}
 }}
 
-"I'm a mechanical engineer and want to explore companies" → {{
+"I'm a project manager and want to explore companies" → {{
     "intent": "search_companies",
     "confidence": 0.9,
-    "entities": {{ "current_role": "Mechanical Engineer" }}
+    "entities": {{ "current_role": "Project Manager" }}
 }}
 
 Search refinement patterns (when user has existing search results):

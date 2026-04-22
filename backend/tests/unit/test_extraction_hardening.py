@@ -247,40 +247,34 @@ class TestValidationIntegration:
         assert "another_unknown" not in result
 
 
-class TestConfidenceWeightedMerge:
-    """Phase 3 Hardening: Confidence-weighted merge tests."""
+class TestLLMPrimaryMerge:
+    """LLM-primary merge: LLM wins, pre-detection fills gaps."""
 
     def test_merge_function_exists(self):
-        """merge_extraction_results should be importable."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
         assert callable(merge_extraction_results)
 
-    def test_high_confidence_llm_overrides_predetection(self):
-        """LLM with confidence >= 0.8 should override pre-detection."""
+    def test_llm_always_wins_on_conflict(self):
+        """LLM value takes priority regardless of confidence."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Technology'}
         llm = {'target_industry': 'Fintech'}
 
         merged, log = merge_extraction_results(pre, llm, 0.85, 'fintech startups', 'test')
-
         assert merged['target_industry'] == 'Fintech'
-        assert any('LLM override' in entry for entry in log)
 
-    def test_low_confidence_prefers_predetection(self):
-        """Low confidence LLM should defer to pre-detection when value in message."""
+    def test_llm_wins_even_at_low_confidence(self):
+        """LLM is primary even when confidence is low."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Fintech'}
         llm = {'target_industry': 'Technology'}
 
         merged, log = merge_extraction_results(pre, llm, 0.5, 'fintech startups', 'test')
+        assert merged['target_industry'] == 'Technology'
 
-        assert merged['target_industry'] == 'Fintech'
-        assert any('pre-detection' in entry for entry in log)
-
-    def test_no_conflict_uses_llm(self):
-        """When values match, no conflict resolution needed."""
+    def test_llm_value_used_when_both_present(self):
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'AI'}
@@ -288,12 +282,10 @@ class TestConfidenceWeightedMerge:
 
         merged, log = merge_extraction_results(pre, llm, 0.9, 'AI companies in London', 'test')
 
-        # Both AI and Artificial Intelligence are considered matching
-        assert 'location' in merged
+        assert merged['target_industry'] == 'Artificial Intelligence'
         assert merged['location'] == 'London'
 
     def test_predetection_fills_missing_llm_fields(self):
-        """Pre-detection should fill in fields LLM missed."""
         from graph.components.extraction.extraction_postprocess import merge_extraction_results
 
         pre = {'target_industry': 'Fintech', 'target_company_type': 'startup'}
@@ -304,3 +296,75 @@ class TestConfidenceWeightedMerge:
         assert merged['target_industry'] == 'Fintech'
         assert merged['target_company_type'] == 'startup'
         assert merged['location'] == 'London'
+
+
+class TestPredetectionRoleGuard:
+    """Regression: pre-detection must not inject bogus roles from short tokens."""
+
+    def test_me_does_not_become_mechanical_engineer(self):
+        """'what about healthcare?' — 'me' in 'healthcare' must NOT inject Mechanical Engineer."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Mechanical Engineer',
+            '_raw_target_role_token': 'me',
+            'target_industry': 'Healthcare',
+        }
+        llm = {'target_industry': 'healthcare'}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.95, 'what about healthcare?', 'test'
+        )
+
+        assert 'target_role' not in merged or merged.get('target_role') is None, \
+            f"Bogus role leaked: {merged.get('target_role')}"
+
+    def test_show_me_more_no_role(self):
+        """'show me more' — 'me' must NOT inject Mechanical Engineer."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Mechanical Engineer',
+            '_raw_target_role_token': 'me',
+        }
+        llm = {}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.5, 'show me more', 'test'
+        )
+
+        assert 'target_role' not in merged, \
+            f"Bogus role leaked: {merged.get('target_role')}"
+
+    def test_real_role_mention_still_works(self):
+        """'software engineer jobs' — real role token should still be accepted."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Software Engineer',
+            '_raw_target_role_token': 'software engineer',
+        }
+        llm = {'location': 'London'}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.7, 'software engineer jobs in London', 'test'
+        )
+
+        assert merged.get('target_role') == 'Software Engineer'
+
+    def test_short_token_not_word_boundary(self):
+        """A 3+ char token that only appears as substring should be rejected."""
+        from graph.components.extraction.extraction_postprocess import merge_extraction_results
+
+        pre = {
+            'target_role': 'Project Manager',
+            '_raw_target_role_token': 'man',  # substring of "management"
+        }
+        llm = {'target_industry': 'Management Consulting'}
+
+        merged, log = merge_extraction_results(
+            pre, llm, 0.8, 'management consulting companies', 'test'
+        )
+
+        assert 'target_role' not in merged, \
+            f"Bogus role from substring match: {merged.get('target_role')}"

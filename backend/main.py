@@ -61,6 +61,7 @@ from routes import (
     core_routes,
     schema_routes,
     billing_routes,
+    signal_routes,
 )
 
 # Core imports
@@ -247,6 +248,7 @@ api_v1_router.include_router(resume_routes.router)
 api_v1_router.include_router(core_routes.router)
 api_v1_router.include_router(schema_routes.router)
 api_v1_router.include_router(billing_routes.router)
+api_v1_router.include_router(signal_routes.router)
 
 app.include_router(api_v1_router)
 

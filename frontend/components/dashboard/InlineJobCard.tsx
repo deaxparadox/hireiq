@@ -3,6 +3,7 @@
 
 import React, { useState } from 'react';
 import { MapPin, ExternalLink, ChevronDown, ChevronUp, Briefcase, Users } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export interface InlineJob {
   id: string;
@@ -75,24 +76,24 @@ export default function InlineJobCard({
     <div className={`group/job border rounded-xl p-3.5 transition-all duration-300 ${
       isApplied
         ? 'bg-emerald-50/50 border-emerald-200 shadow-sm'
-        : 'bg-white border-gray-100 hover:border-[var(--color-accent-light)] hover:shadow-md hover:-translate-y-0.5'
+        : 'bg-card border-border-light hover:border-primary-light hover:shadow-md hover:-translate-y-0.5'
     }`}>
       {/* Job Header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isApplied ? 'bg-emerald-100 text-emerald-600' : 'bg-gray-50 text-[var(--color-accent)]'}`}>
+            <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${isApplied ? 'bg-emerald-100 text-emerald-600' : 'bg-muted text-primary'}`}>
               <Briefcase className="w-3.5 h-3.5" />
             </div>
             <p 
-              className="font-bold text-[14px] text-gray-900 truncate tracking-tight font-card"
+              className="font-bold text-[14px] text-foreground truncate tracking-tight font-card"
             >
               {job.title}
             </p>
           </div>
  
           {/* Location & Salary */}
-          <div className="flex items-center gap-3 ml-8 text-[11px] text-gray-500 font-medium">
+          <div className="flex items-center gap-3 ml-8 text-[11px] text-muted-foreground font-medium">
             {displayLocation && (
               <span className="flex items-center gap-1">
                 <MapPin className="w-3 h-3 opacity-70" />
@@ -113,7 +114,7 @@ export default function InlineJobCard({
             href={job.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-gray-300 hover:text-[var(--color-accent)] p-1.5 transition-all hover:bg-gray-50 rounded-lg"
+            className="text-muted-foreground hover:text-primary p-1.5 transition-all hover:bg-muted rounded-lg"
             onClick={(e) => e.stopPropagation()}
             title="View job posting"
           >
@@ -124,7 +125,7 @@ export default function InlineJobCard({
  
       {/* Applied State Badge */}
       {isApplied && (
-        <div className="mt-3 ml-8 flex items-center gap-1.5 text-[11px] text-emerald-700 bg-white border border-emerald-100 px-2 py-1 rounded-full w-fit shadow-sm">
+        <div className="mt-3 ml-8 flex items-center gap-1.5 text-[11px] text-emerald-700 bg-card border border-emerald-100 px-2 py-1 rounded-full w-fit shadow-sm">
           <span className="text-emerald-500 font-bold">✓</span>
           <span className="font-semibold uppercase tracking-wider">Active Application</span>
         </div>
@@ -132,8 +133,8 @@ export default function InlineJobCard({
  
       {/* Job age info */}
       {jobAgeDays !== null && jobAgeDays > 0 && !isApplied && (
-        <div className="mt-2.5 ml-8 flex items-center gap-1.5 text-[11px] text-gray-400">
-          <div className="w-1 h-1 rounded-full bg-gray-300" />
+        <div className="mt-2.5 ml-8 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <div className="w-1 h-1 rounded-full bg-border" />
           <span>Active for {jobAgeDays} {jobAgeDays === 1 ? 'day' : 'days'}</span>
         </div>
       )}
@@ -141,9 +142,10 @@ export default function InlineJobCard({
       {/* Expandable Details */}
       {hasDetails && (
         <div className="ml-8 mt-1.5">
-          <button
+          <Button
+            variant="ghost"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-[var(--color-accent)] hover:underline transition-all"
+            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent h-auto p-0 [&_svg]:size-auto"
           >
             {isExpanded ? (
               <>
@@ -156,22 +158,22 @@ export default function InlineJobCard({
                 <span>Why it matches</span>
               </>
             )}
-          </button>
+          </Button>
  
           {isExpanded && (
-            <div className="mt-2 space-y-2.5 text-[12px] text-gray-600 bg-gray-50/80 border border-gray-100 p-2.5 rounded-xl">
+            <div className="mt-2 space-y-2.5 text-[12px] text-secondary-foreground bg-muted/80 border border-border-light p-2.5 rounded-xl">
               {job.relevance_reason && (
                 <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1 h-1 rounded-full bg-[var(--color-accent)] opacity-40" />
+                  <div className="mt-1 flex-shrink-0 w-1 h-1 rounded-full bg-primary opacity-40" />
                   <p className="leading-relaxed">
-                    <span className="font-bold text-gray-900">Match Reason: </span>
+                    <span className="font-bold text-foreground">Match Reason: </span>
                     {job.relevance_reason}
                   </p>
                 </div>
               )}
               {job.description && (
-                <div className="flex gap-2 text-gray-500">
-                  <div className="mt-1 flex-shrink-0 w-1 h-1 rounded-full bg-gray-300" />
+                <div className="flex gap-2 text-muted-foreground">
+                  <div className="mt-1 flex-shrink-0 w-1 h-1 rounded-full bg-border" />
                   <p className="line-clamp-3 leading-relaxed">
                     {job.description}
                   </p>
@@ -185,26 +187,28 @@ export default function InlineJobCard({
       {/* CTAs */}
       <div className="mt-4 ml-8 flex items-center gap-2">
         {isApplied ? (
-          <button
+          <Button
+            variant="outline"
             onClick={() => onApplyTrack(job)}
-            className="flex-1 text-[12px] bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 transition-colors font-bold shadow-sm"
+            className="flex-1 text-[12px] bg-emerald-50 border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 font-bold shadow-sm h-auto"
           >
             Track
-          </button>
+          </Button>
         ) : (
           <>
-            <button
+            <Button
+              variant="outline"
               onClick={() => onConnectFirst(job)}
-              className="flex-1 text-[12px] bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-xl hover:bg-gray-50 transition-colors font-bold shadow-sm"
+              className="flex-1 text-[12px] bg-card border-border text-secondary-foreground px-3 py-2 rounded-xl hover:bg-muted font-bold shadow-sm h-auto"
             >
               Connect First
-            </button>
-            <button
+            </Button>
+            <Button
               onClick={() => onApplyTrack(job)}
-              className="flex-1 text-[12px] bg-[var(--color-accent)] text-white px-3 py-2 rounded-xl hover:opacity-90 transition-colors font-bold shadow-md"
+              className="flex-1 text-[12px] bg-primary text-white px-3 py-2 rounded-xl hover:opacity-90 font-bold shadow-md h-auto"
             >
               Apply & Track
-            </button>
+            </Button>
           </>
         )}
       </div>
