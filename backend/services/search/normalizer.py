@@ -71,7 +71,7 @@ def _source_for(
 ) -> FieldSource:
     if field_name in explicit_fields:
         return FieldSource.EXPLICIT
-    return FieldSource.PROFILE if mode == "browse" else FieldSource.INFERRED
+    return FieldSource.PROFILE
 
 
 # ── field resolvers ──────────────────────────────────────────────
@@ -81,7 +81,6 @@ def _resolve_industry(
     nf: Dict, ef: Dict, nm: Dict,
     profile: Dict, mode: str,
     explicit_fields: Set[str],
-    location_set: bool, company_type_set: bool,
     profile_fallback_fields: List[str],
     thread_id: str,
 ) -> TaggedField:
@@ -106,13 +105,9 @@ def _resolve_industry(
     if nf.get("education"):
         return _tagged(nf["education"], FieldSource.INFERRED)
 
-    if mode == "browse" and profile.get("target_industry"):
+    if profile.get("target_industry"):
         profile_fallback_fields.append("industry")
         return _tagged(profile["target_industry"], FieldSource.PROFILE)
-
-    if mode == "chat" and (location_set or company_type_set):
-        logger.info("[%s] BROADENING: No industry, defaulting to Technology", thread_id)
-        return _tagged("Technology", FieldSource.INFERRED)
 
     return TaggedField()
 
@@ -134,12 +129,11 @@ def _resolve_role(
     if ef.get("current_role"):
         return _tagged(ef["current_role"], _source_for("current_role", explicit_fields, mode))
 
-    # Browse only — chat NEVER falls back to profile for role
-    if mode == "browse" and profile:
+    if profile:
         role = profile.get("target_role") or profile.get("current_role")
         if role:
             profile_fallback_fields.append("role")
-            logger.info("[%s] ROLE FALLBACK (browse): %s", thread_id, role)
+            logger.info("[%s] ROLE FALLBACK: %s", thread_id, role)
             return _tagged(role, FieldSource.PROFILE)
 
     return TaggedField()
@@ -157,9 +151,9 @@ def _resolve_location(
     if ef.get("location"):
         return _tagged(ef["location"], _source_for("location", explicit_fields, mode))
 
-    if mode == "browse" and profile.get("target_location"):
+    if profile.get("target_location"):
         profile_fallback_fields.append("location")
-        logger.info("[%s] LOCATION FALLBACK (browse): %s", thread_id, profile["target_location"])
+        logger.info("[%s] LOCATION FALLBACK: %s", thread_id, profile["target_location"])
         return _tagged(profile["target_location"], FieldSource.PROFILE)
 
     return TaggedField()
@@ -330,8 +324,6 @@ async def normalize(
     # ── Industry ─────────────────────────────────────────────────
     industry = _resolve_industry(
         nf, ef, nm, profile, mode, expl,
-        location_set=location.is_set,
-        company_type_set=company_type.is_set,
         profile_fallback_fields=pfb,
         thread_id=thread_id,
     )
@@ -390,26 +382,23 @@ async def normalize(
 
     # ── Raw user terms (NEVER translated) ────────────────────────
     # raw_* must NEVER be None when the user mentioned that field.
-    # Browse: nf IS raw (raw_fields passed straight through), safe to use as fallback.
-    # Chat: nf is POST-normalization (ontology-translated), must NOT be used as raw.
-    #        Chat raw comes from normalization_metadata.raw_input or extracted_fields.
-    _is_browse = mode == "browse"
+    # Priority: normalization_metadata.raw_input > extracted_fields > normalized_fields
     raw_industry = (
         _get_raw_input(nm, "target_industry")
         or ef.get("target_industry")
-        or (nf.get("target_industry") or nf.get("industry") if _is_browse else None)
+        or nf.get("target_industry") or nf.get("industry")
     )
     raw_role_val = (
         _get_raw_input(nm, "current_role")
         or _get_raw_input(nm, "target_role")
         or ef.get("current_role")
         or ef.get("target_role")
-        or (nf.get("target_role") or nf.get("current_role") if _is_browse else None)
+        or nf.get("target_role") or nf.get("current_role")
     )
     raw_location_val = (
         _get_raw_input(nm, "location")
         or ef.get("location")
-        or (nf.get("location") if _is_browse else None)
+        or nf.get("location")
     )
     raw_user_term = _extract_raw_user_term(nm, raw_extractions)
 

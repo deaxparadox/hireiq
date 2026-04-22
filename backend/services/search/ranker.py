@@ -330,13 +330,18 @@ async def rank_and_filter(
 
                 if not exclude and "location" in explicit_fields and search_context.get("location"):
                     user_loc = search_context["location"]
+                    if isinstance(user_loc, list):
+                        user_locations = [str(l).strip().lower() for l in user_loc]
+                    else:
+                        user_locations = [str(user_loc).strip().lower()]
+
                     job_location = str(job.get("location", "")).lower()
-                    user_location_lower = str(user_loc).lower()
-                    if user_location_lower not in job_location and job_location not in user_location_lower:
-                        user_city = user_location_lower.split(",")[0].strip()
-                        job_city = job_location.split(",")[0].strip() if job_location else ""
-                        if not (user_city and job_city and (user_city in job_city or job_city in user_city)):
-                            exclude = True
+                    location_match = any(
+                        ul in job_location or job_location in ul
+                        for ul in user_locations
+                    )
+                    if not location_match:
+                        exclude = True
 
                 if not exclude:
                     filtered.append(job)
@@ -505,7 +510,7 @@ async def rank_and_filter(
             from services.hiring_signals_service import get_hiring_signals_service
 
             cache = get_ontology_cache()
-            _, role_meta = cache.normalize_term(target_role_for_market, "professions")
+            _, role_meta = cache.normalize_term(target_role_for_market, "profession")
             pk = role_meta.get("key", target_role_for_market)
             if not pk:
                 pk = str(target_role_for_market).lower().replace(" ", "_")

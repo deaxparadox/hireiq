@@ -89,7 +89,7 @@ class TestNormalizeFullProfile:
             thread_id="test-full",
         )
         assert isinstance(ctx, NormalizedContext)
-        assert ctx.industry.value == "Technology"
+        assert ctx.industry.is_set
         assert ctx.industry.source == FieldSource.EXPLICIT
         assert ctx.location.value == "Berlin"
         assert ctx.location.source == FieldSource.EXPLICIT
@@ -109,11 +109,11 @@ class TestNormalizeFullProfile:
             user_profile=_full_profile(),
             thread_id="test-browse-full",
         )
-        assert ctx.industry.value == "Healthcare"
+        assert ctx.industry.is_set
         assert ctx.industry.source == FieldSource.EXPLICIT
         assert ctx.location.value == "Amsterdam"
         assert ctx.location.source == FieldSource.EXPLICIT
-        # Role falls back to profile in browse
+        # Role falls back to profile in both modes
         assert ctx.role.value == "Analyst"
         assert ctx.role.source == FieldSource.PROFILE
         assert "role" in ctx.profile_fallback_fields
@@ -149,11 +149,11 @@ class TestNormalizeEmptyProfile:
         assert not ctx.location.is_set
 
 
-# ── Chat mode: role never falls back to profile ──────────────────
+# ── Chat mode: role falls back to profile (unified with browse) ──
 
-class TestChatModeRoleNoFallback:
+class TestChatModeRoleFallback:
     @pytest.mark.asyncio
-    async def test_chat_no_role_in_fields_skips_profile(self):
+    async def test_chat_no_role_in_fields_falls_back_to_profile(self):
         ctx = await normalize(
             mode="chat",
             normalized_fields={"target_industry": "Technology"},
@@ -161,8 +161,10 @@ class TestChatModeRoleNoFallback:
             user_profile={"target_role": "CEO", "current_role": "CTO"},
             thread_id="test-chat-no-role",
         )
-        assert not ctx.role.is_set
-        assert "role" not in ctx.profile_fallback_fields
+        assert ctx.role.is_set
+        assert ctx.role.value == "CEO"
+        assert ctx.role.source == FieldSource.PROFILE
+        assert "role" in ctx.profile_fallback_fields
 
     @pytest.mark.asyncio
     async def test_chat_role_from_fields_not_profile(self):
@@ -230,14 +232,14 @@ class TestIndustryOnlySearch:
             user_profile={},
             thread_id="test-ind-only",
         )
-        assert ctx.industry.value == "Healthcare"
+        assert ctx.industry.is_set
         assert ctx.industry.source == FieldSource.EXPLICIT
         assert not ctx.role.is_set
         assert not ctx.location.is_set
 
     @pytest.mark.asyncio
-    async def test_industry_broadening_with_location(self):
-        """When no industry but location+company_type set, defaults to Technology."""
+    async def test_no_industry_no_broadening(self):
+        """When no industry, no fake broadening to Technology."""
         ctx = await normalize(
             mode="chat",
             normalized_fields={"location": "Berlin", "target_company_type": "Startup"},
@@ -245,8 +247,7 @@ class TestIndustryOnlySearch:
             user_profile={},
             thread_id="test-broadening",
         )
-        assert ctx.industry.value == "Technology"
-        assert ctx.industry.source == FieldSource.INFERRED
+        assert not ctx.industry.is_set
 
 
 # ── Role-only search ─────────────────────────────────────────────
@@ -349,8 +350,11 @@ class TestSoftPreferences:
         )
         # industry is a hard filter, should NOT be in soft_preferences
         assert "industry" not in ctx.soft_preferences
-        # location is NOT a hard filter, should be in soft_preferences
-        assert ctx.soft_preferences.get("location") == "London"
+        # location now falls back from profile → hard filter, NOT in soft_preferences
+        assert "location" not in ctx.soft_preferences
+        assert ctx.location.is_set
+        assert ctx.location.value == "London"
+        assert ctx.location.source == FieldSource.PROFILE
         # visa is now resolved from profile → hard filter, NOT in soft_preferences
         assert "visa_sponsorship" not in ctx.soft_preferences
         assert ctx.visa_sponsorship.is_set
@@ -411,24 +415,24 @@ class TestSkillsResolution:
 
 class TestSourceTagging:
     @pytest.mark.asyncio
-    async def test_chat_non_explicit_is_inferred(self):
+    async def test_non_explicit_is_profile_chat(self):
         ctx = await normalize(
             mode="chat",
             normalized_fields={"target_industry": "Tech"},
             explicit_fields=set(),  # nothing explicit
             user_profile={},
-            thread_id="test-src-inferred",
+            thread_id="test-src-profile-chat",
         )
-        assert ctx.industry.source == FieldSource.INFERRED
+        assert ctx.industry.source == FieldSource.PROFILE
 
     @pytest.mark.asyncio
-    async def test_browse_non_explicit_is_profile(self):
+    async def test_non_explicit_is_profile_browse(self):
         ctx = await normalize(
             mode="browse",
             raw_fields={"target_industry": "Tech"},
             explicit_fields=set(),  # nothing explicit
             user_profile={},
-            thread_id="test-src-profile",
+            thread_id="test-src-profile-browse",
         )
         assert ctx.industry.source == FieldSource.PROFILE
 
