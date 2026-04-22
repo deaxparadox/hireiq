@@ -223,9 +223,11 @@ def detect_explicit_fields(
 
         is_explicit = False
 
-        # Check if any extracted value appears in message
+        # Check if any extracted value appears in message as a whole phrase.
+        # Use word-boundary matching to prevent false positives like
+        # "mechanical engineer" matching inside "mechanical engineering".
         for val in values_to_check:
-            if val in message_lower:
+            if re.search(r'\b' + re.escape(val) + r's?\b', message_lower):
                 is_explicit = True
                 break
 
@@ -236,7 +238,7 @@ def detect_explicit_fields(
                 if key == "_generic_":
                     continue  # Skip generic patterns
                 for synonym in synonyms:
-                    if synonym in message_lower:
+                    if re.search(r'\b' + re.escape(synonym) + r's?\b', message_lower):
                         is_explicit = True
                         break
                 if is_explicit:
@@ -246,7 +248,6 @@ def detect_explicit_fields(
         if field == "target_industry" and not is_explicit:
             # Check if this was inferred from a profession mention
             for pattern in TYPICALLY_INFERRED_FIELDS.get("target_industry", {}).get("profession_patterns", []):
-                import re
                 if re.search(pattern, message_lower):
                     # User mentioned profession, industry was likely inferred
                     is_explicit = False
