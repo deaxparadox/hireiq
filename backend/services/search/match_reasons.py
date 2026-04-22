@@ -80,5 +80,11 @@ def generate_match_reasons(
         elif company_lower in [t.lower() for t in expanded]:
             reasons.append(f"Related to your target industry via {company_industry}")
 
+    # 8. Fallback: use tier_reason so every card has at least one explanation
+    if not reasons:
+        tier_reason = company.get("tier_reason")
+        if tier_reason:
+            reasons.append(tier_reason)
+
     # Return top 3
     return reasons[:3]
