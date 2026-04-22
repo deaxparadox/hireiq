@@ -224,14 +224,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
           <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
             {/* Animated active background indicator */}
             <div
-              className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-border-light border-landing-cta-bg"
-              style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
-            />
-
-          {/* Main Navigation */}
-          <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
-            {/* Animated active background indicator */}
-            <div
               className="absolute left-0 top-0 w-full h-[76px] border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-[rgba(37,137,201,0.06)] border-landing-cta-bg"
               style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
             />
@@ -291,38 +283,6 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
                 <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
               )}
             </Link>
-          </nav>
-
-        {/* Bottom Section - User Avatar only */}
-        <div className="py-4 flex flex-col items-center gap-3">
-          {/* User Avatar / Account */}
-          <div className="relative">
-            <button
-              onClick={() => setShowAccountDropdown(!showAccountDropdown)}
-              className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
-              style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
-            >
-              <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
-              <span className={navLabelClass}>Tracking</span>
-            </Link>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href={profileHref}
-                  className={`${navItemClass(activeNav === 'profile')} relative`}
-                >
-                  <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
-                  <span className={navLabelClass}>Profile</span>
-                  {profileCompletion > 0 && profileCompletion < 100 && (
-                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
-                  )}
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                Profile: {profileCompletion}% complete
-              </TooltipContent>
-            </Tooltip>
           </nav>
 
           {/* Bottom Section - User Avatar / Account Dropdown */}
