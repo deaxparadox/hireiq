@@ -29,7 +29,7 @@ export default function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={`bg-muted animate-pulse ${width} ${height} ${rounded} ${className}`}
+      className={`bg-gray-200/70 animate-pulse ${width} ${height} ${rounded} ${className}`}
     />
   );
 }

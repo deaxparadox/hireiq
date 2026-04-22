@@ -8,7 +8,6 @@ import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
-import { Button } from '@/components/ui/button';
 import OpportunityJobsSection from './OpportunityJobsSection';
 import { getTierColorScheme } from './tierTheme';
 import type { OpportunityCardProps, Company } from './types';
@@ -85,7 +84,22 @@ export default function OpportunityCard({
     return undefined;
   };
 
+  // Extract positioning advice
+  const getPositioningAdvice = (): string[] | undefined => {
+    if (opportunity.positioningAdvice) {
+      return opportunity.positioningAdvice;
+    }
+
+    if (isCompany) {
+      const company = opportunity as Company;
+      return company.positioning_advice;
+    }
+
+    return undefined;
+  };
+
   const whyYouFit = getWhyYouFit();
+  const positioningAdvice = getPositioningAdvice();
 
   // Extract "Why this works" (Week 3: E→P→I graph-based explanation)
   const getWhyThisWorks = (): string | undefined => {
@@ -158,8 +172,8 @@ export default function OpportunityCard({
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 bg-border-light ${
-        isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
+      className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 ${
+        isSelected ? 'ring-2 ring-[var(--color-accent)] ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
       } ${
         !isExpanded
           ? compact
@@ -167,6 +181,9 @@ export default function OpportunityCard({
             : 'min-h-[440px] h-full'
           : 'z-30 h-auto w-full min-w-0 self-start'
       }`}
+      style={{
+        backgroundColor: 'var(--color-border-light)', // Subtle base border
+      }}
     >
       {/* 
         Spotlight Gradient Border 
@@ -189,19 +206,17 @@ export default function OpportunityCard({
 
       {/* Internal Delete Button - SaaS Grade */}
       {onDelete && (
-        <Button
-          variant="ghost"
-          size="icon"
+        <button
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm hover:bg-destructive-light hover:text-destructive group-hover:opacity-100 text-muted-foreground"
+          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-gray-400 opacity-0 shadow-sm transition-all hover:bg-red-50 hover:text-red-600 group-hover:opacity-100"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>
-        </Button>
+        </button>
       )}
 
       {/* Inner white card — all card content lives here */}
@@ -227,6 +242,7 @@ export default function OpportunityCard({
         <OpportunityValueSection
           description={opportunity.description}
           whyYouFit={whyYouFit}
+          positioningAdvice={positioningAdvice}
           tier={tierForTheme}
           isExpanded={isExpanded}
           industryFitExplanation={industryFitExplanation}
@@ -250,7 +266,8 @@ export default function OpportunityCard({
         {/* Dates + Website Row (Kanban only) - Sticks to bottom */}
         {showSavedDate && (
           <div 
-            className={`border-t border-dotted mt-auto space-y-3 border-border-light ${compact ? 'pt-3' : 'pt-4'}`}
+            className={`border-t border-dotted mt-auto space-y-3 ${compact ? 'pt-3' : 'pt-4'}`} 
+            style={{ borderColor: 'var(--color-border-light)' }}
           >
             {/* Activity badges row - shows contacted/applied dates with Kickers */}
             {(contactedAt || appliedAt) && companyStatus && companyStatus !== 'interested' && (
@@ -270,7 +287,7 @@ export default function OpportunityCard({
                   </div>
                 )}
                 {appliedAt && (
-                  <div className="flex flex-col border-l pl-3 border-border-light">
+                  <div className="flex flex-col border-l border-gray-100 pl-3">
                     <span
                       className="font-bold uppercase tracking-wider text-[10px] text-blue-400 mb-0.5 font-card"
                     >
@@ -288,7 +305,7 @@ export default function OpportunityCard({
 
             {/* Saved Date + Website Row - Elegant Footer */}
             <div className={`flex items-center justify-between opacity-80 ${compact ? 'text-[10px]' : 'text-[12px]'}`}>
-              <div className="flex items-center gap-1.5 font-medium text-muted-foreground">
+              <div className="flex items-center gap-1.5 text-gray-400 font-medium">
                 <Calendar className="w-3.5 h-3.5" />
                 <span className="font-card">
                   {savedDate ? `Added ${new Date(savedDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Added recently'}
@@ -303,7 +320,7 @@ export default function OpportunityCard({
                   className="flex items-center gap-1.5 text-blue-500 hover:text-blue-600 font-bold transition-colors group/link font-card"
                 >
                   <span className="group-hover/link:underline underline-offset-2">Visit Website</span>
-                  <ExternalLink className="w-4 h-4" />
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>

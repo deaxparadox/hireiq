@@ -28,9 +28,18 @@ logger = logging.getLogger(__name__)
 
 
 # ============================================================================
-# LLM-PRIMARY MERGE
-# LLM is the primary extractor. Pre-detection fills gaps only.
+# PHASE 3 HARDENING: CONFIDENCE-WEIGHTED MERGE (V1 fix)
+# When pre-detection and LLM disagree, use confidence to decide winner
 # ============================================================================
+
+# Fields that support confidence-weighted merge
+MERGEABLE_FIELDS = [
+    "target_industry", "location", "target_role", "current_role",
+    "target_company_type", "work_arrangement", "visa_sponsorship"
+]
+
+# Confidence threshold for LLM to override pre-detection
+LLM_OVERRIDE_THRESHOLD = 0.8
 
 
 def merge_extraction_results(
@@ -40,66 +49,159 @@ def merge_extraction_results(
     message: str,
     thread_id: str = "unknown"
 ) -> Tuple[Dict[str, Any], List[str]]:
-    """LLM-primary merge. Pre-detection fills gaps only."""
+    """
+    Merge pre-detection and LLM extraction results with confidence weighting.
+
+    Phase 3 Hardening (V1 fix): Don't blindly trust pre-detection over LLM.
+
+    Rules:
+    1. If LLM confidence > 0.8 and disagrees with pre-detection → use LLM
+    2. If pre-detection has ontology match and LLM doesn't → use pre-detection
+    3. If both have values and disagree → use higher confidence source
+    4. If only one has a value → use that value
+
+    Args:
+        pre_detected: Fields detected by pattern/acronym matching
+        llm_extracted: Fields extracted by LLM
+        llm_confidence: Overall LLM extraction confidence (0-1)
+        message: Original user message for validation
+        thread_id: For logging
+
+    Returns:
+        Tuple of (merged_fields, merge_log) where merge_log contains decisions made
+    """
     merged = {}
     merge_log = []
 
-    all_fields = set(llm_extracted.keys()) | {
-        k for k in pre_detected.keys() if not k.startswith("_")
-    }
+    # Start with all LLM fields (they are primary)
+    for field, value in llm_extracted.items():
+        if value is not None:
+            merged[field] = value
 
-    for field in all_fields:
+    # Now check pre-detected fields for conflicts or additions
+    for field, pre_value in pre_detected.items():
+        # Skip internal fields
+        if field.startswith('_'):
+            continue
+
+        if pre_value is None:
+            continue
+
         llm_value = llm_extracted.get(field)
-        pre_value = pre_detected.get(field) if not field.startswith("_") else None
 
-        if llm_value:
-            merged[field] = llm_value
-        elif pre_value:
-            # 3-char guard for role fields
-            if field in ("target_role", "current_role"):
-                raw_token = pre_detected.get(f"_raw_{field}_token", "")
-                if len(raw_token) < 3 or not re.search(
-                    r'\b' + re.escape(raw_token.lower()) + r'\b',
-                    message.lower(),
-                ):
-                    merge_log.append(
-                        f"{field}: SKIPPED pre-detection '{pre_value}' "
-                        f"(raw token '{raw_token}' failed 3-char/boundary guard)"
-                    )
-                    continue
+        # Case 1: LLM didn't extract this field - use pre-detection
+        if llm_value is None:
             merged[field] = pre_value
             merge_log.append(f"{field}: used pre-detection '{pre_value}' (LLM had no value)")
+            continue
 
-    # Post-merge ontology check (advisory — don't flip back to pre-detection)
-    _log_ontology_coverage(merged, thread_id)
+        # Case 2: Both have same value - no conflict
+        if _values_match(pre_value, llm_value):
+            continue
+
+        # Case 3: Conflict - need to resolve
+        if field in MERGEABLE_FIELDS:
+            winner, reason = _resolve_conflict(
+                field=field,
+                pre_value=pre_value,
+                llm_value=llm_value,
+                llm_confidence=llm_confidence,
+                message=message
+            )
+            merged[field] = winner
+            merge_log.append(f"{field}: {reason}")
+            logger.info(f"[{thread_id}] MERGE CONFLICT: {field} - pre='{pre_value}' vs llm='{llm_value}' → {reason}")
+        else:
+            # For non-mergeable fields, LLM wins
+            merge_log.append(f"{field}: LLM value '{llm_value}' (non-mergeable field)")
 
     return merged, merge_log
 
 
-def _log_ontology_coverage(merged: Dict[str, Any], thread_id: str):
-    """Log which merged values resolve in the ontology. Advisory only."""
-    _ONT_FIELDS = {
-        "target_industry": "industry",
-        "target_role": "profession",
-        "current_role": "profession",
-    }
+def _values_match(val1: Any, val2: Any) -> bool:
+    """Check if two values are effectively the same."""
+    if val1 is None or val2 is None:
+        return val1 == val2
+
+    # String comparison (case-insensitive)
+    str1 = str(val1).lower().strip()
+    str2 = str(val2).lower().strip()
+
+    # Direct match
+    if str1 == str2:
+        return True
+
+    # One contains the other (e.g., "AI" vs "Artificial Intelligence")
+    if str1 in str2 or str2 in str1:
+        return True
+
+    return False
+
+
+def _resolve_conflict(
+    field: str,
+    pre_value: Any,
+    llm_value: Any,
+    llm_confidence: float,
+    message: str
+) -> Tuple[Any, str]:
+    """
+    Resolve conflict between pre-detection and LLM values.
+
+    Returns (winner_value, reason_string)
+    """
+    message_lower = message.lower()
+    pre_str = str(pre_value).lower()
+    llm_str = str(llm_value).lower()
+
+    # Rule 1: High-confidence LLM overrides pre-detection
+    if llm_confidence >= LLM_OVERRIDE_THRESHOLD:
+        return llm_value, f"LLM override '{llm_value}' (confidence {llm_confidence:.2f} >= {LLM_OVERRIDE_THRESHOLD})"
+
+    # Rule 2: Check which value appears in message
+    pre_in_message = pre_str in message_lower or any(
+        word in message_lower for word in pre_str.split() if len(word) > 2
+    )
+    llm_in_message = llm_str in message_lower or any(
+        word in message_lower for word in llm_str.split() if len(word) > 2
+    )
+
+    if pre_in_message and not llm_in_message:
+        return pre_value, f"pre-detection '{pre_value}' (found in message, LLM value not found)"
+
+    if llm_in_message and not pre_in_message:
+        return llm_value, f"LLM '{llm_value}' (found in message, pre-detection not found)"
+
+    # Rule 3: Both in message or neither - check ontology
     try:
         from core.ontology_cache import get_ontology_cache
         ontology = get_ontology_cache()
-        for field, ont_type in _ONT_FIELDS.items():
-            value = merged.get(field)
-            if not value:
-                continue
-            canonical = ontology.lookup_term(value, ont_type)
-            if canonical:
-                logger.info(f"[{thread_id}] ONTOLOGY OK: {field}='{value}' -> '{canonical}'")
-            else:
-                logger.warning(
-                    f"[{thread_id}] ONTOLOGY MISS: {field}='{value}' "
-                    f"(no canonical match - L1 will normalize)"
-                )
-    except (ImportError, RuntimeError):
+
+        # Map field to ontology type
+        ontology_type_map = {
+            "target_industry": "industry",
+            "location": "location",
+            "target_role": "profession",
+            "current_role": "profession",
+        }
+        ontology_type = ontology_type_map.get(field)
+
+        if ontology_type:
+            pre_canonical = ontology.get_canonical_for_term(pre_value, ontology_type)
+            llm_canonical = ontology.get_canonical_for_term(llm_value, ontology_type)
+
+            # Prefer value that has ontology match
+            if pre_canonical and not llm_canonical:
+                return pre_value, f"pre-detection '{pre_value}' (has ontology match)"
+            if llm_canonical and not pre_canonical:
+                return llm_value, f"LLM '{llm_value}' (has ontology match)"
+
+    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
+        # TD1-2: Avoid blind exception handling; ontology lookup is best-effort.
         pass
+
+    # Rule 4: Default - prefer pre-detection (more specific pattern matching)
+    return pre_value, f"pre-detection '{pre_value}' (default - pattern match more reliable)"
 
 # Import ConversationState type for type hints
 from graph.state import ConversationState
@@ -761,8 +863,10 @@ __all__ = [
     'check_pending_clarifications',
     'detect_explicit_fields',  # NEW: Explicit field detection for constraint strength
     'CONFIDENCE_THRESHOLDS',
-    # LLM-primary merge
+    # Phase 3 Hardening: Confidence-weighted merge
     'merge_extraction_results',
+    'MERGEABLE_FIELDS',
+    'LLM_OVERRIDE_THRESHOLD',
     # Private API (backward compatibility with underscore prefix)
     '_map_entities_to_standard_fields',
     '_post_process_extraction',

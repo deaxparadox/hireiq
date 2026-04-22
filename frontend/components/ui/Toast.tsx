@@ -159,7 +159,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   };
 
   const getStyles = () => {
-    const base = 'bg-card border shadow-lg';
+    const base = 'bg-white border shadow-lg';
     switch (toast.type) {
       case 'success':
         return `${base} border-emerald-200`;
@@ -189,9 +189,9 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
       <div className="flex gap-3">
         {getIcon()}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-foreground">{toast.title}</p>
+          <p className="text-sm font-semibold text-gray-900">{toast.title}</p>
           {toast.message && (
-            <p className="mt-1 text-sm text-secondary-foreground">{toast.message}</p>
+            <p className="mt-1 text-sm text-gray-600">{toast.message}</p>
           )}
           {toast.action && (
             <button
@@ -207,7 +207,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
         </div>
         <button
           onClick={handleDismiss}
-          className="flex-shrink-0 p-1 rounded-lg text-muted-foreground hover:text-secondary-foreground hover:bg-muted transition-colors"
+          className="flex-shrink-0 p-1 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
           aria-label="Dismiss notification"
         >
           <X className="w-4 h-4" />

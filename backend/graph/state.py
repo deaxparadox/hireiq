@@ -360,13 +360,6 @@ class ConversationState(TypedDict):
     # ============================================
     user_preferences: Optional[List[Dict[str, Any]]]  # Active user preferences from user_preferences table
 
-    # ============================================
-    # LAYER 1 NORMALIZED CONTEXT (search pipeline restructure)
-    # Produced by services/search/normalizer.py, consumed by future L2/L3.
-    # Re-computed each request; not checkpointed.
-    # ============================================
-    normalized_context: Optional[Any]
-
 
 # Helper functions for working with enhanced state structure
 

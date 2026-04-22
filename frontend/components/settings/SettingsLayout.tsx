@@ -3,7 +3,6 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { X, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 
 interface TabDef {
@@ -57,57 +56,52 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
-    embedExtra: 'bg-card',
+    embedExtra: 'bg-[var(--color-card)]',
   });
 
   return (
     <div className={wrapperClass}>
       {!hideHeader && (
         <>
-          <div className="px-6 py-4 border-b border-border bg-card">
+          <div className="px-6 py-4 border-b border-gray-200 bg-white">
             <div className="flex items-center gap-4">
               {embedInPage && (
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <button
                   onClick={handleBack}
                   aria-label="Back"
-                  className="h-auto w-auto p-2 hover:bg-muted rounded-lg cursor-pointer [&_svg]:size-auto"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-5 h-5 text-muted-foreground hover:text-secondary-foreground" />
-                </Button>
+                  <ArrowLeft className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                </button>
               )}
-              <h1 className="flex-1 text-2xl font-bold text-foreground font-serif">{title}</h1>
+              <h1 className="flex-1 text-2xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-family-serif)' }}>{title}</h1>
               {!embedInPage && (
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <button
                   onClick={onClose}
                   aria-label="Close"
-                  className="h-auto w-auto p-2 hover:bg-muted rounded-lg cursor-pointer [&_svg]:size-auto"
+                  className="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
                 >
-                  <X className="w-6 h-6 text-muted-foreground hover:text-secondary-foreground" />
-                </Button>
+                  <X className="w-6 h-6 text-gray-400 hover:text-gray-600" />
+                </button>
               )}
             </div>
           </div>
 
-          <div className="border-b border-border bg-card">
+          <div className="border-b border-gray-200 bg-white">
             <nav className="flex px-6 gap-8">
               {tabs.map((tab) => (
-                <Button
+                <button
                   key={tab.key}
-                  variant="ghost"
-                  className={`py-4 text-sm cursor-pointer font-medium border-b-2 rounded-none h-auto px-0 flex items-center gap-2 hover:bg-transparent [&_svg]:size-auto ${
+                  className={`py-4 text-sm cursor-pointer font-medium border-b-2 transition-colors flex items-center gap-2 ${
                     activeTab === tab.key
-                      ? 'border-primary text-primary'
-                      : 'border-transparent text-muted-foreground hover:text-secondary-foreground'
+                      ? 'border-[var(--color-accent)] text-[var(--color-accent)]'
+                      : 'border-transparent text-gray-500 hover:text-gray-700'
                   }`}
                   onClick={() => onTabChange(tab.key)}
                 >
                   {tab.icon && <tab.icon className="w-4 h-4" />}
                   {tab.label}
-                </Button>
+                </button>
               ))}
             </nav>
           </div>
@@ -115,17 +109,17 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
       )}
 
       <div className="flex-1 flex overflow-hidden">
-        <div className="w-72 flex-shrink-0 p-8 border-r border-border bg-card">
-          <h2 className="text-lg font-semibold text-foreground mb-2 font-serif">
+        <div className="w-72 flex-shrink-0 p-8 border-r border-[var(--color-border)]" style={{ backgroundColor: 'var(--color-card)' }}>
+          <h2 className="text-lg font-semibold text-[var(--color-text-primary)] mb-2" style={{ fontFamily: 'var(--font-family-serif)' }}>
             {sidebarTitle}
           </h2>
-          <p className="text-sm text-secondary-foreground leading-relaxed">
+          <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
             {sidebarDescription}
           </p>
           {sidebarExtra}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-8 bg-landing-bg">
+        <div className="flex-1 overflow-y-auto p-8" style={{ backgroundColor: 'var(--landing-bg)' }}>
           {children}
         </div>
       </div>

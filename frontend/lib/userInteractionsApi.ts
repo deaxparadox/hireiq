@@ -54,7 +54,7 @@ export interface BookmarkUpdateRequest {
   category?: string;
 }
 
-export interface ApiResponse<T = unknown> {
+export interface ApiResponse<T = any> {
   success: boolean;
   message?: string;
   data?: T;
@@ -74,7 +74,7 @@ export interface BookmarkResponse {
 }
 
 export interface FeedbackHistoryResponse {
-  feedback_history: Record<string, unknown>[];
+  feedback_history: any[];
   total_count: number;
   positive_count: number;
   negative_count: number;
@@ -94,7 +94,7 @@ class UserInteractionsApi {
       const url = `${API_URL}${endpoint}`;
 
       // TD1-5: route through centralized apiClient, but preserve this module's ApiResponse shape.
-      const data = await apiClient<Record<string, unknown>>(url, {
+      const data = await apiClient<any>(url, {
         method: options.method,
         body: options.body,
         headers: {
@@ -102,7 +102,7 @@ class UserInteractionsApi {
         },
       });
 
-      return { success: true, message: data?.message as string | undefined, data: ((data?.data ?? data) as T) };
+      return { success: true, message: data?.message, data: data?.data || data };
     } catch (error) {
       debugError('API request failed:', error);
       if (error instanceof ApiError) {
@@ -265,14 +265,13 @@ export function getCurrentThreadId(): string | null {
 /**
  * Helper to extract text content from potentially complex message objects
  */
-export function extractMessageContent(message: unknown): string {
+export function extractMessageContent(message: any): string {
   if (typeof message === 'string') return message;
-  if (message && typeof message === 'object') {
-    const obj = message as Record<string, unknown>;
-    if (typeof obj.content === 'string') return obj.content;
-    if (typeof obj.text === 'string') return obj.text;
-    if (typeof obj.message === 'string') return obj.message;
-  }
+  if (message?.content) return message.content;
+  if (message?.text) return message.text;
+  if (message?.message) return message.message;
+  
+  // Fallback: stringify the object
   return JSON.stringify(message);
 }
 

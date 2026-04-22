@@ -2315,69 +2315,64 @@ class OntologyCache:
 
         return None, []
 
-    def get_db_label_terms(self, key: str, taxonomy_type: str = "industry", limit: int = 50) -> List[str]:
+    def get_db_label_terms(self, key: str, taxonomy_type: str = "industry", limit: int = 15) -> List[str]:
         """
         Get DB-matchable terms for an ontology key.
 
+        Returns ONLY canonical names that could appear in DB labels.
+        NO synonyms, NO .title() transformations.
+
         For industries:
-          - linkedin_labels field from ontology entry (PRIMARY — exact DB matches)
-          - Canonical name (secondary)
-          - Parent's linkedin_labels (for subcategories/themes)
-          - Children's canonicals (for broad parent keys)
+          - Matched entry canonical name
+          - Subcategory canonicals (if this is a parent entry)
+          - Parent canonical (if this is a subcategory)
 
         For locations (Phase 2):
-          - database_locations from the entry
+          - database_locations from the entry (e.g., ["Amsterdam, Netherlands", ...])
           - For countries: all cities in country_mapping.database_locations
           - For regions: direct database_locations array
 
         Args:
             key: Ontology key (e.g., "finance_insurance", "netherlands", "amsterdam_region")
             taxonomy_type: "industry", "profession", or "location"
-            limit: Max terms to return (default 50)
+            limit: Max terms to return (default 15)
 
         Returns:
-            List of DB-matchable labels, linkedin_labels first, canonicals last.
+            List of canonical names, e.g., ["Finance & Insurance", "Financial Technology", ...]
+
+        Note (documented limitation):
+            Only matches DB labels present as canonicals (parent/subcategories).
+            No synonym-based label expansion. "Investment Banking" won't be found
+            via "banking" unless it's an ontology canonical.
         """
         terms = []
 
         if taxonomy_type == "industry":
             entry, parent_entry = self._find_industry_entry_with_parent(key)
             if entry:
-                # 1. linkedin_labels from ontology entry (PRIMARY — exact DB matches)
-                linkedin_labels = entry.get("linkedin_labels", [])
-                terms.extend(linkedin_labels)
-
-                # 2. Canonical name
+                # 1. Matched entry canonical
                 canonical = entry.get("canonical_name")
                 if canonical:
                     terms.append(canonical)
 
-                # 3. Parent's linkedin_labels (for subcategories/themes)
-                parent_key = entry.get('parent_industry')
-                if parent_key:
-                    parent_entry_found = self._find_industry_entry_with_parent(parent_key)[0]
-                    if parent_entry_found:
-                        parent_linkedin = parent_entry_found.get("linkedin_labels", [])
-                        terms.extend(parent_linkedin)
-                        parent_canonical = parent_entry_found.get("canonical_name")
-                        if parent_canonical:
-                            terms.append(parent_canonical)
-
-                # 4. Children's canonicals + linkedin_labels (for broad parent keys)
+                # 2. If this is a parent, add subcategory canonicals
+                # Since taxonomy is flattened, find all entries with parent_industry == key
                 if not entry.get('parent_industry'):
+                    # This is a top-level entry - find children
                     industries = self.industry_taxonomy.get('industries', {})
                     for child_key, child_entry in industries.items():
                         if child_entry.get('parent_industry') == key:
                             child_canonical = child_entry.get('canonical_name')
                             if child_canonical:
                                 terms.append(child_canonical)
-                            child_linkedin = child_entry.get('linkedin_labels', [])
-                            terms.extend(child_linkedin)
 
+                # 3. If this is a subcategory, add parent canonical
                 if parent_entry:
                     parent_canonical = parent_entry.get("canonical_name")
                     if parent_canonical:
                         terms.append(parent_canonical)
+
+                # NO SYNONYMS - they're for normalization, not DB search
 
         elif taxonomy_type == "profession":
             professions = self.profession_taxonomy.get('professions', {})
@@ -2449,26 +2444,17 @@ class OntologyCache:
         try:
             mappings = self.skill_profession_mappings.get("mappings", {})
 
-            # Build candidate keys: exact, strip-s, add-s
-            alt_key = profession_key.rstrip("s") if profession_key.endswith("s") else profession_key + "s"
-            candidates = [k for k in [profession_key, alt_key] if k in mappings]
+            # Try exact key match first
+            profession_data = mappings.get(profession_key)
 
-            if not candidates:
+            # Try with/without _s suffix (handles software_developer vs software_developers)
+            if not profession_data:
+                alt_key = profession_key.rstrip("s") if profession_key.endswith("s") else profession_key + "s"
+                profession_data = mappings.get(alt_key)
+
+            if not profession_data:
                 logger.debug(f"No skill mappings found for profession key: {profession_key}")
                 return []
-
-            # Pick the variant with the most career levels (richest data)
-            def _richness(k: str) -> int:
-                d = mappings[k]
-                levels = d.get("career_levels", {})
-                total = 0
-                for ld in levels.values():
-                    total += len(ld.get("required_skills", []))
-                    total += len(ld.get("preferred_skills", []))
-                return total
-
-            best_key = max(candidates, key=_richness)
-            profession_data = mappings[best_key]
 
             # Collect required skills from all career levels
             skills = []
@@ -2479,24 +2465,15 @@ class OntologyCache:
                 for skill in level_data.get("required_skills", []):
                     skill_key = skill.get("to_key")
                     skill_name = skill.get("to_name")
+                    # Dedupe by key, preserve order
                     if skill_key and skill_key not in seen_keys and skill_name:
                         seen_keys.add(skill_key)
                         skills.append(skill_name)
 
-            # Fallback: if fewer than 3 required_skills, supplement with preferred_skills
-            if len(skills) < 3:
-                for level_name, level_data in career_levels.items():
-                    for skill in level_data.get("preferred_skills", []):
-                        skill_key = skill.get("to_key")
-                        skill_name = skill.get("to_name")
-                        if skill_key and skill_key not in seen_keys and skill_name:
-                            seen_keys.add(skill_key)
-                            skills.append(skill_name)
-
             # Cap at limit (guardrail)
             result = skills[:limit]
             if result:
-                logger.debug(f"Profession '{profession_key}' → {len(result)} core skills (from '{best_key}')")
+                logger.debug(f"Profession '{profession_key}' → {len(result)} core skills")
             return result
 
         except (RuntimeError, ValueError, TypeError, KeyError) as e:

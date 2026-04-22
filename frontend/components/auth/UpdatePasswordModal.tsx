@@ -2,12 +2,8 @@ import React, { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { debugError } from '@/lib/debugLog';
 import { X, Lock, Eye, EyeOff, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { Spinner } from '../custom-ui/ios-spinner';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { Spinner } from '../ui/ios-spinner';
 import AuthModalShell from './AuthModalShell';
-import ErrorAlert from '../custom-ui/ErrorAlert';
 
 interface UpdatePasswordModalProps {
   isOpen: boolean;
@@ -61,22 +57,20 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
     <AuthModalShell isOpen={isOpen} onClose={onClose} backdropClose={!isSuccess}>
             {!isSuccess && (
               <div className="flex items-center justify-end mb-6">
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  size="icon"
                   onClick={onClose}
-                  className="p-2 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground h-auto w-auto [&_svg]:size-auto"
+                  className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-900 transition-all"
                   aria-label="Close"
                 >
                   <X className="w-5 h-5" />
-                </Button>
+                </button>
               </div>
             )}
 
             {/* Hero Icon */}
             <div className="flex justify-center mb-6">
-              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 ${isSuccess ? 'bg-emerald-50 text-emerald-600 scale-110' : 'bg-indigo-50 text-primary'}`}>
+              <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-all duration-500 ${isSuccess ? 'bg-emerald-50 text-emerald-600 scale-110' : 'bg-indigo-50 text-[var(--color-accent)]'}`}>
                 {isSuccess ? (
                   <CheckCircle2 className="w-8 h-8 animate-in zoom-in-50 duration-500" />
                 ) : (
@@ -86,10 +80,10 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2 tracking-tight" style={{ fontFamily: 'var(--font-family-serif)' }}>
                 {isSuccess ? 'Password secure' : 'Secure your account'}
               </h2>
-              <p className="text-[15px] text-muted-foreground leading-relaxed font-medium px-2">
+              <p className="text-[15px] text-gray-500 leading-relaxed font-medium px-2">
                 {isSuccess 
                   ? 'Your password has been updated. Redirecting you to sign in...' 
                   : 'Great! Now choose a strong password that you haven\'t used before.'}
@@ -97,65 +91,65 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             {(error || validationError) && (
-              <ErrorAlert message={error || validationError || ''} className="mb-6 font-medium animate-in slide-in-from-top-2" />
+              <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 text-red-600 text-sm font-medium animate-in slide-in-from-top-2">
+                {error || validationError}
+              </div>
             )}
 
             {!isSuccess ? (
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="new-password" className="block text-sm font-bold text-secondary-foreground uppercase tracking-wider ml-1">
+                    <label htmlFor="new-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
                       New password
-                    </Label>
+                    </label>
                     <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
-                      <Input
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-[var(--color-accent)]" />
+                      <input
                         id="new-password"
                         type={showPassword ? "text" : "password"}
                         autoComplete="new-password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Min. 8 characters"
-                        className="w-full pl-12 pr-12 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
+                        className="w-full pl-12 pr-12 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-all text-gray-900 font-medium placeholder:text-gray-400"
                         required
                         autoFocus
                       />
-                      <Button
+                      <button
                         type="button"
-                        variant="ghost"
-                        size="icon"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-1 rounded-md h-auto w-auto [&_svg]:size-auto"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 p-1 rounded-md transition-colors"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </Button>
+                      </button>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="confirm-password" className="block text-sm font-bold text-secondary-foreground uppercase tracking-wider ml-1">
+                    <label htmlFor="confirm-password" className="block text-sm font-bold text-gray-700 uppercase tracking-wider ml-1">
                       Verify password
-                    </Label>
+                    </label>
                     <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors group-focus-within:text-primary" />
-                      <Input
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400 transition-colors group-focus-within:text-[var(--color-accent)]" />
+                      <input
                         id="confirm-password"
                         type={showPassword ? "text" : "password"}
                         autoComplete="new-password"
                         value={confirmPassword}
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-type your password"
-                        className="w-full pl-12 pr-4 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
+                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50/50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[var(--color-accent)]/20 focus:border-[var(--color-accent)] transition-all text-gray-900 font-medium placeholder:text-gray-400"
                         required
                       />
                     </div>
                   </div>
                 </div>
 
-                <Button
+                <button
                   type="submit"
                   disabled={!password || !confirmPassword || !!validationError || isSubmitting}
-                  className="w-full py-4 h-auto bg-foreground hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-border hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
+                  className="w-full py-4 bg-gray-900 hover:bg-black text-white rounded-xl font-bold text-[15px] shadow-lg shadow-gray-200 hover:shadow-xl hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />
@@ -165,18 +159,18 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                       <ShieldCheck className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </>
                   )}
-                </Button>
+                </button>
               </form>
             ) : (
               <div className="space-y-4 pt-2">
-                <Button
+                <button
                   type="button"
                   onClick={onClose}
-                  className="w-full py-4 h-auto bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[15px] shadow-md flex items-center justify-center gap-2 [&_svg]:size-auto"
+                  className="w-full py-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-[15px] transition-all shadow-md flex items-center justify-center gap-2"
                 >
                   <CheckCircle2 className="w-5 h-5" />
                   <span>Success</span>
-                </Button>
+                </button>
               </div>
             )}
     </AuthModalShell>

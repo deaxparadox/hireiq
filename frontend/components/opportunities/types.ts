@@ -41,6 +41,7 @@ export interface BaseOpportunity {
   location?: string;
   // Card-specific fields
   whyYouFit?: string;          // Primary value prop (1-2 sentences)
+  positioningAdvice?: string[]; // 2-3 bullet points
 }
 
 export interface Company extends Omit<BaseOpportunity, 'type'> {
@@ -86,7 +87,6 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   matching_job_count?: number;
   matching_jobs?: MatchingJob[];  // Actual matching job objects saved with company
   has_open_jobs?: boolean;  // Has open jobs but none match intent
-  tier_c_fallback?: boolean;    // Tier C fallback: no A/B matches, showing nearby companies
   origin?: 'chat' | 'matches';
   company_id?: string;
   // Career Intelligence Matching fields (GPT 5.2)
@@ -119,13 +119,6 @@ export interface Company extends Omit<BaseOpportunity, 'type'> {
   //                 e.g., "35% of Software Developers work in Information,
   //                 and your CS degree aligns with this industry (92% relevance)"
   why_this_works?: string;
-
-  // ============================================================
-  // HIRING INTENT SIGNALS (HS-2: Intent Scoring)
-  // ============================================================
-  intent_grade?: string;       // A-F letter grade
-  intent_score?: number;       // 0-100 activity score
-  intent_signals?: string[];   // Human-readable signal descriptions
 
   // Discover/browse fields
   is_trending?: boolean;
@@ -250,6 +243,7 @@ export interface OpportunityCardHeaderProps {
 export interface OpportunityValueSectionProps {
   description?: string;         // Company description (shown first)
   whyYouFit?: string;
+  positioningAdvice?: string[];
   /** Color theme key: Apply Now match_quality or legacy tier letter */
   tier?: Tier | 'role_match' | 'skills_match' | 'explore';
   isExpanded?: boolean;         // Controls visibility of "How to position" section

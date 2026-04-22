@@ -17,6 +17,18 @@ from unittest.mock import patch, MagicMock, AsyncMock
 class TestViewJobsDBOnly:
     """Tests for DB-first job fetching implementation."""
 
+    def test_no_web_search_in_company_search_node(self):
+        """Verify that company search node does not perform job verification."""
+        from graph.components.search import companies
+        import inspect
+        source = inspect.getsource(companies.search_companies)
+
+        # Assert no job verification calls
+        assert "grounded_job_service" not in source, \
+            "Company search should not call grounded_job_service"
+        assert "verify_companies_have_jobs" not in source, \
+            "Company search should not call verify_companies_have_jobs"
+
     def test_settings_no_job_verification_flags(self):
         """Verify that job verification settings have been removed."""
         from config.settings import Settings

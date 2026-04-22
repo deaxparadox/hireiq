@@ -53,16 +53,7 @@ async def update_search_context_after_search(state: ConversationState) -> Conver
             context["shown_companies"].append(company)
             context["shown_company_names"].add(name)
             new_count += 1
-
-    # FIFO eviction: cap shown_companies at 50
-    MAX_SHOWN = 50
-    if len(context["shown_companies"]) > MAX_SHOWN:
-        evicted = context["shown_companies"][:-MAX_SHOWN]
-        context["shown_companies"] = context["shown_companies"][-MAX_SHOWN:]
-        evicted_names = {c.get("name", "").lower() for c in evicted}
-        kept_names = {c.get("name", "").lower() for c in context["shown_companies"]}
-        context["shown_company_names"] -= (evicted_names - kept_names)
-
+    
     logger.info(f"[{thread_id}] Added {new_count} new companies to shown list")
     logger.info(f"[{thread_id}] Total shown companies: {len(context['shown_companies'])}")
     

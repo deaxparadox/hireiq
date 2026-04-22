@@ -18,7 +18,7 @@ function SettingsPage() {
     : 'settings';
 
   return (
-    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-card">
+    <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]">
       <UnifiedSettingsModal
         isOpen
         onClose={() => router.push('/app/chat')}
@@ -33,7 +33,7 @@ function SettingsPage() {
 
 export default function SettingsPageWrapper() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-muted flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
       <SettingsPage />
     </Suspense>
   );

@@ -31,14 +31,13 @@ import {
   CalendarClock,
   Orbit
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { debugLog, debugError } from '../../lib/debugLog';
 import { TrackingOverviewSkeleton } from './TrackingSkeletons';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
-import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
+import MatchesEmptyState from '../ui/MatchesEmptyState';
 import { apiClient, ApiError } from '@/lib/apiClient';
 
 interface TrackingModalProps {
@@ -68,7 +67,7 @@ interface Activity {
   activity_type: string;
   company_id?: string;
   contact_id?: string;
-  metadata: Record<string, unknown>;
+  metadata: Record<string, any>;
   created_at: string;
   company_name?: string;
   contact_name?: string;
@@ -169,7 +168,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
-    embedExtra: 'overflow-hidden bg-card',
+    embedExtra: 'overflow-hidden bg-[var(--color-card)]',
   });
 
   return (
@@ -190,19 +189,22 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       </header>
 
       {/* Tab Navigation */}
-      <div className="border-b border-border bg-card">
+      <div className="border-b" style={{ borderColor: 'var(--color-border)', backgroundColor: 'var(--color-card)' }}>
         <div className="flex items-center justify-between px-4 sm:px-6 py-1">
           <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Tracking sections">
             <div
-              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light shadow-inset-subtle"
+              className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min"
+              style={{
+                backgroundColor: 'var(--color-border-light)',
+                boxShadow: 'inset 0 1px 0 rgba(0,0,0,0.04)',
+              }}
             >
               {TABS.map((tab) => {
                 const isActive = activeTab === tab.key;
                 const TabIcon = TRACKING_TAB_ICONS[tab.key];
                 return (
-                  <Button
+                  <button
                     key={tab.key}
-                    variant="ghost"
                     type="button"
                     role="tab"
                     aria-selected={isActive}
@@ -216,9 +218,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       className={`w-6 h-6 shrink-0 ${isActive ? 'text-primary' : 'opacity-65'}`}
                       strokeWidth={1.5}
                       aria-hidden
+                      strokeWidth={isActive ? 2.25 : 2}
                     />
                     <span className="whitespace-nowrap">{tab.label}</span>
-                  </Button>
+                  </button>
                 );
               })}
             </div>
@@ -227,15 +230,15 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto bg-background" role="tabpanel">
+      <div className="flex-1 overflow-y-auto bg-[var(--color-background)]" role="tabpanel">
         {/* Anonymous user empty state */}
         {!session?.access_token ? (
-          <div className="h-full w-full flex items-center justify-center p-6 bg-landing-bg">
+          <div className="h-full w-full flex items-center justify-center p-6 bg-white/50" style={{ backgroundColor: 'var(--landing-bg)' }}>
             <div className="w-full max-w-2xl animate-fade-in-up">
               <MatchesEmptyState
                 title="Track your job search"
                 description="Sign up to track activities, set reminders, and see progress from initial outreach to the final offer."
-
+                showGhostCards={false}
                 onSignUp={() => { onClose(); onNavigateToAuth?.(); }}
                 onExplore={() => { onClose(); onNewChat?.(); }}
               />
@@ -246,14 +249,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         ) : error ? (
           <div className="flex items-center justify-center h-64">
             <div className="flex flex-col items-center gap-3 text-center">
-              <AlertCircle className="w-12 h-12 text-destructive" />
-              <p className="text-secondary-foreground">{error}</p>
-              <Button
+              <AlertCircle className="w-12 h-12 text-red-400" />
+              <p className="text-gray-600">{error}</p>
+              <button
                 onClick={fetchSummary}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary-hover"
+                className="px-4 py-2 bg-[var(--color-accent)] text-white rounded-lg hover:bg-[var(--color-accent-hover)] transition-colors"
               >
                 Try Again
-              </Button>
+              </button>
             </div>
           </div>
         ) : (
@@ -263,97 +266,119 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* KPI Row — metric tiles */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
+                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-blue"
+                      className="pointer-events-none absolute inset-0 opacity-60"
+                      style={{
+                        background:
+                          'radial-gradient(900px 220px at 20% 0%, rgba(37,137,201,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(37,137,201,0.07) 0%, transparent 55%)',
+                      }}
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card">
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Companies
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.total_companies_saved}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Saved</p>
+                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Saved</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5">
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
                         <Compass className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
+                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-green"
+                      className="pointer-events-none absolute inset-0 opacity-60"
+                      style={{
+                        background:
+                          'radial-gradient(900px 220px at 20% 0%, rgba(16,185,129,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(16,185,129,0.07) 0%, transparent 55%)',
+                      }}
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card">
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Applications
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.applications_submitted}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Submitted</p>
+                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">Submitted</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5">
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
                         <SendHorizontal className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
+                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
-                      className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-blue"
+                      className="pointer-events-none absolute inset-0 opacity-60"
+                      style={{
+                        background:
+                          'radial-gradient(900px 220px at 20% 0%, rgba(37,137,201,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(37,137,201,0.07) 0%, transparent 55%)',
+                      }}
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card">
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Activity
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.activities_this_week}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">This week</p>
+                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">This week</p>
                       </div>
-                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5">
+                      <div className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5">
                         <Orbit className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className="relative overflow-hidden rounded-2xl border p-4 bg-[var(--color-card)]"
+                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
                   >
                     <div
-                      className={`pointer-events-none absolute inset-0 opacity-60 ${summary.overdue_reminders > 0 ? 'kpi-tile-glow-red' : 'kpi-tile-glow-amber'}`}
+                      className="pointer-events-none absolute inset-0 opacity-60"
+                      style={{
+                        background:
+                          summary.overdue_reminders > 0
+                            ? 'radial-gradient(900px 220px at 20% 0%, rgba(239,68,68,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(239,68,68,0.07) 0%, transparent 55%)'
+                            : 'radial-gradient(900px 220px at 20% 0%, rgba(245,158,11,0.10) 0%, transparent 60%), radial-gradient(700px 180px at 90% 20%, rgba(245,158,11,0.07) 0%, transparent 55%)',
+                      }}
                       aria-hidden
                     />
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card">
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card">
                           Reminders
                         </p>
-                        <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-[var(--color-text-primary)] font-card">
                           {summary.pending_reminders}
                         </p>
-                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">
+                        <p className="mt-2 text-[12px] font-medium text-[var(--color-text-secondary)]">
                           {summary.overdue_reminders > 0 ? `${summary.overdue_reminders} overdue` : 'Pending'}
                         </p>
                       </div>
                       <div
-                        className="shrink-0 w-10 h-10 rounded-2xl bg-card shadow-sm flex items-center justify-center border border-black/5"
+                        className="shrink-0 w-10 h-10 rounded-2xl bg-white shadow-sm flex items-center justify-center border border-black/5"
                       >
-                        <CalendarClock className={`w-4 h-4 ${summary.overdue_reminders > 0 ? 'text-destructive' : 'text-foreground'}`} aria-hidden strokeWidth={1.5} />
+                        <CalendarClock className={`w-4 h-4 ${summary.overdue_reminders > 0 ? 'text-red-600' : 'text-black'}`} aria-hidden strokeWidth={1.5} />
                       </div>
                     </div>
                   </div>
@@ -362,18 +387,19 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Pipeline status */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div
-                    className="rounded-2xl p-5 border bg-card overflow-hidden border-border shadow-sm"
+                    className="rounded-2xl p-5 border bg-[var(--color-card)] overflow-hidden"
+                    style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}
                   >
                     {(() => {
                       const order = ['interested', 'applied', 'interviewing', 'offer', 'rejected'] as const;
                       const total = Object.values(summary.companies_by_status).reduce((a, b) => a + b, 0);
                       const steps = order.map((k) => [k, Number(summary.companies_by_status[k] ?? 0)] as const);
                       const colorFor = (status: (typeof order)[number]) => (
-                        status === 'applied' ? 'var(--color-accent)' :
-                        status === 'interviewing' ? 'var(--color-warning)' :
-                        status === 'offer' ? 'var(--color-success)' :
-                        status === 'rejected' ? 'var(--color-error)' :
-                        'var(--color-text-muted)'
+                        status === 'applied' ? '#2589C9' :
+                        status === 'interviewing' ? '#F59E0B' :
+                        status === 'offer' ? '#10B981' :
+                        status === 'rejected' ? '#EF4444' :
+                        '#9CA3AF'
                       );
                       const labelFor = (status: (typeof order)[number]) => (
                         status === 'interested' ? 'Interested' :
@@ -387,14 +413,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         <>
                           <div className="flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
-                              <LayoutDashboard className="h-4 w-4 text-muted-foreground" />
+                              <LayoutDashboard className="h-4 w-4 text-[var(--color-text-muted)]" />
                               <span
-                                className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card"
+                                className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card"
                               >
                                 Pipeline
                               </span>
                             </div>
-                            <span className="text-[12px] font-medium text-muted-foreground">
+                            <span className="text-[12px] font-medium text-[var(--color-text-muted)]">
                               {total} total
                             </span>
                           </div>
@@ -411,29 +437,32 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     {/* connector */}
                                     {!isLast ? (
                                       <div
-                                        className="hidden sm:block absolute top-12 left-[calc(100%-6px)] right-[-10px] h-[2px] pipeline-connector"
-                                        style={{ '--step-color': color } as React.CSSProperties}
+                                        className="hidden sm:block absolute top-12 left-[calc(100%-6px)] right-[-10px] h-[2px]"
+                                        style={{
+                                          background: `linear-gradient(90deg, ${color} 0%, rgba(229,229,229,0.9) 70%, rgba(229,229,229,0) 100%)`,
+                                        }}
                                         aria-hidden
                                       />
                                     ) : null}
 
                                     <div
-                                      className="rounded-2xl border bg-card/70 hover:bg-card transition-colors p-3.5 border-border shadow-sm"
+                                      className="rounded-2xl border bg-white/70 hover:bg-white transition-colors p-3.5"
+                                      style={{ borderColor: 'var(--color-border)', boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}
                                     >
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                          <p className="text-[12px] font-semibold text-secondary-foreground truncate font-card">
+                                          <p className="text-[12px] font-semibold text-[var(--color-text-secondary)] truncate font-card">
                                             {labelFor(status)}
                                           </p>
-                                          <p className="mt-2 text-[22px] font-semibold leading-none text-foreground tabular-nums font-card">
+                                          <p className="mt-2 text-[22px] font-semibold leading-none text-[var(--color-text-primary)] tabular-nums font-card">
                                             {count}
                                           </p>
-                                          <p className="mt-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-muted-foreground">
+                                          <p className="mt-2 text-[11px] font-semibold tracking-[0.12em] uppercase text-[var(--color-text-muted)]">
                                             {pct}% of total
                                           </p>
                                         </div>
-                                        <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center bg-[var(--step-color)]" style={{ '--step-color': `${color}22` } as React.CSSProperties}>
-                                          <span className="w-2.5 h-2.5 rounded-full bg-[var(--dot-color)]" style={{ '--dot-color': color } as React.CSSProperties} aria-hidden />
+                                        <div className="shrink-0 w-10 h-10 rounded-2xl flex items-center justify-center" style={{ backgroundColor: `${color}22` }}>
+                                          <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} aria-hidden />
                                         </div>
                                       </div>
                                     </div>
@@ -451,34 +480,33 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Two Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Recent Activity */}
-                  <div className="rounded-2xl p-5 border bg-card border-border shadow-sm">
+                  <div className="rounded-2xl p-5 border bg-[var(--color-card)]" style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}>
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
-                        <Activity className="h-4 w-4 text-muted-foreground" />
+                        <Activity className="h-4 w-4 text-[var(--color-text-muted)]" />
                         <span
-                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card"
+                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card"
                         >
                           Recent activity
                         </span>
                       </div>
-                      <Button
-                        variant="link"
+                      <button
                         onClick={() => setActiveTab('activities')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover inline-flex items-center gap-1 font-card h-auto p-0 [&_svg]:size-auto"
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1 font-card"
                       >
                         View all <ChevronRight className="w-3.5 h-3.5" />
-                      </Button>
+                      </button>
                     </div>
 
                     {summary.recent_activities.length === 0 ? (
                       <div className="text-center py-10">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-border-light">
-                          <Activity className="w-6 h-6 text-muted-foreground" />
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-border-light)' }}>
+                          <Activity className="w-6 h-6 text-[var(--color-text-muted)]" />
                         </div>
-                        <p className="mt-3 text-[13px] font-semibold text-foreground font-card">
+                        <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)] font-card">
                           No activity yet
                         </p>
-                        <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">
+                        <p className="text-[12px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
                           Save a company or update a status to start building your timeline.
                         </p>
                       </div>
@@ -487,20 +515,20 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         {summary.recent_activities.slice(0, 5).map((activity) => {
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
-                            <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-border-light group cursor-default">
-                              <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-card shadow-sm border-black/5 hover:border-primary transition-colors">
-                                <Icon className="w-3.5 h-3.5 text-black group-hover:text-primary transition-colors" strokeWidth={1.5} />
+                            <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-[var(--color-border-light)] group cursor-default">
+                              <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-white shadow-sm border-black/5 hover:border-[var(--color-accent)] transition-colors">
+                                <Icon className="w-3.5 h-3.5 text-black group-hover:text-[var(--color-accent)] transition-colors" strokeWidth={1.5} />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-[13px] font-semibold text-foreground leading-tight font-card">
+                                <p className="text-[13px] font-semibold text-[var(--color-text-primary)] leading-tight font-card">
                                   {formatActivityType(activity.activity_type)}
                                 </p>
                                 {activity.company_name && (
-                                  <p className="text-[11px] font-medium text-muted-foreground mt-0.5 truncate">{activity.company_name}</p>
+                                  <p className="text-[11px] font-medium text-[var(--color-text-muted)] mt-0.5 truncate">{activity.company_name}</p>
                                 )}
                               </div>
                               <div className="text-right">
-                                <p className="text-[11px] font-medium text-muted-foreground whitespace-nowrap font-card">
+                                <p className="text-[11px] font-medium text-[var(--color-text-muted)] whitespace-nowrap font-card">
                                   {formatRelativeTime(activity.created_at)}
                                 </p>
                               </div>
@@ -512,34 +540,33 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   {/* Upcoming Reminders */}
-                  <div className="rounded-2xl p-5 border bg-card border-border shadow-sm">
+                  <div className="rounded-2xl p-5 border bg-[var(--color-card)]" style={{ borderColor: 'var(--color-border)', boxShadow: 'var(--shadow-sm)' }}>
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
-                        <Bell className="h-4 w-4 text-muted-foreground" />
+                        <Bell className="h-4 w-4 text-[var(--color-text-muted)]" />
                         <span
-                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card"
+                          className="text-[12px] font-semibold tracking-[0.14em] uppercase text-[var(--color-text-muted)] font-card"
                         >
                           Reminders
                         </span>
                       </div>
-                      <Button
-                        variant="link"
+                      <button
                         onClick={() => setActiveTab('reminders')}
-                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-primary hover:text-primary-hover inline-flex items-center gap-1 font-card h-auto p-0 [&_svg]:size-auto"
+                        className="text-[12px] font-semibold tracking-[0.14em] uppercase cursor-pointer text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors flex items-center gap-1 font-card"
                       >
                         Manage <ChevronRight className="w-3.5 h-3.5" />
-                      </Button>
+                      </button>
                     </div>
 
                     {summary.upcoming_reminders.length === 0 ? (
                       <div className="text-center py-10">
-                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center bg-border-light">
-                          <Bell className="w-6 h-6 text-muted-foreground" />
+                        <div className="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center" style={{ backgroundColor: 'var(--color-border-light)' }}>
+                          <Bell className="w-6 h-6 text-[var(--color-text-muted)]" />
                         </div>
-                        <p className="mt-3 text-[13px] font-semibold text-foreground font-card">
+                        <p className="mt-3 text-[13px] font-semibold text-[var(--color-text-primary)] font-card">
                           All caught up
                         </p>
-                        <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">
+                        <p className="text-[12px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
                           Add a reminder to stay on top of follow-ups.
                         </p>
                       </div>
@@ -549,12 +576,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           <div
                             key={reminder.id}
                             className={`p-3.5 rounded-2xl border transition-all hover:shadow-sm ${
-                              reminder.is_overdue ? 'bg-red-50/40 border-red-200' : 'border-border bg-card/80 hover:bg-card'
+                              reminder.is_overdue ? 'bg-red-50/40' : 'bg-white/80 hover:bg-white'
                             }`}
+                            style={{ borderColor: reminder.is_overdue ? 'rgba(239,68,68,0.22)' : 'var(--color-border)' }}
                           >
                             <div className="flex items-start gap-3.5">
                               <div
-                                className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-card shadow-sm border border-black/5"
+                                className="w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 bg-white shadow-sm border border-black/5"
                               >
                                 {reminder.is_overdue ? (
                                   <AlertCircle className="w-4 h-4 text-red-600" strokeWidth={1.5} />
@@ -563,21 +591,23 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                 )}
                               </div>
                               <div className="flex-1 min-w-0">
-                                <p className="text-[14px] font-semibold text-foreground leading-snug font-card">
+                                <p className="text-[14px] font-semibold text-[var(--color-text-primary)] leading-snug font-card">
                                   {reminder.title}
                                 </p>
                                 {reminder.company_name && (
-                                  <p className="text-[12px] font-medium text-muted-foreground mt-0.5 font-card">
+                                  <p className="text-[12px] font-medium text-[var(--color-text-muted)] mt-0.5 font-card">
                                     {reminder.company_name}
                                   </p>
                                 )}
                                 <div className="flex items-center gap-2 mt-2">
                                   <p
-                                    className={`text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg font-card ${
-                                      reminder.is_overdue ? 'text-red-700 bg-red-100' : 'text-muted-foreground bg-border-light'
-                                    }`}
+                                    className="text-[11px] font-semibold tracking-[0.12em] uppercase px-2 py-0.5 rounded-lg font-card"
+                                    style={{
+                                      backgroundColor: reminder.is_overdue ? 'rgba(239,68,68,0.14)' : 'var(--color-border-light)',
+                                      color: reminder.is_overdue ? '#B91C1C' : 'var(--color-text-muted)',
+                                    }}
                                   >
-                                    <Calendar className="w-4 h-4 inline mr-1 -mt-0.5" />
+                                    <Calendar className="w-3 h-3 inline mr-1 -mt-0.5" />
                                     {new Date(reminder.due_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                                     {reminder.is_overdue && ' • Overdue'}
                                   </p>

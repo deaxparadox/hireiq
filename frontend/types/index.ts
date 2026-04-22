@@ -129,8 +129,6 @@ export interface ProgressEvent {
  * ProfileData interface - user profile data structure (post 012 schema migration).
  * 20 profile fields; optional for progressive completion.
  */
-export type ProfileFieldValue = string | number | string[] | Record<string, unknown>[] | undefined;
-
 export interface ProfileData {
   // Career goal
   target_role?: string;
@@ -186,7 +184,8 @@ export interface ProfileData {
   personal_context?: string;
   rejection_history?: Array<Record<string, unknown>>;
 
-  [key: string]: ProfileFieldValue;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
 }
 
 /**

@@ -12,8 +12,13 @@ PHASE 2 REFACTOR: Simplified scoring system based on REAL data fields.
 # SEARCH CONFIGURATION
 # ============================================
 
-# Re-exported from central config — import from here or config.search_config
-from config.search_config import MAX_COMPANIES_PER_SEARCH, MIN_DB_RESULTS_BEFORE_LLM_FALLBACK
+# Maximum companies to return per search
+MAX_COMPANIES_PER_SEARCH = 10
+
+# P2 FIX: Minimum DB results before triggering LLM fallback
+# Only invoke LLM when DB returns fewer than this many companies
+# This prevents Tier C (LLM) companies from diluting good Tier A/B (DB) results
+MIN_DB_RESULTS_BEFORE_LLM_FALLBACK = 2
 
 # Company matching thresholds (used by simple scoring)
 MATCHING_THRESHOLDS = {

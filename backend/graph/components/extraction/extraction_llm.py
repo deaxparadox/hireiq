@@ -151,14 +151,7 @@ EXTRACTION_SCHEMA = {
                 "help_area": {"type": ["string", "null"]},
                 "ambiguities": {"type": ["array", "null"], "items": {"type": "object"}},
                 "confidence_factors": {"type": ["object", "null"]},
-                "mixed_intents": {"type": ["array", "null"], "items": {"type": "string"}},
-                "visa_sponsorship": {"type": ["string", "null"]},
-                "working_language": {"type": ["string", "null"]},
-                "work_env_type": {"type": ["string", "null"]},
-                "min_salary": {"type": ["number", "null"]},
-                "culture_priority": {"type": ["string", "null"]},
-                "diversity_priority": {"type": ["string", "null"]},
-                "work_life_priority": {"type": ["string", "null"]}
+                "mixed_intents": {"type": ["array", "null"], "items": {"type": "string"}}
             },
             "additionalProperties": False
         },

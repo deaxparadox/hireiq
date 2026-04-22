@@ -389,10 +389,13 @@ async def chat(message: ChatMessage, request: Request):
     MODIFIED: Includes panel_data for company display in side panel
     """
     try:
+        # SEC-9: Require authentication to prevent unbounded LLM API abuse
         current_user = get_current_user(request)
-        user_id = current_user.id if current_user else None
-        is_auth = is_authenticated(request)
-        conversation_context = {}
+        if not current_user:
+            raise HTTPException(status_code=401, detail="Authentication required to use chat")
+        
+        user_id = current_user.id
+        is_auth = True
 
         logger.info(f"\n{'💬' * 80}")
         logger.info(f"💬 CHAT MESSAGE PROCESSING - PENDING SUGGESTIONS MODE")
@@ -790,7 +793,7 @@ async def chat(message: ChatMessage, request: Request):
         # CI-3: Trigger session summarization in background (debounced)
         # Only summarize every 10 turns to avoid LLM call on every message
         # Final summary should be triggered on session close/timeout (not implemented here)
-        turn_count = conversation_context.get('turn_count', 0) if is_auth else 0
+        turn_count = conversation_context.get('turn_count', 0)
         should_summarize = (
             is_auth 
             and user_id 

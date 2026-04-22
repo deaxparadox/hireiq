@@ -16,7 +16,7 @@ export default function StepGrowth() {
       <h3 className="landing-h3 mb-3.5">
         4. From First Look to Signed Offer
       </h3>
-      <p className="landing-body-center mb-10">
+      <p className="landing-body-center mb-8">
         Trajectry isn&apos;t just about discovery. It&apos;s a full-lifecycle tool to track your target companies, manage outreach, and log interview progress.
       </p>
       <Link href="/app" className="landing-btn-primary">

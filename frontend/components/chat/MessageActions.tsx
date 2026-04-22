@@ -2,13 +2,11 @@
 
 import React, { useState } from 'react';
 import { ThumbsUp, ThumbsDown, Copy, MoreHorizontal, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import BreadcrumbsMenu from './BreadcrumbsMenu';
-import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { submitThumbsUp, submitThumbsDown, createBookmark, submitReport } from '../../lib/userInteractionsApi';
 import { useChat } from '../../hooks/useChat';
 import { useToast } from '../ui/Toast';
-import { ConfirmModal } from '../custom-ui/ConfirmModal';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 
 interface MessageActionsProps {
@@ -20,6 +18,7 @@ interface MessageActionsProps {
 
 const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageContent, isUser, onDeleteMessage }) => {
   const [feedback, setFeedback] = useState<'up' | 'down' | null>(null);
+  const [showMenu, setShowMenu] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
@@ -90,9 +89,11 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       debugError('Failed to submit report:', error);
     }
     
+    setShowMenu(false);
   };
 
   const handleDelete = () => {
+    setShowMenu(false);
     setShowDeleteConfirm(true);
   };
 
@@ -110,55 +111,54 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     try {
       // TODO: Implement sources API endpoint when ready
       // For now, show improved placeholder
-      const sourcesWindow = window.open('', '_blank', 'width=700,height=500,scrollbars=yes,noopener');
+      const sourcesWindow = window.open('', '_blank', 'width=700,height=500,scrollbars=yes');
       if (sourcesWindow) {
-        const safeId = String(messageId).replace(/[^0-9a-zA-Z_-]/g, '');
         sourcesWindow.document.write(`
           <html>
             <head>
-              <title>Sources for Response #${safeId}</title>
+              <title>Sources for Response #${messageId}</title>
               <style>
                 body { 
                   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
                   padding: 20px; 
                   line-height: 1.6;
-                  background: var(--color-background);
-                  color: var(--color-text-primary);
+                  background: #FAFAFA;
+                  color: #1a1a1a;
                 }
                 .header {
-                  border-bottom: 1px solid var(--color-border);
-                  padding-bottom: 16px;
+                  border-bottom: 1px solid #e5e5e5;
+                  padding-bottom: 16px; 
                   margin-bottom: 24px;
-                  color: var(--color-text-primary);
+                  color: #1a1a1a;
                 }
                 .source { 
                   margin-bottom: 16px; 
                   padding: 16px; 
-                  border-left: 4px solid var(--color-text-primary);
-                  background: var(--color-surface-hover);
+                  border-left: 4px solid #1a1a1a;
+                  background: #f5f5f5;
                   border-radius: 0 8px 8px 0;
                 }
                 .source-title { 
-                  font-weight: 600;
-                  margin-bottom: 8px;
-                  color: var(--color-text-primary);
+                  font-weight: 600; 
+                  margin-bottom: 8px; 
+                  color: #1a1a1a;
                 }
                 .source-url {
-                  color: var(--color-text-primary);
+                  color: #1a1a1a;
                   text-decoration: none; 
                 }
                 .placeholder { 
-                  color: var(--color-text-muted);
+                  color: #757575;
                   font-style: italic;
-                  background: var(--color-warning-light);
+                  background: #FEF3C7;
                   padding: 16px;
                   border-radius: 8px;
-                  border: 1px solid var(--color-warning);
+                  border: 1px solid #F59E0B;
                 }
                 .coming-soon {
-                  background: var(--color-surface-hover);
-                  border: 1px solid var(--color-border);
-                  color: var(--color-text-primary);
+                  background: #f5f5f5;
+                  border: 1px solid #e5e5e5;
+                  color: #1a1a1a;
                   padding: 12px;
                   border-radius: 8px;
                   margin-top: 16px;
@@ -170,7 +170,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
             <body>
               <div class="header">
                 <h1>Sources & References</h1>
-                <p>Message ID: ${safeId}</p>
+                <p>Message ID: ${messageId}</p>
               </div>
               
               <div class="placeholder">
@@ -200,6 +200,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       toast.error('Sources failed', 'Please try again.');
     }
     
+    setShowMenu(false);
   };
 
   const handleBookmark = async () => {
@@ -211,18 +212,17 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
       debugError('Failed to bookmark:', error);
     }
     
+    setShowMenu(false);
   };
 
   return (
     <>
     <div className="flex items-center gap-0.5">
       {/* Thumbs Up - Enhanced with micro-interactions */}
-      <Button
-        variant="ghost"
-        size="icon"
+      <button
         onClick={handleThumbsUp}
         className={`
-          h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
           ${feedback === 'up'
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -232,18 +232,17 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-pressed={feedback === 'up'}
       >
         <ThumbsUp
-          className={`w-4 h-4 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
+          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
+          strokeWidth={feedback === 'up' ? 2.5 : 2}
           fill={feedback === 'up' ? 'currentColor' : 'none'}
         />
-      </Button>
+      </button>
 
       {/* Thumbs Down - Enhanced with micro-interactions */}
-      <Button
-        variant="ghost"
-        size="icon"
+      <button
         onClick={handleThumbsDown}
         className={`
-          h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
           ${feedback === 'down'
             ? 'bg-red-50 text-red-500'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -253,18 +252,17 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-pressed={feedback === 'down'}
       >
         <ThumbsDown
-          className={`w-4 h-4 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
+          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
+          strokeWidth={feedback === 'down' ? 2.5 : 2}
           fill={feedback === 'down' ? 'currentColor' : 'none'}
         />
-      </Button>
+      </button>
 
       {/* Copy - Enhanced with success state */}
-      <Button
-        variant="ghost"
-        size="icon"
+      <button
         onClick={handleCopy}
         className={`
-          h-auto w-auto p-2 rounded-lg transition-all duration-200 relative active:scale-90 cursor-pointer [&_svg]:size-auto
+          p-2 rounded-lg transition-all duration-200 relative active:scale-90 cursor-pointer
           ${copied
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -273,42 +271,51 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-label={copied ? "Copied!" : "Copy message"}
       >
         {copied ? (
-          <Check className="w-4 h-4" />
+          <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
         ) : (
-          <Copy className="w-4 h-4" />
+          <Copy className="w-3.5 h-3.5" strokeWidth={2} />
         )}
         {copied && (
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
-            px-2.5 py-1 text-primary-foreground rounded-lg text-xs font-medium
-            whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150
-            bg-foreground">
+            px-2.5 py-1 bg-gray-900 text-white rounded-lg text-xs font-medium
+            whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150">
             Copied!
             <div className="absolute top-full left-1/2 -translate-x-1/2 -mt-1
-              border-4 border-transparent border-t-foreground" />
+              border-4 border-transparent border-t-gray-900" />
           </div>
         )}
-      </Button>
+      </button>
 
-      {/* Three Dots Menu */}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700 [&_svg]:size-auto"
-            aria-label="More options"
-          >
-            <MoreHorizontal className="w-4 h-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <BreadcrumbsMenu
-          onReport={handleReport}
-          onDelete={handleDelete}
-          onSources={handleSources}
-          onBookmark={handleBookmark}
-          isUser={isUser}
-        />
-      </DropdownMenu>
+      {/* Three Dots Menu - Enhanced */}
+      <div className="relative">
+        <button
+          onClick={() => setShowMenu(!showMenu)}
+          className={`
+            p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer
+            ${showMenu
+              ? 'bg-stone-100 text-stone-700'
+              : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
+            }
+          `}
+          aria-label="More options"
+          aria-expanded={showMenu}
+          aria-haspopup="menu"
+        >
+          <MoreHorizontal className="w-3.5 h-3.5" strokeWidth={2} />
+        </button>
+
+        {showMenu && (
+          <BreadcrumbsMenu
+            onReport={handleReport}
+            onDelete={handleDelete}
+            onSources={handleSources}
+            onBookmark={handleBookmark}
+            onClose={() => setShowMenu(false)}
+            isUser={isUser}
+            onDeleteMessage={onDeleteMessage}
+          />
+        )}
+      </div>
     </div>
 
     <ConfirmModal

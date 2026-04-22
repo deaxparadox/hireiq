@@ -20,15 +20,6 @@ import {
 import { useAuth } from '../../hooks/useAuth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 
-interface AuditAction {
-  action: string;
-  actor?: { email?: string };
-  target?: { type?: string };
-  timestamp: string;
-  details?: string;
-  [key: string]: unknown;
-}
-
 interface Analytics {
   users: {
     total: number;
@@ -39,7 +30,7 @@ interface Analytics {
   };
   audit_logs: {
     total_events: number;
-    recent_actions: AuditAction[];
+    recent_actions: any[];
   };
   system: {
     debug_mode: boolean;
@@ -66,7 +57,7 @@ export default function AdminDashboard() {
     setError(null);
 
     try {
-      const data = await apiClient<{ analytics: Analytics }>('/admin/analytics');
+      const data: any = await apiClient('/admin/analytics');
       setAnalytics(data.analytics);
     } catch (err) {
       setError('Failed to connect to server');
@@ -101,69 +92,69 @@ export default function AdminDashboard() {
           )}
           {/* Top Level Metrics */}
           <div className="mb-12">
-            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
+            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
               Platform Metrics
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Card 1 */}
-              <div className="group relative bg-card border border-border rounded-2xl p-5 overflow-hidden hover:border-border hover:shadow-md transition-all cursor-pointer">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-muted rounded-full -mr-10 -mt-10 group-hover:bg-primary/10 transition-colors" />
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-[var(--color-accent)]/10 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-muted-foreground">Total Pipeline Users</span>
-                  <Users className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Total Pipeline Users</span>
+                  <Users className="w-4 h-4 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
                 </div>
-                <div className="relative z-10 text-3xl font-semibold tracking-tight text-foreground mb-2">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                   {loading ? '--' : analytics?.users.total || 0}
                 </div>
-                <div className="relative z-10 text-xs text-muted-foreground flex items-center gap-1.5">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-muted-foreground" />
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-gray-400" />
                   {analytics?.users.admins || 0} admins, {analytics?.users.regular_users || 0} members
                 </div>
               </div>
 
               {/* Card 2 */}
-              <div className="group relative bg-card border border-border rounded-2xl p-5 overflow-hidden hover:border-border hover:shadow-md transition-all cursor-pointer">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-muted rounded-full -mr-10 -mt-10 group-hover:bg-green-100 transition-colors" />
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-green-100 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-muted-foreground">Weekly Active</span>
-                  <CheckCircle2 className="w-4 h-4 text-muted-foreground group-hover:text-green-600 transition-colors" />
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Weekly Active</span>
+                  <CheckCircle2 className="w-4 h-4 text-gray-400 group-hover:text-green-600 transition-colors" />
                 </div>
-                <div className="relative z-10 text-3xl font-semibold tracking-tight text-foreground mb-2">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                    {loading ? '--' : analytics?.users.active_last_7_days || 0}
                 </div>
-                <div className="relative z-10 text-xs text-muted-foreground flex items-center gap-1.5">
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500/50" />
                    Active in last 7 days
                 </div>
               </div>
 
               {/* Card 3 */}
-              <div className="group relative bg-card border border-border rounded-2xl p-5 overflow-hidden hover:border-border hover:shadow-md transition-all cursor-pointer">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-muted rounded-full -mr-10 -mt-10 group-hover:bg-blue-100 transition-colors" />
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-blue-100 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-muted-foreground">New Sign-ups</span>
-                  <UserPlus className="w-4 h-4 text-muted-foreground group-hover:text-blue-600 transition-colors" />
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">New Sign-ups</span>
+                  <UserPlus className="w-4 h-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
                 </div>
-                <div className="relative z-10 text-3xl font-semibold tracking-tight text-foreground mb-2">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                    {loading ? '--' : analytics?.users.new_last_7_days || 0}
                 </div>
-                <div className="relative z-10 text-xs text-muted-foreground flex items-center gap-1.5">
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
                   <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-500/50" />
                   Growth this week
                 </div>
               </div>
 
               {/* Card 4 */}
-              <div className="group relative bg-card border border-border rounded-2xl p-5 overflow-hidden hover:border-border hover:shadow-md transition-all cursor-pointer">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-muted rounded-full -mr-10 -mt-10 group-hover:bg-amber-100 transition-colors" />
+              <div className="group relative bg-white border border-gray-200 rounded-2xl p-5 overflow-hidden hover:border-gray-300 hover:shadow-md transition-all cursor-pointer">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gray-50 rounded-full -mr-10 -mt-10 group-hover:bg-amber-100 transition-colors" />
                 <div className="relative z-10 flex justify-between items-start mb-4">
-                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-muted-foreground">Access Logs</span>
-                  <ScrollText className="w-4 h-4 text-muted-foreground group-hover:text-amber-600 transition-colors" />
+                  <span className="text-[11px] font-figtree font-semibold uppercase tracking-wider text-gray-500">Access Logs</span>
+                  <ScrollText className="w-4 h-4 text-gray-400 group-hover:text-amber-600 transition-colors" />
                 </div>
-                <div className="relative z-10 text-3xl font-semibold tracking-tight text-foreground mb-2">
+                <div className="relative z-10 text-3xl font-semibold tracking-tight text-gray-900 mb-2">
                    {loading ? '--' : analytics?.audit_logs.total_events || 0}
                 </div>
-                <div className="relative z-10 text-xs text-muted-foreground flex items-center gap-1.5">
+                <div className="relative z-10 text-xs text-gray-500 flex items-center gap-1.5">
                   <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500/50" />
                   Total recorded actions
                 </div>
@@ -175,39 +166,39 @@ export default function AdminDashboard() {
             {/* Quick Links (2 columns) */}
             <div className="lg:col-span-2">
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
+                <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
                   Control Modules
                 </h3>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Link
                   href="/admin/users"
-                  className="group flex flex-col p-6 bg-card border border-border rounded-2xl hover:border-primary/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
+                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 cursor-pointer"
                 >
-                  <div className="mb-2 w-10 h-10 rounded-full bg-muted border border-border flex items-center justify-center group-hover:bg-primary/10 group-hover:border-primary/20 transition-colors group-hover:scale-110 duration-300">
-                    <Users className="w-5 h-5 text-muted-foreground group-hover:text-primary" strokeWidth={1.5} />
+                  <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-[var(--color-accent)]/10 group-hover:border-[var(--color-accent)]/20 transition-colors group-hover:scale-110 duration-300">
+                    <Users className="w-5 h-5 text-gray-400 group-hover:text-[var(--color-accent)]" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-figtree font-semibold text-foreground mb-1">User Directory</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2">Manage accounts, assign roles, and handle user support requests.</p>
+                  <h3 className="text-base font-figtree font-semibold text-gray-900 mb-1">User Directory</h3>
+                  <p className="text-sm text-gray-500 line-clamp-2">Manage accounts, assign roles, and handle user support requests.</p>
                 </Link>
 
                 <Link
                   href="/admin/audit-logs"
-                  className="group flex flex-col p-6 bg-card border border-border rounded-2xl hover:border-primary/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-primary/50 cursor-pointer"
+                  className="group flex flex-col p-6 bg-white border border-gray-200 rounded-2xl hover:border-[var(--color-accent)]/30 hover:shadow-md transition-all focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/50 cursor-pointer"
                 >
-                  <div className="mb-2 w-10 h-10 rounded-full bg-muted border border-border flex items-center justify-center group-hover:bg-amber-50 group-hover:border-amber-200 transition-colors group-hover:scale-110 duration-300">
-                    <ScrollText className="w-5 h-5 text-muted-foreground group-hover:text-amber-600" strokeWidth={1.5} />
+                  <div className="mb-2 w-10 h-10 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center group-hover:bg-amber-50 group-hover:border-amber-200 transition-colors group-hover:scale-110 duration-300">
+                    <ScrollText className="w-5 h-5 text-gray-400 group-hover:text-amber-600" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-figtree font-semibold text-foreground mb-1">Security Ledger</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2">Review comprehensive audit trails of all administrative actions.</p>
+                  <h3 className="text-base font-figtree font-semibold text-gray-900 mb-1">Security Ledger</h3>
+                  <p className="text-sm text-gray-500 line-clamp-2">Review comprehensive audit trails of all administrative actions.</p>
                 </Link>
 
-                <div className="group flex flex-col p-6 bg-muted border border-border rounded-2xl opacity-60 cursor-not-allowed">
-                  <div className="mb-2 w-10 h-10 rounded-full bg-card border border-border flex items-center justify-center">
-                    <BarChart3 className="w-5 h-5 text-muted-foreground" strokeWidth={1.5} />
+                <div className="group flex flex-col p-6 bg-gray-50 border border-gray-200 rounded-2xl opacity-60 cursor-not-allowed">
+                  <div className="mb-2 w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center">
+                    <BarChart3 className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
                   </div>
-                  <h3 className="text-base font-figtree font-semibold text-muted-foreground mb-1">Deep Analytics</h3>
-                  <p className="text-sm text-muted-foreground line-clamp-2">Advanced reporting and forecasting. (Module inactive)</p>
+                  <h3 className="text-base font-figtree font-semibold text-gray-500 mb-1">Deep Analytics</h3>
+                  <p className="text-sm text-gray-400 line-clamp-2">Advanced reporting and forecasting. (Module inactive)</p>
                 </div>
               </div>
             </div>
@@ -215,19 +206,19 @@ export default function AdminDashboard() {
             {/* System Status (1 column) */}
             <div className="lg:col-span-1">
                <div className="flex items-center justify-between mb-8">
-                 <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
+                 <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
                    Infrastructure
                  </h3>
                </div>
-               <div className="bg-card border border-border shadow-sm rounded-2xl px-6 py-3 h-[calc(100%-4rem)] flex flex-col justify-center gap-6">
+               <div className="bg-white border border-gray-200 shadow-sm rounded-2xl px-6 py-3 h-[calc(100%-4rem)] flex flex-col justify-center gap-6">
                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className={`flex items-center justify-center w-8 h-8 rounded-full ${analytics?.system.database_configured ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600'}`}>
                          <CheckCircle2 className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="text-sm font-medium text-foreground">Database Link</div>
-                        <div className="text-xs text-muted-foreground">{analytics?.system.database_configured ? 'Operational' : 'Disconnected'}</div>
+                        <div className="text-sm font-medium text-gray-900">Database Link</div>
+                        <div className="text-xs text-gray-500">{analytics?.system.database_configured ? 'Operational' : 'Disconnected'}</div>
                       </div>
                     </div>
                     {analytics?.system.database_configured ? (
@@ -237,7 +228,7 @@ export default function AdminDashboard() {
                     )}
                  </div>
 
-                 <div className="w-full h-px bg-muted" />
+                 <div className="w-full h-px bg-gray-100" />
 
                  <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -245,8 +236,8 @@ export default function AdminDashboard() {
                          <Shield className="w-4 h-4" />
                       </div>
                       <div>
-                         <div className="text-sm font-medium text-foreground">Environment</div>
-                         <div className="text-xs text-muted-foreground">{analytics?.system.debug_mode ? 'Debug Mode' : 'Production'}</div>
+                         <div className="text-sm font-medium text-gray-900">Environment</div>
+                         <div className="text-xs text-gray-500">{analytics?.system.debug_mode ? 'Debug Mode' : 'Production'}</div>
                       </div>
                     </div>
                     <span className={`px-2 py-1 rounded-md border text-[10px] font-bold uppercase tracking-wider ${analytics?.system.debug_mode ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-blue-50 text-blue-700 border-blue-200'}`}>
@@ -261,15 +252,15 @@ export default function AdminDashboard() {
           {analytics?.audit_logs.recent_actions && analytics.audit_logs.recent_actions.length > 0 && (
             <div>
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-[12px] font-figtree tracking-[0.12em] uppercase text-foreground">
+                <h3 className="text-[12px] font-figtree tracking-[0.12em] uppercase text-[var(--color-text-primary)]">
                   Live Event Stream
                 </h3>
               </div>
-              <div className="bg-card border border-border rounded-2xl overflow-hidden shadow-sm">
+              <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-muted/50 border-b border-border-light text-[11px] text-muted-foreground uppercase tracking-widest">
+                      <tr className="bg-gray-50/50 border-b border-gray-100 text-[11px] text-gray-500 uppercase tracking-widest">
                         <th className="px-6 py-4 font-semibold w-12 text-center"></th>
                         <th className="px-2 py-4 font-semibold">Event Activity</th>
                         <th className="px-6 py-4 font-semibold">Actor</th>
@@ -277,16 +268,16 @@ export default function AdminDashboard() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      {analytics.audit_logs.recent_actions.slice(0, 5).map((action: AuditAction, index: number) => (
-                        <tr key={index} className="hover:bg-muted/80 transition-colors group cursor-pointer">
+                      {analytics.audit_logs.recent_actions.slice(0, 5).map((action: any, index: number) => (
+                        <tr key={index} className="hover:bg-gray-50/80 transition-colors group cursor-pointer">
                           <td className="px-4 sm:px-6 py-3 whitespace-nowrap w-12 text-center">
-                            <div className="inline-flex w-8 h-8 rounded-full bg-muted border border-border items-center justify-center group-hover:bg-card group-hover:border-border transition-colors shadow-sm">
-                              <Clock className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary transition-colors" />
+                            <div className="inline-flex w-8 h-8 rounded-full bg-gray-50 border border-gray-200 items-center justify-center group-hover:bg-white group-hover:border-gray-300 transition-colors shadow-sm">
+                              <Clock className="w-3.5 h-3.5 text-gray-400 group-hover:text-[var(--color-accent)] transition-colors" />
                             </div>
                           </td>
                           <td className="px-2 py-3 whitespace-nowrap">
                             <div className="flex items-center gap-3">
-                              <span className="text-[13px] font-semibold text-foreground tracking-tight">
+                              <span className="text-[13px] font-semibold text-gray-900 tracking-tight">
                                 {action.action}
                               </span>
                               <span className="px-2 py-0.5 rounded-md text-[9px] uppercase font-bold bg-blue-50 text-blue-600 tracking-wider border border-blue-100/50">
@@ -296,20 +287,20 @@ export default function AdminDashboard() {
                           </td>
                           <td className="px-6 py-3 whitespace-nowrap">
                             <div className="flex items-center gap-2">
-                              <div className="w-5 h-5 rounded-full bg-muted border border-border flex items-center justify-center text-[10px] font-bold text-muted-foreground uppercase">
+                              <div className="w-5 h-5 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-500 uppercase">
                                 {action.actor?.email?.charAt(0) || 'S'}
                               </div>
-                              <span className="text-[13px] text-secondary-foreground font-medium">
+                              <span className="text-[13px] text-gray-600 font-medium">
                                 {action.actor?.email || 'System User'}
                               </span>
                             </div>
                           </td>
                           <td className="px-6 py-3 whitespace-nowrap text-right">
                             <div className="flex flex-col items-end">
-                              <span className="text-[12px] font-medium text-secondary-foreground">
+                              <span className="text-[12px] font-medium text-gray-700">
                                 {new Date(action.timestamp).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                               </span>
-                              <span className="text-[11px] font-mono text-muted-foreground mt-0.5 tracking-tight group-hover:text-muted-foreground transition-colors">
+                              <span className="text-[11px] font-mono text-gray-400 mt-0.5 tracking-tight group-hover:text-gray-500 transition-colors">
                                 {new Date(action.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                               </span>
                             </div>
@@ -319,8 +310,8 @@ export default function AdminDashboard() {
                     </tbody>
                   </table>
                 </div>
-                <div className="bg-muted/50 p-3 text-center border-t border-border-light hover:bg-muted transition-colors cursor-pointer">
-                   <Link href="/admin/audit-logs" className="block text-[14px] text-primary hover:text-primary/80 transition-colors font-medium">
+                <div className="bg-gray-50/50 p-3 text-center border-t border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer">
+                   <Link href="/admin/audit-logs" className="block text-[14px] text-[var(--color-accent)] hover:text-[var(--color-accent)]/80 transition-colors font-medium">
                       View Full History &rarr;
                    </Link>
                 </div>

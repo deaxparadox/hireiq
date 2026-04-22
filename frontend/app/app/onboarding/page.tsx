@@ -8,7 +8,6 @@ import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { apiClient } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { debugError } from '@/lib/debugLog';
 import { getPostVoiceRoute } from '@/lib/profileJourney';
 
@@ -93,7 +92,7 @@ function OnboardingPage() {
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
-        const data = await apiClient<{ profile?: Record<string, unknown> }>('/user/profile');
+        const data: any = await apiClient('/user/profile');
         lastProfile = data.profile || {};
 
         // If the profile passes the matches gate, go straight to matches.
@@ -128,31 +127,31 @@ function OnboardingPage() {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)]">
         <div className="auth-spinner w-8 h-8" aria-hidden />
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[var(--color-background)] p-4">
       {/* Progress indicator */}
       <div className="mb-8 flex items-center gap-3">
-        <div className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold ${step === 'upload' ? 'bg-primary text-white' : 'bg-primary/20 text-primary'}`}>
+        <div className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold ${step === 'upload' ? 'bg-[var(--color-accent)] text-white' : 'bg-[var(--color-accent)]/20 text-[var(--color-accent)]'}`}>
           {uploadStatus === 'success' && step !== 'upload' ? (
             <CheckCircle className="h-4 w-4" />
           ) : (
             '1'
           )}
         </div>
-        <span className={`text-[13px] font-semibold ${step === 'upload' ? 'text-foreground' : 'text-muted-foreground'}`}>
+        <span className={`text-[13px] font-semibold ${step === 'upload' ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
           Upload CV
         </span>
-        <ArrowRight className="h-4 w-4 text-muted-foreground" />
-        <div className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold ${step === 'voice' ? 'bg-primary text-white' : 'bg-border text-muted-foreground'}`}>
+        <ArrowRight className="h-4 w-4 text-[var(--color-text-muted)]" />
+        <div className={`flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-bold ${step === 'voice' ? 'bg-[var(--color-accent)] text-white' : 'bg-[var(--color-border)] text-[var(--color-text-muted)]'}`}>
           2
         </div>
-        <span className={`text-[13px] font-semibold ${step === 'voice' ? 'text-foreground' : 'text-muted-foreground'}`}>
+        <span className={`text-[13px] font-semibold ${step === 'voice' ? 'text-[var(--color-text-primary)]' : 'text-[var(--color-text-muted)]'}`}>
           Talk to Akira
         </span>
       </div>
@@ -160,10 +159,10 @@ function OnboardingPage() {
       {step === 'upload' && (
         <div className="w-full max-w-lg">
           <div className="mb-6 text-center">
-            <h1 className="text-[22px] font-bold text-foreground">
+            <h1 className="text-[22px] font-bold text-[var(--color-text-primary)]">
               Upload your CV
             </h1>
-            <p className="mt-1.5 text-[14px] text-secondary-foreground">
+            <p className="mt-1.5 text-[14px] text-[var(--color-text-secondary)]">
               We'll extract your experience and skills automatically. You can always edit later.
             </p>
           </div>
@@ -173,12 +172,12 @@ function OnboardingPage() {
             htmlFor="cv-upload"
             className={`block w-full cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-colors ${
               isDragOver
-                ? 'border-primary bg-primary/5'
+                ? 'border-[var(--color-accent)] bg-[var(--color-accent)]/5'
                 : uploadStatus === 'success'
                 ? 'border-green-400 bg-green-50'
                 : uploadStatus === 'error'
                 ? 'border-red-400 bg-red-50'
-                : 'border-border bg-card hover:border-primary/60 hover:bg-primary/3'
+                : 'border-[var(--color-border)] bg-[var(--color-card)] hover:border-[var(--color-accent)]/60 hover:bg-[var(--color-accent)]/3'
             }`}
             onDrop={onDrop}
             onDragOver={onDragOver}
@@ -195,8 +194,8 @@ function OnboardingPage() {
 
             {uploadStatus === 'uploading' ? (
               <div className="flex flex-col items-center gap-3">
-                <div className="auth-spinner w-8 h-8 text-primary" />
-                <p className="text-[14px] font-medium text-secondary-foreground">
+                <div className="auth-spinner w-8 h-8 text-[var(--color-accent)]" />
+                <p className="text-[14px] font-medium text-[var(--color-text-secondary)]">
                   Parsing your CV…
                 </p>
               </div>
@@ -208,18 +207,18 @@ function OnboardingPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center gap-3">
-                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${uploadStatus === 'error' ? 'bg-red-100' : 'bg-primary/10'}`}>
+                <div className={`flex h-14 w-14 items-center justify-center rounded-2xl ${uploadStatus === 'error' ? 'bg-red-100' : 'bg-[var(--color-accent)]/10'}`}>
                   {uploadStatus === 'error' ? (
                     <X className="h-7 w-7 text-red-500" />
                   ) : (
-                    <Upload className="h-7 w-7 text-primary" />
+                    <Upload className="h-7 w-7 text-[var(--color-accent)]" />
                   )}
                 </div>
                 <div>
-                  <p className="text-[15px] font-semibold text-foreground">
+                  <p className="text-[15px] font-semibold text-[var(--color-text-primary)]">
                     {uploadStatus === 'error' ? 'Upload failed' : 'Drop your CV here'}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                  <p className="mt-0.5 text-[13px] text-[var(--color-text-muted)]">
                     {uploadStatus === 'error' ? uploadMessage : 'PDF or Word · max 5 MB · or click to browse'}
                   </p>
                 </div>
@@ -230,18 +229,18 @@ function OnboardingPage() {
           {/* Actions */}
           <div className="mt-5 flex flex-col gap-3">
             {uploadStatus === 'success' && (
-              <Button
+              <button
                 type="button"
                 onClick={handleContinueToVoice}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 h-auto [&_svg]:size-auto"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-accent)] px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95"
               >
                 <Mic className="h-4 w-4" />
                 Continue to Akira
-              </Button>
+              </button>
             )}
           </div>
 
-          <p className="mt-4 text-center text-[12px] text-muted-foreground">
+          <p className="mt-4 text-center text-[12px] text-[var(--color-text-muted)]">
             <FileText className="mr-1 inline h-3.5 w-3.5" />
             Your CV is never shared with employers without your approval.
           </p>
@@ -251,10 +250,10 @@ function OnboardingPage() {
       {step === 'voice' && (
         <div className="w-full max-w-2xl">
           <div className="mb-6 text-center">
-            <h1 className="text-[22px] font-bold text-foreground">
+            <h1 className="text-[22px] font-bold text-[var(--color-text-primary)]">
               Meet Akira
             </h1>
-            <p className="mt-1.5 text-[14px] text-secondary-foreground">
+            <p className="mt-1.5 text-[14px] text-[var(--color-text-secondary)]">
               Tell Akira about your career goals. It takes about 3 minutes.
             </p>
           </div>
@@ -269,7 +268,7 @@ export default function OnboardingPageWrapper() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)]">
           <div className="auth-spinner w-8 h-8" aria-hidden />
         </div>
       }

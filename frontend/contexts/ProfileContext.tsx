@@ -72,14 +72,9 @@ export function ProfileProvider({
       return inflightRef.current;
     }
     const promise = (async () => {
-      // Only show loading spinner for the initial fetch. Subsequent refreshes
-      // (e.g. after a save) are background reconciliations — setting loading=true
-      // would unmount consumers that gate on it (like ProfileModal), destroying
-      // form state.
-      const isInitialLoad = Object.keys(profile).length === 0;
-      if (isInitialLoad) setLoading(true);
+      setLoading(true);
       try {
-        const data = await apiClient<{ profile?: ProfileData }>('/user/profile');
+        const data: any = await apiClient('/user/profile');
         const next: ProfileData = data?.profile || {};
         setProfile(next);
         return next;
@@ -87,7 +82,7 @@ export function ProfileProvider({
         debugError('useProfile: refresh failed', err);
         return profile;
       } finally {
-        if (isInitialLoad) setLoading(false);
+        setLoading(false);
         inflightRef.current = null;
       }
     })();

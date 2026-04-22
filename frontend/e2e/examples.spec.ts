@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
 /**
  * Example test patterns for Career Advisor Bot
@@ -17,7 +17,7 @@ import { test, expect, type Page } from '@playwright/test';
 /**
  * Helper: Wait for chat to be ready
  */
-async function waitForChatReady(page: Page) {
+async function waitForChatReady(page: any) {
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('h1:has-text("InterestInk")')).toBeVisible({ timeout: 10000 });
@@ -26,7 +26,7 @@ async function waitForChatReady(page: Page) {
 /**
  * Helper: Send a chat message
  */
-async function sendChatMessage(page: Page, message: string) {
+async function sendChatMessage(page: any, message: string) {
   const input = page.locator('textarea').first();
   await input.waitFor({ state: 'visible', timeout: 10000 });
   await input.fill(message);
@@ -37,7 +37,7 @@ async function sendChatMessage(page: Page, message: string) {
 /**
  * Helper: Wait for bot response
  */
-async function waitForBotResponse(page: Page, timeout = 30000) {
+async function waitForBotResponse(page: any, timeout = 30000) {
   // Wait for typing indicator to appear and disappear
   await page.waitForTimeout(2000);
 
@@ -53,7 +53,7 @@ async function waitForBotResponse(page: Page, timeout = 30000) {
 /**
  * Helper: Get company cards from page
  */
-async function getCompanyCards(page: Page) {
+async function getCompanyCards(page: any) {
   const cards = page.locator('[class*="company"], [class*="Company"]').filter({
     has: page.locator('text=/Industry|Location/i')
   });
@@ -65,7 +65,7 @@ async function getCompanyCards(page: Page) {
 /**
  * Helper: Get first company card details
  */
-async function getFirstCompanyDetails(page: Page) {
+async function getFirstCompanyDetails(page: any) {
   const cards = await getCompanyCards(page);
   const firstCard = cards.first();
 
@@ -331,7 +331,7 @@ test.describe('Example Test Patterns (Reference Only)', () => {
   // ==============================================================================
   // PATTERN 12: Custom Fixtures
   // ==============================================================================
-  const testWithAuth = test.extend<{ authenticatedPage: Page }>({
+  const testWithAuth = test.extend<{ authenticatedPage: any }>({
     authenticatedPage: async ({ page }, use) => {
       // Set up authentication
       await page.goto('/');
@@ -424,7 +424,7 @@ test.describe('Example Test Patterns (Reference Only)', () => {
 /**
  * Verify search results contain expected content
  */
-async function verifySearchResults(page: Page, expectedContent: string | RegExp) {
+async function verifySearchResults(page: any, expectedContent: string | RegExp) {
   const cards = await getCompanyCards(page);
   const firstCard = cards.first();
   const text = await firstCard.textContent();
@@ -439,7 +439,7 @@ async function verifySearchResults(page: Page, expectedContent: string | RegExp)
 /**
  * Clear chat and start fresh
  */
-async function clearChatHistory(page: Page) {
+async function clearChatHistory(page: any) {
   // This would depend on your UI implementation
   // Example: Click clear button if available
   const clearButton = page.locator('button:has-text("Clear"), button:has-text("New Chat")');
@@ -455,7 +455,7 @@ async function clearChatHistory(page: Page) {
 /**
  * Extract all company names from current results
  */
-async function getCompanyNames(page: Page): Promise<string[]> {
+async function getCompanyNames(page: any): Promise<string[]> {
   const cards = await getCompanyCards(page);
   const count = await cards.count();
   const names: string[] = [];

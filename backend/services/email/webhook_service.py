@@ -241,23 +241,6 @@ class WebhookService:
                 }
             )
 
-    async def _add_to_suppression_list(self, email_address: str, reason: str) -> None:
-        """Add email hash to suppression_list (matches email_service hash format)."""
-        if not email_address:
-            return
-        service_client = self._get_service_client()
-        if service_client is None:
-            return
-        email_hash = hashlib.sha256(email_address.strip().lower().encode("utf-8")).hexdigest()
-        try:
-            service_client.table("suppression_list").upsert(
-                {"email_hash": email_hash, "reason": reason},
-                on_conflict="email_hash",
-            ).execute()
-            logger.info("SUPPRESSION_ADDED", extra={"email_hash": email_hash[:12], "reason": reason})
-        except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            logger.error("SUPPRESSION_ADD_ERROR", extra={"error": str(e)})
-
     async def process_webhook(
         self,
         payload: ResendWebhookPayload,
@@ -402,22 +385,14 @@ class WebhookService:
             if update:
                 await self._update_email_engagement(email.id, update)
 
-            # Phase 2B.2: Handle bounce - mark contact email invalid + suppress
-            if event_type == WebhookEventType.BOUNCED:
-                if email.contact_id:
-                    bounce_reason = payload.data.get("reason", "Email bounced")
-                    await self._mark_contact_email_invalid(
-                        contact_id=email.contact_id,
-                        bounce_reason=bounce_reason,
-                        timestamp=now,
-                    )
-                await self._add_to_suppression_list(
-                    email.to_email, reason=f"bounced: {payload.data.get('reason', 'hard bounce')}"
+            # Phase 2B.2: Handle bounce - mark contact email invalid
+            if event_type == WebhookEventType.BOUNCED and email.contact_id:
+                bounce_reason = payload.data.get("reason", "Email bounced")
+                await self._mark_contact_email_invalid(
+                    contact_id=email.contact_id,
+                    bounce_reason=bounce_reason,
+                    timestamp=now,
                 )
-
-            # Handle complaint - add to suppression list
-            if event_type == WebhookEventType.COMPLAINED:
-                await self._add_to_suppression_list(email.to_email, reason="complaint")
 
             # Log activity for significant events
             await self._log_activity_if_needed(
@@ -573,6 +548,7 @@ class WebhookService:
             )
 
         elif event_type == WebhookEventType.COMPLAINED:
+            # Complaint doesn't change status, just logged
             return None
 
         return None

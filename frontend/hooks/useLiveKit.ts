@@ -5,7 +5,10 @@ import { getLiveKitToken } from '../lib/livekitApi';
 import { useAuth } from './useAuth';
 import { debugLog, debugError } from '../lib/debugLog';
 
-import type { Room, RoomEvent, RemoteParticipant } from 'livekit-client';
+// LiveKit types (will be available after installing livekit-client)
+type Room = any;
+type RoomEvent = any;
+type RemoteParticipant = any;
 
 export interface UseLiveKitReturn {
   room: Room | null;
@@ -133,9 +136,9 @@ export const useLiveKit = (): UseLiveKitReturn => {
         setRoom(newRoom);
         setIsConnected(true);
         setError(null);
-      } catch (err: unknown) {
+      } catch (err: any) {
         debugError('Failed to connect to LiveKit:', err);
-        setError(err instanceof Error ? err.message : 'Failed to connect to voice call');
+        setError(err.message || 'Failed to connect to voice call');
         setIsConnected(false);
         setRoom(null);
         activeRoomRef.current = null;

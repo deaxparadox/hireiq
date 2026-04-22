@@ -2,8 +2,6 @@
 
 import React, { useState } from 'react';
 import { Copy, Pencil, Check, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import OpportunityCard from '../opportunities/OpportunityCard';
@@ -51,17 +49,16 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
       }
       const suggestion = match[1];
       parts.push(
-        <Button
-          variant="link"
+        <button
           key={`suggestion-${match.index}`}
           onClick={() => onSendMessage?.(suggestion)}
-          className="inline h-auto p-0 gap-0 rounded-none text-primary hover:text-primary-hover
-            underline decoration-primary-light hover:decoration-primary
-            decoration-1 underline-offset-2 whitespace-normal
-            transition-colors duration-150 cursor-pointer text-inherit font-inherit"
+          className="inline text-[var(--color-accent)] hover:text-[var(--color-accent-hover)]
+            underline decoration-[var(--color-accent-light)] hover:decoration-[var(--color-accent)]
+            decoration-1 underline-offset-2
+            transition-colors duration-150 cursor-pointer"
         >
           {suggestion}
-        </Button>
+        </button>
       );
       lastIndex = match.index + match[0].length;
     }
@@ -84,49 +81,52 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           /* ── User message: Right-aligned bubble (Grok-style) ── */
           <div className="group/user flex flex-col items-end">
             {isEditing ? (
-              <div className="w-full max-w-[80%] rounded-2xl px-4 py-3 border border-landing-border bg-card">
-                <Textarea
+              <div className="w-full max-w-[80%] rounded-2xl px-4 py-3 border bg-[var(--color-card)]" style={{ borderColor: 'var(--landing-border)' }}>
+                <textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full p-2 border border-border rounded-lg resize-none bg-card
-                    focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary
-                    text-[14px] leading-relaxed min-h-0 text-landing-text"
+                  className="w-full p-2 border border-[var(--color-border)] rounded-lg resize-none bg-[var(--color-card)]
+                    focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/30 focus:border-[var(--color-accent)]
+                    text-[14px] leading-relaxed"
+                  style={{ color: 'var(--landing-text)' }}
                   rows={Math.max(2, editContent.split('\n').length)}
                   autoFocus
                 />
                 <div className="flex items-center gap-2 mt-2">
-                  <Button
-                    size="sm"
+                  <button
                     onClick={() => {
                       if (editContent.trim() && editContent.trim() !== message.content) {
                         onEditMessage?.(message.id, editContent.trim());
                       }
                       setIsEditing(false);
                     }}
-                    className="rounded-full text-xs px-3 py-1.5 h-auto text-primary-foreground hover:opacity-90 cursor-pointer [&_svg]:size-auto bg-landing-cta-bg"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-white rounded-full text-xs font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                    style={{ backgroundColor: 'var(--landing-cta-bg)' }}
                   >
-                    <Check className="w-4 h-4" />
+                    <Check className="w-3.5 h-3.5" />
                     Save
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
+                  </button>
+                  <button
                     onClick={() => {
                       setEditContent(message.content);
                       setIsEditing(false);
                     }}
-                    className="rounded-lg text-xs px-3 py-1.5 h-auto bg-card text-secondary-foreground
-                      hover:bg-background cursor-pointer [&_svg]:size-auto"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--color-card)] text-[var(--color-text-secondary)]
+                      rounded-lg text-xs font-medium hover:bg-[var(--color-background)] border border-[var(--color-border)] transition-colors cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-3.5 h-3.5" />
                     Cancel
-                  </Button>
+                  </button>
                 </div>
               </div>
             ) : (
               /* Display mode — right-aligned colored bubble */
               <div
-                className="max-w-[80%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap bg-primary text-primary-foreground"
+                className="max-w-[80%] rounded-2xl px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap"
+                style={{
+                  backgroundColor: 'var(--landing-cta-bg)',
+                  color: 'var(--landing-cta-text, #fff)',
+                }}
               >
                 {message.content}
               </div>
@@ -134,28 +134,26 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             {/* User actions — small icons under the bubble */}
             {!isEditing && (
               <div className="flex items-center gap-0.5 mt-1 mr-0.5 opacity-0 group-hover/user:opacity-100 transition-opacity">
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <button
                   onClick={async () => {
                     await navigator.clipboard.writeText(message.content);
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto text-landing-text-muted"
+                  className="p-1 rounded-md hover:bg-black/5 transition-colors cursor-pointer"
+                  style={{ color: 'var(--landing-text-muted)' }}
                   title="Copy"
                 >
-                  {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                  {copied ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
+                </button>
+                <button
                   onClick={() => setIsEditing(true)}
-                  className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto text-landing-text-muted"
+                  className="p-1 rounded-md hover:bg-black/5 transition-colors cursor-pointer"
+                  style={{ color: 'var(--landing-text-muted)' }}
                   title="Edit"
                 >
-                  <Pencil className="w-4 h-4" />
-                </Button>
+                  <Pencil className="w-3 h-3" />
+                </button>
               </div>
             )}
           </div>
@@ -164,10 +162,10 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="w-full">
             {/* Bot avatar row */}
             <div className="flex items-center gap-2 mb-2">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-sm text-primary-foreground bg-landing-cta-bg">
+              <div className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-sm text-white" style={{ backgroundColor: 'var(--landing-cta-bg)' }}>
                 🐱
               </div>
-              <span className="text-[13px] font-semibold tracking-tight text-landing-text">Akira</span>
+              <span className="text-[13px] font-semibold tracking-tight" style={{ color: 'var(--landing-text)' }}>Akira</span>
             </div>
 
             {/* Message content */}
@@ -200,7 +198,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
                 return (
                   <>
-                    <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words pb-1 text-landing-text">
+                    <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words pb-1" style={{ color: 'var(--landing-text)' }}>
                       {renderClickableContent(mainContent)}
                     </div>
 
@@ -219,13 +217,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     )}
 
                     {hasNextSteps && (
-                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 pt-3 border-t border-border-light text-landing-text">
+                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 pt-3 border-t border-[var(--color-border-light)]" style={{ color: 'var(--landing-text)' }}>
                         {renderClickableContent(nextSteps)}
                       </div>
                     )}
 
                     {hasSuggestions && (
-                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 text-landing-text">
+                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4" style={{ color: 'var(--landing-text)' }}>
                         {renderClickableContent(suggestions)}
                       </div>
                     )}
@@ -236,7 +234,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
             {/* Action bar */}
             {showActions && (
-              <div className="relative z-10 flex items-center justify-between mt-3 pt-2.5 border-t border-border-light">
+              <div className="relative z-10 flex items-center justify-between mt-3 pt-2.5 border-t border-[var(--color-border-light)]">
                 <ActionBar
                   messageId={message.id}
                   messageContent={message.content}

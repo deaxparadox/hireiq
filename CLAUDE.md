@@ -4,9 +4,8 @@
 
 **PYTHON VIRTUAL ENVIRONMENT — MANDATORY:**
 ```bash
-source /Users/amritabhui/Desktop/career-advisor-bot/venv/bin/activate
-# Venv is in the PROJECT ROOT (not backend/). No exceptions.
-# THEN run any Python command.
+cd backend && source venv/bin/activate
+# THEN run any Python command. No exceptions.
 ```
 
 **GEMINI — NEVER call `genai.configure()` in endpoints:**
@@ -23,37 +22,11 @@ Root cause: duplicate `genai.configure()` creates global state pollution between
 3. Make only the specific, targeted changes requested — do not refactor unrelated code
 4. If uncertain, ask for clarification before changing
 
-## Code Standards (non-negotiable)
-
-**Styling rules:**
-- Never use inline styles (`style=` or `style={{`) except for CSS vars with no Tailwind mapping (e.g. `--landing-header-height`, `--landing-pad`)
-- Use Tailwind theme classes first (`bg-primary`, `text-muted-foreground`, `bg-card`, `text-auth-heading`, `bg-auth-info-bg`)
-- Bracket syntax is valid only for landing-specific tokens (`text-[var(--landing-text)]`, `bg-[var(--landing-bg-card)]`)
-- All 95+ design tokens: `styles/tokens.css` -> mapped in `globals.css` `@theme inline`
-- Auth pages use auth-specific classes: `text-auth-heading`, `text-auth-body`, `text-auth-muted`, `bg-auth-info-bg`, `border-auth-info-border`
-- Never hardcode hex colors, pixel spacing, or shadow values in component files
-- Never use Tailwind arbitrary values for things that have a token (write `text-muted-foreground` not `text-[#6B7280]`)
-
-**Component rules:**
-- Never duplicate a component that already exists — check `/components/ui` and `/components/custom-ui` first
-- Never put data fetching or business logic in visual components
-- Every new shared pattern gets its own component in `/components`
-
-**Before completing any task:**
-- Search for `style=` and `style={{` in all files you touched
-- Search for raw hex codes (`#`) in component files you touched
-- If you introduced any, fix them before reporting completion
-
-**Architecture guardrails:**
-- Do not change API calls, data flow, or business logic during visual tasks
-- Do not add dependencies without explaining why
-- Do not suppress linting or type-check warnings
-
 ## Build & Test Commands
 
 ```bash
-# Backend (venv is in project root, NOT backend/)
-source venv/bin/activate && cd backend
+# Backend
+cd backend && source venv/bin/activate
 python main.py                                    # Dev server (port 8000)
 make test                                         # All tests
 pytest tests/unit/ -v                             # Unit tests
@@ -99,16 +72,13 @@ backend/
 frontend/
   app/                          # Next.js App Router (pages, layouts)
   components/                   # React components
-  components/ui/                # shadcn primitives (Button, Card, Dialog, etc.)
-  components/custom-ui/         # Custom non-shadcn UI (ConfirmModal, ios-spinner, etc.)
   components/chat/              # ChatInterface, ChatInput, MessageBubble
   components/profile/           # ProfileModal, profile forms
   components/opportunities/     # Pipeline tracking, StatusDropdown
   components/companies/         # CompaniesPanel, company cards
   hooks/                        # useChat, useAuth custom hooks
-  lib/utils.ts                  # cn() helper (clsx + tailwind-merge)
   lib/debugLog.ts               # Dev-only logging (debugLog, debugError)
-  styles/tokens.css             # Design tokens (accent: #2589C9)
+  styles/tokens.css             # Design tokens (accent: #6C5CE7)
 ```
 
 ## Workflow v3 (LangGraph)
@@ -143,33 +113,6 @@ PREDICTLEADS_API_KEY=      # Company data
 LIVEKIT_API_KEY=           # Voice agent
 LIVEKIT_API_SECRET=        # Voice agent
 ```
-
-## shadcn/ui Rules
-
-- All UI primitives must use shadcn from `/components/ui` — installed components:
-  Button, Card, Input, Badge, Tabs, Dialog, Select, Separator, Tooltip,
-  Accordion, Dropdown Menu, Textarea, Label
-- Never build a custom version of any installed shadcn component
-- shadcn components use Tailwind theme classes (`bg-primary`,
-  `text-muted-foreground`, etc.) — not bracket syntax
-- Extend shadcn with wrapper components when needed — don't bypass
-- Custom non-shadcn UI lives in `/components/custom-ui` (ConfirmModal, ios-spinner,
-  SignupNudgeModal, MatchesEmptyState, MatchesOnboarding, vertical-steps, etc.)
-- Source of truth for colors: `styles/tokens.css` -> mapped in `globals.css` `@theme inline`
-- `lib/utils.ts` has `cn()` (clsx + tailwind-merge) — use it for all class merging
-- CSS files: `tokens.css` (vars), `base.css` (resets), `animations.css` (keyframes),
-  `components.css` (chat/auth/landing), `utilities.css` (layout/auth/error), `landing.css` (landing page)
-
-## Icons
-
-- Use `lucide-react` for all icons — no other icon library
-- Never add `@heroicons/react`, `react-icons`, or other icon packages
-- shadcn config: `frontend/components.json`
-
-## Icon standards
-- Default icon size: size={16} for inline/buttons, size={20} for standalone, size={24} for hero/empty states
-- Icon color: always use currentColor (inherits from parent text color) — never hardcode icon colors
-- Icon stroke width: use default (2) — never mix stroke widths
 
 ## Module-Specific Docs
 

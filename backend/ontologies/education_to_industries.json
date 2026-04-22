@@ -2722,83 +2722,44 @@
       "canonical_name": "Electricity & Energy",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links": {
+          "category_name": "Inferred Links",
           "industries": [
-            {
-              "industry": "Semiconductor Manufacturing",
-              "to_name": "Semiconductor Manufacturing",
-              "to_key": "computer_electronic",
-              "relevance_score": 0.98,
-              "pathway_type": "direct"
-            },
             {
               "industry": "Electric Power Generation, Transmission & Distribution",
+              "relevance": 0.72,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.72)",
               "to_name": "Electric Power Generation, Transmission & Distribution",
-              "to_key": "electric_power",
-              "relevance_score": 0.97,
-              "pathway_type": "direct"
+              "to_key": "electric_power"
             },
             {
-              "industry": "Automotive & Electric Vehicle Manufacturing",
-              "to_name": "Automotive & Electric Vehicle Manufacturing",
-              "to_key": "electric_vehicle_manufacturing",
-              "relevance_score": 0.94,
-              "pathway_type": "direct"
+              "industry": "Power & Utilities",
+              "relevance": 0.7,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.70)",
+              "to_name": "Power & Utilities",
+              "to_key": "power_utilities"
             },
             {
-              "industry": "Aerospace & Defense",
-              "to_name": "Aerospace & Defense",
-              "to_key": "aerospace",
-              "relevance_score": 0.92,
-              "pathway_type": "direct"
+              "industry": "Hydroelectric & Water Energy Systems",
+              "relevance": 0.7,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Hydroelectric & Water Energy Systems",
+              "to_key": "hydroelectric_systems"
             },
             {
-              "industry": "Telecommunications & Network Infrastructure",
-              "to_name": "Telecommunications & Network Infrastructure",
-              "to_key": "computer_systems",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Consumer Electronics & Appliances",
-              "to_name": "Consumer Electronics & Appliances",
-              "to_key": "electronics_appliances",
-              "relevance_score": 0.9,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Industrial Automation & Control Systems",
-              "to_name": "Industrial Automation & Control Systems",
-              "to_key": "electrical_equipment",
-              "relevance_score": 0.88,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Renewable Energy & Battery Storage",
-              "to_name": "Renewable Energy & Battery Storage",
-              "to_key": "battery_energy_storage",
-              "relevance_score": 0.87,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Information Technology & Data Centers",
-              "to_name": "Information Technology & Data Centers",
-              "to_key": "computer_systems",
-              "relevance_score": 0.85,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Architectural & Engineering Consulting Services",
-              "to_name": "Architectural & Engineering Consulting Services",
-              "to_key": "architectural_engineering",
-              "relevance_score": 0.82,
-              "pathway_type": "related"
+              "industry": "Energy Technology",
+              "relevance": 0.66,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.66)",
+              "to_name": "Energy Technology",
+              "to_key": "energytech"
             }
           ]
         }
@@ -3448,83 +3409,17 @@
       "canonical_name": "Law",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links": {
+          "category_name": "Inferred Links",
           "industries": [
             {
-              "industry": "Legal and Professional Services",
-              "to_name": "Legal and Professional Services",
-              "to_key": "administrative_services",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Asset Management",
-              "to_name": "Asset Management",
-              "to_key": "asset_management",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Credit Intermediation (Banking & Lending)",
-              "to_name": "Credit Intermediation (Banking & Lending)",
-              "to_key": "credit_intermediation",
-              "relevance_score": 0.88,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Computer Systems Design and Related Services",
-              "to_name": "Computer Systems Design and Related Services",
-              "to_key": "computer_systems",
-              "relevance_score": 0.87,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Ambulatory Healthcare Services",
-              "to_name": "Ambulatory Healthcare Services",
-              "to_key": "ambulatory_healthcare",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Building Construction",
-              "to_name": "Building Construction",
-              "to_key": "building_construction",
-              "relevance_score": 0.83,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Energy (Oil, Gas, Utilities)",
-              "to_name": "Energy (Oil, Gas, Utilities)",
-              "to_key": "energy_oil_gas",
-              "relevance_score": 0.82,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Government Economic & Regulatory Administration",
-              "to_name": "Government Economic & Regulatory Administration",
-              "to_key": "administration_economic",
-              "relevance_score": 0.8,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Colleges and Universities",
-              "to_name": "Colleges and Universities",
-              "to_key": "colleges_universities",
-              "relevance_score": 0.78,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Automotive Manufacturing",
-              "to_name": "Automotive Manufacturing",
-              "to_key": "automotive",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
+              "industry": "Legal Services",
+              "relevance": 0.69,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.69)",
+              "to_name": "Legal Services",
+              "to_key": "legal_services"
             }
           ]
         }
@@ -5258,83 +5153,35 @@
       "canonical_name": "Psychology",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Ambulatory Healthcare Services",
-              "to_name": "Ambulatory Healthcare Services",
-              "to_key": "ambulatory_healthcare",
-              "relevance_score": 1.0,
-              "pathway_type": "direct"
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
             },
             {
-              "industry": "Colleges, Universities, and Professional Schools",
-              "to_name": "Colleges, Universities, and Professional Schools",
-              "to_key": "colleges_universities",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Hospitality & Tourism",
+              "relevance": 0.41,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.41)",
+              "to_name": "Hospitality & Tourism",
+              "to_key": "hospitality_tourism"
             },
             {
-              "industry": "Human Resources Administration",
-              "to_name": "Human Resources Administration",
-              "to_key": "administration_human_resources",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Elementary and Secondary Schools",
-              "to_name": "Elementary and Secondary Schools",
-              "to_key": "elementary_secondary",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Community Relations",
-              "to_name": "Community Relations",
-              "to_key": "community_relations",
-              "relevance_score": 0.8,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Advertising",
-              "to_name": "Advertising",
-              "to_key": "advertising",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Design Technology",
-              "to_name": "Design Technology",
-              "to_key": "design_technology",
-              "relevance_score": 0.7,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Data Processing",
-              "to_name": "Data Processing",
-              "to_key": "data_processing",
-              "relevance_score": 0.65,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Digital Health",
-              "to_name": "Digital Health",
-              "to_key": "digital_health",
-              "relevance_score": 0.6,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Educational Support Services",
-              "to_name": "Educational Support Services",
-              "to_key": "educational_support",
-              "relevance_score": 0.55,
-              "pathway_type": "related"
+              "industry": "Financial Analytics & Risk Modeling",
+              "relevance": 0.4,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.40)",
+              "to_name": "Financial Analytics & Risk Modeling",
+              "to_key": "financial_analytics"
             }
           ]
         }
@@ -5420,83 +5267,35 @@
       "canonical_name": "Economics",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Credit Intermediation",
-              "to_name": "Credit Intermediation",
-              "to_key": "credit_intermediation",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Resource Economics & Commodity Strategy",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Resource Economics & Commodity Strategy",
+              "to_key": "resource_economics"
             },
             {
-              "industry": "Asset Management",
-              "to_name": "Asset Management",
-              "to_key": "asset_management",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
+              "industry": "Administration of Economic Programs",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Administration of Economic Programs",
+              "to_key": "administration_economic"
             },
             {
-              "industry": "Economic Administration",
-              "to_name": "Economic Administration",
-              "to_key": "administration_economic",
-              "relevance_score": 0.88,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Data Processing",
-              "to_name": "Data Processing",
-              "to_key": "data_processing",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Colleges and Universities",
-              "to_name": "Colleges and Universities",
-              "to_key": "colleges_universities",
-              "relevance_score": 0.8,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Administrative Services",
-              "to_name": "Administrative Services",
-              "to_key": "administrative_services",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Downstream Retail",
-              "to_name": "Downstream Retail",
-              "to_key": "downstream_retail",
-              "relevance_score": 0.7,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "E-commerce",
-              "to_name": "E-commerce",
-              "to_key": "ecommerce",
-              "relevance_score": 0.68,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Commodity Trading",
-              "to_name": "Commodity Trading",
-              "to_key": "commodity_trading",
-              "relevance_score": 0.65,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Electronic Markets",
-              "to_name": "Electronic Markets",
-              "to_key": "electronic_markets",
-              "relevance_score": 0.6,
-              "pathway_type": "related"
+              "industry": "Pricing & Tariff Strategy",
+              "relevance": 0.47,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.47)",
+              "to_name": "Pricing & Tariff Strategy",
+              "to_key": "pricing_tariff"
             }
           ]
         }
@@ -6176,83 +5975,35 @@
       "canonical_name": "Marketing Management",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Advertising, Public Relations, and Related Services",
-              "to_name": "Advertising, Public Relations, and Related Services",
-              "to_key": "advertising",
-              "relevance_score": 1.0,
-              "pathway_type": "direct"
+              "industry": "Advertising, Public Relations & Related Services",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Advertising, Public Relations & Related Services",
+              "to_key": "advertising"
             },
             {
-              "industry": "E-commerce",
-              "to_name": "E-commerce",
-              "to_key": "ecommerce",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
             },
             {
-              "industry": "Computer Systems and Technology",
-              "to_name": "Computer Systems and Technology",
-              "to_key": "computer_systems",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Agribusiness and Food Manufacturing",
-              "to_name": "Agribusiness and Food Manufacturing",
-              "to_key": "agribusiness_food",
-              "relevance_score": 0.88,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Credit Intermediation (Banking and Lending)",
-              "to_name": "Credit Intermediation (Banking and Lending)",
-              "to_key": "credit_intermediation",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Arts, Entertainment, and Recreation",
-              "to_name": "Arts, Entertainment, and Recreation",
-              "to_key": "arts_entertainment",
-              "relevance_score": 0.82,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Ambulatory Healthcare Services",
-              "to_name": "Ambulatory Healthcare Services",
-              "to_key": "ambulatory_healthcare",
-              "relevance_score": 0.8,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Clothing and Accessories Retail",
-              "to_name": "Clothing and Accessories Retail",
-              "to_key": "clothing_accessories",
-              "relevance_score": 0.78,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Colleges and Universities",
-              "to_name": "Colleges and Universities",
-              "to_key": "colleges_universities",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Automotive Manufacturing and Sales",
-              "to_name": "Automotive Manufacturing and Sales",
-              "to_key": "automotive",
-              "relevance_score": 0.72,
-              "pathway_type": "related"
+              "industry": "Sports Business & Management",
+              "relevance": 0.49,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.49)",
+              "to_name": "Sports Business & Management",
+              "to_key": "sports_business"
             }
           ]
         }
@@ -7035,83 +6786,35 @@
       "canonical_name": "Biology",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Biotechnology",
-              "to_name": "Biotechnology",
-              "to_key": "biotechnology",
-              "relevance_score": 1.0,
-              "pathway_type": "direct"
+              "industry": "Colleges, Universities & Professional Schools",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Colleges, Universities & Professional Schools",
+              "to_key": "colleges_universities"
             },
             {
-              "industry": "Ambulatory Healthcare Services",
-              "to_name": "Ambulatory Healthcare Services",
-              "to_key": "ambulatory_healthcare",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Synthetic Biology & Bioengineering",
+              "relevance": 0.55,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.55)",
+              "to_name": "Synthetic Biology & Bioengineering",
+              "to_key": "synthetic_biology"
             },
             {
-              "industry": "Colleges and Universities",
-              "to_name": "Colleges and Universities",
-              "to_key": "colleges_universities",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Environmental Administration",
-              "to_name": "Environmental Administration",
-              "to_key": "administration_environmental",
-              "relevance_score": 0.88,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Agribusiness and Food",
-              "to_name": "Agribusiness and Food",
-              "to_key": "agribusiness_food",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Agriculture, Forestry, and Fishing",
-              "to_name": "Agriculture, Forestry, and Fishing",
-              "to_key": "agriculture_forestry_fishing",
-              "relevance_score": 0.82,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Educational Services",
-              "to_name": "Educational Services",
-              "to_key": "educational_services",
-              "relevance_score": 0.78,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Chemical Manufacturing",
-              "to_name": "Chemical Manufacturing",
-              "to_key": "chemical_manufacturing",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Agtech",
-              "to_name": "Agtech",
-              "to_key": "agtech",
-              "relevance_score": 0.72,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Digital Health",
-              "to_name": "Digital Health",
-              "to_key": "digital_health",
-              "relevance_score": 0.7,
-              "pathway_type": "related"
+              "industry": "Biotechnology & Pharmaceuticals",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Biotechnology & Pharmaceuticals",
+              "to_key": "biotechnology"
             }
           ]
         }
@@ -7293,83 +6996,35 @@
       "canonical_name": "Computer Science",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Information Technology & Software Development",
-              "to_name": "Information Technology & Software Development",
-              "to_key": "computer_systems",
-              "relevance_score": 1.0,
-              "pathway_type": "direct"
+              "industry": "Data Science & Predictive Analytics",
+              "relevance": 0.53,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.53)",
+              "to_name": "Data Science & Predictive Analytics",
+              "to_key": "data_science_consulting"
             },
             {
-              "industry": "Artificial Intelligence & Machine Learning",
-              "to_name": "Artificial Intelligence & Machine Learning",
-              "to_key": "artificial_intelligence",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Computer Systems Design & Related Services",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Computer Systems Design & Related Services",
+              "to_key": "computer_systems"
             },
             {
-              "industry": "Cybersecurity",
-              "to_name": "Cybersecurity",
-              "to_key": "cybersecurity",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "E-commerce",
-              "to_name": "E-commerce",
-              "to_key": "ecommerce",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Financial Services (Fintech)",
-              "to_name": "Financial Services (Fintech)",
-              "to_key": "credit_intermediation",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Computer & Electronic Product Manufacturing",
-              "to_name": "Computer & Electronic Product Manufacturing",
-              "to_key": "computer_electronic",
-              "relevance_score": 0.8,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Automotive & Electric Vehicle Manufacturing",
-              "to_name": "Automotive & Electric Vehicle Manufacturing",
-              "to_key": "automotive",
-              "relevance_score": 0.8,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Educational Technology (EdTech)",
-              "to_name": "Educational Technology (EdTech)",
-              "to_key": "edtech",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Aerospace & Defense",
-              "to_name": "Aerospace & Defense",
-              "to_key": "aerospace",
-              "relevance_score": 0.7,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Digital Health",
-              "to_name": "Digital Health",
-              "to_key": "digital_health",
-              "relevance_score": 0.7,
-              "pathway_type": "related"
+              "industry": "Business Schools & Computer/Management Training",
+              "relevance": 0.5,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.50)",
+              "to_name": "Business Schools & Computer/Management Training",
+              "to_key": "business_schools"
             }
           ]
         }
@@ -7904,83 +7559,35 @@
       "canonical_name": "Mechanics & Metal Trades",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Automotive Manufacturing",
-              "to_name": "Automotive Manufacturing",
-              "to_key": "automotive",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Machinery Manufacturing",
+              "relevance": 0.59,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.59)",
+              "to_name": "Machinery Manufacturing",
+              "to_key": "machinery_manufacturing"
             },
             {
-              "industry": "Aerospace Manufacturing",
-              "to_name": "Aerospace Manufacturing",
-              "to_key": "aerospace",
-              "relevance_score": 0.93,
-              "pathway_type": "direct"
+              "industry": "Specialty Trade Contractors",
+              "relevance": 0.57,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.57)",
+              "to_name": "Specialty Trade Contractors",
+              "to_key": "specialty_trades"
             },
             {
-              "industry": "Energy (Oil, Gas & Renewables)",
-              "to_name": "Energy (Oil, Gas & Renewables)",
-              "to_key": "energy_oil_gas",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Electric Power Generation",
-              "to_name": "Electric Power Generation",
-              "to_key": "electric_power",
-              "relevance_score": 0.88,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Computer & Electronic Product Manufacturing",
-              "to_name": "Computer & Electronic Product Manufacturing",
-              "to_key": "computer_electronic",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Electrical Equipment Manufacturing",
-              "to_name": "Electrical Equipment Manufacturing",
-              "to_key": "electrical_equipment",
-              "relevance_score": 0.84,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Chemical Manufacturing",
-              "to_name": "Chemical Manufacturing",
-              "to_key": "chemical_manufacturing",
-              "relevance_score": 0.82,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Architectural & Engineering Services",
-              "to_name": "Architectural & Engineering Services",
-              "to_key": "architectural_engineering",
-              "relevance_score": 0.8,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Building & Construction",
-              "to_name": "Building & Construction",
-              "to_key": "building_construction",
-              "relevance_score": 0.78,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Biotechnology & Medical Devices",
-              "to_name": "Biotechnology & Medical Devices",
-              "to_key": "biotechnology",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
+              "industry": "Primary Metal Manufacturing",
+              "relevance": 0.56,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.56)",
+              "to_name": "Primary Metal Manufacturing",
+              "to_key": "primary_metals"
             }
           ]
         }
@@ -8562,83 +8169,35 @@
       "canonical_name": "Medicine",
       "description": "",
       "industry_pathways": {
-        "primary_industries": {
-          "canonical_name": "Primary Industries",
+        "inferred_links_v3": {
+          "category_name": "Inferred Links (Pass 3)",
           "industries": [
             {
-              "industry": "Ambulatory Healthcare Services",
-              "to_name": "Ambulatory Healthcare Services",
-              "to_key": "ambulatory_healthcare",
-              "relevance_score": 1.0,
-              "pathway_type": "direct"
+              "industry": "Hospitals",
+              "relevance": 0.64,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.64)",
+              "to_name": "Hospitals",
+              "to_key": "hospitals"
             },
             {
-              "industry": "Biotechnology",
-              "to_name": "Biotechnology",
-              "to_key": "biotechnology",
-              "relevance_score": 0.95,
-              "pathway_type": "direct"
+              "industry": "Professional, Scientific & Technical Services",
+              "relevance": 0.54,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.54)",
+              "to_name": "Professional, Scientific & Technical Services",
+              "to_key": "professional_scientific"
             },
             {
-              "industry": "Medical Education & Academic Research",
-              "to_name": "Medical Education & Academic Research",
-              "to_key": "colleges_universities",
-              "relevance_score": 0.9,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Digital Health",
-              "to_name": "Digital Health",
-              "to_key": "digital_health",
-              "relevance_score": 0.85,
-              "pathway_type": "direct"
-            },
-            {
-              "industry": "Healthcare Administration & Management",
-              "to_name": "Healthcare Administration & Management",
-              "to_key": "administrative_services",
-              "relevance_score": 0.8,
-              "pathway_type": "direct"
-            }
-          ]
-        },
-        "secondary_industries": {
-          "canonical_name": "Secondary Industries",
-          "industries": [
-            {
-              "industry": "Medical Device Development & Manufacturing",
-              "to_name": "Medical Device Development & Manufacturing",
-              "to_key": "computer_electronic",
-              "relevance_score": 0.75,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Artificial Intelligence in Medicine",
-              "to_name": "Artificial Intelligence in Medicine",
-              "to_key": "artificial_intelligence",
-              "relevance_score": 0.7,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Healthcare Information Technology",
-              "to_name": "Healthcare Information Technology",
-              "to_key": "computer_systems",
-              "relevance_score": 0.65,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Medical Data Science & Analytics",
-              "to_name": "Medical Data Science & Analytics",
-              "to_key": "data_processing",
-              "relevance_score": 0.6,
-              "pathway_type": "related"
-            },
-            {
-              "industry": "Public Health & Government Agencies",
-              "to_name": "Public Health & Government Agencies",
-              "to_key": "administration_economic",
-              "relevance_score": 0.55,
-              "pathway_type": "related"
+              "industry": "Digital Health & Telemedicine",
+              "relevance": 0.48,
+              "entry_level": "bachelors",
+              "typical_roles": [],
+              "description": "Inferred via semantic similarity (0.48)",
+              "to_name": "Digital Health & Telemedicine",
+              "to_key": "digital_health"
             }
           ]
         }

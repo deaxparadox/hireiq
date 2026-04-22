@@ -13,11 +13,12 @@ import Skeleton from '../ui/Skeleton';
 function CardSkeleton() {
   return (
     <div
-      className="relative flex w-full min-w-0 flex-col rounded-2xl p-[2px] shadow-sm bg-border-light"
+      className="relative flex w-full min-w-0 flex-col rounded-2xl p-[2px] shadow-sm"
+      style={{ backgroundColor: 'var(--color-border-light)' }}
     >
       <div className="absolute inset-0 z-0 rounded-2xl bg-gradient-to-br from-slate-200/40 via-slate-100/30 to-slate-200/40 opacity-[0.35]" />
 
-      <div className="relative z-10 flex w-full min-w-0 flex-col gap-2 rounded-[14px] bg-card p-2.5">
+      <div className="relative z-10 flex w-full min-w-0 flex-col gap-2 rounded-[14px] bg-white p-2.5">
         {/* Header row — title + tier/status chips */}
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-2">

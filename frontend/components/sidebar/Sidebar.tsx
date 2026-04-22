@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -14,6 +14,7 @@ import {
   LogOut,
   Globe,
   HelpCircle,
+  ClipboardList,
   Settings,
   BarChart3,
   Trash2,
@@ -23,25 +24,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { useProfile } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
-import { ConfirmModal } from '../custom-ui/ConfirmModal';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-  DropdownMenuGroup,
-} from '@/components/ui/dropdown-menu';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { Button } from '@/components/ui/button';
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -52,7 +37,14 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat }) => {
+  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  // P2.3: Read profile from the shared ProfileProvider instead of fetching here.
+  // Previously this component did its own GET /user/profile which could
+  // diverge from the chat hook's profile and the AppShell profile.
   const { profile: databaseProfile } = useProfile();
+  const [showTooltip, setShowTooltip] = useState(false);
+  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
+  const profileButtonRef = useRef<HTMLAnchorElement>(null);
   const [userRole, setUserRole] = useState<string>('user');
   const [showDeleteDataConfirm, setShowDeleteDataConfirm] = useState(false);
 
@@ -61,6 +53,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const pathname = usePathname();
   const router = useRouter();
 
+  // Derive active nav from pathname for highlighting
   const activeNav =
     pathname === '/app/profile'
       ? 'profile'
@@ -74,7 +67,8 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               ? 'home'
               : 'home';
 
-  const calculateProfileCompletion = (profile: Record<string, unknown>) => {
+  // Calculate profile completion based on database profile (27 total fields)
+  const calculateProfileCompletion = (profile: Record<string, any>) => {
     const TOTAL_FIELDS = 27;
     const filledFields = Object.entries(profile).filter(([key, value]) => {
       if (['id', 'user_id', 'created_at', 'updated_at', 'last_active', 'sync_version', 'last_sync', 'profile_completeness', 'confidence_scores'].includes(key)) {
@@ -83,11 +77,23 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
       if (Array.isArray(value)) {
         return value.length > 0;
       }
-      return value != null && String(value).trim() !== '';
+      return value && value.toString().trim() !== '';
     });
 
     return Math.round((filledFields.length / TOTAL_FIELDS) * 100);
   };
+
+  const handleMouseEnterProfile = () => {
+    if (profileButtonRef.current) {
+      const rect = profileButtonRef.current.getBoundingClientRect();
+      const x = rect.right + 8;
+      const y = rect.top + (rect.height / 2);
+      setTooltipPosition({ x, y });
+    }
+    setShowTooltip(true);
+  };
+
+  // P2.3: fetchDatabaseProfile removed -- ProfileProvider handles the fetch.
 
   const fetchUserRole = async () => {
     if (!session?.access_token) {
@@ -96,7 +102,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     }
 
     try {
-      const data = await apiClient<{ role: string }>('/user/role', {
+      const data: any = await apiClient('/user/role', {
         method: 'GET',
       });
       setUserRole(data.role || 'user');
@@ -108,12 +114,14 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
 
   const handleMatchesNavigation = () => {
     if (!session?.access_token) {
-      router.push('/app/matches');
+      router.push(`/auth/login?returnUrl=${encodeURIComponent('/app/matches')}`);
       return;
     }
     router.push(Object.keys(databaseProfile).length > 0 ? getAppEntryRoute(databaseProfile) : '/app');
   };
 
+  // P2.3: Profile is fetched once by ProfileProvider; we only need to fetch
+  // role here. Token refresh doesn't retrigger because we depend on user.id.
   useEffect(() => {
     if (session?.access_token && session?.user?.id) {
       fetchUserRole();
@@ -121,6 +129,8 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   }, [session?.user?.id]);
 
   const handleAdminAction = async (action: string) => {
+    setShowAccountDropdown(false);
+
     if (!user) {
       toast.warning('Login required', 'Please log in to access this feature.');
       return;
@@ -147,7 +157,9 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     }
   };
 
-  const handleAccountAction = async (action: string) => {
+  const handleAccountAction = async (action: string, event?: React.MouseEvent) => {
+    setShowAccountDropdown(false);
+
     switch (action) {
       case 'logout':
         if (user) {
@@ -190,6 +202,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const activeIndex = getNavIndex();
   const ITEM_HEIGHT = 76;
 
+  // Shared nav item: same width, padding, min-height, icon + label for consistency
   const navItemBase =
     'w-full h-[76px] flex flex-col items-center justify-center gap-2 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
@@ -198,35 +211,26 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   const navLabelClass = 'font-medium leading-none text-center tracking-normal';
 
   return (
-    <TooltipProvider delayDuration={300}>
-      <>
-        {/* Fixed Icon Sidebar */}
-        <div className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-30 flex flex-col">
-          {/* Logo */}
-          <div className="py-5 flex justify-center">
-            <Link
-              href="/"
-              className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-landing-cta-bg"
-              aria-label="Go to home"
-            >
-              <Image
-                src="/TBlack.png"
-                alt="Trajectry"
-                width={40}
-                height={40}
-                className="w-10 h-10 object-contain cursor-pointer"
-                priority
-              />
-            </Link>
-          </div>
-
-          {/* Main Navigation */}
-          <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
-            {/* Animated active background indicator */}
-            <div
-              className="absolute left-0 top-0 w-full h-16 border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-border-light border-landing-cta-bg"
-              style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
+    <>
+      {/* Fixed Icon Sidebar - same theme as landing / single-page */}
+      <div className="fixed left-0 top-0 h-full w-20 border-r z-30 flex flex-col" style={{ borderColor: 'var(--landing-border)', backgroundColor: 'var(--landing-bg)' }}>
+        {/* Logo - clickable, navigates to app home (Explore) */}
+        <div className="py-5 flex justify-center">
+          <Link
+            href="/"
+            className="w-10 h-10 flex cursor-pointer items-center justify-center transition-opacity hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--landing-cta-bg)]"
+            aria-label="Go to home"
+          >
+            <Image
+              src="/TBlack.png"
+              alt="Trajectry"
+              width={40}
+              height={40}
+              className="w-10 h-10 object-contain cursor-pointer"
+              priority
             />
+          </Link>
+        </div>
 
           {/* Main Navigation */}
           <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
@@ -302,185 +306,177 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
               style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
             >
-              <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
-              <span className={navLabelClass}>Tracking</span>
-            </Link>
+              {user ? (
+                <span className="text-sm font-medium">
+                  {user.email?.charAt(0).toUpperCase() || 'U'}
+                </span>
+              ) : (
+                <User className="w-5 h-5" strokeWidth={1.5} style={{ color: 'var(--landing-text-muted)' }} />
+              )}
+            </button>
 
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Link
-                  href={profileHref}
-                  className={`${navItemClass(activeNav === 'profile')} relative`}
-                >
-                  <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
-                  <span className={navLabelClass}>Profile</span>
-                  {profileCompletion > 0 && profileCompletion < 100 && (
-                    <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
-                  )}
-                </Link>
-              </TooltipTrigger>
-              <TooltipContent side="right">
-                Profile: {profileCompletion}% complete
-              </TooltipContent>
-            </Tooltip>
-          </nav>
-
-          {/* Bottom Section - User Avatar / Account Dropdown */}
-          <div className="py-4 flex flex-col items-center gap-3">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Account menu"
-                  className="rounded-full cursor-pointer overflow-hidden border hover:bg-transparent hover:opacity-90 [&_svg]:size-auto bg-border-light border-landing-border text-landing-text"
-                >
-                  {user ? (
-                    <span className="text-sm font-medium">
-                      {user.email?.charAt(0).toUpperCase() || 'U'}
-                    </span>
-                  ) : (
-                    <User className="w-5 h-5 text-landing-text-muted" strokeWidth={1.5} />
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="right" align="end" className="w-56">
+            {/* Account Dropdown Menu - same theme as landing cards */}
+            {showAccountDropdown && (
+              <div className="absolute left-14 bottom-0 backdrop-blur-md rounded-xl shadow-xl w-56 overflow-hidden z-50 dropdown-animate-in border" style={{ backgroundColor: 'var(--color-card)', borderColor: 'var(--landing-border)' }}>
                 {/* Header */}
-                <DropdownMenuLabel className="font-normal">
-                  <div className="text-sm font-medium truncate">
+                <div className="px-4 py-3 border-b" style={{ borderColor: 'var(--color-border-light)' }}>
+                  <div className="text-sm font-medium truncate" style={{ color: 'var(--landing-text)' }}>
                     {user?.email || 'user@example.com'}
                   </div>
-                  <div className="text-xs text-muted-foreground mt-0.5 flex items-center gap-1.5">
+                  <div className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: 'var(--landing-text-muted)' }}>
                     Personal
-                    <span className="px-1.5 py-0.5 bg-muted rounded text-xs">
+                    <span className="px-1.5 py-0.5 bg-[var(--color-border-light)] rounded text-xs">
                       {user ? 'Authenticated' : 'Free'}
                     </span>
                   </div>
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
+                </div>
 
                 {/* Admin Actions */}
                 {isAdmin && (
                   <>
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel className="text-xs font-semibold text-muted-foreground uppercase">Admin</DropdownMenuLabel>
-                      <DropdownMenuItem onClick={() => handleAdminAction('admin-dashboard')} className="cursor-pointer">
-                        <BarChart3 className="text-muted-foreground" />
+                    <div className="py-1">
+                      <div className="px-4 py-1.5">
+                        <span className="text-xs font-semibold text-[var(--color-text-muted)] uppercase">Admin</span>
+                      </div>
+                      <button onClick={() => handleAdminAction('admin-dashboard')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
+                        <BarChart3 className="w-4 h-4 text-[var(--color-text-muted)]" />
                         Admin Dashboard
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
+                      </button>
+                    </div>
+                    <div className="border-t border-[var(--color-border-light)]"></div>
                   </>
                 )}
 
                 {/* GDPR Delete */}
                 {user && (
                   <>
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem onClick={() => handleAdminAction('delete-my-data')} className="cursor-pointer text-red-600 focus:text-red-600 focus:bg-red-50">
-                        <Trash2 />
+                    <div className="py-1">
+                      <button onClick={() => handleAdminAction('delete-my-data')} className="w-full px-4 py-2 text-sm cursor-pointer text-left hover:bg-red-50 flex items-center gap-3 text-red-600">
+                        <Trash2 className="w-4 h-4" />
                         Delete My Data
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
+                      </button>
+                    </div>
+                    <div className="border-t border-[var(--color-border-light)]"></div>
                   </>
                 )}
 
                 {/* Account Actions */}
-                <DropdownMenuGroup>
+                <div className="py-1">
                   {!user ? (
                     <>
-                      <DropdownMenuItem asChild className="cursor-pointer">
-                        <Link href="/?auth=login">
-                          <LogIn className="text-muted-foreground" />
-                          Log in
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild className="cursor-pointer">
-                        <Link href="/auth/signup">
-                          <User className="text-muted-foreground" />
-                          Sign up
-                        </Link>
-                      </DropdownMenuItem>
+                      <Link href="/?auth=login" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                        <LogIn className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
+                        Log in
+                      </Link>
+                      <Link href="/auth/signup" className="w-full px-4 py-2 cursor-pointer text-sm text-left hover:bg-black/5 flex items-center gap-3" style={{ color: 'var(--landing-text)' }}>
+                        <User className="w-4 h-4" style={{ color: 'var(--landing-text-muted)' }} />
+                        Sign up
+                      </Link>
                     </>
                   ) : (
-                    <DropdownMenuItem onClick={() => handleAccountAction('logout')} className="cursor-pointer">
-                      <LogOut className="text-muted-foreground" />
+                    <button onClick={() => handleAccountAction('logout')} className="w-full px-4 cursor-pointer py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3" style={{ color: 'var(--color-text-primary)' }}>
+                      <LogOut className="w-4 h-4 text-[var(--color-text-muted)]" />
                       Log out
-                    </DropdownMenuItem>
+                    </button>
                   )}
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
+                </div>
+
+                <div className="border-t border-[var(--color-border-light)]"></div>
 
                 {/* Settings & Options */}
-                <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => handleAccountAction('settings')} className="cursor-pointer">
-                    <Settings className="text-muted-foreground" />
+                <div className="py-1">
+                  <button onClick={() => handleAccountAction('settings')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
+                    <Settings className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Settings
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleAccountAction('language')} className="cursor-pointer">
-                    <Globe className="text-muted-foreground" />
+                  </button>
+                  <button onClick={() => handleAccountAction('language')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
+                    <Globe className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Language
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
+                  </button>
+                </div>
+
+                <div className="border-t border-[var(--color-border-light)]"></div>
 
                 {/* Help & Upgrade */}
-                <DropdownMenuGroup>
-                  <DropdownMenuItem onClick={() => handleAccountAction('help')} className="cursor-pointer">
-                    <HelpCircle className="text-muted-foreground" />
+                <div className="py-1">
+                  <button onClick={() => handleAccountAction('help')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
+                    <HelpCircle className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Get help
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => handleAccountAction('upgrade')} className="cursor-pointer">
-                    <Zap className="text-muted-foreground" />
+                  </button>
+                  <button onClick={() => handleAccountAction('upgrade')} className="w-full px-4 py-2 text-sm text-left hover:bg-[var(--color-border-light)] flex items-center gap-3 cursor-pointer" style={{ color: 'var(--color-text-primary)' }}>
+                    <Zap className="w-4 h-4 text-[var(--color-text-muted)]" />
                     Upgrade plan
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
+      </div>
 
-        <ConfirmModal
-          isOpen={showDeleteDataConfirm}
-          onClose={() => setShowDeleteDataConfirm(false)}
-          title="Delete all your data?"
-          message={
-            'WARNING: This will permanently delete ALL your data including:\n\n' +
-            '• Your profile information\n' +
-            '• All conversation history\n' +
-            '• All interaction logs\n' +
-            '• Behavioral analytics\n\n' +
-            'This action CANNOT be undone. Are you sure you want to continue?'
-          }
-          confirmLabel="Delete all data"
-          cancelLabel="Cancel"
-          variant="danger"
-          onConfirm={async () => {
-            try {
-              const result = await apiClient<{ summary?: { total_records_deleted?: number } }>('/user/delete-all-data', {
-                method: 'DELETE',
-              });
-              {
-                toast.success(
-                  'Data deleted',
-                  `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
-                );
-                await signOut();
-                router.push('/');
-              }
-            } catch (error) {
-              debugError('Delete data error:', error);
-              if (error instanceof ApiError) {
-                toast.error('Delete failed', error.message);
-              } else {
-                toast.error('Delete failed', 'Please try again or contact support.');
-              }
-            }
+      {/* Click outside to close dropdowns */}
+      {showAccountDropdown && (
+        <div
+          className="fixed inset-0 z-20"
+          onClick={() => setShowAccountDropdown(false)}
+        ></div>
+      )}
+
+      {/* Profile Tooltip */}
+      {showTooltip && (
+        <div
+          className="fixed z-50 bg-gray-900 text-white text-xs px-3 py-2 rounded-lg shadow-lg"
+          style={{
+            left: `${tooltipPosition.x}px`,
+            top: `${tooltipPosition.y}px`,
+            transform: 'translateY(-50%)'
           }}
-        />
-      </>
-    </TooltipProvider>
+        >
+          Profile: {profileCompletion}% complete
+          <div className="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 w-2 h-2 bg-gray-900 rotate-45"></div>
+        </div>
+      )}
+
+      <ConfirmModal
+        isOpen={showDeleteDataConfirm}
+        onClose={() => setShowDeleteDataConfirm(false)}
+        title="Delete all your data?"
+        message={
+          'WARNING: This will permanently delete ALL your data including:\n\n' +
+          '• Your profile information\n' +
+          '• All conversation history\n' +
+          '• All interaction logs\n' +
+          '• Behavioral analytics\n\n' +
+          'This action CANNOT be undone. Are you sure you want to continue?'
+        }
+        confirmLabel="Delete all data"
+        cancelLabel="Cancel"
+        variant="danger"
+        onConfirm={async () => {
+          try {
+            // P3.6: apiClient sends auth via httpOnly session cookie
+            const result: any = await apiClient('/user/delete-all-data', {
+              method: 'DELETE',
+            });
+            {
+              toast.success(
+                'Data deleted',
+                `${result.summary?.total_records_deleted ?? 0} records deleted. You will be logged out.`
+              );
+              await signOut();
+              router.push('/');
+            }
+          } catch (error) {
+            debugError('Delete data error:', error);
+            if (error instanceof ApiError) {
+              toast.error('Delete failed', error.message);
+            } else {
+              toast.error('Delete failed', 'Please try again or contact support.');
+            }
+          }
+        }}
+      />
+    </>
   );
 };
 

@@ -88,7 +88,7 @@ async def main():
             from services.intelligence.graph_insights_service import get_graph_insights_service
 
             cache = get_ontology_cache()
-            normalized_role, role_meta = cache.normalize_term(target_role, "profession")
+            normalized_role, role_meta = cache.normalize_term(target_role, "professions")
             profession_key = role_meta.get("key", normalized_role)
             print(f"Target role: {target_role}")
             print(f"Normalized: {normalized_role}")
@@ -124,7 +124,7 @@ async def main():
         # P→I
         print("\n>> get_industries(profession_key):")
         if target_role:
-            _, role_meta2 = cache.normalize_term(target_role, "profession")
+            _, role_meta2 = cache.normalize_term(target_role, "professions")
             p_key = role_meta2.get("key", target_role)
             print(f"   profession_key = {p_key}")
             try:

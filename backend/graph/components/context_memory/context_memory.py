@@ -498,21 +498,8 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
         # Decision based ONLY on turn_classification (no legacy fallback)
         should_merge = is_search_refinement or is_continuation_result
 
-        # Bug fix: industry change during a "refinement" is actually a new search.
-        # E.g. "software engineer roles" → "staffing companies" is NOT refining.
-        if should_merge and previous_search:
-            new_industry = _safe_lower(
-                normalized.get("target_industry") or extracted.get("target_industry")
-            )
-            old_industry = _safe_lower(previous_search.get("industry"))
-            if new_industry and old_industry and new_industry != old_industry:
-                should_merge = False
-                logger.info(
-                    f"[{thread_id}] Industry changed '{old_industry}' -> '{new_industry}' "
-                    f"during {turn_type} — overriding to new_search"
-                )
-
         # Log the decision for debugging
+        # FIXED: Changed from logger.error to logger.debug (was incorrectly using ERROR level for debug output)
         logger.debug(f"🔧 [{thread_id}] REFINEMENT DECISIONS (turn_classification ONLY):")
         logger.debug(f"   turn_type from extraction: {turn_type}")
         logger.debug(f"   preserve_context: {preserve_context}")
@@ -583,12 +570,8 @@ async def _manage_search_context(context: Dict[str, Any], inputs: Dict[str, Any]
                 context["force_fresh_search"] = False
             
             # REFACTORED: Use SearchContext single source of truth
-            # When force_fresh_search, don't inherit old sticky industry —
-            # if extraction produced nothing, industry should be None, not stale.
-            # Location sticky fallback is kept (location persists across topic changes).
-            _sticky_industry = None if context.get("force_fresh_search") else sticky_context.get("industry")
             search_ctx = SearchContext(
-                industry=normalized.get("target_industry") or extracted.get("target_industry") or _sticky_industry,
+                industry=normalized.get("target_industry") or extracted.get("target_industry") or sticky_context.get("industry"),
                 location=normalized.get("location") or extracted.get("location") or sticky_context.get("location"),
                 role=normalized.get("current_role") or extracted.get("current_role"),
                 company_type=normalized.get("target_company_type") or extracted.get("target_company_type"),

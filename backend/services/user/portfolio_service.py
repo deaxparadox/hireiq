@@ -25,11 +25,6 @@ from models.portfolio_schemas import (
     RecruiterView,
     SkillGapItem,
     SkillPlan,
-    TransferableStrength,
-    CriticalGap,
-    ProofGap,
-    NextMove,
-    CareerIntelligence,
     IndustryFit,
     TransferableIndustries,
     MarketViewItem,
@@ -217,16 +212,44 @@ ROLE_FAMILY_HINTS: Dict[str, List[str]] = {
 }
 
 
-# ─── Market view constants ───────────────────────────────────────────────────
+# ─── Market view thresholds & templates ──────────────────────────────────────
+# Demand proxy: P→I edge weight (how much an industry needs the user's role)
+DEMAND_HIGH_THRESHOLD: float = 0.50
+DEMAND_MODERATE_THRESHOLD: float = 0.35
+
+# Competition proxy: I→P edge count (how many profession types target this industry)
+# Based on real KG distribution: median=3, p95≈20, max=229
+COMPETITION_HIGH_THRESHOLD: int = 50
+COMPETITION_MODERATE_THRESHOLD: int = 10
+
+# Max industries to show in the market heatmap
 MARKET_VIEW_MAX_INDUSTRIES: int = 5
 
+# Opportunity label priority for sorting (lower = better opportunity)
 OPPORTUNITY_SORT_ORDER: Dict[str, int] = {
     "sweet_spot": 0,
     "high_leverage": 1,
     "niche": 2,
     "hot_crowded": 3,
     "competitive": 4,
-    "no_data": 5,
+    "tough": 5,
+}
+
+# Template-based market hints — no LLM calls
+MARKET_HINT_TEMPLATES: Dict[str, str] = {
+    "sweet_spot": "{demand_adj} demand for {role} in {industry}, with relatively few competing candidates.",
+    "hot_crowded": "{demand_adj} demand for {role}, but {count} other roles also target {industry}.",
+    "high_leverage": "Emerging {role} demand in {industry} with few specialists — your skills give you an edge.",
+    "competitive": "Moderate demand in {industry}, but competition is stiff across {count} roles.",
+    "niche": "{role} is a niche specialization in {industry} — few openings but very few competing candidates.",
+    "tough": "Limited {role} demand in {industry} and competition across {count} roles — consider only with a specific connection.",
+}
+
+# Display-friendly demand level adjectives for hint templates
+DEMAND_ADJECTIVE: Dict[str, str] = {
+    "high": "High",
+    "moderate": "Growing",
+    "low": "Limited",
 }
 
 # Sprint 3c Story 4 — seniority tags (machine) and recruiter-style labels (human)
@@ -483,43 +506,6 @@ def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
     return f"{name0}-leaning professional with complementary strength in {name1}."
 
 
-def _detect_career_transition(current_role: Optional[str], target_role: Optional[str]) -> Optional[str]:
-    """Detect if the candidate is making a lateral move or a career pivot.
-
-    Returns 'lateral', 'pivot', or None (insufficient data).
-    """
-    if not current_role or not target_role:
-        return None
-
-    import re
-    from core.ontology_cache import get_ontology_cache
-
-    prefix_re = re.compile(
-        r"^(Sr\.?|Senior|Lead|Junior|Principal|Staff|Chief|Head\s+of|VP\s+of|Director\s+of)\s+",
-        re.IGNORECASE,
-    )
-
-    stripped_current = prefix_re.sub("", current_role).strip()
-    stripped_target = prefix_re.sub("", target_role).strip()
-
-    try:
-        cache = get_ontology_cache()
-    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
-        return None
-
-    current_hit = cache.lookup_term(stripped_current, "profession")
-    target_hit = cache.lookup_term(stripped_target, "profession")
-
-    current_key = current_hit.get("key") if current_hit else None
-    target_key = target_hit.get("key") if target_hit else None
-
-    if not current_key and not target_key:
-        return None
-    if not current_key or not target_key:
-        return "pivot"
-    return "lateral" if current_key == target_key else "pivot"
-
-
 def _collect_certification_snippets(profile_data: Dict[str, Any]) -> List[str]:
     """Pull likely certification lines from quantified achievements."""
     qa = profile_data.get("quantified_achievements")
@@ -666,53 +652,6 @@ def _is_certification(name: str) -> bool:
     return any(pat in name_lower for pat in CERT_PATTERNS)
 
 
-_EXCLUDED_SKILL_CATEGORIES = frozenset({"hr", "soft_skills", "certifications"})
-_EXCLUDED_SKILL_TYPES = frozenset({"soft", "certification"})
-
-_CATEGORY_DISPLAY = {
-    "software_development": "Software Engineering",
-    "data_analytics": "Data & Analytics",
-    "artificial_intelligence": "AI & Machine Learning",
-    "cloud_infrastructure": "Cloud & Infrastructure",
-    "engineering": "Engineering",
-    "science": "Science",
-    "finance_accounting": "Finance",
-    "design_creative": "Design",
-    "business_management": "Business",
-    "domain_specific": "Domain Knowledge",
-}
-
-
-def _is_hard_skill_gap(name: str) -> bool:
-    """Return True if the skill is a genuine hard-skill gap (not HR/soft/cert)."""
-    if _is_certification(name):
-        return False
-    try:
-        from core.ontology_cache import get_ontology_cache
-        hit = get_ontology_cache().lookup_term(name, "skill")
-    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
-        return True
-    if not hit:
-        return True
-    if hit.get("category") in _EXCLUDED_SKILL_CATEGORIES:
-        return False
-    if hit.get("skill_type") in _EXCLUDED_SKILL_TYPES:
-        return False
-    return True
-
-
-def _skill_category_label(skill_name: str) -> Optional[str]:
-    """Look up the display label for a skill's ontology category."""
-    try:
-        from core.ontology_cache import get_ontology_cache
-        hit = get_ontology_cache().lookup_term(skill_name, "skill")
-    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError, KeyError):
-        return None
-    if not hit:
-        return None
-    return _CATEGORY_DISPLAY.get(hit.get("category", ""))
-
-
 def _why_it_matters(skill_name: str, target_role: str) -> str:
     """Return a 1-sentence explanation of why a skill matters. Pure function.
 
@@ -723,9 +662,6 @@ def _why_it_matters(skill_name: str, target_role: str) -> str:
         k_normalized = k.replace(" ", "").replace("-", "")
         if k_normalized in key or key in k_normalized:
             return v
-    cat_label = _skill_category_label(skill_name)
-    if cat_label:
-        return f"Core {cat_label} competency for {target_role} roles."
     return f"Frequently required for {target_role} positions."
 
 
@@ -832,51 +768,67 @@ def _should_boost_stem(profile_data: Dict[str, Any]) -> bool:
     return has_stem_edu and has_ml_skills
 
 
-def _opportunity_from_signals(activity: str, fill_speed: Optional[str]) -> str:
-    """Map activity + fill_speed axes to an opportunity label. Pure function."""
-    if activity == "active_hiring":
-        if fill_speed == "slow":
+def _classify_demand(weight: float) -> str:
+    """Classify P→I edge weight into demand level. Pure function."""
+    if weight >= DEMAND_HIGH_THRESHOLD:
+        return "high"
+    if weight >= DEMAND_MODERATE_THRESHOLD:
+        return "moderate"
+    return "low"
+
+
+def _classify_competition(count: int) -> str:
+    """Classify I→P profession count into competition level. Pure function."""
+    if count >= COMPETITION_HIGH_THRESHOLD:
+        return "high"
+    if count >= COMPETITION_MODERATE_THRESHOLD:
+        return "moderate"
+    return "low"
+
+
+def _classify_opportunity(
+    demand_level: str,
+    competition_level: str,
+    role_type: str,
+) -> str:
+    """Deterministic 2x2 classification into opportunity label. Pure function.
+
+    Support roles in crowded industries get upgraded because fewer candidates
+    have the user's specific specialization.
+    """
+    if demand_level == "high" and competition_level == "low":
+        return "sweet_spot"
+    if demand_level == "high" and competition_level in ("moderate", "high"):
+        # Support roles stand out even in crowded industries
+        if role_type == "support":
             return "sweet_spot"
         return "hot_crowded"
-    if activity == "some_hiring":
-        if fill_speed == "slow":
+    if demand_level == "moderate" and competition_level == "low":
+        return "high_leverage"
+    if demand_level == "moderate" and competition_level in ("moderate", "high"):
+        if role_type == "support":
             return "high_leverage"
         return "competitive"
-    if activity == "limited":
+    if competition_level == "low":
         return "niche"
-    return "no_data"
+    return "tough"
 
 
-def _compose_market_hint(
-    activity: str,
-    job_count_90d: int,
-    employer_count: Optional[int],
-    fill_speed: Optional[str],
+def _generate_market_hint(
+    label: str,
+    role: str,
     industry_name: str,
-    target_role: str,
+    competition_count: int,
+    demand_level: str,
 ) -> str:
-    """Compose a 1-liner from the three signal axes. No LLM. Pure function."""
-    if activity == "no_data":
-        return f"No current job data for {target_role} roles in {industry_name}."
-
-    parts: List[str] = []
-
-    # Activity line
-    activity_label = {"active_hiring": "Active hiring", "some_hiring": "Some activity", "limited": "Limited"}.get(activity, activity)
-    if employer_count and employer_count > 1:
-        parts.append(f"{activity_label} — {job_count_90d} openings across {employer_count} employers in {industry_name}.")
-    elif employer_count == 1:
-        parts.append(f"{activity_label} — {job_count_90d} openings at 1 company in {industry_name}.")
-    else:
-        parts.append(f"{activity_label} — {job_count_90d} opening{'s' if job_count_90d != 1 else ''} found in {industry_name} in the past 90 days.")
-
-    # Fill speed addendum
-    if fill_speed == "fast":
-        parts.append("Roles fill quickly.")
-    elif fill_speed == "slow":
-        parts.append("Roles stay open 60+ days.")
-
-    return " ".join(parts)
+    """Generate a plain-language hint from template. No LLM. Pure function."""
+    template = MARKET_HINT_TEMPLATES.get(label, MARKET_HINT_TEMPLATES["tough"])
+    return template.format(
+        demand_adj=DEMAND_ADJECTIVE.get(demand_level, "Moderate"),
+        role=role,
+        industry=industry_name,
+        count=competition_count,
+    )
 
 
 def _generate_recommendation(
@@ -885,22 +837,18 @@ def _generate_recommendation(
 ) -> str:
     """Generate 1-2 sentence strategic recommendation. Template-based, no LLM."""
     best = [it for it in items if it.opportunity_label in ("sweet_spot", "high_leverage")]
-    active = [it for it in items if it.activity == "active_hiring" and it.opportunity_label not in ("sweet_spot", "high_leverage")]
-    has_data = [it for it in items if it.activity != "no_data"]
+    crowded = [it for it in items if it.opportunity_label == "hot_crowded"]
 
-    if not has_data:
-        return f"No hiring data available yet for {target_role} roles. Check back as more data comes in."
+    if not best and not crowded:
+        return f"Explore niche markets where {target_role} specialists are rare — low volume but high leverage."
 
     parts: List[str] = []
     if best:
         names = " and ".join(it.industry_name for it in best[:2])
-        parts.append(f"Your best odds are in {names} — demand is strong and roles stay open longer.")
-    if active:
-        names = " and ".join(it.industry_name for it in active[:2])
-        parts.append(f"{names} {'is' if len(active) == 1 else 'are'} actively hiring but roles fill fast — move quickly.")
-
-    if not parts:
-        return f"Explore niche markets where {target_role} specialists are rare — low volume but high leverage."
+        parts.append(f"Your best odds are in {names} — strong demand with fewer competing candidates.")
+    if crowded:
+        names = " and ".join(it.industry_name for it in crowded[:2])
+        parts.append(f"{names} {'has' if len(crowded) == 1 else 'have'} the most openings but also the most competition.")
 
     return " ".join(parts)
 
@@ -926,8 +874,8 @@ class PortfolioGeneratorService:
         1. Build headline (pure, no LLM)
         2. Fetch assessments (1 Supabase query)
         3. Build interview_profile (pure, no LLM)
-        4. Build career_intelligence via GraphInsightsService.skill_gap() (no LLM)
-        5. Build market_view via hiring_signals_service (companies + jobs tables)
+        4. Build skill_plan via GraphInsightsService.skill_gap() (no LLM)
+        5. Build transferable_industries via career_graph_service (no LLM)
         6. 1 LLM call for professional pitch
         7. Assemble response
 
@@ -990,12 +938,8 @@ class PortfolioGeneratorService:
             profile_data, assessment_data
         )
 
-        # 4. Career intelligence (4-block layout replacing legacy skill_plan)
-        # skill_plan is no longer computed at runtime — career_intelligence supersedes it.
-        # The _build_skill_plan method is retained for existing unit tests.
-        career_intelligence = await self._build_career_intelligence(
-            profile_data, target_role, target_industry, assessment_data
-        )
+        # 4. Skill plan via GraphInsightsService
+        skill_plan = await self._build_skill_plan(profile_data, target_role, target_industry)
 
         # 4b. Resolve profession key ONCE — shared by transferable_industries + market_view
         resolved_profession_key: Optional[str] = None
@@ -1003,7 +947,7 @@ class PortfolioGeneratorService:
             try:
                 from core.ontology_cache import get_ontology_cache
                 cache = get_ontology_cache()
-                normalized_role, role_meta = cache.normalize_term(target_role, "profession")
+                normalized_role, role_meta = cache.normalize_term(target_role, "professions")
                 primary_key = role_meta.get("key", target_role)
                 alt_key = normalized_role.lower().replace(" ", "_")
 
@@ -1059,51 +1003,20 @@ class PortfolioGeneratorService:
             if interview_profile and interview_profile.strengths:
                 labs = ", ".join(s.label for s in interview_profile.strengths[:3])
                 augment.append(f"Validated interview strengths (AI conversation): {labs}")
-
-            transition_type = _detect_career_transition(current_role, target_role)
-            if transition_type == "pivot":
-                augment.append(
-                    f"Career transition: cross-domain pivot from {current_role} to {target_role}. "
-                    "Identify which skills and experiences bridge these domains."
-                )
-            elif transition_type == "lateral":
-                augment.append(
-                    f"Career progression: lateral/upward move from {current_role} to {target_role}."
-                )
-
             if augment:
                 profile_summary = profile_summary + "\n\n" + "\n".join(augment)
 
             if len(profile_summary) >= 50:
-                # Base prompt
-                prompt_parts = [
+                prompt = (
                     "Write a 4-6 sentence professional pitch in the voice of a strong recruiter "
-                    "briefing a hiring manager before an interview.",
-                ]
-                # Transition-specific guidance
-                if transition_type == "pivot":
-                    prompt_parts.append(
-                        "This candidate is making a deliberate career pivot across domains. "
-                        "Frame the transition as intentional and strategic. Explain which skills "
-                        "and experiences transfer to the new domain and why this background is "
-                        "an advantage, not a gap."
-                    )
-                elif transition_type == "lateral":
-                    prompt_parts.append(
-                        "This candidate is progressing within their domain. Emphasize depth of "
-                        "expertise, growth trajectory, and readiness for the next level."
-                    )
-                # Rules (always)
-                prompt_parts.append(
+                    "briefing a hiring manager before an interview. "
                     "Be specific and forward-looking; no generic filler. "
                     "Weave technical and role skills into flowing sentences — never output a bare "
                     "comma-separated skill list. "
                     "Make clear what level they operate at and how their track record supports "
                     "their stated target role. "
-                    "Do not use first person. Do not include the person's name or email."
-                )
-                prompt = (
-                    " ".join(prompt_parts) + f"\n\nProfile:\n{profile_summary}\n\nPitch:"
+                    "Do not use first person. Do not include the person's name or email.\n\n"
+                    f"Profile:\n{profile_summary}\n\nPitch:"
                 )
                 response = await self.llm.ainvoke(prompt)
                 llm_call_count += 1
@@ -1144,8 +1057,7 @@ class PortfolioGeneratorService:
             ),
             interview_profile=interview_profile,
             interview_profile_hints=interview_profile_hints,
-            skill_plan=None,
-            career_intelligence=career_intelligence,
+            skill_plan=skill_plan,
             transferable_industries=transferable_industries,
             market_view=market_view,
             metadata=PersonaMetadata(
@@ -1173,7 +1085,7 @@ class PortfolioGeneratorService:
             from services.intelligence.graph_insights_service import get_graph_insights_service
 
             cache = get_ontology_cache()
-            normalized_role, meta = cache.normalize_term(target_role, "profession")
+            normalized_role, meta = cache.normalize_term(target_role, "professions")
             profession_key = meta.get("key", normalized_role)
             display_role = normalized_role  # Always human-readable
 
@@ -1210,23 +1122,14 @@ class PortfolioGeneratorService:
                     seen_names.add(name_lower)
                     unique_skills.append(item)
 
-            # Filter out soft skills, HR, and certifications
-            unique_skills = [s for s in unique_skills if _is_hard_skill_gap(s.get("name", ""))]
+            # Filter out certifications
+            unique_skills = [s for s in unique_skills if not _is_certification(s.get("name", ""))]
 
-            # Detect transition type once for reason text
-            current_role = profile_data.get("current_role")
-            transition_type = _detect_career_transition(current_role, target_role)
-
-            # Build skill gap items from top 5 (after dedup + filter)
+            # Build skill gap items from top 5 (after dedup + cert filter)
             hard_skill_gaps: List[SkillGapItem] = []
             for item in unique_skills[:5]:
                 skill_name = item.get("name", item.get("skill_id", "Unknown"))
-                if transition_type == "pivot":
-                    reason = f"Bridges your background into {target_role} requirements"
-                elif transition_type == "lateral":
-                    reason = f"Deepens expertise for {target_role} progression"
-                else:
-                    reason = f"Key requirement for {target_role} roles"
+                reason = f"Key requirement for {target_role} roles"
                 if target_industry:
                     reason += f" in {target_industry}"
                 reason += "."
@@ -1251,224 +1154,6 @@ class PortfolioGeneratorService:
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; skill_plan is best-effort.
             logger.warning("Failed to build skill_plan: %s", e)
-            return None
-
-    # ─── Career intelligence builder ────────────────────────────────────
-
-    async def _build_career_intelligence(
-        self,
-        profile_data: Dict[str, Any],
-        target_role: Optional[str],
-        target_industry: Optional[str],
-        assessment_data: Optional[Dict[str, Any]] = None,
-    ) -> Optional[CareerIntelligence]:
-        """Build 4-block career intelligence. No LLM — all template-based."""
-        if not target_role:
-            return None
-
-        try:
-            from core.ontology_cache import get_ontology_cache
-            from services.intelligence.graph_insights_service import get_graph_insights_service
-
-            cache = get_ontology_cache()
-            normalized_role, meta = cache.normalize_term(target_role, "profession")
-            profession_key = meta.get("key", normalized_role)
-            display_role = normalized_role
-
-            resume_skills = _sanitize_skills(profile_data.get("resume_skills"))
-
-            svc = get_graph_insights_service()
-            gap_result = svc.skill_gap(
-                user_skills=resume_skills,
-                target_role_key=profession_key,
-            )
-
-            # Fallback: try alt key if 0% match
-            if gap_result and gap_result.get("match_pct", 0) == 0.0 and resume_skills:
-                alt_key = normalized_role.lower().replace(" ", "_")
-                if alt_key != profession_key:
-                    alt_result = svc.skill_gap(
-                        user_skills=resume_skills,
-                        target_role_key=alt_key,
-                    )
-                    if alt_result and alt_result.get("match_pct", 0) > 0:
-                        gap_result = alt_result
-                        profession_key = alt_key
-
-            if not gap_result:
-                return None
-
-            current_role = profile_data.get("current_role")
-            transition_type = _detect_career_transition(current_role, target_role)
-            match_pct = gap_result.get("match_pct", 0.0)
-
-            # ── Block 1: Transferable Strengths ──
-            matched_raw = gap_result.get("matched_skills", [])
-            # Deduplicate by name
-            seen_names: set = set()
-            transferable_strengths: List[TransferableStrength] = []
-            has_high_tech_depth = (
-                assessment_data is not None
-                and isinstance(assessment_data.get("technical_depth"), (int, float))
-                and assessment_data["technical_depth"] >= 0.7
-            )
-            tech_categories = {"Software Engineering", "Data & Analytics", "AI & Machine Learning", "Cloud & Infrastructure", "Engineering"}
-            for item in matched_raw:
-                name = item.get("name", item.get("skill_id", ""))
-                name_lower = name.lower()
-                if name_lower in seen_names or not name_lower:
-                    continue
-                seen_names.add(name_lower)
-                cat = _skill_category_label(name)
-                verified = has_high_tech_depth and (cat in tech_categories) if cat else False
-                transferable_strengths.append(TransferableStrength(
-                    skill=name,
-                    category=cat,
-                    weight=item.get("weight", 0.0),
-                    verified=verified,
-                ))
-                if len(transferable_strengths) >= 5:
-                    break
-
-            # ── Classify missing skills into proof gaps vs critical gaps ──
-            missing_raw = gap_result.get("missing_skills", [])
-            # Deduplicate missing
-            seen_missing: set = set()
-            unique_missing: List[Dict[str, Any]] = []
-            for item in missing_raw:
-                name_lower = item.get("name", "").lower()
-                if name_lower and name_lower not in seen_missing:
-                    seen_missing.add(name_lower)
-                    unique_missing.append(item)
-
-            # Build a map of user skill categories for proof gap detection
-            user_skills_by_category: Dict[str, str] = {}
-            for skill_str in resume_skills:
-                cat = _skill_category_label(skill_str)
-                if cat and cat not in user_skills_by_category:
-                    user_skills_by_category[cat] = skill_str
-
-            # ── Block 3: Proof Gaps (has adjacent skill in same category) ──
-            proof_gaps: List[ProofGap] = []
-            proof_gap_names: set = set()
-            for item in unique_missing:
-                if len(proof_gaps) >= 3:
-                    break
-                skill_name = item.get("name", item.get("skill_id", ""))
-                if not skill_name:
-                    continue
-                cat = _skill_category_label(skill_name)
-                if cat and cat in user_skills_by_category:
-                    adjacent = user_skills_by_category[cat]
-                    proof_gaps.append(ProofGap(
-                        skill=skill_name,
-                        weight=item.get("weight", 0.0),
-                        adjacent_skill=adjacent,
-                        evidence_hint=f"Your {adjacent} experience suggests familiarity with {skill_name}.",
-                    ))
-                    proof_gap_names.add(skill_name.lower())
-
-            # ── Block 2: Critical Gaps (hard skill, NOT a proof gap) ──
-            critical_gaps: List[CriticalGap] = []
-            for item in unique_missing:
-                if len(critical_gaps) >= 3:
-                    break
-                skill_name = item.get("name", item.get("skill_id", ""))
-                if not skill_name:
-                    continue
-                if skill_name.lower() in proof_gap_names:
-                    continue
-                if not _is_hard_skill_gap(skill_name):
-                    continue
-                critical_gaps.append(CriticalGap(
-                    skill=skill_name,
-                    weight=item.get("weight", 0.0),
-                    why_it_matters=_why_it_matters(skill_name, display_role),
-                    suggested_providers=["Coursera", "Udemy"],
-                ))
-
-            # ── Readiness score ──
-            if assessment_data:
-                tech_d = assessment_data.get("technical_depth", 0) or 0
-                domain_d = assessment_data.get("domain_expertise", 0) or 0
-                problem_d = assessment_data.get("problem_solving_rigor", 0) or 0
-                assessment_avg = (float(tech_d) + float(domain_d) + float(problem_d)) / 3.0
-                readiness_pct = round(0.7 * match_pct + 0.3 * assessment_avg * 100, 1)
-            else:
-                readiness_pct = match_pct
-
-            readiness_label = _match_label(readiness_pct)
-
-            # ── Block 4: Next Moves (30/60/90) ──
-            next_moves: List[NextMove] = []
-
-            # 30-day: learn top critical gap
-            if critical_gaps:
-                next_moves.append(NextMove(
-                    timeframe="30 days",
-                    action_type="learn",
-                    action=f"Learn {critical_gaps[0].skill} fundamentals",
-                    target_skill=critical_gaps[0].skill,
-                ))
-            elif proof_gaps:
-                next_moves.append(NextMove(
-                    timeframe="30 days",
-                    action_type="learn",
-                    action=f"Learn {proof_gaps[0].skill} fundamentals",
-                    target_skill=proof_gaps[0].skill,
-                ))
-
-            # 60-day: build proof
-            proof_target = ""
-            if proof_gaps:
-                proof_target = proof_gaps[0].skill
-            elif len(critical_gaps) >= 2:
-                proof_target = critical_gaps[1].skill
-            elif critical_gaps:
-                proof_target = critical_gaps[0].skill
-            if proof_target:
-                action_text = f"Build a project demonstrating {proof_target}"
-                if assessment_data and (assessment_data.get("impact_evidence") or 1.0) < 0.6:
-                    action_text += " with measurable outcomes"
-                next_moves.append(NextMove(
-                    timeframe="60 days",
-                    action_type="build_proof",
-                    action=action_text,
-                    target_skill=proof_target,
-                ))
-
-            # 90-day: apply or validate
-            if readiness_pct > 60:
-                next_moves.append(NextMove(
-                    timeframe="90 days",
-                    action_type="apply",
-                    action=f"Apply to entry-level {display_role} roles",
-                    target_skill=display_role,
-                ))
-            else:
-                cert_category = _skill_category_label(critical_gaps[0].skill) if critical_gaps else "your target domain"
-                next_moves.append(NextMove(
-                    timeframe="90 days",
-                    action_type="validate",
-                    action=f"Pursue certification in {cert_category or 'your target domain'}",
-                    target_skill=critical_gaps[0].skill if critical_gaps else display_role,
-                ))
-
-            return CareerIntelligence(
-                target_role=display_role,
-                current_role=current_role,
-                readiness_pct=readiness_pct,
-                readiness_label=readiness_label,
-                transition_type=transition_type,
-                has_assessment=assessment_data is not None,
-                transferable_strengths=transferable_strengths,
-                critical_gaps=critical_gaps,
-                proof_gaps=proof_gaps,
-                next_moves=next_moves,
-            )
-
-        except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
-            logger.warning("Failed to build career_intelligence: %s", e)
             return None
 
     # ─── Transferable industries builder ─────────────────────────────────
@@ -1498,7 +1183,7 @@ class PortfolioGeneratorService:
                 if profession_key_override:
                     profession_key = profession_key_override
                 else:
-                    _, role_meta = cache.normalize_term(target_role, "profession")
+                    _, role_meta = cache.normalize_term(target_role, "professions")
                     profession_key = role_meta.get("key", target_role)
                 try:
                     # Use limit=5 to align with market_view's MARKET_VIEW_MAX_INDUSTRIES
@@ -1506,7 +1191,7 @@ class PortfolioGeneratorService:
 
                     # Fallback: try full name as key if no results (only when no override)
                     if not p2i_results and not profession_key_override:
-                        normalized_role, _ = cache.normalize_term(target_role, "profession")
+                        normalized_role, _ = cache.normalize_term(target_role, "professions")
                         alt_key = normalized_role.lower().replace(" ", "_")
                         if alt_key != profession_key:
                             p2i_results = graph_svc.get_industries(alt_key, limit=5)
@@ -1653,7 +1338,7 @@ class PortfolioGeneratorService:
             kg = get_knowledge_graph()
             prof_node_id = f"profession:{profession_key}"
 
-            # KG determines WHICH industries are relevant (taxonomy)
+            # Demand: get P→I edges for this role, sorted by weight desc
             p2i_edges = kg.get_neighbors(
                 node_id=prof_node_id,
                 edge_type=EdgeType.PROFESSION_INDUSTRY,
@@ -1667,52 +1352,45 @@ class PortfolioGeneratorService:
 
             for edge in p2i_edges:
                 ind_key = edge.dst.split(":")[1] if ":" in edge.dst else edge.dst
+                role_type = edge.attrs.get("role_type", "core") or "core"
 
+                # Map to display name; skip unmapped entries
                 display_name, _ = _map_to_vertical(ind_key, ind_key)
                 if display_name is None:
                     continue
+                # Deduplicate by display vertical name
                 if display_name in seen_verticals:
                     continue
                 seen_verticals.add(display_name)
 
-                # Real data scores each industry via HS service
+                # Competition: count I→P edges for this industry
+                i2p_edges = kg.get_neighbors(
+                    node_id=edge.dst,
+                    edge_type=EdgeType.INDUSTRY_PROFESSION,
+                )
+                competition_count = len(i2p_edges)
+
+                # SC-13 / HS-LITE: override demand classification with real job data
+                hs_demand = None
                 if hs_service is not None:
                     try:
-                        signals = hs_service.compute_market_signals(
+                        hs_demand = hs_service.compute_industry_demand(
                             target_role=display_role,
                             target_industry=display_name,
                         )
                     except Exception as hs_err:
-                        logger.debug("HS market_signals failed for %s: %s", display_name, hs_err)
-                        signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
-                else:
-                    signals = {"activity": "no_data", "job_count_90d": 0, "employer_count": None, "fill_speed": None}
+                        logger.debug("HS-LITE demand failed for %s: %s", display_name, hs_err)
 
-                activity = signals["activity"]
-                job_count_90d = signals["job_count_90d"]
-                employer_count = signals["employer_count"]
-                fill_speed = signals["fill_speed"]
-
-                opportunity_label = _opportunity_from_signals(activity, fill_speed)
-                market_hint = _compose_market_hint(
-                    activity=activity,
-                    job_count_90d=job_count_90d,
-                    employer_count=employer_count,
-                    fill_speed=fill_speed,
-                    industry_name=display_name,
-                    target_role=display_role,
-                )
-
-                items.append(MarketViewItem(
+                item = self._build_market_item(
                     industry_key=ind_key,
                     industry_name=display_name,
-                    activity=activity,
-                    job_count_90d=job_count_90d,
-                    employer_count=employer_count,
-                    fill_speed=fill_speed,
-                    opportunity_label=opportunity_label,
-                    market_hint=market_hint,
-                ))
+                    demand_weight=edge.weight,
+                    competition_count=competition_count,
+                    role_type=role_type,
+                    target_role=display_role,
+                    hs_demand=hs_demand,
+                )
+                items.append(item)
 
                 if len(items) >= MARKET_VIEW_MAX_INDUSTRIES:
                     break
@@ -1720,12 +1398,14 @@ class PortfolioGeneratorService:
             if not items:
                 return None
 
+            # Sort by opportunity quality (best opportunities first)
             items.sort(key=lambda it: OPPORTUNITY_SORT_ORDER.get(it.opportunity_label, 5))
+
             recommendation = _generate_recommendation(items, display_role)
 
             logger.info(
-                "market_view built: role=%s, industries=%d, hs_service=%s",
-                display_role, len(items), "yes" if hs_service else "no",
+                "market_view built: role=%s, industries=%d, hs_lite=%s",
+                display_role, len(items), "yes" if hs_service else "no (KG fallback)",
             )
 
             result = MarketView(
@@ -1737,8 +1417,59 @@ class PortfolioGeneratorService:
             return result
 
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+            # TD1-2: Avoid blind exception handling; market_view is best-effort.
             logger.error("Failed to build market_view: %s", e)
             return None
+
+    @staticmethod
+    def _build_market_item(
+        industry_key: str,
+        industry_name: str,
+        demand_weight: float,
+        competition_count: int,
+        role_type: str,
+        target_role: str,
+        hs_demand: Any = None,
+    ) -> MarketViewItem:
+        """Classify a single industry into a MarketViewItem.
+
+        SC-13 / HS-LITE: when hs_demand is provided, uses real job-count-based
+        demand_level and competition_hint instead of static KG thresholds.
+        Falls back to KG classification when hs_demand is None.
+        Pure function (no I/O, deterministic for same inputs).
+        """
+        # Demand level: prefer real HS-LITE data, fall back to KG edge weight
+        if hs_demand is not None and hs_demand.total_open_jobs > 0:
+            demand_level = hs_demand.demand_level
+        else:
+            demand_level = _classify_demand(demand_weight)
+
+        competition_level = _classify_competition(competition_count)
+        opportunity_label = _classify_opportunity(demand_level, competition_level, role_type)
+
+        # Market hint: prefer HS-LITE real numbers, fall back to template
+        if hs_demand is not None and hs_demand.competition_hint:
+            market_hint = hs_demand.competition_hint
+        else:
+            market_hint = _generate_market_hint(
+                label=opportunity_label,
+                role=target_role,
+                industry_name=industry_name,
+                competition_count=competition_count,
+                demand_level=demand_level,
+            )
+
+        return MarketViewItem(
+            industry_key=industry_key,
+            industry_name=industry_name,
+            demand_weight=round(demand_weight, 3),
+            demand_level=demand_level,
+            competition_count=competition_count,
+            competition_level=competition_level,
+            role_type=role_type,
+            opportunity_label=opportunity_label,
+            market_hint=market_hint,
+        )
 
     def _extract_education_key(
         self,
@@ -1814,8 +1545,6 @@ class PortfolioGeneratorService:
             summary_parts.append(f"Preferred Location: {profile_data['target_location']}")
         if profile_data.get("current_role"):
             summary_parts.append(f"Current Role: {profile_data['current_role']}")
-        if profile_data.get("years_experience"):
-            summary_parts.append(f"Years of Experience: {profile_data['years_experience']}")
 
         if profile_data.get("resume_skills"):
             skills = profile_data["resume_skills"]

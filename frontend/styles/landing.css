@@ -80,7 +80,7 @@
   font-size: 13px;
   font-weight: 500;
   background: var(--landing-cta-bg);
-  color: var(--landing-cta-text);
+  color: #fff;
   padding: 8px 20px;
   border-radius: 9999px;
   text-decoration: none;
@@ -213,7 +213,7 @@
   color: var(--landing-text-muted);
   line-height: 1.7;
   max-width: 520px;
-  margin-inline: auto;
+  margin: 0 auto;
 }
 
 .landing-eyebrow {
@@ -272,7 +272,7 @@
   padding: 14px 32px;
   border-radius: 9999px;
   background: var(--landing-cta-bg);
-  color: var(--landing-cta-text);
+  color: #fff;
   font-size: 15px;
   font-weight: 500;
   font-family: var(--landing-sans);
@@ -296,11 +296,11 @@
   font-family: var(--landing-sans);
   border: 1px solid var(--landing-border);
   text-decoration: none;
-  transition: border-color 0.2s, background-color 0.2s;
+  transition: all 0.2s;
 }
 
 .landing-btn-outline:hover {
-  border-color: var(--landing-border-hover);
+  border-color: #ccc;
   background: rgba(0, 0, 0, 0.02);
 }
 
@@ -426,9 +426,9 @@
 }
 
 .card-dot { width: 10px; height: 10px; border-radius: 50%; }
-.card-dot-r { background: var(--landing-dot-red); }
-.card-dot-y { background: var(--landing-dot-yellow); }
-.card-dot-g { background: var(--landing-dot-green); }
+.card-dot-r { background: #F87171; }
+.card-dot-y { background: #FBBF24; }
+.card-dot-g { background: #34D399; }
 
 .card-topbar-url {
   display: flex;

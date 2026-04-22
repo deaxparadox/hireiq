@@ -213,35 +213,13 @@ class BrowseService:
             logger.info(f"[{thread_id}] Explicit fields (MUST): {explicit_fields}")
 
             # ============================================================
-            # STEP 1.5: Layer 1 — produce NormalizedContext (non-breaking)
-            # ============================================================
-            normalized_context = None
-            try:
-                from services.search.normalizer import normalize as l1_normalize
-
-                normalized_context = await l1_normalize(
-                    mode="browse",
-                    raw_fields=raw_fields,
-                    user_profile=user_profile or {},
-                    explicit_fields=explicit_fields,
-                    thread_id=thread_id,
-                )
-                logger.info(
-                    f"[{thread_id}] L1 NormalizedContext: industry={normalized_context.industry.value}, "
-                    f"role={normalized_context.role.value}, pfb={normalized_context.profile_fallback_fields}"
-                )
-            except Exception as e:
-                logger.warning(f"[{thread_id}] L1 normalize() failed (non-breaking): {e}")
-
-            # ============================================================
             # STEP 2: Call UNIFIED search pipeline
             # SAME function as /chat - single source of truth
             # Profile fallback merge happens inside core_search_service
             # ============================================================
             search_input = CoreSearchInput(
                 raw_fields=raw_fields,
-                explicit_fields=explicit_fields,
-                normalized_context=normalized_context,
+                explicit_fields=explicit_fields
             )
 
             result = await execute_core_search(
@@ -426,17 +404,6 @@ class BrowseService:
                 "employees_max": c.get("employees_max"),
                 "funding_stage": c.get("funding_stage"),
                 "social_url": c.get("social_url"),
-                # HS-2: Intent scoring fields
-                "intent_grade": c.get("intent_grade"),
-                "intent_score": c.get("intent_score"),
-                "intent_signals": c.get("intent_signals"),
-                # Ranker provenance fields (TierBadge, action recs)
-                "agent_action": c.get("agent_action"),
-                "tier_c_fallback": c.get("tier_c_fallback"),
-                "is_verified": c.get("is_verified"),
-                "source": c.get("source"),
-                "origin": c.get("origin"),
-                "relevance_score": c.get("relevance_score"),
             })
 
         return transformed

@@ -47,7 +47,7 @@ export default function StepSmartPipeline() {
               <div className="match-list">
                 <div className="match-item">
                   <div className="match-left">
-                    <div className="match-icon bg-primary text-primary-foreground">M</div>
+                    <div className="match-icon" style={{ background: '#1a73e8' }}>M</div>
                     <div>
                       <div className="match-name">Miro</div>
                       <div className="match-reason">Design systems role, scaling</div>
@@ -57,7 +57,7 @@ export default function StepSmartPipeline() {
                 </div>
                 <div className="match-item">
                   <div className="match-left">
-                    <div className="match-icon bg-foreground text-primary-foreground">B</div>
+                    <div className="match-icon" style={{ background: '#111' }}>B</div>
                     <div>
                       <div className="match-name">Bunq</div>
                       <div className="match-reason">Design lead, fintech match</div>
@@ -67,7 +67,7 @@ export default function StepSmartPipeline() {
                 </div>
                 <div className="match-item">
                   <div className="match-left">
-                    <div className="match-icon bg-purple-600 text-primary-foreground">M</div>
+                    <div className="match-icon" style={{ background: '#7C3AED' }}>M</div>
                     <div>
                       <div className="match-name">MessageBird</div>
                       <div className="match-reason">B2B SaaS, senior IC</div>

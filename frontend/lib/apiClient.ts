@@ -69,10 +69,10 @@ function extractErrorMessage(body: unknown, fallback: string): string {
   if (!body) return fallback;
   if (typeof body === 'string') return body || fallback;
   if (typeof body === 'object') {
-    const obj = body as Record<string, unknown>;
-    if (typeof obj.detail === 'string') return obj.detail;
-    if (typeof obj.error === 'string') return obj.error;
-    if (typeof obj.message === 'string') return obj.message;
+    const anyBody = body as any;
+    if (typeof anyBody.detail === 'string') return anyBody.detail;
+    if (typeof anyBody.error === 'string') return anyBody.error;
+    if (typeof anyBody.message === 'string') return anyBody.message;
   }
   return fallback;
 }

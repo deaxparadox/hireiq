@@ -4,8 +4,6 @@
 
 import React, { useState } from 'react';
 import { Check, Globe, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useSettings } from '@/contexts/SettingsContext';
 import SettingsLayout from './SettingsLayout';
 
@@ -75,26 +73,25 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
     <>
       {/* Search */}
       <div className="relative mb-6 mt-6">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <input
           type="text"
           placeholder="Search languages..."
-          aria-label="Search languages"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 border border-border rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary h-auto"
+          className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-[var(--color-accent)] focus:border-[var(--color-accent)]"
         />
       </div>
 
       {/* Current Language */}
       {currentLanguage && (
-        <div className="p-4 rounded-xl border border-primary-light bg-accent">
-          <p className="text-xs text-primary font-medium mb-1">Current Language</p>
+        <div className="p-4 rounded-xl border border-[var(--color-accent-light)] bg-[var(--color-accent-subtle)]">
+          <p className="text-xs text-[var(--color-accent)] font-medium mb-1">Current Language</p>
           <div className="flex items-center gap-3">
             <span className="text-2xl">{currentLanguage.flag}</span>
             <div>
-              <p className="font-semibold text-foreground">{currentLanguage.name}</p>
-              <p className="text-sm text-muted-foreground">{currentLanguage.nativeName}</p>
+              <p className="font-semibold text-gray-900">{currentLanguage.name}</p>
+              <p className="text-sm text-gray-500">{currentLanguage.nativeName}</p>
             </div>
           </div>
         </div>
@@ -119,7 +116,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
     >
       <div className="max-w-2xl">
         {filteredLanguages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+          <div className="flex flex-col items-center justify-center py-16 text-gray-500">
             <Globe className="w-16 h-16 mb-4 opacity-30" />
             <p className="font-medium text-lg">No languages found</p>
             <p className="text-sm">Try a different search term</p>
@@ -127,34 +124,33 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ isOpen, onClose, em
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {filteredLanguages.map((lang) => (
-              <Button
+              <button
                 key={lang.code}
-                variant="outline"
                 onClick={() => handleSelectLanguage(lang.code)}
-                className={`flex items-center gap-4 p-4 rounded-xl border h-auto text-left cursor-pointer justify-start [&_svg]:size-auto ${
+                className={`flex items-center gap-4 p-4 rounded-xl border transition-all text-left cursor-pointer ${
                   settings.language === lang.code
-                    ? 'border-primary bg-accent'
-                    : 'border-border bg-card hover:border-border'
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent-subtle)]'
+                    : 'border-gray-200 bg-white hover:border-gray-300'
                 }`}
               >
                 <span className="text-2xl">{lang.flag}</span>
                 <div className="flex-1">
-                  <p className={`font-semibold ${settings.language === lang.code ? 'text-primary' : 'text-foreground'}`}>
+                  <p className={`font-semibold ${settings.language === lang.code ? 'text-[var(--color-accent)]' : 'text-gray-900'}`}>
                     {lang.name}
                   </p>
-                  <p className="text-sm text-muted-foreground">{lang.nativeName}</p>
+                  <p className="text-sm text-gray-500">{lang.nativeName}</p>
                 </div>
                 {settings.language === lang.code && (
-                  <Check className="w-5 h-5 text-primary" />
+                  <Check className="w-5 h-5 text-[var(--color-accent)]" />
                 )}
-              </Button>
+              </button>
             ))}
           </div>
         )}
 
         {/* Footer note */}
         <div className="mt-8 text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-gray-400">
             More languages coming soon
           </p>
         </div>

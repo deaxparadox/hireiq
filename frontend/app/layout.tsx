@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Figtree, Source_Serif_4, DM_Sans, Playfair_Display } from "next/font/google";
+import { Figtree, Source_Serif_4, Manrope, DM_Sans, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
 
@@ -15,6 +15,13 @@ const sourceSerif = Source_Serif_4({
   display: "swap",
   variable: "--font-serif",
   weight: ["400", "600", "700"],
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-manrope",
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const dmSans = DM_Sans({
@@ -52,7 +59,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${figtree.variable} ${sourceSerif.variable} ${dmSans.variable} ${playfairDisplay.variable}`}>
+    <html lang="en" className={`${figtree.variable} ${sourceSerif.variable} ${manrope.variable} ${dmSans.variable} ${playfairDisplay.variable}`}>
       <body className="antialiased">
         <SettingsProvider>
           <PostHogProvider>

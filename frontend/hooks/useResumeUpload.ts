@@ -39,7 +39,7 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       const fd = new FormData();
       fd.append('file', file);
 
-      const data = await apiClient<{ parsed_profile?: Record<string, unknown>; raw_cv_text?: string; raw_cv_filename?: string }>('/user/upload-resume', {
+      const data: any = await apiClient('/user/upload-resume', {
         method: 'POST',
         body: fd,
       });

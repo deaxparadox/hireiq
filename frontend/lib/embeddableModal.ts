@@ -11,7 +11,7 @@
  * Usage:
  *   const wrapperClass = getEmbeddableWrapperClass({
  *     embedInPage,
- *     embedExtra: 'overflow-hidden bg-card',
+ *     embedExtra: 'overflow-hidden bg-[var(--color-card)]',
  *   });
  */
 

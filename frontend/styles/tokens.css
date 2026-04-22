@@ -5,11 +5,8 @@
   /* Surfaces - clean white / off-white */
   --color-background: #FAFAFA;
   --color-card: #FFFFFF;
-  --color-surface: #FFFFFF;
   --color-border: #e5e5e5;
   --color-border-light: #f0f0f0;
-  --color-surface-hover: #f5f5f5;
-  --color-divider: rgba(0, 0, 0, 0.03);
 
   /* Text - always readable: dark on light */
   --color-text-primary: #1a1a1a;
@@ -34,15 +31,13 @@
   --color-success-dark: #065F46;
   --color-error: #EF4444;
   --color-error-light: #FEE2E2;
-  --color-error-dark: #DC2626;
-  --color-error-border: #FCA5A5;
   --color-warning: #F59E0B;
   --color-warning-light: #FEF3C7;
   --color-warning-dark: #92400E;
 
   /* Typography — Figtree (next/font sets --font-figtree on <html>) + system fallbacks */
-  --font-family: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-family-serif: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-family: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-serif: var(--font-serif), Georgia, "Times New Roman", serif;
   --font-size-xs: 0.75rem;    /* 12px */
   --font-size-sm: 0.875rem;   /* 14px */
   --font-size-base: 0.9375rem; /* 15px - readable body */
@@ -55,7 +50,6 @@
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 24px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.04), 0 16px 40px rgba(0, 0, 0, 0.08);
-  --shadow-inset-subtle: inset 0 1px 0 rgba(0, 0, 0, 0.04);
 
   /* Border radius tokens */
   --radius-sm: 8px;
@@ -64,7 +58,7 @@
   --radius-full: 9999px;
 
   /* Card typography */
-  --font-family-card: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-card: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
   /* Auth pages */
   --auth-bg: #FAFAFA;
@@ -97,12 +91,5 @@
   --landing-bg-blue: #F4FBFF;
   --landing-bg-warm: #F8F7F3;
   --landing-gradient-end: #F3F4F0;
-  --landing-hint-accent: #0284c7;
-  --landing-hint-bg: rgba(186, 230, 253, 0.15);
-  --landing-hint-border: #bae6fd;
-  --landing-border-hover: #cccccc;
-  --landing-dot-red: #F87171;
-  --landing-dot-yellow: #FBBF24;
-  --landing-dot-green: #34D399;
 }
 

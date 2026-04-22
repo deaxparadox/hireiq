@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useCallback, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -56,14 +56,14 @@ function AppLayout({ children }: { children: React.ReactNode }) {
     setTimeout(() => setFileUploadTrigger(null), 100);
   }, []);
 
-  const shellValue = useMemo(() => ({
+  const shellValue = {
     sessionId,
     setSessionId,
     fileUploadTrigger,
     setFileUploadTrigger,
     chatRemountKey,
     onNewChat: handleNewChat,
-  }), [sessionId, fileUploadTrigger, chatRemountKey, handleNewChat]);
+  };
 
   // Redirect /app?view=profile: authenticated -> /app/profile; else -> login with returnUrl
   useEffect(() => {
@@ -82,7 +82,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex h-screen layout-background items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="auth-spinner w-8 h-8" />
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
             Initializing...
           </p>
         </div>
@@ -102,22 +102,24 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         <AkiraOverlay />
         {isMobile && (
           <div
-            className="fixed top-0 left-0 right-0 z-40 border-b border-landing-border md:hidden flex items-center justify-between backdrop-blur-md bg-card/85"
+            className="fixed top-0 left-0 right-0 z-40 border-b md:hidden flex items-center justify-between backdrop-blur-md"
             style={{
               height: 'var(--landing-header-height)',
+              backgroundColor: 'rgba(255, 255, 255, 0.85)',
+              borderColor: 'var(--landing-border)',
               paddingLeft: 'var(--landing-pad)',
               paddingRight: 'var(--landing-pad)',
             }}
           >
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg hover:bg-border-light transition-colors"
+              className="p-2 rounded-lg hover:bg-[var(--color-border-light)] transition-colors"
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
               {mobileMenuOpen ? (
-                <X className="w-6 h-6 text-secondary-foreground" />
+                <X className="w-6 h-6 text-[var(--color-text-secondary)]" />
               ) : (
-                <Menu className="w-6 h-6 text-secondary-foreground" />
+                <Menu className="w-6 h-6 text-[var(--color-text-secondary)]" />
               )}
             </button>
             <Link href="/" className="no-underline inline-flex items-center" aria-label="Trajectry">
@@ -171,7 +173,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
 
 export default function AppLayoutWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-muted flex items-center justify-center"><div className="text-muted-foreground">Loading...</div></div>}>
+    <Suspense fallback={<div className="min-h-screen bg-gray-50 flex items-center justify-center"><div className="text-gray-500">Loading...</div></div>}>
       <AppLayout>{children}</AppLayout>
     </Suspense>
   );

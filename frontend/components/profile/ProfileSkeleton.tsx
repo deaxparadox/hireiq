@@ -15,10 +15,10 @@ export default function ProfileSkeleton() {
     <div
       aria-busy="true"
       aria-label="Loading your profile"
-      className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-card"
+      className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[var(--color-card)]"
     >
       {/* Header bar */}
-      <div className="flex items-center justify-between border-b border-border px-6 py-4">
+      <div className="flex items-center justify-between border-b border-[var(--color-border)] px-6 py-4">
         <div className="flex items-center gap-3">
           <Skeleton width="w-8" height="h-8" rounded="rounded-full" />
           <Skeleton width="w-40" height="h-5" />
@@ -27,7 +27,7 @@ export default function ProfileSkeleton() {
       </div>
 
       {/* Tabs strip */}
-      <div className="flex gap-2 border-b border-border px-6 py-3 overflow-x-auto">
+      <div className="flex gap-2 border-b border-[var(--color-border)] px-6 py-3 overflow-x-auto">
         {[1, 2, 3, 4, 5].map((i) => (
           <Skeleton key={i} width="w-24" height="h-8" rounded="rounded-full" />
         ))}
@@ -51,7 +51,7 @@ export default function ProfileSkeleton() {
           </div>
 
           {/* Section 2 */}
-          <div className="space-y-4 pt-4 border-t border-border">
+          <div className="space-y-4 pt-4 border-t border-[var(--color-border)]">
             <Skeleton width="w-40" height="h-5" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               {[1, 2, 3, 4].map((i) => (
@@ -64,7 +64,7 @@ export default function ProfileSkeleton() {
           </div>
 
           {/* Section 3 — tag cluster */}
-          <div className="space-y-3 pt-4 border-t border-border">
+          <div className="space-y-3 pt-4 border-t border-[var(--color-border)]">
             <Skeleton width="w-36" height="h-5" />
             <div className="flex flex-wrap gap-2 pt-2">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -76,7 +76,7 @@ export default function ProfileSkeleton() {
       </div>
 
       {/* Footer actions */}
-      <div className="flex items-center justify-between border-t border-border px-6 py-4">
+      <div className="flex items-center justify-between border-t border-[var(--color-border)] px-6 py-4">
         <Skeleton width="w-20" height="h-9" rounded="rounded-lg" />
         <Skeleton width="w-28" height="h-9" rounded="rounded-lg" />
       </div>

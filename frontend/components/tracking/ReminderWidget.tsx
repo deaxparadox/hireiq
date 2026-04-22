@@ -18,19 +18,9 @@ import {
   Edit2,
   AlarmClock
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
-import { ConfirmModal } from '../custom-ui/ConfirmModal';
+import { ConfirmModal } from '../ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { ReminderListSkeleton } from './TrackingSkeletons';
@@ -107,7 +97,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         url += `?company_id=${companyId}`;
       }
 
-      const data = await apiClient<{ reminders?: Reminder[] }>(url, {
+      const data: any = await apiClient(url, {
       });
 
       setReminders(data.reminders || []);
@@ -257,20 +247,20 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 opacity-70">
-          <Bell className="h-3.5 w-3.5 text-muted-foreground" />
+          <Bell className="h-3.5 w-3.5 text-gray-400" />
           <span 
-            className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card"
+            className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
           >
             Reminders
           </span>
         </div>
-        <Button
+        <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-primary text-primary-foreground rounded-full hover:bg-primary-hover shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider font-card h-auto [&_svg]:size-auto"
+          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-[var(--color-accent)] text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider font-card"
         >
           <Plus className="w-4 h-4" />
           New Reminder
-        </Button>
+        </button>
       </div>
 
       {loading ? (
@@ -279,31 +269,30 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
         <div className="text-center py-20 rounded-xl border border-red-100 bg-red-50/30">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
-          <Button
-            variant="outline"
+          <button
             onClick={fetchReminders}
-            className="mt-4 px-4 py-2 bg-card border border-red-200 text-red-600 rounded-full font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
+            className="mt-4 px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-red-50 transition-colors"
           >
             Try again
-          </Button>
+          </button>
         </div>
       ) : reminders.length === 0 ? (
-        <div className="flex flex-col items-center text-center py-24 bg-card rounded-xl border border-border shadow-sm">
-          <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
-            <Bell className="w-8 h-8 text-primary" />
+        <div className="flex flex-col items-center text-center py-24 bg-white rounded-xl border border-[var(--color-border)] shadow-sm">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--color-accent-light)] flex items-center justify-center mb-6 shadow-inner">
+            <Bell className="w-8 h-8 text-[var(--color-accent)]" />
           </div>
-          <h3 className="text-[16px] font-bold text-foreground mb-2 font-card">
+          <h3 className="text-[16px] font-bold text-[var(--color-text-primary)] mb-2 font-card">
             No reminders yet
           </h3>
-          <p className="text-sm text-muted-foreground max-w-xs leading-relaxed mb-6 font-card">
+          <p className="text-sm text-[var(--color-text-muted)] max-w-xs leading-relaxed mb-6 font-card">
             Set reminders to follow up with recruiters, prepare for interviews, and never miss a deadline.
           </p>
-          <Button
+          <button
             onClick={openCreateModal}
-            className="px-[18px] py-[9px] bg-primary cursor-pointer text-primary-foreground rounded-full hover:bg-primary-hover shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card h-auto"
+            className="px-[18px] py-[9px] bg-[var(--color-accent)] cursor-pointer text-white rounded-xl hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card"
           >
             Create Your First Reminder
-          </Button>
+          </button>
         </div>
       ) : (
         <div className="space-y-8">
@@ -342,9 +331,9 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
           {upcomingReminders.length > 0 && (
             <div>
               <div className="flex items-center gap-1.5 mb-4 opacity-70">
-                <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                <Clock className="h-3.5 w-3.5 text-gray-400" />
                 <span
-                  className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card"
+                  className="font-bold uppercase tracking-wider text-gray-500 text-[12px] font-card"
                 >
                   Upcoming ({upcomingReminders.length})
                 </span>
@@ -374,122 +363,117 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
       {/* Create/Edit Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[200] animate-fadeIn">
-          <div className="bg-card rounded-[20px] w-full max-w-md mx-4 shadow-2xl overflow-hidden animate-modalScaleIn">
-            <div className="flex items-center justify-between px-6 py-5 border-b border-border-light">
-              <h2 className="text-[18px] font-bold text-foreground font-card">
+          <div className="bg-white rounded-[20px] w-full max-w-md mx-4 shadow-2xl overflow-hidden animate-modalScaleIn">
+            <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+              <h2 className="text-[18px] font-bold text-[var(--color-text-primary)] font-card">
                 {editingReminder ? 'Edit Reminder' : 'New Reminder'}
               </h2>
-              <Button
-                variant="ghost"
-                size="icon"
+              <button
                 onClick={() => {
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="p-1.5 hover:bg-muted rounded-full h-auto w-auto [&_svg]:size-auto"
+                className="p-1.5 hover:bg-gray-100 rounded-full transition-colors"
                 aria-label="Close"
               >
-                <X className="w-5 h-5 text-muted-foreground" />
-              </Button>
+                <X className="w-5 h-5 text-gray-400" />
+              </button>
             </div>
 
             <div className="p-6 space-y-5">
               {/* Title */}
               <div>
-                <label htmlFor="reminder-title" className="block font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-2 font-card">
+                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Title *
                 </label>
-                <Input
-                  id="reminder-title"
+                <input
                   type="text"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g., Follow up with recruiter"
-                  className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
+                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm font-card"
                 />
               </div>
 
               {/* Type */}
               <div>
-                <label htmlFor="reminder-type" className="block font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-2 font-card">
+                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Type
                 </label>
-                <Select value={formType} onValueChange={(val) => setFormType(val)}>
-                  <SelectTrigger id="reminder-type" className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm bg-card font-card h-auto">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
+                <div className="relative">
+                  <select
+                    value={formType}
+                    onChange={(e) => setFormType(e.target.value)}
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm appearance-none bg-white font-card"
+                  >
                     {REMINDER_TYPES.map((type) => (
-                      <SelectItem key={type.value} value={type.value}>
+                      <option key={type.value} value={type.value}>
                         {type.label}
-                      </SelectItem>
+                      </option>
                     ))}
-                  </SelectContent>
-                </Select>
+                  </select>
+                  <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                </div>
               </div>
 
               {/* Due Date & Time */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="reminder-date" className="block font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-2 font-card">
+                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Date *
                   </label>
-                  <Input
-                    id="reminder-date"
+                  <input
                     type="date"
                     value={formDueDate}
                     onChange={(e) => setFormDueDate(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm font-card"
                   />
                 </div>
                 <div>
-                  <label htmlFor="reminder-time" className="block font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-2 font-card">
+                  <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                     Time
                   </label>
-                  <Input
-                    id="reminder-time"
+                  <input
                     type="time"
                     value={formDueTime}
                     onChange={(e) => setFormDueTime(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
+                    className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm font-card"
                   />
                 </div>
               </div>
 
               {/* Note */}
               <div>
-                <label htmlFor="reminder-note" className="block font-bold uppercase tracking-wider text-muted-foreground text-[11px] mb-2 font-card">
+                <label className="block font-bold uppercase tracking-wider text-gray-500 text-[11px] mb-2 font-card">
                   Note (optional)
                 </label>
-                <Textarea
-                  id="reminder-note"
+                <textarea
                   value={formNote}
                   onChange={(e) => setFormNote(e.target.value)}
                   placeholder="Additional details..."
                   rows={3}
-                  className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm resize-none font-card"
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent transition-all shadow-sm text-sm resize-none font-card"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 px-6 py-5 bg-muted border-t border-border-light">
-              <Button
-                variant="ghost"
+            <div className="flex items-center justify-end gap-3 px-6 py-5 bg-gray-50 border-t border-gray-100">
+              <button
                 onClick={() => {
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-muted-foreground hover:text-secondary-foreground font-card h-auto"
+                className="px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-gray-500 hover:text-gray-700 transition-colors font-card"
               >
                 Cancel
-              </Button>
-              <Button
+              </button>
+              <button
                 onClick={handleCreate}
                 disabled={!formTitle || !formDueDate || formSubmitting}
-                className="px-6 py-2.5 bg-primary text-primary-foreground rounded-full hover:bg-primary-hover shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card h-auto"
+                className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-full hover:bg-[var(--color-accent-hover)] transition-all shadow-md active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-[13px] font-bold uppercase tracking-wider font-card"
               >
                 {formSubmitting ? 'Creating...' : 'Create Reminder'}
-              </Button>
+              </button>
             </div>
           </div>
         </div>
@@ -541,38 +525,37 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
       className={`p-4 rounded-2xl border transition-all ${
         reminder.is_overdue
           ? 'border-red-200 bg-red-50/50 shadow-sm'
-          : 'border-border bg-card hover:border-accent hover:shadow-md'
+          : 'border-[var(--color-border)] bg-white hover:border-[var(--color-accent-subtle)] hover:shadow-md'
       }`}
     >
       <div className="flex items-start gap-4">
         {/* Complete Button */}
-        <Button
-          variant="ghost"
+        <button
           onClick={() => onComplete(reminder.id)}
           role="checkbox"
           aria-checked={false}
-          className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-1 transition-all hover:scale-110 p-0 h-auto w-auto ${
+          className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-1 transition-all hover:scale-110 ${
             reminder.is_overdue
               ? 'border-red-300 hover:bg-green-100 hover:border-green-500'
-              : 'border-border hover:bg-green-100 hover:border-green-500'
+              : 'border-[var(--color-border)] hover:bg-green-100 hover:border-green-500'
           }`}
           title="Mark complete"
         />
 
         {/* Content */}
         <div className="flex-1 min-w-0">
-          <p className="text-[14px] font-bold text-foreground leading-snug font-card">
+          <p className="text-[14px] font-bold text-[var(--color-text-primary)] leading-snug font-card">
             {reminder.title}
           </p>
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border-light">
+            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-gray-50 text-gray-500 border border-gray-100">
               {getReminderTypeLabel(reminder.reminder_type)}
             </span>
 
             {reminder.company_name && (
               <span
-                className="text-[11px] font-bold uppercase tracking-tight text-muted-foreground opacity-70 font-card"
+                className="text-[11px] font-bold uppercase tracking-tight text-[var(--color-text-muted)] opacity-70 font-card"
               >
                 {reminder.company_name}
               </span>
@@ -580,14 +563,14 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
           </div>
 
           {reminder.note && (
-            <p className="text-[12px] text-muted-foreground mt-1.5 line-clamp-2 leading-relaxed font-card">
+            <p className="text-[12px] text-[var(--color-text-muted)] mt-1.5 line-clamp-2 leading-relaxed font-card">
               {reminder.note}
             </p>
           )}
 
           <div className="flex items-center gap-3 mt-3">
             <p className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1.5 ${
-              reminder.is_overdue ? 'bg-red-100 text-red-700 shadow-sm' : 'bg-muted text-muted-foreground border border-border-light'
+              reminder.is_overdue ? 'bg-red-100 text-red-700 shadow-sm' : 'bg-gray-50 text-gray-500 border border-gray-100'
             }`}>
               <Calendar className="w-3.5 h-3.5" />
               {formatDueDate(reminder.due_at)}
@@ -600,15 +583,13 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
         <div className="flex items-center gap-1 self-start">
           {/* Snooze */}
           <div className="relative">
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               onClick={() => setShowSnoozeMenu(showSnoozeMenu === reminder.id ? null : reminder.id)}
-              className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-primary h-auto w-auto [&_svg]:size-auto"
+              className="p-2 hover:bg-gray-100 rounded-full text-gray-400 hover:text-[var(--color-accent)] transition-all"
               title="Snooze"
             >
               <AlarmClock className="w-4 h-4" />
-            </Button>
+            </button>
 
             {showSnoozeMenu === reminder.id && (
               <>
@@ -616,16 +597,15 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
                   className="fixed inset-0 z-10"
                   onClick={() => setShowSnoozeMenu(null)}
                 />
-                <div className="absolute right-0 mt-2 w-40 bg-card rounded-xl shadow-xl border border-border-light z-20 py-1 animate-dropdownSlideIn">
+                <div className="absolute right-0 mt-2 w-40 bg-white rounded-xl shadow-xl border border-gray-100 z-20 py-1 animate-dropdownSlideIn">
                   {SNOOZE_OPTIONS.map((option) => (
-                    <Button
+                    <button
                       key={option.hours}
-                      variant="ghost"
                       onClick={() => onSnooze(reminder.id, option.hours)}
-                      className="w-full px-4 py-2 text-left text-[13px] font-medium text-secondary-foreground hover:bg-background hover:text-primary font-card h-auto rounded-none justify-start"
+                      className="w-full px-4 py-2 text-left text-[13px] font-medium text-gray-600 hover:bg-[var(--color-background)] hover:text-[var(--color-accent)] transition-colors font-card"
                     >
                       {option.label}
-                    </Button>
+                    </button>
                   ))}
                 </div>
               </>
@@ -634,14 +614,12 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
 
           {/* More Menu */}
           <div className="relative">
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               onClick={() => setShowMoreMenu(showMoreMenu === reminder.id ? null : reminder.id)}
-              className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-secondary-foreground h-auto w-auto [&_svg]:size-auto"
+              className="p-2 hover:bg-gray-100 rounded-full text-gray-400 hover:text-gray-600 transition-all"
             >
               <MoreHorizontal className="w-4 h-4" />
-            </Button>
+            </button>
 
             {showMoreMenu === reminder.id && (
               <>
@@ -649,15 +627,14 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
                   className="fixed inset-0 z-10"
                   onClick={() => setShowMoreMenu(null)}
                 />
-                <div className="absolute right-0 mt-2 w-36 bg-card rounded-xl shadow-xl border border-border-light z-20 py-1 animate-dropdownSlideIn">
-                  <Button
-                    variant="ghost"
+                <div className="absolute right-0 mt-2 w-36 bg-white rounded-xl shadow-xl border border-gray-100 z-20 py-1 animate-dropdownSlideIn">
+                  <button
                     onClick={() => onDelete(reminder.id)}
-                    className="w-full px-4 py-2 text-left text-[13px] font-bold text-red-600 hover:bg-red-50 flex items-center gap-2 font-card h-auto rounded-none justify-start [&_svg]:size-auto"
+                    className="w-full px-4 py-2 text-left text-[13px] font-bold text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2 font-card"
                   >
                     <Trash2 className="w-4 h-4" />
                     Delete
-                  </Button>
+                  </button>
                 </div>
               </>
             )}

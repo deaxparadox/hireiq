@@ -2,39 +2,26 @@
 // Mercor-inspired resume tab with structured sections for companies to find candidates
 
 import React from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Plus,
-  Trash2,
-  FileUp,
-  CheckCircle2,
-  AlertTriangle,
-  RefreshCw,
-  Download,
-  Eye,
-  EyeOff,
-  FileText,
-  X,
-} from 'lucide-react';
+  PlusIcon,
+  TrashIcon,
+  DocumentArrowUpIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  ArrowPathIcon,
+  ArrowDownTrayIcon,
+  EyeIcon,
+  EyeSlashIcon,
+  DocumentTextIcon,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
 import { useToast } from '../ui/Toast';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { API_URL } from '@/lib/config';
-import type { ProfileFieldValue } from '@/types';
 
 // Types for resume data structures
 interface Education {
-  [key: string]: unknown;
   id: string;
   school: string;
   degree: string;
@@ -45,7 +32,6 @@ interface Education {
 }
 
 interface WorkExperience {
-  [key: string]: unknown;
   id: string;
   company: string;
   role: string;
@@ -57,8 +43,10 @@ interface WorkExperience {
 }
 
 interface ResumeTabProps {
-  profileData: Record<string, ProfileFieldValue>;
-  onFieldChange: (key: string, value: ProfileFieldValue) => void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  profileData: Record<string, any>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  onFieldChange: (key: string, value: any) => void;
   /** Sprint 3c Story 1: Bearer token for upload-resume (same as ProfileModal `userToken`) */
   userToken?: string | null;
   /** @deprecated use userToken */
@@ -131,11 +119,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       setSkillsInitialized(true);
     }
   }, [profileData.resume_skills, skillsInitialized]);
-  const asArray = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v : []);
+  const asArray = (v: unknown): any[] => (Array.isArray(v) ? v : []);
 
   // Helper to safely coerce profile data to an array.
   // DB may store these fields as plain strings instead of object arrays.
-  const safeArray = (val: unknown): Record<string, unknown>[] => {
+  const safeArray = (val: unknown): any[] => {
     if (Array.isArray(val)) return val;
     return [];
   };
@@ -144,33 +132,18 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const getEducation = (): Education[] => {
     const education = asArray(profileData.resume_education);
     // Map entries and ensure IDs exist - don't filter here so new empty entries show
-    return education.map((edu: Record<string, unknown>) => ({
-      school: String(edu.school ?? ''),
-      degree: String(edu.degree ?? ''),
-      major: String(edu.major ?? ''),
-      startYear: String(edu.startYear ?? ''),
-      endYear: String(edu.endYear ?? ''),
-      gpa: String(edu.gpa ?? ''),
-      id: (edu.id as string) || generateId(),
+    return education.map((edu: any) => ({
+      ...edu,
+      id: edu.id || generateId()
     }));
   };
   const getWorkExperience = (): WorkExperience[] => {
     const work = asArray(profileData.resume_work_experience);
-    return work.map((w: Record<string, unknown>) => ({
-      company: String(w.company ?? ''),
-      role: String(w.role ?? ''),
-      startYear: String(w.startYear ?? ''),
-      endYear: String(w.endYear ?? ''),
-      city: String(w.city ?? ''),
-      country: String(w.country ?? ''),
-      description: String(w.description ?? ''),
-      id: (w.id as string) || generateId(),
-    }));
+    return work.map((w: any) => ({ ...w, id: w.id || generateId() }));
   };
   const getQuantifiedAchievements = (): string[] => {
     const qa = profileData.quantified_achievements;
-    if (Array.isArray(qa)) return qa.map(item => String(item));
-    return typeof qa === 'string' && qa ? [qa] : [];
+    return Array.isArray(qa) ? qa : (typeof qa === 'string' && qa ? [qa] : []);
   };
 
   // Education handlers
@@ -394,8 +367,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   // Project handlers
 
   // Common input styles
-  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border border-border focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring";
-  const labelClass = "block text-sm font-medium text-secondary-foreground mb-1";
+  const inputClass = "w-full px-3 py-2 rounded-lg text-sm transition-colors duration-200 border-2 border-[var(--color-border)] focus:border-[var(--color-accent)] focus:outline-none";
+  const labelClass = "block text-sm font-medium text-[var(--color-text-secondary)] mb-1";
   const sectionClass = "mb-8";
   const sectionTitleClass = "section-header-title mb-4";
 
@@ -404,7 +377,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       {/* Header */}
       <div className="">
         <h3 className="section-header-title mb-1">Resume</h3>
-        <p className="text-sm text-secondary-foreground">This will be shown to companies to find you opportunities</p>
+        <p className="text-sm text-[var(--color-text-secondary)]">This will be shown to companies to find you opportunities</p>
       </div>
 
       {/* Contact Information */}
@@ -412,21 +385,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <h3 className="section-header-title mb-1">Contact Information</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label className={labelClass}>Full Name *</Label>
-            <Input
+            <label className={labelClass}>Full Name *</label>
+            <input
               type="text"
               className={inputClass}
-              value={String(profileData.resume_full_name || '')}
+              value={profileData.resume_full_name || ''}
               onChange={(e) => onFieldChange('resume_full_name', e.target.value)}
               placeholder="Your full name"
             />
           </div>
           <div>
-            <Label className={labelClass}>Email</Label>
-            <Input
+            <label className={labelClass}>Email</label>
+            <input
               type="email"
               className={inputClass}
-              value={String(profileData.resume_email || '')}
+              value={profileData.resume_email || ''}
               onChange={(e) => onFieldChange('resume_email', e.target.value)}
               placeholder="your@email.com"
             />
@@ -437,84 +410,80 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         {/* Sprint 3c Story 1 + Story 15 backend: CV upload → form populate → user Save (PUT) */}
         <div className={sectionClass}>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-foreground text-[length:var(--font-size-xl)]">Resume file</h3>
+            <h3 className="text-[18px] font-bold text-[#1a1a1a]">Resume file</h3>
           </div>
           
-          <p className="text-sm text-secondary-foreground mb-6">
+          <p className="text-sm text-[var(--color-text-secondary)] mb-6">
             Upload your latest resume (PDF or DOCX, max 5 MB). This helps Trajectry understand your background more accurately.
           </p>
 
           {savedResumeFilename ? (
-            <div className="mb-8 overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md border border-border-light">
+            <div className="mb-8 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_2px_12px_rgba(0,0,0,0.04)] transition-all hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)]">
               <div className="flex items-center gap-4 p-5 md:p-6">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
-                  <FileText className="h-6 w-6" />
+                  <DocumentTextIcon className="h-6 w-6" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-[15px] font-bold text-foreground truncate">
+                    <p className="text-[15px] font-bold text-[#1a1a1a] truncate">
                       {savedResumeFilename}
                     </p>
                     <span className="shrink-0 rounded-full bg-emerald-100/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
                       Current
                     </span>
                   </div>
-                  <p className="text-[13px] text-muted-foreground mt-0.5">
+                  <p className="text-[13px] text-[#757575] mt-0.5">
                     {savedRawCvLength > 0 ? 'Full document stored and parsed for matching.' : 'Document uploaded and ready.'}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
                     onClick={() => void downloadRawCv()}
                     disabled={isDownloadingRawCv}
-                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-card px-3.5 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm [&_svg]:size-auto"
+                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3.5 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 disabled:opacity-60 shadow-sm"
                   >
                     {isDownloadingRawCv ? (
-                      <RefreshCw className="h-4 w-4 animate-spin" />
+                      <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Download className="h-4 w-4" />
+                      <ArrowDownTrayIcon className="h-3.5 w-3.5" />
                     )}
                     Download PDF
-                  </Button>
+                  </button>
                 </div>
               </div>
               
-              <div className="flex items-center justify-between border-t bg-background/50 px-5 py-3 md:px-6 border-border-light">
+              <div className="flex items-center justify-between border-t border-gray-50 bg-[#fafafa]/50 px-5 py-3 md:px-6">
                 <div className="flex gap-3">
-                  <Button
+                  <button
                     type="button"
-                    variant="outline"
                     onClick={() => setShowRawCvPreview(!showRawCvPreview)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
+                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
                   >
-                    {showRawCvPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showRawCvPreview ? <EyeSlashIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
                     {showRawCvPreview ? 'Hide Preview' : 'View Document'}
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     type="button"
-                    variant="outline"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
+                    className="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
                   >
-                    <FileUp className="h-4 w-4 text-primary" />
+                    <DocumentArrowUpIcon className="h-4 w-4 text-[var(--color-accent)]" />
                     Upload New
-                  </Button>
-                  <Button
+                  </button>
+                  <button
                     type="button"
-                    variant="outline"
                     onClick={() => void downloadRawCv()}
-                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
+                    className="sm:hidden inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-[13px] font-bold text-[#444444] transition-all hover:bg-gray-50 active:scale-95 shadow-sm"
                   >
-                    <Download className="h-4 w-4" />
+                    <ArrowDownTrayIcon className="h-4 w-4" />
                     Download
-                  </Button>
+                  </button>
                 </div>
                 
                 {uploadStatus === 'uploading' && (
-                  <div className="flex items-center gap-2 text-[12px] font-medium text-primary">
-                    <RefreshCw className="h-4 w-4 animate-spin" />
+                  <div className="flex items-center gap-2 text-[12px] font-medium text-[var(--color-accent)]">
+                    <ArrowPathIcon className="h-3.5 w-3.5 animate-spin" />
                     Processing new file...
                   </div>
                 )}
@@ -535,53 +504,52 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               onDrop={onDropZone}
               className={`border-2 border-dashed rounded-2xl p-10 text-center transition-all duration-300 ${
                 uploadStatus === 'error'
-                  ? 'border-destructive-light bg-red-50/30'
-                  : 'border-border hover:border-primary hover:bg-accent'
+                  ? 'border-red-200 bg-red-50/30'
+                  : 'border-gray-200 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-subtle)]'
               } group`}
             >
               <div className="mb-4 flex justify-center">
-                <div className="rounded-2xl p-4 transition-colors group-hover:bg-card group-hover:shadow-sm bg-background">
+                <div className="rounded-2xl bg-gray-50 p-4 transition-colors group-hover:bg-white group-hover:shadow-sm">
                   {uploadStatus === 'uploading' ? (
-                    <RefreshCw className="h-8 w-8 animate-spin text-primary" />
+                    <ArrowPathIcon className="h-8 w-8 animate-spin text-[var(--color-accent)]" />
                   ) : (
-                    <FileUp className="h-8 w-8 transition-colors group-hover:text-primary text-muted-foreground" />
+                    <DocumentArrowUpIcon className="h-8 w-8 text-gray-400 transition-colors group-hover:text-[var(--color-accent)]" />
                   )}
                 </div>
               </div>
               
               {uploadStatus === 'uploading' ? (
                 <div>
-                  <p className="text-[15px] font-bold text-foreground">Parsing your CV…</p>
-                  <p className="text-[13px] text-muted-foreground mt-1">This usually takes a few seconds</p>
+                  <p className="text-[15px] font-bold text-[#1a1a1a]">Parsing your CV…</p>
+                  <p className="text-[13px] text-[#757575] mt-1">This usually takes a few seconds</p>
                 </div>
               ) : uploadStatus === 'error' ? (
                 <div>
                   <p className="text-[15px] font-bold text-red-600">Could not parse this file</p>
-                  <p className="text-[13px] text-muted-foreground mt-1 mb-4">{uploadMessage}</p>
-                  <Button
+                  <p className="text-[13px] text-[#757575] mt-1 mb-4">{uploadMessage}</p>
+                  <button
                     type="button"
-                    variant="link"
                     onClick={() => resetCvUploadUi()}
-                    className="text-sm font-bold text-primary hover:underline h-auto p-0"
+                    className="text-sm font-bold text-[var(--color-accent)] hover:underline"
                   >
                     Try again
-                  </Button>
+                  </button>
                 </div>
               ) : (
                 <div>
-                  <p className="text-[15px] font-bold text-foreground">
+                  <p className="text-[15px] font-bold text-[#1a1a1a]">
                     Drag and drop your resume here, or choose a file
                   </p>
-                  <p className="text-[13px] text-muted-foreground mt-1 mb-6">
+                  <p className="text-[13px] text-[#757575] mt-1 mb-6">
                     Support for PDF and DOCX files up to 5MB
                   </p>
-                  <Button
+                  <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-md hover:bg-primary-hover h-auto"
+                    className="inline-flex items-center justify-center px-6 py-2.5 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold shadow-md hover:bg-[var(--color-accent-hover)] transition-all"
                   >
                     Choose file
-                  </Button>
+                  </button>
                 </div>
               )}
             </div>
@@ -604,19 +572,19 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
 
           {/* Document Preview (only shown if toggled) */}
           {showRawCvPreview && profileData.raw_cv_text && (
-            <div className="mt-6 overflow-hidden rounded-2xl bg-card shadow-md animate-in fade-in slide-in-from-top-2 duration-300 border border-border-light">
-              <div className="flex items-center justify-between border-b bg-background/50 px-5 py-3 border-border-light">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <FileText className="h-4 w-4" />
+            <div className="mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-[0_4px_24px_rgba(0,0,0,0.06)] animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="flex items-center justify-between border-b border-gray-50 bg-[#fafafa]/50 px-5 py-3">
+                <div className="flex items-center gap-2 text-gray-500">
+                  <DocumentTextIcon className="h-4 w-4" />
                   <span className="text-[11px] font-bold uppercase tracking-wider">Document Reader</span>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setShowRawCvPreview(false)} className="hover:opacity-80 text-muted-foreground h-auto w-auto p-1 [&_svg]:size-auto">
-                  <X className="h-4 w-4" />
-                </Button>
+                <button onClick={() => setShowRawCvPreview(false)} className="text-gray-400 hover:text-gray-600">
+                  <XMarkIcon className="h-4 w-4" />
+                </button>
               </div>
               <div className="relative max-h-[500px] overflow-y-auto p-8 md:p-10">
-                <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-foreground whitespace-pre-wrap">
-                  {typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text : ''}
+                <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-[#1a1a1a] whitespace-pre-wrap">
+                  {profileData.raw_cv_text}
                 </div>
               </div>
             </div>
@@ -627,14 +595,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>Current Role</h3>
         <div>
-          <Label className={labelClass}>
+          <label className={labelClass}>
             Current Job Title
-            <span className="text-muted-foreground text-xs ml-2">(Your current or most recent position)</span>
-          </Label>
-          <Input
+            <span className="text-[var(--color-text-muted)] text-xs ml-2">(Your current or most recent position)</span>
+          </label>
+          <input
             type="text"
             className={inputClass}
-            value={String(profileData.current_role || '')}
+            value={profileData.current_role || ''}
             onChange={(e) => onFieldChange('current_role', e.target.value)}
             placeholder="e.g., Senior Software Engineer"
           />
@@ -646,25 +614,23 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <h3 className={sectionTitleClass}>Education</h3>
         <div className="space-y-4">
           {getEducation().map((edu) => (
-            <div key={edu.id} className="bg-background rounded-lg p-4 border border-border">
+            <div key={edu.id} className="bg-[var(--color-background)] rounded-lg p-4 border border-[var(--color-border)]">
               <div className="flex justify-between items-start mb-4">
-                <div className="text-sm font-medium text-secondary-foreground">
+                <div className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {edu.degree && edu.school ? `${edu.degree} from ${edu.school}` : 'New Education'}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <button
                   onClick={() => removeEducation(edu.id)}
-                  className="text-destructive hover:text-destructive p-1 h-auto w-auto [&_svg]:size-auto"
+                  className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
                   title="Remove"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                  <TrashIcon className="w-4 h-4" />
+                </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <Label className={labelClass}>School</Label>
-                  <Input
+                  <label className={labelClass}>School</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={edu.school}
@@ -673,54 +639,52 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <Label className={labelClass}>Degree</Label>
-                  <Select value={edu.degree || undefined} onValueChange={(val) => updateEducation(edu.id, 'degree', val)}>
-                    <SelectTrigger className={inputClass}>
-                      <SelectValue placeholder="Select degree" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="High School">High School</SelectItem>
-                      <SelectItem value="Associate">Associate</SelectItem>
-                      <SelectItem value="Bachelor of Arts">Bachelor of Arts</SelectItem>
-                      <SelectItem value="Bachelor of Science">Bachelor of Science</SelectItem>
-                      <SelectItem value="Bachelor of Engineering">Bachelor of Engineering</SelectItem>
-                      <SelectItem value="Master of Arts">Master of Arts</SelectItem>
-                      <SelectItem value="Master of Science">Master of Science</SelectItem>
-                      <SelectItem value="Master of Business Administration">Master of Business Administration</SelectItem>
-                      <SelectItem value="Doctor of Philosophy">Doctor of Philosophy</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <label className={labelClass}>Degree</label>
+                  <select
+                    className={inputClass}
+                    value={edu.degree}
+                    onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
+                  >
+                    <option value="">Select degree</option>
+                    <option value="High School">High School</option>
+                    <option value="Associate">Associate</option>
+                    <option value="Bachelor of Arts">Bachelor of Arts</option>
+                    <option value="Bachelor of Science">Bachelor of Science</option>
+                    <option value="Bachelor of Engineering">Bachelor of Engineering</option>
+                    <option value="Master of Arts">Master of Arts</option>
+                    <option value="Master of Science">Master of Science</option>
+                    <option value="Master of Business Administration">Master of Business Administration</option>
+                    <option value="Doctor of Philosophy">Doctor of Philosophy</option>
+                    <option value="Other">Other</option>
+                  </select>
                 </div>
                 <div>
-                  <Label className={labelClass}>Start Year</Label>
-                  <Select value={edu.startYear || undefined} onValueChange={(val) => updateEducation(edu.id, 'startYear', val)}>
-                    <SelectTrigger className={inputClass}>
-                      <SelectValue placeholder="Select year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {yearOptions.filter(y => y !== 'Present' && y !== 'Select year').map(year => (
-                        <SelectItem key={year} value={year}>{year}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <label className={labelClass}>Start Year</label>
+                  <select
+                    className={inputClass}
+                    value={edu.startYear}
+                    onChange={(e) => updateEducation(edu.id, 'startYear', e.target.value)}
+                  >
+                    {yearOptions.filter(y => y !== 'Present').map(year => (
+                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <Label className={labelClass}>End Year</Label>
-                  <Select value={edu.endYear || undefined} onValueChange={(val) => updateEducation(edu.id, 'endYear', val)}>
-                    <SelectTrigger className={inputClass}>
-                      <SelectValue placeholder="Select year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {yearOptions.filter(y => y !== 'Select year').map(year => (
-                        <SelectItem key={year} value={year}>{year}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <label className={labelClass}>End Year</label>
+                  <select
+                    className={inputClass}
+                    value={edu.endYear}
+                    onChange={(e) => updateEducation(edu.id, 'endYear', e.target.value)}
+                  >
+                    {yearOptions.map(year => (
+                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <Label className={labelClass}>Major</Label>
-                  <Input
+                  <label className={labelClass}>Major</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={edu.major}
@@ -729,8 +693,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <Label className={labelClass}>GPA</Label>
-                  <Input
+                  <label className={labelClass}>GPA</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={edu.gpa}
@@ -741,14 +705,13 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
             </div>
           ))}
-          <Button
-            variant="ghost"
+          <button
             onClick={addEducation}
-            className="flex items-center gap-2 text-primary hover:text-primary-hover hover:bg-transparent font-medium text-sm h-auto p-0 [&_svg]:size-auto"
+            className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
-            <Plus className="w-4 h-4" />
+            <PlusIcon className="w-4 h-4" />
             Add Education
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -757,25 +720,23 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <h3 className={sectionTitleClass}>Work Experience</h3>
         <div className="space-y-4">
           {getWorkExperience().map((work) => (
-            <div key={work.id} className="bg-background rounded-lg p-4 border border-border">
+            <div key={work.id} className="bg-[var(--color-background)] rounded-lg p-4 border border-[var(--color-border)]">
               <div className="flex justify-between items-start mb-4">
-                <div className="text-sm font-medium text-secondary-foreground">
+                <div className="text-sm font-medium text-[var(--color-text-secondary)]">
                   {work.role && work.company ? `${work.role} at ${work.company}` : 'New Experience'}
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
+                <button
                   onClick={() => removeWorkExperience(work.id)}
-                  className="text-destructive hover:text-destructive p-1 h-auto w-auto [&_svg]:size-auto"
+                  className="text-[var(--color-error)] hover:text-[var(--color-error)] p-1"
                   title="Remove"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
+                  <TrashIcon className="w-4 h-4" />
+                </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
-                  <Label className={labelClass}>Company</Label>
-                  <Input
+                  <label className={labelClass}>Company</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={work.company}
@@ -784,8 +745,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <Label className={labelClass}>Role</Label>
-                  <Input
+                  <label className={labelClass}>Role</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={work.role}
@@ -794,34 +755,32 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <Label className={labelClass}>Start Year</Label>
-                  <Select value={work.startYear || undefined} onValueChange={(val) => updateWorkExperience(work.id, 'startYear', val)}>
-                    <SelectTrigger className={inputClass}>
-                      <SelectValue placeholder="Select year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {yearOptions.filter(y => y !== 'Present' && y !== 'Select year').map(year => (
-                        <SelectItem key={year} value={year}>{year}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <label className={labelClass}>Start Year</label>
+                  <select
+                    className={inputClass}
+                    value={work.startYear}
+                    onChange={(e) => updateWorkExperience(work.id, 'startYear', e.target.value)}
+                  >
+                    {yearOptions.filter(y => y !== 'Present').map(year => (
+                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <Label className={labelClass}>End Year</Label>
-                  <Select value={work.endYear || undefined} onValueChange={(val) => updateWorkExperience(work.id, 'endYear', val)}>
-                    <SelectTrigger className={inputClass}>
-                      <SelectValue placeholder="Select year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {yearOptions.filter(y => y !== 'Select year').map(year => (
-                        <SelectItem key={year} value={year}>{year}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <label className={labelClass}>End Year</label>
+                  <select
+                    className={inputClass}
+                    value={work.endYear}
+                    onChange={(e) => updateWorkExperience(work.id, 'endYear', e.target.value)}
+                  >
+                    {yearOptions.map(year => (
+                      <option key={year} value={year === 'Select year' ? '' : year}>{year}</option>
+                    ))}
+                  </select>
                 </div>
                 <div>
-                  <Label className={labelClass}>City</Label>
-                  <Input
+                  <label className={labelClass}>City</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={work.city}
@@ -830,8 +789,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div>
-                  <Label className={labelClass}>Country</Label>
-                  <Input
+                  <label className={labelClass}>Country</label>
+                  <input
                     type="text"
                     className={inputClass}
                     value={work.country}
@@ -840,8 +799,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <Label className={labelClass}>Description</Label>
-                  <Textarea
+                  <label className={labelClass}>Description</label>
+                  <textarea
                     className={`${inputClass} min-h-[100px] resize-y`}
                     value={work.description}
                     onChange={(e) => updateWorkExperience(work.id, 'description', e.target.value)}
@@ -851,50 +810,46 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               </div>
             </div>
           ))}
-          <Button
-            variant="ghost"
+          <button
             onClick={addWorkExperience}
-            className="flex items-center gap-2 text-primary hover:text-primary-hover hover:bg-transparent font-medium text-sm h-auto p-0 [&_svg]:size-auto"
+            className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
-            <Plus className="w-4 h-4" />
+            <PlusIcon className="w-4 h-4" />
             Add Work Experience
-          </Button>
+          </button>
         </div>
       </div>
 
       {/* Quantified achievements */}
       <div className={sectionClass}>
         <h3 className={sectionTitleClass}>Quantified achievements</h3>
-        <p className="text-sm text-secondary-foreground mb-3">e.g. &quot;17% YoY revenue increase&quot;, &quot;scaled to 2M users&quot;</p>
+        <p className="text-sm text-[var(--color-text-secondary)] mb-3">e.g. &quot;17% YoY revenue increase&quot;, &quot;scaled to 2M users&quot;</p>
         <div className="space-y-3">
           {getQuantifiedAchievements().map((item, index) => (
             <div key={index} className="flex items-center gap-2">
-              <Input
+              <input
                 type="text"
                 className={`${inputClass} flex-1`}
                 value={item}
                 onChange={(e) => updateQuantifiedAchievement(index, e.target.value)}
                 placeholder="Achievement with numbers or impact"
               />
-              <Button
-                variant="ghost"
-                size="icon"
+              <button
                 onClick={() => removeQuantifiedAchievement(index)}
-                className="text-destructive hover:text-destructive p-2 h-auto w-auto [&_svg]:size-auto"
+                className="text-[var(--color-error)] hover:text-[var(--color-error)] p-2"
                 title="Remove"
               >
-                <Trash2 className="w-4 h-4" />
-              </Button>
+                <TrashIcon className="w-4 h-4" />
+              </button>
             </div>
           ))}
-          <Button
-            variant="ghost"
+          <button
             onClick={addQuantifiedAchievement}
-            className="flex items-center gap-2 text-primary hover:text-primary-hover hover:bg-transparent font-medium text-sm h-auto p-0 [&_svg]:size-auto"
+            className="flex items-center gap-2 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] font-medium text-sm"
           >
-            <Plus className="w-4 h-4" />
+            <PlusIcon className="w-4 h-4" />
             Add achievement
-          </Button>
+          </button>
         </div>
       </div>
 
@@ -909,8 +864,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           )}
         </div>
         <div>
-          <Label className={labelClass}>Enter skills separated by commas</Label>
-          <Input
+          <label className={labelClass}>Enter skills separated by commas</label>
+          <input
             type="text"
             className={inputClass}
             value={skillsInput}
@@ -923,7 +878,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
               {getSkillsArray().map((skill, index) => (
                 <span
                   key={index}
-                  className="px-3 py-1 bg-primary-light text-primary rounded-full text-sm font-medium"
+                  className="px-3 py-1 bg-[var(--color-accent-light)] text-[var(--color-accent)] rounded-full text-sm font-medium"
                 >
                   {skill}
                 </span>

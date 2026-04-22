@@ -20,16 +20,16 @@ export default function HeroSection({ isAuthenticated }: { isAuthenticated: bool
         <h1 className="landing-h1-hero">
           Never apply to a random job again
         </h1>
-        <p className="landing-body-center mb-10">
+        <p className="landing-body-center mb-11">
           Trajectry is an AI agent that understands you and the labor market.
           It will target the right-fit companies and the people who can hire you.
         </p>
         <div className="flex gap-3.5 justify-center flex-wrap">
-          <Link href="/app/chat" className="landing-btn-outline">
+          <Link href="/app" className="landing-btn-outline">
             Explore Matches
           </Link>
           <Link
-            href={isAuthenticated ? '/app/matches' : '/auth/signup'}
+            href={isAuthenticated ? '/app' : '/auth/signup'}
             className="landing-btn-primary"
           >
             Personalise My Path

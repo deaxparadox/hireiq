@@ -2,19 +2,17 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  FileText,
-  BadgeCheck,
-  Sparkles,
-  RefreshCw,
-  GraduationCap,
-  TrendingUp,
-  Lightbulb,
-  BarChart3,
-  Zap,
-  UserCircle,
-} from 'lucide-react';
-import CareerIntelligenceGrid from './CareerIntelligenceGrid';
-import { Button } from '@/components/ui/button';
+  DocumentTextIcon,
+  CheckBadgeIcon,
+  SparklesIcon,
+  ArrowPathIcon,
+  AcademicCapIcon,
+  ArrowTrendingUpIcon,
+  LightBulbIcon,
+  ChartBarIcon,
+  BoltIcon,
+  UserCircleIcon,
+} from '@heroicons/react/24/outline';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
@@ -84,47 +82,6 @@ interface SkillPlan {
   external_sources?: string[] | null;
 }
 
-export interface TransferableStrength {
-  skill: string;
-  category: string | null;
-  weight: number;
-  verified: boolean;
-}
-
-export interface CriticalGap {
-  skill: string;
-  weight: number;
-  why_it_matters: string;
-  suggested_providers: string[];
-}
-
-export interface ProofGap {
-  skill: string;
-  weight: number;
-  adjacent_skill: string;
-  evidence_hint: string;
-}
-
-export interface NextMove {
-  timeframe: string;
-  action_type: string;
-  action: string;
-  target_skill: string;
-}
-
-export interface CareerIntelligence {
-  target_role: string;
-  current_role: string | null;
-  readiness_pct: number;
-  readiness_label: string;
-  transition_type: string | null;
-  has_assessment: boolean;
-  transferable_strengths: TransferableStrength[];
-  critical_gaps: CriticalGap[];
-  proof_gaps: ProofGap[];
-  next_moves: NextMove[];
-}
-
 interface IndustryFit {
   industry: string;
   reason: string;
@@ -141,10 +98,11 @@ interface TransferableIndustries {
 
 interface MarketViewItem {
   industry_name: string;
-  activity: string;
-  job_count_90d: number;
-  employer_count: number | null;
-  fill_speed: string | null;
+  demand_weight: number;
+  demand_level: string;
+  competition_count: number;
+  competition_level: string;
+  role_type: string;
   opportunity_label: string;
   market_hint: string;
 }
@@ -167,7 +125,6 @@ interface PersonaSummaryResponse {
   interview_profile: InterviewProfile | null;
   interview_profile_hints?: InterviewProfileHint[] | null;
   skill_plan: SkillPlan | null;
-  career_intelligence: CareerIntelligence | null;
   transferable_industries: TransferableIndustries | null;
   market_view?: MarketView | null;
   metadata: PersonaMetadata;
@@ -190,7 +147,6 @@ const OPPORTUNITY_STYLE: Record<string, { dot: string; bg: string; border: strin
   hot_crowded:  { dot: "bg-red-500",    bg: "bg-red-50",    border: "border-red-200",   text: "text-red-800" },
   competitive:  { dot: "bg-amber-500",  bg: "bg-amber-50",  border: "border-amber-200", text: "text-amber-800" },
   tough:        { dot: "bg-gray-400",   bg: "bg-gray-50",   border: "border-gray-200",  text: "text-gray-700" },
-  no_data:      { dot: "bg-gray-300",   bg: "bg-gray-50",   border: "border-gray-200",  text: "text-gray-500" },
 };
 
 const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
@@ -200,7 +156,6 @@ const OPPORTUNITY_LABEL_DISPLAY: Record<string, string> = {
   hot_crowded: "Hot & crowded",
   competitive: "Competitive",
   tough: "Tough market",
-  no_data: "No data",
 };
 
 /** Sprint 3c Story 4 — compact badge copy for experience_level_tag */
@@ -224,12 +179,12 @@ const PROFILE_FIELDS = [
 ];
 
 interface PortfolioRendererProps {
-  profileData: Record<string, unknown>;
+  profileData: Record<string, any>;
   sessionId?: string;
   userToken?: string;
   onError?: (error: string) => void;
   manualTrigger?: boolean;
-  onCacheClear?: React.MutableRefObject<{ clearCache?: () => void }>;
+  onCacheClear?: () => void;
   onSearchIndustry?: (industry: string) => void;
 }
 
@@ -247,8 +202,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [lastProfileHash, setLastProfileHash] = useState<string>('');
   const [hasTriggered, setHasTriggered] = useState(false);
+  const [showAllGaps, setShowAllGaps] = useState(false);
 
-  const generateProfileHash = (profile: Record<string, unknown>) => {
+  const generateProfileHash = (profile: Record<string, any>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
     return btoa(encodeURIComponent(profileString)).slice(0, 16);
   };
@@ -336,9 +292,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       setLastProfileHash(currentProfileHash);
       saveToCache(data, currentProfileHash);
       trackEvent('portfolio_generated');
-    } catch (err: unknown) {
+    } catch (err: any) {
       debugError('Persona generation failed:', err);
-      const errorMsg = err instanceof ApiError ? err.message : (err instanceof Error ? err.message : 'Failed to generate persona');
+      const errorMsg = err instanceof ApiError ? err.message : err.message || 'Failed to generate persona';
       setError(errorMsg);
       if (onError) onError(errorMsg);
     } finally {
@@ -365,10 +321,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       return value && value !== '' && (!Array.isArray(value) || value.length > 0);
     }).length;
 
-    const currentHash = generateProfileHash(profileData);
-    const profileChanged = hasTriggered && personaData && lastProfileHash !== currentHash;
-
-    if (filledFields >= 5 && (!hasTriggered || !personaData || profileChanged)) {
+    if (filledFields >= 5 && (!hasTriggered || !personaData)) {
       generatePortfolio(false);
     } else if (filledFields < 5 && personaData) {
       setPersonaData(null);
@@ -379,7 +332,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // Expose clearCache
   useEffect(() => {
     if (onCacheClear) {
-      onCacheClear.current.clearCache = clearCache;
+      (onCacheClear as any).clearCache = clearCache;
     }
   }, [onCacheClear]);
 
@@ -387,6 +340,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     setPersonaData(null);
     setError(null);
     setLastProfileHash('');
+    setShowAllGaps(false);
     generatePortfolio(true);
   };
 
@@ -429,11 +383,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="flex items-start gap-3 min-w-0">
         {icon}
         <div className="min-w-0">
-          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-foreground leading-tight">
+          <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-[var(--color-text-primary)] leading-tight">
             {title}
           </h3>
           {subtitle && (
-            <p className="mt-1 text-[12.5px] sm:text-[13px] text-secondary-foreground leading-snug">
+            <p className="mt-1 text-[12.5px] sm:text-[13px] text-[var(--color-text-secondary)] leading-snug">
               {subtitle}
             </p>
           )}
@@ -454,9 +408,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     return (
       <div className="portfolio-error">
         <p className="portfolio-error-text">Error: {error}</p>
-        <Button onClick={handleRetry} className="portfolio-error-retry h-auto">
+        <button onClick={handleRetry} className="portfolio-error-retry">
           Try Again
-        </Button>
+        </button>
       </div>
     );
   }
@@ -468,7 +422,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="portfolio-empty">
         <div className="mb-4">
           <IconBadge tone="slate">
-            <FileText />
+            <DocumentTextIcon />
           </IconBadge>
         </div>
         <h2 className="portfolio-empty-title">Complete your profile to generate your persona</h2>
@@ -487,19 +441,19 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="portfolio-empty">
         <div className="mb-4">
           <IconBadge tone="violet">
-            <Zap />
+            <BoltIcon />
           </IconBadge>
         </div>
         <h2 className="portfolio-empty-title">Generate your career persona</h2>
         <p className="portfolio-empty-text">
           You’ve filled <strong>{filledFieldCount} fields</strong> — ready to create a polished summary.
         </p>
-        <Button
+        <button
           onClick={() => generatePortfolio(false)}
-          className="portfolio-generate-btn mt-5 bg-primary hover:bg-primary-hover !text-white px-6 py-3 rounded-xl cursor-pointer text-[15px] font-semibold transition-colors shadow-sm hover:shadow-md active:scale-[0.99] h-auto"
+          className="portfolio-generate-btn mt-5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] !text-white px-6 py-3 rounded-xl cursor-pointer text-[15px] font-semibold transition-colors shadow-sm hover:shadow-md active:scale-[0.99]"
         >
           Generate My Persona
-        </Button>
+        </button>
       </div>
     );
   }
@@ -511,12 +465,12 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="space-y-4">
         <PersonaSkeleton />
         <div className="text-center">
-          <Button
+          <button
             onClick={handleRetry}
-            className="portfolio-error-retry bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors h-auto"
+            className="portfolio-error-retry bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors"
           >
             Click here if it&apos;s taking too long
-          </Button>
+          </button>
         </div>
       </div>
     );
@@ -528,24 +482,27 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   // SUCCESS STATE — 3-block persona layout
   // ═══════════════════════════════════════════════════════════════════════
 
-  const { persona, interview_profile, career_intelligence, transferable_industries, market_view, metadata } = personaData;
+  const { persona, interview_profile, skill_plan, transferable_industries, market_view, metadata } = personaData;
 
+  const visibleGaps = skill_plan
+    ? (showAllGaps ? skill_plan.hard_skill_gaps : skill_plan.hard_skill_gaps.slice(0, 3))
+    : [];
 
   return (
     <div className="portfolio-container">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left column */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-2xl border border-[var(--color-border)] bg-[linear-gradient(180deg,rgba(37,137,201,0.08),rgba(255,255,255,0))] p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-foreground leading-tight">
+                  <h2 className="text-[18px] sm:text-[20px] font-semibold tracking-tight text-[var(--color-text-primary)] leading-tight">
                     {persona.headline}
                   </h2>
                   {persona.experience_level_tag && (
                     <span
-                      className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-card/70 text-primary border-border"
+                      className="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full border bg-white/70 text-[var(--color-accent)] border-[var(--color-border)]"
                       title={persona.experience_level || undefined}
                     >
                       {EXPERIENCE_TAG_BADGE[persona.experience_level_tag] || persona.experience_level_tag.replace(/_/g, ' ')}
@@ -553,29 +510,29 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                   )}
                 </div>
                 {persona.skills_identity && (
-                  <p className="mt-2 text-[13px] italic text-secondary-foreground border-l-2 border-primary pl-3">
+                  <p className="mt-2 text-[13px] italic text-[var(--color-text-secondary)] border-l-2 border-[var(--color-accent)] pl-3">
                     {persona.skills_identity}
                   </p>
                 )}
               </div>
 
-              <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                <span className="inline-flex items-center gap-1 rounded-full bg-card/70 border border-border px-2.5 py-1">
-                  <Sparkles className="h-4 w-4" />
+              <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-[var(--color-border)] px-2.5 py-1">
+                  <SparklesIcon className="h-4 w-4" />
                   {metadata.generation_time_ms ? `${Math.round(metadata.generation_time_ms / 1000)}s` : 'Generated'}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-card/70 border border-border px-2.5 py-1">
-                  <FileText className="h-4 w-4" />
-                  <span className="font-semibold text-secondary-foreground">{filledFieldCount}</span>/{PROFILE_FIELDS.length}
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/70 border border-[var(--color-border)] px-2.5 py-1">
+                  <DocumentTextIcon className="h-4 w-4" />
+                  <span className="font-semibold text-[var(--color-text-secondary)]">{filledFieldCount}</span>/{PROFILE_FIELDS.length}
                 </span>
               </div>
             </div>
 
-            <p className="mt-4 text-[14.5px] text-secondary-foreground leading-relaxed">{persona.pitch}</p>
+            <p className="mt-4 text-[14.5px] text-[var(--color-text-secondary)] leading-relaxed">{persona.pitch}</p>
 
             {persona.ai_verified && (
               <div className="mt-4 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] font-semibold text-emerald-800">
-                <BadgeCheck className="w-5 h-5 text-emerald-600" />
+                <CheckBadgeIcon className="w-5 h-5 text-emerald-600" />
                 <span>
                   Verified via AI Interview
                   {persona.credibility_score !== null ? (
@@ -586,11 +543,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             )}
           </div>
 
-          <div className="bg-surface rounded-2xl p-6 border border-border">
+          <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)]">
             <SectionHeader
               icon={
-                <IconBadge tone="slate">
-                  <UserCircle />
+                <IconBadge tone="blue">
+                  <UserCircleIcon />
                 </IconBadge>
               }
               title="Interview profile"
@@ -600,7 +557,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             {interview_profile ? (
               <div className="space-y-4">
                 {interview_profile.summary && (
-                  <p className="text-[13.5px] text-secondary-foreground pb-3 border-b border-border leading-relaxed">
+                  <p className="text-[13.5px] text-[var(--color-text-secondary)] pb-3 border-b border-[var(--color-border)] leading-relaxed">
                     {interview_profile.summary}
                   </p>
                 )}
@@ -635,7 +592,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                       </span>
                     </div>
                     <div className="mt-3 flex items-start gap-2 rounded-lg bg-amber-100/80 p-3">
-                      <Lightbulb className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" aria-hidden />
+                      <LightBulbIcon className="w-4 h-4 text-amber-700 mt-0.5 shrink-0" aria-hidden />
                       <p className="text-[12px] text-amber-900 leading-relaxed">{interview_profile.growth_edge.tip}</p>
                     </div>
                   </div>
@@ -643,22 +600,20 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="rounded-xl border border-border bg-surface-hover p-4">
-                  <p className="text-[13px] text-secondary-foreground leading-relaxed">
-                    {persona.ai_verified
-                      ? "Your AI interview scores are building — do another voice chat with Akira to unlock detailed strengths and growth insights."
-                      : "You haven\u0027t completed an AI interview yet. Do a quick voice chat with Akira to unlock strengths, one growth edge, and recruiter-oriented notes."}
+                <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-hover,#f5f5f5)] p-4">
+                  <p className="text-[13px] text-[var(--color-text-secondary)] leading-relaxed">
+                    You haven&apos;t completed an AI interview yet. Do a quick voice chat with Akira to unlock strengths, one growth edge, and recruiter-oriented notes.
                   </p>
                 </div>
 
                 {personaData.interview_profile_hints && personaData.interview_profile_hints.length > 0 && (
                   <div>
-                    <p className="text-[12px] font-semibold text-muted-foreground uppercase tracking-wide mb-2">
-                      Tips{career_intelligence?.target_role ? ` for ${career_intelligence.target_role}` : ''}:
+                    <p className="text-[12px] font-semibold text-[var(--color-text-muted)] uppercase tracking-wide mb-2">
+                      Tips{skill_plan?.target_role ? ` for ${skill_plan.target_role}` : ''}:
                     </p>
                     <ul className="space-y-2">
                       {personaData.interview_profile_hints.map((hint, i) => (
-                        <li key={i} className="flex items-start gap-2 text-[13px] text-secondary-foreground">
+                        <li key={i} className="flex items-start gap-2 text-[13px] text-[var(--color-text-secondary)]">
                           <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" aria-hidden />
                           <span className="leading-relaxed">{hint.tip}</span>
                         </li>
@@ -672,38 +627,113 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         </div>
 
         {/* Right column */}
-        <div className="lg:col-span-5">
-          <div className="bg-surface rounded-2xl p-6 border border-border">
+        <div className="lg:col-span-5 space-y-6">
+          <div className="bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)]">
             <SectionHeader
               icon={
-                <IconBadge tone="slate">
-                  <TrendingUp />
+                <IconBadge tone="violet">
+                  <ArrowTrendingUpIcon />
                 </IconBadge>
               }
               title="Career intelligence"
-              subtitle={career_intelligence?.transition_type === 'pivot'
-                ? `Your path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}`
-                : "Skill gaps, strengths, and actionable next steps."
-              }
+              subtitle="Skill gaps and quick, actionable next steps."
             />
 
-            {career_intelligence ? (
-              <CareerIntelligenceGrid data={career_intelligence} />
+            {skill_plan ? (
+              <div>
+                {skill_plan.hard_skill_gaps.length > 0 ? (
+                  <div className="space-y-3">
+                    {visibleGaps.map((gap, i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-hover,#f7f7f7)] p-4"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="shrink-0 h-7 w-7 rounded-lg bg-red-100 text-red-700 flex items-center justify-center text-[12px] font-bold">
+                            {i + 1}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-[13.5px] text-[var(--color-text-primary)]">
+                              <span className="bg-[var(--color-accent)]/10 text-[var(--color-accent)] px-2 py-0.5 rounded-md">
+                                {gap.skill}
+                              </span>
+                            </p>
+                            {gap.why_it_matters && (
+                              <p className="text-[12.5px] text-[var(--color-text-secondary)] mt-1 leading-relaxed">
+                                <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)] mr-2">
+                                  Why it matters
+                                </span>
+                                <span className="font-medium">{gap.why_it_matters}</span>
+                              </p>
+                            )}
+                            <p className="text-[12px] text-[var(--color-text-muted)] mt-1 leading-relaxed">
+                              <span className="inline-flex items-center rounded-full border border-[var(--color-border)] bg-white px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-secondary)] mr-2">
+                                Reason
+                              </span>
+                              {gap.reason}
+                            </p>
+                            {gap.suggested_providers.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-2 mt-3">
+                                {gap.suggested_providers.map((p, j) => {
+                                  const baseUrl = PROVIDER_URLS[p];
+                                  const url = baseUrl ? `${baseUrl}${encodeURIComponent(gap.skill)}` : null;
+                                  return url ? (
+                                    <a
+                                      key={j}
+                                      href={url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="text-[12px] bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)] px-2.5 py-1 rounded-full hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] transition-colors"
+                                    >
+                                      {p}
+                                    </a>
+                                  ) : (
+                                    <span
+                                      key={j}
+                                      className="text-[12px] bg-white border border-[var(--color-border)] text-[var(--color-text-secondary)] px-2.5 py-1 rounded-full"
+                                    >
+                                      {p}
+                                    </span>
+                                  );
+                                })}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+
+                    {skill_plan.hard_skill_gaps.length > 3 && !showAllGaps && (
+                      <button
+                        onClick={() => setShowAllGaps(true)}
+                        className="text-[12.5px] font-semibold text-[var(--color-accent)] mt-1 cursor-pointer hover:underline"
+                      >
+                        Show {skill_plan.hard_skill_gaps.length - 3} more gaps
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-[13px] text-emerald-900">
+                    <span className="font-semibold">Great match.</span> No critical skill gaps identified.
+                  </div>
+                )}
+              </div>
             ) : (
-              <div className="rounded-xl border border-border bg-surface-hover p-4 text-[13px] text-secondary-foreground">
-                Add a target role to your profile to see career intelligence.
+              <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-hover,#f7f7f7)] p-4 text-[13px] text-[var(--color-text-secondary)]">
+                Add a target role to your profile to see skill gap analysis.
               </div>
             )}
           </div>
+
         </div>
 
         {/* Full-width market card to avoid column gaps */}
         {market_view && market_view.industries.length > 0 && (
-          <div className="lg:col-span-12 bg-surface rounded-2xl p-6 border border-border">
+          <div className="lg:col-span-12 bg-[var(--color-surface)] rounded-2xl p-6 border border-[var(--color-border)]">
             <SectionHeader
               icon={
-                <IconBadge tone="slate">
-                  <BarChart3 />
+                <IconBadge tone="amber">
+                  <ChartBarIcon />
                 </IconBadge>
               }
               title="Labor market research"
@@ -717,7 +747,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 return (
                   <div
                     key={`mv-${i}`}
-                    className="rounded-xl border border-border bg-card/70 p-4 hover:bg-card transition-colors"
+                    className="rounded-xl border border-[var(--color-border)] bg-white/70 p-4 hover:bg-white transition-colors"
                   >
                     <div className="flex items-start gap-3">
                       <span className={`shrink-0 mt-1.5 w-2.5 h-2.5 rounded-full ${style.dot}`} />
@@ -726,16 +756,15 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             {onSearchIndustry ? (
-                              <Button
-                                variant="link"
+                              <button
                                 onClick={() => onSearchIndustry(item.industry_name)}
-                                className="font-semibold text-[13.5px] text-foreground hover:underline cursor-pointer text-left h-auto p-0"
+                                className="font-semibold text-[13.5px] text-[var(--color-text-primary)] hover:underline cursor-pointer text-left"
                                 title={`Search for companies in ${item.industry_name}`}
                               >
                                 {item.industry_name} &rarr;
-                              </Button>
+                              </button>
                             ) : (
-                              <span className="font-semibold text-[13.5px] text-foreground">{item.industry_name}</span>
+                              <span className="font-semibold text-[13.5px] text-[var(--color-text-primary)]">{item.industry_name}</span>
                             )}
                           </div>
 
@@ -746,32 +775,24 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                           </div>
                         </div>
 
-                        <p className="text-[12.5px] text-secondary-foreground mt-1 leading-relaxed">
+                        <p className="text-[12.5px] text-[var(--color-text-secondary)] mt-1 leading-relaxed">
                           {item.market_hint}
                         </p>
 
-                        <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
-                            <span className="font-semibold text-secondary-foreground">
-                              {item.activity === "active_hiring" ? "Active hiring" :
-                               item.activity === "some_hiring" ? "Some hiring" :
-                               item.activity === "limited" ? "Limited" : "No data"}
-                            </span>
-                          </span>
-                          {item.employer_count != null && item.employer_count > 0 && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
-                              <span className="font-semibold text-secondary-foreground">{item.employer_count} employer{item.employer_count !== 1 ? "s" : ""}</span>
-                            </span>
-                          )}
-                          {item.fill_speed && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-surface-hover border border-border px-2 py-0.5">
-                              <span className="font-semibold text-secondary-foreground">
-                                {item.fill_speed === "fast" ? "Fills quickly" :
-                                 item.fill_speed === "normal" ? "Normal pace" : "Fills slowly"}
+                        {(item.demand_level || item.competition_level) && (
+                          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
+                            {item.demand_level && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-[var(--color-border)] px-2 py-0.5">
+                                Demand: <span className="font-semibold text-[var(--color-text-secondary)]">{item.demand_level}</span>
                               </span>
-                            </span>
-                          )}
-                        </div>
+                            )}
+                            {item.competition_level && (
+                              <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-surface-hover,#f7f7f7)] border border-[var(--color-border)] px-2 py-0.5">
+                                Competition: <span className="font-semibold text-[var(--color-text-secondary)]">{item.competition_level}</span>
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -783,14 +804,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         {/* Bottom CTA */}
         <div className="lg:col-span-12 flex justify-center pt-2">
-          <Button
+          <button
             onClick={handleRetry}
-            variant="outline"
-            className="gap-2 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-6 py-3 text-[14px] font-semibold shadow-sm hover:bg-emerald-700 hover:shadow-md active:scale-[0.99] transition-all cursor-pointer"
           >
-            <RefreshCw size={16} />
+            <ArrowPathIcon className="h-5 w-5" />
             Regenerate persona
-          </Button>
+          </button>
         </div>
       </div>
     </div>
