@@ -264,17 +264,16 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
         <div className="flex-1 flex flex-col overflow-hidden chat-messages-container chat-messages-enter">
           {/* Scrollable messages area */}
           <div className="flex-1 min-h-0 overflow-hidden scrollbar-none">
-            <div className="max-w-3xl mx-auto px-6 pt-8 h-full">
               <Virtuoso
                 ref={virtuosoRef}
                 data={chatItems}
-                followOutput={() => 'smooth'}
+                followOutput={(isAtBottom) => isAtBottom ? 'smooth' : false}
                 initialTopMostItemIndex={Math.max(0, chatItems.length - 1)}
                 atBottomThreshold={150}
                 itemContent={(index, item) => {
                   if (item.type === 'typing') {
                     return (
-                      <div className="mt-6 pb-4">
+                      <div className="max-w-3xl mx-auto px-6 mt-6 pb-4">
                         <TypingIndicator progress={progress} />
                       </div>
                     );
@@ -282,7 +281,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   const message = item.data;
                   const isWelcomeMessage = index === 0 && message.type === 'bot';
                   return (
-                    <div className={index === 0 ? '' : 'mt-6'}>
+                    <div className={`max-w-3xl mx-auto px-6 ${index === 0 ? 'pt-8' : 'mt-6'}`}>
                       <MessageBubble
                         key={message.id || index}
                         message={message}
@@ -300,7 +299,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 components={virtuosoComponents}
                 style={virtuosoStyle}
               />
-            </div>
           </div>
 
           {/* Input pinned at bottom — blends seamlessly with page */}

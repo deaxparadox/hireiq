@@ -144,8 +144,7 @@ class ConversationState(TypedDict):
     
     # User profile
     profile: Dict[str, Any]
-    profile_completion: Dict[str, int]
-    
+
 
     # NEW: Pending clarifications for multi-turn slot filling
     pending_clarifications: List[Dict[str, Any]]
@@ -196,17 +195,6 @@ class ConversationState(TypedDict):
 
     # NEW: Dimension mapping results (persistent across turns)
     dimensions: Dict[str, Any]
-    dimension_history: List[Dict[str, Any]]  # Optional: for reasoning/traceability
-
-    # ============================================
-    # PROFILE-BASED SEARCH FIELDS (2024-12-04)
-    # Used for profile fallback when user doesn't mention preferences
-    # ============================================
-
-    # Extracted preference fields from user query (visa, salary, language)
-    # Example: {"visa_sponsorship": "yes", "min_salary": 100000, "working_language": "English"}
-    extracted_preferences: Optional[Dict[str, Any]]
-
     # Context tracking
     conversation_context: Dict[str, Any]
     conversation_phase: ConversationPhase
@@ -214,10 +202,6 @@ class ConversationState(TypedDict):
     # Search results
     query_results: Dict[str, Any]
     enriched_results: List[Dict[str, Any]]
-
-    # Enrichment metadata - contains enrichment quality metrics and processing info
-    # Written by: generate_response node (via ResponseService.enrich_results)
-    enrichment_metadata: Optional[Dict[str, Any]]
 
     # NEW: Panel data for UI display
     panel_data: Optional[Dict[str, Any]]
@@ -233,20 +217,12 @@ class ConversationState(TypedDict):
     # Web-based job verification (Serper/Gemini) has been deprecated.
     # Jobs are now sourced from the database 'jobs' table.
 
-    # ============================================
-    # RESPONSE NODE WRITES THESE (2024-12-01 FIX)
-    # response_metadata was being written to state root level
-    # but not declared, causing StateValidationError in debug mode
-    # ============================================
-    response_metadata: Optional[Dict[str, Any]]  # Response quality metrics, timing, etc.
-
     # Response generation
     response: str
     response_type: str
     clarification_needed: Optional[str]
     
     # User management
-    is_returning_user: bool
     user_greeting: Optional[str]
     
     # Conversation metadata
@@ -256,11 +232,6 @@ class ConversationState(TypedDict):
     
     # Routing decisions
     next_action: str
-    routing_confidence: float
-    
-    # Feedback and learning
-    interaction_feedback: Dict[str, Any]
-    extraction_success: bool
     
     # NEW: Enhanced Contextual Routing Fields
     
@@ -278,9 +249,6 @@ class ConversationState(TypedDict):
 
     # Routing decision metadata
     routing_decision: Optional[Dict[str, Any]]
-
-    # Memory metadata for performance monitoring
-    memory_metadata: Optional[Dict[str, Any]]
 
     # Authentication context
     user_id: Optional[str]
@@ -305,17 +273,11 @@ class ConversationState(TypedDict):
     # Workflow step tracking - used by search, enrichment, post_search_context nodes
     workflow_step: Optional[str]
 
-    # Search completion flag - used by search node and routing decisions
-    search_completed: bool
-
     # Post-search context completion - used by post_search_context and enrichment nodes
     post_search_context_completed: bool
 
     # Enrichment completion flag - used by enrichment and feedback nodes
     enrichment_completed: bool
-
-    # Action inference results - used by action_inference node and routing
-    action_inference_result: Optional[Dict[str, Any]]
 
     # ============================================
     # WORKFLOW V3 NODE REDUCTION FIELDS (2024-12-14)
@@ -324,13 +286,6 @@ class ConversationState(TypedDict):
 
     # Routing skip flag - used by ingest_and_prepare to skip to response (e.g., for greetings)
     _skip_to_response: Optional[bool]
-
-    # Action inference results - used by decide_route composite node
-    action_inference: Optional[Dict[str, Any]]
-
-    # Reference resolution results - used by reference_resolver, read by response
-    # Contains resolved_companies when user says "tell me about the first one"
-    reference_resolution: Optional[Dict[str, Any]]
 
     # ============================================
     # ADDITIONAL NODE FIELDS (2024-12-15)
@@ -341,11 +296,7 @@ class ConversationState(TypedDict):
     enrichment_type: Optional[str]
 
     # Context filter node - error handling and fallback state
-    context_filter_fallback: Optional[bool]
     context_filter_error: Optional[str]
-
-    # Clarification node - metadata about clarification questions
-    clarification_metadata: Optional[Dict[str, Any]]
 
     # ============================================
     # ANCHOR-CHANGE GATING FIELDS (2024-12-28)

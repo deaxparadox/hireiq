@@ -87,12 +87,10 @@ async def filter_context_node(
                 "source": "context_filter",
                 "filter_criteria": result.filter_criteria,
             }
-            state["search_completed"] = True
             logger.info(f"[{thread_id}]   Filtered to: {result.filtered_count} companies")
         elif result.fallback_to_search:
             # Fallback to new search
             state["next_action"] = "search"
-            state["context_filter_fallback"] = True
             logger.info(f"[{thread_id}]   Falling back to search (no filterable context)")
 
         logger.info(f"[{thread_id}] FILTER_CONTEXT: Complete")

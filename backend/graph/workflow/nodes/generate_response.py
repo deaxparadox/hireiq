@@ -105,7 +105,6 @@ async def generate_response_node(
                 thread_id=thread_id
             )
             state["enriched_results"] = enrich_result.enriched_results
-            state["enrichment_metadata"] = enrich_result.enrichment_metadata
             enriched = enrich_result.enriched_results
             logger.info(f"[{thread_id}]   Enriched: {len(enriched)} companies")
 
@@ -129,16 +128,6 @@ async def generate_response_node(
         state["response"] = response_result.response
         state["response_type"] = response_result.response_type
         state["panel_data"] = response_result.panel_data
-        # TRANSPARENCY (GPT 5.2): Include profile fallback info in metadata
-        query_results = state.get("query_results") or {}
-        state["response_metadata"] = {
-            "success": response_result.success,
-            "processing_time": response_result.processing_time,
-            "llm_calls": response_result.llm_calls,
-            # Profile fallback transparency (GPT 5.2)
-            "profile_fallback_used": query_results.get("profile_fallback_used", False),
-            "profile_fallback_fields": query_results.get("profile_fallback_fields", []),
-        }
 
         response = state.get("response", "")
         logger.info(f"[{thread_id}]   Response: {len(response)} chars")

@@ -116,7 +116,6 @@ async def ingest_and_prepare_node(
         )
 
         # Update state with user status results
-        state["is_returning_user"] = user_result.is_returning_user
         if user_result.user_greeting:
             state["user_greeting"] = user_result.user_greeting
 
@@ -171,6 +170,5 @@ async def ingest_and_prepare_node(
             node_tracker.track_node_end("ingest_and_prepare", False, thread_id)
 
         # Graceful fallback
-        state["is_returning_user"] = False
         state["_skip_to_response"] = False
         return state

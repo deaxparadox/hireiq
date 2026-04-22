@@ -221,19 +221,6 @@ async def extract_and_normalize_node(
         if context_result.search_context:
             state["search_context"] = context_result.search_context
             logger.debug(f"[{thread_id}] search_context written to state")
-        state["memory_metadata"] = {
-            "success": context_result.success,
-            "processing_time": context_result.processing_time,
-            "context_size": context_result.context_size,
-            "profile_size": context_result.profile_size,
-            "conversation_phase": context_result.conversation_phase,
-            "phase_changed": context_result.phase_changed,
-            "search_context_updated": context_result.search_context_updated,
-            "turn_count": context_result.turn_count,
-            "shown_companies_count": context_result.shown_companies_count,
-            "memory_health_score": context_result.memory_health_score,
-        }
-
         context = state.get("conversation_context", {})
         logger.info(f"[{thread_id}]   Context updated: turn={context.get('turn_count', 0)}")
 

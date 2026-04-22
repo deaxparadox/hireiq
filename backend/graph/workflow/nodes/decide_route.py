@@ -187,8 +187,6 @@ async def decide_route_node(
 
         # Store intermediate results
         state["semantic_analysis"] = semantic_analysis
-        state["action_inference"] = action_inference
-        state["reference_resolution"] = reference_resolution
 
         # Store final routing decision
         state["routing_decision"] = {
@@ -201,7 +199,6 @@ async def decide_route_node(
             "adjustments": routing_result.adjustments,
         }
         state["next_action"] = routing_result.route
-        state["routing_confidence"] = routing_result.confidence
 
         route = routing_result.route
         confidence = routing_result.confidence
@@ -226,7 +223,6 @@ async def decide_route_node(
 
         # Safe fallback routing
         state["next_action"] = "response_generation"
-        state["routing_confidence"] = 0.2
         state["routing_decision"] = {
             "route": "response_generation",
             "method": "error_fallback",
@@ -234,6 +230,4 @@ async def decide_route_node(
             "confidence": 0.2
         }
         state["semantic_analysis"] = state.get("semantic_analysis", {})
-        state["action_inference"] = state.get("action_inference", {})
-        state["reference_resolution"] = state.get("reference_resolution", {})
         return state

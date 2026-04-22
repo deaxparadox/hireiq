@@ -71,8 +71,6 @@ async def clarify_user_node(
         if result.success:
             state["response"] = result.response
             state["response_type"] = result.response_type
-            if result.clarification_metadata:
-                state["clarification_metadata"] = result.clarification_metadata
         else:
             # Service failed but returned fallback
             state["response"] = result.response
