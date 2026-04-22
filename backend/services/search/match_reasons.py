@@ -73,8 +73,12 @@ def generate_match_reasons(
     # 7. Industry trajectory (mutually exclusive with #3)
     if not industry_matched and company_industry:
         transferable = ctx.transferable_industries or []
-        if company_industry.lower() in [t.lower() for t in transferable]:
+        expanded = ctx.expanded_industry_terms or []
+        company_lower = company_industry.lower()
+        if company_lower in [t.lower() for t in transferable]:
             reasons.append(f"Your experience transfers well to {company_industry}")
+        elif company_lower in [t.lower() for t in expanded]:
+            reasons.append(f"Related to your target industry via {company_industry}")
 
     # Return top 3
     return reasons[:3]
