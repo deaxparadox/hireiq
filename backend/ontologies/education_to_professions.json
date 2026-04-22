@@ -2757,53 +2757,133 @@
       "canonical_name": "Psychology",
       "description": "",
       "pathways": {
-        "inferred_links": {
-          "canonical_name": "Inferred Links",
+        "entry_level": {
+          "canonical_name": "Entry-Level Pathways",
           "professions": [
             {
-              "profession": "Psychologists",
-              "confidence": 0.67,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.67)",
-              "to_name": "Psychologists",
-              "to_key": "psychologists"
+              "profession": "Clinical Psychologist",
+              "to_name": "Clinical Psychologist",
+              "to_key": "clinical_psychologists",
+              "confidence": 0.85,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Academic Advisor",
+              "to_name": "Academic Advisor",
+              "to_key": "academic_advisors",
+              "confidence": 0.75,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Human Resources Manager",
+              "to_name": "Human Resources Manager",
+              "to_key": "administrative_managers",
+              "confidence": 0.7,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Life/Career Coach",
+              "to_name": "Life/Career Coach",
+              "to_key": "coaches",
+              "confidence": 0.65,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Childcare Worker",
+              "to_name": "Childcare Worker",
+              "to_key": "childcare_workers",
+              "confidence": 0.6,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Business Analyst",
+              "to_name": "Business Analyst",
+              "to_key": "business_analysts",
+              "confidence": 0.6,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Administrative Manager",
+              "to_name": "Administrative Manager",
+              "to_key": "administrative_managers",
+              "confidence": 0.55,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Research Assistant",
+              "to_name": "Research Assistant",
+              "to_key": "clerical_support",
+              "confidence": 0.55,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             }
           ]
         },
-        "inferred_links_v3": {
-          "canonical_name": "Inferred Links (Pass 3)",
+        "mid_career": {
+          "canonical_name": "Mid-Career Pathways",
           "professions": [
             {
-              "profession": "Clinical Psychologists",
-              "confidence": 0.51,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.51)",
-              "to_name": "Clinical Psychologists",
-              "to_key": "clinical_psychologists"
-            },
-            {
-              "profession": "I/O Psychologist",
-              "confidence": 0.52,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.52)",
-              "to_name": "I/O Psychologist",
-              "to_key": "io_psychologist"
-            },
-            {
-              "profession": "Counseling Psychologist",
+              "profession": "Community Relations Manager",
+              "to_name": "Community Relations Manager",
+              "to_key": "community_relations_manager",
               "confidence": 0.5,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.50)",
-              "to_name": "Counseling Psychologist",
-              "to_key": "counseling_psychologist"
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Sales Associate",
+              "to_name": "Sales Associate",
+              "to_key": "business_admin",
+              "confidence": 0.5,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Marketing Coordinator",
+              "to_name": "Marketing Coordinator",
+              "to_key": "business_admin_associate",
+              "confidence": 0.48,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Brand Manager",
+              "to_name": "Brand Manager",
+              "to_key": "brand_manager",
+              "confidence": 0.45,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Business Development Manager",
+              "to_name": "Business Development Manager",
+              "to_key": "business_development_manager",
+              "confidence": 0.45,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Compliance Officer",
+              "to_name": "Compliance Officer",
+              "to_key": "compliance_officers",
+              "confidence": 0.4,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Business Intelligence Analyst",
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst",
+              "confidence": 0.4,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             }
           ]
         }
@@ -4532,43 +4612,133 @@
       "canonical_name": "Economics",
       "description": "",
       "pathways": {
-        "inferred_links": {
-          "canonical_name": "Inferred Links",
+        "entry_level": {
+          "canonical_name": "Entry-Level Pathways",
           "professions": [
+            {
+              "profession": "Financial Analyst",
+              "to_name": "Financial Analyst",
+              "to_key": "financial_analysts",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
             {
               "profession": "Economist",
-              "confidence": 0.71,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.71)",
               "to_name": "Economist",
-              "to_key": "economist"
-            }
-          ]
-        },
-        "inferred_links_v3": {
-          "canonical_name": "Inferred Links (Pass 3)",
-          "professions": [
+              "to_key": "economists",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
             {
-              "profession": "Equity Research Analyst",
-              "confidence": 0.42,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.42)",
-              "to_name": "Equity Research Analyst",
-              "to_key": "equity_research_analyst"
+              "profession": "Business Analyst",
+              "to_name": "Business Analyst",
+              "to_key": "business_analysts",
+              "confidence": 0.88,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Data Analyst",
+              "to_name": "Data Analyst",
+              "to_key": "data_analysts",
+              "confidence": 0.85,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Management Consultant",
+              "to_name": "Management Consultant",
+              "to_key": "management_consultants",
+              "confidence": 0.82,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             },
             {
               "profession": "Market Research Analyst",
-              "confidence": 0.45,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.45)",
               "to_name": "Market Research Analyst",
-              "to_key": "market_research_analyst"
+              "to_key": "market_research_analysts",
+              "confidence": 0.8,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Investment Banker",
+              "to_name": "Investment Banker",
+              "to_key": "investment_bankers",
+              "confidence": 0.78,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Accountant",
+              "to_name": "Accountant",
+              "to_key": "accountants",
+              "confidence": 0.75,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            }
+          ]
+        },
+        "mid_career": {
+          "canonical_name": "Mid-Career Pathways",
+          "professions": [
+            {
+              "profession": "Auditor",
+              "to_name": "Auditor",
+              "to_key": "auditors",
+              "confidence": 0.7,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Policy Analyst",
+              "to_name": "Policy Analyst",
+              "to_key": "policy_analysts",
+              "confidence": 0.68,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Actuary",
+              "to_name": "Actuary",
+              "to_key": "actuaries",
+              "confidence": 0.65,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Compliance Officer",
+              "to_name": "Compliance Officer",
+              "to_key": "compliance_officers",
+              "confidence": 0.6,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Business Development Manager",
+              "to_name": "Business Development Manager",
+              "to_key": "business_development_managers",
+              "confidence": 0.58,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Credit Analyst",
+              "to_name": "Credit Analyst",
+              "to_key": "credit_analysts",
+              "confidence": 0.55,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Operations Research Analyst",
+              "to_name": "Operations Research Analyst",
+              "to_key": "operations_research_analysts",
+              "confidence": 0.52,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             }
           ]
         }
@@ -7749,163 +7919,133 @@
       "canonical_name": "Marketing Management",
       "description": "",
       "pathways": {
-        "inferred_links": {
-          "canonical_name": "Inferred Links",
+        "entry_level": {
+          "canonical_name": "Entry-Level Pathways",
           "professions": [
             {
-              "profession": "Marketing & Sales Professionals",
-              "confidence": 0.67,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.67)",
-              "to_name": "Marketing & Sales Professionals",
-              "to_key": "marketing_specialists"
-            }
-          ]
-        },
-        "inferred_links_v3": {
-          "canonical_name": "Inferred Links (Pass 3)",
-          "professions": [
-            {
-              "profession": "Airline Revenue Manager",
-              "confidence": 0.43,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.43)",
-              "to_name": "Airline Revenue Manager",
-              "to_key": "airline_revenue_manager"
+              "profession": "Marketing Specialist",
+              "to_name": "Marketing Specialist",
+              "to_key": "marketing_specialists",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Community Relations Manager",
-              "confidence": 0.43,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.43)",
-              "to_name": "Community Relations Manager",
-              "to_key": "community_relations_manager"
+              "profession": "Digital Marketing Specialist",
+              "to_name": "Digital Marketing Specialist",
+              "to_key": "digital_marketing_specialists",
+              "confidence": 0.93,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Customer Value Manager",
-              "confidence": 0.45,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.45)",
-              "to_name": "Customer Value Manager",
-              "to_key": "customer_value_manager"
+              "profession": "Social Media Manager",
+              "to_name": "Social Media Manager",
+              "to_key": "social_media_managers",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Destination Marketing Manager",
-              "confidence": 0.54,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.54)",
-              "to_name": "Destination Marketing Manager",
-              "to_key": "destination_marketing_manager"
-            },
-            {
-              "profession": "Energy Commercial Manager",
-              "confidence": 0.49,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.49)",
-              "to_name": "Energy Commercial Manager",
-              "to_key": "energy_commercial_manager"
-            },
-            {
-              "profession": "Market Research Analysts",
-              "confidence": 0.51,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.51)",
-              "to_name": "Market Research Analysts",
-              "to_key": "market_researchers"
-            },
-            {
-              "profession": "Content Marketing Specialists",
-              "confidence": 0.48,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.48)",
-              "to_name": "Content Marketing Specialists",
-              "to_key": "content_marketers"
-            },
-            {
-              "profession": "Customer Success Managers",
-              "confidence": 0.49,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.49)",
-              "to_name": "Customer Success Managers",
-              "to_key": "customer_success_managers"
-            },
-            {
-              "profession": "Product Manager",
-              "confidence": 0.43,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.43)",
-              "to_name": "Product Manager",
-              "to_key": "product_managers"
-            },
-            {
-              "profession": "Brand Manager",
-              "confidence": 0.61,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.61)",
-              "to_name": "Brand Manager",
-              "to_key": "brand_manager"
-            },
-            {
-              "profession": "Product Marketing Manager",
-              "confidence": 0.62,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.62)",
-              "to_name": "Product Marketing Manager",
-              "to_key": "product_marketing_manager"
-            },
-            {
-              "profession": "Digital Marketing Manager",
-              "confidence": 0.6,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.60)",
-              "to_name": "Digital Marketing Manager",
-              "to_key": "digital_marketing_manager"
-            },
-            {
-              "profession": "Market Research Analyst",
-              "confidence": 0.51,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.51)",
-              "to_name": "Market Research Analyst",
-              "to_key": "market_research_analyst"
+              "profession": "Content Marketer",
+              "to_name": "Content Marketer",
+              "to_key": "content_marketers",
+              "confidence": 0.88,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
               "profession": "Marketing Manager",
-              "confidence": 0.54,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.54)",
               "to_name": "Marketing Manager",
-              "to_key": "marketing_managers"
+              "to_key": "marketing_managers",
+              "confidence": 0.85,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Market Research Analyst",
+              "to_name": "Market Research Analyst",
+              "to_key": "market_research_analysts",
+              "confidence": 0.82,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Brand Manager",
+              "to_name": "Brand Manager",
+              "to_key": "brand_managers",
+              "confidence": 0.8,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Public Relations Specialist",
+              "to_name": "Public Relations Specialist",
+              "to_key": "public_relations_specialists",
+              "confidence": 0.78,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            }
+          ]
+        },
+        "mid_career": {
+          "canonical_name": "Mid-Career Pathways",
+          "professions": [
+            {
+              "profession": "SEO Specialist",
+              "to_name": "SEO Specialist",
+              "to_key": "seo_specialists",
+              "confidence": 0.75,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "PPC Specialist",
+              "to_name": "PPC Specialist",
+              "to_key": "ppc_specialists",
+              "confidence": 0.73,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "E-commerce Specialist",
+              "to_name": "E-commerce Specialist",
+              "to_key": "e_commerce_specialists",
+              "confidence": 0.7,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Product Marketing Manager",
+              "to_name": "Product Marketing Manager",
+              "to_key": "product_marketing_managers",
+              "confidence": 0.68,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Sales Representative",
+              "to_name": "Sales Representative",
+              "to_key": "sales_representatives",
+              "confidence": 0.65,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Account Manager (Agency/Client Success)",
+              "to_name": "Account Manager (Agency/Client Success)",
+              "to_key": "account_managers",
+              "confidence": 0.62,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Communications Specialist",
+              "to_name": "Communications Specialist",
+              "to_key": "communications_specialists",
+              "confidence": 0.6,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             }
           ]
         }
@@ -11509,48 +11649,133 @@
       "canonical_name": "Biology",
       "description": "",
       "pathways": {
-        "inferred_links_v3": {
-          "canonical_name": "Inferred Links (Pass 3)",
+        "entry_level": {
+          "canonical_name": "Entry-Level Pathways",
           "professions": [
             {
-              "profession": "Microbiologists",
-              "confidence": 0.57,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.57)",
-              "to_name": "Microbiologists",
-              "to_key": "microbiologists"
+              "profession": "Research Biologist",
+              "to_name": "Research Biologist",
+              "to_key": "research_biologists",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Marine Biologists",
+              "profession": "Laboratory Technician",
+              "to_name": "Laboratory Technician",
+              "to_key": "lab_technicians",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Clinical Research Associate",
+              "to_name": "Clinical Research Associate",
+              "to_key": "clinical_research_associate",
+              "confidence": 0.85,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Bioinformatics Specialist",
+              "to_name": "Bioinformatics Specialist",
+              "to_key": "bioinformatics",
+              "confidence": 0.75,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Biostatistician",
+              "to_name": "Biostatistician",
+              "to_key": "biostatisticians",
+              "confidence": 0.7,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Environmental Scientist",
+              "to_name": "Environmental Scientist",
+              "to_key": "environmental_scientists",
+              "confidence": 0.7,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "High School Science Teacher",
+              "to_name": "High School Science Teacher",
+              "to_key": "educators_secondary_school",
+              "confidence": 0.65,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Medical Sales Representative",
+              "to_name": "Medical Sales Representative",
+              "to_key": "medical_sales_representatives",
+              "confidence": 0.6,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            }
+          ]
+        },
+        "mid_career": {
+          "canonical_name": "Mid-Career Pathways",
+          "professions": [
+            {
+              "profession": "Regulatory Affairs Specialist",
+              "to_name": "Regulatory Affairs Specialist",
+              "to_key": "compliance_officers",
+              "confidence": 0.6,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Public Health Specialist",
+              "to_name": "Public Health Specialist",
+              "to_key": "public_health_specialists",
               "confidence": 0.55,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.55)",
-              "to_name": "Marine Biologists",
-              "to_key": "marine_biologists"
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Bioinformatics Scientists",
-              "confidence": 0.55,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.55)",
-              "to_name": "Bioinformatics Scientists",
-              "to_key": "bioinformatics"
+              "profession": "Agricultural Scientist",
+              "to_name": "Agricultural Scientist",
+              "to_key": "agricultural_scientists",
+              "confidence": 0.5,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Geneticists",
-              "confidence": 0.48,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.48)",
-              "to_name": "Geneticists",
-              "to_key": "geneticists"
+              "profession": "Biomedical Engineer",
+              "to_name": "Biomedical Engineer",
+              "to_key": "biomedical_engineers",
+              "confidence": 0.45,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Biochemist",
+              "to_name": "Biochemist",
+              "to_key": "chemists",
+              "confidence": 0.4,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Business Analyst",
+              "to_name": "Business Analyst",
+              "to_key": "business_analysts",
+              "confidence": 0.35,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Technical Writer",
+              "to_name": "Technical Writer",
+              "to_key": "technical_writers",
+              "confidence": 0.3,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             }
           ]
         }
@@ -11683,38 +11908,133 @@
       "canonical_name": "Computer Science",
       "description": "",
       "pathways": {
-        "inferred_links_v3": {
-          "canonical_name": "Inferred Links (Pass 3)",
+        "entry_level": {
+          "canonical_name": "Entry-Level Pathways",
           "professions": [
             {
-              "profession": "Computer Programmers",
-              "confidence": 0.56,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.56)",
-              "to_name": "Computer Programmers",
-              "to_key": "computer_programmers"
+              "profession": "Software Engineer",
+              "to_name": "Software Engineer",
+              "to_key": "applications_programmers",
+              "confidence": 1.0,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Bioinformatics Scientists",
+              "profession": "AI Engineer",
+              "to_name": "AI Engineer",
+              "to_key": "ai_engineer",
+              "confidence": 0.95,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Data Scientist",
+              "to_name": "Data Scientist",
+              "to_key": "ai_specialists",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Backend Developer",
+              "to_name": "Backend Developer",
+              "to_key": "backend_developer",
+              "confidence": 0.9,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Cloud Engineer",
+              "to_name": "Cloud Engineer",
+              "to_key": "cloud_engineer",
+              "confidence": 0.88,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Cybersecurity Analyst",
+              "to_name": "Cybersecurity Analyst",
+              "to_key": "computer_network",
+              "confidence": 0.85,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "DevOps Engineer",
+              "to_name": "DevOps Engineer",
+              "to_key": "automation_engineer",
+              "confidence": 0.82,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Network Engineer",
+              "to_name": "Network Engineer",
+              "to_key": "computer_network",
+              "confidence": 0.8,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            }
+          ]
+        },
+        "mid_career": {
+          "canonical_name": "Mid-Career Pathways",
+          "professions": [
+            {
+              "profession": "Business Intelligence Analyst",
+              "to_name": "Business Intelligence Analyst",
+              "to_key": "bi_analyst",
+              "confidence": 0.78,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Solutions Architect",
+              "to_name": "Solutions Architect",
+              "to_key": "cloud_architects",
+              "confidence": 0.75,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Technical Business Analyst",
+              "to_name": "Technical Business Analyst",
+              "to_key": "business_analysts",
+              "confidence": 0.7,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "Blockchain Developer",
+              "to_name": "Blockchain Developer",
+              "to_key": "blockchain_developers",
+              "confidence": 0.65,
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "IT Project Manager",
+              "to_name": "IT Project Manager",
+              "to_key": "administrative_managers",
+              "confidence": 0.6,
+              "pathway_type": "related",
+              "entry_level": "bachelors"
+            },
+            {
+              "profession": "AI Research Scientist",
+              "to_name": "AI Research Scientist",
+              "to_key": "ai_specialists",
               "confidence": 0.55,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.55)",
-              "to_name": "Bioinformatics Scientists",
-              "to_key": "bioinformatics"
+              "pathway_type": "direct",
+              "entry_level": "bachelors"
             },
             {
-              "profession": "Quantum Computing Scientists",
+              "profession": "Automation Engineer",
+              "to_name": "Automation Engineer",
+              "to_key": "automation_engineer",
               "confidence": 0.5,
-              "pathway_type": "inferred",
-              "entry_level": "bachelors",
-              "experience_required": "0-2 years",
-              "description": "Inferred via semantic similarity (0.50)",
-              "to_name": "Quantum Computing Scientists",
-              "to_key": "quantum_computing"
+              "pathway_type": "related",
+              "entry_level": "bachelors"
             }
           ]
         }
