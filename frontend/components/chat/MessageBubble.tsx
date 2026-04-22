@@ -213,6 +213,8 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                             onSave={onSaveCompany}
                             isSaved={savedCompanyIds.includes(company.id || company.name)}
                             showGraphEnrich={message.panel_data?.features?.show_graph_enrich}
+                            showMatchReasonsProminent
+                            compact
                           />
                         ))}
                       </div>
