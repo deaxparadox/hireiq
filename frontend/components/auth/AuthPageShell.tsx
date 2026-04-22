@@ -11,27 +11,19 @@ interface AuthPageShellProps {
 export default function AuthPageShell({ children }: AuthPageShellProps) {
   return (
     <div className="auth-bg min-h-screen w-full flex flex-col">
-      <header
-        className="sticky top-0 z-50 flex items-center justify-between border-landing-border"
-        style={{
-          height: 'var(--landing-header-height)',
-          paddingLeft: 'var(--landing-pad)',
-          paddingRight: 'var(--landing-pad)',
-        }}
-      >
-        <Link href="/" className="no-underline inline-flex items-center pt-4" aria-label="Trajectry">
-          <Image
-            src="/newlogo.png"
-            alt="Trajectry"
-            width={140}
-            height={48}
-            className="h-36 w-auto cursor-pointer"
-          />
-        </Link>
-        <div className="w-10" aria-hidden />
+      <header className="landing-header">
+        <div className="landing-header-inner">
+          <Link href="/" className="landing-logo" aria-label="Trajectry">
+            Trajectry
+          </Link>
+          <div className="w-10" aria-hidden />
+        </div>
       </header>
 
-      <main className="w-full flex-1 flex flex-col items-center justify-center p-4">
+      <main
+        className="w-full flex-1 flex flex-col items-center justify-center p-4"
+        style={{ paddingTop: 'var(--landing-header-height)' }}
+      >
         {children}
       </main>
     </div>

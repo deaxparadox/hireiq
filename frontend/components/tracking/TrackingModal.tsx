@@ -176,7 +176,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     <div className={wrapperClass}>
       <header className="section-header border-b">
         <div className="section-header-icon" aria-hidden>
-          <Activity className="w-5 h-5" strokeWidth={1.5} />
+          <Activity className="w-6 h-6" strokeWidth={1.5} />
         </div>
         <div className="section-header-text">
           <h1 className="section-header-title">Tracking</h1>
@@ -184,7 +184,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
         </div>
         {!embedInPage && (
           <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
-            <X className="w-5 h-5" />
+            <X className="w-6 h-6" />
           </Button>
         )}
       </header>
@@ -207,13 +207,14 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent transition-[color,background-color,box-shadow,transform] duration-200 [&_svg]:size-auto ${isActive
-                        ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                        : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
+                    className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-1.5 text-[11px] sm:text-[11px] font-medium leading-none h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent hover:text-primary/85 transition-[color,background-color,box-shadow,transform] duration-200 [&_svg]:size-auto ${isActive
+                        ? 'bg-card text-primary shadow-sm ring-1 ring-border hover:text-primary/85'
+                        : 'text-muted-foreground hover:text-primary/85 hover:bg-card/55'
                       } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                   >
                     <TabIcon
-                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : 'opacity-65'}`}
+                      className={`w-6 h-6 shrink-0 ${isActive ? 'text-primary' : 'opacity-65'}`}
+                      strokeWidth={1.5}
                       aria-hidden
                     />
                     <span className="whitespace-nowrap">{tab.label}</span>

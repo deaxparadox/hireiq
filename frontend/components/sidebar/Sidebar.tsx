@@ -188,14 +188,14 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     }
   };
   const activeIndex = getNavIndex();
-  const ITEM_HEIGHT = 64;
+  const ITEM_HEIGHT = 76;
 
   const navItemBase =
-    'w-full h-16 flex flex-col items-center justify-center gap-1.5 transition-colors border-l-2 box-border relative z-10';
+    'w-full h-[76px] flex flex-col items-center justify-center gap-2 transition-colors border-l-2 box-border relative z-10';
   const navItemClass = (active: boolean) =>
-    `${navItemBase} border-transparent hover:bg-black/5 ${active ? 'text-landing-text' : 'text-landing-text-muted'}`;
+    `${navItemBase} border-transparent hover:bg-[rgba(37,137,201,0.06)] hover:text-primary ${active ? 'text-primary' : 'text-landing-text'}`;
   const navIconClass = 'w-6 h-6 shrink-0';
-  const navLabelClass = 'text-[13px] font-medium leading-none text-center';
+  const navLabelClass = 'font-medium leading-none text-center tracking-normal';
 
   return (
     <TooltipProvider delayDuration={300}>
@@ -228,23 +228,31 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
             />
 
-            <Button
-              variant="ghost"
+          {/* Main Navigation */}
+          <nav className="flex-1 flex flex-col w-full relative" aria-label="Main navigation">
+            {/* Animated active background indicator */}
+            <div
+              className="absolute left-0 top-0 w-full h-[76px] border-l-2 transition-transform duration-300 pointer-events-none z-0 ease-in-out bg-[rgba(37,137,201,0.06)] border-landing-cta-bg"
+              style={{ transform: `translateY(${activeIndex * ITEM_HEIGHT}px)` }}
+            />
+
+            <button
+              type="button"
               onClick={handleMatchesNavigation}
               className={`${navItemClass(activeNav === 'discover')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
             >
               <Target className={navIconClass} strokeWidth={1.5} aria-hidden />
-              <span className={navLabelClass}>Matches</span>
-            </Button>
+              <span className={`text-[11px] ${navLabelClass}`}>Matches</span>
+            </button>
 
-            <Button
-              variant="ghost"
+            <button
+              type="button"
               onClick={() => onNewChat?.()}
               className={`${navItemClass(activeNav === 'home')} rounded-none p-0 cursor-pointer [&_svg]:size-auto`}
             >
               <MessageSquare className={navIconClass} strokeWidth={1.5} aria-hidden />
-              <span className={navLabelClass}>Explore</span>
-            </Button>
+              <span className={`text-[11px] ${navLabelClass}`}>Explore</span>
+            </button>
 
             <Link
               href="/app/pipeline"
@@ -261,12 +269,38 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 0 1-.659 1.591l-5.432 5.432a2.25 2.25 0 0 0-.659 1.591v2.927a2.25 2.25 0 0 1-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 0 0-.659-1.591L3.659 7.409A2.25 2.25 0 0 1 3 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0 1 12 3Z" />
               </svg>
-              <span className={navLabelClass}>Shortlist</span>
+              <span className={`text-[11px] ${navLabelClass}`}>Shortlist</span>
             </Link>
 
             <Link
               href="/app/tracking"
               className={navItemClass(activeNav === 'tracking')}
+            >
+              <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={`text-[11px] ${navLabelClass}`}>Tracking</span>
+            </Link>
+
+            <Link
+              href={profileHref}
+              className={`${navItemClass(activeNav === 'profile')} relative`}
+              title={`Profile: ${profileCompletion}% complete`}
+            >
+              <UserCircle className={navIconClass} strokeWidth={1.5} aria-hidden />
+              <span className={`text-[11px] ${navLabelClass}`}>Profile</span>
+              {profileCompletion > 0 && profileCompletion < 100 && (
+                <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-amber-500" aria-hidden />
+              )}
+            </Link>
+          </nav>
+
+        {/* Bottom Section - User Avatar only */}
+        <div className="py-4 flex flex-col items-center gap-3">
+          {/* User Avatar / Account */}
+          <div className="relative">
+            <button
+              onClick={() => setShowAccountDropdown(!showAccountDropdown)}
+              className="w-10 h-10 rounded-full cursor-pointer flex items-center justify-center transition-colors overflow-hidden border hover:opacity-90"
+              style={{ backgroundColor: 'var(--color-border-light)', borderColor: 'var(--landing-border)', color: 'var(--landing-text)' }}
             >
               <Activity className={navIconClass} strokeWidth={1.5} aria-hidden />
               <span className={navLabelClass}>Tracking</span>

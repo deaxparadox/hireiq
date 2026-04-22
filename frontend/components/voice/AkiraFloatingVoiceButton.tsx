@@ -170,7 +170,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         aria-label={isConnected ? "End voice call" : "Talk to Akira"}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className={`relative group h-14 rounded-full flex items-center transition-all duration-500 ease-out shadow-lg overflow-hidden ${
+        className={`relative group h-14 rounded-full flex items-center gap-2 transition-all duration-500 ease-out shadow-lg overflow-hidden ${
           isConnected 
             ? "w-14 bg-card/90 backdrop-blur-md"
             : isHovered 
@@ -185,12 +185,12 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
               <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
             </div>
           ) : (
-            <div className="relative w-8 h-8 flex items-center justify-center">
+            <div className="relative w-full h-full flex items-center justify-center rounded-full overflow-hidden">
               <Image 
-                src="/Tlogo2.png" 
+                src="/akira.png" 
                 alt="Akira" 
                 fill 
-                className="object-contain p-0.5"
+                className="object-cover rounded-full object-[center_10%]"
               />
             </div>
           )}
@@ -202,7 +202,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
               initial={{ opacity: 0, x: 10 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: 10 }}
-              className="text-primary-foreground font-semibold whitespace-nowrap"
+              className="text-primary-foreground text-sm font-semibold leading-none whitespace-nowrap"
             >
               Talk to Akira
             </motion.span>

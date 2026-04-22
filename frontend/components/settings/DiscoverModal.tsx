@@ -254,8 +254,10 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {/* Empty State */}
                 {!loading && !error && companies.length === 0 && (
                   <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
-                    <p className="text-muted-foreground">No companies found</p>
+                    <div className="mx-auto mb-4 w-12 h-12 rounded-2xl bg-[rgba(37,137,201,0.10)] flex items-center justify-center">
+                      <Building2 className="w-6 h-6 text-primary" strokeWidth={1.5} aria-hidden />
+                    </div>
+                    <p className="text-[13px] font-semibold text-foreground font-card">No companies found</p>
                   </div>
                 )}
 
