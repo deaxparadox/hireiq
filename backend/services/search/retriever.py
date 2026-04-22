@@ -364,12 +364,14 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200) -> List[Dict]:
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Industry-focused: Path A's broad PL categories add noise when there's
-    # no role to match. Path B (industry ILIKE) is the primary source.
+    # Industry-focused: skip Path A only when there is genuinely NO role
+    # (not from profile, not from explicit). If the user has a role at all
+    # (even from profile), Path A's ontology job matching is valuable.
+    has_role = bool(ctx.role and ctx.role.value)
     _ef = ctx.explicit_fields or set()
     _industry_focused = (
         bool(ctx.industry and ctx.industry.is_set)
-        and "target_role" not in _ef
+        and not has_role
         and "skills" not in _ef
         and "career_level" not in _ef
     )

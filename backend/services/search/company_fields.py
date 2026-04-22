@@ -38,6 +38,7 @@ def transform_company_for_frontend(c: Dict[str, Any]) -> Dict[str, Any]:
         "open_job_count": c.get("open_job_count", 0),
         "salary_range": c.get("salary_range"),
         # Match / tier
+        "tier": tier,
         "match_quality": match_quality,
         "tier_reason": c.get("tier_reason", ""),
         "has_matching_jobs": c.get("has_matching_jobs", tier in ("A", "B")),

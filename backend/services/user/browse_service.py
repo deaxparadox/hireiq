@@ -191,6 +191,7 @@ class BrowseService:
 
         logger.info(f"🔍 BrowseService.browse_companies called (UNIFIED core_search_service)")
         logger.info(f"   - Params: limit={limit}, sort={sort}, industry={industry}, search={search}, enrich={enrich}")
+        logger.info(f"BROWSE PROFILE: target_role={user_profile.get('target_role') if user_profile else None}, target_industry={user_profile.get('target_industry') if user_profile else None}, skills={user_profile.get('resume_skills') if user_profile else None}, location={user_profile.get('target_location') if user_profile else None}")
 
         try:
             # ============================================================
@@ -315,10 +316,7 @@ class BrowseService:
             )
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; browse should degrade only on expected transport/shape errors.
             logger.exception("BrowseService.browse_companies failed")
-            import traceback
-            traceback.print_exc()
             return BrowseResult(
                 success=False,
                 error_id=str(e)
