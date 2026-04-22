@@ -156,7 +156,8 @@ class CompanyEnrichmentService:
             cc["matching_skills"] = matched
 
             # Drop LLM-heavy fields so browse payloads stay lean.
-            for k in ("match_reasons", "positioning_advice", "career_intelligence"):
+            # Note: match_reasons is template-based (zero-cost), keep it.
+            for k in ("positioning_advice", "career_intelligence"):
                 cc.pop(k, None)
             out.append(cc)
         return out

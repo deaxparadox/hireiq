@@ -906,7 +906,7 @@ class CompanyTieringService:
                 from services.hiring_signals_service import get_hiring_signals_service
 
                 cache = get_ontology_cache()
-                _, role_meta = cache.normalize_term(target_role_for_market, "professions")
+                _, role_meta = cache.normalize_term(target_role_for_market, "profession")
                 profession_key = role_meta.get("key", target_role_for_market)
                 if not profession_key:
                     profession_key = str(target_role_for_market).lower().replace(" ", "_")

@@ -1003,7 +1003,7 @@ class PortfolioGeneratorService:
             try:
                 from core.ontology_cache import get_ontology_cache
                 cache = get_ontology_cache()
-                normalized_role, role_meta = cache.normalize_term(target_role, "professions")
+                normalized_role, role_meta = cache.normalize_term(target_role, "profession")
                 primary_key = role_meta.get("key", target_role)
                 alt_key = normalized_role.lower().replace(" ", "_")
 
@@ -1173,7 +1173,7 @@ class PortfolioGeneratorService:
             from services.intelligence.graph_insights_service import get_graph_insights_service
 
             cache = get_ontology_cache()
-            normalized_role, meta = cache.normalize_term(target_role, "professions")
+            normalized_role, meta = cache.normalize_term(target_role, "profession")
             profession_key = meta.get("key", normalized_role)
             display_role = normalized_role  # Always human-readable
 
@@ -1271,7 +1271,7 @@ class PortfolioGeneratorService:
             from services.intelligence.graph_insights_service import get_graph_insights_service
 
             cache = get_ontology_cache()
-            normalized_role, meta = cache.normalize_term(target_role, "professions")
+            normalized_role, meta = cache.normalize_term(target_role, "profession")
             profession_key = meta.get("key", normalized_role)
             display_role = normalized_role
 
@@ -1498,7 +1498,7 @@ class PortfolioGeneratorService:
                 if profession_key_override:
                     profession_key = profession_key_override
                 else:
-                    _, role_meta = cache.normalize_term(target_role, "professions")
+                    _, role_meta = cache.normalize_term(target_role, "profession")
                     profession_key = role_meta.get("key", target_role)
                 try:
                     # Use limit=5 to align with market_view's MARKET_VIEW_MAX_INDUSTRIES
@@ -1506,7 +1506,7 @@ class PortfolioGeneratorService:
 
                     # Fallback: try full name as key if no results (only when no override)
                     if not p2i_results and not profession_key_override:
-                        normalized_role, _ = cache.normalize_term(target_role, "professions")
+                        normalized_role, _ = cache.normalize_term(target_role, "profession")
                         alt_key = normalized_role.lower().replace(" ", "_")
                         if alt_key != profession_key:
                             p2i_results = graph_svc.get_industries(alt_key, limit=5)
