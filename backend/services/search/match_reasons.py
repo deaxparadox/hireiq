@@ -80,11 +80,25 @@ def generate_match_reasons(
         elif company_lower in [t.lower() for t in expanded]:
             reasons.append(f"Related to your target industry via {company_industry}")
 
-    # 8. Fallback: use tier_reason so every card has at least one explanation
+    # 8. Tier C fallback: generate a contextual reason from the company's
+    #    actual data instead of echoing tier_reason (which drives the badge).
+    #    Badge and "why you match" serve different purposes and should never
+    #    share the same string.
     if not reasons:
-        tier_reason = company.get("tier_reason")
-        if tier_reason:
-            reasons.append(tier_reason)
+        parts: List[str] = []
+        raw_location = (company.get("location") or "").strip()
+        city = raw_location.split(",")[0].strip() if raw_location else ""
+        if city:
+            parts.append(f"Based in {city}")
+        if company_industry:
+            parts.append(f"active in {company_industry}")
+        total_jobs = company.get("_total_open_jobs", 0) or 0
+        if total_jobs > 0:
+            parts.append(f"{total_jobs} open position{'s' if total_jobs != 1 else ''}")
+        if parts:
+            reasons.append(" — ".join(parts))
+        else:
+            reasons.append("Company in your search area")
 
     # Return top 3
     return reasons[:3]
