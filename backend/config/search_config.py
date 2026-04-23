@@ -65,8 +65,8 @@ MODE_FILTER_CONFIG = {
         "threshold_watch": 60,
     },
     "chat": {
-        "composite_floor": 40,        # moderate quality gate
-        "skip_ignore_filter": False,
+        "composite_floor": 0,         # same as browse — let results through
+        "skip_ignore_filter": True,   # same as browse — recall over precision
         "threshold_auto": 90,
         "threshold_show": 75,
         "threshold_watch": 40,

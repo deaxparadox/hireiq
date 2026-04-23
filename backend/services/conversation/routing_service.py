@@ -724,8 +724,56 @@ class RoutingService:
         confidence = decision.get("confidence", 0.0)
         adjustments = []
 
-        # Minimum confidence check
-        if confidence < CONFIDENCE_CALIBRATION["minimum_confidence"]:
+        # ── Compute has_any_criteria FIRST, unconditionally ──
+        # Primary source: extracted_fields (this turn's LLM extraction output).
+        # Supplementary: normalized_fields (canonical form), search_context (prior turns).
+        message_data = inputs.get("message_data", {})
+        extracted_fields = message_data.get("extracted_fields", {})
+        normalized_fields = message_data.get("normalized_fields", {})
+        search_ctx = self._safe_dict(search_context)
+        intent_data = inputs.get("intent_data", {})
+
+        has_criteria_extracted = any([
+            extracted_fields.get("target_industry"),
+            extracted_fields.get("location"),
+            extracted_fields.get("target_role"),
+            extracted_fields.get("target_company_type"),
+            extracted_fields.get("company"),
+            extracted_fields.get("visa_sponsorship"),
+            extracted_fields.get("skills")
+        ])
+
+        has_criteria_normalized = any([
+            normalized_fields.get("target_industry"),
+            normalized_fields.get("location"),
+            normalized_fields.get("target_role"),
+            normalized_fields.get("target_company_type"),
+            normalized_fields.get("company"),
+            normalized_fields.get("visa_sponsorship"),
+            normalized_fields.get("skills")
+        ])
+
+        has_criteria_search_ctx = any([
+            search_ctx.get("industry"),
+            search_ctx.get("location"),
+            search_ctx.get("role"),
+            search_ctx.get("company_type"),
+            search_ctx.get("company_name"),
+            search_ctx.get("visa_sponsorship"),
+            search_ctx.get("skills")
+        ])
+
+        has_any_criteria = has_criteria_extracted or has_criteria_normalized or has_criteria_search_ctx
+
+        logger.info(
+            "[%s] has_any_criteria=%s (extracted=%s, normalized=%s, search_ctx=%s)",
+            thread_id, has_any_criteria, has_criteria_extracted,
+            has_criteria_normalized, has_criteria_search_ctx,
+        )
+
+        # Minimum confidence check — but NOT if we have searchable criteria.
+        # If extraction found role/industry/location, always search.
+        if confidence < CONFIDENCE_CALIBRATION["minimum_confidence"] and not has_any_criteria:
             decision["route"] = "clarification"
             decision["confidence"] = 0.4
             decision["method"] = decision.get("method", "") + "_low_confidence_override"
@@ -749,51 +797,8 @@ class RoutingService:
             decision["route"] = "search" if confidence > 0.5 else "clarification"
             adjustments.append("simplified_for_early_conversation")
 
-        # Vague search check - check search_context + normalized_fields + extracted_fields
-        # FIX (2025-01-06): Also check normalized_fields as they contain current-turn extractions
-        # Before this fix, search_context was empty on turn 0, causing false clarification
+        # Vague search check — force clarification ONLY when truly no criteria
         if decision.get("route") in ["search", "clarification"]:
-            intent_data = inputs.get("intent_data", {})
-            search_ctx = self._safe_dict(search_context)
-            message_data = inputs.get("message_data", {})
-            normalized_fields = message_data.get("normalized_fields", {})
-            extracted_fields = message_data.get("extracted_fields", {})
-
-            # Check search_context (populated from previous turns)
-            has_criteria_search_ctx = any([
-                search_ctx.get("industry"),
-                search_ctx.get("location"),
-                search_ctx.get("role"),
-                search_ctx.get("company_type"),
-                search_ctx.get("company_name"),
-                search_ctx.get("visa_sponsorship"),
-                search_ctx.get("skills")
-            ])
-
-            # Check normalized_fields (populated from current turn extraction)
-            has_criteria_normalized = any([
-                normalized_fields.get("target_industry"),
-                normalized_fields.get("location"),
-                normalized_fields.get("target_role"),
-                normalized_fields.get("target_company_type"),
-                normalized_fields.get("company"),
-                normalized_fields.get("visa_sponsorship"),
-                normalized_fields.get("skills")
-            ])
-
-            # Check extracted_fields (raw extraction from current turn)
-            has_criteria_extracted = any([
-                extracted_fields.get("target_industry"),
-                extracted_fields.get("location"),
-                extracted_fields.get("target_role"),
-                extracted_fields.get("target_company_type"),
-                extracted_fields.get("company"),
-                extracted_fields.get("visa_sponsorship"),
-                extracted_fields.get("skills")
-            ])
-
-            has_any_criteria = has_criteria_search_ctx or has_criteria_normalized or has_criteria_extracted
-
             if not has_any_criteria and intent_data.get("intent") == "search_companies":
                 decision["route"] = "clarification"
                 decision["confidence"] = 0.8
@@ -801,12 +806,11 @@ class RoutingService:
                 adjustments.append("search_to_clarification_no_criteria")
                 logger.info(f"[{thread_id}] Vague search detected - forcing clarification")
             elif has_any_criteria and decision.get("route") == "clarification":
-                # Override: We have criteria but got routed to clarification
                 decision["route"] = "search"
                 decision["confidence"] = max(decision.get("confidence", 0.5), 0.7)
                 decision["method"] = decision.get("method", "") + "_has_criteria_override"
                 adjustments.append("clarification_to_search_has_criteria")
-                logger.info(f"[{thread_id}] Has criteria (normalized={has_criteria_normalized}, extracted={has_criteria_extracted}) - overriding to search")
+                logger.info(f"[{thread_id}] Has criteria (extracted=%s, normalized=%s) - overriding to search", has_criteria_extracted, has_criteria_normalized)
 
         if adjustments:
             decision["adjustments"] = adjustments

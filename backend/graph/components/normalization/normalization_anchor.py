@@ -233,7 +233,34 @@ class AnchorManager:
                 )
                 return AnchorState.SWITCHING
 
+        # LLM extracted this field explicitly from the user's message this turn —
+        # the user said a new value, respect it without requiring "switch to" phrasing
+        if self.explicit_fields.get(field):
+            logger.info(
+                f"[{self.thread_id}] ANCHOR_SWITCH from explicit_fields: "
+                f"field={field} was explicitly provided by user this turn"
+            )
+            return AnchorState.SWITCHING
+
         return AnchorState.LOCKED
+
+    def _resolve_compound_term(self, value: str, field: str) -> tuple:
+        """Split comma-separated value, try each part against ontology."""
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        if not cache:
+            return None, value
+        ontology_type = "industry" if field == "target_industry" else None
+        for part in value.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            canonical, meta = cache.normalize_term(part, ontology_type)
+            key = meta.get("key")
+            if key and meta.get("confidence", 0) >= EXPLICIT_SWITCH_CONFIDENCE_THRESHOLD:
+                logger.info(f"[{self.thread_id}] Compound term resolved: '{part}' → key='{key}'")
+                return key, canonical
+        return None, value
 
     def should_update_anchor(
         self,
@@ -325,6 +352,17 @@ class AnchorManager:
 
         # Case 2: User explicitly wants to switch
         elif state == AnchorState.SWITCHING:
+            # Compound term resolution: "Medical Device, Life Sciences, High-Tech"
+            # fails ontology as one blob — split and try each part
+            if not new_key and new_value and "," in new_value:
+                resolved_key, resolved_value = self._resolve_compound_term(new_value, field)
+                if resolved_key:
+                    new_key = resolved_key
+                    new_value = resolved_value
+                    is_ontology_hit = True
+                    confidence = max(confidence, EXPLICIT_SWITCH_CONFIDENCE_THRESHOLD)
+                    audit_trail.append(f"Compound term resolved: '{resolved_value}' → key='{resolved_key}'")
+
             # PR1: Use lower confidence threshold for explicit switches
             # When user says "What about fintech?", we know they want to switch,
             # so we accept any valid ontology hit (not just high-confidence ones)
@@ -336,6 +374,17 @@ class AnchorManager:
                     state=AnchorState.SET,
                     reason=f"Anchor switched (user intent): {field}='{previous_value}' → '{new_value}'",
                     confidence=confidence,
+                    audit_trail=audit_trail
+                )
+            elif new_value and self.explicit_fields.get(field):
+                # User explicitly said it — accept even without ontology key
+                decision = AnchorDecision(
+                    should_update=True,
+                    final_value=new_value,
+                    final_key=new_key,
+                    state=AnchorState.SET,
+                    reason=f"Anchor switched (explicit, no ontology key): {field}='{previous_value}' → '{new_value}'",
+                    confidence=confidence * 0.5,
                     audit_trail=audit_trail
                 )
             else:

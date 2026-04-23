@@ -203,10 +203,12 @@ async def _path_b_industry_ilike(
             terms.append(safe)
 
     if ctx.raw_industry:
-        _add(ctx.raw_industry)
+        for part in ctx.raw_industry.split(","):
+            _add(part)
 
     if ctx.industry and ctx.industry.is_set and ctx.industry.value:
-        _add(str(ctx.industry.value))
+        for part in str(ctx.industry.value).split(","):
+            _add(part)
 
     industry_key = ctx.normalized_keys.get("target_industry")
     cache = get_ontology_cache() if industry_key else None
@@ -261,13 +263,19 @@ async def _path_c_job_title_ilike(
     if not raw_role:
         return []
 
-    safe = _sanitize_ilike(raw_role)
-    if not safe:
+    # Split comma-separated roles into individual ILIKE terms
+    role_parts = [_sanitize_ilike(p.strip()) for p in raw_role.split(",") if p.strip()]
+    role_parts = [p for p in role_parts if p]
+    if not role_parts:
         return []
 
     try:
         jq = client.table("jobs").select("company_id").eq("status", "open")
-        jq = jq.ilike("title", f"%{safe}%")
+        if len(role_parts) == 1:
+            jq = jq.ilike("title", f"%{role_parts[0]}%")
+        else:
+            role_clauses = ",".join(f"title.ilike.%{p}%" for p in role_parts)
+            jq = jq.or_(role_clauses)
         if location:
             loc_clause = _build_location_or_clause(location)
             if loc_clause:
