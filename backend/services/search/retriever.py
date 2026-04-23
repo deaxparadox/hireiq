@@ -334,12 +334,13 @@ def _fetch_blacklist(client: Any, thread_id: str) -> Set[str]:
 # ── main entry point ──────────────────────────────────────────────
 
 
-async def retrieve(ctx: NormalizedContext, limit: int = 200) -> List[Dict]:
+async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Optional[Set[str]] = None) -> List[Dict]:
     """
     Layer 2: Pure database retrieval from NormalizedContext.
 
     Runs three parallel paths (ontology jobs, raw industry, raw role),
-    deduplicates by company id, applies blacklist, and caps at limit.
+    deduplicates by company id, applies blacklist, excludes already-shown
+    companies (for "show me more"), and caps at limit.
 
     Returns raw company dicts (no scoring, no tiering).
     """
@@ -418,10 +419,19 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200) -> List[Dict]:
         if pre_count != len(deduped):
             logger.info("[%s] Blacklist excluded %d companies", thread_id, pre_count - len(deduped))
 
+    # Exclude already-shown companies ("show me more" pagination)
+    if exclude_ids:
+        pre_exclude = len(deduped)
+        deduped = [
+            c for c in deduped
+            if str(c.get("id") or c.get("company_id") or "") not in exclude_ids
+        ]
+        logger.info("[%s] Excluded %d already-shown companies", thread_id, pre_exclude - len(deduped))
+
     # Cap
     result = deduped[:limit]
     logger.info(
-        "[%s] retrieve: %d total → %d deduped → %d after blacklist → %d capped",
+        "[%s] retrieve: %d total → %d deduped → %d after blacklist/exclude → %d capped",
         thread_id, len(all_companies), len(deduped),
         len(deduped), len(result),
     )

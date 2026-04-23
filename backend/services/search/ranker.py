@@ -619,6 +619,9 @@ async def rank_and_filter(
     _pre_apply_now = len(tiered_results)
     tier_c_fallback_used = False
 
+    _MIN_RESULTS = 3  # Minimum companies before Tier C backfill kicks in
+    _BACKFILL_TARGET = 5  # How many total companies to aim for after backfill
+
     if _skip_apply_now_gate:
         # Industry-focused or profile-sourced role: skip gate — all companies survive.
         # Companies with matching jobs score higher naturally via composite.
@@ -630,17 +633,19 @@ async def rank_and_filter(
         if _pre_apply_now != len(tiered_results):
             logger.info("[%s] Apply Now filter: %d/%d", thread_id, len(tiered_results), _pre_apply_now)
 
-        # Tier C fallback: when gate drops ALL companies but Tier C exist
-        if not tiered_results and tier_c_companies:
+        # Tier C backfill: when gate leaves fewer than _MIN_RESULTS companies
+        if len(tiered_results) < _MIN_RESULTS and tier_c_companies:
             viable_fallback = [c for c in tier_c_companies if c.get("has_open_jobs")]
             if viable_fallback:
                 viable_fallback.sort(key=lambda c: c.get("composite_score") or 0, reverse=True)
-                tiered_results = viable_fallback[:5]
+                needed = _BACKFILL_TARGET - len(tiered_results)
+                backfill = viable_fallback[:needed]
                 tier_c_fallback_used = True
-                for c in tiered_results:
+                for c in backfill:
                     c["tier_c_fallback"] = True
                     c["has_matching_jobs"] = False
-                logger.info("[%s] Tier C fallback: %d companies (no A/B matches)", thread_id, len(tiered_results))
+                tiered_results.extend(backfill)
+                logger.info("[%s] Tier C backfill: added %d companies (had %d, target %d)", thread_id, len(backfill), _pre_apply_now - len(tier_c_companies), _BACKFILL_TARGET)
 
     # Composite floor
     _pre_floor = len(tiered_results)

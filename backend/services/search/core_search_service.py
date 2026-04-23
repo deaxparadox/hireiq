@@ -131,7 +131,8 @@ async def execute_core_search(
     user_profile: Optional[Dict] = None,
     user_preferences: Optional[List[Dict[str, Any]]] = None,
     limit: int = 10,
-    thread_id: str = "unknown"
+    thread_id: str = "unknown",
+    exclude_ids: Optional[Set[str]] = None,
 ) -> CoreSearchResult:
     """
     Unified search pipeline for both /chat and /browse.
@@ -161,7 +162,7 @@ async def execute_core_search(
     """
     try:
         return await asyncio.wait_for(
-            _execute_core_search_impl(search_input, mode, user_profile, user_preferences, limit, thread_id),
+            _execute_core_search_impl(search_input, mode, user_profile, user_preferences, limit, thread_id, exclude_ids=exclude_ids),
             timeout=_SEARCH_PIPELINE_TIMEOUT,
         )
     except asyncio.TimeoutError:
@@ -182,7 +183,8 @@ async def _execute_core_search_impl(
     user_profile: Optional[Dict] = None,
     user_preferences: Optional[List[Dict[str, Any]]] = None,
     limit: int = 10,
-    thread_id: str = "unknown"
+    thread_id: str = "unknown",
+    exclude_ids: Optional[Set[str]] = None,
 ) -> CoreSearchResult:
     """Inner implementation; wrapped by execute_core_search with 15s timeout (Story 9)."""
     start_time = time.time()
@@ -253,7 +255,8 @@ async def _execute_core_search_impl(
         # ============================================================
         # STEP 3: Retrieve companies (shared logic) + Story 9 cache & timeout
         # ============================================================
-        cache_key = _search_cache_key(normalized_fields, normalized_keys, limit * 2, mode)
+        skip_cache = bool(exclude_ids)
+        cache_key = "" if skip_cache else _search_cache_key(normalized_fields, normalized_keys, limit * 2, mode)
         now = time.time()
         retrieval = None
         if cache_key:
@@ -262,6 +265,8 @@ async def _execute_core_search_impl(
                 if now - cached_ts < _CACHE_TTL_SECONDS:
                     retrieval = cached_val
                     logger.info(f"[{thread_id}] Search cache HIT: {cache_key[:8]}")
+        if skip_cache:
+            logger.info(f"[{thread_id}] Search cache SKIPPED: exclude_ids={len(exclude_ids)}")
         if retrieval is None:
             try:
                 retrieval = await asyncio.wait_for(
@@ -274,6 +279,7 @@ async def _execute_core_search_impl(
                         mode=mode,
                         transferable_industry_names=transferable_industry_names,
                         normalized_context=search_input.normalized_context,
+                        exclude_ids=exclude_ids,
                     ),
                     timeout=_RETRIEVAL_TIMEOUT,
                 )
@@ -444,6 +450,7 @@ async def _search_companies_core(
     mode: str,
     transferable_industry_names: Optional[List[str]] = None,
     normalized_context: Optional[Any] = None,
+    exclude_ids: Optional[Set[str]] = None,
 ) -> CoreSearchRetrieval:
     """
     Core company retrieval - used by both /chat and /browse.
@@ -465,7 +472,7 @@ async def _search_companies_core(
 
     logger.info(f"[{thread_id}] Using Layer 2 retrieve() path")
     try:
-        companies = await retrieve(normalized_context, limit=limit)
+        companies = await retrieve(normalized_context, limit=limit, exclude_ids=exclude_ids)
         logger.info(f"[{thread_id}] Layer 2 retrieve() returned {len(companies)} companies")
         return CoreSearchRetrieval(
             companies=companies,

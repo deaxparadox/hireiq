@@ -113,6 +113,8 @@ async def execute_search_node(
         # ======================================================================
         extracted_fields = state.get("extracted_fields", {})
         profile = state.get("profile", {})
+        metadata = state.get("extraction_metadata", {})
+        intent = metadata.get("intent", "")
 
         # Chat search profile: only include fields needed for SCORING,
         # not for field resolution. The normalizer resolves fields from
@@ -138,10 +140,40 @@ async def execute_search_node(
             "target_industry", "target_role", "location", "skills",
             "visa_sponsorship", "career_level", "languages", "work_arrangement",
         ]
+
+        # "Show me more": rebuild raw_fields from previous search_context
+        # so the same search runs again (minus already-shown companies).
+        if intent == "get_more_results":
+            from core.search_context import get_search_context
+            prev_ctx = get_search_context(state)
+            if not prev_ctx.is_empty():
+                _ctx_map = {
+                    "target_industry": prev_ctx.industry,
+                    "target_role": prev_ctx.role,
+                    "location": prev_ctx.location,
+                    "skills": prev_ctx.skills,
+                    "visa_sponsorship": prev_ctx.visa_sponsorship,
+                }
+                for k, v in _ctx_map.items():
+                    if v:
+                        raw_fields[k] = v
+                logger.info(f"[{thread_id}]   get_more_results: rebuilt raw_fields from search_context: {list(raw_fields.keys())}")
+
         for key in FIELD_KEYS:
             val = extracted_fields.get(key)
-            if val:
+            if val and key not in raw_fields:
                 raw_fields[key] = val
+
+        # Collect shown company IDs to exclude from re-search
+        exclude_ids: Set[str] = set()
+        if intent == "get_more_results":
+            context = state.get("conversation_context", {})
+            for c in context.get("shown_companies", []):
+                cid = str(c.get("id") or c.get("company_id") or "")
+                if cid:
+                    exclude_ids.add(cid)
+            if exclude_ids:
+                logger.info(f"[{thread_id}]   get_more_results: excluding {len(exclude_ids)} shown companies")
 
         search_input = CoreSearchInput(
             raw_fields=raw_fields,
@@ -164,7 +196,8 @@ async def execute_search_node(
             user_profile=profile_for_search,
             user_preferences=state.get("user_preferences", []),  # CI-2: For preference-based exclusions
             limit=10,
-            thread_id=thread_id
+            thread_id=thread_id,
+            exclude_ids=exclude_ids,
         )
 
         # ======================================================================

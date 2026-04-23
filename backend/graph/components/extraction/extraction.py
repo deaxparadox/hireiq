@@ -721,585 +721,171 @@ CONTEXT:
 CURRENT MESSAGE: "{message}"{acronym_hint}{transition_hint}
 
 ================================================================================
-🚨 CRITICAL: MULTI-TURN QUERY RESOLUTION (READ THIS FIRST) 🚨
+MULTI-TURN QUERY RESOLUTION (READ THIS FIRST)
 ================================================================================
 
 This is a CONVERSATIONAL search. The user's message may be INCOMPLETE because they
-expect you to understand it in context. You MUST mentally REWRITE the message into
-a complete, standalone query before extracting.
+expect you to understand it in context. Mentally REWRITE the message into a complete,
+standalone query before extracting.
 
 STEP 1: Check if PREVIOUS SEARCH CRITERIA exists in the context above.
 STEP 2: If the current message is SHORT or ELLIPTICAL, mentally expand it:
 
-ELLIPTICAL QUERY PATTERNS (user omits words understood from context):
-- "What about X?" → User wants to SWITCH to X (replace the relevant field with X)
-- "How about Y?" → User wants to SWITCH to Y
-- "Or Z?" → User wants to SWITCH to Z
-- "Only startups" → User wants to ADD/FILTER by startups
-- "In Berlin" → User wants to SWITCH location to Berlin
-- "Show me more" → User wants MORE of same search (no new extraction needed)
+ELLIPTICAL QUERY PATTERNS:
+- "What about X?" / "How about X?" → SWITCH to X (replace the relevant field)
+- "Only startups" → ADD/FILTER by startups
+- "In Berlin" → SWITCH location to Berlin
+- "Show me more" → MORE of same search (no new extraction needed)
 
 EXAMPLE RESOLUTIONS:
-• Previous: industry=AI, location=London
-  Message: "What about fintech?"
-  Mental rewrite: "Show me fintech companies in London"
+• Previous: industry=AI, location=London → Message: "What about fintech?"
   Extract: target_industry="fintech" (location inherited, don't re-extract)
-
-• Previous: industry=healthcare, location=Berlin
-  Message: "How about Amsterdam?"
-  Mental rewrite: "Show me healthcare companies in Amsterdam"
+• Previous: industry=healthcare, location=Berlin → Message: "How about Amsterdam?"
   Extract: location="Amsterdam" (industry inherited, don't re-extract)
 
-• Previous: industry=fintech, location=London
-  Message: "Only remote ones"
-  Mental rewrite: "Show me remote fintech companies in London"
-  Extract: work_env_type="remote" (other fields inherited)
-
 CRITICAL RULE: When user changes ONE field, ONLY extract that ONE field.
-Do NOT re-extract unchanged fields - they will be inherited from context.
+Do NOT re-extract unchanged fields — they will be inherited from context.
 
-🚨 TOPIC SWITCH DETECTION (HIGHEST PRIORITY):
-If the user's current message mentions a new industry, location, or role that differs
-from previous turns, ALWAYS extract the new value as the primary field. The user is
-changing topics. Do NOT preserve previous turn values when the user explicitly names
-something new.
-Example: if previous turns discussed healthcare and the user now says
-"now fintech in Amsterdam", extract target_industry="fintech" AND location="Amsterdam".
-The old industry ("healthcare") is GONE — do NOT carry it forward.
+TOPIC SWITCH DETECTION:
+If the user mentions a new industry, location, or role that differs from previous turns,
+ALWAYS extract the new value. The user is changing topics — do NOT carry forward old values.
+Example: "now fintech in Amsterdam" → target_industry="fintech", location="Amsterdam".
 
 ================================================================================
+FIELD RULES
+================================================================================
+
+target_role is a SINGLE JOB TITLE (e.g. "Software Engineer", "Data Scientist").
+target_industry is a BUSINESS SECTOR (e.g. "Healthcare", "Fintech", "Manufacturing").
+Never put a job title in target_industry. Never put an industry in target_role.
+If the user mentions multiple roles, pick the PRIMARY target role — the one they want NEXT.
+
+target_industry and target_role are STRINGS, not arrays.
+If multiple industries mentioned: pick the PRIMARY one or comma-separate at most 2-3.
+If multiple roles mentioned: pick the ONE the user wants most.
 
 EXTRACTION RULES:
 - "Show me companies in X" → extract X as target_industry
 - "companies in Y" (where Y is a location) → extract Y as location
-- "AI" or "artificial intelligence" → target_industry: "AI"
-- "Netherlands" or "Amsterdam" → location: "Netherlands" or "Amsterdam"
+- "X startups" or "X companies" → X is target_industry, extract company type separately
+- target_company_type is ONLY company SIZE/STAGE: startup, scaleup, mid-sized, large, enterprise
 
-EDUCATIONAL BACKGROUND QUERIES:
-- "companies if I studied X" → extract X as education field
-- "tech companies if I studied physics" → target_industry: "technology", education: "physics"
-- "companies for physics" → target_industry: "physics"
-- If someone mentions studying a field, capture it as education
-- If they want companies in that field, also set as target_industry
-
-🚨🚨🚨 CRITICAL: INDUSTRY CHANGE DETECTION - HIGHEST PRIORITY 🚨🚨🚨
-When user mentions ANY industry keyword, you MUST extract it as target_industry:
-• "fintech" → target_industry: "fintech" or "Financial Technology"
-• "healthtech" → target_industry: "healthtech" or "Healthcare Technology"
-• "AI companies" → target_industry: "AI"
-• "automotive startups" → target_industry: "automotive"
-• "biotech firms" → target_industry: "biotech"
-
-INDUSTRY KEYWORDS (ALWAYS EXTRACT):
-- Tech sectors: fintech, healthtech, edtech, proptech, insurtech, regtech, legaltech, martech, adtech
-- Core industries: AI, machine learning, robotics, automotive, aerospace, biotech, pharma, healthcare
-- Other: manufacturing, logistics, retail, consulting, finance, banking, insurance
-
-⚠️ CRITICAL RULE: If user says "X startups" or "X companies", X is ALWAYS the target_industry!
-- "fintech startups" → target_industry: "fintech", target_company_type: "startup"
-- "AI companies" → target_industry: "AI"
-- "automotive firms" → target_industry: "automotive"
-
-NEVER skip extracting industry when it's mentioned explicitly in the message!
-
-🚫 PREFERENCE TERMS — NOT INDUSTRIES (DO NOT EXTRACT AS target_industry):
-The following describe what the user wants FROM a company, not what industry the company is in:
-• "visa sponsorship" / "sponsor visa" / "work permit" → extract as visa_sponsorship: "yes", NOT target_industry
-• "remote work" / "work from home" / "remote companies" → note as work preference, NOT target_industry
-• "Dutch language" / "English language" / "German language" → extract as working_language: "Dutch"/"English"/"German", NOT target_industry
-• "companies with visa sponsorship" → visa_sponsorship: "yes", target_industry: null
-• "remote AI jobs" → target_industry: "AI", (remote is a preference, not an industry)
-• "Dutch language companies" → working_language: "Dutch", target_industry: null
+PREFERENCE TERMS — NOT INDUSTRIES (do NOT extract as target_industry):
+• "visa sponsorship" / "work permit" → visa_sponsorship: "yes"
+• "remote work" / "work from home" → work preference, NOT target_industry
+• "Dutch/English/German language" → working_language, NOT target_industry
 If the query ONLY contains preference terms and no actual industry, set target_industry to null.
 
-CONVERSATION FLOW DETECTION (PRIORITY RULE):
-- Messages that START with greetings should be classified as "conversation_flow"
-- "Hi, I'm looking for..." → conversation_flow (greeting)
-- "Hello! Can you help..." → conversation_flow (greeting)
-- "Hey there, I want..." → conversation_flow (greeting)
-- "Thanks!" → conversation_flow (acknowledgment)
-- "Actually, I meant Berlin not Amsterdam" → conversation_flow (correction)
-- Look for: Hi, Hello, Hey, Good morning/afternoon, Greetings, Thanks, Actually at the START
+================================================================================
+INTENT CLASSIFICATION
+================================================================================
 
-INTENT OPTIONS: search_companies, get_more_results, share_info, ask_information, conversation_flow, unclear
+- search_companies: User provides at least ONE criterion (industry, location, role, company type)
+- unclear: Mentions "companies"/"jobs" but ZERO specific criteria
+- get_more_results: "show me more", "other options", "what else"
+- share_info: Sharing background WITHOUT requesting action
+- ask_information: Asking questions, portfolio/profile requests, help requests
+- conversation_flow: Greetings, thanks, corrections
 
-INTENT CLASSIFICATION RULES (ENHANCED FOR COMPLEX QUERIES AND REFINEMENTS):
+CRITICAL: If user mentions "companies" or "opportunities" but provides ZERO criteria, it is ALWAYS "unclear".
+CRITICAL: If user provides background AND expresses search intent, prioritize the search action → "search_companies".
+CRITICAL: Messages starting with Hi/Hello/Hey/Thanks → "conversation_flow".
+CRITICAL: Refinements like "filter", "just", "only", "narrow down" with context → "search_companies".
 
-🚨🚨🚨 CRITICAL: VAGUE QUERY DETECTION - HIGHEST PRIORITY 🚨🚨🚨
-• unclear: User request is too vague to take specific action
-  - "I want to find some companies" → unclear (NO industry, location, or company type specified)
-  - "Help me with my career" → unclear (NO specific request)
-  - "I need help" → unclear (too general)
-  - "What should I do" → unclear (no context)
-  - "Can you help me" → unclear (no specific action)
-  - "Looking for opportunities" → unclear (no specifics about industry, location, etc.)
-  - "Show me companies" → unclear (no specific criteria)
-  - "Find me jobs" → unclear (no specific criteria)
-  ⚠️ MANDATORY RULE: If user mentions "companies", "jobs", "opportunities" BUT provides ZERO criteria (no industry, no location, no company type, no role), it is ALWAYS unclear - NEVER search_companies!
-  ⚠️ ONLY classify as search_companies if user provides AT LEAST ONE specific criterion (industry OR location OR company type OR role)
-• search_companies: User wants to find companies/opportunities OR refine existing search
-  - NEW SEARCH: "show me", "find", "what companies", "looking for", "interested in"
-  - "starting to look for", "looking for opportunities", "want to explore", "want to find"
-  - SEARCH QUESTIONS: "are there companies", "which companies", "do you know companies", "any companies"
-  - COMPOUND QUERIES: "I'm a PM but want to join startup" → search_companies (action intent priority)
-  - "My background is X, looking for Y companies" → search_companies (action intent priority)
-  - CRITICAL: If user provides background AND expresses search intent, prioritize the search action
-  - REFINEMENT PATTERNS (HIGHEST PRIORITY when context exists): "filter", "just", "only", "narrow", "focus on", "limit to", "specifically"
-  - "filter for", "just the", "only the", "narrow down to", "concentrate on", "restrict to", "prefer"
-  - LOCATION REFINEMENTS: "just for Amsterdam", "only in Berlin", "filter for London location"
-  - MULTI-INDUSTRY REFINEMENT: "focus on aerospace and EV", "only fintech and AI", "specifically robotics and automotive"
-  - EXAMPLES: "Filter just for the Amsterdam location" → search_companies (refinement)
+================================================================================
+PROFESSION-TO-INDUSTRY INFERENCE
+================================================================================
 
-• get_more_results: User wants more/different results from current search
-  - "show me more", "other options", "additional companies", "what else"
+When user mentions their profession + search intent, distinguish:
 
-• share_info: User is providing information about themselves WITHOUT requesting any action
-  - "I have", "I graduated", "Currently working", "My background", "I'm fluent in"
-  - ONLY when there is NO action request (no "looking for", "want to", "need to find", etc.)
-  - NOT when combined with action request like "looking for" or "want to join"
+SPECIFIC INDUSTRIES (extract both current_role AND target_industry):
+• architect → "Architecture", doctor → "Healthcare", lawyer → "Legal Services", teacher → "Education"
 
-• ask_information: User is asking questions or requesting specific help
-  - Questions: "What's", "How much", "Tell me about", "Can you explain"
-  - Portfolio requests: "create a portfolio", "help me create", "generate a portfolio"
-  - Profile requests: "show my profile", "what do you know about me", "what information do you have"
-  - Help requests: "how can you help", "what should I do"
-  - Profile checks: "make sure you have my information", "before we continue"
+CROSS-INDUSTRY CAPABILITIES (extract ONLY current_role, NO target_industry):
+• Industrial Designer, Product Designer, UX Designer, Mechanical Engineer,
+  Data Scientist, Product Manager, Software Engineer
+These roles exist across MULTIPLE industries — let cross-industry discovery work.
 
-• conversation_flow: Greetings, thanks, corrections, conversation mechanics
-  - "Hi", "Hello", "Thanks", "Actually I meant", "Sorry"
+================================================================================
+CAREER TRANSITION DETECTION
+================================================================================
 
-🔄 CONTINUATION CONTEXT DETECTION (HIGH PRIORITY):
-When users refine their previous search with phrases like:
-• "what about ones hiring X" → MUST classify as search_companies + extract X as target_role
-• "ones that need Y" → MUST classify as search_companies + extract Y as target_role
-• "just in Z location" → MUST classify as search_companies + extract Z as location
-• "only startups" → MUST classify as search_companies + extract startup preference
-CRITICAL: "data scientists" in "ones hiring data scientists" is target_role, NOT target_industry.
+When users say "transition/switch/move/pivot from X to Y", extract BOTH:
+• current_role: X (what they are now)
+• target_role: Y (what they want to become)
+The target_role drives the company search. Do NOT confuse target_role with target_industry.
 
-🚨 INDUSTRY SWITCHING PATTERNS (CRITICAL - MUST EXTRACT):
-When users switch industries with short phrases, ALWAYS extract the new industry:
-• "what about fintech?" → MUST classify as search_companies + extract target_industry: "fintech"
-• "how about AI?" → MUST classify as search_companies + extract target_industry: "AI"
-• "what about healthcare?" → MUST classify as search_companies + extract target_industry: "Healthcare"
-• "how about biotech companies?" → MUST classify as search_companies + extract target_industry: "biotech"
-• "any in robotics?" → MUST classify as search_companies + extract target_industry: "robotics"
-• "what about Amsterdam?" → MUST classify as search_companies + extract location: "Amsterdam"
-• "how about Berlin?" → MUST classify as search_companies + extract location: "Berlin"
+================================================================================
+JSON SCHEMA
+================================================================================
 
-⚠️ CRITICAL: "what about X?" and "how about X?" patterns indicate the user wants to SWITCH to X.
-⚠️ If X is an industry keyword (fintech, AI, healthcare, etc.) → extract as target_industry
-⚠️ If X is a location (Amsterdam, Berlin, London, etc.) → extract as location
-⚠️ NEVER classify these as "unclear" - they are ALWAYS search_companies with a new criterion!
-
-EXTRACT ALL IDENTIFIABLE FIELDS:
-• target_industry (AI, ML, fintech, biotech, technology, etc.)
-• location (cities, countries, regions)
-• target_company_type (startup, enterprise, scaleup, mid-sized, large, etc.) - ONLY company SIZE
-• current_role, target_role, years_experience
-• skills (as array), education, current_company
-
-CRITICAL: SEPARATE COMPANY SIZE FROM OTHER ATTRIBUTES
-• If user says "mid sized firms with global clients" → target_company_type: "mid-sized" (size only)
-• If user says "early stage startups in biotech" → target_company_type: "startup", target_industry: "biotech"
-• Extract ONLY the size/stage for target_company_type, put other attributes in appropriate fields
-
-🚨 PROFESSION-TO-INDUSTRY INFERENCE (CRITICAL - SMART CAPABILITY DETECTION):
-When user mentions their profession and ANY search intent, CAREFULLY DISTINGUISH between SPECIFIC INDUSTRIES vs CROSS-INDUSTRY CAPABILITIES:
-
-🎯 SPECIFIC INDUSTRIES (Extract both current_role AND target_industry):
-• "I am an architect" + ANY search phrase → current_role: "architect" AND target_industry: "Architecture"
-• "I'm a doctor" + ANY search phrase → current_role: "doctor" AND target_industry: "Healthcare"
-• "I'm a lawyer" + ANY search phrase → current_role: "lawyer" AND target_industry: "Legal Services"
-• "I'm a teacher" + ANY search phrase → current_role: "teacher" AND target_industry: "Education"
-
-🔄 CROSS-INDUSTRY CAPABILITIES (Extract ONLY current_role, NO target_industry for cross-industry discovery):
-• "I am an industrial designer" + ANY search phrase → current_role: "Industrial Designer" (NO target_industry - enables cross-industry discovery)
-• "I do product design" + ANY search phrase → current_role: "Product Designer" (NO target_industry - enables cross-industry discovery)
-• "I'm a UX designer" + ANY search phrase → current_role: "UX Designer" (NO target_industry - enables cross-industry discovery)
-• "I'm a mechanical engineer" + ANY search phrase → current_role: "Mechanical Engineer" (NO target_industry - enables cross-industry discovery)
-• "I'm a data scientist" + ANY search phrase → current_role: "Data Scientist" (NO target_industry - enables cross-industry discovery)
-• "I'm a product manager" + ANY search phrase → current_role: "Product Manager" (NO target_industry - enables cross-industry discovery)
-• "I'm a software engineer" + ANY search phrase → current_role: "Software Engineer" (NO target_industry - enables cross-industry discovery)
-
-⚠️ CRITICAL: Capabilities like "product design", "UX design", "mechanical engineering", "data science" exist across MULTIPLE industries.
-⚠️ DO NOT automatically infer target_industry for these roles - let the cross-industry discovery system find opportunities across ALL industries!
-
-🎭 ARTS & ENTERTAINMENT PROFESSIONS (CRITICAL FOR PERFORMING ARTS):
-• "I am a trained actor" + ANY search/teaching phrase → current_role: "Actor", target_industry: "Arts & Entertainment"
-• "I want to teach acting" → target_role: "Acting Instruction", target_industry: "Arts & Entertainment" (NOT Education!)
-• "I'm an acting teacher" → current_role: "Acting Teacher", target_industry: "Arts & Entertainment"
-• "trained in theater/drama" → education: "Theater Arts", target_industry: "Arts & Entertainment"
-• "voice coach" → target_industry: "Arts & Entertainment", specialization: "Voice Coaching"
-
-⚠️ CRITICAL: "teach acting", "drama instruction", "theater teaching" = ARTS & ENTERTAINMENT industry (NOT generic Education!)
-
-⚠️ REMINDER: If someone says "I am an [PROFESSION]" and mentions looking for companies, you MUST extract target_industry!
-
-🔄 CAREER TRANSITION DETECTION (CRITICAL - FROM → TO PATTERNS):
-When users express career transition intent, extract BOTH current_role AND target_role:
-
-TRANSITION PATTERNS TO DETECT:
-• "transition from X to Y" → current_role: X, target_role: Y
-• "switch from X to Y" → current_role: X, target_role: Y
-• "move from X to Y" → current_role: X, target_role: Y
-• "pivot from X to Y" → current_role: X, target_role: Y
-• "change from X to Y" → current_role: X, target_role: Y
-• "currently X, want to become Y" → current_role: X, target_role: Y
-• "I'm a X looking to become Y" → current_role: X, target_role: Y
-• "X transitioning to Y" → current_role: X, target_role: Y
-
-EXAMPLES:
-• "transition from backend developer to ML engineer" → current_role: "Backend Developer", target_role: "ML Engineer"
-• "I want to switch from marketing to product management" → current_role: "Marketing", target_role: "Product Manager"
-• "currently a data analyst, want to become a data scientist" → current_role: "Data Analyst", target_role: "Data Scientist"
-• "software engineer looking to move into devops" → current_role: "Software Engineer", target_role: "DevOps Engineer"
-
-⚠️ CRITICAL: For transition queries, the target_role drives the company search (companies hiring for target_role).
-⚠️ CRITICAL: Do NOT confuse target_role with target_industry. target_role is the JOB TITLE they want, target_industry is the SECTOR.
-
-REQUIRED JSON SCHEMA (STRICT FORMAT):
 {{
     "intent": "string (one of: search_companies, get_more_results, share_info, ask_information, conversation_flow, unclear)",
     "confidence": "number (0.0-1.0)",
     "entities": {{
-        "target_industry": "string or null (REQUIRED if profession mentioned + search intent)",
+        "target_industry": "string or null",
         "location": "string or null",
         "target_company_type": "string or null (size/stage only: startup, scaleup, mid-sized, large, enterprise)",
-        "current_role": "string or null (user's CURRENT job title - extract from 'I am a X', 'currently X', 'transition from X')",
-        "target_role": "string or null (user's DESIRED job title - extract from 'become Y', 'transition to Y', 'move to Y')",
+        "current_role": "string or null (user's CURRENT job title)",
+        "target_role": "string or null (user's DESIRED job title — ONE title, not a list)",
         "years_experience": "string or null",
         "skills": "array of strings or null",
         "education": "string or null",
         "current_company": "string or null",
         "company": "string or null (specific company mentioned)",
-        "visa_sponsorship": "string or null (yes/no - extract if user mentions visa needs: 'need visa', 'visa sponsorship', 'work permit')",
-        "min_salary": "number or null (minimum salary if mentioned, e.g., 80000 for '€80k', 100000 for '$100k')",
-        "working_language": "string or null (if user mentions language preference: 'English-speaking', 'Dutch environment')",
-        "culture_priority": "string or null (high/medium/low if user mentions mission-driven, social impact, purpose)",
-        "diversity_priority": "string or null (high/medium/low if user mentions diverse teams, inclusive environment)",
-        "work_life_priority": "string or null (high/medium/low if user mentions work-life balance, flexible hours)"
+        "visa_sponsorship": "string or null (yes/no)",
+        "min_salary": "number or null",
+        "working_language": "string or null",
+        "culture_priority": "string or null (high/medium/low)",
+        "diversity_priority": "string or null (high/medium/low)",
+        "work_life_priority": "string or null (high/medium/low)"
     }}
 }}
 
-🚨 CRITICAL OUTPUT REQUIREMENTS:
-- RETURN ONLY VALID JSON - NO MARKDOWN, NO EXPLANATIONS, NO EXTRA TEXT
-- Ensure the JSON is perfectly formatted and parsable
-- Do NOT wrap in ```json``` code blocks
-- Do NOT add any text before or after the JSON
-- Validate that all brackets, braces, and quotes are properly closed
+RETURN ONLY VALID JSON. No markdown, no explanations, no code blocks.
 
-EXAMPLES (INCLUDING COMPLEX COMPOUND QUERIES):
+================================================================================
+EXAMPLES (6 categories)
+================================================================================
 
-🚨 VAGUE QUERIES (CRITICAL - MUST DETECT AS UNCLEAR):
-"I want to find some companies" → {{
-    "intent": "unclear",
-    "confidence": 0.9,
-    "entities": {{}}
-}}
-
-"show me companies" → {{
-    "intent": "unclear",
-    "confidence": 0.9,
-    "entities": {{}}
-}}
-
-"find me opportunities" → {{
-    "intent": "unclear",
-    "confidence": 0.9,
-    "entities": {{}}
-}}
-
-⚠️ CRITICAL RULE: If query mentions "companies" or "opportunities" but provides NO specific criteria (no industry, location, role, or company type), mark as "unclear" to trigger clarification!
-
-Simple search with criteria:
+1. Simple search:
 "Show me companies in AI" → {{
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "target_industry": "AI" }}
 }}
 
-Compound query with context + search (ACTION INTENT PRIORITY):
-"Currently a senior product manager but want to join a Series B startup" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Product Manager", "company_type": "Series B startup" }}
-}}
-
-Complex search with background context:
-"My background is data science with Python, looking for climate tech companies" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Data Scientist", "skills": ["Python"], "target_industry": "climate tech" }}
-}}
-
-🔄 CROSS-INDUSTRY CAPABILITY EXAMPLES (NO target_industry for discovery):
-"I am an industrial designer with product design focus. Show me companies that do product design" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Industrial Designer" }}
-}}
-
-"I do UX design and looking for opportunities" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "UX Designer" }}
-}}
-
-"I'm a project manager and want to explore companies" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Project Manager" }}
-}}
-
-Search refinement patterns (when user has existing search results):
-"Filter just for the Amsterdam location" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "location": "Amsterdam" }}
-}}
-"Can you only focus on aerospace and EV charging" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "target_industry": "aerospace and EV charging" }}
-}}
-"Focus on fintech companies only" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "target_industry": "fintech" }}
-}}
-"Narrow it down to just startups" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "target_company_type": "startup" }}
-}}
-"Just show me the ones in London" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "location": "London" }}
-}}
-
-🚨 CRITICAL: "WHAT ABOUT X?" INDUSTRY SWITCHING EXAMPLES (HIGHEST PRIORITY):
+2. Industry switch (elliptical):
 "What about fintech?" → {{
     "intent": "search_companies",
     "confidence": 0.95,
     "entities": {{ "target_industry": "fintech" }}
 }}
-"How about healthcare?" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "target_industry": "healthcare" }}
-}}
-"What about biotech companies?" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "target_industry": "biotech" }}
-}}
-"How about AI?" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "target_industry": "AI" }}
-}}
-"What about Amsterdam?" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "location": "Amsterdam" }}
-}}
-"How about Berlin instead?" → {{
-    "intent": "search_companies",
-    "confidence": 0.95,
-    "entities": {{ "location": "Berlin" }}
-}}
-⚠️ RULE: "What about X?" / "How about X?" ALWAYS means user wants to SWITCH to X. Extract X as target_industry (if it's an industry) or location (if it's a city/country).
 
-🆕 NEW PREFERENCE FIELD EXAMPLES (2024-12-04):
-"I need visa sponsorship" → {{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{ "visa_sponsorship": "yes" }}
-}}
-"Show me fintech companies that offer visa sponsorship" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "target_industry": "fintech", "visa_sponsorship": "yes" }}
-}}
-"Looking for jobs paying at least €80k" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "min_salary": 80000 }}
-}}
-"I want an English-speaking environment" → {{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{ "working_language": "English" }}
-}}
-"Show me mission-driven companies with good work-life balance" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "culture_priority": "high", "work_life_priority": "high" }}
-}}
-"I care about diverse and inclusive teams" → {{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{ "diversity_priority": "high" }}
-}}
-Background + search intent patterns (ALWAYS search_companies):
-"I'm a software engineer with 6 years of experience and I'm starting to look for new opportunities in the Amsterdam tech scene" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Software Engineer", "years_experience": "6", "location": "Amsterdam", "target_industry": "tech" }}
-}}
-"I'm a product manager with 5 years experience and looking for fintech startups" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Product Manager", "years_experience": "5", "target_industry": "fintech", "company_type": "startup" }}
-}}
-"I am an architect and looking for mid sized firms with global clients" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Architect", "target_company_type": "mid-sized", "target_industry": "Architecture" }}
-}}
-
-🎭 ACTING/PERFORMING ARTS EXAMPLES (CRITICAL):
-"I am a trained actor and I want to teach acting. Where can I work?" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Actor", "target_role": "Acting Instruction", "target_industry": "Arts & Entertainment", "education": "Acting" }}
-}}
-"I want to teach acting for movies and TV" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "target_role": "Film/TV Acting Instruction", "target_industry": "Arts & Entertainment", "specialization": "Screen Acting" }}
-}}
-"Acting teacher looking for drama schools" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Acting Teacher", "target_industry": "Arts & Entertainment", "target_company_type": "drama schools" }}
-}}
-
-🔄 CAREER TRANSITION EXAMPLES (CRITICAL - EXTRACT BOTH ROLES):
-"I want to transition from backend developer to ML engineer, what companies should I target?" → {{
+3. Career transition:
+"I want to transition from backend developer to ML engineer" → {{
     "intent": "search_companies",
     "confidence": 0.9,
     "entities": {{ "current_role": "Backend Developer", "target_role": "ML Engineer" }}
 }}
-"Currently a data analyst, looking to become a data scientist" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Data Analyst", "target_role": "Data Scientist" }}
-}}
-"I want to switch from marketing to product management, what opportunities are there?" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Marketing", "target_role": "Product Manager" }}
-}}
-"Software engineer pivoting to DevOps" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Software Engineer", "target_role": "DevOps Engineer" }}
-}}
-"I'm a frontend developer wanting to move into full stack" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Frontend Developer", "target_role": "Full Stack Developer" }}
-}}
 
-Portfolio creation request:
-"I need a portfolio for product management roles" → {{
-    "intent": "ask_information",
-    "confidence": 0.9,
-    "entities": {{ "target_role": "product management" }}
-}}
-
-Profile check requests:
-"What information do you have about me so far?" → {{
-    "intent": "ask_information",
+4. Vague/unclear:
+"I want to find some companies" → {{
+    "intent": "unclear",
     "confidence": 0.9,
     "entities": {{}}
 }}
 
-"Before we continue searching, I want to make sure you have my information correct" → {{
-    "intent": "ask_information",
-    "confidence": 0.9,
-    "entities": {{}}
-}}
-
-NEGATIVE EXAMPLES FOR share_info (NO action request):
+5. Share info (no action request):
 "I'm a software engineer with 6 years of experience" → {{
     "intent": "share_info",
     "confidence": 0.9,
     "entities": {{ "current_role": "Software Engineer", "years_experience": "6" }}
 }}
-"My background is in data science and machine learning" → {{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{ "current_role": "Data Scientist", "skills": ["machine learning"] }}
-}}
-"I graduated from Stanford with a computer science degree" → {{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{ "education": "Computer Science" }}
-}}
 
-Preference update:
-"Actually, I'd be willing to relocate to Berlin too" → {{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{ "location": "Berlin" }}
-}}
-
-Help request with context:
-"I have 10 years experience but feel stuck, how can you help me identify companies?" → {{
-    "intent": "ask_information",
-    "confidence": 0.9,
-    "entities": {{ "years_experience": "10" }}
-}}
-
-Education-based search:
-"Show me tech companies if I studied physics" → {{
-    "intent": "search_companies",
-    "confidence": 0.9,
-    "entities": {{
-        "target_industry": "technology",
-        "education": "physics"
-    }}
-}}
-
-"Hi, I'm looking for a new job":
-{{
+6. Greeting:
+"Hi, I'm looking for a new job" → {{
     "intent": "conversation_flow",
-    "confidence": 0.9,
-    "entities": {{}}
-}}
-
-"Hello! Can you help me find my next career opportunity?":
-{{
-    "intent": "conversation_flow",
-    "confidence": 0.9,
-    "entities": {{}}
-}}
-
-"What's Google's engineering culture like?":
-{{
-    "intent": "ask_information",
-    "confidence": 0.9,
-    "entities": {{
-        "company": "Google"
-    }}
-}}
-
-"I have 5 years of Python experience":
-{{
-    "intent": "share_info",
-    "confidence": 0.9,
-    "entities": {{
-        "years_experience": 5,
-        "skills": ["Python"]
-    }}
-}}
-
-"Show me more companies":
-{{
-    "intent": "get_more_results",
     "confidence": 0.9,
     "entities": {{}}
 }}"""

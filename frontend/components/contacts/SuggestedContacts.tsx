@@ -126,7 +126,7 @@ export default function SuggestedContacts({
       }
     } catch (err) {
       debugError('Error fetching contacts:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch contacts');
+      setError('Unable to find contacts right now. Try refreshing or use LinkedIn search.');
     } finally {
       setLoading(false);
     }

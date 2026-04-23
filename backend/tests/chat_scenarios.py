@@ -190,6 +190,40 @@ SCENARIOS = [
         "expect": {"has_companies": True},
     },
 
+    # === NEW: Continuation after search ===
+    {
+        "name": "Show me more after search",
+        "messages": ["staffing in NL", "show me more"],
+        "expect_per_turn": [
+            {"has_companies": True, "min_companies": 3},
+            {"has_companies": True, "min_companies": 1},
+        ],
+    },
+
+    # === NEW: Clarification response ===
+    {
+        "name": "Vague then specific",
+        "messages": ["find me companies", "healthcare in Amsterdam"],
+        "expect_per_turn": [
+            {"route_in": ["clarification", "response_generation"]},
+            {"has_companies": True},
+        ],
+    },
+
+    # === NEW: Niche role ===
+    {
+        "name": "Niche role search",
+        "messages": ["product marketing in medical devices in Netherlands"],
+        "expect": {"has_companies": True, "min_companies": 1},
+    },
+
+    # === NEW: Tier coverage ===
+    {
+        "name": "Should show Tier B and C too",
+        "messages": ["manufacturing companies in Netherlands"],
+        "expect": {"has_companies": True, "min_companies": 5},
+    },
+
     # === Compound / messy input (known limitations #4, #5) ===
     {
         "name": "Multiple industries in one message",

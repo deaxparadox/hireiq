@@ -356,16 +356,13 @@ class ContactService:
 
             # Log status for telemetry, continue to next provider
             if result.status == ProviderStatus.OK:
-                fallback_reason = f"{provider.provider_name} returned no contacts"
+                fallback_reason = "No contacts found for this company"
                 logger.warning(
                     f"{provider.provider_name.upper()}_EMPTY_RESULTS "
                     f"company={company_name} tier={tier}"
                 )
             else:
-                fallback_reason = (
-                    f"{provider.provider_name} {result.status.value}: "
-                    f"{result.error_message}"
-                )
+                fallback_reason = "Unable to find contacts right now"
                 logger.warning(
                     f"{provider.provider_name.upper()}_{result.status.value.upper()} "
                     f"company={company_name}: {result.error_message}"
