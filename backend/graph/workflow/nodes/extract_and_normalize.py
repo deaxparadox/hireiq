@@ -133,8 +133,6 @@ async def extract_and_normalize_node(
             "turn_classification": {
                 "turn_type": extraction_result.turn_type,
                 "preserve_context": extraction_result.preserve_context,
-                # Include full signals for anchor_switch support
-                # This allows AnchorManager to know which fields to switch
                 "signals": extraction_result.turn_signals,
             },
             "constraint_modifiers": extraction_result.constraint_modifiers,
@@ -178,8 +176,6 @@ async def extract_and_normalize_node(
             "processing_time": normalization_result.processing_time,
             "field_results": normalization_result.field_results,
             "field_sources": normalization_result.field_sources,
-            "anchor_decisions": normalization_result.anchor_decisions,
-            "anchor_locks": normalization_result.anchor_locks,
             "phase2_filled_fields": normalization_result.phase2_filled_fields,
             "phase3_inherited_fields": normalization_result.phase3_inherited_fields,
             "phase4_inherited_keys": normalization_result.phase4_inherited_keys,

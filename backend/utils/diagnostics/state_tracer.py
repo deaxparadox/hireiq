@@ -54,8 +54,6 @@ DEFAULT_TRACKED_FIELDS = {
     "active_context",
     "conversation_context",
     "search_context",
-    # Anchors
-    "anchor_locks",
     # Turn info
     "turn_count",
     "current_message",
@@ -324,7 +322,7 @@ def trace_state_inline(
     Quick inline state trace for debugging.
 
     Usage:
-        trace_state_inline("normalization", state, "after_phase3", {"normalized_fields", "anchor_locks"})
+        trace_state_inline("normalization", state, "after_phase3", {"normalized_fields"})
     """
     if not _TRACING_ENABLED:
         return

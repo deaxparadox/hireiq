@@ -61,10 +61,6 @@ class NormalizationResult:
     field_results: Dict[str, Any] = field(default_factory=dict)
     field_sources: Dict[str, str] = field(default_factory=dict)
 
-    # Anchor management (CRITICAL for multi-turn)
-    anchor_decisions: Dict[str, Any] = field(default_factory=dict)
-    anchor_locks: Dict[str, Any] = field(default_factory=dict)
-
     # Phase completion tracking
     phase2_filled_fields: List[str] = field(default_factory=list)
     phase3_inherited_fields: List[str] = field(default_factory=list)
@@ -181,10 +177,6 @@ class NormalizationService:
                 # Field-level results
                 field_results=metadata.get("field_results", {}),
                 field_sources=metadata.get("field_sources", {}),
-
-                # Anchor management (CRITICAL)
-                anchor_decisions=metadata.get("anchor_decisions", {}),
-                anchor_locks=metadata.get("anchor_locks", {}),
 
                 # Phase completion
                 phase2_filled_fields=metadata.get("phase2_filled_fields", []),

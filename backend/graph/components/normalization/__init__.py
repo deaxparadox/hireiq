@@ -10,7 +10,6 @@ Structure:
 - normalization_llm.py: LLM-assisted normalization
 - normalization_enrichment.py: Cross-industry enrichment
 - normalization_completion.py: Phase 2 field completion and raw extraction processing
-- normalization_anchor.py: Anchor management for multi-turn context (NEW)
 """
 
 # Main entry point - same signature as original
@@ -82,16 +81,6 @@ from graph.components.normalization.normalization_completion import (
     validate_normalized_fields_phase2,
 )
 
-# Anchor management (NEW - Phase 1 Hardening)
-from graph.components.normalization.normalization_anchor import (
-    AnchorState,
-    AnchorDecision,
-    AnchorManager,
-    get_or_recover_active_context,
-    INDUSTRY_SWITCH_PATTERNS,
-    LOCATION_SWITCH_PATTERNS,
-    ONTOLOGY_CONFIDENCE_THRESHOLD,
-)
 
 
 __all__ = [
@@ -152,12 +141,4 @@ __all__ = [
     'fill_missing_profession_from_education',
     'validate_normalized_fields_phase2',
 
-    # Anchor management (NEW)
-    'AnchorState',
-    'AnchorDecision',
-    'AnchorManager',
-    'get_or_recover_active_context',
-    'INDUSTRY_SWITCH_PATTERNS',
-    'LOCATION_SWITCH_PATTERNS',
-    'ONTOLOGY_CONFIDENCE_THRESHOLD',
 ]

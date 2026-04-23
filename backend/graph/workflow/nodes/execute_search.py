@@ -47,8 +47,6 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 # UNIFIED SEARCH: Single source of truth for both /chat and /browse
 from services.search.core_search_service import execute_core_search, CoreSearchInput
-# Story 7: pass only Candidate + SearchBrief to search (never PrivateFactSheet)
-from models.profile import get_candidate_and_brief_from_profile
 
 # Context update (post-search)
 from graph.components.search.post_context import update_search_context_after_search
@@ -115,7 +113,23 @@ async def execute_search_node(
         # ======================================================================
         extracted_fields = state.get("extracted_fields", {})
         profile = state.get("profile", {})
-        profile_for_search = get_candidate_and_brief_from_profile(profile)
+
+        # Chat search profile: only include fields needed for SCORING,
+        # not for field resolution. The normalizer resolves fields from
+        # extracted_fields and search_context — NOT from profile.
+        profile_for_search = {
+            "id": profile.get("id"),
+            "skills": profile.get("resume_skills", []),
+            "languages": profile.get("working_language_pref", []),
+            "career_level": profile.get("experience_level"),
+            "visa_sponsorship": profile.get("visa_sponsorship"),
+            "work_arrangement": profile.get("work_arrangement"),
+            "target_location": profile.get("target_location"),
+        }
+        # target_role and target_industry are INTENTIONALLY excluded.
+        # For chat, the search should find what the user ASKED for,
+        # not what their profile says. If the user wants their profile
+        # matches, they use the /browse (Matches) page.
 
         explicit_fields = _build_explicit_fields_from_state(state, thread_id)
 
