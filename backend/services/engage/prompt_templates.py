@@ -98,6 +98,7 @@ CONTEXT:
 - Role: {job_title}
 - Key detail to mention: {anchor_detail}
 - From: {user_name} (currently: {user_current_role})
+- Candidate's key skills: {user_skills}
 
 {style_rules}
 
@@ -132,6 +133,7 @@ CONTEXT:
 - Industry: {industry}
 - Key detail to mention: {anchor_detail}
 - From: {user_name} (exploring: {target_role} roles)
+- Candidate's key skills: {user_skills}
 
 {style_rules}
 
@@ -188,6 +190,9 @@ def get_prompt(context: "DraftContext") -> str:
     user_current_role = context.user.current_role if context.user.current_role else "a professional in the field"
     contact_title = context.contact.title if context.contact.title else ""
 
+    skills_list = list(context.user.skills) if context.user.skills else []
+    user_skills = ", ".join(skills_list[:6]) if skills_list else "not specified"
+
     if context.tier in ("A", "B") and context.job:
         # Job-specific email
         return JOB_EMAIL_TEMPLATE.format(
@@ -198,6 +203,7 @@ def get_prompt(context: "DraftContext") -> str:
             anchor_detail=context.anchor_detail,
             user_name=user_name,
             user_current_role=user_current_role,
+            user_skills=user_skills,
             style_rules=STYLE_RULES,
             banned_phrases=banned_phrases_str,
             tone_instruction=tone_instruction,
@@ -213,6 +219,7 @@ def get_prompt(context: "DraftContext") -> str:
             industry=context.company.industry or "the industry",
             user_name=user_name,
             target_role=target_role,
+            user_skills=user_skills,
             style_rules=STYLE_RULES,
             banned_phrases=banned_phrases_str,
             tone_instruction=tone_instruction,
