@@ -134,6 +134,7 @@ def format_reminder_for_response(
         created_at=reminder["created_at"],
         company_name=company_name,
         contact_name=contact_name,
+        metadata=reminder.get("metadata") or {},
         is_overdue=is_reminder_overdue(due_at, reminder.get("status", "pending")),
     )
 
@@ -377,6 +378,7 @@ async def create_reminder(
             "status": "pending",
             "company_id": reminder_request.company_id,
             "contact_id": reminder_request.contact_id,
+            "metadata": reminder_request.metadata or {},
             "created_at": datetime.utcnow().isoformat(),
         }
 

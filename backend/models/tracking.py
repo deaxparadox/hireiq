@@ -60,6 +60,7 @@ class ActivityType(str, Enum):
 class ReminderType(str, Enum):
     """Types of reminders."""
     FOLLOW_UP = "follow_up"
+    FOLLOW_UP_EMAIL = "follow_up_email"
     INTERVIEW = "interview"
     APPLICATION_DEADLINE = "application_deadline"
     THANK_YOU = "thank_you"
@@ -129,6 +130,7 @@ class CreateReminderRequest(BaseModel):
     due_at: datetime = Field(..., description="When the reminder is due")
     company_id: Optional[str] = Field(None, description="Related saved company ID")
     contact_id: Optional[str] = Field(None, description="Related contact ID")
+    metadata: Dict[str, Any] = Field(default_factory=dict, description="Additional reminder-specific data")
 
     @validator('title')
     def validate_title(cls, v):
@@ -213,6 +215,7 @@ class ReminderResponse(BaseModel):
     # Denormalized fields for display
     company_name: Optional[str] = Field(None, description="Company name for display")
     contact_name: Optional[str] = Field(None, description="Contact name for display")
+    metadata: Dict[str, Any] = Field(default_factory=dict, description="Reminder-specific metadata")
 
     # Computed fields
     is_overdue: bool = Field(default=False, description="Whether reminder is past due")
