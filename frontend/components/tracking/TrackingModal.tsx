@@ -40,6 +40,7 @@ import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 import { apiClient, ApiError } from '@/lib/apiClient';
+import EmailDraftPanel from '../engage/EmailDraftPanel';
 
 interface TrackingModalProps {
   isOpen: boolean;
@@ -85,6 +86,7 @@ interface Reminder {
   contact_id?: string;
   company_name?: string;
   is_overdue: boolean;
+  metadata?: Record<string, unknown>;
 }
 
 type TabKey = 'overview' | 'activities' | 'reminders';
@@ -110,11 +112,17 @@ const ACTIVITY_ICONS: Record<string, typeof Building2> = {
   reminder_completed: CheckCircle2,
 };
 
+interface FollowUpContext {
+  reminder: Reminder;
+  followUpNumber: number;
+}
+
 const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNavigateToAuth, onNewChat, embedInPage }) => {
   const [activeTab, setActiveTab] = useState<TabKey>('overview');
   const [summary, setSummary] = useState<TrackingSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [followUpContext, setFollowUpContext] = useState<FollowUpContext | null>(null);
 
   const { session } = useAuth();
 
@@ -141,6 +149,40 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSendFollowUp = (reminder: Reminder) => {
+    const followUpNumber = typeof reminder.metadata?.follow_up_number === 'number'
+      ? reminder.metadata.follow_up_number
+      : 1;
+    setFollowUpContext({ reminder, followUpNumber });
+  };
+
+  const handleFollowUpEmailSent = () => {
+    if (!followUpContext) return;
+    const { reminder, followUpNumber } = followUpContext;
+    setFollowUpContext(null);
+
+    if (followUpNumber < 2) {
+      const nextDue = new Date();
+      nextDue.setDate(nextDue.getDate() + 3);
+      apiClient('/api/tracking/reminders', {
+        method: 'POST',
+        body: JSON.stringify({
+          reminder_type: 'follow_up_email',
+          title: reminder.title,
+          due_at: nextDue.toISOString(),
+          company_id: reminder.company_id ?? null,
+          contact_id: reminder.contact_id ?? null,
+          metadata: {
+            ...reminder.metadata,
+            follow_up_number: followUpNumber + 1,
+          },
+        }),
+      }).catch(e => debugError('next follow-up reminder creation failed:', e));
+    }
+
+    fetchSummary();
   };
 
   const formatActivityType = (type: string): string => {
@@ -597,7 +639,45 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
             )}
 
             {activeTab === 'reminders' && (
-              <ReminderWidget onRefresh={fetchSummary} />
+              <ReminderWidget
+                onRefresh={fetchSummary}
+                onSendFollowUp={handleSendFollowUp}
+              />
+            )}
+
+            {followUpContext && (
+              <div className="fixed inset-0 z-[200] flex items-end justify-center bg-black/40 p-4 sm:items-center">
+                <div className="w-full max-w-xl bg-card rounded-2xl border border-border shadow-2xl overflow-hidden">
+                  <div className="flex items-center justify-between px-4 pt-4 pb-2">
+                    <span className="text-[12px] font-bold uppercase tracking-wider text-muted-foreground font-card">
+                      Follow-up #{followUpContext.followUpNumber + 1}
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setFollowUpContext(null)}
+                      className="text-muted-foreground hover:text-foreground h-auto w-auto p-1.5 [&_svg]:size-auto"
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <EmailDraftPanel
+                    embedded
+                    contact={{
+                      id: String(followUpContext.reminder.contact_id ?? followUpContext.reminder.metadata?.contact_id ?? ''),
+                      full_name: String(followUpContext.reminder.metadata?.contact_name ?? followUpContext.reminder.contact_name ?? 'Contact'),
+                      contact_type: 'peer',
+                    }}
+                    company={{
+                      name: String(followUpContext.reminder.metadata?.company_name ?? followUpContext.reminder.company_name ?? ''),
+                      company_id: followUpContext.reminder.company_id,
+                      match_quality: 'explore',
+                    }}
+                    onClose={() => setFollowUpContext(null)}
+                    onEmailSent={handleFollowUpEmailSent}
+                  />
+                </div>
+              </div>
             )}
           </div>
         )}
