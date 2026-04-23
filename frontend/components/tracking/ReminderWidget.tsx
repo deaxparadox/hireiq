@@ -38,6 +38,8 @@ import { ReminderListSkeleton } from './TrackingSkeletons';
 interface ReminderWidgetProps {
   companyId?: string;
   onRefresh?: () => void;
+  onFindNextContact?: (companyId: string) => void;
+  onSendFollowUp?: (reminder: Reminder) => void;
 }
 
 interface Reminder {
@@ -52,10 +54,12 @@ interface Reminder {
   company_name?: string;
   contact_name?: string;
   is_overdue: boolean;
+  metadata?: Record<string, unknown>;
 }
 
 const REMINDER_TYPES = [
   { value: 'follow_up', label: 'Follow Up' },
+  { value: 'follow_up_email', label: 'Email Follow-up' },
   { value: 'interview', label: 'Interview' },
   { value: 'application_deadline', label: 'Application Deadline' },
   { value: 'thank_you', label: 'Thank You Note' },
@@ -70,7 +74,7 @@ const SNOOZE_OPTIONS = [
   { label: 'Next week', hours: 168 },
 ];
 
-const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh }) => {
+const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, onFindNextContact, onSendFollowUp }) => {
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -332,6 +336,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                     setShowMoreMenu={setShowMoreMenu}
                     formatDueDate={formatDueDate}
                     getReminderTypeLabel={getReminderTypeLabel}
+                    onFindNextContact={onFindNextContact}
+                    onSendFollowUp={onSendFollowUp}
                   />
                 ))}
               </div>
@@ -363,6 +369,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh })
                     setShowMoreMenu={setShowMoreMenu}
                     formatDueDate={formatDueDate}
                     getReminderTypeLabel={getReminderTypeLabel}
+                    onFindNextContact={onFindNextContact}
+                    onSendFollowUp={onSendFollowUp}
                   />
                 ))}
               </div>
@@ -522,6 +530,8 @@ interface ReminderCardProps {
   setShowMoreMenu: (id: string | null) => void;
   formatDueDate: (date: string) => string;
   getReminderTypeLabel: (type: string) => string;
+  onFindNextContact?: (companyId: string) => void;
+  onSendFollowUp?: (reminder: Reminder) => void;
 }
 
 const ReminderCard: React.FC<ReminderCardProps> = ({
@@ -535,7 +545,13 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
   setShowMoreMenu,
   formatDueDate,
   getReminderTypeLabel,
+  onFindNextContact,
+  onSendFollowUp,
 }) => {
+  const isFollowUpEmail = reminder.reminder_type === 'follow_up_email';
+  const followUpNumber = typeof reminder.metadata?.follow_up_number === 'number'
+    ? reminder.metadata.follow_up_number
+    : null;
   return (
     <div
       className={`p-4 rounded-2xl border transition-all ${
@@ -570,6 +586,12 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
               {getReminderTypeLabel(reminder.reminder_type)}
             </span>
 
+            {isFollowUpEmail && followUpNumber !== null && (
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-accent text-primary border border-primary-light">
+                Follow-up #{followUpNumber}
+              </span>
+            )}
+
             {reminder.company_name && (
               <span
                 className="text-[11px] font-bold uppercase tracking-tight text-muted-foreground opacity-70 font-card"
@@ -585,7 +607,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
             </p>
           )}
 
-          <div className="flex items-center gap-3 mt-3">
+          <div className="flex items-center gap-3 mt-3 flex-wrap">
             <p className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1.5 ${
               reminder.is_overdue ? 'bg-red-100 text-red-700 shadow-sm' : 'bg-muted text-muted-foreground border border-border-light'
             }`}>
@@ -593,6 +615,24 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
               {formatDueDate(reminder.due_at)}
               {reminder.is_overdue && ' • Overdue'}
             </p>
+
+            {isFollowUpEmail && onSendFollowUp && (
+              <button
+                className="text-[11px] font-bold text-primary hover:text-primary-hover underline underline-offset-2"
+                onClick={() => onSendFollowUp(reminder)}
+              >
+                Send follow-up
+              </button>
+            )}
+
+            {isFollowUpEmail && reminder.is_overdue && onFindNextContact && reminder.company_id && (
+              <button
+                className="text-[11px] font-medium text-muted-foreground hover:text-foreground underline underline-offset-2"
+                onClick={() => onFindNextContact(reminder.company_id!)}
+              >
+                Try a different contact
+              </button>
+            )}
           </div>
         </div>
 
