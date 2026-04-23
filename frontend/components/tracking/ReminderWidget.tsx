@@ -255,6 +255,9 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
   const overdueReminders = (reminders || []).filter(r => r.is_overdue && r.status === 'pending');
   const upcomingReminders = (reminders || []).filter(r => !r.is_overdue && r.status !== 'completed');
 
+  const trackingCardClass =
+    'rounded-md border-2 border-[#E5E7EB] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#2589C9] hover:shadow-[0_14px_34px_rgba(37,137,201,0.12)]';
+
   return (
     <>
     <div className="space-y-6">
@@ -280,7 +283,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
       {loading ? (
         <ReminderListSkeleton />
       ) : error ? (
-        <div className="text-center py-20 rounded-xl border border-red-100 bg-red-50/30">
+        <div className="text-center py-20 rounded-md border border-red-100 bg-red-50/30 shadow-[0_4px_18px_rgba(239,68,68,0.08)]">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
           <Button
@@ -292,7 +295,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
           </Button>
         </div>
       ) : reminders.length === 0 ? (
-        <div className="flex flex-col items-center text-center py-24 bg-card rounded-xl border border-border shadow-sm">
+        <div className={`flex flex-col items-center text-center py-24 ${trackingCardClass}`}>
           <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
             <Bell className="w-8 h-8 text-primary" />
           </div>
@@ -548,16 +551,19 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
   onFindNextContact,
   onSendFollowUp,
 }) => {
+  const trackingInnerCardClass =
+    'rounded-md border border-[#E5E7EB] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-[#2589C9] hover:shadow-[0_10px_24px_rgba(37,137,201,0.10)]';
   const isFollowUpEmail = reminder.reminder_type === 'follow_up_email';
   const followUpNumber = typeof reminder.metadata?.follow_up_number === 'number'
     ? reminder.metadata.follow_up_number
     : null;
+
   return (
     <div
-      className={`p-4 rounded-2xl border transition-all ${
+      className={`p-4 transition-all ${
         reminder.is_overdue
-          ? 'border-red-200 bg-red-50/50 shadow-sm'
-          : 'border-border bg-card hover:border-accent hover:shadow-md'
+          ? 'rounded-md border border-red-200 bg-red-50/50 shadow-[0_4px_18px_rgba(239,68,68,0.08)]'
+          : trackingInnerCardClass
       }`}
     >
       <div className="flex items-start gap-4">

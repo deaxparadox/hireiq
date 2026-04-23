@@ -44,18 +44,18 @@ const ChatInput: React.FC<ChatInputProps> = ({
 
   return (
     <div className="relative w-full">
-      {/* Input Container with enhanced focus state */}
       <div
         className={`
-          relative flex items-end gap-3 transition-all duration-300 ease-out
-          bg-card border border-border rounded-2xl shadow-sm
-          ${isLarge ? 'p-5' : 'p-4'}
-          ${isFocused ? 'ring-1 ring-primary/20 border-primary/30' : ''}
+          relative overflow-hidden border bg-white transition-all duration-300 ease-out
+          rounded-[28px] shadow-[0_16px_40px_rgba(15,23,42,0.08)]
+          ${isLarge ? 'px-5 pt-3.5 pb-3' : 'px-4 pt-2.5 pb-2'}
+          ${isFocused
+            ? 'border-primary/35 ring-2 ring-primary/10 shadow-[0_20px_44px_rgba(37,137,201,0.12)]'
+            : 'border-border hover:border-border/80'
+          }
         `}
       >
-
-        {/* Text Input with improved typography */}
-        <div className="flex-1 relative">
+        <div className="flex flex-col">
           <Textarea
             ref={textareaRef}
             value={value}
@@ -67,78 +67,72 @@ const ChatInput: React.FC<ChatInputProps> = ({
             disabled={disabled}
             rows={1}
             className={`
-              w-full resize-none bg-transparent chat-input-textarea-aligned
-              transition-all duration-300 ease-out border-0 shadow-none focus-visible:ring-0 rounded-none p-0
+              w-full resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 rounded-none p-0
+              text-foreground
               placeholder:transition-opacity placeholder:duration-300
-              ${isFocused ? 'placeholder:opacity-60' : 'placeholder:opacity-40'}
+              ${isFocused ? 'placeholder:opacity-60' : 'placeholder:opacity-50'}
               ${isLarge
-                ? 'px-1 text-base min-h-[60px] chat-input-textarea-large leading-relaxed'
-                : 'px-1 text-base min-h-[40px] chat-input-textarea-small leading-normal'
+                ? 'min-h-[64px] text-[17px] leading-relaxed'
+                : 'min-h-[34px] text-[15px] leading-normal'
               }
             `}
           />
-        </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-end gap-2">
-          <div className="relative flex items-center">
-            {/* Talk to Akira Button */}
+          <div className="flex items-center justify-end gap-2">
+            <div className="relative flex items-center">
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDismissVoiceTip(true);
+                  onVoiceClick?.();
+                }}
+                disabled={disabled}
+                className={`
+                  h-10 w-10 flex-shrink-0 rounded-full border p-0 cursor-pointer
+                  transition-all duration-300 ease-out active:scale-95
+                  bg-background shadow-sm [&_svg]:size-auto
+                  ${disabled
+                    ? 'border-border text-muted-foreground/50'
+                    : 'border-border text-foreground hover:border-primary/25 hover:text-primary hover:shadow-md'
+                  }
+                `}
+                aria-label="Talk to Akira"
+              >
+                <Mic className="h-4 w-4" />
+              </Button>
+
+              <div className={`
+                absolute right-full top-1/2 mr-3 -translate-y-1/2 px-3 py-1.5
+                text-white text-[12px] font-bold rounded-lg
+                transition-all duration-300 whitespace-nowrap z-50 shadow-xl pointer-events-none
+                ${showTooltip
+                  ? 'opacity-100 visible translate-x-0'
+                  : 'opacity-0 invisible translate-x-2'
+                }
+              bg-foreground`}>
+                Talk to Akira
+                <div className="absolute right-[-4px] top-1/2 h-2 w-2 -translate-y-1/2 rotate-45 bg-foreground" />
+              </div>
+            </div>
+
             <Button
               variant="ghost"
-              onClick={() => {
-                setDismissVoiceTip(true);
-                onVoiceClick?.();
-              }}
-              disabled={disabled}
+              onClick={onSend}
+              disabled={disabled || !hasContent}
               className={`
-                flex-shrink-0 rounded-full cursor-pointer
-                transition-all duration-300 ease-out
-                active:scale-95 h-auto w-auto
-                p-2
-                bg-black/5 hover:bg-primary-light hover:text-primary
-                text-muted-foreground [&_svg]:size-auto
+                h-10 w-10 flex-shrink-0 rounded-full p-0 transition-all duration-300 ease-out
+                active:scale-95 border [&_svg]:size-auto
+                ${hasContent && !disabled
+                  ? 'border-primary/18 bg-primary/[0.08] text-primary hover:bg-primary/[0.12] hover:border-primary/28'
+                  : 'border-border bg-background text-muted-foreground/55 hover:bg-background'
+                }
               `}
-              aria-label="Talk to Akira"
+              title="Send message (Enter)"
+              aria-label="Send message"
             >
-              <Mic className="w-4 h-4" />
+              <ArrowUp className="h-4 w-4" />
             </Button>
-
-            {/* Persistent SaaS-Grade Callout */}
-            <div className={`
-              absolute bottom-full left-1/2 -translate-x-1/2 mb-3 px-3 py-1.5
-              text-white text-[12px] font-bold rounded-lg
-              transition-all duration-300 whitespace-nowrap z-50 shadow-xl pointer-events-none
-              ${showTooltip
-                ? 'opacity-100 visible translate-y-0'
-                : 'opacity-0 invisible translate-y-2'
-              }
-            bg-foreground`}>
-              Talk to Akira
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-2 h-2 rotate-45 bg-foreground" />
-            </div>
           </div>
-
-          {/* Enhanced Send Button with micro-interactions */}
-          <Button
-            variant="ghost"
-            onClick={onSend}
-            disabled={disabled || !hasContent}
-            className={`
-              flex-shrink-0 rounded-full cursor-pointer
-              transition-all duration-300 ease-out
-              active:scale-95 h-auto w-auto
-              p-2
-              ${hasContent && !disabled
-                ? 'send-button-upward hover:shadow-lg hover:-translate-y-0.5'
-                : 'send-button-upward-inactive cursor-default'
-              }
-              [&_svg]:size-auto
-            `}
-            title="Send message (Enter)"
-            aria-label="Send message"
-          >
-            <ArrowUp className="w-4 h-4" />
-          </Button>
         </div>
       </div>
 

@@ -16,6 +16,7 @@ export default function OpportunityDetailsSection({
   onToggle,
   showGraphEnrich,
   compact = false,
+  stackedCompact = false,
 }: OpportunityDetailsSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -66,12 +67,15 @@ export default function OpportunityDetailsSection({
   };
 
   return (
-    <div className={`transition-all duration-300 ${compact ? 'pt-1 pb-1' : 'pt-2 pb-2'}`}>
+    <div
+      className={`transition-all duration-300 ${
+        stackedCompact ? 'mt-auto flex min-h-[72px] items-end pb-2' : compact ? 'pt-1 pb-1' : 'pt-2 pb-2'
+      }`}
+    >
       {/* Centered Pill Toggle Button - SaaS Grade */}
-      <div className="relative flex items-center justify-center">
-        {/* Divider line */}
+      <div className={stackedCompact ? 'relative flex w-full items-center justify-center' : 'relative flex items-center justify-center'}>
         <div className="absolute inset-0 flex items-center" aria-hidden="true">
-          <div className="w-full border-t border-border"></div>
+          <div className={`w-full border-t ${stackedCompact ? 'border-border-light' : 'border-border'}`}></div>
         </div>
 
         {/* Button */}
@@ -81,9 +85,15 @@ export default function OpportunityDetailsSection({
             e.stopPropagation();
             onToggle();
           }}
-          className={`relative flex items-center gap-1 px-2 py-0.5 rounded-full border border-border bg-card
-    shadow-sm hover:shadow group z-10 font-card tracking-[0.04em] h-auto cursor-pointer [&_svg]:size-auto
-    ${compact ? 'text-[8px] px-2 py-0.5' : 'text-xs'}`}
+          className={`relative flex items-center rounded-full border border-border bg-card opacity-100
+    shadow-sm hover:bg-card hover:opacity-100 hover:shadow group z-10 font-card h-auto cursor-pointer [&_svg]:size-auto
+    ${
+      stackedCompact
+        ? 'gap-1 px-3 py-1 text-[10px] tracking-[0.03em]'
+        : compact
+          ? 'gap-1 px-2.5 py-1 text-[11px] tracking-[0.04em]'
+          : 'gap-1 px-2 py-0.5 text-[11px] tracking-[0.04em]'
+    }`}
         >
           <span className="font-medium group-hover:text-primary transition-colors text-secondary-foreground">
             {isExpanded ? 'Less' : 'View Insights'}
@@ -92,7 +102,7 @@ export default function OpportunityDetailsSection({
           <ChevronDown
             className={`transition-all duration-200 text-muted-foreground group-hover:text-primary
       ${isExpanded ? 'rotate-180' : ''}
-      ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
+      ${stackedCompact ? 'h-2.5 w-2.5' : compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
             strokeWidth={2}
           />
         </Button>

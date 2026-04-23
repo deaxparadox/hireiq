@@ -143,18 +143,20 @@ export default function InlineJobCard({
       {hasDetails && (
         <div className="ml-8 mt-1.5">
           <Button
-            variant="ghost"
+            variant="outline"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline hover:bg-transparent h-auto p-0 [&_svg]:size-auto"
+            className={`relative flex h-auto items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[8px] font-medium text-primary shadow-sm hover:bg-card hover:text-primary hover:shadow [&_svg]:size-auto ${
+              isExpanded ? 'border-[0.75px] border-primary/30' : 'border-[0.75px] border-border'
+            }`}
           >
             {isExpanded ? (
               <>
-                <ChevronUp className="w-3 h-3" />
+                <ChevronUp className="h-3 w-3 text-primary  text-sm" />
                 <span>Collapse info</span>
               </>
             ) : (
               <>
-                <ChevronDown className="w-3 h-3" />
+                <ChevronDown className="h-3 w-3 text-primary text-sm" />
                 <span>Why it matches</span>
               </>
             )}
@@ -199,14 +201,16 @@ export default function InlineJobCard({
             <Button
               variant="outline"
               onClick={() => onConnectFirst(job)}
-              className="flex-1 text-[12px] bg-card border-border text-secondary-foreground px-3 py-2 rounded-xl hover:bg-muted font-bold shadow-sm h-auto"
+              className="flex-1 gap-1 text-[11px] bg-card border-border text-secondary-foreground px-3 py-1.5 rounded-xl hover:bg-muted font-semibold shadow-sm h-auto [&_svg]:size-auto"
             >
+              <Users className="w-2 h-2 opacity-85 shrink-0" strokeWidth={1.4} />
               Connect First
             </Button>
             <Button
               onClick={() => onApplyTrack(job)}
-              className="flex-1 text-[12px] bg-primary text-white px-3 py-2 rounded-xl hover:opacity-90 font-bold shadow-md h-auto"
+              className="flex-1 gap-1 text-[11px] bg-primary text-white px-3 py-1.5 rounded-xl hover:opacity-90 font-semibold shadow-md h-auto [&_svg]:size-auto"
             >
+              <Briefcase className="w-2 h-2 opacity-90 shrink-0" strokeWidth={1.4} />
               Apply & Track
             </Button>
           </>

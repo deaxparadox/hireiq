@@ -96,7 +96,7 @@ function LoginContent() {
         {/* Title and Subheading */}
         <div className="text-center mb-10">
           <div className="flex justify-center mb-4">
-             <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-sm bg-card">
+             <div className="w-18 h-18 rounded-full overflow-hidden border-2 border-primary/20 shadow-sm bg-card">
                 <Image
                   src="/akira.png"
                   alt="Akira"

@@ -91,7 +91,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
             </div>
           </div>
         ) : (
-          <div className="h-full min-w-0 overflow-hidden px-4 py-3 sm:px-8 md:px-4">
+          <div className="h-full min-w-0 overflow-hidden px-4 py-3 sm:px-8 md:px-10">
             <div
               className={`scrollbar-none flex h-full min-w-0 flex-col overflow-y-auto lg:overflow-hidden ${state.detailOpen ? 'gap-0 lg:flex-row lg:gap-0' : 'gap-0'
                 }`}

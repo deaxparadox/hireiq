@@ -168,14 +168,20 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         onMouseLeave={() => setIsHovered(false)}
         onClick={handleToggleCall}
         aria-label={isConnected ? "End voice call" : "Talk to Akira"}
+        initial={false}
+        animate={{ width: isConnected ? 56 : isHovered ? 176 : 56 }}
+        transition={{
+          width: { type: "spring", stiffness: 320, damping: 28, mass: 0.85 },
+          scale: { type: "spring", stiffness: 380, damping: 24 }
+        }}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
-        className={`relative group h-14 rounded-full flex items-center transition-all duration-500 ease-out shadow-lg overflow-hidden ${
+        className={`relative group h-14 rounded-full flex items-center overflow-hidden ${
           isConnected 
-            ? "w-14 bg-card/90 backdrop-blur-md"
+            ? "bg-card/90 backdrop-blur-md"
             : isHovered 
-              ? "px-4 w-44 bg-gradient-to-r from-primary to-primary"
-              : "w-14 bg-primary"
+              ? "bg-card/95 backdrop-blur-md border border-primary/30 shadow-lg pl-0 pr-5 justify-start"
+              : "bg-transparent justify-center shadow-none"
         }`}
       >
         <div className="flex items-center justify-center w-14 h-14 shrink-0">
@@ -185,24 +191,33 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
               <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
             </div>
           ) : (
-            <div className="relative w-8 h-8 flex items-center justify-center">
+            <div className="relative h-14 w-14 overflow-hidden rounded-full shadow-lg">
               <Image 
-                src="/Tlogo2.png" 
+                src="/akira.png" 
                 alt="Akira" 
                 fill 
-                className="object-contain p-0.5"
+                className="object-cover object-center translate-y-0.7"
+                sizes="60px"
               />
             </div>
           )}
         </div>
 
-        <AnimatePresence>
+        <AnimatePresence initial={false} mode="wait">
           {isHovered && !isConnected && (
             <motion.span
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 10 }}
-              className="text-primary-foreground font-semibold whitespace-nowrap"
+              initial={{ opacity: 0, x: 6 }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                transition: { duration: 0.22, ease: [0.22, 1, 0.36, 1], delay: 0.04 }
+              }}
+              exit={{
+                opacity: 0,
+                x: 6,
+                transition: { duration: 0.16, ease: "easeInOut" }
+              }}
+              className="pr-1 text-foreground font-semibold whitespace-nowrap leading-none"
             >
               Talk to Akira
             </motion.span>
@@ -210,7 +225,7 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
         </AnimatePresence>
 
         {/* Ambient Glow */}
-        <div className={`absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 bg-card`}></div>
+        <div className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 bg-card`}></div>
       </motion.button>
     </div>
   );

@@ -328,8 +328,14 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       <div className={`${contentPadding} space-y-4`}>
         {draftState === 'loading' ? (
           <div className="flex items-center justify-center py-8">
-            <RefreshCw className="w-5 h-5 animate-spin text-primary" />
-            <span className="ml-2 text-sm text-secondary-foreground">Generating draft...</span>
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1" aria-hidden="true">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse [animation-delay:0ms]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse [animation-delay:150ms]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse [animation-delay:300ms]" />
+              </div>
+              <span className="text-sm text-primary">Generating draft...</span>
+            </div>
           </div>
         ) : draftState === 'error' ? (
           <div className="text-center py-6">
@@ -429,7 +435,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
               <Button
                 variant="outline"
                 onClick={handleCopy}
-                className="flex-1 h-auto px-4 py-2.5 border-border hover:bg-muted"
+                className="flex-1 min-h-[40px] sm:min-h-[44px] h-auto rounded-xl px-3 py-2 text-[12px] font-bold shadow-sm border-border hover:bg-muted [&_svg]:size-auto"
               >
                 {copied ? (
                   <>
@@ -451,7 +457,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                     <Button
                       onClick={handleSendViaApi}
                       disabled={sending || !subject || !body}
-                      className="flex-1 h-auto px-4 py-2.5 hover:bg-primary-hover"
+                      className="flex-1 min-h-[40px] sm:min-h-[44px] h-auto rounded-xl px-3 py-2 text-[12px] font-bold shadow-sm hover:bg-primary-hover [&_svg]:size-auto"
                     >
                       {sending ? (
                         <>
@@ -466,7 +472,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                       )}
                     </Button>
                   ) : sendSuccess ? (
-                    <div className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-green-100 text-green-700 rounded-md text-sm font-medium">
+                    <div className="flex-1 flex min-h-[40px] sm:min-h-[44px] items-center justify-center gap-2 rounded-xl bg-green-100 px-3 py-2 text-[12px] font-bold text-green-700 shadow-sm">
                       <Check className="w-4 h-4" />
                       <span>Sent!</span>
                     </div>
@@ -474,7 +480,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                     /* Fallback: mailto link when email service unavailable */
                     <Button
                       onClick={handleSend}
-                      className="flex-1 h-auto px-4 py-2.5 hover:bg-primary-hover"
+                      className="flex-1 min-h-[40px] sm:min-h-[44px] h-auto rounded-xl px-3 py-1.5 text-[11px] font-bold shadow-sm hover:bg-primary-hover [&_svg]:size-auto"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Open Mail</span>
@@ -485,7 +491,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
                 <Button
                   onClick={handleOpenLinkedIn}
                   disabled={!contact.linkedin_url}
-                  className="flex-1 h-auto px-4 py-2.5 hover:bg-primary-hover"
+                  className="flex-1 min-h-[40px] sm:min-h-[44px] h-auto rounded-xl px-3 py-1.5 text-[11px] font-bold shadow-sm hover:bg-primary-hover [&_svg]:size-auto"
                 >
                   <Linkedin className="w-4 h-4" />
                   Open LinkedIn

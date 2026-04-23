@@ -32,27 +32,88 @@ export const STORAGE_KEYS = {
 // (the user can still see them in-memory until the page reloads).
 const MAX_PERSISTED_MESSAGES = 200;
 
+interface StoredChatBootstrap {
+  messages: Message[];
+  sessionId: string | null;
+  nextMessageId: number;
+  hasStoredState: boolean;
+}
+
+const getStoredChatBootstrap = (): StoredChatBootstrap => {
+  if (typeof window === 'undefined') {
+    return { messages: [], sessionId: null, nextMessageId: 1, hasStoredState: false };
+  }
+
+  const forceNewChat = sessionStorage.getItem(STORAGE_KEYS.forceNewChat);
+  if (forceNewChat === 'true') {
+    sessionStorage.removeItem(STORAGE_KEYS.forceNewChat);
+    localStorage.removeItem(STORAGE_KEYS.sessionId);
+    sessionStorage.removeItem(STORAGE_KEYS.chatSessionState);
+    return { messages: [], sessionId: null, nextMessageId: 1, hasStoredState: false };
+  }
+
+  let restoredMessages: Message[] = [];
+  let restoredSessionId: string | null = null;
+
+  try {
+    const savedState = sessionStorage.getItem(STORAGE_KEYS.chatSessionState);
+    if (savedState) {
+      const sessionState = JSON.parse(savedState);
+      const lastActivity = new Date(sessionState.lastActivity);
+      const now = new Date();
+      const isRecentSession = !Number.isNaN(lastActivity.getTime()) && now.getTime() - lastActivity.getTime() < 30 * 60 * 1000;
+
+      if (isRecentSession) {
+        restoredMessages = (sessionState.messages || []).map((msg: Message) => {
+          if (msg.panel_data) {
+            const { panel_data, ...messageWithoutPanel } = msg;
+            return messageWithoutPanel;
+          }
+          return msg;
+        });
+        restoredSessionId = sessionState.sessionId || null;
+      }
+    }
+  } catch (error) {
+    debugError('Error bootstrapping chat session state:', error);
+  }
+
+  const localSessionId = localStorage.getItem(STORAGE_KEYS.sessionId);
+  const nextSessionId = restoredSessionId || localSessionId;
+  const nextMessageId = restoredMessages.length > 0
+    ? Math.max(...restoredMessages.map((m) => m.id)) + 1
+    : 1;
+
+  return {
+    messages: restoredMessages,
+    sessionId: nextSessionId,
+    nextMessageId,
+    hasStoredState: Boolean(nextSessionId || restoredMessages.length),
+  };
+};
+
 interface UseChatOptions {
   onProfileExtracted?: (fields: Record<string, unknown>) => void;
 }
 
 export const useChat = (options?: UseChatOptions) => {
   const { session, loading: authLoading } = useAuth();
+  const [initialBootstrap] = useState<StoredChatBootstrap>(() => getStoredChatBootstrap());
 
   const progressEventSourceRef = useRef<EventSource | null>(null);
   // Core state
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(initialBootstrap.messages);
   const [isTyping, setIsTyping] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(!initialBootstrap.hasStoredState);
+  const [sessionId, setSessionId] = useState<string | null>(initialBootstrap.sessionId);
   const [isReturningUser, setIsReturningUser] = useState(false);
-  const [checkingExistingSession, setCheckingExistingSession] = useState(false);
+  const [checkingExistingSession, setCheckingExistingSession] = useState(initialBootstrap.hasStoredState);
 
   // Real-time progress from backend SSE
   const [progress, setProgress] = useState<ProgressEvent | null>(null);
 
   // Use a ref to track next message ID (persists across renders and filtering)
-  const nextMessageId = useRef(1);
+  const nextMessageId = useRef(initialBootstrap.nextMessageId);
 
   // Track if we're in initial load vs active conversation
   const [hasInitialized, setHasInitialized] = useState(false);
@@ -186,51 +247,9 @@ export const useChat = (options?: UseChatOptions) => {
   // Load session state from sessionStorage (simplified for inline display)
   const loadSessionFromStorage = (): Message[] => {
     debugLog('Loading session from storage...');
-    const forceNewChat = sessionStorage.getItem(STORAGE_KEYS.forceNewChat);
-    if (forceNewChat === 'true') {
-      debugLog('Force new chat flag detected - skipping session restoration');
-      sessionStorage.removeItem(STORAGE_KEYS.forceNewChat); // Clear the flag
-      return [];
-    }
-
-    try {
-      const savedState = sessionStorage.getItem(STORAGE_KEYS.chatSessionState);
-
-      if (savedState) {
-        const sessionState = JSON.parse(savedState);
-
-        debugLog('Session state found:', { messages: sessionState.messages?.length || 0, sessionId: sessionState.sessionId });
-
-        // Check if session is recent (within last 30 minutes)
-        const lastActivity = new Date(sessionState.lastActivity);
-        const now = new Date();
-        const timeDiff = now.getTime() - lastActivity.getTime();
-        const isRecentSession = timeDiff < 30 * 60 * 1000; // 30 minutes
-
-        // Only restore if session is recent
-        if (isRecentSession) {
-          debugLog('Restoring recent session:', sessionState.messages?.length || 0, 'messages');
-
-          // 🐛 FIX: Remove panel_data from restored messages to prevent showing stale companies
-          const messagesWithoutPanelData = (sessionState.messages || []).map((msg: Message) => {
-            if (msg.panel_data) {
-              debugLog('Removing stale panel_data from cached message:', msg.id);
-              const { panel_data, ...messageWithoutPanel } = msg;
-              return messageWithoutPanel;
-            }
-            return msg;
-          });
-
-          return messagesWithoutPanelData;
-        } else {
-          debugLog('Session too old, skipping restoration');
-        }
-      }
-    } catch (error) {
-      debugError('Error loading session state:', error);
-    }
-    debugLog('No session state found, returning empty');
-    return [];
+    const restored = getStoredChatBootstrap().messages;
+    debugLog('Restored session messages:', restored.length);
+    return restored;
   };
 
   // PRESERVED: Your helper functions
@@ -254,17 +273,17 @@ export const useChat = (options?: UseChatOptions) => {
     // When unauthenticated, skip the API call and go straight to the fallback path
     if (!session?.access_token) {
       debugLog('No auth session — skipping /chat/initialize API call');
-      setMessages([{
-        id: nextMessageId.current++,
-        type: 'bot',
-        content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
-      }]);
-
       const restoredMessages = loadSessionFromStorage();
       if (restoredMessages.length > 1) {
         setMessages(restoredMessages);
         const maxId = Math.max(...restoredMessages.map(m => m.id));
         nextMessageId.current = maxId + 1;
+      } else {
+        setMessages([{
+          id: nextMessageId.current++,
+          type: 'bot',
+          content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
+        }]);
       }
 
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
@@ -299,12 +318,6 @@ export const useChat = (options?: UseChatOptions) => {
       // Use the greeting from backend - it always has the latest welcome message
       const greeting = data.message;
 
-      setMessages([{
-        id: nextMessageId.current++,
-        type: 'bot',
-        content: greeting
-      }]);
-
       // Try to restore session state from sessionStorage (inline display - no panel/artifact restoration)
       const restoredMessages = loadSessionFromStorage();
 
@@ -316,6 +329,12 @@ export const useChat = (options?: UseChatOptions) => {
         const maxId = Math.max(...restoredMessages.map(m => m.id));
         nextMessageId.current = maxId + 1;
         debugLog('Synced nextMessageId after restoring messages');
+      } else {
+        setMessages([{
+          id: nextMessageId.current++,
+          type: 'bot',
+          content: greeting
+        }]);
       }
 
       setSessionId(data.session_id);
@@ -335,12 +354,6 @@ export const useChat = (options?: UseChatOptions) => {
       }
 
       // Use the new welcome message even in error case
-      setMessages([{
-        id: nextMessageId.current++,
-        type: 'bot',
-        content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
-      }]);
-
       // Try to restore session state from sessionStorage (error case)
       const restoredMessages = loadSessionFromStorage();
       if (restoredMessages.length > 1) {
@@ -351,6 +364,12 @@ export const useChat = (options?: UseChatOptions) => {
         const maxId = Math.max(...restoredMessages.map(m => m.id));
         nextMessageId.current = maxId + 1;
         debugLog('Synced nextMessageId after restoring messages (error case)');
+      } else {
+        setMessages([{
+          id: nextMessageId.current++,
+          type: 'bot',
+          content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
+        }]);
       }
 
       const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);

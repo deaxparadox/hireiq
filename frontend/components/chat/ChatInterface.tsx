@@ -303,7 +303,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
 
           {/* Input pinned at bottom — blends seamlessly with page */}
           <div className="flex-shrink-0 z-20 chat-input-enter bg-landing-bg">
-            <div className="max-w-3xl mx-auto px-4 md:px-6 pb-4 md:pb-6 pt-3">
+            <div className="max-w-3xl mx-auto px-4 md:px-6 pb-3 md:pb-4 pt-2">
               <ChatInput
                 value={inputValue}
                 onChange={setInputValue}

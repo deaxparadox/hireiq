@@ -2,15 +2,13 @@
 
 'use client';
 
-import React, { useState, useRef, useCallback } from 'react';
-import { ExternalLink, Calendar, Briefcase } from 'lucide-react';
-import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
+import React, { useState } from 'react';
+import { ExternalLink, Calendar } from 'lucide-react';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
 import OpportunityDetailsSection from './OpportunityDetailsSection';
 import { Button } from '@/components/ui/button';
 import OpportunityJobsSection from './OpportunityJobsSection';
-import { getTierColorScheme } from './tierTheme';
 import type { OpportunityCardProps, Company } from './types';
 
 export default function OpportunityCard({
@@ -48,17 +46,7 @@ export default function OpportunityCard({
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  // Spotlight mouse tracking with motion values (high performance)
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const handleMouseMove = ({ currentTarget, clientX, clientY }: React.MouseEvent) => {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  };
+  const stackedCompact = compact && showMatchReasonsProminent;
 
   // Determine card type and get tier-based color scheme
   // Story 5: industry can be omitted; use type fallback for company detection.
@@ -67,7 +55,6 @@ export default function OpportunityCard({
   const tierForTheme = co
     ? co.match_quality || (co.tier === 'C' ? 'explore' : co.tier)
     : undefined;
-  const colorScheme = getTierColorScheme(tierForTheme);
 
   // Extract "why you'd fit" from various sources
   const getWhyYouFit = (): string | undefined => {
@@ -151,43 +138,28 @@ export default function OpportunityCard({
 
   return (
     <div
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
       onClick={handleCardClick}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className={`relative flex flex-col rounded-2xl p-[2px] cursor-pointer transition-all duration-300 group hover:z-50 focus-within:z-50 bg-border-light ${
-        isSelected ? 'ring-2 ring-primary ring-offset-2 ring-offset-white shadow-xl translate-y-[-1px] z-20' : 'hover:shadow-md'
+      className={`relative flex flex-col overflow-hidden bg-white cursor-pointer transition-all duration-200 group hover:z-30 focus-within:z-30 focus:outline-none ${
+        stackedCompact ? 'rounded-[8px]' : 'rounded-md'
+      } border-2 ${
+        isSelected
+          ? 'z-20 -translate-y-0.5 border-[#2589C9] ring-2 ring-[#2589C9]/15 ring-offset-2 ring-offset-white shadow-[0_14px_36px_rgba(37,137,201,0.16)]'
+          : 'border-[#E5E7EB] shadow-[0_4px_18px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:border-[#2589C9] hover:shadow-[0_14px_34px_rgba(37,137,201,0.12)]'
       } ${
         !isExpanded
-          ? compact
+          ? stackedCompact
+            ? 'h-[440px] w-full min-w-0'
+            : compact
             ? 'h-fit max-h-none w-full min-w-0 [align-self:start]'
             : 'min-h-[440px] h-full'
           : 'z-30 h-auto w-full min-w-0 self-start'
       }`}
     >
-      {/* 
-        Spotlight Gradient Border 
-        - Only visible on hover
-        - Follows mouse with a radial mask 
-        - Uses the darker, richer tier colors
-      */}
-      <motion.div
-        className={`absolute inset-0 z-0 rounded-2xl bg-gradient-to-br ${colorScheme.glowGradient} opacity-0 transition-opacity duration-300 group-hover:opacity-100`}
-        style={{
-          maskImage: useMotionTemplate`radial-gradient(120px circle at ${mouseX}px ${mouseY}px, black 0%, transparent 100%)`,
-          WebkitMaskImage: useMotionTemplate`radial-gradient(120px circle at ${mouseX}px ${mouseY}px, black 0%, transparent 100%)`,
-        }}
-      />
-
-      {/* Static Subtle Border Overlay - provides a very faint baseline color */}
-      <div
-        className={`absolute inset-0 z-0 rounded-2xl bg-gradient-to-br ${colorScheme.glowGradient} opacity-[0.04]`}
-      />
-
-      {/* Internal Delete Button - SaaS Grade */}
+      {/* Internal delete button */}
       {onDelete && (
         <Button
           variant="ghost"
@@ -197,17 +169,21 @@ export default function OpportunityCard({
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-3 right-4 z-30 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 opacity-0 shadow-sm hover:bg-destructive-light hover:text-destructive group-hover:opacity-100 text-muted-foreground"
+          className="absolute top-4 right-4 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E7EB] bg-white/95 text-muted-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive-light hover:text-destructive group-hover:opacity-100"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>
         </Button>
       )}
 
-      {/* Inner white card — all card content lives here */}
+      {/* Inner content */}
       <div
-        className={`relative z-10 flex flex-col rounded-[14px] bg-white ${
-          compact ? 'h-fit w-full gap-1 p-2.5' : 'min-h-0 flex-1 gap-3 p-5'
+        className={`relative z-10 flex flex-col ${
+          stackedCompact
+            ? 'min-h-0 h-full flex-1 gap-5 p-5 sm:p-6'
+            : compact
+              ? 'h-fit w-full gap-2 p-3'
+              : 'min-h-0 flex-1 gap-4 p-5 sm:p-6'
         }`}
       >
 
@@ -220,6 +196,7 @@ export default function OpportunityCard({
           companyStatus={companyStatus}
           onStatusChange={onStatusChange}
           compact={compact}
+          stackedCompact={stackedCompact}
         />
 
         {/* Value Section */}
@@ -234,6 +211,7 @@ export default function OpportunityCard({
           showMatchReasonsProminent={showMatchReasonsProminent}
           whyThisWorks={whyThisWorks}
           compact={compact}
+          stackedCompact={stackedCompact}
           hideValueHeadings={hideValueHeadings}
         />
 
@@ -244,6 +222,7 @@ export default function OpportunityCard({
           onToggle={() => setIsExpanded(!isExpanded)}
           showGraphEnrich={showGraphEnrich}
           compact={compact}
+          stackedCompact={stackedCompact}
         />
 
         {/* Dates + Website Row (Kanban only) - Sticks to bottom */}

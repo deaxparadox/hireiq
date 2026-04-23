@@ -164,7 +164,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
           <div className="w-full">
             {/* Bot avatar row */}
             <div className="flex items-center gap-2 mb-2">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-sm text-primary-foreground bg-landing-cta-bg">
+              <div className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[18px] pt-1 text-primary-foreground bg-landing-cta-bg">
                 🐱
               </div>
               <span className="text-[13px] font-semibold tracking-tight text-landing-text">Akira</span>

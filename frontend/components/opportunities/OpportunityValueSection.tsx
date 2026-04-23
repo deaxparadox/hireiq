@@ -21,6 +21,7 @@ export default function OpportunityValueSection({
   showMatchReasonsProminent = false,
   whyThisWorks,
   compact = false,
+  stackedCompact = false,
   hideValueHeadings = false,
 }: OpportunityValueSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
@@ -41,12 +42,16 @@ export default function OpportunityValueSection({
 
 
   return (
-    <div className="space-y-4">
+    <div className={stackedCompact ? 'flex min-h-0 flex-1 flex-col gap-4' : 'space-y-4'}>
       {/* Why you match — shown FIRST when prominent mode (Matches view) */}
       {showMatchReasonsProminent && whyYouFit && (
         <div
           className={`rounded-xl border transition-all duration-300 ${
-            compact ? 'p-2.5 bg-emerald-50/30 border-emerald-100/50 min-h-[76px]' : 'p-4 bg-emerald-50/50 border-emerald-100 min-h-[90px]'
+            stackedCompact
+              ? 'rounded-[8px] px-4 py-2 bg-primary/[0.05] border-primary/[0.10] min-h-[96px]'
+              : compact
+                ? 'p-2.5 bg-emerald-50/30 border-emerald-100/50 min-h-[76px]'
+                : 'p-4 bg-emerald-50/50 border-emerald-100 min-h-[90px]'
           }`}
         >
           {!hideValueHeadings && (
@@ -61,7 +66,7 @@ export default function OpportunityValueSection({
           )}
           <p
             className={`font-medium leading-relaxed font-card text-foreground ${
-              compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
+              stackedCompact ? 'text-[13px] line-clamp-3' : compact ? 'text-[12px] line-clamp-3' : 'text-[13px]'
             }`}
           >
             {whyYouFit}
@@ -71,7 +76,15 @@ export default function OpportunityValueSection({
 
       {/* Description — always visible, truncated when collapsed */}
       {(description || !isExpanded) && (
-        <div className={`${compact ? 'px-0.5 min-h-[60px]' : 'px-1 min-h-[80px]'}`}>
+        <div
+          className={`${
+            stackedCompact
+              ? 'border-t border-border-light pt-4 min-h-[88px]'
+              : compact
+                ? 'px-0.5 min-h-[60px]'
+                : 'px-1 min-h-[80px]'
+          }`}
+        >
           {!hideValueHeadings && (
             <div className={`flex items-center gap-1.5 opacity-60 ${compact ? 'mb-1' : 'mb-1.5'}`}>
               <FileText className={`text-muted-foreground ${compact ? 'h-3 w-3' : 'h-3.5 w-3.5'}`} />
@@ -84,7 +97,9 @@ export default function OpportunityValueSection({
           )}
           <p
             className={`leading-relaxed overflow-hidden font-card text-secondary-foreground ${
-              compact
+              stackedCompact
+                ? `text-[13px] ${!isExpanded ? 'line-clamp-3' : ''}`
+                : compact
                 ? `text-[12px] ${
                     !isExpanded
                       ? showMatchReasonsProminent && whyYouFit
@@ -96,7 +111,7 @@ export default function OpportunityValueSection({
             }`}
             style={{
               display: !isExpanded ? '-webkit-box' : 'block',
-              WebkitLineClamp: !isExpanded ? (compact ? (showMatchReasonsProminent && whyYouFit ? 1 : 2) : 3) : 'none',
+              WebkitLineClamp: !isExpanded ? (stackedCompact ? 3 : compact ? (showMatchReasonsProminent && whyYouFit ? 1 : 2) : 3) : 'none',
               WebkitBoxOrient: 'vertical'
             }}
           >

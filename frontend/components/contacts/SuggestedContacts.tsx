@@ -172,11 +172,11 @@ export default function SuggestedContacts({
     if (!source) return null;
     switch (source) {
       case 'cache':
-        return <span className="text-xs text-muted-foreground">(cached)</span>;
+        return <span className="text-md text-muted-foreground">(cached)</span>;
       case 'apollo':
-        return <span className="text-xs text-green-500">(fresh)</span>;
+        return <span className="text-md text-green-500"></span>;
       case 'linkedin_fallback':
-        return <span className="text-xs text-primary">(LinkedIn search)</span>;
+        return <span className="text-md text-primary">(LinkedIn search)</span>;
       default:
         return null;
     }

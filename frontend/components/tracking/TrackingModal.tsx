@@ -21,7 +21,7 @@ import {
   Briefcase,
   ChevronRight,
   Calendar,
-  RefreshCw,
+  ArrowRightLeft,
   Sparkles,
   User,
   MessageSquare,
@@ -106,7 +106,7 @@ const TABS: { key: TabKey; label: string }[] = [
 
 const ACTIVITY_ICONS: Record<string, typeof Building2> = {
   company_saved: Building2,
-  company_status_changed: RefreshCw,
+  company_status_changed: ArrowRightLeft,
   applied: Briefcase,
   email_sent: Mail,
   reminder_set: Bell,
@@ -208,6 +208,11 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     return date.toLocaleDateString();
   };
 
+  const trackingCardClass =
+    'rounded-md border-2 border-[#E5E7EB] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#2589C9] hover:shadow-[0_14px_34px_rgba(37,137,201,0.12)]';
+  const trackingInnerCardClass =
+    'rounded-md border border-[#E5E7EB] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-[#2589C9] hover:shadow-[0_10px_24px_rgba(37,137,201,0.10)]';
+
   if (!isOpen) return null;
 
   const wrapperClass = getEmbeddableWrapperClass({
@@ -251,8 +256,8 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
                     className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent transition-[color,background-color,box-shadow,transform] duration-200 [&_svg]:size-auto ${isActive
-                        ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
-                        : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
+                        ? 'bg-card text-primary hover:text-primary shadow-sm ring-1 ring-border'
+                        : 'text-muted-foreground hover:text-primary hover:bg-card/55'
                       } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                   >
                     <TabIcon
@@ -305,7 +310,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* KPI Row — metric tiles */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className={`relative overflow-hidden p-4 ${trackingCardClass}`}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-blue"
@@ -328,7 +333,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className={`relative overflow-hidden p-4 ${trackingCardClass}`}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-green"
@@ -351,7 +356,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className={`relative overflow-hidden p-4 ${trackingCardClass}`}
                   >
                     <div
                       className="pointer-events-none absolute inset-0 opacity-60 kpi-tile-glow-blue"
@@ -374,7 +379,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   <div
-                    className="relative overflow-hidden rounded-2xl border p-4 bg-card border-border shadow-sm"
+                    className={`relative overflow-hidden p-4 ${trackingCardClass}`}
                   >
                     <div
                       className={`pointer-events-none absolute inset-0 opacity-60 ${summary.overdue_reminders > 0 ? 'kpi-tile-glow-red' : 'kpi-tile-glow-amber'}`}
@@ -404,7 +409,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Pipeline status */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div
-                    className="rounded-2xl p-5 border bg-card overflow-hidden border-border shadow-sm"
+                    className={`p-5 overflow-hidden ${trackingCardClass}`}
                   >
                     {(() => {
                       const order = ['interested', 'applied', 'interviewing', 'offer', 'rejected'] as const;
@@ -460,7 +465,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                                     ) : null}
 
                                     <div
-                                      className="rounded-2xl border bg-card/70 hover:bg-card transition-colors p-3.5 border-border shadow-sm"
+                                      className={`p-3.5 transition-colors ${trackingInnerCardClass}`}
                                     >
                                       <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
@@ -493,7 +498,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                 {/* Two Column Layout */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {/* Recent Activity */}
-                  <div className="rounded-2xl p-5 border bg-card border-border shadow-sm">
+                  <div className={`p-5 ${trackingCardClass}`}>
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Activity className="h-4 w-4 text-muted-foreground" />
@@ -529,7 +534,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         {summary.recent_activities.slice(0, 5).map((activity) => {
                           const Icon = ACTIVITY_ICONS[activity.activity_type] || Activity;
                           return (
-                            <div key={activity.id} className="flex items-center gap-4 p-3 rounded-xl transition-all hover:bg-border-light group cursor-default">
+                            <div key={activity.id} className={`flex items-center gap-4 p-3 transition-all group cursor-default ${trackingInnerCardClass}`}>
                               <div className="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0 border bg-card shadow-sm border-black/5 hover:border-primary transition-colors">
                                 <Icon className="w-3.5 h-3.5 text-black group-hover:text-primary transition-colors" strokeWidth={1.5} />
                               </div>
@@ -554,7 +559,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                   </div>
 
                   {/* Upcoming Reminders */}
-                  <div className="rounded-2xl p-5 border bg-card border-border shadow-sm">
+                  <div className={`p-5 ${trackingCardClass}`}>
                     <div className="flex items-center justify-between mb-5">
                       <div className="flex items-center gap-2">
                         <Bell className="h-4 w-4 text-muted-foreground" />
@@ -590,8 +595,10 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                         {summary.upcoming_reminders.map((reminder) => (
                           <div
                             key={reminder.id}
-                            className={`p-3.5 rounded-2xl border transition-all hover:shadow-sm ${
-                              reminder.is_overdue ? 'bg-red-50/40 border-red-200' : 'border-border bg-card/80 hover:bg-card'
+                            className={`p-3.5 transition-all ${
+                              reminder.is_overdue
+                                ? 'rounded-md border border-red-200 bg-red-50/40 shadow-[0_4px_18px_rgba(239,68,68,0.08)]'
+                                : trackingInnerCardClass
                             }`}
                           >
                             <div className="flex items-start gap-3.5">

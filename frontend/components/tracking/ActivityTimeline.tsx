@@ -11,7 +11,7 @@ import {
   Bell,
   Briefcase,
   CheckCircle2,
-  RefreshCw,
+  ArrowRightLeft,
   UserPlus,
   Trash2,
   FileText,
@@ -57,7 +57,7 @@ const ACTIVITY_CONFIGS: Record<string, {
     label: 'Saved company',
   },
   company_status_changed: {
-    icon: RefreshCw,
+    icon: ArrowRightLeft,
     color: 'text-primary',
     bgColor: 'bg-primary-light',
     label: 'Status changed',
@@ -283,6 +283,11 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
     return groups;
   }, {} as Record<string, Activity[]>);
 
+  const trackingCardClass =
+    'rounded-[16px] border border-[#E6EAF0] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04),0_4px_20px_rgba(0,0,0,0.03)] transition-all duration-200';
+  const trackingInnerCardClass =
+    'rounded-[14px] border border-[#E6EAF0] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03),0_3px_14px_rgba(0,0,0,0.02)] transition-all duration-200 hover:border-[#2589C9]/30 hover:shadow-[0_10px_24px_rgba(37,137,201,0.08)]';
+
   return (
     <div className="space-y-6">
       {/* Header with Filter */}
@@ -339,7 +344,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       {loading ? (
         <ActivityListSkeleton />
       ) : error ? (
-        <div className="text-center py-20 rounded-xl border border-red-100 bg-red-50/30">
+        <div className="text-center py-20 rounded-md border border-red-100 bg-red-50/30 shadow-[0_4px_18px_rgba(239,68,68,0.08)]">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
           <Button
@@ -351,7 +356,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           </Button>
         </div>
       ) : activities.length === 0 ? (
-        <div className="flex flex-col items-center text-center py-24 bg-card rounded-xl border border-border shadow-sm">
+        <div className={`flex flex-col items-center text-center py-24 ${trackingCardClass}`}>
           <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
             <Activity className="w-8 h-8 text-primary" />
           </div>
@@ -363,11 +368,11 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
           </p>
         </div>
       ) : (
-        <div className="bg-card rounded-xl border border-border shadow-sm overflow-hidden divide-y divide-border-light">
+        <div className={`${trackingCardClass} overflow-hidden`}>
           {Object.entries(groupedActivities).map(([date, dayActivities]) => (
-            <div key={date}>
+            <div key={date} className="border-b border-[#EEF2F6] last:border-b-0">
               {/* Date Header: Standardised Kicker Pattern */}
-              <div className="px-5 py-3 bg-background border-b border-border-light">
+              <div className="px-5 py-4 bg-white border-b border-[#EEF2F6]">
                 <span
                   className="font-bold uppercase tracking-widest text-muted-foreground text-[11px] font-card"
                 >
@@ -380,7 +385,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
               </div>
 
               {/* Activities for this date */}
-              <div className="divide-y divide-border-light">
+              <div className="space-y-3 p-3">
                 {dayActivities.map((activity, index) => {
                   const config = getActivityConfig(activity.activity_type);
                   const Icon = config.icon;
@@ -388,10 +393,10 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                   return (
                     <div
                       key={activity.id}
-                      className="flex items-center gap-4 p-4 hover:bg-border-light transition-all group cursor-default"
+                      className={`flex items-center gap-4 px-4 py-4 group cursor-default ${trackingInnerCardClass}`}
                     >
                       {/* Icon Container: Standardized scale */}
-                      <div className={`w-9 h-9 rounded-full ${config.bgColor} flex items-center justify-center flex-shrink-0 border border-transparent group-hover:border-accent transition-colors`}>
+                      <div className={`w-10 h-10 rounded-xl ${config.bgColor} flex items-center justify-center flex-shrink-0 border border-transparent group-hover:border-accent/60 transition-colors`}>
                         <Icon className={`w-4 h-4 ${config.color} group-hover:scale-110 transition-transform`} />
                       </div>
 
@@ -405,12 +410,12 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
                         {activity.metadata && Object.keys(activity.metadata).length > 0 && (
                           <div className="mt-1 flex flex-wrap gap-2">
                             {!!(activity.metadata.old_status || activity.metadata.new_status) && (
-                              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-muted text-muted-foreground border border-border-light italic">
+                              <span className="text-[10px] font-bold uppercase tracking-tight px-2 py-1 rounded-md bg-muted/80 text-muted-foreground border border-[#E6EAF0] italic">
                                 {String(activity.metadata.old_status || '?')} → {String(activity.metadata.new_status)}
                               </span>
                             )}
                             {!!activity.metadata.job_title && (
-                              <span className="text-[10px] font-bold uppercase tracking-tight px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 border border-blue-100">
+                              <span className="text-[10px] font-bold uppercase tracking-tight px-2 py-1 rounded-md bg-primary/[0.06] text-primary border border-primary/[0.10]">
                                 {String(activity.metadata.job_title)}
                               </span>
                             )}
