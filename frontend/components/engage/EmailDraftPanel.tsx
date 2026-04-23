@@ -294,6 +294,27 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
         }),
       }).catch(e => debugError('email_sent activity log failed:', e));
 
+      // Fire-and-forget — 3-day follow-up reminder
+      const followUpDate = new Date();
+      followUpDate.setDate(followUpDate.getDate() + 3);
+      apiClient('/api/tracking/reminders', {
+        method: 'POST',
+        body: JSON.stringify({
+          reminder_type: 'follow_up_email',
+          title: `Follow up with ${contact.full_name} at ${company.name}`,
+          due_at: followUpDate.toISOString(),
+          company_id: company.company_id ?? null,
+          contact_id: contact.id,
+          metadata: {
+            company_name: company.name ?? '',
+            contact_name: contact.full_name ?? '',
+            contact_id: contact.id,
+            original_subject: subject ?? '',
+            follow_up_number: 1,
+          },
+        }),
+      }).catch(e => debugError('follow-up reminder creation failed:', e));
+
     } catch (err) {
       setSendError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Failed to send');
     } finally {
