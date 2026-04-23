@@ -31,6 +31,7 @@ const playfairDisplay = Playfair_Display({
   weight: ["400", "500", "600"],
   style: ["normal", "italic"],
 });
+import { AuthProvider } from "@/contexts/AuthContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
@@ -54,15 +55,17 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${figtree.variable} ${sourceSerif.variable} ${dmSans.variable} ${playfairDisplay.variable}`}>
       <body className="antialiased">
-        <SettingsProvider>
-          <PostHogProvider>
-            <PostHogPageView />
-            <ToastProvider>
-              {children}
-              <AkiraFloatingVoiceButton />
-            </ToastProvider>
-          </PostHogProvider>
-        </SettingsProvider>
+        <AuthProvider>
+          <SettingsProvider>
+            <PostHogProvider>
+              <PostHogPageView />
+              <ToastProvider>
+                {children}
+                <AkiraFloatingVoiceButton />
+              </ToastProvider>
+            </PostHogProvider>
+          </SettingsProvider>
+        </AuthProvider>
       </body>
     </html>
   );

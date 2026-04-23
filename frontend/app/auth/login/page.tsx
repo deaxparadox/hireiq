@@ -6,8 +6,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
-import { syncBackendSessionCookie } from '@/lib/authSession';
-import { BACKEND_URL } from '@/lib/config';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
@@ -64,11 +62,10 @@ function LoginContent() {
   };
 
   // Redirect if already authenticated
+  // Session cookie sync is handled by AuthProvider — just route.
   useEffect(() => {
     if (user && session?.access_token) {
-      syncBackendSessionCookie(session.access_token, BACKEND_URL)
-        .catch(() => {})
-        .then(() => routeAfterLogin());
+      routeAfterLogin();
     }
   }, [user, session?.access_token]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -82,7 +79,7 @@ function LoginContent() {
     try {
       const { error: loginErr, session } = await signIn(email, password);
       if (!loginErr && session) {
-        await syncBackendSessionCookie(session.access_token, BACKEND_URL);
+        // Session cookie sync is handled by AuthProvider's onAuthStateChange
         await routeAfterLogin();
       }
     } catch (err) {
