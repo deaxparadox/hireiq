@@ -116,12 +116,11 @@ Best regards`;
           {currentContext?.company && (
             <>
               {/* Context Header - minimal */}
-              <div className="rounded-lg p-3 border border-border bg-primary-light">
-                <div className="text-xs font-medium mb-1 text-muted-foreground">
-                  {currentContext.isSpeculative ? 'Speculative' : 'For role'}
-                </div>
-                <div className="text-sm font-semibold text-foreground">
-                  {currentContext.job?.title || 'General'} · {currentContext.company.company_data.name}
+              <div className="rounded-lg px-3">
+                <div className="text-2xl font-semibold text-foreground font-bold">
+                  <span>{currentContext.job?.title || 'General'}</span>
+                  <span className="mx-2 text-primary">in</span>
+                  <span>{currentContext.company.company_data.name}</span>
                 </div>
               </div>
 

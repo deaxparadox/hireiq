@@ -18,6 +18,7 @@ export default function OpportunityCardHeader({
   companyStatus,
   onStatusChange,
   compact = false,
+  stackedCompact = false,
 }: OpportunityCardHeaderProps) {
   // Story 5: industry is optional; detect company by type first.
   const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
@@ -133,11 +134,15 @@ export default function OpportunityCardHeader({
   };
 
   return (
-    <div className={`flex items-start ${compact ? 'gap-2' : 'gap-3'}`}>
+    <div className={`flex items-start ${stackedCompact ? 'gap-3' : compact ? 'gap-2' : 'gap-3'}`}>
       {/* Avatar/Icon */}
       <div
-        className={`flex-shrink-0 rounded-lg flex items-center justify-center bg-background border border-border ${
-          compact ? 'w-9 h-9' : 'w-10 h-10'
+        className={`flex-shrink-0 flex items-center justify-center bg-background border border-border ${
+          stackedCompact
+            ? 'w-10 h-10 rounded-full'
+            : compact
+              ? 'w-9 h-9 rounded-lg'
+              : 'w-10 h-10 rounded-lg'
         }`}
       >
         {isCompany ? (
@@ -152,11 +157,11 @@ export default function OpportunityCardHeader({
       </div>
 
       {/* Content */}
-      <div className={`flex-1 min-w-0 ${compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
+      <div className={`flex-1 min-w-0 ${stackedCompact ? 'min-h-[110px]' : compact ? 'min-h-[84px]' : 'min-h-[96px]'}`}>
         {/* Name and meta - compact */}
         <p
           className={`font-bold truncate leading-tight mb-0.5 font-card text-foreground ${
-            compact ? 'text-[15px]' : 'text-lg'
+            stackedCompact ? 'text-[16px]' : compact ? 'text-[15px]' : 'text-lg'
           }`}
         >
           {opportunity.name}
@@ -165,7 +170,7 @@ export default function OpportunityCardHeader({
         {/* Meta row - industry and location stacked for better readability */}
         <div
           className={`flex flex-col gap-0.5 mb-1.5 text-secondary-foreground ${
-            compact ? 'text-[11px]' : 'text-xs'
+            stackedCompact ? 'text-[11px] mb-2' : compact ? 'text-[11px]' : 'text-xs'
           }`}
         >
           {isCompany && company ? (
@@ -186,7 +191,9 @@ export default function OpportunityCardHeader({
 
         {/* Industry/focus tags — min height so Tier A/B single-line pills align with Tier C wrapped badges */}
         <div
-          className={`flex flex-wrap content-start items-start gap-1.5 ${compact ? 'mb-1 min-h-[52px]' : 'mb-2'}`}
+          className={`flex flex-wrap content-start items-start gap-1.5 ${
+            stackedCompact ? 'mb-0 min-h-[32px]' : compact ? 'mb-1 min-h-[52px]' : 'mb-2'
+          }`}
         >
           {compact ? getIndustryTags().slice(0, 2) : getIndustryTags()}
         </div>
@@ -224,9 +231,9 @@ export default function OpportunityCardHeader({
                 size="icon"
                 disabled
                 aria-label="Save available for verified companies"
-                className="p-2 rounded-lg cursor-not-allowed bg-background text-border h-auto w-auto [&_svg]:size-auto"
+                className="h-2 w-2 rounded-sm p-0 cursor-not-allowed bg-transparent text-border shadow-none [&_svg]:size-auto"
               >
-                <Heart className="w-4 h-4" />
+                <Heart className="h-2.5 w-2.5" />
               </Button>
               {/* Tooltip */}
               <div className="absolute right-0 top-full mt-1 px-2 py-1 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none bg-foreground">
@@ -245,19 +252,19 @@ export default function OpportunityCardHeader({
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 p-2 rounded-lg cursor-pointer h-auto w-auto [&_svg]:size-auto
+              flex-shrink-0 h-4 w-4 rounded-sm p-0 cursor-pointer bg-transparent shadow-none [&_svg]:size-auto
               ${isSaving
-                ? 'bg-border-light text-muted-foreground cursor-wait'
+                ? 'text-muted-foreground cursor-wait'
                 : isSaved
-                ? 'bg-rose-50 text-rose-500 hover:bg-rose-100'
-                : 'bg-background text-muted-foreground hover:bg-border-light hover:text-rose-500'
+                ? 'text-rose-500 hover:text-rose-600'
+                : 'text-muted-foreground hover:text-rose-500'
               }
             `}
           >
             {isSaving ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="h-2.5 w-2.5 animate-spin" />
             ) : (
-              <Heart className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+              <Heart className={`h-2.5 w-2.5 ${isSaved ? 'fill-current' : ''}`} />
             )}
           </Button>
         );

@@ -161,7 +161,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 />
               )}
               {state.activeTab === 'resume' && (
-                <div className="max-w-3xl mx-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+                <div className="max-w-3xl mx-auto rounded-xl border border-border bg-card p-5 sm:p-6 shadow-sm">
                   <ResumeTab
                     profileData={state.profileData}
                     onFieldChange={state.handleFieldChange}

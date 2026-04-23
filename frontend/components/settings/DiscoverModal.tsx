@@ -43,6 +43,7 @@ interface DiscoverModalProps {
 
 const MATCHES_CACHE_KEY = 'matches_cache';
 const MATCHES_HASH_KEY = 'matches_profile_hash';
+const DISCOVER_MATCHES_CACHE_VERSION = 'v1';
 
 function getProfileHash(profile: Record<string, unknown>): string {
   const key = [
@@ -82,6 +83,9 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   }, []);
   const { session } = useAuth();
   const toast = useToast();
+  const matchesCacheKey = session?.user?.id
+    ? `discover-matches:${DISCOVER_MATCHES_CACHE_VERSION}:${session.user.id}`
+    : null;
 
   // Loading steps for "less minimal" aesthetic
   const [loadingStep, setLoadingStep] = useState(0);
@@ -114,6 +118,24 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     fetchSavedCompanies,
     analyticsExtra: { source: 'discover' },
   });
+
+  const readCachedCompanies = useCallback((): Company[] | null => {
+    if (!matchesCacheKey || typeof window === 'undefined') return null;
+    try {
+      const raw = sessionStorage.getItem(matchesCacheKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as { companies?: Company[] } | null;
+      return Array.isArray(parsed?.companies) ? parsed.companies : null;
+    } catch {
+      sessionStorage.removeItem(matchesCacheKey);
+      return null;
+    }
+  }, [matchesCacheKey]);
+
+  const writeCachedCompanies = useCallback((nextCompanies: Company[]) => {
+    if (!matchesCacheKey || typeof window === 'undefined') return;
+    sessionStorage.setItem(matchesCacheKey, JSON.stringify({ companies: nextCompanies }));
+  }, [matchesCacheKey]);
 
   const handleSaveCompany = async (company: Company) => {
     // Auth gating stays here: discover page shows the signup nudge modal,
@@ -178,17 +200,32 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   // No viewMode check needed - go directly to companies
   useEffect(() => {
     if (isOpen && session?.access_token) {
+      const cachedCompanies = readCachedCompanies();
+      if (cachedCompanies && cachedCompanies.length > 0) {
+        setCompanies(cachedCompanies);
+        setError(null);
+        setLoading(false);
+        return;
+      }
       fetchCompanies();
     }
-  }, [isOpen, session?.access_token, fetchCompanies]);
+  }, [isOpen, session?.access_token, fetchCompanies, readCachedCompanies]);
 
-  // Reset state when modal closes
+  // Clear transient errors when modal closes, but keep the fetched matches cache
+  // so switching away and back to Matches can restore immediately.
   useEffect(() => {
     if (!isOpen) {
-      setCompanies([]);
       setError(null);
     }
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!session?.access_token) {
+      setCompanies([]);
+      setError(null);
+      setLoading(false);
+    }
+  }, [session?.access_token]);
 
   if (!isOpen) return null;
 
@@ -317,7 +354,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
                 {!loading && companies.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                     {companies.map((company, index) => {
                       const companyId = company.company_id || company.id || company.name;
                       return (
@@ -356,12 +393,12 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 {!loading && companies.length > 0 && (
                   <div className="mt-8 flex justify-center">
                     <div
-                      className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border shadow-sm transition-all font-card border-border-light bg-background"
+                      className="inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 shadow-[0_10px_24px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all font-card border-border bg-card/95 backdrop-blur-sm"
                     >
                       <span className="text-sm font-semibold text-secondary-foreground">
                         {companies.length} Matches Found
                       </span>
-                      <div className="w-px h-3 bg-border"></div>
+                      <div className="w-px h-4 bg-border-light"></div>
                       <div className="flex items-center gap-1.5 text-primary font-bold text-xs uppercase tracking-tight">
                         <span className="text-[14px]">✨</span>
                         <span>Personalized for you</span>

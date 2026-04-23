@@ -108,8 +108,8 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       onClick={onClick}
       disabled={state === 'loading'}
       className={`
-        group/btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg h-auto
-        text-xs font-medium transition-all duration-200 cursor-pointer
+        group/btn flex items-center gap-1 px-1.5 py-0.75 rounded-md h-auto
+        text-[10px] font-medium transition-all duration-200 cursor-pointer
         ${state === 'success'
           ? 'bg-green-50 text-green-600'
           : 'hover:bg-stone-100 text-stone-500 hover:text-stone-700'
@@ -119,18 +119,18 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
       aria-label={ariaLabel}
     >
       {state === 'loading' ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
+        <Loader2 className="w-3 h-3 animate-spin" />
       ) : state === 'success' ? (
-        <Check className="w-4 h-4" />
+        <Check className="w-3 h-3" />
       ) : (
-        <Icon className="w-4 h-4 transition-transform duration-200 group-hover/btn:scale-110" />
+        <Icon className="w-3 h-3 transition-transform duration-200 group-hover/btn:scale-110" />
       )}
-      <span className="text-[11px] tracking-wide">{state === 'success' ? 'Done' : label}</span>
+      <span className="text-[10px] tracking-wide">{state === 'success' ? 'Done' : label}</span>
     </Button>
   );
 
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex origin-left items-center gap-px scale-[0.88]">
       <ActionButton
         onClick={async () => {
           await handleShare();

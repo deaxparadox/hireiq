@@ -25,7 +25,7 @@ export default function ProfileFormSection({
 }: ProfileFormSectionProps) {
   return (
     <div
-      className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-sm"
+      className="rounded-md border border-border bg-card p-5 sm:p-6 shadow-sm"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">

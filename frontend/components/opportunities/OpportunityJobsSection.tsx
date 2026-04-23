@@ -79,7 +79,7 @@ export default function OpportunityJobsSection({
         variant="ghost"
         type="button"
         onClick={handleToggle}
-        className={`group flex w-full items-center justify-between text-left focus:outline-none focus:ring-2 focus:ring-ring h-auto p-0 hover:bg-transparent [&_svg]:size-auto ${
+        className={`group flex w-full items-center justify-between text-left focus:outline-none focus:ring-1 focus:ring-ring h-auto p-0 hover:bg-transparent [&_svg]:size-auto ${
           compact ? 'min-h-[52px]' : 'min-h-[56px]'
         }`}
       >
@@ -113,11 +113,11 @@ export default function OpportunityJobsSection({
           </div>
         </div>
 
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center pr-3">
           {!tierViewJobsDisabled && jobsLoading ? (
             <Loader2 className="h-4 w-4 text-primary animate-spin opacity-50" />
           ) : (
-            <div className={`rounded-full p-1 group-hover:bg-background transition-colors ${isExpanded ? 'bg-background' : ''}`}>
+            <div className={`rounded-full p-1 group-hover:bg-background bg-blue-200/50 hover:bg-blue-200/70 transition-colors ${isExpanded ? 'bg-background' : ''}`}>
               {isExpanded ? (
                 <ChevronUp className="h-3.5 w-3.5 text-muted-foreground" />
               ) : (

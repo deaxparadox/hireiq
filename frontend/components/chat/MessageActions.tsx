@@ -215,14 +215,14 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
 
   return (
     <>
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center gap-px">
       {/* Thumbs Up - Enhanced with micro-interactions */}
       <Button
         variant="ghost"
         size="icon"
         onClick={handleThumbsUp}
         className={`
-          h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          h-auto w-auto p-1.5 rounded-md transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${feedback === 'up'
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -232,7 +232,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-pressed={feedback === 'up'}
       >
         <ThumbsUp
-          className={`w-4 h-4 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
+          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'up' ? 'scale-110' : ''}`}
           fill={feedback === 'up' ? 'currentColor' : 'none'}
         />
       </Button>
@@ -243,7 +243,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         size="icon"
         onClick={handleThumbsDown}
         className={`
-          h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          h-auto w-auto p-1.5 rounded-md transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${feedback === 'down'
             ? 'bg-red-50 text-red-500'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -253,7 +253,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-pressed={feedback === 'down'}
       >
         <ThumbsDown
-          className={`w-4 h-4 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
+          className={`w-3.5 h-3.5 transition-all duration-200 ${feedback === 'down' ? 'scale-110' : ''}`}
           fill={feedback === 'down' ? 'currentColor' : 'none'}
         />
       </Button>
@@ -264,7 +264,7 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         size="icon"
         onClick={handleCopy}
         className={`
-          h-auto w-auto p-2 rounded-lg transition-all duration-200 relative active:scale-90 cursor-pointer [&_svg]:size-auto
+          h-auto w-auto p-1.5 rounded-md transition-all duration-200 relative active:scale-90 cursor-pointer [&_svg]:size-auto
           ${copied
             ? 'bg-green-50 text-green-600'
             : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
@@ -273,13 +273,13 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         aria-label={copied ? "Copied!" : "Copy message"}
       >
         {copied ? (
-          <Check className="w-4 h-4" />
+          <Check className="w-3.5 h-3.5" />
         ) : (
-          <Copy className="w-4 h-4" />
+          <Copy className="w-3.5 h-3.5" />
         )}
         {copied && (
           <div className="absolute -top-9 left-1/2 transform -translate-x-1/2
-            px-2.5 py-1 text-primary-foreground rounded-lg text-xs font-medium
+            px-2 py-1 text-primary-foreground rounded-lg text-[11px] font-normal
             whitespace-nowrap shadow-lg animate-in fade-in slide-in-from-bottom-1 duration-150
             bg-foreground">
             Copied!
@@ -295,10 +295,10 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
           <Button
             variant="ghost"
             size="icon"
-            className="h-auto w-auto p-2 rounded-lg transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700 [&_svg]:size-auto"
+            className="h-auto w-auto p-1.5 rounded-md transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700 [&_svg]:size-auto"
             aria-label="More options"
           >
-            <MoreHorizontal className="w-4 h-4" />
+            <MoreHorizontal className="w-3.5 h-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <BreadcrumbsMenu

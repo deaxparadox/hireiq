@@ -37,7 +37,7 @@ export default function ProfileTabBar({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
         <nav className="min-w-0 flex-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Profile sections">
           <div
-            className="inline-flex items-stretch gap-0.5 p-1 rounded-[13px] min-w-min bg-border-light shadow-inset-subtle"
+            className="inline-flex items-stretch gap-0.5 p-1 rounded-[11px] min-w-min bg-border-light shadow-inset-subtle"
           >
             {visibleTabs.map((tab) => {
               const isActive = activeTab === tab.key;
@@ -53,10 +53,10 @@ export default function ProfileTabBar({
                     onTabChange(tab.key);
                   }}
                   className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent [&_svg]:size-auto ${isActive
-                      ? 'bg-card text-foreground shadow-sm ring-1 ring-border'
+                      ? 'bg-card text-primary hover:text-primary shadow-sm ring-1 ring-border'
                       : tab.isPrivate
                         ? 'text-foreground hover:bg-card/70'
-                        : 'text-muted-foreground hover:text-secondary-foreground hover:bg-card/55'
+                        : 'text-muted-foreground hover:text-primary hover:bg-card/55'
                     } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                 >
                   <TabIcon
@@ -75,7 +75,7 @@ export default function ProfileTabBar({
           <Button
             type="button"
             onClick={onTalkToAkira}
-            className="px-[18px] py-[9px] rounded-xl text-[13px] font-bold bg-primary text-white hover:bg-primary-hover shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card h-auto [&_svg]:size-auto"
+            className="px-[18px] py-[9px] rounded-3xl text-[13px] font-bold bg-primary text-white hover:bg-primary-hover shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card h-auto [&_svg]:size-auto"
           >
             <Mic className="w-4 h-4" />
             <span className="hidden sm:inline">Talk to Akira</span>

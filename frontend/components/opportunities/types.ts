@@ -244,6 +244,7 @@ export interface OpportunityCardHeaderProps {
   companyStatus?: CompanyStatus;
   onStatusChange?: (newStatus: CompanyStatus) => void;
   compact?: boolean;
+  stackedCompact?: boolean;
 }
 
 export interface OpportunityValueSectionProps {
@@ -260,6 +261,7 @@ export interface OpportunityValueSectionProps {
   // Week 3: Graph-based "Why this works" explanation (E→P→I path)
   whyThisWorks?: string;
   compact?: boolean;
+  stackedCompact?: boolean;
   /** Shortlist grid: omit “Why you match” / “Description” headings; body copy only. */
   hideValueHeadings?: boolean;
 }
@@ -270,4 +272,5 @@ export interface OpportunityDetailsSectionProps {
   onToggle: () => void;
   showGraphEnrich?: boolean;  // Server-driven feature flag
   compact?: boolean;
+  stackedCompact?: boolean;
 }
