@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any, Dict, Optional
 
@@ -99,7 +100,10 @@ class CoverLetterService:
             " ".join(str(item) for item in (job.get("required_skills") or [])),
         ]
         haystack = " ".join(job_text_parts).lower()
-        matches = [skill for skill in user_skills if str(skill).strip().lower() in haystack]
+        matches = [
+            skill for skill in user_skills
+            if re.search(r'\b' + re.escape(str(skill).strip().lower()) + r'\b', haystack)
+        ]
         if matches:
             return matches[:8]
         return list(user_skills)[:6]

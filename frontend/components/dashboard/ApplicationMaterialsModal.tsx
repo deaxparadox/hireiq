@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, Download, Loader2, RefreshCw, X } from 'lucide-react';
 
-import { ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError } from '@/lib/apiClient';
 import {
   type CoverLetterSectionKey,
   type CoverLetterSections,
@@ -40,6 +40,29 @@ interface ApplicationMaterialsModalProps {
   companyName: string;
   jobId: string | null;
   jobTitle: string;
+}
+
+const COVER_LETTER_CACHE_PREFIX = 'cl_cache_';
+
+function getCoverLetterCacheKey(companyId: string, jobId: string, tone: string): string {
+  return `${COVER_LETTER_CACHE_PREFIX}${companyId}_${jobId}_${tone}`;
+}
+
+function loadCoverLetterCache(companyId: string, jobId: string, tone: string) {
+  try {
+    const raw = sessionStorage.getItem(getCoverLetterCacheKey(companyId, jobId, tone));
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveCoverLetterCache(companyId: string, jobId: string, tone: string, data: unknown) {
+  try {
+    sessionStorage.setItem(getCoverLetterCacheKey(companyId, jobId, tone), JSON.stringify(data));
+  } catch {
+    // sessionStorage full — skip silently
+  }
 }
 
 function buildPreview(sections: CoverLetterSections): string {
@@ -95,6 +118,12 @@ export default function ApplicationMaterialsModal({
     const activeJobId = jobId;
 
     async function loadCoverLetter() {
+      const cached = loadCoverLetterCache(activeCompanyId, activeJobId, tone);
+      if (cached) {
+        setSections(cached.sections ?? EMPTY_SECTIONS);
+        setMatchedSkills(cached.matched_skills ?? []);
+        return;
+      }
       try {
         setIsLoading(true);
         setError(null);
@@ -106,6 +135,7 @@ export default function ApplicationMaterialsModal({
           tone,
         });
         if (cancelled) return;
+        saveCoverLetterCache(activeCompanyId, activeJobId, tone, result);
         setSections(result.sections);
         setMatchedSkills(result.matched_skills);
       } catch (err) {
@@ -228,6 +258,19 @@ export default function ApplicationMaterialsModal({
     anchor.download = `${fileNameBase || 'cover-letter'}.txt`;
     anchor.click();
     URL.revokeObjectURL(url);
+
+    apiClient('/api/tracking/activities', {
+      method: 'POST',
+      body: JSON.stringify({
+        activity_type: 'document_downloaded',
+        company_id: companyId ?? null,
+        metadata: {
+          company_name: companyName ?? '',
+          job_title: jobTitle ?? '',
+          document_type: 'cover_letter',
+        },
+      }),
+    }).catch(e => debugError('document_downloaded activity log failed:', e));
   };
 
   const handleCopyResume = async () => {
