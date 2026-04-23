@@ -85,6 +85,7 @@ interface Reminder {
   company_id?: string;
   contact_id?: string;
   company_name?: string;
+  contact_name?: string;
   is_overdue: boolean;
   metadata?: Record<string, unknown>;
 }
