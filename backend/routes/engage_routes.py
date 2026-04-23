@@ -150,10 +150,17 @@ async def generate_email_draft(
             tone=request.tone,
         )
 
+        # Replace [Sender first name] placeholder with actual first name.
+        # The LLM never sees the real name (GDPR); substitution happens here.
+        sender_first_name = (user_context.get("name") or "").split()[0] if user_context.get("name") else ""
+        body = result["body"]
+        if sender_first_name:
+            body = body.replace("[Sender first name]", sender_first_name)
+
         meta = dict(result["metadata"])
         return EmailDraftResponse(
             subject=result["subject"],
-            body=result["body"],
+            body=body,
             metadata=EmailDraftMetadata(
                 match_quality=request.match_quality,
                 tone=meta.get("tone", request.tone),
