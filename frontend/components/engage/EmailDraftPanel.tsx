@@ -127,6 +127,8 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     const effectiveTone = toneOverride ?? tone;
     setDraftState('loading');
     setErrorMessage(null);
+    setSendSuccess(false);
+    setSendError(null);
 
     try {
       const data = await apiClient<{ subject: string; body: string; metadata: { used_signals?: string[] } }>('/api/engage/email-draft', {
@@ -194,6 +196,8 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
   const handleToneChange = useCallback((newTone: Tone) => {
     if (newTone === tone) return;
 
+    setSendSuccess(false);
+    setSendError(null);
     setTone(newTone);
 
     // Check cache for this tone
@@ -274,6 +278,42 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       setSendSuccess(true);
       // Notify parent to refresh activities/status
       onEmailSent?.();
+
+      // Fire-and-forget — company_name in metadata, not top-level
+      apiClient('/api/tracking/activities', {
+        method: 'POST',
+        body: JSON.stringify({
+          activity_type: 'email_sent',
+          company_id: company.company_id ?? null,
+          metadata: {
+            company_name: company.name ?? '',
+            contact_name: contact.full_name ?? '',
+            contact_email: contact.email ?? '',
+            subject_line: subject ?? '',
+          },
+        }),
+      }).catch(e => debugError('email_sent activity log failed:', e));
+
+      // Fire-and-forget — 3-day follow-up reminder
+      const followUpDate = new Date();
+      followUpDate.setDate(followUpDate.getDate() + 3);
+      apiClient('/api/tracking/reminders', {
+        method: 'POST',
+        body: JSON.stringify({
+          reminder_type: 'follow_up_email',
+          title: `Follow up with ${contact.full_name} at ${company.name}`,
+          due_at: followUpDate.toISOString(),
+          company_id: company.company_id ?? null,
+          contact_id: contact.id,
+          metadata: {
+            company_name: company.name ?? '',
+            contact_name: contact.full_name ?? '',
+            contact_id: contact.id,
+            original_subject: subject ?? '',
+            follow_up_number: 1,
+          },
+        }),
+      }).catch(e => debugError('follow-up reminder creation failed:', e));
 
     } catch (err) {
       setSendError(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Failed to send');

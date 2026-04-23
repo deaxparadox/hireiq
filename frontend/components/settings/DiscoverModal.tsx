@@ -4,7 +4,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Building2, Sparkles, Target } from 'lucide-react';
+import { X, Building2, Sparkles, Target, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { useCompanySave } from '../../hooks/useCompanySave';
@@ -22,6 +22,7 @@ import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
+import { useProfileOptional } from '@/contexts/ProfileContext';
 
 /**
  * DiscoverModal - Curated inbox of top company matches
@@ -40,11 +41,32 @@ interface DiscoverModalProps {
   backRoute?: string;
 }
 
+const MATCHES_CACHE_KEY = 'matches_cache';
+const MATCHES_HASH_KEY = 'matches_profile_hash';
+
+function getProfileHash(profile: Record<string, unknown>): string {
+  const key = [
+    profile?.target_role,
+    profile?.target_industry,
+    profile?.target_location,
+    profile?.remote_preference,
+    profile?.experience_level,
+  ].join('|');
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = ((hash << 5) - hash) + key.charCodeAt(i);
+    hash |= 0;
+  }
+  return String(hash);
+}
+
 const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewChat, onNavigateToAuth, embedInPage }) => {
   // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const profileCtx = useProfileOptional();
+  const profile = profileCtx?.profile ?? {};
   const { savedCompanyIds, setSavedCompanyIds, refetchSavedCompanies: fetchSavedCompanies } = useSavedCompanyIds(isOpen);
   // Nudge modal state for conversion flow
   // Using centralized NudgeReason type for type safety and consistency
@@ -110,7 +132,22 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
   // Fetch curated companies from Supabase with enrichment
   // Uses best_match sort and limit=8 for curated inbox feel
-  const fetchCompanies = useCallback(async () => {
+  const fetchCompanies = useCallback(async (forceRefresh = false) => {
+    const currentHash = getProfileHash(profile);
+
+    if (!forceRefresh) {
+      try {
+        const cachedHash = sessionStorage.getItem(MATCHES_HASH_KEY);
+        const cachedData = sessionStorage.getItem(MATCHES_CACHE_KEY);
+        if (cachedHash === currentHash && cachedData) {
+          setCompanies(JSON.parse(cachedData));
+          return;
+        }
+      } catch {
+        // cache corrupt — fall through to fetch
+      }
+    }
+
     setLoading(true);
     setError(null);
 
@@ -120,7 +157,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         method: 'GET',
       });
       // TD1-7: List endpoints return {data, count}.
-      setCompanies(data.data || []);
+      const companies = data.data || [];
+      setCompanies(companies);
+      try {
+        sessionStorage.setItem(MATCHES_CACHE_KEY, JSON.stringify(companies));
+        sessionStorage.setItem(MATCHES_HASH_KEY, currentHash);
+      } catch {
+        // sessionStorage full — skip silently
+      }
     } catch (err) {
       debugError('Error fetching companies:', err);
       setError('Unable to load companies');
@@ -128,7 +172,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
     } finally {
       setLoading(false);
     }
-  }, [session?.access_token]);
+  }, [session?.access_token, profile]);
 
   // Fetch companies when modal opens (for authenticated users)
   // No viewMode check needed - go directly to companies
@@ -163,6 +207,18 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
           <h1 className="section-header-title">Matches</h1>
           <p className="section-header-subtitle">Companies that match your profile and goals.</p>
         </div>
+        {session?.access_token && (
+          <Button
+            variant="ghost"
+            size="icon"
+            type="button"
+            onClick={() => fetchCompanies(true)}
+            aria-label="Refresh matches"
+            className="text-muted-foreground hover:text-foreground [&_svg]:size-auto"
+          >
+            <RefreshCw className="w-4 h-4" />
+          </Button>
+        )}
         {!embedInPage && (
           <Button variant="ghost" size="icon" type="button" onClick={onClose} aria-label="Close" className="section-header-close [&_svg]:size-auto">
             <X className="w-5 h-5" />

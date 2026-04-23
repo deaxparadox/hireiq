@@ -380,6 +380,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
         : c
     ));
 
+    // Block 1: Status update — blocking, rollback on failure
     try {
       await apiClient(`/api/companies/saved/${companyId}/status`, {
         method: 'PATCH',
@@ -389,23 +390,6 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
           rejection_reason_detail,
         }),
       });
-
-      await apiClient('/api/tracking/activities', {
-        method: 'POST',
-        body: JSON.stringify({
-          activity_type: 'company_status_changed',
-          company_id: companyId,
-          metadata: {
-            old_status: oldStatus,
-            new_status: newStatus,
-            company_name: company.company_data.name,
-            rejection_reason,
-          },
-        }),
-      });
-
-      debugLog(`✅ Status updated and activity logged`);
-      return true;
     } catch (err) {
       debugError('Failed to update status:', err);
       setCompanies(prev => prev.map(c =>
@@ -413,6 +397,24 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
       ));
       return false;
     }
+
+    // Block 2: Activity log — fire-and-forget, never rolls back UX
+    apiClient('/api/tracking/activities', {
+      method: 'POST',
+      body: JSON.stringify({
+        activity_type: 'company_status_changed',
+        company_id: companyId,
+        metadata: {
+          old_status: oldStatus,
+          new_status: newStatus,
+          company_name: company.company_data.name,
+          rejection_reason,
+        },
+      }),
+    }).catch(e => debugError('Activity log failed (non-critical):', e));
+
+    debugLog(`✅ Status updated and activity logged`);
+    return true;
   };
 
   // Fetch networking guidance for a specific job
@@ -514,6 +516,21 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     }
 
     setAppliedJobs(prev => new Set([...prev, job.id]));
+
+    // Fire-and-forget — log the apply action with job context
+    apiClient('/api/tracking/activities', {
+      method: 'POST',
+      body: JSON.stringify({
+        activity_type: 'applied',
+        company_id: company.company_id || company.company_data.id || null,
+        job_id: job.db_job_id || null,
+        metadata: {
+          company_name: company.company_data.name ?? '',
+          job_title: job.title ?? null,
+          applied_via: 'external_link',
+        },
+      }),
+    }).catch(e => debugError('Apply activity log failed:', e));
 
     const companyId = company.company_id || company.company_data.id || job.company_id || null;
     const jobId = job.db_job_id || null;

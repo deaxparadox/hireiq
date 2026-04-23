@@ -112,28 +112,29 @@ async def generate_email_draft(
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
 
-    # Build user context from authenticated user
-    if current_user:
-        user_context = {
-            "name": getattr(current_user, 'full_name', None),
-            "current_role": getattr(current_user, 'current_role', None),
-            "target_role": getattr(current_user, 'target_role', None),
-            "skills": getattr(current_user, 'resume_skills', []) or [],
-        }
-        user_email = getattr(current_user, 'email', 'unknown')
-        logger.info(
-            f"EMAIL_DRAFT_REQUEST user={user_email} match_quality={request.match_quality}"
-        )
-    else:
-        user_context = {
-            "name": None,
-            "current_role": None,
-            "target_role": None,
-            "skills": [],
-        }
-        logger.info(
-            f"EMAIL_DRAFT_REQUEST user=anonymous match_quality={request.match_quality}"
-        )
+    user_email = getattr(current_user, 'email', 'unknown')
+    user_id = str(current_user.id)
+    logger.info(f"EMAIL_DRAFT_REQUEST user={user_email} match_quality={request.match_quality}")
+
+    # Load full profile from DB — JWT only carries id/email/full_name, not resume data
+    from utils.db_auth import db_auth_manager  # per-function import — project pattern
+    profile = {}
+    try:
+        profile_result = db_auth_manager.supabase.table("user_profiles") \
+            .select("resume_full_name, target_role, resume_skills") \
+            .eq("user_id", user_id) \
+            .single() \
+            .execute()
+        profile = profile_result.data or {}
+    except Exception as e:
+        logger.warning("EMAIL_DRAFT: failed to load user profile, using fallback: %s", e)
+
+    user_context = {
+        "name": profile.get("resume_full_name") or getattr(current_user, 'full_name', None),
+        "current_role": None,
+        "target_role": profile.get("target_role") or None,
+        "skills": profile.get("resume_skills") or [],
+    }
 
     try:
         service = EmailDraftService()

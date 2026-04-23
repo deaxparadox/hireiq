@@ -68,16 +68,20 @@ def format_activity_for_response(
     contact_lookup: dict = None
 ) -> ActivityResponse:
     """Format a database activity record for API response. Pure function."""
-    company_name = None
+    company_lookup = company_lookup or {}
+    contact_lookup = contact_lookup or {}
+
+    meta = activity.get("metadata") or {}
+
+    # Priority: metadata.company_name (set by frontend) > saved_companies lookup > None
+    company_name = (
+        meta.get("company_name")
+        or (company_lookup.get(str(activity.get("company_id") or ""), {}) or {}).get("name")
+    ) or None
+
     contact_name = None
-
-    if company_lookup and activity.get("company_id"):
-        company_data = company_lookup.get(activity["company_id"], {})
-        company_name = company_data.get("company_data", {}).get("name")
-
     if contact_lookup and activity.get("contact_id"):
-        contact_data = contact_lookup.get(activity["contact_id"], {})
-        contact_name = contact_data.get("name")
+        contact_name = contact_lookup.get(activity["contact_id"], {}).get("name")
 
     return ActivityResponse(
         id=activity["id"],
@@ -130,6 +134,7 @@ def format_reminder_for_response(
         created_at=reminder["created_at"],
         company_name=company_name,
         contact_name=contact_name,
+        metadata=reminder.get("metadata") or {},
         is_overdue=is_reminder_overdue(due_at, reminder.get("status", "pending")),
     )
 
@@ -190,8 +195,27 @@ async def list_activities(
 
         logger.info(f"   - Found {len(activities)} activities (total: {total_count})")
 
+        # Build company name lookup for rows that don't have it in metadata
+        company_ids = list({
+            str(a["company_id"])
+            for a in activities
+            if a.get("company_id") and not (a.get("metadata") or {}).get("company_name")
+        })
+        company_lookup = {}
+        if company_ids:
+            saved = db_auth_manager.supabase.table("saved_companies") \
+                .select("company_id, company_data") \
+                .in_("company_id", company_ids) \
+                .eq("user_id", user_id) \
+                .execute()
+            for row in (saved.data or []):
+                cid = str(row.get("company_id") or "")
+                name = (row.get("company_data") or {}).get("name", "")
+                if cid and name:
+                    company_lookup[cid] = {"name": name}
+
         # Format responses
-        formatted = [format_activity_for_response(a) for a in activities]
+        formatted = [format_activity_for_response(a, company_lookup) for a in activities]
 
         # TD1-7: Standardize list endpoints to {data, count}. Frontend can derive has_more via offset/limit.
         return ApiListResponse(data=formatted, count=total_count)
@@ -354,6 +378,7 @@ async def create_reminder(
             "status": "pending",
             "company_id": reminder_request.company_id,
             "contact_id": reminder_request.contact_id,
+            "metadata": reminder_request.metadata or {},
             "created_at": datetime.utcnow().isoformat(),
         }
 
@@ -638,7 +663,28 @@ async def get_tracking_summary(request: Request):
 
         # Get recent activities (last 10)
         activities_result = db_auth_manager.supabase.table("activities").select("*").eq("user_id", user_id).order("created_at", desc=True).limit(10).execute()
-        recent_activities = [format_activity_for_response(a) for a in (activities_result.data or [])]
+        recent_rows = activities_result.data or []
+
+        # Build company name lookup for rows that don't have it in metadata
+        summary_company_ids = list({
+            str(a["company_id"])
+            for a in recent_rows
+            if a.get("company_id") and not (a.get("metadata") or {}).get("company_name")
+        })
+        summary_company_lookup = {}
+        if summary_company_ids:
+            summary_saved = db_auth_manager.supabase.table("saved_companies") \
+                .select("company_id, company_data") \
+                .in_("company_id", summary_company_ids) \
+                .eq("user_id", user_id) \
+                .execute()
+            for row in (summary_saved.data or []):
+                cid = str(row.get("company_id") or "")
+                name = (row.get("company_data") or {}).get("name", "")
+                if cid and name:
+                    summary_company_lookup[cid] = {"name": name}
+
+        recent_activities = [format_activity_for_response(a, summary_company_lookup) for a in recent_rows]
 
         # Get activity count for this week
         week_ago = (datetime.utcnow() - timedelta(days=7)).isoformat()

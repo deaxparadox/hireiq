@@ -18,7 +18,8 @@ import {
   Calendar,
   Filter,
   ChevronDown,
-  AlertCircle
+  AlertCircle,
+  Download
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
@@ -132,6 +133,12 @@ const ACTIVITY_CONFIGS: Record<string, {
     color: 'text-secondary-foreground',
     bgColor: 'bg-muted',
     label: 'Added note',
+  },
+  document_downloaded: {
+    icon: Download,
+    color: 'text-blue-600',
+    bgColor: 'bg-blue-100',
+    label: 'Downloaded document',
   },
 };
 
