@@ -471,10 +471,11 @@ async def rank_and_filter(
             tier = "C"
             has_matching = False
             matching_jobs = None
-            if is_industry_focused and target_industry:
+            if target_industry:
                 tier_reason = f"Hiring in {target_industry}"
             else:
-                tier_reason = f"{len(company_jobs)} jobs available (none match your profile)"
+                company_industry = (company.get("industry") or "").strip()
+                tier_reason = f"Hiring in {company_industry}" if company_industry else "Actively hiring"
 
         tiered = _build_company_result(
             company, tier=tier, has_matching_jobs=has_matching,
