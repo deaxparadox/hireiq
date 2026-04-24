@@ -12,11 +12,13 @@ Results are deduped by company id and blacklist-filtered.
 
 import asyncio
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
+from config.search_config import MAX_JOB_AGE_DAYS
 from services.search.normalized_context import NormalizedContext
 from services.search.ontology_translator import (
     translate_industry_to_categories,
@@ -125,6 +127,7 @@ async def _path_a_jobs_backed(
     company_name: Optional[str],
     cap: int,
     thread_id: str,
+    cutoff: Optional[str] = None,
 ) -> List[Dict]:
     """
     Path A: ontology-translated job matching.
@@ -135,6 +138,8 @@ async def _path_a_jobs_backed(
 
     try:
         query = client.table("jobs").select("company_id").eq("status", "open")
+        if cutoff:
+            query = query.gte("first_seen_at", cutoff)
 
         if categories:
             query = query.overlaps("categories", categories)
@@ -255,6 +260,7 @@ async def _path_c_job_title_ilike(
     company_name: Optional[str],
     cap: int,
     thread_id: str,
+    cutoff: Optional[str] = None,
 ) -> List[Dict]:
     """
     Path C: raw role string → jobs.title ILIKE → company_ids → companies.
@@ -271,6 +277,8 @@ async def _path_c_job_title_ilike(
 
     try:
         jq = client.table("jobs").select("company_id").eq("status", "open")
+        if cutoff:
+            jq = jq.gte("first_seen_at", cutoff)
         if len(role_parts) == 1:
             jq = jq.ilike("title", f"%{role_parts[0]}%")
         else:
@@ -355,6 +363,7 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     onet_codes = _build_onet_set(ctx)
     location = _resolve_location(ctx)
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_JOB_AGE_DAYS)).isoformat()
 
     cap = max(limit * 3, 300)
 
@@ -366,9 +375,9 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
 
     # Run all three paths + blacklist fetch in parallel
     path_a, path_b, path_c, blacklist_ids = await asyncio.gather(
-        _path_a_jobs_backed(client, categories, onet_codes, location, company_name_val, cap, thread_id),
+        _path_a_jobs_backed(client, categories, onet_codes, location, company_name_val, cap, thread_id, cutoff=cutoff),
         _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id),
-        _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id),
+        _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id, cutoff=cutoff),
         asyncio.to_thread(_fetch_blacklist, client, thread_id),
         return_exceptions=True,
     )

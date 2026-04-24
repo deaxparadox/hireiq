@@ -28,6 +28,9 @@ FRESHNESS_SCORE_RECENT = 1.0
 FRESHNESS_SCORE_MODERATE = 0.7
 FRESHNESS_SCORE_OLD = 0.4
 
+# ── Job Age Cutoff ───────────────────────────────────────────────
+MAX_JOB_AGE_DAYS = 30  # Exclude jobs older than this from retrieval & ranking
+
 # ── Role Match Scoring ───────────────────────────────────────────
 # Scores for different role-match signal strengths in _role_match_component_for_job
 ROLE_MATCH_ONET_EXACT = 1.0    # exact O*NET code match

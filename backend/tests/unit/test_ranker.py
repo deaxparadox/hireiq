@@ -75,7 +75,7 @@ def _mock_supabase(jobs=None, blacklist=None):
             data = blacklist or []
         else:
             data = []
-        for method in ("select", "eq", "ilike", "overlaps", "or_", "in_", "limit", "range"):
+        for method in ("select", "eq", "gte", "ilike", "overlaps", "or_", "in_", "limit", "range"):
             getattr(mock_table, method).return_value = mock_table
         mock_result = MagicMock()
         mock_result.data = data

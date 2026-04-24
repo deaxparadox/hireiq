@@ -17,12 +17,14 @@ Steps:
 import logging
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from config.search_config import (
+    MAX_JOB_AGE_DAYS,
     MODE_FILTER_CONFIG,
     MODE_FILTER_DEFAULT,
     TIER_DEFAULT_SCORES,
@@ -234,6 +236,7 @@ async def rank_and_filter(
             unverified_companies.append(c)
 
     jobs_by_company: Dict[str, List[Dict]] = {}
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_JOB_AGE_DAYS)).isoformat()
 
     if supabase_client and verified_companies:
         company_ids = [
@@ -250,6 +253,8 @@ async def rank_and_filter(
                 "onet_occupation, source_url"
             ).in_("company_id", company_ids).eq(
                 "status", "open"
+            ).gte(
+                "first_seen_at", cutoff
             ).limit(TIERING_MAX_TOTAL_JOBS).execute()
 
             for job in (result.data or []):
