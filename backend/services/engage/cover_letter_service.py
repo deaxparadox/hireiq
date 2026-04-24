@@ -48,13 +48,6 @@ class CoverLetterService:
             .limit(1)
             .execute()
         )
-        company_result = (
-            client.table("companies")
-            .select("*")
-            .eq("id", company_id)
-            .limit(1)
-            .execute()
-        )
         job_result = (
             client.table("jobs")
             .select("*")
@@ -64,17 +57,26 @@ class CoverLetterService:
         )
 
         profile = profile_result.data[0] if profile_result.data else None
-        company = company_result.data[0] if company_result.data else None
         job = job_result.data[0] if job_result.data else None
 
         if not profile:
             raise ValueError("User profile not found")
-        if not company:
-            raise ValueError("Company not found")
         if not job:
             raise ValueError("Job not found")
-        if str(job.get("company_id")) != str(company_id):
-            raise ValueError("Job does not belong to the requested company")
+
+        # Resolve company via job's own FK — avoids UUID drift between saved_companies and jobs table
+        resolved_company_id = job.get("company_id") or company_id
+        company_result = (
+            client.table("companies")
+            .select("*")
+            .eq("id", resolved_company_id)
+            .limit(1)
+            .execute()
+        )
+        company = company_result.data[0] if company_result.data else None
+
+        if not company:
+            raise ValueError("Company not found")
 
         return CoverLetterContext(profile=profile, company=company, job=job)
 
