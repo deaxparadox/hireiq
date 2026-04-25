@@ -46,7 +46,7 @@ export default function OpportunityValueSection({
       {/* Why you match — shown FIRST when prominent mode (Matches view) */}
       {showMatchReasonsProminent && whyYouFit && (
         <div
-          className={`border-t border-b border-[#E5E7EB] ${
+          className={`border-t border-b border-ui-border-cool ${
             stackedCompact
               ? 'px-0 pt-3 pb-4 min-h-[96px]'
               : compact
@@ -122,7 +122,7 @@ export default function OpportunityValueSection({
 
       {/* Why you'd fit — only when expanded (standard mode, not prominent) */}
       {!showMatchReasonsProminent && isExpanded && whyYouFit && (
-        <div className={`pt-3 border-t border-[#E5E7EB] ${compact ? 'mt-3' : 'mt-4'}`}>
+        <div className={`pt-3 border-t border-ui-border-cool ${compact ? 'mt-3' : 'mt-4'}`}>
           <div className="flex items-center gap-1.5 mb-2.5">
             <Lightbulb className={`w-3.5 h-3.5 ${colors.iconColor}`} />
             <span
@@ -141,7 +141,7 @@ export default function OpportunityValueSection({
 
       {/* Why this works — graph-based education path explanation (Week 3: E→P→I) */}
       {shouldShowGraphEnrich && isExpanded && whyThisWorks && (
-        <div className="pt-3 border-t mt-4 border-[#E5E7EB]">
+        <div className="mt-4 border-t border-ui-border-cool pt-3">
           <div className="flex items-center gap-1.5 mb-2.5">
             <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
             <span

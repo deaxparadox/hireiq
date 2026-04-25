@@ -373,9 +373,9 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
             {user && showNotifications && (
               <div
                 ref={notificationsPanelRef}
-                className="absolute left-full bottom-10 ml-4 z-[9999] flex h-[520px] w-[320px] flex-col overflow-hidden rounded-[8px] border border-black bg-white shadow-[0_12px_40px_rgba(15,23,42,0.10)]"
+                className="absolute left-full bottom-10 ml-4 z-[9999] flex h-[520px] w-[320px] flex-col overflow-hidden rounded-[8px] border border-ui-border-strong bg-card [box-shadow:0_12px_40px_var(--color-panel-shadow-floating)]"
               >
-                <div className="flex items-center justify-between border-b border-[#EEF2F6] px-4 py-3">
+                <div className="flex items-center justify-between border-b border-ui-divider-soft px-4 py-3">
                   <div>
                     <h3 className="text-[15px] font-semibold text-foreground">Notifications</h3>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">

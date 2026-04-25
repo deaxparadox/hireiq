@@ -26,6 +26,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { ActivityListSkeleton } from './TrackingSkeletons';
+import { trackingCardClass, trackingInnerCardClass } from './trackingCardStyles';
 
 interface ActivityTimelineProps {
   companyId?: string;
@@ -282,11 +283,6 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
     groups[date].push(activity);
     return groups;
   }, {} as Record<string, Activity[]>);
-
-  const trackingCardClass =
-    'rounded-sm border border-border/70 bg-card shadow-sm';
-  const trackingInnerCardClass =
-    'rounded-sm border border-border/70 bg-background shadow-none transition-colors duration-200 hover:bg-muted/20';
 
   return (
     <div className="space-y-6">

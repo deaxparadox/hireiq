@@ -150,9 +150,9 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             onTalkToAkira={() => state.akira.open({ onClose: () => { void state.handleVoiceClose(); } })}
           />
 
-          <div className="flex-1 overflow-auto p-4 sm:p-6 bg-background relative">
+          <div className="flex-1 overflow-auto p-6 bg-background relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" aria-hidden />
-            <div className="max-w-7xl mx-auto animate-fade-in pb-24">
+            <div className="max-w-full mx-auto animate-fade-in pb-24">
               {state.effectiveHighlightRequired && (
                 <IncompleteProfileBanner
                   profileData={state.profileData}

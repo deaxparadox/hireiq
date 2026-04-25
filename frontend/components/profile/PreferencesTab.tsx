@@ -52,7 +52,7 @@ export default function PreferencesTab({ profileData, onFieldChange, highlightRe
   ] as const;
 
   return (
-    <div className="rounded-sm p-5 sm:p-6">
+    <div className="rounded-sm">
       <div className="divide-y divide-border-light rounded-sm border border-border-light bg-card">
         {sections.map((section) => (
           <div

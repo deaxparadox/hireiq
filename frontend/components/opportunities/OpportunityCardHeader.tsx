@@ -231,9 +231,9 @@ export default function OpportunityCardHeader({
                 size="icon"
                 disabled
                 aria-label="Save available for verified companies"
-                className="h-2 w-2 rounded-sm p-0 cursor-not-allowed bg-transparent text-border shadow-none [&_svg]:size-auto"
+                className="h-11 w-11 rounded-lg p-2 cursor-not-allowed bg-transparent text-border shadow-none [&_svg]:size-auto"
               >
-                <Heart className="h-2.5 w-2.5" />
+                <Heart className="h-4 w-4" />
               </Button>
               {/* Tooltip */}
               <div className="absolute right-0 top-full mt-1 px-2 py-1 text-white text-xs rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none bg-foreground">
@@ -252,19 +252,19 @@ export default function OpportunityCardHeader({
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 h-4 w-4 rounded-sm p-0 cursor-pointer bg-transparent shadow-none [&_svg]:size-auto
+              flex-shrink-0 h-11 w-11 rounded-lg p-2 cursor-pointer bg-transparent shadow-none [&_svg]:size-auto
               ${isSaving
                 ? 'text-muted-foreground cursor-wait'
                 : isSaved
-                ? 'text-rose-500 hover:text-rose-600'
-                : 'text-muted-foreground hover:text-rose-500'
+                ? 'text-rose-500 hover:bg-rose-50 hover:text-rose-600'
+                : 'text-muted-foreground hover:bg-muted hover:text-rose-500'
               }
             `}
           >
             {isSaving ? (
-              <Loader2 className="h-2.5 w-2.5 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Heart className={`h-2.5 w-2.5 ${isSaved ? 'fill-current' : ''}`} />
+              <Heart className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
             )}
           </Button>
         );

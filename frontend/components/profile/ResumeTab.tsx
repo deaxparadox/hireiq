@@ -97,6 +97,90 @@ function countParsedResumeFields(parsed: Record<string, unknown>): number {
   return n;
 }
 
+const MAX_RESUME_HISTORY = 5;
+const RESUME_HISTORY_STORAGE_KEY = 'trajectry_resume_history_v1';
+
+interface ResumeHistoryItem {
+  id: string;
+  filename: string;
+  rawText: string;
+  uploadedAt: string;
+}
+
+function createResumeHistoryId(filename: string, uploadedAt: string): string {
+  return `${uploadedAt}:${filename}`;
+}
+
+function normalizeResumeHistory(raw: unknown): ResumeHistoryItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null;
+      const record = item as Record<string, unknown>;
+      const filename = typeof record.filename === 'string' ? record.filename.trim() : '';
+      if (!filename) return null;
+      const uploadedAt =
+        typeof record.uploadedAt === 'string' && record.uploadedAt.trim()
+          ? record.uploadedAt
+          : new Date(0).toISOString();
+      return {
+        id:
+          typeof record.id === 'string' && record.id.trim()
+            ? record.id
+            : createResumeHistoryId(filename, uploadedAt),
+        filename,
+        rawText: typeof record.rawText === 'string' ? record.rawText : '',
+        uploadedAt,
+      };
+    })
+    .filter((item): item is ResumeHistoryItem => item !== null);
+}
+
+function mergeResumeHistory(items: ResumeHistoryItem[]): ResumeHistoryItem[] {
+  const deduped = new Map<string, ResumeHistoryItem>();
+  items.forEach((item) => {
+    const key = `${item.filename}::${item.rawText}`;
+    const existing = deduped.get(key);
+    if (!existing || new Date(item.uploadedAt).getTime() >= new Date(existing.uploadedAt).getTime()) {
+      deduped.set(key, item);
+    }
+  });
+
+  return Array.from(deduped.values())
+    .sort((a, b) => new Date(b.uploadedAt).getTime() - new Date(a.uploadedAt).getTime())
+    .slice(0, MAX_RESUME_HISTORY);
+}
+
+function sameResumeHistory(a: ResumeHistoryItem[], b: ResumeHistoryItem[]): boolean {
+  if (a.length !== b.length) return false;
+  return a.every((item, index) => {
+    const other = b[index];
+    return (
+      item.id === other.id &&
+      item.filename === other.filename &&
+      item.rawText === other.rawText &&
+      item.uploadedAt === other.uploadedAt
+    );
+  });
+}
+
+function getResumeTextDownloadName(filename: string): string {
+  const base = filename.replace(/\.[^.]+$/, '').trim() || 'resume';
+  return `${base}-raw.txt`;
+}
+
+function formatResumeTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Recently uploaded';
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
+
 const ResumeTab: React.FC<ResumeTabProps> = ({
   profileData,
   onFieldChange,
@@ -110,11 +194,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const [parsedFieldCount, setParsedFieldCount] = React.useState(0);
   const [recentUploadName, setRecentUploadName] = React.useState('');
   const [isDownloadingRawCv, setIsDownloadingRawCv] = React.useState(false);
+  const [resumeHistory, setResumeHistory] = React.useState<ResumeHistoryItem[]>([]);
+  const [activeResumeId, setActiveResumeId] = React.useState<string | null>(null);
   const savedResumeFilename = String(
     profileData.raw_cv_filename || profileData.resume_file_name || ''
   ).trim();
+  const savedRawCvText = typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text : '';
   const savedRawCvLength =
-    typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text.trim().length : 0;
+    savedRawCvText.trim().length;
   const [showRawCvPreview, setShowRawCvPreview] = React.useState(false);
 
   // Local state for skills input to allow free typing with spaces
@@ -131,6 +218,63 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       setSkillsInitialized(true);
     }
   }, [profileData.resume_skills, skillsInitialized]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const stored = window.localStorage.getItem(RESUME_HISTORY_STORAGE_KEY);
+      if (!stored) return;
+      const parsed = JSON.parse(stored) as unknown;
+      setResumeHistory(mergeResumeHistory(normalizeResumeHistory(parsed)));
+    } catch {
+      // Ignore malformed local history and continue with canonical saved resume only.
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (!savedResumeFilename) return;
+    const uploadedAt = new Date().toISOString();
+    const canonicalResume: ResumeHistoryItem = {
+      id: createResumeHistoryId(savedResumeFilename, uploadedAt),
+      filename: savedResumeFilename,
+      rawText: savedRawCvText,
+      uploadedAt,
+    };
+
+    setResumeHistory((current) => {
+      const existing = current.find(
+        (item) => item.filename === savedResumeFilename && item.rawText === savedRawCvText
+      );
+      const next = mergeResumeHistory([
+        existing
+          ? { ...existing, filename: savedResumeFilename, rawText: savedRawCvText }
+          : canonicalResume,
+        ...current.filter((item) => !(item.filename === savedResumeFilename && item.rawText === savedRawCvText)),
+      ]);
+      return sameResumeHistory(current, next) ? current : next;
+    });
+  }, [savedResumeFilename, savedRawCvText]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (resumeHistory.length === 0) {
+      window.localStorage.removeItem(RESUME_HISTORY_STORAGE_KEY);
+      return;
+    }
+    window.localStorage.setItem(RESUME_HISTORY_STORAGE_KEY, JSON.stringify(resumeHistory));
+  }, [resumeHistory]);
+
+  React.useEffect(() => {
+    if (resumeHistory.length === 0) {
+      if (activeResumeId !== null) setActiveResumeId(null);
+      if (showRawCvPreview) setShowRawCvPreview(false);
+      return;
+    }
+    if (!activeResumeId || !resumeHistory.some((item) => item.id === activeResumeId)) {
+      setActiveResumeId(resumeHistory[0].id);
+    }
+  }, [activeResumeId, resumeHistory, showRawCvPreview]);
+
   const asArray = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v : []);
 
   // Helper to safely coerce profile data to an array.
@@ -257,6 +401,23 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   };
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const activeResume = resumeHistory.find((item) => item.id === activeResumeId) ?? null;
+  const selectedResumeText = activeResume?.rawText ?? savedRawCvText;
+  const selectedResumeFilename = activeResume?.filename ?? savedResumeFilename;
+  const selectedResumeUploadedAt = activeResume?.uploadedAt ?? '';
+  const isCurrentResume = React.useCallback(
+    (resume: ResumeHistoryItem) =>
+      resume.filename === savedResumeFilename && resume.rawText === savedRawCvText,
+    [savedResumeFilename, savedRawCvText]
+  );
+  const canPreviewResume = React.useCallback(
+    (resume: ResumeHistoryItem) => {
+      if (resume.rawText.trim().length > 0) return true;
+      return isCurrentResume(resume) && savedRawCvLength > 0;
+    },
+    [isCurrentResume, savedRawCvLength]
+  );
+  const selectedResumePreviewAvailable = activeResume ? canPreviewResume(activeResume) : savedRawCvLength > 0;
 
   /** Sprint 3c Story 1: push parsed CV into parent form (user reviews + Save with PUT) */
   const applyParsedCvToForm = React.useCallback(
@@ -321,6 +482,16 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       applyParsedCvToForm(parsed);
       if (rawText.trim()) onFieldChange('raw_cv_text', rawText);
       if (rawFilename.trim()) onFieldChange('raw_cv_filename', rawFilename);
+      const uploadedAt = new Date().toISOString();
+      const nextResume: ResumeHistoryItem = {
+        id: createResumeHistoryId(rawFilename, uploadedAt),
+        filename: rawFilename,
+        rawText,
+        uploadedAt,
+      };
+      setResumeHistory((current) => mergeResumeHistory([nextResume, ...current]));
+      setActiveResumeId(nextResume.id);
+      setShowRawCvPreview(true);
       const n = countParsedResumeFields(parsed);
       setParsedFieldCount(n);
       setRecentUploadName(rawFilename);
@@ -333,7 +504,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     setParsedFieldCount(0);
   };
 
-  const downloadRawCv = async () => {
+  const downloadRawCv = async (resume?: ResumeHistoryItem) => {
+    const targetFilename = resume?.filename || selectedResumeFilename || savedResumeFilename;
+    const targetRawText = resume?.rawText ?? selectedResumeText;
+
+    if (targetRawText.trim()) {
+      const blob = new Blob([targetRawText], { type: 'text/plain;charset=utf-8' });
+      const url = window.URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = getResumeTextDownloadName(targetFilename || 'resume');
+      anchor.click();
+      window.URL.revokeObjectURL(url);
+      return;
+    }
+
     if (!savedRawCvLength) {
       toast.info('No raw CV available', 'Upload and save a resume before downloading raw CV text.');
       return;
@@ -367,7 +552,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       const blob = await response.blob();
       const disposition = response.headers.get('content-disposition') || '';
       const match = disposition.match(/filename="([^"]+)"/i);
-      const fallback = `${(savedResumeFilename || 'resume').replace(/\.[^.]+$/, '') || 'resume'}-raw.txt`;
+      const fallback = getResumeTextDownloadName(targetFilename || savedResumeFilename || 'resume');
       const filename = match?.[1] || fallback;
 
       const url = window.URL.createObjectURL(blob);
@@ -403,7 +588,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     <div className="max-w-3xl space-y-8">
       {/* Contact Information */}
       <div className={sectionClass}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <Label className={labelClass}>Full Name *</Label>
             <Input
@@ -437,81 +622,175 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
             Upload your latest resume (PDF or DOCX, max 5 MB). This helps Trajectry understand your background more accurately.
           </p>
 
-          {savedResumeFilename ? (
-            <div className="mb-8 overflow-hidden rounded-2xl bg-card shadow-sm transition-all hover:shadow-md border border-border-light">
-              <div className="flex items-center gap-4 p-5 md:p-6">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
-                  <FileText className="h-6 w-6" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-[15px] font-bold text-foreground truncate">
-                      {savedResumeFilename}
-                    </p>
-                    <span className="shrink-0 rounded-full bg-emerald-100/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                      Current
-                    </span>
-                  </div>
-                  <p className="text-[13px] text-muted-foreground mt-0.5">
-                    {savedRawCvLength > 0 ? 'Full document stored and parsed for matching.' : 'Document uploaded and ready.'}
+          {resumeHistory.length > 0 ? (
+            <div className="mb-8 space-y-4">
+              <div className="flex flex-col gap-3 rounded-sm bg-card py-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="section-header-title">
+                    Recent resumes
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void downloadRawCv()}
-                    disabled={isDownloadingRawCv}
-                    className="hidden sm:flex h-9 items-center gap-2 rounded-xl bg-card px-3.5 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm [&_svg]:size-auto"
-                  >
-                    {isDownloadingRawCv ? (
-                      <RefreshCw className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Download className="h-4 w-4" />
-                    )}
-                    Download PDF
-                  </Button>
-                </div>
-              </div>
-              
-              <div className="flex items-center justify-between border-t bg-background/50 px-5 py-3 md:px-6 border-border-light">
-                <div className="flex gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setShowRawCvPreview(!showRawCvPreview)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
-                  >
-                    {showRawCvPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    {showRawCvPreview ? 'Hide Preview' : 'View Document'}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
-                  >
-                    <FileUp className="h-4 w-4 text-primary" />
-                    Upload New
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void downloadRawCv()}
-                    className="sm:hidden inline-flex items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground hover:bg-background active:scale-95 shadow-sm h-auto [&_svg]:size-auto"
-                  >
-                    <Download className="h-4 w-4" />
-                    Download
-                  </Button>
-                </div>
-                
-                {uploadStatus === 'uploading' && (
-                  <div className="flex items-center gap-2 text-[12px] font-medium text-primary">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadStatus === 'uploading'}
+                  className="inline-flex h-auto items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                >
+                  {uploadStatus === 'uploading' ? (
                     <RefreshCw className="h-4 w-4 animate-spin" />
-                    Processing new file...
-                  </div>
-                )}
+                  ) : (
+                    <FileUp className="h-4 w-4 text-primary" />
+                  )}
+                  Upload Resume
+                </Button>
               </div>
+
+              <div className="space-y-3">
+                {resumeHistory.map((resume) => {
+                  const isCurrent = isCurrentResume(resume);
+                  const isSelected = activeResumeId === resume.id;
+                  const previewAvailable = canPreviewResume(resume);
+                  return (
+                    <div
+                      key={resume.id}
+                      className={`overflow-hidden rounded-sm border bg-card transition-all ${
+                        isSelected
+                          ? 'border-primary/40 shadow-md'
+                          : 'border-border-light shadow-sm'
+                      }`}
+                    >
+                      <div className="flex items-start gap-4 p-5 md:p-6">
+                        <button
+                          type="button"
+                          onClick={() => setActiveResumeId(resume.id)}
+                          className="flex min-w-0 flex-1 items-start gap-4 text-left"
+                        >
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50/30 text-emerald-600">
+                            <FileText className="h-6 w-6" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="truncate text-[15px] font-bold text-foreground">
+                                {resume.filename}
+                              </p>
+                              {isCurrent && (
+                                <span className="shrink-0 rounded-full bg-emerald-100/50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                                  Current
+                                </span>
+                              )}
+                              {!isCurrent && (
+                                <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+                                  Stored
+                                </span>
+                              )}
+                            </div>
+                            <p className="mt-0.5 text-[13px] text-muted-foreground">
+                              {previewAvailable
+                                ? isCurrent
+                                  ? 'Full document stored and parsed for matching.'
+                                  : 'Saved locally for quick preview and download.'
+                                : 'Resume details available after the latest save.'}
+                            </p>
+                          </div>
+                        </button>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => {
+                              setActiveResumeId(resume.id);
+                              setShowRawCvPreview((current) => (isSelected ? !current : true));
+                            }}
+                            disabled={!previewAvailable}
+                            className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                            aria-label={isSelected && showRawCvPreview ? 'Hide resume preview' : 'View resume preview'}
+                            title={isSelected && showRawCvPreview ? 'Hide preview' : 'View preview'}
+                          >
+                            {isSelected && showRawCvPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            onClick={() => void downloadRawCv(resume)}
+                            disabled={!previewAvailable || isDownloadingRawCv}
+                            className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                            aria-label="Download resume text"
+                            title="Download"
+                          >
+                            {isDownloadingRawCv && isSelected ? (
+                              <RefreshCw className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Download className="h-4 w-4" />
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {activeResume && (
+                <div className="rounded-sm border border-border-light bg-card p-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                        Selected resume
+                      </p>
+                      <p className="mt-1 truncate text-[15px] font-bold text-foreground">
+                        {selectedResumeFilename}
+                      </p>
+                      <p className="mt-1 text-[13px] text-muted-foreground">
+                        {selectedResumeUploadedAt
+                          ? `Uploaded ${formatResumeTimestamp(selectedResumeUploadedAt)}`
+                          : 'Latest selected resume'}
+                      </p>
+                      
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => setShowRawCvPreview(true)}
+                        disabled={!selectedResumePreviewAvailable}
+                        className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                        aria-label="Open selected resume preview"
+                        title="Open preview"
+                      >
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => void downloadRawCv(activeResume)}
+                        disabled={!selectedResumePreviewAvailable || isDownloadingRawCv}
+                        className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                        aria-label="Download selected resume"
+                        title="Download selected resume"
+                      >
+                        {isDownloadingRawCv ? (
+                          <RefreshCw className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Download className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {uploadStatus === 'uploading' && (
+                <div className="flex items-center gap-2 text-[12px] font-medium text-primary">
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  Processing new file...
+                </div>
+              )}
             </div>
           ) : (
             /* Drop zone only shows if no resume is saved */
@@ -596,20 +875,36 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
           />
 
           {/* Document Preview (only shown if toggled) */}
-          {showRawCvPreview && profileData.raw_cv_text && (
-            <div className="mt-6 overflow-hidden rounded-2xl bg-card shadow-md animate-in fade-in slide-in-from-top-2 duration-300 border border-border-light">
-              <div className="flex items-center justify-between border-b bg-background/50 px-5 py-3 border-border-light">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <FileText className="h-4 w-4" />
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Document Reader</span>
+          {showRawCvPreview && selectedResumeText && (
+            <div className="fixed inset-0 z-[170] flex items-center justify-center bg-black/45 p-4">
+              <div className="flex h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-sm border border-border bg-card shadow-2xl">
+                <div className="flex items-center justify-between border-b border-border-light bg-background/70 px-5 py-4">
+                  <div className="min-w-0">
+                    <p className="mt-1 truncate text-[15px] font-bold text-foreground">
+                      {selectedResumeFilename || 'Selected resume'}
+                    </p>
+                    <div className="mt-1 flex items-center gap-2 text-[12px] text-muted-foreground">
+                      <FileText className="h-4 w-4 shrink-0" />
+                      {selectedResumeUploadedAt && (
+                        <p>Uploaded {formatResumeTimestamp(selectedResumeUploadedAt)}</p>
+                      )}
+                    </div>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setShowRawCvPreview(false)}
+                    className="h-10 w-10 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground [&_svg]:size-auto"
+                    aria-label="Close resume preview"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
-                <Button variant="ghost" size="icon" onClick={() => setShowRawCvPreview(false)} className="hover:opacity-80 text-muted-foreground h-auto w-auto p-1 [&_svg]:size-auto">
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-              <div className="relative max-h-[500px] overflow-y-auto p-8 md:p-10">
-                <div className="mx-auto max-w-[800px] font-serif text-[15px] leading-relaxed text-foreground whitespace-pre-wrap">
-                  {typeof profileData.raw_cv_text === 'string' ? profileData.raw_cv_text : ''}
+                
+                <div className="relative flex-1 overflow-y-auto p-6">
+                  <div className="mx-auto max-w-full whitespace-pre-wrap rounded-sm border border-border-light bg-background px-6 py-6 font-serif text-[15px] leading-relaxed text-foreground">
+                    {selectedResumeText}
+                  </div>
                 </div>
               </div>
             </div>
@@ -654,7 +949,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label className={labelClass}>School</Label>
                   <Input
@@ -765,7 +1060,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   <Trash2 className="w-4 h-4" />
                 </Button>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <Label className={labelClass}>Company</Label>
                   <Input

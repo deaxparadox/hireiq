@@ -71,7 +71,7 @@ export default function GoalTab({ profileData, onFieldChange, highlightRequired 
   ] as const;
 
   return (
-    <div className="rounded-sm p-5 sm:p-6">
+    <div className="rounded-sm">
       <div className="divide-y divide-border-light rounded-sm border border-border-light bg-card">
         {sections.map((section) => {
           const header = fieldMap.get(section.headerKey);
@@ -97,7 +97,7 @@ export default function GoalTab({ profileData, onFieldChange, highlightRequired 
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
                 {section.fieldKeys.map((fieldKey) => {
                   const field = fieldMap.get(fieldKey);
                   if (!field) return null;

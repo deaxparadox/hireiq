@@ -108,7 +108,7 @@ export default function ProfileFormField({
           <Label className={LABEL_CLASS}>
             {field.label}{field.required ? ' *' : ''}
           </Label>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {(field.options || []).filter(o => o.value).map((o) => {
               const isSelected = selectedValue === o.value;
               return (

@@ -17,8 +17,8 @@ function SignupSuccessIllustration() {
     <svg viewBox="0 0 400 300" className="w-full h-auto">
       <defs>
         <linearGradient id="blob" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stopColor="#F7D08A" />
-          <stop offset="100%" stopColor="#F5B76B" />
+          <stop offset="0%" stopColor="var(--color-accent-light)" />
+          <stop offset="100%" stopColor="var(--color-accent)" />
         </linearGradient>
       </defs>
 
@@ -35,15 +35,15 @@ function SignupSuccessIllustration() {
         strokeLinejoin="round"
       >
         {/* Body */}
-        <rect x="0" y="20" width="160" height="100" rx="14" fill="#ffffff" />
+        <rect x="20" y="20" width="130" height="80" rx="14" fill="#ffffff" />
 
         {/* Flap */}
-        <path d="M10 40 L80 85 L150 40" />
-        <path d="M10 120 L60 80" opacity="0.7" />
-        <path d="M150 120 L100 80" opacity="0.7" />
+        <path d="M20 30 L85 60 L140 30" />
+        <path d="M30 96 L70 54" opacity="0.65" />
+        <path d="M140 96 L100 54" opacity="0.65" />
 
         {/* Check badge */}
-        <g transform="translate(110 -5)">
+        <g transform="translate(112 -2)">
           <circle cx="25" cy="25" r="18" fill="#22C55E" stroke="#111827" />
           <path d="M16 25 l5 5 l10 -12" stroke="#ffffff" strokeWidth="3" />
         </g>
@@ -132,7 +132,7 @@ function SignupContent() {
                   <div className="mt-8 flex items-center gap-4">
                     <Link
                       href="/auth/login"
-                      className="auth-btn-primary inline-flex items-center justify-center px-6 py-3 rounded-xl text-[14px] w-auto"
+                      className="landing-nav-cta inline-flex items-center justify-center w-[140px]"
                     >
                       Go to sign in
                     </Link>
