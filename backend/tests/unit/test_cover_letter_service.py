@@ -2,7 +2,23 @@ from services.engage.cover_letter_service import CoverLetterService
 import pytest
 
 
-def test_persona_pitch_prefers_saved_elevator_pitch():
+def test_persona_pitch_prefers_pitch_key():
+    service = CoverLetterService()
+
+    pitch = service._persona_pitch(
+        {
+            "persona_summary_json": {
+                "persona": {
+                    "pitch": "I build reliable backend systems for fast-growing teams."
+                }
+            }
+        }
+    )
+
+    assert pitch == "I build reliable backend systems for fast-growing teams."
+
+
+def test_persona_pitch_falls_back_to_elevator_pitch():
     service = CoverLetterService()
 
     pitch = service._persona_pitch(
@@ -80,12 +96,14 @@ async def test_generate_cover_letter_reads_profile_company_and_job_from_db(monke
                             ],
                             "raw_cv_text": "Improved API latency by 35% and supported major launches.",
                             "target_role": "Senior Backend Engineer",
+                            "current_role": "Backend Engineer",
                             "availability_to_start": "2 weeks",
                             "persona_summary_json": {
                                 "persona": {
-                                    "elevator_pitch": "Backend engineer who ships reliable APIs."
+                                    "pitch": "Backend engineer who ships reliable APIs."
                                 }
                             },
+                            "quantified_achievements": ["Improved API latency by 35%", "Supported 3 major product launches"],
                         }
                     ]
                 )

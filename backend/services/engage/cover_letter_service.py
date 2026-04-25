@@ -43,7 +43,7 @@ class CoverLetterService:
 
         profile_result = (
             client.table("user_profiles")
-            .select("resume_skills, resume_work_experience, raw_cv_text, target_role, availability_to_start, persona_summary_json")
+            .select("resume_skills, resume_work_experience, raw_cv_text, target_role, current_role, availability_to_start, persona_summary_json, quantified_achievements")
             .eq("user_id", user_id)
             .limit(1)
             .execute()
@@ -86,31 +86,44 @@ class CoverLetterService:
             return ""
         persona_block = persona.get("persona") or {}
         if isinstance(persona_block, dict):
-            return str(persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
+            return str(persona_block.get("pitch") or persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
         return ""
 
     def _skills_overlap(self, profile: Dict[str, Any], job: Dict[str, Any]) -> list[str]:
         user_skills = profile.get("resume_skills") or []
         if isinstance(user_skills, str):
             user_skills = [s.strip() for s in user_skills.split(",") if s.strip()]
-        user_skill_set = {str(skill).strip().lower() for skill in user_skills if str(skill).strip()}
 
+        job_title = str(job.get("title") or "").lower()
         job_text_parts = [
-            str(job.get("title") or ""),
+            job_title,
             str(job.get("description") or ""),
             str(job.get("requirements") or ""),
             " ".join(str(item) for item in (job.get("required_skills") or [])),
         ]
         haystack = " ".join(job_text_parts).lower()
-        matches = [
-            skill for skill in user_skills
-            if re.search(r'\b' + re.escape(str(skill).strip().lower()) + r'\b', haystack)
-        ]
+
+        scored = []
+        for skill in user_skills:
+            skill_str = str(skill).strip()
+            skill_lower = skill_str.lower()
+            if not skill_str:
+                continue
+            if re.search(r'\b' + re.escape(skill_lower) + r'\b', haystack):
+                in_title = bool(re.search(r'\b' + re.escape(skill_lower) + r'\b', job_title))
+                scored.append((2 if in_title else 1, skill_str))
+
+        scored.sort(key=lambda x: x[0], reverse=True)
+        matches = [skill for _, skill in scored]
+
         if matches:
             return matches[:8]
         return list(user_skills)[:6]
 
     def _work_achievements_hint(self, profile: Dict[str, Any]) -> str:
+        quantified = profile.get("quantified_achievements") or []
+        achievement_lines = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+
         work_experience = profile.get("resume_work_experience")
         raw_cv_text = str(profile.get("raw_cv_text") or "")[:4000]
         work_summary = ""
@@ -131,7 +144,57 @@ class CoverLetterService:
         elif isinstance(work_experience, str):
             work_summary = work_experience[:1200]
 
-        return f"Structured work experience: {work_summary}\nRaw CV excerpt: {raw_cv_text}"
+        achievements_section = (
+            "Specific measurable achievements (USE THESE for the achievements section):\n" +
+            "\n".join(f"- {a}" for a in achievement_lines)
+            if achievement_lines
+            else "No quantified achievements extracted — infer from work experience descriptions."
+        )
+
+        return f"{achievements_section}\n\nStructured work experience: {work_summary}\nRaw CV excerpt: {raw_cv_text}"
+
+    def _build_requirement_matches(
+        self,
+        profile: Dict[str, Any],
+        job: Dict[str, Any],
+        company: Dict[str, Any],
+        matched_skills: list[str],
+    ) -> str:
+        job_title = str(job.get("title") or "")
+        requirements_text = str(job.get("requirements") or job.get("description") or "")
+
+        quantified = profile.get("quantified_achievements") or []
+        achievement_list = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+
+        work_experience = profile.get("resume_work_experience") or []
+        role_list = []
+        if isinstance(work_experience, list):
+            for item in work_experience[:4]:
+                if isinstance(item, dict):
+                    role = item.get("role") or item.get("title") or ""
+                    co = item.get("company") or ""
+                    if role:
+                        role_list.append(f"{role} at {co}")
+
+        lines = [
+            f"Target job: {job_title}",
+            f"Key requirements (from job posting): {requirements_text[:800]}",
+            "",
+            f"Candidate's top matching skills: {', '.join(matched_skills[:6])}",
+            f"Candidate's roles: {' | '.join(role_list[:3])}",
+        ]
+
+        if achievement_list:
+            lines += ["", "Candidate's specific achievements (prefer these in the letter):"]
+            lines += [f"  - {a}" for a in achievement_list[:4]]
+
+        lines += [
+            "",
+            "INSTRUCTION: For value_proposition, pick ONE job requirement and show how the candidate directly addresses it.",
+            "For achievements, use ONE specific achievement with its metric if available. Never fabricate.",
+        ]
+
+        return "\n".join(lines)
 
     async def generate_cover_letter(
         self,
@@ -156,7 +219,7 @@ class CoverLetterService:
 
         persona_pitch = self._persona_pitch(profile)
         matched_skills = self._skills_overlap(profile, job)
-        achievements_hint = self._work_achievements_hint(profile)
+        requirement_matches = self._build_requirement_matches(profile, job, company, matched_skills)
 
         section_instruction = (
             f"Regenerate only the '{section_key}' section."
@@ -176,35 +239,32 @@ JSON shape:
   "opening": "2-3 sentences",
   "value_proposition": "2-3 sentences",
   "achievements": "2-3 sentences",
-  "closing": "2-3 sentences"
+  "closing": "1-2 sentences"
 }}
 
-Requirements:
-- Total length across all sections should be around 200-300 words.
-- Mention the company specifically in opening.
-- Match the candidate's real skills to the job requirements in value_proposition.
-- Use only real achievements from the candidate context. Never fabricate metrics or skills.
-- Closing should mention interest and next-step readiness.
+RULES:
+- Total length across all sections: 200-300 words.
+- Opening: mention the company and role specifically. Do NOT open with "I am writing to apply".
+- Value proposition: connect ONE job requirement to ONE aspect of the candidate's background. Specific, not generic.
+- Achievements: quote a real metric or outcome. If no metric, describe scope (team size, system scale, timeframe).
+- Closing: express interest and readiness for next step. One sentence.
+- Do not fabricate metrics, skills, employers, or dates.
 - Do not include salutations, subject lines, signatures, markdown, bullets, or code fences.
 
-Candidate context:
-- Target role: {profile.get("target_role") or ""}
-- Availability: {profile.get("availability_to_start") or ""}
-- Persona elevator pitch: {persona_pitch}
-- Matched skills: {", ".join(matched_skills)}
-- {achievements_hint}
+{requirement_matches}
 
 Company context:
-- Company name: {company.get("name") or ""}
+- Name: {company.get("name") or ""}
 - Industry: {company.get("industry") or company.get("industries") or ""}
-- Description: {company.get("description") or company.get("description_short") or ""}
-- Recent signals / enrichment: {company.get("enrichment_data") or company.get("match_reasons") or ""}
+- About: {company.get("description") or company.get("description_short") or ""}
+- Signals / enrichment: {company.get("enrichment_data") or company.get("match_reasons") or ""}
 
-Job context:
-- Job title: {job.get("title") or ""}
-- Job description: {job.get("description") or ""}
-- Job requirements: {job.get("requirements") or ""}
-- Categories: {job.get("categories") or []}
+Candidate additional context:
+- Current role: {profile.get("current_role") or ""}
+- Applying for: {profile.get("target_role") or ""}
+- Availability: {profile.get("availability_to_start") or "available"}
+- Persona: {persona_pitch}
+- Raw CV excerpt (fallback context): {str(profile.get("raw_cv_text") or "")[:2000]}
 
 {feedback_instruction}
 """
@@ -219,8 +279,32 @@ Job context:
                 )
             parsed = json.loads(self._strip_json_fences(str(content)))
         except (json.JSONDecodeError, TypeError, ValueError) as exc:
-            logger.error("COVER_LETTER_PARSE_FAILED: %s", exc)
-            raise ValueError("Cover letter generation returned invalid JSON")
+            logger.warning(
+                "COVER_LETTER_PARSE_FAILED user=%s company_id=%s job_id=%s tone=%s error=%s — returning fallback sections",
+                user_id, company_id, job_id, tone_value, exc,
+            )
+            job_title = job.get("title") or "this role"
+            company_name = company.get("name") or "your company"
+            top_skills = ", ".join(matched_skills[:3]) if matched_skills else "my background"
+            first_skill = matched_skills[0] if matched_skills else "delivering results"
+            parsed = {
+                "opening": (
+                    f"I'm writing to express my interest in the {job_title} position at {company_name}. "
+                    f"After reviewing the role, I'm confident my background is a strong fit for what you're looking for."
+                ),
+                "value_proposition": (
+                    f"My experience in {top_skills} aligns with the core requirements of this role. "
+                    f"I've applied these skills in practical, high-stakes settings and I'm ready to bring that approach to {company_name}."
+                ),
+                "achievements": (
+                    f"In my recent work, I've focused on {first_skill} in ways that created measurable impact for the teams I've supported. "
+                    f"I'd be happy to walk through specific examples during a conversation."
+                ),
+                "closing": (
+                    f"I'd welcome the opportunity to discuss how I can contribute to {company_name}. "
+                    f"Happy to connect at your convenience."
+                ),
+            }
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, KeyError) as exc:
             logger.error("COVER_LETTER_GENERATION_FAILED: %s", exc)
             raise RuntimeError("Cover letter generation failed") from exc
