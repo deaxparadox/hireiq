@@ -143,12 +143,12 @@ export default function OpportunityCard({
       tabIndex={0}
       role="button"
       aria-label={`View ${opportunity.name} - Company`}
-      className={`relative flex flex-col overflow-hidden bg-white cursor-pointer transition-all duration-200 group hover:z-30 focus-within:z-30 focus:outline-none ${
+      className={`relative flex flex-col overflow-hidden bg-card cursor-pointer transition-all duration-200 group hover:z-30 focus-within:z-30 focus:outline-none ${
         stackedCompact ? 'rounded-[8px]' : 'rounded-md'
       } border-2 ${
         isSelected
-          ? 'z-20 -translate-y-0.5 border-[#2589C9] ring-2 ring-[#2589C9]/15 ring-offset-2 ring-offset-white shadow-[0_14px_36px_rgba(37,137,201,0.16)]'
-          : 'border-[#E5E7EB] shadow-[0_4px_18px_rgba(15,23,42,0.06)] hover:-translate-y-0.5 hover:border-[#2589C9] hover:shadow-[0_14px_34px_rgba(37,137,201,0.12)]'
+          ? 'z-20 -translate-y-0.5 border-primary ring-2 ring-primary/15 ring-offset-2 ring-offset-card [box-shadow:0_14px_36px_var(--color-accent-shadow-strong)]'
+          : 'border-ui-border-cool [box-shadow:0_4px_18px_var(--color-panel-shadow-soft)] hover:-translate-y-0.5 hover:border-primary hover:[box-shadow:0_14px_34px_var(--color-accent-shadow-soft)]'
       } ${
         !isExpanded
           ? stackedCompact
@@ -169,7 +169,7 @@ export default function OpportunityCard({
             onDelete();
           }}
           aria-label="Remove company"
-          className="absolute top-4 right-4 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-[#E5E7EB] bg-white/95 text-muted-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive-light hover:text-destructive group-hover:opacity-100"
+          className="absolute top-4 right-4 z-20 flex h-7 w-7 items-center justify-center rounded-full border border-ui-border-cool bg-card/95 text-muted-foreground opacity-0 shadow-sm transition-opacity hover:bg-destructive-light hover:text-destructive group-hover:opacity-100"
           title="Remove from list"
         >
           <span className="text-[14px] leading-none">✕</span>

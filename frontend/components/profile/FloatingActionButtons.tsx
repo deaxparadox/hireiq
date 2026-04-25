@@ -31,7 +31,7 @@ export default function FloatingActionButtons({
         variant="outline"
         onClick={onSave}
         disabled={isSaving || !userToken}
-        className="px-[18px] py-[9px] rounded-full cursor-pointer text-secondary-foreground font-bold text-[13px] hover:bg-card hover:shadow-md active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card h-auto"
+        className="px-3 py-[8px] rounded-full cursor-pointer text-secondary-foreground font-bold text-[13px] hover:bg-card hover:shadow-md active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[112px] font-card h-auto"
       >
         {isSaving ? (
           <span className="inline-flex items-center gap-2">
@@ -47,7 +47,7 @@ export default function FloatingActionButtons({
         onClick={onNext}
         disabled={nextDisabled}
         title={nextTitle}
-        className="px-[18px] py-[9px] rounded-full font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[140px] font-card bg-primary text-white h-auto"
+        className="px-3 py-[8px] rounded-full font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[112px] font-card bg-primary text-white h-auto"
       >
         {isSaving ? 'Saving...' : isLastTab ? 'Go to Matches' : 'Next'}
       </Button>

@@ -326,7 +326,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       {/* Perplexity-style Landing Page - Centered heading + input */}
       {!hasMessages && (
         <div className={`landing-page-container bg-background ${isTransitioning ? 'landing-transitioning' : ''}`}>
-          <div className="landing-content px-4">
+          <div className="landing-content w-full max-w-[760px] px-4">
             {/* Greeting + heading - fades out during transition */}
             <div className={`landing-header-section mb-8 ${isTransitioning ? 'landing-header-exit' : ''}`}>
               <p className="text-xl font-normal text-muted-foreground text-center">

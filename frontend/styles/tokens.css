@@ -22,6 +22,16 @@
   --color-accent-hover: #063E5F;
   --color-accent-light: rgba(37, 137, 201, 0.12);
   --color-accent-subtle: rgba(37, 137, 201, 0.06);
+  --color-accent-shadow-soft: rgba(37, 137, 201, 0.12);
+  --color-accent-shadow-strong: rgba(37, 137, 201, 0.16);
+
+  /* Shared UI neutrals used across app surfaces */
+  --color-ui-border-cool: #E5E7EB;
+  --color-ui-divider-soft: #EEF2F6;
+  --color-ui-border-strong: #000000;
+  --color-panel-shadow-soft: rgba(15, 23, 42, 0.06);
+  --color-panel-shadow-elevated: rgba(15, 23, 42, 0.07);
+  --color-panel-shadow-floating: rgba(15, 23, 42, 0.10);
 
   /* Flat theme */
   --color-bg-gradient-start: #FAFAFA;

@@ -59,6 +59,14 @@
   --color-accent-hover: var(--color-accent-hover);
   --color-accent-light: var(--color-accent-light);
   --color-accent-subtle: var(--color-accent-subtle);
+  --color-accent-shadow-soft: var(--color-accent-shadow-soft);
+  --color-accent-shadow-strong: var(--color-accent-shadow-strong);
+  --color-ui-border-cool: var(--color-ui-border-cool);
+  --color-ui-divider-soft: var(--color-ui-divider-soft);
+  --color-ui-border-strong: var(--color-ui-border-strong);
+  --color-panel-shadow-soft: var(--color-panel-shadow-soft);
+  --color-panel-shadow-elevated: var(--color-panel-shadow-elevated);
+  --color-panel-shadow-floating: var(--color-panel-shadow-floating);
 
   /* ── Gradient colors ── */
   --color-bg-gradient-start: var(--color-bg-gradient-start);

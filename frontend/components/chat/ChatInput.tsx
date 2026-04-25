@@ -48,10 +48,10 @@ const ChatInput: React.FC<ChatInputProps> = ({
       <div
         className={`
           relative overflow-hidden border bg-card/95 backdrop-blur-sm transition-all duration-300 ease-out
-          rounded-3xl shadow-[0_12px_30px_rgba(15,23,42,0.07)]
+          rounded-3xl [box-shadow:0_12px_30px_var(--color-panel-shadow-elevated)]
           ${isLarge ? 'px-5 pt-4 pb-3.5' : 'px-4 pt-3 pb-2.5'}
           ${isFocused
-            ? 'border-primary/30 ring-2 ring-primary/10 shadow-[0_16px_36px_rgba(37,137,201,0.12)]'
+            ? 'border-primary/30 ring-2 ring-primary/10 [box-shadow:0_16px_36px_var(--color-accent-shadow-soft)]'
             : 'border-border/70 hover:border-border'
           }
         `}

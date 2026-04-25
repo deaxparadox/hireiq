@@ -34,6 +34,7 @@ import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import { ReminderListSkeleton } from './TrackingSkeletons';
+import { trackingCardClass, trackingInnerCardClass } from './trackingCardStyles';
 
 interface ReminderWidgetProps {
   companyId?: string;
@@ -254,9 +255,6 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
   // Separate overdue and upcoming reminders
   const overdueReminders = (reminders || []).filter(r => r.is_overdue && r.status === 'pending');
   const upcomingReminders = (reminders || []).filter(r => !r.is_overdue && r.status !== 'completed');
-
-  const trackingCardClass =
-    'rounded-sm border border-border/70 bg-card shadow-sm';
 
   return (
     <>
@@ -554,8 +552,6 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
   onFindNextContact,
   onSendFollowUp,
 }) => {
-  const trackingInnerCardClass =
-    'rounded-sm border border-border/70 bg-background shadow-none transition-colors duration-200 hover:bg-muted/20';
   const isFollowUpEmail = reminder.reminder_type === 'follow_up_email';
   const followUpNumber = typeof reminder.metadata?.follow_up_number === 'number'
     ? reminder.metadata.follow_up_number

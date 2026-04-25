@@ -41,6 +41,7 @@ import ReminderWidget from './ReminderWidget';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 import { apiClient, ApiError } from '@/lib/apiClient';
 import EmailDraftPanel from '../engage/EmailDraftPanel';
+import { trackingCardClass, trackingInnerCardClass } from './trackingCardStyles';
 
 interface TrackingModalProps {
   isOpen: boolean;
@@ -207,11 +208,6 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
     if (diffDays < 7) return `${diffDays}d ago`;
     return date.toLocaleDateString();
   };
-
-  const trackingCardClass =
-    'rounded-sm border border-border/70 bg-card shadow-sm';
-  const trackingInnerCardClass =
-    'rounded-sm border border-border/70 bg-background shadow-none transition-colors duration-200 hover:bg-muted/20';
 
   if (!isOpen) return null;
 
@@ -419,7 +415,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                           </div>
 
                           <div className="mt-4">
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 gap-4 xl:grid-cols-5">
                               {steps.map(([status, count]) => {
                                 const pct = total > 0 ? Math.round((count / total) * 100) : 0;
                                 const color = colorFor(status);

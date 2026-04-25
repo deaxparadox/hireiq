@@ -55,7 +55,7 @@ export default function PrivateNotesTab({ profileData, onFieldChange, highlightR
 
   return (
     <>
-      <Card className="mx-5 mb-4 rounded-xl bg-border-light/70 shadow-none sm:mx-6">
+      <Card className="mb-4 rounded-xl bg-border-light/70 shadow-none">
         <CardContent className="p-4">
           <p className="text-sm text-foreground font-medium flex items-center gap-2">
             <Lock className="w-4 h-4 shrink-0 text-secondary-foreground" aria-hidden />
@@ -63,7 +63,7 @@ export default function PrivateNotesTab({ profileData, onFieldChange, highlightR
           </p>
         </CardContent>
       </Card>
-      <div className="rounded-sm p-5 sm:p-6">
+      <div className="rounded-sm">
         <div className="divide-y divide-border-light rounded-sm border border-border-light bg-card">
           {sections.map((section) => (
             <div
