@@ -69,6 +69,42 @@ BANNED_PHRASES = [
 ]
 
 
+EMAIL_EXAMPLES = """
+EXAMPLES OF GOOD OUTREACH EMAILS (study the pattern, do not copy the words):
+
+--- EXAMPLE 1: Job-specific email to a hiring manager ---
+SUBJECT: Backend role on Payments team
+---
+Hi Marcus,
+
+The retry logic overhaul your team shipped last quarter is the exact class of problem I've been working on — at Adyen I rebuilt the settlement reconciliation pipeline to handle 4× transaction volume without adding headcount.
+
+Worth a quick call to compare notes on the approach?
+
+Best,
+Alex
+
+--- EXAMPLE 2: Exploratory networking email ---
+SUBJECT: Data infra question for your team
+---
+Hi Faisal,
+
+Your team's approach to backpressure handling in the streaming pipeline is different from anything I've seen at this stage — most companies your size just throttle and hope.
+
+I'm looking at data engineering roles and would love 15 minutes to understand how you think about scale.
+
+Best,
+Maya
+
+WHY THESE WORK:
+- Reference something SPECIFIC the company/person did — not generic praise
+- Connect that specific thing to something the sender has actually done
+- No clichés, no "I hope this finds you well", no "I wanted to reach out"
+- One clear, low-friction ask (quick call / 15 minutes)
+- Under 80 words each
+"""
+
+
 STYLE_RULES = """
 STYLE RULES (CRITICAL - follow exactly):
 - Max 70-120 words total
@@ -99,8 +135,11 @@ CONTEXT:
 - Key detail to mention: {anchor_detail}
 - From: {user_name} (currently: {user_current_role})
 - Candidate's key skills: {user_skills}
+- Candidate achievements (use one if relevant): {user_achievements}
 
 {style_rules}
+
+{email_examples}
 
 NEVER USE THESE PHRASES:
 {banned_phrases}
@@ -134,8 +173,11 @@ CONTEXT:
 - Key detail to mention: {anchor_detail}
 - From: {user_name} (exploring: {target_role} roles)
 - Candidate's key skills: {user_skills}
+- Candidate achievements (use one if relevant): {user_achievements}
 
 {style_rules}
+
+{email_examples}
 
 NEVER USE THESE PHRASES:
 {banned_phrases}
@@ -193,6 +235,8 @@ def get_prompt(context: "DraftContext") -> str:
     skills_list = list(context.user.skills) if context.user.skills else []
     user_skills = ", ".join(skills_list[:6]) if skills_list else "not specified"
 
+    user_achievements = "; ".join(context.user.quantified_achievements[:3]) if context.user.quantified_achievements else "none provided"
+
     if context.tier in ("A", "B") and context.job:
         # Job-specific email
         return JOB_EMAIL_TEMPLATE.format(
@@ -204,7 +248,9 @@ def get_prompt(context: "DraftContext") -> str:
             user_name=user_name,
             user_current_role=user_current_role,
             user_skills=user_skills,
+            user_achievements=user_achievements,
             style_rules=STYLE_RULES,
+            email_examples=EMAIL_EXAMPLES,
             banned_phrases=banned_phrases_str,
             tone_instruction=tone_instruction,
         )
@@ -220,7 +266,9 @@ def get_prompt(context: "DraftContext") -> str:
             user_name=user_name,
             target_role=target_role,
             user_skills=user_skills,
+            user_achievements=user_achievements,
             style_rules=STYLE_RULES,
+            email_examples=EMAIL_EXAMPLES,
             banned_phrases=banned_phrases_str,
             tone_instruction=tone_instruction,
         )

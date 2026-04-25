@@ -121,7 +121,7 @@ async def generate_email_draft(
     profile = {}
     try:
         profile_result = db_auth_manager.supabase.table("user_profiles") \
-            .select("resume_full_name, target_role, resume_skills, resume_work_experience") \
+            .select("resume_full_name, target_role, resume_skills, resume_work_experience, current_role, quantified_achievements") \
             .eq("user_id", user_id) \
             .single() \
             .execute()
@@ -129,19 +129,20 @@ async def generate_email_draft(
     except Exception as e:
         logger.warning("EMAIL_DRAFT: failed to load user profile, using fallback: %s", e)
 
-    # Derive current role from most recent work experience entry
+    # Use current_role from DB column; fall back to deriving from most recent work experience
     work_exp = profile.get("resume_work_experience") or []
-    current_role = None
-    if isinstance(work_exp, list) and work_exp:
-        first = work_exp[0]
-        if isinstance(first, dict):
-            current_role = first.get("role") or first.get("title") or None
+    current_role = profile.get("current_role") or (
+        work_exp[0].get("role") or work_exp[0].get("title")
+        if isinstance(work_exp, list) and work_exp and isinstance(work_exp[0], dict)
+        else None
+    )
 
     user_context = {
         "name": profile.get("resume_full_name") or getattr(current_user, 'full_name', None),
         "current_role": current_role,
         "target_role": profile.get("target_role") or None,
         "skills": profile.get("resume_skills") or [],
+        "quantified_achievements": profile.get("quantified_achievements") or [],
     }
 
     try:
