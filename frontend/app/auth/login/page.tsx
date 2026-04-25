@@ -91,12 +91,12 @@ function LoginContent() {
 
   return (
     <AuthPageShell>
-        <div className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+        <div className="w-full max-w-[460px] flex flex-col items-center gap-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
 
         {/* Title and Subheading */}
-        <div className="text-center mb-10">
-          <div className="flex justify-center mb-4">
-             <div className="w-18 h-18 rounded-full overflow-hidden border-2 border-primary/20 shadow-sm bg-card">
+        <div className="text-center space-y-4 px-4">
+          <div className="flex justify-center">
+             <div className="h-16 w-16 rounded-full overflow-hidden border border-primary/15 shadow-[0_8px_24px_rgba(15,23,42,0.08)] bg-card ring-2 ring-white/80">
                 <Image
                   src="/akira.png"
                   alt="Akira"
@@ -106,16 +106,16 @@ function LoginContent() {
                 />
              </div>
           </div>
-          <h1 className="text-[32px] font-bold mb-3 tracking-tight text-auth-heading">
+          <h1 className="text-[32px] font-bold tracking-tight text-auth-heading">
             Welcome back
           </h1>
-          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed px-4 text-auth-body">
+          <p className="text-[15px] font-medium max-w-[400px] mx-auto leading-relaxed text-auth-body">
             Sign in to view your latest matches and continue your conversations with Trajectry.
           </p>
         </div>
 
         {/* Login Card */}
-        <div className="auth-card w-full p-6 md:p-10">
+        <div className="auth-card w-full p-7 md:p-9">
 
           {isEmailConfirmed && (
             <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 text-sm font-semibold text-center">
@@ -201,7 +201,7 @@ function LoginContent() {
         </div>
 
         {/* Footer */}
-        <div className="mt-8 text-center">
+        <div className="text-center px-4">
            <p className="text-[12px] text-muted-foreground">
              By continuing, you agree to our <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
            </p>

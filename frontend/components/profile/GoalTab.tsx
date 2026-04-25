@@ -2,8 +2,7 @@
 // Essential/Goal tab — target role, compensation, availability, requirements
 
 import React from 'react';
-import ProfileFormSection from './ProfileFormSection';
-import type { ProfileFieldConfig } from './ProfileFormField';
+import ProfileFormField, { type ProfileFieldConfig } from './ProfileFormField';
 import type { ProfileData, ProfileFieldValue } from '@/types';
 
 const GOAL_FIELDS: ProfileFieldConfig[] = [
@@ -51,14 +50,74 @@ interface GoalTabProps {
 }
 
 export default function GoalTab({ profileData, onFieldChange, highlightRequired }: GoalTabProps) {
+  const fieldMap = new Map(GOAL_FIELDS.map((field) => [field.key, field]));
+  const sections = [
+    {
+      headerKey: 'goal_essentials_header',
+      fieldKeys: ['target_role', 'target_industry', 'target_company_type', 'target_location'],
+    },
+    {
+      headerKey: 'compensation_header',
+      fieldKeys: ['min_salary_fulltime', 'target_salary'],
+    },
+    {
+      headerKey: 'availability_header',
+      fieldKeys: ['availability_to_start', 'remote_preference'],
+    },
+    {
+      headerKey: 'requirements_header',
+      fieldKeys: ['visa_sponsorship_required', 'working_language_pref'],
+    },
+  ] as const;
+
   return (
-    <ProfileFormSection
-      title="Goal & essentials"
-      description="Career target and basics"
-      fields={GOAL_FIELDS}
-      profileData={profileData}
-      onFieldChange={onFieldChange}
-      highlightRequired={highlightRequired}
-    />
+    <div className="rounded-sm p-5 sm:p-6">
+      <div className="divide-y divide-border-light rounded-sm border border-border-light bg-card">
+        {sections.map((section) => {
+          const header = fieldMap.get(section.headerKey);
+          if (!header) return null;
+
+          return (
+            <div
+              key={section.headerKey}
+              className="grid grid-cols-1 gap-5 px-4 py-5 sm:px-5 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6"
+            >
+              <div className="min-w-0">
+                <h4
+                  className={`text-[12px] font-semibold uppercase tracking-[0.12em] font-card ${
+                    header.bold ? 'text-foreground' : 'text-secondary-foreground'
+                  }`}
+                >
+                  {header.label}
+                </h4>
+                {header.hint && (
+                  <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                    {header.hint}
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">
+                {section.fieldKeys.map((fieldKey) => {
+                  const field = fieldMap.get(fieldKey);
+                  if (!field) return null;
+
+                  return (
+                    <ProfileFormField
+                      key={field.key}
+                      field={field}
+                      value={profileData[field.key]}
+                      onChange={onFieldChange}
+                      highlightRequired={highlightRequired}
+                      controlClassName="rounded-sm"
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

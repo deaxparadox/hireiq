@@ -21,11 +21,16 @@ export default function FinalCTA({ isAuthenticated }: { isAuthenticated: boolean
         </p>
         <div className="flex justify-center gap-6 mb-9 flex-wrap">
           <div className="stat-card">
-            <h3>97%</h3>
+            <h3 className="flex items-center justify-center text-black">
+              97<span>%</span>
+            </h3>
             <span>match accuracy</span>
           </div>
+
           <div className="stat-card">
-            <h3>5&times;</h3>
+            <h3 className="flex items-center justify-center text-black">
+              5<span>X</span>
+            </h3>
             <span>faster offers</span>
           </div>
         </div>

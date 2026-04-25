@@ -303,9 +303,19 @@ export default function ApplicationMaterialsModal({
     }, 400);
   };
 
+  const previewParagraphs = preview ? preview.split('\n\n').filter(Boolean) : [];
+  const cardClass = 'rounded-sm border border-border bg-card';
+  const actionButtonClass =
+    'inline-flex h-auto items-center gap-2 rounded-sm border border-border px-3 py-2 text-sm font-medium text-foreground [&_svg]:size-auto';
+  const iconButtonClass =
+    'h-auto w-auto rounded-sm border border-border p-2 text-secondary-foreground hover:text-foreground [&_svg]:size-auto';
+  const sectionCardClass = 'rounded-sm border border-border bg-background p-4';
+  const sectionActionClass =
+    'inline-flex h-auto items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 text-xs font-medium text-secondary-foreground [&_svg]:size-auto';
+  
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/40 p-4">
-      <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
+      <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm border border-border bg-card shadow-2xl">
         <header className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
           <div>
             <h2
@@ -324,7 +334,7 @@ export default function ApplicationMaterialsModal({
             size="icon"
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border p-2 text-secondary-foreground hover:text-foreground h-auto w-auto [&_svg]:size-auto"
+            className={iconButtonClass}
           >
             <X className="h-5 w-5" />
           </Button>
@@ -358,7 +368,7 @@ export default function ApplicationMaterialsModal({
               type="button"
               onClick={handleCopy}
               disabled={!preview}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
+              className={actionButtonClass}
             >
               <Copy className="h-4 w-4" />
               Copy
@@ -368,7 +378,7 @@ export default function ApplicationMaterialsModal({
               type="button"
               onClick={handleDownload}
               disabled={!preview}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
+              className={actionButtonClass}
             >
               <Download className="h-4 w-4" />
               Download
@@ -377,17 +387,27 @@ export default function ApplicationMaterialsModal({
         </div>
 
         {matchedSkills.length > 0 && (
-          <div className="border-b border-border px-6 py-3 text-sm text-secondary-foreground">
-            Matched skills: {matchedSkills.join(', ')}
+          <div className="border-b border-border px-6 py-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-foreground">Matched skills</span>
+              {matchedSkills.map((skill) => (
+                <span
+                  key={skill}
+                  className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-secondary-foreground"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
           </div>
         )}
 
         {error && (
-          <ErrorAlert message={error} className="mx-6 mt-4 rounded-2xl" />
+          <ErrorAlert message={error} className="mx-6 mt-4 rounded-sm" />
         )}
 
         {resumeError && (
-          <div className="mx-6 mt-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <div className="mx-6 mt-4 rounded-sm border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             {resumeError}
           </div>
         )}
@@ -406,18 +426,23 @@ export default function ApplicationMaterialsModal({
                 {(Object.keys(SECTION_LABELS) as CoverLetterSectionKey[]).map((key) => (
                   <section
                     key={key}
-                    className="rounded-2xl border border-border bg-background p-4"
+                    className={sectionCardClass}
                   >
                     <div className="mb-3 flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-semibold text-foreground">
-                        {SECTION_LABELS[key]}
-                      </h3>
+                      <div>
+                        <h3 className="text-sm font-semibold text-foreground">
+                          {SECTION_LABELS[key]}
+                        </h3>
+                        <p className="mt-1 text-xs text-secondary-foreground">
+                          {sections[key].trim() ? 'Edited draft ready for review.' : 'Generate or write this section.'}
+                        </p>
+                      </div>
                       <Button
                         variant="outline"
                         type="button"
                         onClick={() => handleRegenerateSection(key)}
                         disabled={activeSection !== null}
-                        className="inline-flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 text-xs font-medium text-secondary-foreground h-auto [&_svg]:size-auto"
+                        className={sectionActionClass}
                       >
                         {activeSection === key ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -432,7 +457,7 @@ export default function ApplicationMaterialsModal({
                       value={sections[key]}
                       onChange={(event) => handleSectionChange(key, event.target.value)}
                       rows={6}
-                      className="w-full resize-y rounded-xl border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:ring-0 focus-visible:border-primary min-h-0"
+                      className="min-h-0 w-full resize-y rounded-sm border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:border-primary focus-visible:ring-0"
                     />
                   </section>
                 ))}
@@ -442,7 +467,7 @@ export default function ApplicationMaterialsModal({
 
           <div className="min-h-0 overflow-y-auto bg-background px-6 py-5">
             <div className="space-y-5">
-              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className={`${cardClass} p-5`}>
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
                     <h3 className="text-sm font-semibold text-foreground">
@@ -458,7 +483,7 @@ export default function ApplicationMaterialsModal({
                       type="button"
                       onClick={handleCopyResume}
                       disabled={!resumeData?.rendered_html}
-                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
+                      className={actionButtonClass}
                     >
                       <Copy className="h-4 w-4" />
                       Copy
@@ -468,7 +493,7 @@ export default function ApplicationMaterialsModal({
                       type="button"
                       onClick={handleDownloadResumePdf}
                       disabled={!resumeData?.rendered_html}
-                      className="inline-flex items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm font-medium text-foreground h-auto [&_svg]:size-auto"
+                      className={actionButtonClass}
                     >
                       <Download className="h-4 w-4" />
                       Download PDF
@@ -543,7 +568,7 @@ export default function ApplicationMaterialsModal({
                       </div>
                     )}
 
-                    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+                    <div className="overflow-hidden rounded-sm border border-border bg-card">
                       <iframe
                         title="Tailored resume preview"
                         srcDoc={resumeData.rendered_html}
@@ -559,20 +584,22 @@ export default function ApplicationMaterialsModal({
                 )}
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+              <div className={`${cardClass} p-5`}>
                 <h3 className="mb-4 text-sm font-semibold text-foreground">
                   Cover Letter Preview
                 </h3>
-                <div className="space-y-4 text-sm leading-7 text-foreground">
-                  {preview ? (
-                    preview.split('\n\n').map((paragraph, index) => (
-                      <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>
-                    ))
-                  ) : (
-                    <p className="text-secondary-foreground">
-                      Generate a cover letter to preview it here.
-                    </p>
-                  )}
+                <div className="rounded-sm border border-border bg-background px-5 py-6">
+                  <div className="mx-auto max-w-2xl space-y-4 text-sm leading-7 text-foreground">
+                    {preview ? (
+                      previewParagraphs.map((paragraph, index) => (
+                        <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>
+                      ))
+                    ) : (
+                      <p className="text-secondary-foreground">
+                        Generate a cover letter to preview it here.
+                      </p>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

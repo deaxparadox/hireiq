@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
 import OpportunityCard from '../opportunities/OpportunityCard';
-import type { Company, Message, PanelData } from '../../types';
+import type { Company, Message } from '../../types';
 
 interface MessageBubbleProps {
   message: Message;
@@ -37,6 +37,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(message.content);
   const [copied, setCopied] = useState(false);
+  const bubbleShellClass = 'rounded-3xl border border-border/70 bg-card px-4 py-3.5 shadow-sm';
 
   // Parse text and make quoted suggestions clickable
   const renderClickableContent = (text: string) => {
@@ -81,14 +82,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
 
       <div className="group w-full select-text">
         {isUser ? (
-          /* ── User message: Right-aligned bubble (Grok-style) ── */
           <div className="group/user flex flex-col items-end">
             {isEditing ? (
-              <div className="w-full max-w-[80%] rounded-2xl px-4 py-3 border border-landing-border bg-card">
+              <div className="w-full max-w-[82%] rounded-3xl border border-border/70 bg-card px-4 py-3 shadow-sm">
                 <Textarea
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full p-2 border border-border rounded-lg resize-none bg-card
+                  className="w-full resize-none rounded-2xl border border-border bg-background p-3
                     focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:border-primary
                     text-[14px] leading-relaxed min-h-0 text-landing-text"
                   rows={Math.max(2, editContent.split('\n').length)}
@@ -103,7 +103,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       }
                       setIsEditing(false);
                     }}
-                    className="rounded-full text-xs px-3 py-1.5 h-auto text-primary-foreground hover:opacity-90 cursor-pointer [&_svg]:size-auto bg-landing-cta-bg"
+                    className="h-auto rounded-full bg-landing-cta-bg px-3 py-1.5 text-xs text-primary-foreground hover:opacity-90 cursor-pointer [&_svg]:size-auto"
                   >
                     <Check className="w-4 h-4" />
                     Save
@@ -115,7 +115,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       setEditContent(message.content);
                       setIsEditing(false);
                     }}
-                    className="rounded-lg text-xs px-3 py-1.5 h-auto bg-card text-secondary-foreground
+                    className="h-auto rounded-full bg-card px-3 py-1.5 text-xs text-secondary-foreground
                       hover:bg-background cursor-pointer [&_svg]:size-auto"
                   >
                     <X className="w-4 h-4" />
@@ -124,16 +124,23 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 </div>
               </div>
             ) : (
-              /* Display mode — right-aligned colored bubble */
-              <div
-                className="max-w-[80%] rounded-2xl rounded-br-sm px-4 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap bg-primary text-primary-foreground"
-              >
-                {message.content}
+              <div className="max-w-[82%] space-y-1.5">
+                <div className="mr-1 flex items-center justify-end gap-2 text-[11px] font-medium text-muted-foreground">
+                  <span>You</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-[11px] font-semibold text-background">
+                    {userInitial}
+                  </span>
+                </div>
+                <div
+                  className="rounded-3xl rounded-br-md bg-primary px-4 py-3 text-[14px] leading-relaxed whitespace-pre-wrap text-primary-foreground shadow-sm"
+                >
+                  {message.content}
+                </div>
               </div>
             )}
-            {/* User actions — small icons under the bubble */}
+
             {!isEditing && (
-              <div className="flex items-center gap-0.5 mt-1 mr-0.5 opacity-0 group-hover/user:opacity-100 transition-opacity">
+              <div className="mt-1 mr-1 flex items-center gap-1 opacity-0 transition-opacity group-hover/user:opacity-100">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -142,7 +149,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}
-                  className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto text-landing-text-muted"
+                  className="h-auto w-auto rounded-full p-1.5 text-landing-text-muted hover:bg-muted cursor-pointer [&_svg]:size-auto"
                   title="Copy"
                 >
                   {copied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
@@ -151,7 +158,7 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                   variant="ghost"
                   size="icon"
                   onClick={() => setIsEditing(true)}
-                  className="h-auto w-auto p-1 rounded-md hover:bg-black/5 cursor-pointer [&_svg]:size-auto text-landing-text-muted"
+                  className="h-auto w-auto rounded-full p-1.5 text-landing-text-muted hover:bg-muted cursor-pointer [&_svg]:size-auto"
                   title="Edit"
                 >
                   <Pencil className="w-4 h-4" />
@@ -160,17 +167,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
             )}
           </div>
         ) : (
-          /* ── Bot message: Clean left-aligned text (Grok-style) ── */
-          <div className="w-full">
-            {/* Bot avatar row */}
-            <div className="flex items-center gap-2 mb-2">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-[18px] pt-1 text-primary-foreground bg-landing-cta-bg">
+          <div className={`w-full ${bubbleShellClass}`}>
+            <div className="mb-3 flex items-center gap-2">
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-landing-cta-bg text-[16px] text-primary-foreground">
                 🐱
               </div>
               <span className="text-[13px] font-semibold tracking-tight text-landing-text">Akira</span>
             </div>
 
-            {/* Message content */}
             <>
               {(() => {
                 const nextStepsMarker = '🎯 Next Steps:';
@@ -199,13 +203,13 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                 }
 
                 return (
-                  <>
-                    <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words pb-1 text-landing-text">
+                  <div className="space-y-4">
+                    <div className="text-[14px] leading-7 whitespace-pre-wrap break-words text-landing-text">
                       {renderClickableContent(mainContent)}
                     </div>
 
                     {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (
-                      <div className="mt-4 space-y-3">
+                      <div className="space-y-3">
                         {message.panel_data.companies.map((company, idx) => (
                           <OpportunityCard
                             key={company.id || `${company.name}-${idx}`}
@@ -221,24 +225,23 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                     )}
 
                     {hasNextSteps && (
-                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 pt-3 border-t border-border-light text-landing-text">
+                      <div className="border-t border-border-light pt-3 text-[14px] leading-7 whitespace-pre-wrap break-words text-landing-text">
                         {renderClickableContent(nextSteps)}
                       </div>
                     )}
 
                     {hasSuggestions && (
-                      <div className="text-[14px] leading-[1.8] whitespace-pre-wrap break-words mt-4 text-landing-text">
+                      <div className="text-[14px] leading-7 whitespace-pre-wrap break-words text-landing-text">
                         {renderClickableContent(suggestions)}
                       </div>
                     )}
-                  </>
+                  </div>
                 );
               })()}
             </>
 
-            {/* Action bar */}
             {showActions && (
-              <div className="relative z-10 flex items-center justify-between mt-3 pt-2.5 border-t border-border-light">
+              <div className="relative z-10 mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-light pt-3">
                 <ActionBar
                   messageId={message.id}
                   messageContent={message.content}

@@ -449,7 +449,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
                   )}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent side="right" align="end" className="w-56">
+              <DropdownMenuContent side="right" align="end" sideOffset={16} className="z-[9999] w-56">
                 {/* Header */}
                 <DropdownMenuLabel className="font-normal">
                   <div className="text-sm font-medium truncate">

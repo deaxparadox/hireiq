@@ -400,6 +400,15 @@
   margin-bottom: 3px;
 }
 
+.stat-card h3 > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7em;
+  line-height: 1;
+  color: #000;
+}
+
 .stat-card span {
   font-size: 13px;
   color: var(--landing-text-tertiary);

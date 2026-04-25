@@ -215,17 +215,16 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
 
   return (
     <>
-    <div className="flex items-center gap-px">
-      {/* Thumbs Up - Enhanced with micro-interactions */}
+    <div className="flex items-center gap-1">
       <Button
         variant="ghost"
         size="icon"
         onClick={handleThumbsUp}
         className={`
-          h-auto w-auto p-1.5 rounded-md transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${feedback === 'up'
-            ? 'bg-green-50 text-green-600'
-            : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
+            ? 'border-green-200 bg-green-50 text-green-600'
+            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
           }
         `}
         aria-label="Like message"
@@ -237,16 +236,15 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         />
       </Button>
 
-      {/* Thumbs Down - Enhanced with micro-interactions */}
       <Button
         variant="ghost"
         size="icon"
         onClick={handleThumbsDown}
         className={`
-          h-auto w-auto p-1.5 rounded-md transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
+          h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${feedback === 'down'
-            ? 'bg-red-50 text-red-500'
-            : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
+            ? 'border-red-200 bg-red-50 text-red-500'
+            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
           }
         `}
         aria-label="Dislike message"
@@ -258,16 +256,15 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         />
       </Button>
 
-      {/* Copy - Enhanced with success state */}
       <Button
         variant="ghost"
         size="icon"
         onClick={handleCopy}
         className={`
-          h-auto w-auto p-1.5 rounded-md transition-all duration-200 relative active:scale-90 cursor-pointer [&_svg]:size-auto
+          relative h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer [&_svg]:size-auto
           ${copied
-            ? 'bg-green-50 text-green-600'
-            : 'hover:bg-stone-100 text-stone-400 hover:text-stone-600'
+            ? 'border-green-200 bg-green-50 text-green-600'
+            : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
           }
         `}
         aria-label={copied ? "Copied!" : "Copy message"}
@@ -289,13 +286,12 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         )}
       </Button>
 
-      {/* Three Dots Menu */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button
             variant="ghost"
             size="icon"
-            className="h-auto w-auto p-1.5 rounded-md transition-all duration-200 active:scale-90 cursor-pointer hover:bg-stone-100 text-stone-400 hover:text-stone-600 data-[state=open]:bg-stone-100 data-[state=open]:text-stone-700 [&_svg]:size-auto"
+            className="h-auto w-auto rounded-full border border-border/70 bg-muted/30 p-1.5 transition-all duration-200 active:scale-90 cursor-pointer text-muted-foreground hover:bg-muted/60 hover:text-foreground data-[state=open]:bg-muted/60 data-[state=open]:text-foreground [&_svg]:size-auto"
             aria-label="More options"
           >
             <MoreHorizontal className="w-3.5 h-3.5" />

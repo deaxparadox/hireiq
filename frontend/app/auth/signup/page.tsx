@@ -154,13 +154,13 @@ function SignupContent() {
             </div>
           </div>
         ) : (
-          <div className="w-full max-w-[500px] flex flex-col items-center animate-in fade-in slide-in-from-bottom-4 duration-700">
+          <div className="w-full max-w-[460px] flex flex-col items-center gap-5 animate-in fade-in slide-in-from-bottom-4 duration-700">
         {/* Title and Subheading */}
         {/* Title - Akira Intro (Step 1 and Step 2) */}
         {!successMessage && (
-          <div className="text-center mb-5">
-            <div className="flex justify-center mb-4">
-               <div className="w-18 h-18 rounded-full border-2 border-primary/20 overflow-hidden shadow-sm bg-card">
+          <div className="text-center space-y-4 px-4">
+            <div className="flex justify-center">
+               <div className="h-16 w-16 rounded-full border border-primary/15 overflow-hidden shadow-[0_8px_24px_rgba(15,23,42,0.08)] bg-card ring-2 ring-white/80">
                   <Image
                     src="/akira.png"
                     alt="Akira"
@@ -177,7 +177,7 @@ function SignupContent() {
         )}
 
         {/* Signup Card */}
-        <div className={`auth-card w-full p-6 md:p-10 ${showEmailForm ? 'mt-8' : ''}`}>
+        <div className={`auth-card w-full p-7 md:p-9 ${showEmailForm ? 'mt-2' : ''}`}>
 
 
           {/* Confidentiality Box - Only on Info Step */}
@@ -195,24 +195,38 @@ function SignupContent() {
           {!showEmailForm && !successMessage && (
             <>
               {/* Steps */}
-              <div className="space-y-6 mb-10 pl-2">
-                <div className="flex items-start gap-5">
-                  <div className="w-8 h-8 rounded-full border border-primary-light bg-auth-info-bg text-primary flex items-center justify-center shrink-0 font-bold text-[14px]">1</div>
-                  <div className="pt-1">
-                    <p className="text-[15px] font-medium text-auth-body">Sign up securely with your email</p>
+              <div className="mx-auto mb-10 flex w-full max-w-[340px] flex-col gap-6">
+                <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                    1
                   </div>
+                  <p className="text-[14px] font-medium leading-snug text-auth-body">
+                    Sign up securely with your email
+                  </p>
+                  <span
+                    aria-hidden
+                    className="absolute left-5 top-[40px] h-12 w-px -translate-x-1/2 bg-[#F3E5DB]"
+                  />
                 </div>
-                <div className="flex items-start gap-5 relative">
-                  <div className="w-8 h-8 rounded-full border border-primary-light bg-auth-info-bg text-primary flex items-center justify-center shrink-0 font-bold text-[14px]">2</div>
-                  <div className="pt-1">
-                    <p className="text-[15px] font-medium text-auth-body">Set your role preferences with Trajectry</p>
+                <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                    2
                   </div>
+                  <p className="text-[14px] font-medium leading-snug text-auth-body">
+                    Set your role preferences with Trajectry
+                  </p>
+                  <span
+                    aria-hidden
+                    className="absolute left-5 top-[40px] h-6 w-px -translate-x-1/2 bg-[#F3E5DB]"
+                  />
                 </div>
-                <div className="flex items-start gap-5 relative">
-                  <div className="w-8 h-8 rounded-full border border-primary-light bg-auth-info-bg text-primary flex items-center justify-center shrink-0 font-bold text-[14px]">3</div>
-                  <div className="pt-1">
-                    <p className="text-[15px] font-medium text-auth-body">Review your opportunities and apply</p>
+                <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                    3
                   </div>
+                  <p className="text-[14px] font-medium leading-snug text-auth-body">
+                    Review your opportunities and apply
+                  </p>
                 </div>
               </div>
 
@@ -307,7 +321,7 @@ function SignupContent() {
         </div>
 
         {/* Footer */}
-        <div className="mt-8 text-center px-4">
+        <div className="text-center px-4">
            <p className="text-[12px] text-muted-foreground leading-relaxed">
              By continuing, you agree to our <Link href="/terms" className="underline hover:text-secondary-foreground">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
            </p>

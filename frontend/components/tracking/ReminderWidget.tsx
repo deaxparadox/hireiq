@@ -256,24 +256,27 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
   const upcomingReminders = (reminders || []).filter(r => !r.is_overdue && r.status !== 'completed');
 
   const trackingCardClass =
-    'rounded-md border-2 border-[#E5E7EB] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#2589C9] hover:shadow-[0_14px_34px_rgba(37,137,201,0.12)]';
+    'rounded-sm border border-border/70 bg-card shadow-sm';
 
   return (
     <>
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 opacity-70">
-          <Bell className="h-3.5 w-3.5 text-muted-foreground" />
-          <span 
-            className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card"
-          >
-            Reminders
-          </span>
+      <div className={`flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between ${trackingCardClass}`}>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 opacity-70">
+            <Bell className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card">
+              Reminders
+            </span>
+          </div>
+          <p className="mt-2 text-[13px] text-secondary-foreground">
+            Keep follow-ups, deadlines, and prep tasks organized in one place.
+          </p>
         </div>
         <Button
           onClick={openCreateModal}
-          className="flex items-center gap-2 px-[18px] cursor-pointer py-[9px] bg-primary text-primary-foreground rounded-full hover:bg-primary-hover shadow-sm hover:shadow-md active:scale-95 text-[12px] font-bold uppercase tracking-wider font-card h-auto [&_svg]:size-auto"
+          className="flex h-auto items-center gap-2 rounded-sm bg-primary px-[18px] py-[9px] text-[12px] font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary-hover font-card [&_svg]:size-auto"
         >
           <Plus className="w-4 h-4" />
           New Reminder
@@ -283,7 +286,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
       {loading ? (
         <ReminderListSkeleton />
       ) : error ? (
-        <div className="text-center py-20 rounded-md border border-red-100 bg-red-50/30 shadow-[0_4px_18px_rgba(239,68,68,0.08)]">
+        <div className="rounded-sm border border-red-100 bg-red-50/30 py-20 text-center shadow-sm">
           <AlertCircle className="w-8 h-8 text-red-400 mx-auto mb-3" />
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
           <Button
@@ -296,7 +299,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
         </div>
       ) : reminders.length === 0 ? (
         <div className={`flex flex-col items-center text-center py-24 ${trackingCardClass}`}>
-          <div className="w-16 h-16 rounded-2xl bg-primary-light flex items-center justify-center mb-6 shadow-inner">
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-sm bg-primary-light">
             <Bell className="w-8 h-8 text-primary" />
           </div>
           <h3 className="text-[16px] font-bold text-foreground mb-2 font-card">
@@ -307,7 +310,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
           </p>
           <Button
             onClick={openCreateModal}
-            className="px-[18px] py-[9px] bg-primary cursor-pointer text-primary-foreground rounded-full hover:bg-primary-hover shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card h-auto"
+            className="h-auto cursor-pointer rounded-sm bg-primary px-[18px] py-[9px] text-[13px] font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary-hover font-card"
           >
             Create Your First Reminder
           </Button>
@@ -316,8 +319,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
         <div className="space-y-8">
           {/* Overdue Section */}
           {overdueReminders.length > 0 && (
-            <div>
-              <div className="flex items-center gap-1.5 mb-4 opacity-100">
+            <div className={`p-5 ${trackingCardClass}`}>
+              <div className="mb-4 flex items-center gap-1.5 opacity-100">
                 <AlertCircle className="h-3.5 w-3.5 text-red-500" />
                 <span
                   className="font-bold uppercase tracking-wider text-red-600 text-[12px] font-card"
@@ -349,8 +352,8 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
 
           {/* Upcoming Section */}
           {upcomingReminders.length > 0 && (
-            <div>
-              <div className="flex items-center gap-1.5 mb-4 opacity-70">
+            <div className={`p-5 ${trackingCardClass}`}>
+              <div className="mb-4 flex items-center gap-1.5 opacity-70">
                 <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                 <span
                   className="font-bold uppercase tracking-wider text-muted-foreground text-[12px] font-card"
@@ -385,7 +388,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
       {/* Create/Edit Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[200] animate-fadeIn">
-          <div className="bg-card rounded-[20px] w-full max-w-md mx-4 shadow-2xl overflow-hidden animate-modalScaleIn">
+          <div className="mx-4 w-full max-w-md overflow-hidden rounded-sm bg-card shadow-2xl animate-modalScaleIn">
             <div className="flex items-center justify-between px-6 py-5 border-b border-border-light">
               <h2 className="text-[18px] font-bold text-foreground font-card">
                 {editingReminder ? 'Edit Reminder' : 'New Reminder'}
@@ -397,7 +400,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="p-1.5 hover:bg-muted rounded-full h-auto w-auto [&_svg]:size-auto"
+                className="h-auto w-auto rounded-sm p-1.5 hover:bg-muted [&_svg]:size-auto"
                 aria-label="Close"
               >
                 <X className="w-5 h-5 text-muted-foreground" />
@@ -416,7 +419,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   placeholder="e.g., Follow up with recruiter"
-                  className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
+                  className="h-auto w-full rounded-sm border border-border px-4 py-2.5 text-sm font-card shadow-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -426,7 +429,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                   Type
                 </label>
                 <Select value={formType} onValueChange={(val) => setFormType(val)}>
-                  <SelectTrigger id="reminder-type" className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm bg-card font-card h-auto">
+                  <SelectTrigger id="reminder-type" className="h-auto w-full rounded-sm border border-border bg-card px-4 py-2.5 text-sm font-card shadow-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -450,7 +453,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                     type="date"
                     value={formDueDate}
                     onChange={(e) => setFormDueDate(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
+                    className="h-auto w-full rounded-sm border border-border px-4 py-2.5 text-sm font-card shadow-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
                 <div>
@@ -462,7 +465,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                     type="time"
                     value={formDueTime}
                     onChange={(e) => setFormDueTime(e.target.value)}
-                    className="w-full px-4 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm font-card h-auto"
+                    className="h-auto w-full rounded-sm border border-border px-4 py-2.5 text-sm font-card shadow-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -478,7 +481,7 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                   onChange={(e) => setFormNote(e.target.value)}
                   placeholder="Additional details..."
                   rows={3}
-                  className="w-full px-4 py-3 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all shadow-sm text-sm resize-none font-card"
+                  className="w-full resize-none rounded-sm border border-border px-4 py-3 text-sm font-card shadow-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
             </div>
@@ -490,14 +493,14 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
                   setShowCreateModal(false);
                   resetForm();
                 }}
-                className="px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-muted-foreground hover:text-secondary-foreground font-card h-auto"
+                className="h-auto px-5 py-2.5 text-[13px] font-bold uppercase tracking-wider text-muted-foreground hover:text-secondary-foreground font-card"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleCreate}
                 disabled={!formTitle || !formDueDate || formSubmitting}
-                className="px-6 py-2.5 bg-primary text-primary-foreground rounded-full hover:bg-primary-hover shadow-md active:scale-95 text-[13px] font-bold uppercase tracking-wider font-card h-auto"
+                className="h-auto rounded-sm bg-primary px-6 py-2.5 text-[13px] font-bold uppercase tracking-wider text-primary-foreground hover:bg-primary-hover font-card"
               >
                 {formSubmitting ? 'Creating...' : 'Create Reminder'}
               </Button>
@@ -552,7 +555,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
   onSendFollowUp,
 }) => {
   const trackingInnerCardClass =
-    'rounded-md border border-[#E5E7EB] bg-white shadow-[0_4px_18px_rgba(15,23,42,0.04)] transition-all duration-200 hover:border-[#2589C9] hover:shadow-[0_10px_24px_rgba(37,137,201,0.10)]';
+    'rounded-sm border border-border/70 bg-background shadow-none transition-colors duration-200 hover:bg-muted/20';
   const isFollowUpEmail = reminder.reminder_type === 'follow_up_email';
   const followUpNumber = typeof reminder.metadata?.follow_up_number === 'number'
     ? reminder.metadata.follow_up_number
@@ -562,7 +565,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
     <div
       className={`p-4 transition-all ${
         reminder.is_overdue
-          ? 'rounded-md border border-red-200 bg-red-50/50 shadow-[0_4px_18px_rgba(239,68,68,0.08)]'
+          ? 'rounded-sm border border-red-200 bg-red-50/50 shadow-sm'
           : trackingInnerCardClass
       }`}
     >
@@ -573,7 +576,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
           onClick={() => onComplete(reminder.id)}
           role="checkbox"
           aria-checked={false}
-          className={`w-5 h-5 rounded-full border-2 flex-shrink-0 mt-1 transition-all hover:scale-110 p-0 h-auto w-auto ${
+          className={`mt-1 h-auto w-auto flex-shrink-0 rounded-full border-2 p-0 transition-all hover:scale-110 ${
             reminder.is_overdue
               ? 'border-red-300 hover:bg-green-100 hover:border-green-500'
               : 'border-border hover:bg-green-100 hover:border-green-500'
@@ -588,12 +591,12 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
           </p>
 
           <div className="flex items-center gap-2 mt-1.5 flex-wrap">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border-light">
+            <span className="rounded-sm border border-border-light bg-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
               {getReminderTypeLabel(reminder.reminder_type)}
             </span>
 
             {isFollowUpEmail && followUpNumber !== null && (
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-accent text-primary border border-primary-light">
+              <span className="rounded-sm border border-primary-light bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
                 Follow-up #{followUpNumber}
               </span>
             )}
@@ -614,7 +617,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
           )}
 
           <div className="flex items-center gap-3 mt-3 flex-wrap">
-            <p className={`text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md flex items-center gap-1.5 ${
+            <p className={`flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
               reminder.is_overdue ? 'bg-red-100 text-red-700 shadow-sm' : 'bg-muted text-muted-foreground border border-border-light'
             }`}>
               <Calendar className="w-3.5 h-3.5" />
@@ -650,7 +653,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
               variant="ghost"
               size="icon"
               onClick={() => setShowSnoozeMenu(showSnoozeMenu === reminder.id ? null : reminder.id)}
-              className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-primary h-auto w-auto [&_svg]:size-auto"
+              className="h-auto w-auto rounded-sm p-2 text-muted-foreground hover:bg-muted hover:text-primary [&_svg]:size-auto"
               title="Snooze"
             >
               <AlarmClock className="w-4 h-4" />
@@ -662,7 +665,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
                   className="fixed inset-0 z-10"
                   onClick={() => setShowSnoozeMenu(null)}
                 />
-                <div className="absolute right-0 mt-2 w-40 bg-card rounded-xl shadow-xl border border-border-light z-20 py-1 animate-dropdownSlideIn">
+                <div className="absolute right-0 z-20 mt-2 w-40 rounded-sm border border-border-light bg-card py-1 shadow-xl animate-dropdownSlideIn">
                   {SNOOZE_OPTIONS.map((option) => (
                     <Button
                       key={option.hours}
@@ -684,7 +687,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
               variant="ghost"
               size="icon"
               onClick={() => setShowMoreMenu(showMoreMenu === reminder.id ? null : reminder.id)}
-              className="p-2 hover:bg-muted rounded-full text-muted-foreground hover:text-secondary-foreground h-auto w-auto [&_svg]:size-auto"
+              className="h-auto w-auto rounded-sm p-2 text-muted-foreground hover:bg-muted hover:text-secondary-foreground [&_svg]:size-auto"
             >
               <MoreHorizontal className="w-4 h-4" />
             </Button>
@@ -695,7 +698,7 @@ const ReminderCard: React.FC<ReminderCardProps> = ({
                   className="fixed inset-0 z-10"
                   onClick={() => setShowMoreMenu(null)}
                 />
-                <div className="absolute right-0 mt-2 w-36 bg-card rounded-xl shadow-xl border border-border-light z-20 py-1 animate-dropdownSlideIn">
+                <div className="absolute right-0 z-20 mt-2 w-36 rounded-sm border border-border-light bg-card py-1 shadow-xl animate-dropdownSlideIn">
                   <Button
                     variant="ghost"
                     onClick={() => onDelete(reminder.id)}

@@ -13,6 +13,7 @@ export interface ProfileFormSectionProps {
   profileData: ProfileData;
   onFieldChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
+  controlClassName?: string;
 }
 
 export default function ProfileFormSection({
@@ -22,10 +23,11 @@ export default function ProfileFormSection({
   profileData,
   onFieldChange,
   highlightRequired,
+  controlClassName,
 }: ProfileFormSectionProps) {
   return (
     <div
-      className="rounded-md border border-border bg-card p-5 sm:p-6 shadow-sm"
+      className="rounded-sm border border-border bg-card p-5 sm:p-6 shadow-sm"
     >
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -35,7 +37,7 @@ export default function ProfileFormSection({
           <p className="text-[13px] text-secondary-foreground mt-1 leading-relaxed">{description}</p>
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
         {fields.map((f) => (
           <ProfileFormField
             key={f.key}
@@ -43,6 +45,7 @@ export default function ProfileFormSection({
             value={profileData[f.key]}
             onChange={onFieldChange}
             highlightRequired={highlightRequired}
+            controlClassName={controlClassName}
           />
         ))}
       </div>

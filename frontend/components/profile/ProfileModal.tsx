@@ -152,7 +152,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
 
           <div className="flex-1 overflow-auto p-4 sm:p-6 bg-background relative">
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" aria-hidden />
-            <div className="max-w-full mx-auto animate-fade-in pb-24">
+            <div className="max-w-7xl mx-auto animate-fade-in pb-24">
               {state.effectiveHighlightRequired && (
                 <IncompleteProfileBanner
                   profileData={state.profileData}
@@ -161,7 +161,7 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
                 />
               )}
               {state.activeTab === 'resume' && (
-                <div className="max-w-3xl mx-auto rounded-xl border border-border bg-card p-5 sm:p-6 shadow-sm">
+                <div className="max-w-3xl mx-auto rounded-sm border border-border bg-card p-5 sm:p-6 shadow-sm">
                   <ResumeTab
                     profileData={state.profileData}
                     onFieldChange={state.handleFieldChange}

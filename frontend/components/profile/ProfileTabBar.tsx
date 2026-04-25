@@ -55,12 +55,12 @@ export default function ProfileTabBar({
                   className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent [&_svg]:size-auto ${isActive
                       ? 'bg-card text-primary hover:text-primary shadow-sm ring-1 ring-border'
                       : tab.isPrivate
-                        ? 'text-foreground hover:bg-card/70'
-                        : 'text-muted-foreground hover:text-primary hover:bg-card/55'
+                        ? '!text-black hover:bg-card/70'
+                        : '!text-black hover:!text-primary hover:bg-card/55'
                     } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                 >
                   <TabIcon
-                    className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : tab.isPrivate ? 'text-secondary-foreground' : 'opacity-65'}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : '!text-black'}`}
                     aria-hidden
                   />
                   <span className="whitespace-nowrap">{tab.label}</span>
