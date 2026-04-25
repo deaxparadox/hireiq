@@ -257,7 +257,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
   return (
     <>
       {/* Fixed Icon Sidebar */}
-      <div className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-[200] flex flex-col">
+      <div className="fixed left-0 top-0 h-full w-20 border-r border-landing-border bg-landing-bg z-30 flex flex-col">
           {/* Logo */}
           <div className="py-5 flex justify-center">
             <Link
