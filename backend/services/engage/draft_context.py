@@ -64,6 +64,7 @@ class UserContext:
     current_role: Optional[str] = None
     target_role: Optional[str] = None
     skills: tuple = field(default_factory=tuple)  # Immutable sequence
+    quantified_achievements: tuple = field(default_factory=tuple)  # Immutable sequence
 
 
 @dataclass(frozen=True)
@@ -124,7 +125,7 @@ class DraftContext:
             raise ValueError(f"Invalid tier: {tier}. Must be A, B, or C")
 
         # Pick ONE anchor detail based on tier and job availability
-        anchor_detail = cls._compute_anchor_detail(tier, job, company)
+        anchor_detail = cls._compute_anchor_detail(tier, job, company, user)
 
         return cls(
             tier=tier,
@@ -141,17 +142,30 @@ class DraftContext:
         tier: str,
         job: Optional[JobContext],
         company: CompanyContext,
+        user: Optional["UserContext"] = None,
     ) -> str:
         """Compute the single anchor detail for the email."""
         if tier in ("A", "B") and job:
-            # Tier A/B with job: anchor on job
             if job.team_name:
                 return f"the {job.job_title} role on the {job.team_name} team"
             return f"the {job.job_title} role"
 
-        # Tier C or no job: anchor on company signal or industry
+        # Tier C or no job: try to match signal to user's target role / skills
         if company.signals:
-            return company.signals[0]  # Use first/best signal
+            if user and (user.target_role or user.skills):
+                profile_terms: set = set()
+                if user.target_role:
+                    profile_terms.update(user.target_role.lower().split())
+                if user.skills:
+                    for skill in list(user.skills)[:10]:
+                        profile_terms.update(str(skill).lower().split())
+
+                for signal in company.signals:
+                    if any(term in signal.lower() for term in profile_terms if len(term) > 3):
+                        return signal
+
+            return company.signals[0]
+
         if company.industry:
             return f"your work in {company.industry}"
         return f"what you're building at {company.name}"

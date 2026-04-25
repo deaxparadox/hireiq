@@ -173,6 +173,7 @@ class EmailDraftService:
                 current_role=user.get("current_role"),
                 target_role=user.get("target_role"),
                 skills=skills,
+                quantified_achievements=tuple(user.get("quantified_achievements") or []),
             ),
             job=JobContext(
                 job_id=job["job_id"],
@@ -273,7 +274,10 @@ class EmailDraftService:
         Uses simple string formatting for guaranteed output.
         Note: Avoids banned phrases to maintain quality even in fallback.
         """
-        logger.warning(f"EMAIL_DRAFT_FALLBACK for {context.company.name}")
+        logger.warning(
+            "EMAIL_DRAFT_FALLBACK company=%s tier=%s tone=%s contact_type=%s",
+            context.company.name, context.tier, context.tone, context.contact.contact_type,
+        )
 
         contact_first_name = context.get_contact_first_name()
         user_name = context.user.name or "[Your name]"
