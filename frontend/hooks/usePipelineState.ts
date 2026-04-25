@@ -103,20 +103,6 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   const toast = useToast();
   const router = useRouter();
 
-  // Sync applied jobs from company data
-  useEffect(() => {
-    const appliedJobIds = companies.flatMap((company) => {
-      if (company.status !== 'applied') return [];
-      const matchingJobs = company.company_data.matching_jobs || [];
-      return matchingJobs
-        .map((job: { id?: string }) => String(job.id || ''))
-        .filter(Boolean);
-    });
-    if (appliedJobIds.length > 0) {
-      setAppliedJobs((prev) => new Set([...prev, ...appliedJobIds]));
-    }
-  }, [companies]);
-
   // Fetch saved companies from backend
   const fetchSavedCompanies = async () => {
     if (!session?.access_token) {
@@ -491,6 +477,75 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     await fetchNetworkingGuidanceForJob(company, job);
   };
 
+  const normalizeJobText = (value?: string | null): string =>
+    (value || '').trim().toLowerCase();
+
+  const resolveCanonicalJobContext = async (company: SavedCompany, job: InlineJob) => {
+    const fallbackCompanyId = company.company_id || company.company_data.id || job.company_id || null;
+    const existingJobs = companyJobs[company.company_data.name] || [];
+
+    const matchJob = (jobs: InlineJob[]) =>
+      jobs.find((candidate) => {
+        const bySourceUrl =
+          normalizeJobText(candidate.source_url) &&
+          normalizeJobText(candidate.source_url) === normalizeJobText(job.source_url);
+        const byTitle =
+          normalizeJobText(candidate.title) === normalizeJobText(job.title);
+        return Boolean(bySourceUrl || byTitle);
+      }) || null;
+
+    const matchedExistingJob = matchJob(existingJobs);
+    if (matchedExistingJob && (matchedExistingJob.db_job_id || matchedExistingJob.id)) {
+      return {
+        companyId: matchedExistingJob.company_id || fallbackCompanyId,
+        jobId: matchedExistingJob.db_job_id || matchedExistingJob.id,
+      };
+    }
+
+    try {
+      const data = await apiClient<CompanyJobsResponse>(`/api/companies/${encodeURIComponent(company.company_data.name)}/jobs`, {
+        method: 'POST',
+        body: JSON.stringify({ search_context: company.search_context }),
+      });
+
+      const freshJobs: InlineJob[] = (data.structured_jobs?.jobs || []).map((freshJob, index) => ({
+        id: freshJob.id || `${company.company_data.name}-db-${index + 1}`,
+        db_job_id: freshJob.id || undefined,
+        company_id: freshJob.company_id || fallbackCompanyId || undefined,
+        title: freshJob.title || 'Position Available',
+        description: freshJob.description || '',
+        company: company.company_data.name,
+        requirements: freshJob.requirements === null ? '' : (freshJob.requirements || ''),
+        location: freshJob.location === null ? '' : (freshJob.location || ''),
+        source_url: freshJob.source_url === null ? '' : (freshJob.source_url || freshJob.application_url || ''),
+        relevance_reason: freshJob.relevance_reason || '',
+        salary: freshJob.salary || '',
+      }));
+
+      if (freshJobs.length > 0) {
+        setCompanyJobs(prev => ({
+          ...prev,
+          [company.company_data.name]: freshJobs,
+        }));
+      }
+
+      const matchedFreshJob = matchJob(freshJobs);
+      if (matchedFreshJob && (matchedFreshJob.db_job_id || matchedFreshJob.id)) {
+        return {
+          companyId: matchedFreshJob.company_id || fallbackCompanyId,
+          jobId: matchedFreshJob.db_job_id || matchedFreshJob.id,
+        };
+      }
+    } catch (err) {
+      debugError('Failed to resolve canonical job for application materials:', err);
+    }
+
+    return {
+      companyId: fallbackCompanyId,
+      jobId: job.db_job_id || null,
+    };
+  };
+
   // Handle [Apply & Track] click
   const handleApplyTrack = async (company: SavedCompany, job: InlineJob) => {
     debugLog('📝 Apply & Track clicked:', company.company_data.name, job.title);
@@ -532,8 +587,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
       }),
     }).catch(e => debugError('Apply activity log failed:', e));
 
-    const companyId = company.company_id || company.company_data.id || job.company_id || null;
-    const jobId = job.db_job_id || null;
+    const { companyId, jobId } = await resolveCanonicalJobContext(company, job);
 
     if (!companyId || !jobId) {
       toast.info(

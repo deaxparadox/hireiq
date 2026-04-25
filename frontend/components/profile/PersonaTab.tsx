@@ -31,11 +31,11 @@ export default function PersonaTab({
           sessionId={sessionId}
           userToken={userToken}
           manualTrigger={false}
-            onCacheClear={portfolioCacheClearRef}
+          onCacheClear={portfolioCacheClearRef}
         />
       ) : (
-        <Card className="rounded-xl text-center">
-          <CardContent className="p-6">
+        <Card className="rounded-sm border-border shadow-sm">
+          <CardContent className="p-6 text-center sm:p-8">
             <p className="text-base font-semibold text-foreground">
               Complete your target role and skills to generate your persona.
             </p>

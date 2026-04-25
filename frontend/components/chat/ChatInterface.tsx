@@ -273,7 +273,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 itemContent={(index, item) => {
                   if (item.type === 'typing') {
                     return (
-                      <div className="max-w-3xl mx-auto px-6 mt-6 pb-4">
+                      <div className="mx-auto mt-4 max-w-3xl px-4 sm:px-6 pb-2">
                         <TypingIndicator progress={progress} />
                       </div>
                     );
@@ -281,7 +281,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   const message = item.data;
                   const isWelcomeMessage = index === 0 && message.type === 'bot';
                   return (
-                    <div className={`max-w-3xl mx-auto px-6 ${index === 0 ? 'pt-8' : 'mt-6'}`}>
+                    <div className={`mx-auto max-w-3xl px-4 sm:px-6 ${index === 0 ? 'pt-6' : 'mt-4'}`}>
                       <MessageBubble
                         key={message.id || index}
                         message={message}
@@ -302,8 +302,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
           </div>
 
           {/* Input pinned at bottom — blends seamlessly with page */}
-          <div className="flex-shrink-0 z-20 chat-input-enter bg-landing-bg">
-            <div className="max-w-3xl mx-auto px-4 md:px-6 pb-3 md:pb-4 pt-2">
+          <div className="z-20 flex-shrink-0 border-t border-border/60 bg-background/92 backdrop-blur chat-input-enter">
+            <div className="mx-auto max-w-3xl px-4 pt-3 pb-4 sm:px-6">
               <ChatInput
                 value={inputValue}
                 onChange={setInputValue}
@@ -326,7 +326,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       {/* Perplexity-style Landing Page - Centered heading + input */}
       {!hasMessages && (
         <div className={`landing-page-container bg-background ${isTransitioning ? 'landing-transitioning' : ''}`}>
-          <div className="landing-content">
+          <div className="landing-content px-4">
             {/* Greeting + heading - fades out during transition */}
             <div className={`landing-header-section mb-8 ${isTransitioning ? 'landing-header-exit' : ''}`}>
               <p className="text-xl font-normal text-muted-foreground text-center">

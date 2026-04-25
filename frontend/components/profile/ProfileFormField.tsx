@@ -40,9 +40,16 @@ interface ProfileFormFieldProps {
   value: ProfileFieldValue;
   onChange: (fieldKey: string, value: ProfileFieldValue) => void;
   highlightRequired: boolean;
+  controlClassName?: string;
 }
 
-export default function ProfileFormField({ field, value, onChange, highlightRequired }: ProfileFormFieldProps) {
+export default function ProfileFormField({
+  field,
+  value,
+  onChange,
+  highlightRequired,
+  controlClassName,
+}: ProfileFormFieldProps) {
   const isFullWidth = field.type === 'header' || field.type === 'textarea' || field.type === 'tags' || field.type === 'rating';
   const colClass = isFullWidth ? 'col-span-1 sm:col-span-2' : '';
 
@@ -68,6 +75,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
   const fieldInputClass = (highlightRequired && field.required && isEmpty)
     ? INPUT_BASE_CLASS + ' !border-destructive !ring-2 !ring-destructive-light'
     : INPUT_BASE_CLASS;
+  const controlClasses = cn(fieldInputClass, controlClassName);
 
   if (field.type === 'rating') {
     const numValue = typeof value === 'number' ? value : Number(value) || 3;
@@ -109,7 +117,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
                   type="button"
                   variant="outline"
                   onClick={() => onChange(field.key, o.value)}
-                  className={`px-3 py-3 rounded-xl h-auto text-[13px] font-semibold text-center flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer ${isSelected
+                  className={`px-6 py-3 rounded-xl h-auto text-[13px] font-semibold text-center flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer ${isSelected
                       ? 'border-primary bg-accent text-primary ring-1 ring-primary/20'
                       : 'border-border bg-card hover:border-primary/50 hover:bg-border-light text-foreground'
                     }`}
@@ -135,7 +143,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
           {field.label}{field.required ? ' *' : ''}
         </Label>
         <Select value={String(value ?? '')} onValueChange={(val) => onChange(field.key, val)}>
-          <SelectTrigger id={field.key} className={cn(fieldInputClass, 'cursor-pointer')}>
+          <SelectTrigger id={field.key} className={cn(controlClasses, 'cursor-pointer')}>
             <SelectValue placeholder="Select..." />
           </SelectTrigger>
           <SelectContent>
@@ -167,7 +175,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
               id={field.key}
               type="number"
               placeholder={field.placeholder}
-              className={cn(fieldInputClass, field.type === 'currency' ? 'pl-8' : '')}
+              className={cn(controlClasses, field.type === 'currency' ? 'pl-8' : '')}
               value={numVal}
               onChange={(e) => onChange(field.key, e.target.value === '' ? '' : Number(e.target.value))}
             />
@@ -191,7 +199,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
           value={textVal}
           onChange={(e) => onChange(field.key, e.target.value)}
           placeholder={field.placeholder}
-          className={cn(fieldInputClass, 'min-h-[110px] resize-y')}
+          className={cn(controlClasses, 'min-h-[110px] resize-y')}
           rows={4}
         />
         {field.hint && <p className="text-xs text-muted-foreground">{field.hint}</p>}
@@ -227,7 +235,7 @@ export default function ProfileFormField({ field, value, onChange, highlightRequ
         id={field.key}
         type="text"
         placeholder={field.placeholder}
-        className={fieldInputClass}
+        className={controlClasses}
         value={typeof value === 'string' || typeof value === 'number' ? value : ''}
         onChange={(e) => onChange(field.key, e.target.value)}
       />
