@@ -142,9 +142,12 @@ async def test_generate_cover_letter_reads_profile_company_and_job_from_db(monke
     async def _ainvoke(_prompt: str):
         return FakeResponse()
 
+    class FakeManager:
+        supabase = FakeClient()
+
     monkeypatch.setattr(
-        "services.engage.cover_letter_service.get_shared_supabase",
-        lambda: (FakeClient(), None),
+        "services.engage.cover_letter_service.db_auth_manager",
+        FakeManager(),
     )
     monkeypatch.setattr("services.engage.cover_letter_service.llm.ainvoke", _ainvoke)
 

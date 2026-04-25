@@ -115,9 +115,12 @@ async def test_generate_tailored_resume_uses_cache_for_same_cv(monkeypatch):
         call_count["llm"] += 1
         return FakeResponse()
 
+    class FakeManager:
+        supabase = FakeClient()
+
     monkeypatch.setattr(
-        "services.engage.tailored_resume_service.get_shared_supabase",
-        lambda: (FakeClient(), None),
+        "services.engage.tailored_resume_service.db_auth_manager",
+        FakeManager(),
     )
     monkeypatch.setattr("services.engage.tailored_resume_service.llm.ainvoke", _ainvoke)
 
@@ -218,9 +221,12 @@ async def test_generate_tailored_resume_invalidates_cache_when_cv_changes(monkey
     async def _ainvoke(_prompt: str):
         return type("FakeResponse", (), {"content": state["summary"]})()
 
+    class FakeManager:
+        supabase = FakeClient()
+
     monkeypatch.setattr(
-        "services.engage.tailored_resume_service.get_shared_supabase",
-        lambda: (FakeClient(), None),
+        "services.engage.tailored_resume_service.db_auth_manager",
+        FakeManager(),
     )
     monkeypatch.setattr("services.engage.tailored_resume_service.llm.ainvoke", _ainvoke)
 

@@ -13,7 +13,7 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 from core.llm import llm
-from utils.db_auth import get_shared_supabase
+from utils.db_auth import db_auth_manager
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +40,9 @@ class TailoredResumeService:
     """Generate per-application tailored resumes from canonical DB records."""
 
     async def _load_context(self, *, user_id: str, company_id: str, job_id: str) -> ResumeContext:
-        client, err = get_shared_supabase()
+        client = db_auth_manager.supabase
         if not client:
-            raise RuntimeError(err or "Database unavailable")
+            raise RuntimeError("Database unavailable")
 
         profile_result = (
             client.table("user_profiles")
