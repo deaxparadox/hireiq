@@ -98,12 +98,18 @@ async def upload_resume(
         "working_language_pref": ai_fields.get("working_language_pref"),
     }
 
+    user_email = (getattr(user, "email", "") or "").strip().lower()
+    resume_email = (contact.get("resume_email") or "").strip().lower()
+    email_mismatch = bool(resume_email and user_email and resume_email != user_email)
+
     return {
         "parsed_profile": parsed_profile,
         "confidence": confidence,
         "raw_text_length": len(raw_text),
         "raw_cv_text": raw_text,
         "raw_cv_filename": file.filename or "",
+        "email_mismatch": email_mismatch,
+        "resume_email": resume_email or None,
     }
 
 

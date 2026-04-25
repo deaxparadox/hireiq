@@ -317,14 +317,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   );
 
   const { uploadStatus, uploadMessage, validateAndUpload, resetUpload } = useResumeUpload({
-    onSuccess: (parsed, rawText, rawFilename) => {
+    onSuccess: (parsed, rawText, rawFilename, emailMismatch, resumeEmail) => {
       applyParsedCvToForm(parsed);
       if (rawText.trim()) onFieldChange('raw_cv_text', rawText);
       if (rawFilename.trim()) onFieldChange('raw_cv_filename', rawFilename);
       const n = countParsedResumeFields(parsed);
       setParsedFieldCount(n);
       setRecentUploadName(rawFilename);
-      toast.success('CV parsed', 'Fields below were filled from your file. Save when ready.');
+      if (emailMismatch) {
+        toast.warning(
+          'Resume email mismatch',
+          `This CV contains ${resumeEmail}, which differs from your account email. Please verify this is your resume before saving.`,
+        );
+      } else {
+        toast.success('CV parsed', 'Fields below were filled from your file. Save when ready.');
+      }
     },
   });
 
