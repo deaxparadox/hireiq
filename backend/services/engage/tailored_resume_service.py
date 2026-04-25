@@ -144,7 +144,7 @@ class TailoredResumeService:
             return ""
         persona_block = persona.get("persona") or {}
         if isinstance(persona_block, dict):
-            return str(persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
+            return str(persona_block.get("pitch") or persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
         return ""
 
     def _normalize_skill_list(self, skills: Any) -> list[str]:
@@ -193,7 +193,8 @@ class TailoredResumeService:
         ).lower()
 
         highlighted = [
-            skill for skill in resume_skills if str(skill).strip().lower() in haystack
+            skill for skill in resume_skills
+            if re.search(r'\b' + re.escape(str(skill).strip().lower()) + r'\b', haystack)
         ]
         highlighted = highlighted[:12]
         missing = [
@@ -238,7 +239,10 @@ class TailoredResumeService:
         ranked.sort(
             key=lambda item: (
                 item.get("_overlap_score", 0),
-                1 if item.get("endYear") in (None, "", "Present", "present", "Current", "current") else 0,
+                1 if (
+                    item.get("_overlap_score", 0) > 0
+                    and item.get("endYear") in (None, "", "Present", "present", "Current", "current")
+                ) else 0,
                 -(item.get("_source_index", 0)),
             ),
             reverse=True,
@@ -258,24 +262,36 @@ class TailoredResumeService:
             f"{entry.get('role') or entry.get('title') or 'Role'} at {entry.get('company') or 'Company'}"
             for entry in ranked_experience[:2]
         ]
+
+        quantified = profile.get("quantified_achievements") or []
+        achievement_list = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+        achievements_text = (
+            "\n".join(f"- {a}" for a in achievement_list[:3])
+            if achievement_list
+            else "None extracted — use role titles and skills only."
+        )
+
         prompt = f"""Write a concise tailored resume summary in 2-3 sentences.
 
 Rules:
 - Do not fabricate skills, employers, metrics, or degrees.
-- Frame the candidate for this specific role.
-- Keep it plain text only.
+- Frame the candidate for this specific role and company.
+- If specific achievements are provided, reference at least one metric or outcome.
+- Keep it plain text only. No bullets, no markdown.
 
 Candidate context:
 - Current role: {profile.get('current_role') or ''}
 - Target role: {profile.get('target_role') or ''}
-- Persona elevator pitch: {self._persona_pitch(profile)}
-- Top matching skills: {', '.join(highlighted_skills)}
+- Persona: {self._persona_pitch(profile)}
+- Top matching skills: {', '.join(highlighted_skills[:6])}
 - Relevant experience: {', '.join(top_roles)}
+- Specific achievements:
+{achievements_text}
 
 Job context:
 - Job title: {job.get('title') or ''}
 - Company: {company.get('name') or ''}
-- Requirements: {job.get('requirements') or ''}
+- Key requirements: {str(job.get('requirements') or '')[:400]}
 """
         try:
             response = await llm.ainvoke(prompt)
@@ -288,14 +304,25 @@ Job context:
             summary = str(content).strip()
             return summary[:600]
         except (httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as exc:
-            logger.warning("TAILORED_RESUME_SUMMARY_FAILED: %s", exc)
+            logger.warning(
+                "RESUME_SUMMARY_FALLBACK user=%s job_id=%s company=%s error=%s",
+                profile.get("user_id", "unknown"), job.get("id", "unknown"),
+                company.get("name", "unknown"), exc,
+            )
             headline_role = job.get("title") or profile.get("target_role") or profile.get("current_role") or "this role"
+            quantified = profile.get("quantified_achievements") or []
+            achievement_list = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+            if achievement_list:
+                best = achievement_list[0].lower().rstrip(".")
+                return (
+                    f"{profile.get('current_role') or 'Experienced professional'} with a track record of {best}. "
+                    f"Bringing this background to {headline_role} work at {company.get('name') or 'this company'}."
+                )
             skill_text = ", ".join(highlighted_skills[:4])
             return (
-                f"{profile.get('current_role') or 'Experienced professional'} aligned for {headline_role} roles "
-                f"with emphasis on {skill_text or 'relevant delivery and execution skills'}. "
-                f"Brings experience from {', '.join(top_roles) or 'recent professional work'} and is positioned for impact at "
-                f"{company.get('name') or 'this company'}."
+                f"{profile.get('current_role') or 'Experienced professional'} with {len(highlighted_skills)} matching skills "
+                f"for this {headline_role} role, including {skill_text or 'core domain skills'}. "
+                f"Relevant experience from {', '.join(top_roles[:1]) or 'recent professional work'}."
             )
 
     def _match_score(
