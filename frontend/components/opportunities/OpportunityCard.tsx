@@ -152,7 +152,7 @@ export default function OpportunityCard({
       } ${
         !isExpanded
           ? stackedCompact
-            ? 'h-[440px] w-full min-w-0'
+            ? 'h-[340px] w-full min-w-0'
             : compact
             ? 'h-fit max-h-none w-full min-w-0 [align-self:start]'
             : 'min-h-[440px] h-full'
@@ -223,6 +223,8 @@ export default function OpportunityCard({
           showGraphEnrich={showGraphEnrich}
           compact={compact}
           stackedCompact={stackedCompact}
+          isSaved={isSaved}
+          onSaveClick={onSave ? () => handleSave(opportunity) : undefined}
         />
 
         {/* Dates + Website Row (Kanban only) - Sticks to bottom */}

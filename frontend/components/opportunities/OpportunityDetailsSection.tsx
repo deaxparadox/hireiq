@@ -3,7 +3,7 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, ChevronUp, ArrowRight, Users } from 'lucide-react';
+import { ChevronDown, ArrowRight, Users, Briefcase, Building2, FileText, Heart } from 'lucide-react';
 import type { OpportunityDetailsSectionProps, Company } from './types';
 import { Button } from '@/components/ui/button';
 
@@ -17,6 +17,8 @@ export default function OpportunityDetailsSection({
   showGraphEnrich,
   compact = false,
   stackedCompact = false,
+  isSaved = false,
+  onSaveClick,
 }: OpportunityDetailsSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -29,7 +31,8 @@ export default function OpportunityDetailsSection({
   const hasWhyYouFit = opportunity.whyYouFit || (isCompany && company?.match_reasons?.length);
 
   const hasContent = isCompany
-    ? (company?.featured_job ||
+    ? (stackedCompact ||
+      company?.featured_job ||
       (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
       hasWhyYouFit)
     : false;
@@ -69,7 +72,7 @@ export default function OpportunityDetailsSection({
   return (
     <div
       className={`transition-all duration-300 ${
-        stackedCompact ? 'mt-auto flex min-h-[72px] items-end pb-2' : compact ? 'pt-1 pb-1' : 'pt-2 pb-2'
+        stackedCompact ? 'mt-auto flex flex-col pb-2' : compact ? 'pt-1 pb-1' : 'pt-2 pb-2'
       }`}
     >
       {/* Centered Pill Toggle Button - SaaS Grade */}
@@ -96,7 +99,7 @@ export default function OpportunityDetailsSection({
     }`}
         >
           <span className="font-medium group-hover:text-primary transition-colors text-secondary-foreground">
-            {isExpanded ? 'Less' : 'View Insights'}
+            {isExpanded ? 'Hide Insights' : 'View Insights'}
           </span>
 
           <ChevronDown
@@ -114,6 +117,68 @@ export default function OpportunityDetailsSection({
           className={`animate-in fade-in slide-in-from-top-1 duration-300 ${compact ? 'mt-4 pb-1 space-y-4' : 'mt-5 pb-2 space-y-6'
             }`}
         >
+          {/* stackedCompact insight sections: Open Roles, Company Snapshot, About */}
+          {stackedCompact && isCompany && company && (
+            <>
+              {/* Open Roles — from matching_jobs */}
+              {company.matching_jobs && company.matching_jobs.length > 0 && (
+                <div className="px-0.5">
+                  <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
+                    <Briefcase className="h-3 w-3 text-muted-foreground" />
+                    <span className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground">
+                      Open Roles
+                    </span>
+                  </div>
+                  <p className="text-[13px] leading-relaxed font-card text-secondary-foreground">
+                    {company.matching_jobs.slice(0, 2).map(j => j.title).join(', ')}
+                    {company.matching_jobs.length > 2 && `, +${company.matching_jobs.length - 2} more`}
+                  </p>
+                </div>
+              )}
+
+              {/* Company Snapshot — employees + founded */}
+              {(company.employees_min || company.employees_max || company.founded_year) && (
+                <div className="px-0.5">
+                  <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
+                    <Building2 className="h-3 w-3 text-muted-foreground" />
+                    <span className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground">
+                      Company Snapshot
+                    </span>
+                  </div>
+                  <p className="text-[13px] leading-relaxed font-card text-secondary-foreground">
+                    {(() => {
+                      const parts: string[] = [];
+                      if (company.employees_min || company.employees_max) {
+                        const min = company.employees_min;
+                        const max = company.employees_max;
+                        if (min && max) parts.push(`${min}-${max} employees`);
+                        else if (max) parts.push(`Up to ${max} employees`);
+                        else if (min) parts.push(`${min}+ employees`);
+                      }
+                      if (company.founded_year) parts.push(`Founded ${company.founded_year}`);
+                      return parts.join(' \u00B7 ');
+                    })()}
+                  </p>
+                </div>
+              )}
+
+              {/* About — company description (moved from ValueSection) */}
+              {(opportunity.description) && (
+                <div className="px-0.5">
+                  <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
+                    <FileText className="h-3 w-3 text-muted-foreground" />
+                    <span className="font-bold uppercase tracking-wider text-[12px] font-card text-muted-foreground">
+                      About
+                    </span>
+                  </div>
+                  <p className="text-[13px] leading-relaxed font-card text-secondary-foreground line-clamp-3">
+                    {opportunity.description}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
           {/* Similar roles (graph enrich) - P→I→P adjacent roles */}
           {shouldShowGraphEnrich && isCompany && company?.career_intelligence?.career_paths &&
             company.career_intelligence.career_paths.length > 0 && (
@@ -178,6 +243,20 @@ export default function OpportunityDetailsSection({
                 </div>
               )}
             </>
+          )}
+
+          {/* Save CTA — stackedCompact only, unsaved cards */}
+          {stackedCompact && !isSaved && onSaveClick && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onSaveClick();
+              }}
+              className="flex w-full items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-[12px] font-medium text-secondary-foreground transition-colors hover:border-primary/30 hover:text-primary font-card cursor-pointer"
+            >
+              <Heart className="h-3.5 w-3.5 text-rose-500" />
+              <span>Save to shortlist to apply &amp; connect</span>
+            </button>
           )}
         </div>
       )}

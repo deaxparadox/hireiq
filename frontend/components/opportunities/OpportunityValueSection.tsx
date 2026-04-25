@@ -74,8 +74,8 @@ export default function OpportunityValueSection({
         </div>
       )}
 
-      {/* Description — always visible, truncated when collapsed */}
-      {(description || !isExpanded) && (
+      {/* Description — hidden entirely in stackedCompact (moved to DetailsSection "About") */}
+      {!stackedCompact && (description || !isExpanded) && (
         <div
           className={`${
             stackedCompact
