@@ -6,6 +6,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
 import { apiClient } from '@/lib/apiClient';
+import { syncBackendSessionCookie } from '@/lib/authSession';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Eye, EyeOff } from 'lucide-react';
 import { Spinner } from '@/components/custom-ui/ios-spinner';
@@ -79,7 +80,10 @@ function LoginContent() {
     try {
       const { error: loginErr, session } = await signIn(email, password);
       if (!loginErr && session) {
-        // Session cookie sync is handled by AuthProvider's onAuthStateChange
+        // Ensure backend session cookie exists before making authenticated API calls.
+        // onAuthStateChange also syncs it, but that's fire-and-forget and may not
+        // finish before routeAfterLogin calls /user/profile-completeness.
+        await syncBackendSessionCookie(session.access_token);
         await routeAfterLogin();
       }
     } catch (err) {
