@@ -137,9 +137,9 @@ async def _path_a_jobs_backed(
         return []
 
     try:
+        # status='open' already guarantees freshness; skip date cutoff to avoid
+        # full-table scans on the unindexed last_seen_at column (90k+ rows)
         query = client.table("jobs").select("company_id").eq("status", "open")
-        if cutoff:
-            query = query.gte("last_seen_at", cutoff)
 
         if categories:
             query = query.overlaps("categories", categories)
@@ -276,9 +276,8 @@ async def _path_c_job_title_ilike(
         return []
 
     try:
+        # status='open' already guarantees freshness; skip date cutoff (no index on last_seen_at)
         jq = client.table("jobs").select("company_id").eq("status", "open")
-        if cutoff:
-            jq = jq.gte("last_seen_at", cutoff)
         if len(role_parts) == 1:
             jq = jq.ilike("title", f"%{role_parts[0]}%")
         else:
