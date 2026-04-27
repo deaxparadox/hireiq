@@ -147,10 +147,8 @@ async def _path_a_jobs_backed(
             code_clauses = ",".join(f"onet_code.ilike.{c}%" for c in onet_codes if c)
             if code_clauses:
                 query = query.or_(code_clauses)
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                query = query.or_(loc_clause)
+        # Location filter skipped on jobs — location_data JSONB scan causes timeouts
+        # on 90k rows. Companies table is filtered by location after joining.
 
         result = query.limit(cap).execute()
         company_ids = {
@@ -283,10 +281,8 @@ async def _path_c_job_title_ilike(
         else:
             role_clauses = ",".join(f"title.ilike.%{p}%" for p in role_parts)
             jq = jq.or_(role_clauses)
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                jq = jq.or_(loc_clause)
+        # Location filter skipped on jobs — location_data JSONB scan causes timeouts
+        # on 90k rows. Companies table is filtered by location after joining.
 
         jresult = jq.limit(cap).execute()
         company_ids = {
