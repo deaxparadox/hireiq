@@ -110,7 +110,14 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
                     headers={"Retry-After": str(retry_after)},
                 )
 
-        return await call_next(request)
+        try:
+            return await call_next(request)
+        except AttributeError as e:
+            # slowapi bug: its internal handler crashes with AttributeError when it
+            # receives a RuntimeError instead of RateLimitExceeded (missing .detail).
+            # Catch here to prevent the crash from propagating to auth middleware.
+            logger.error("slowapi internal crash caught in GlobalRateLimitMiddleware: %s", e)
+            return JSONResponse(status_code=500, content={"detail": "Internal server error"})
 
 
 def rate_limit_exceeded_handler(request: Request, exc: Exception):
