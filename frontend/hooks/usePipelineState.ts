@@ -71,6 +71,12 @@ interface UsePipelineStateOptions {
   onClose: () => void;
 }
 
+interface AppliedActivity {
+  job_id: string | null;
+}
+
+const getAppliedJobKey = (job: InlineJob): string => job.db_job_id ?? job.id;
+
 export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineStateOptions) {
   // Core state
   const [companies, setCompanies] = useState<SavedCompany[]>([]);
@@ -103,6 +109,27 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   const toast = useToast();
   const router = useRouter();
 
+  const fetchAppliedJobIds = async (): Promise<Set<string>> => {
+    try {
+      const data = await apiClient<{ data?: AppliedActivity[] }>(
+        '/api/tracking/activities?activity_type=applied',
+        { method: 'GET' }
+      );
+
+      const ids = new Set<string>();
+      (data.data || []).forEach((activity) => {
+        if (activity.job_id) {
+          ids.add(activity.job_id);
+        }
+      });
+
+      return ids;
+    } catch (err) {
+      debugError('Failed to fetch applied job IDs:', err);
+      return new Set();
+    }
+  };
+
   // Fetch saved companies from backend
   const fetchSavedCompanies = async () => {
     if (!session?.access_token) {
@@ -118,6 +145,8 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
         method: 'GET',
       });
       setCompanies(data.data || []);
+      const restoredAppliedJobs = await fetchAppliedJobIds();
+      setAppliedJobs(restoredAppliedJobs);
       debugLog('📊 Fetched saved companies:', data.data?.length || 0);
     } catch (err) {
       debugError('Error fetching saved companies:', err);
@@ -549,8 +578,9 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   // Handle [Apply & Track] click
   const handleApplyTrack = async (company: SavedCompany, job: InlineJob) => {
     debugLog('📝 Apply & Track clicked:', company.company_data.name, job.title);
+    const appliedJobKey = getAppliedJobKey(job);
 
-    if (appliedJobs.has(job.id)) {
+    if (appliedJobs.has(appliedJobKey)) {
       router.push('/app/tracking');
       return;
     }
@@ -563,14 +593,14 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     if (!persisted) {
       setAppliedJobs(prev => {
         const next = new Set(prev);
-        next.delete(job.id);
+        next.delete(appliedJobKey);
         return next;
       });
       toast.error('Could not update application status', 'The company was not marked as applied.');
       return;
     }
 
-    setAppliedJobs(prev => new Set([...prev, job.id]));
+    setAppliedJobs(prev => new Set([...prev, appliedJobKey]));
 
     // Fire-and-forget — log the apply action with job context
     apiClient('/api/tracking/activities', {

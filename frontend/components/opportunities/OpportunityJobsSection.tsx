@@ -45,6 +45,7 @@ export default function OpportunityJobsSection({
   compact = false,
 }: OpportunityJobsSectionProps) {
   const jobCount = jobs.length;
+  const getAppliedJobKey = (job: InlineJob): string => job.db_job_id ?? job.id;
 
   const blockedHint =
     jobsTierBlockedMessage ?? 'No matching roles for your profile right now.';
@@ -221,7 +222,7 @@ export default function OpportunityJobsSection({
                 key={job.id}
                 job={job}
                 companyName={companyName}
-                isApplied={appliedJobs.has(job.id)}
+                isApplied={appliedJobs.has(getAppliedJobKey(job))}
                 onConnectFirst={(j) => onConnectFirst?.(j)}
                 onApplyTrack={(j) => onApplyTrack?.(j)}
               />
