@@ -137,9 +137,9 @@ async def _path_a_jobs_backed(
         return []
 
     try:
+        # status='open' already guarantees freshness; skip date cutoff to avoid
+        # full-table scans on the unindexed last_seen_at column (90k+ rows)
         query = client.table("jobs").select("company_id").eq("status", "open")
-        if cutoff:
-            query = query.gte("first_seen_at", cutoff)
 
         if categories:
             query = query.overlaps("categories", categories)
@@ -147,10 +147,8 @@ async def _path_a_jobs_backed(
             code_clauses = ",".join(f"onet_code.ilike.{c}%" for c in onet_codes if c)
             if code_clauses:
                 query = query.or_(code_clauses)
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                query = query.or_(loc_clause)
+        # Location filter skipped on jobs — location_data JSONB scan causes timeouts
+        # on 90k rows. Companies table is filtered by location after joining.
 
         result = query.limit(cap).execute()
         company_ids = {
@@ -276,18 +274,15 @@ async def _path_c_job_title_ilike(
         return []
 
     try:
+        # status='open' already guarantees freshness; skip date cutoff (no index on last_seen_at)
         jq = client.table("jobs").select("company_id").eq("status", "open")
-        if cutoff:
-            jq = jq.gte("first_seen_at", cutoff)
         if len(role_parts) == 1:
             jq = jq.ilike("title", f"%{role_parts[0]}%")
         else:
             role_clauses = ",".join(f"title.ilike.%{p}%" for p in role_parts)
             jq = jq.or_(role_clauses)
-        if location:
-            loc_clause = _build_location_or_clause(location)
-            if loc_clause:
-                jq = jq.or_(loc_clause)
+        # Location filter skipped on jobs — location_data JSONB scan causes timeouts
+        # on 90k rows. Companies table is filtered by location after joining.
 
         jresult = jq.limit(cap).execute()
         company_ids = {

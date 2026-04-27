@@ -286,7 +286,7 @@ async def _execute_core_search_impl(
             except asyncio.TimeoutError:
                 logger.error(f"[{thread_id}] Supabase search timed out after 10s")
                 retrieval = CoreSearchRetrieval(companies=[], hard_filter_fields=[], soft_preferences={})
-            if cache_key:
+            if cache_key and retrieval.companies:
                 _search_cache[cache_key] = (retrieval, now)
                 if len(_search_cache) > _CACHE_MAX_ENTRIES:
                     expired = [k for k, (_, t) in _search_cache.items() if now - t > _CACHE_TTL_SECONDS]

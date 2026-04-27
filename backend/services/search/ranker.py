@@ -254,7 +254,7 @@ async def rank_and_filter(
             ).in_("company_id", company_ids).eq(
                 "status", "open"
             ).gte(
-                "first_seen_at", cutoff
+                "last_seen_at", cutoff
             ).limit(TIERING_MAX_TOTAL_JOBS).execute()
 
             for job in (result.data or []):
