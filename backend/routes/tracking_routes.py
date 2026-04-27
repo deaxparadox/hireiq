@@ -630,6 +630,66 @@ async def snooze_reminder(
 
 
 # ============================================
+# SLIM APPLIED JOBS ENDPOINT
+# ============================================
+
+@router.get("/applied-jobs")
+async def get_applied_job_ids(request: Request):
+    """
+    Return the list of job UUIDs the user has applied to.
+
+    Sources (merged, deduped):
+    1. saved_companies.applied_job_id  — reliable, written atomically with status PATCH
+    2. activities.job_id where activity_type='applied' — may be incomplete if fire-and-forget failed
+
+    Returns { "job_ids": ["uuid", ...] } — only the IDs needed for badge hydration.
+    """
+    from utils.db_auth import db_auth_manager
+    from middleware.auth import get_current_user
+
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
+    user_id = current_user.id
+
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=500, detail="Database not available")
+
+    job_ids: set[str] = set()
+
+    # Source 1: applied_job_id on saved_companies (reliable)
+    try:
+        sc_result = db_auth_manager.supabase.table("saved_companies")\
+            .select("applied_job_id")\
+            .eq("user_id", user_id)\
+            .eq("status", "applied")\
+            .execute()
+        for row in (sc_result.data or []):
+            jid = row.get("applied_job_id")
+            if jid:
+                job_ids.add(str(jid))
+    except Exception:
+        logger.warning("applied-jobs: saved_companies query failed, falling back to activities only")
+
+    # Source 2: activities table (catches any jobs applied before the column existed)
+    try:
+        act_result = db_auth_manager.supabase.table("activities")\
+            .select("job_id")\
+            .eq("user_id", user_id)\
+            .eq("activity_type", "applied")\
+            .execute()
+        for row in (act_result.data or []):
+            jid = row.get("job_id")
+            if jid:
+                job_ids.add(str(jid))
+    except Exception:
+        logger.warning("applied-jobs: activities query failed")
+
+    return {"job_ids": list(job_ids)}
+
+
+# ============================================
 # SUMMARY ENDPOINT
 # ============================================
 
