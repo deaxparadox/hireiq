@@ -139,7 +139,7 @@ async def _path_a_jobs_backed(
     try:
         query = client.table("jobs").select("company_id").eq("status", "open")
         if cutoff:
-            query = query.gte("first_seen_at", cutoff)
+            query = query.gte("last_seen_at", cutoff)
 
         if categories:
             query = query.overlaps("categories", categories)
@@ -278,7 +278,7 @@ async def _path_c_job_title_ilike(
     try:
         jq = client.table("jobs").select("company_id").eq("status", "open")
         if cutoff:
-            jq = jq.gte("first_seen_at", cutoff)
+            jq = jq.gte("last_seen_at", cutoff)
         if len(role_parts) == 1:
             jq = jq.ilike("title", f"%{role_parts[0]}%")
         else:
