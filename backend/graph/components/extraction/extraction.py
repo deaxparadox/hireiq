@@ -687,7 +687,7 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
     detected_industry = pre_detected.get('target_industry')
     if detected_industry:
         raw_token = pre_detected.get('_raw_target_industry_token', detected_industry)
-        # Check if this token is also a location — if so, don't force the LLM
+        # Check if this token is also a location or a job title — if so, don't force the LLM
         _skip_hint = False
         try:
             from core.ontology_cache import get_ontology_cache
@@ -695,6 +695,9 @@ async def _perform_primary_extraction(message: str, context: str, thread_id: str
             if _ont.lookup_term(raw_token, "location"):
                 _skip_hint = True
                 logger.info(f"[{thread_id}] Skipping industry hint for '{raw_token}' (also a known location)")
+            elif _ont.lookup_term(raw_token, "profession"):
+                _skip_hint = True
+                logger.info(f"[{thread_id}] Skipping industry hint for '{raw_token}' (is a job title — let LLM disambiguate)")
         except (ImportError, RuntimeError):
             pass
         if not _skip_hint:
@@ -765,10 +768,23 @@ If multiple industries mentioned: pick the PRIMARY one or comma-separate at most
 If multiple roles mentioned: pick the ONE the user wants most.
 
 EXTRACTION RULES:
-- "Show me companies in X" → extract X as target_industry
+- "Show me companies in X" → extract X as target_industry ONLY if X is a business sector (not a job title)
 - "companies in Y" (where Y is a location) → extract Y as location
 - "X startups" or "X companies" → X is target_industry, extract company type separately
 - target_company_type is ONLY company SIZE/STAGE: startup, scaleup, mid-sized, large, enterprise
+
+ROLE vs INDUSTRY DISAMBIGUATION (HIGHEST PRIORITY — overrides all other extraction rules):
+A JOB TITLE describes WHAT SOMEONE DOES (e.g. Software Engineer, Data Scientist, Product Manager).
+An INDUSTRY describes WHAT A COMPANY DOES (e.g. Healthcare, Fintech, Manufacturing, Staffing).
+When the user's search target is a JOB TITLE, ALWAYS extract it as target_role, NEVER as target_industry.
+- "software engineer in NL" → target_role="Software Engineer", location="Netherlands", target_industry=null
+- "data science roles" → target_role="Data Scientist", target_industry=null
+- "I want to try product management" → target_role="Product Manager", target_industry=null
+- "mechanical engineer in Netherlands" → target_role="Mechanical Engineer", target_industry=null
+Common job titles: Software Engineer, Data Scientist, Product Manager, Mechanical Engineer,
+Quality Engineer, DevOps Engineer, Frontend Developer, Backend Developer, ML Engineer,
+UX Designer, Product Designer, Business Analyst, Project Manager, Consultant.
+If unsure, ask: "Would someone put this on their business card as their title?" If yes → target_role.
 
 PREFERENCE TERMS — NOT INDUSTRIES (do NOT extract as target_industry):
 • "visa sponsorship" / "work permit" → visa_sponsorship: "yes"
@@ -860,6 +876,27 @@ EXAMPLES (6 categories)
     "intent": "search_companies",
     "confidence": 0.95,
     "entities": {{ "target_industry": "fintech" }}
+}}
+
+2b. Role search:
+"software engineer in Netherlands" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "target_role": "Software Engineer", "location": "Netherlands" }}
+}}
+
+2c. Role search (exploratory):
+"I want to try data science roles" → {{
+    "intent": "search_companies",
+    "confidence": 0.85,
+    "entities": {{ "target_role": "Data Scientist" }}
+}}
+
+2d. Role + industry:
+"product manager in fintech in Amsterdam" → {{
+    "intent": "search_companies",
+    "confidence": 0.9,
+    "entities": {{ "target_role": "Product Manager", "target_industry": "fintech", "location": "Amsterdam" }}
 }}
 
 3. Career transition:
