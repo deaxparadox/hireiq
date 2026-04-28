@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, ApiError } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
 import { useAuth } from './useAuth';
 import type {
@@ -495,10 +495,14 @@ export const useChat = (options?: UseChatOptions) => {
       
     } catch (error) {
       debugError('Error sending message:', error);
+      const is429 = error instanceof ApiError && error.status === 429;
+      const retryAfter = is429 ? error.retryAfter : undefined;
       const errorMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
-        content: `Sorry, I'm having trouble connecting to the server. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
+        content: is429
+          ? `You're sending messages too quickly. Please wait ${retryAfter ?? 60} seconds and try again.`
+          : `Sorry, I'm having trouble connecting to the server. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
@@ -556,10 +560,14 @@ export const useChat = (options?: UseChatOptions) => {
 
     } catch (error) {
       debugError('Error uploading file:', error);
+      const is429 = error instanceof ApiError && error.status === 429;
+      const retryAfter = is429 ? error.retryAfter : undefined;
       const errorMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
-        content: `Sorry, I couldn't process your file. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
+        content: is429
+          ? `You're uploading too frequently. Please wait ${retryAfter ?? 60} seconds and try again.`
+          : `Sorry, I couldn't process your file. Error: ${error instanceof Error ? error.message : 'Unknown error'}`
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {

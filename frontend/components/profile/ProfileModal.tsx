@@ -19,7 +19,6 @@ import PreferencesTab from './PreferencesTab';
 import PersonaTab from './PersonaTab';
 import PrivateNotesTab from './PrivateNotesTab';
 import ProfileTabBar from './ProfileTabBar';
-import FloatingActionButtons from './FloatingActionButtons';
 import IncompleteProfileBanner from './IncompleteProfileBanner';
 import { Spinner } from '../custom-ui/ios-spinner';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
@@ -147,7 +146,13 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             tabIcons={PROFILE_TAB_ICONS}
             effectiveHighlightRequired={state.effectiveHighlightRequired}
             missingMatchSummary={state.missingMatchSummary}
-            onTalkToAkira={() => state.akira.open({ onClose: () => { void state.handleVoiceClose(); } })}
+            isSaving={state.isSaving}
+            userToken={userToken}
+            onSave={state.handleSave}
+            onNext={() => { void state.handleNext(); }}
+            isLastTab={state.visibleTabs.findIndex(tab => tab.key === state.activeTab) === state.visibleTabs.length - 1}
+            nextDisabled={state.isSaving || (state.effectiveHighlightRequired && state.visibleTabs.findIndex(tab => tab.key === state.activeTab) === state.visibleTabs.length - 1 && !state.canProceedToMatches)}
+            nextTitle={state.effectiveHighlightRequired && !state.canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
           />
 
           <div className="flex-1 overflow-auto p-6 bg-background relative">
@@ -203,15 +208,6 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
               )}
             </div>
 
-            <FloatingActionButtons
-              isSaving={state.isSaving}
-              userToken={userToken}
-              onSave={state.handleSave}
-              onNext={() => { void state.handleNext(); }}
-              isLastTab={state.visibleTabs.findIndex(tab => tab.key === state.activeTab) === state.visibleTabs.length - 1}
-              nextDisabled={state.isSaving || (state.effectiveHighlightRequired && state.visibleTabs.findIndex(tab => tab.key === state.activeTab) === state.visibleTabs.length - 1 && !state.canProceedToMatches)}
-              nextTitle={state.effectiveHighlightRequired && !state.canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
-            />
           </div>
         </>
       )}

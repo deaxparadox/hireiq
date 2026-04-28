@@ -21,6 +21,7 @@ function LoginContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isForgotPasswordOpen, setIsForgotPasswordOpen] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const { signIn, user, session, error, clearError } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -71,7 +72,17 @@ function LoginContent() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) return;
+    setFormError(null);
+    const trimmedEmail = email.trim();
+    const emailLooksValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+    if (!trimmedEmail || !password) {
+      setFormError('Please enter your email and password.');
+      return;
+    }
+    if (!emailLooksValid) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
 
     setIsSubmitting(true);
     clearError();
@@ -180,6 +191,12 @@ function LoginContent() {
                 </Button>
               </div>
             </div>
+
+            {formError && (
+              <div className="auth-error text-center">
+                {formError}
+              </div>
+            )}
 
             <Button
               type="submit"

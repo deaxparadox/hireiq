@@ -2,8 +2,9 @@
 // Horizontal pill-tab navigation for ProfileModal with "Talk to Akira" CTA
 
 import React from 'react';
-import { Mic, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '../custom-ui/ios-spinner';
 
 type TabKey = 'essential' | 'preferences' | 'resume' | 'persona' | 'private';
 
@@ -20,7 +21,13 @@ interface ProfileTabBarProps {
   tabIcons: Record<TabKey, LucideIcon>;
   effectiveHighlightRequired: boolean;
   missingMatchSummary: string;
-  onTalkToAkira: () => void;
+  isSaving: boolean;
+  userToken?: string;
+  onSave: () => void;
+  onNext: () => void;
+  isLastTab: boolean;
+  nextDisabled: boolean;
+  nextTitle?: string;
 }
 
 export default function ProfileTabBar({
@@ -30,7 +37,13 @@ export default function ProfileTabBar({
   tabIcons,
   effectiveHighlightRequired,
   missingMatchSummary,
-  onTalkToAkira,
+  isSaving,
+  userToken,
+  onSave,
+  onNext,
+  isLastTab,
+  nextDisabled,
+  nextTitle,
 }: ProfileTabBarProps) {
   return (
     <div className="shrink-0 border-b border-border bg-card">
@@ -70,28 +83,46 @@ export default function ProfileTabBar({
           </div>
         </nav>
 
-        {/* Voice Interview Button with persistent incomplete cue */}
+        {/* Save / Next actions (replaces Talk to Akira CTA; Akira is global floating button) */}
         <div className="relative group shrink-0 sm:pl-1">
-          <Button
-            type="button"
-            onClick={onTalkToAkira}
-            className="px-[18px] py-[9px] rounded-3xl text-[13px] font-bold bg-primary text-white hover:bg-primary-hover shadow-sm inline-flex items-center justify-center gap-2 active:scale-95 cursor-pointer min-w-[168px] font-card h-auto [&_svg]:size-auto"
-          >
-            <Mic className="w-4 h-4" />
-            <span className="hidden sm:inline">Talk to Akira</span>
-            <span className="sm:hidden text-[11px]">Talk to Akira</span>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onSave}
+              disabled={isSaving || !userToken}
+              className="px-3 py-[8px] rounded-full cursor-pointer text-secondary-foreground font-bold text-[13px] hover:bg-card hover:shadow-md active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[112px] font-card h-auto"
+            >
+              {isSaving ? (
+                <span className="inline-flex items-center gap-2">
+                  <Spinner size="sm" className="text-primary" />
+                  Saving
+                </span>
+              ) : (
+                'Save'
+              )}
+            </Button>
+            <Button
+              type="button"
+              onClick={onNext}
+              disabled={nextDisabled}
+              title={nextTitle}
+              className="px-3 py-[8px] rounded-full font-bold cursor-pointer text-[13px] shadow-lg hover:opacity-90 hover:shadow-xl active:scale-95 uppercase tracking-wider flex items-center justify-center min-w-[112px] font-card bg-primary text-white h-auto"
+            >
+              {isSaving ? 'Saving...' : isLastTab ? 'Go to Matches' : 'Next'}
+            </Button>
+          </div>
 
           <div className={`absolute bottom-full right-0 mb-3 w-56 px-4 py-1 bg-card border border-border text-foreground rounded-2xl z-50 shadow-2xl transition-all duration-300 ${
             effectiveHighlightRequired
               ? 'opacity-100 visible translate-y-0'
               : 'opacity-0 invisible translate-y-2 group-hover:opacity-100 group-hover:visible group-hover:translate-y-0'
           }`}>
-            <p className="text-[12px] font-bold mb-1 leading-tight font-card">Complete by talking</p>
+            <p className="text-[12px] font-bold mb-1 leading-tight font-card">Complete required fields</p>
             <p className="text-[11px] opacity-70 leading-relaxed font-card">
               {effectiveHighlightRequired
-                ? `Ask Akira for ${missingMatchSummary || 'your missing fields'} first, then fill in the rest for better matches.`
-                : 'You can also complete your profile by talking to Akira.'}
+                ? `Fill in ${missingMatchSummary || 'your missing fields'} first, then click Next to continue.`
+                : 'Use Save to persist changes, then click Next to continue.'}
             </p>
             {/* Arrow pointing down */}
             <div className="absolute -bottom-1.5 right-8 w-3 h-3 bg-card border-b border-r border-border rotate-45 rounded-sm" />

@@ -22,14 +22,15 @@ export default function FinalCTA({ isAuthenticated }: { isAuthenticated: boolean
         <div className="flex justify-center gap-6 mb-9 flex-wrap">
           <div className="stat-card">
             <h3 className="flex items-center justify-center text-black">
-              97<span>%</span>
+              97{' '}
+              <span id='percentage-symbol' className="text-sm inline-flex items-center leading-none align-middle self-center">%</span>
             </h3>
             <span>match accuracy</span>
           </div>
 
           <div className="stat-card">
             <h3 className="flex items-center justify-center text-black">
-              5<span>X</span>
+              5 <span id="x-symbol" className="text-sm">X</span>
             </h3>
             <span>faster offers</span>
           </div>

@@ -46,7 +46,6 @@ export const AkiraFloatingVoiceButton: React.FC = () => {
     (pathname?.startsWith("/auth") ?? false) ||
     pathname === "/app" || 
     pathname === "/app/chat" || 
-    pathname === "/app/profile" ||
     pathname === "/app/onboarding";
 
   // Only show for logged in users on non-excluded pages

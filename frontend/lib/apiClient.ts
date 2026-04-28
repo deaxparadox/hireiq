@@ -5,12 +5,14 @@ import { debugError } from '@/lib/debugLog';
 export class ApiError extends Error {
   status: number;
   body: unknown;
+  retryAfter?: number;
 
-  constructor(message: string, status: number, body?: unknown) {
+  constructor(message: string, status: number, body?: unknown, retryAfter?: number) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.body = body;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -108,7 +110,16 @@ export async function apiClient<T = unknown>(
   if (!response.ok) {
     // TD1-5: Centralize error parsing + debug logging.
     const message = extractErrorMessage(body, `HTTP ${response.status}`);
-    const err = new ApiError(message, response.status, body);
+    const retryAfter =
+      response.status === 429
+        ? Number.parseInt(response.headers.get('retry-after') || '', 10)
+        : undefined;
+    const err = new ApiError(
+      message,
+      response.status,
+      body,
+      Number.isFinite(retryAfter as number) ? (retryAfter as number) : undefined
+    );
     debugError('apiClient error', { url, status: response.status, body });
 
     throw err;

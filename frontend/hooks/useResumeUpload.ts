@@ -51,12 +51,14 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       setUploadStatus('success');
       onSuccess?.(parsed, rawText, rawFilename);
     } catch (e: unknown) {
-      const msg =
-        e instanceof ApiError
-          ? e.message
-          : e instanceof Error
-          ? e.message
-          : 'Upload failed. Please try again.';
+      const msg = (() => {
+        if (e instanceof ApiError && e.status === 429) {
+          return `You're uploading too frequently. Please wait ${e.retryAfter ?? 60} seconds and try again.`;
+        }
+        if (e instanceof ApiError) return e.message;
+        if (e instanceof Error) return e.message;
+        return 'Upload failed. Please try again.';
+      })();
       setUploadStatus('error');
       setUploadMessage(msg);
     }
