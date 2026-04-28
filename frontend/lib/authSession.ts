@@ -16,7 +16,7 @@ export async function syncBackendSessionCookie(
   const endpoint = `${backendUrl}/apiv1/auth/session`;
   const method = token && typeof token === 'string' && token.trim() ? 'POST' : 'DELETE';
   const body = method === 'POST' ? JSON.stringify({ supabase_jwt: token }) : undefined;
-  const headers = method === 'POST' ? { 'Content-Type': 'application/json' } : {};
+  const headers: HeadersInit | undefined = method === 'POST' ? { 'Content-Type': 'application/json' } : undefined;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const response = await fetch(endpoint, {

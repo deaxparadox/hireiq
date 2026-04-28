@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Copy, Download, Loader2, RefreshCw, X } from 'lucide-react';
+import { Copy, Download, Loader2, X } from 'lucide-react';
 
 import { apiClient, ApiError } from '@/lib/apiClient';
 import {
@@ -14,15 +14,7 @@ import {
 } from '@/lib/applicationMaterialsApi';
 import { debugError, debugLog } from '@/lib/debugLog';
 import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
 import ErrorAlert from '../custom-ui/ErrorAlert';
-
-const SECTION_LABELS: Record<CoverLetterSectionKey, string> = {
-  opening: 'Opening',
-  value_proposition: 'Value Proposition',
-  achievements: 'Achievements',
-  closing: 'Closing',
-};
 
 const TONES: CoverLetterTone[] = ['professional', 'conversational', 'formal'];
 
@@ -87,24 +79,45 @@ export default function ApplicationMaterialsModal({
 }: ApplicationMaterialsModalProps) {
   const [tone, setTone] = useState<CoverLetterTone>('professional');
   const [sections, setSections] = useState<CoverLetterSections>(EMPTY_SECTIONS);
-  const [matchedSkills, setMatchedSkills] = useState<string[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [activeSection, setActiveSection] = useState<CoverLetterSectionKey | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [resumeData, setResumeData] = useState<TailoredResumeResponse | null>(null);
   const [resumeLoading, setResumeLoading] = useState(false);
   const [resumeError, setResumeError] = useState<string | null>(null);
 
   const preview = useMemo(() => buildPreview(sections), [sections]);
+  const formattedCoverLetterText = useMemo(() => {
+    const today = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+    const lines: string[] = [];
+
+    // Date (top-right in UI; plain line in export)
+    lines.push(today);
+    lines.push('');
+
+    // Recipient block (best-effort; real recipient unknown)
+    lines.push('Hiring Manager');
+    if (companyName) lines.push(companyName);
+    lines.push('');
+
+    // Subject line
+    if (jobTitle && companyName) {
+      lines.push(`Re: ${jobTitle} — ${companyName}`);
+      lines.push('');
+    }
+
+    // Body
+    const body = buildPreview(sections).trim();
+    if (body) lines.push(body);
+
+    return lines.join('\n');
+  }, [sections, companyName, jobTitle]);
 
   useEffect(() => {
     if (!isOpen) {
       setTone('professional');
       setSections(EMPTY_SECTIONS);
-      setMatchedSkills([]);
       setError(null);
       setIsLoading(false);
-      setActiveSection(null);
       setResumeData(null);
       setResumeLoading(false);
       setResumeError(null);
@@ -119,16 +132,16 @@ export default function ApplicationMaterialsModal({
 
     async function loadCoverLetter() {
       const cached = loadCoverLetterCache(activeCompanyId, activeJobId, tone);
+      // UX: tone switching should feel instant. If we already generated this tone,
+      // just show the cached content and don't re-generate.
       if (cached) {
         setSections(cached.sections ?? EMPTY_SECTIONS);
-        setMatchedSkills(cached.matched_skills ?? []);
         return;
       }
       try {
         setIsLoading(true);
         setError(null);
         setSections(EMPTY_SECTIONS);
-        setMatchedSkills([]);
         const result = await generateCoverLetter({
           companyId: activeCompanyId,
           jobId: activeJobId,
@@ -137,13 +150,11 @@ export default function ApplicationMaterialsModal({
         if (cancelled) return;
         saveCoverLetterCache(activeCompanyId, activeJobId, tone, result);
         setSections(result.sections);
-        setMatchedSkills(result.matched_skills);
       } catch (err) {
         debugError('Failed to load cover letter', err);
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : 'Failed to generate cover letter.');
           setSections(EMPTY_SECTIONS);
-          setMatchedSkills([]);
         }
       } finally {
         if (!cancelled) {
@@ -194,51 +205,61 @@ export default function ApplicationMaterialsModal({
     };
   }, [isOpen, companyId, jobId]);
 
-  if (!isOpen) return null;
-
-  const handleSectionChange = (key: CoverLetterSectionKey, value: string) => {
-    setSections((current) => ({ ...current, [key]: value }));
-  };
-
-  const handleRegenerateSection = async (key: CoverLetterSectionKey) => {
-    if (!companyId || !jobId) {
-      setError('Missing company or job ID for cover letter generation.');
-      return;
-    }
-
-    const feedback = window.prompt(
-      `Optional feedback for ${SECTION_LABELS[key].toLowerCase()} rewrite`,
-      ''
-    );
-
+  const printHtmlAsPdf = (html: string, onError: (message: string) => void) => {
     try {
-      setActiveSection(key);
-      setError(null);
-      const result = await generateCoverLetter({
-        companyId,
-        jobId,
-        tone,
-        sectionKey: key,
-        feedback: feedback ?? '',
-      });
-      setSections((current) => ({
-        ...current,
-        [key]: result.sections[key] || current[key],
-      }));
-      if (result.matched_skills.length > 0) {
-        setMatchedSkills(result.matched_skills);
-      }
-    } catch (err) {
-      debugError('Failed to regenerate cover letter section', err);
-      setError(err instanceof ApiError ? err.message : 'Failed to regenerate section.');
-    } finally {
-      setActiveSection(null);
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      iframe.style.opacity = '0';
+      iframe.setAttribute('aria-hidden', 'true');
+
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      iframe.src = url;
+
+      const cleanup = () => {
+        try {
+          URL.revokeObjectURL(url);
+        } catch {
+          // ignore
+        }
+        try {
+          iframe.remove();
+        } catch {
+          // ignore
+        }
+      };
+
+      iframe.onload = () => {
+        try {
+          const w = iframe.contentWindow;
+          if (!w) {
+            cleanup();
+            onError('Could not open print preview. Please allow printing and try again.');
+            return;
+          }
+          w.focus();
+          w.print();
+          window.setTimeout(cleanup, 1500);
+        } catch {
+          cleanup();
+          onError('Could not open print preview. Please try again.');
+        }
+      };
+
+      document.body.appendChild(iframe);
+    } catch {
+      onError('Could not open print preview. Please try again.');
     }
   };
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(preview);
+      await navigator.clipboard.writeText(formattedCoverLetterText);
       debugLog('Copied cover letter preview');
     } catch (err) {
       debugError('Failed to copy cover letter', err);
@@ -247,17 +268,82 @@ export default function ApplicationMaterialsModal({
   };
 
   const handleDownload = () => {
-    const fileNameBase = `${companyName || 'company'}-${jobTitle || 'job'}-cover-letter`
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-    const blob = new Blob([preview], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = `${fileNameBase || 'cover-letter'}.txt`;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    const safeCompany = String(companyName || 'Company').trim();
+    const safeJob = String(jobTitle || 'Role').trim();
+    const today = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date());
+
+    const escapeHtml = (s: string) =>
+      s
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+
+    const subject = safeJob && safeCompany ? `Re: ${safeJob} — ${safeCompany}` : 'Cover Letter';
+    const paragraphs = buildPreview(sections)
+      .split('\n\n')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => `<p>${escapeHtml(p)}</p>`)
+      .join('\n');
+
+    const html = `<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>${escapeHtml(subject)}</title>
+    <style>
+      @page { size: A4; margin: 24mm; }
+      body {
+        font-family: Inter, Arial, sans-serif;
+        color: #0f172a;
+        background: #ffffff;
+        margin: 0;
+        padding: 0;
+        line-height: 1.6;
+      }
+      .page {
+        max-width: 860px;
+        margin: 0 auto;
+      }
+      .date {
+        text-align: right;
+        color: #64748b;
+        font-size: 13px;
+      }
+      .to {
+        margin-top: 24px;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .to .company { color: #334155; }
+      .subject {
+        margin-top: 18px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0 0 14px 0;
+        font-size: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="date">${escapeHtml(today)}</div>
+      <div class="to">
+        <div><strong>Hiring Manager</strong></div>
+        <div class="company">${escapeHtml(safeCompany)}</div>
+      </div>
+      <div class="subject">${escapeHtml(subject)}</div>
+      <div style="margin-top: 22px;">
+        ${paragraphs || `<p style="color:#64748b">No cover letter content yet.</p>`}
+      </div>
+    </div>
+  </body>
+</html>`;
+    printHtmlAsPdf(html, (message) => setError(message));
 
     apiClient('/api/tracking/activities', {
       method: 'POST',
@@ -288,31 +374,39 @@ export default function ApplicationMaterialsModal({
 
   const handleDownloadResumePdf = () => {
     if (!resumeData?.rendered_html) return;
-    const blob = new Blob([resumeData.rendered_html], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const win = window.open(url, '_blank', 'noopener,noreferrer,width=900,height=1200');
-    if (!win) {
-      URL.revokeObjectURL(url);
-      setResumeError('Popup blocked while opening resume print preview.');
-      return;
-    }
-    win.focus();
-    window.setTimeout(() => {
-      win.print();
-      URL.revokeObjectURL(url);
-    }, 400);
+    printHtmlAsPdf(resumeData.rendered_html, (message) => setResumeError(message));
   };
 
   const previewParagraphs = preview ? preview.split('\n\n').filter(Boolean) : [];
   const cardClass = 'rounded-sm border border-border bg-card';
   const actionButtonClass =
-    'inline-flex h-auto items-center gap-2 rounded-sm border border-border px-3 py-2 text-sm font-medium text-foreground [&_svg]:size-auto';
+    'inline-flex h-auto items-center gap-1.5 rounded-sm border border-border px-2.5 py-1.5 text-xs font-medium text-foreground [&_svg]:size-3.5';
   const iconButtonClass =
     'h-auto w-auto rounded-sm border border-border p-2 text-secondary-foreground hover:text-foreground [&_svg]:size-auto';
-  const sectionCardClass = 'rounded-sm border border-border bg-background p-4';
-  const sectionActionClass =
-    'inline-flex h-auto items-center gap-2 rounded-sm border border-border px-2.5 py-1.5 text-xs font-medium text-secondary-foreground [&_svg]:size-auto';
+
+  const resumeMatchScore = useMemo(() => {
+    const raw = resumeData?.match_score ?? 0;
+    const asNumber = typeof raw === 'number' ? raw : Number(raw);
+    if (!Number.isFinite(asNumber)) return 0;
+    const normalized = asNumber <= 1 ? Math.round(asNumber * 100) : Math.round(asNumber);
+    return Math.max(0, Math.min(100, normalized));
+  }, [resumeData?.match_score]);
+
+  const matchScoreLabel = useMemo(() => {
+    const s = resumeMatchScore;
+    if (s >= 80) return 'Great Match Score';
+    if (s >= 60) return 'Good Match Score';
+    if (s >= 40) return 'Fair Match Score';
+    return 'Low Match Score';
+  }, [resumeMatchScore]);
+
+  const tailoringChangesCount = useMemo(() => (resumeData?.changes?.length ?? 0), [resumeData?.changes]);
+  const matchedSkillsCount = useMemo(() => (resumeData?.highlighted_skills?.length ?? 0), [resumeData?.highlighted_skills]);
+  const missingSkillsCount = useMemo(() => (resumeData?.missing_skills?.length ?? 0), [resumeData?.missing_skills]);
+  const totalSkillsSignals = matchedSkillsCount + missingSkillsCount;
   
+  if (!isOpen) return null;
+
   return (
     <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/40 p-4">
       <div className="flex h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-sm border border-border bg-card shadow-2xl">
@@ -340,67 +434,33 @@ export default function ApplicationMaterialsModal({
           </Button>
         </header>
 
-        <div className="flex items-center justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-6 py-3">
           <div className="flex flex-wrap items-center gap-2">
-            {TONES.map((option) => {
-              const isActive = tone === option;
-              return (
-                <Button
-                  key={option}
-                  variant={isActive ? 'default' : 'outline'}
-                  type="button"
-                  onClick={() => setTone(option)}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium capitalize h-auto ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground'
-                      : 'border border-border text-secondary-foreground'
-                  }`}
-                >
-                  {option}
-                </Button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={handleCopy}
-              disabled={!preview}
-              className={actionButtonClass}
-            >
-              <Copy className="h-4 w-4" />
-              Copy
-            </Button>
-            <Button
-              variant="outline"
-              type="button"
-              onClick={handleDownload}
-              disabled={!preview}
-              className={actionButtonClass}
-            >
-              <Download className="h-4 w-4" />
-              Download
-            </Button>
-          </div>
-        </div>
-
-        {matchedSkills.length > 0 && (
-          <div className="border-b border-border px-6 py-3">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Tone
+            </span>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-foreground">Matched skills</span>
-              {matchedSkills.map((skill) => (
-                <span
-                  key={skill}
-                  className="rounded-full border border-border bg-background px-2.5 py-1 text-xs font-medium text-secondary-foreground"
-                >
-                  {skill}
-                </span>
-              ))}
+              {TONES.map((option) => {
+                const isActive = tone === option;
+                return (
+                  <Button
+                    key={option}
+                    variant={isActive ? 'default' : 'outline'}
+                    type="button"
+                    onClick={() => setTone(option)}
+                    className={`h-auto rounded-full px-3 py-1.5 text-xs font-medium capitalize ${
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-border text-secondary-foreground'
+                    }`}
+                  >
+                    {option}
+                  </Button>
+                );
+              })}
             </div>
           </div>
-        )}
+        </div>
 
         {error && (
           <ErrorAlert message={error} className="mx-6 mt-4 rounded-sm" />
@@ -412,197 +472,283 @@ export default function ApplicationMaterialsModal({
           </div>
         )}
 
-        <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="min-h-0 overflow-y-auto border-r border-border px-6 py-5">
-            {isLoading ? (
-              <div className="flex h-full items-center justify-center">
-                <div className="flex items-center gap-2 text-sm text-secondary-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Generating cover letter...
+        <div className="min-h-0 flex-1 overflow-y-auto bg-background">
+          <section className="border-b border-border bg-background px-6 py-8">
+            <div className="mx-auto max-w-full">
+              <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h3 className="font-serif text-2xl font-semibold tracking-tight text-foreground">
+                    Tailored Resume
+                  </h3>
+                  <p className="mt-1 max-w-2xl text-sm text-secondary-foreground">
+                    Resume-first preview for <span className="font-medium text-foreground">{jobTitle}</span> at{' '}
+                    <span className="font-medium text-foreground">{companyName}</span>.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={handleCopyResume}
+                    disabled={!resumeData?.rendered_html}
+                    className={actionButtonClass}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy
+                  </Button>
+                  <Button
+                    variant="outline"
+                    type="button"
+                    onClick={handleDownloadResumePdf}
+                    disabled={!resumeData?.rendered_html}
+                    className={actionButtonClass}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download PDF
+                  </Button>
                 </div>
               </div>
-            ) : (
-              <div className="space-y-5">
-                {(Object.keys(SECTION_LABELS) as CoverLetterSectionKey[]).map((key) => (
-                  <section
-                    key={key}
-                    className={sectionCardClass}
-                  >
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <div>
-                        <h3 className="text-sm font-semibold text-foreground">
-                          {SECTION_LABELS[key]}
-                        </h3>
-                        <p className="mt-1 text-xs text-secondary-foreground">
-                          {sections[key].trim() ? 'Edited draft ready for review.' : 'Generate or write this section.'}
-                        </p>
-                      </div>
-                      <Button
-                        variant="outline"
-                        type="button"
-                        onClick={() => handleRegenerateSection(key)}
-                        disabled={activeSection !== null}
-                        className={sectionActionClass}
-                      >
-                        {activeSection === key ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-3.5 w-3.5" />
-                        )}
-                        Regenerate
-                      </Button>
+
+              <div className="mx-auto max-w-full">
+                <div className="border border-border bg-white shadow-[0_18px_50px_rgba(15,23,42,0.10)]">
+                  {resumeLoading ? (
+                    <div className="flex min-h-[640px] items-center justify-center bg-white text-sm text-secondary-foreground">
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Generating tailored resume...
                     </div>
-
-                    <Textarea
-                      value={sections[key]}
-                      onChange={(event) => handleSectionChange(key, event.target.value)}
-                      rows={6}
-                      className="min-h-0 w-full resize-y rounded-sm border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:border-primary focus-visible:ring-0"
+                  ) : resumeData ? (
+                    <iframe
+                      title="Tailored resume preview"
+                      srcDoc={resumeData.rendered_html}
+                      sandbox=""
+                      className="h-[720px] w-full bg-white"
                     />
-                  </section>
-                ))}
+                  ) : (
+                    <div className="flex min-h-[640px] items-center justify-center bg-white px-6 text-center text-sm text-secondary-foreground">
+                      Generate a tailored resume to preview it here.
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
-          </div>
+            </div>
+          </section>
 
-          <div className="min-h-0 overflow-y-auto bg-background px-6 py-5">
-            <div className="space-y-5">
-              <div className={`${cardClass} p-5`}>
-                <div className="mb-4 flex items-start justify-between gap-4">
+          <div className="mx-auto max-w-6xl space-y-8 px-6 py-6">
+              <div className="h-fit">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-foreground">
-                      Tailored Resume
+                    <h3 className="text-xl font-semibold text-foreground" style={{ fontFamily: 'Inter, Arial, sans-serif' }}>
+                      Cover Letter
                     </h3>
-                    <p className="mt-1 text-xs text-secondary-foreground">
-                      Generated from fresh profile, company, and job records.
+                    <p className="mt-1 text-sm text-secondary-foreground">
+                      Document preview using your edited sections.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
                     <Button
                       variant="outline"
                       type="button"
-                      onClick={handleCopyResume}
-                      disabled={!resumeData?.rendered_html}
+                      onClick={handleCopy}
+                      disabled={!preview}
                       className={actionButtonClass}
                     >
-                      <Copy className="h-4 w-4" />
+                      <Copy className="h-3.5 w-3.5" />
                       Copy
                     </Button>
                     <Button
                       variant="outline"
                       type="button"
-                      onClick={handleDownloadResumePdf}
-                      disabled={!resumeData?.rendered_html}
+                      onClick={handleDownload}
+                      disabled={!preview}
                       className={actionButtonClass}
                     >
-                      <Download className="h-4 w-4" />
-                      Download PDF
+                      <Download className="h-3.5 w-3.5" />
+                    Download PDF
                     </Button>
                   </div>
                 </div>
+                <div className="border border-border bg-white px-10 py-12 shadow-[0_18px_50px_rgba(15,23,42,0.10)]" style={{ fontFamily: 'Inter, Arial, sans-serif' }}>
+                  <div className="mx-auto min-h-[640px] max-w-4xl text-[15px] leading-8 text-foreground">
+                    {/* Date */}
+                    <div className="flex justify-end text-sm text-secondary-foreground">
+                      {new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date())}
+                    </div>
 
-                {resumeLoading ? (
-                  <div className="flex min-h-[220px] items-center justify-center text-sm text-secondary-foreground">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating tailored resume...
-                  </div>
-                ) : resumeData ? (
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-accent px-3 py-1 text-sm font-semibold text-primary">
-                        Match score: {resumeData.match_score}
-                      </span>
-                      {resumeData.from_cache && (
-                        <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-secondary-foreground">
-                          Cached
-                        </span>
+                    {/* Recipient */}
+                    <div className="mt-8 text-[15px] leading-7">
+                      <div className="font-medium text-foreground">Hiring Manager</div>
+                      <div className="text-secondary-foreground">{companyName}</div>
+                    </div>
+
+                    {/* Subject */}
+                    <div className="mt-6 text-sm font-semibold text-foreground">
+                      {jobTitle && companyName ? `Re: ${jobTitle} — ${companyName}` : 'Cover Letter'}
+                    </div>
+
+                    {/* Body */}
+                    <div className="mt-8 space-y-5 whitespace-pre-wrap text-[15px] leading-8">
+                      {preview ? (
+                        previewParagraphs.map((paragraph, index) => (
+                          <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph.trim()}</p>
+                        ))
+                      ) : (
+                        <p className="text-secondary-foreground">
+                          Generate a cover letter to preview it here.
+                        </p>
                       )}
                     </div>
-
-                    {resumeData.highlighted_skills.length > 0 && (
-                      <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Highlighted skills
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {resumeData.highlighted_skills.map((skill) => (
-                            <span
-                              key={skill}
-                              className="rounded-full bg-accent px-2.5 py-1 text-xs font-medium text-primary"
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {resumeData.missing_skills.length > 0 && (
-                      <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Missing skills
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {resumeData.missing_skills.map((skill) => (
-                            <span
-                              key={skill}
-                              className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800"
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {resumeData.changes.length > 0 && (
-                      <div>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Changes made
-                        </p>
-                        <ul className="space-y-1 text-sm text-secondary-foreground">
-                          {resumeData.changes.map((change) => (
-                            <li key={change}>- {change}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-
-                    <div className="overflow-hidden rounded-sm border border-border bg-card">
-                      <iframe
-                        title="Tailored resume preview"
-                        srcDoc={resumeData.rendered_html}
-                        sandbox=""
-                        className="h-[540px] w-full bg-card"
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-sm text-secondary-foreground">
-                    Generate a tailored resume to preview it here.
-                  </p>
-                )}
-              </div>
-
-              <div className={`${cardClass} p-5`}>
-                <h3 className="mb-4 text-sm font-semibold text-foreground">
-                  Cover Letter Preview
-                </h3>
-                <div className="rounded-sm border border-border bg-background px-5 py-6">
-                  <div className="mx-auto max-w-2xl space-y-4 text-sm leading-7 text-foreground">
-                    {preview ? (
-                      previewParagraphs.map((paragraph, index) => (
-                        <p key={`${paragraph.slice(0, 24)}-${index}`}>{paragraph}</p>
-                      ))
-                    ) : (
-                      <p className="text-secondary-foreground">
-                        Generate a cover letter to preview it here.
-                      </p>
-                    )}
                   </div>
                 </div>
               </div>
-            </div>
+
+            <section className="rounded-sm border border-border bg-card p-6 shadow-sm">
+              <div className="mb-5 flex items-center gap-3">
+                
+                <h3 className="text-lg font-semibold text-foreground">
+                  Resume Analysis and Matching
+                </h3>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                {/* Left: progress bars */}
+                <div className="space-y-5 rounded-sm border border-border bg-background p-5">
+                  {(
+                    [
+                      {
+                        label: 'Tailoring changes applied',
+                        meta: `${tailoringChangesCount} update${tailoringChangesCount === 1 ? '' : 's'}`,
+                        color: 'bg-rose-500',
+                        value: Math.max(5, Math.min(100, tailoringChangesCount === 0 ? 12 : 25 + tailoringChangesCount * 10)),
+                      },
+                      {
+                        label: 'Skills matched',
+                        meta: `${matchedSkillsCount} matched`,
+                        color: 'bg-indigo-500',
+                        value: totalSkillsSignals > 0 ? Math.max(5, Math.round((matchedSkillsCount / totalSkillsSignals) * 100)) : 5,
+                      },
+                      {
+                        label: 'Skill gaps',
+                        meta: `${missingSkillsCount} missing`,
+                        color: 'bg-amber-400',
+                        value: totalSkillsSignals > 0 ? Math.max(5, Math.round((missingSkillsCount / totalSkillsSignals) * 100)) : 5,
+                      },
+                    ] as const
+                  ).map((row) => (
+                    <div key={row.label} className="space-y-2">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="text-sm font-medium text-foreground">{row.label}</span>
+                        <span className="text-md items-center justify-center font-medium text-muted-foreground">{row.meta}</span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-muted">
+                        <div
+                          className={`h-2 rounded-full ${row.color}`}
+                          style={{ width: `${row.value}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Right: gauge (match screenshot styling) */}
+                <div className="flex items-center justify-center rounded-sm border border-border bg-background p-5">
+                  <div className="w-full max-w-sm">
+                    <div className="mb-4 flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground">
+                        {jobTitle || 'Role'} at {companyName || 'Company'}
+                      </span>
+                    </div>
+
+                    {(() => {
+                      // SVG semicircle gauge: 180° arc (left→right)
+                      const clamped = Math.max(0, Math.min(100, resumeMatchScore));
+                      const r = 80;
+                      const cx = 100;
+                      const cy = 100;
+                      // Arc from 180° to 0°
+                      const startX = cx - r;
+                      const startY = cy;
+                      const endX = cx + r;
+                      const endY = cy;
+                      const arcPath = `M ${startX} ${startY} A ${r} ${r} 0 0 1 ${endX} ${endY}`;
+                      const arcLen = Math.PI * r;
+                      const dash = (clamped / 100) * arcLen;
+
+                      return (
+                        <div className="relative mx-auto w-[220px]">
+                          <div className="relative mx-auto h-[150px] w-[220px]">
+                            <svg
+                              viewBox="0 0 200 120"
+                              className="h-full w-full"
+                              aria-label="Match score gauge"
+                            >
+                              <defs>
+                                <linearGradient id="matchGradient" x1="0" y1="0" x2="1" y2="0">
+                                  <stop offset="0%" stopColor="#ef4444" />
+                                  <stop offset="55%" stopColor="#f59e0b" />
+                                  <stop offset="100%" stopColor="#16a34a" />
+                                </linearGradient>
+                              </defs>
+
+                              {/* Track */}
+                              <path
+                                d={arcPath}
+                                fill="none"
+                                stroke="#e5e7eb"
+                                strokeWidth="10"
+                                strokeLinecap="round"
+                              />
+
+                              {/* Progress */}
+                              <path
+                                d={arcPath}
+                                fill="none"
+                                stroke="url(#matchGradient)"
+                                strokeWidth="10"
+                                strokeLinecap="round"
+                                strokeDasharray={`${dash} ${arcLen}`}
+                              />
+
+                              {/* End dot */}
+                              {clamped > 0 && (
+                                <circle
+                                  cx={endX}
+                                  cy={endY}
+                                  r="4"
+                                  fill="#ffffff"
+                                  stroke="#16a34a"
+                                  strokeWidth="2"
+                                />
+                              )}
+
+                              {/* Sparkles (fixed SVG positioning so they align) */}
+                              <g fill="#0f766e">
+                                <path d="M178 24 l2.6 5.8 l6.2 2.2 l-6.2 2.2 l-2.6 5.8 l-2.6-5.8 l-6.2-2.2 l6.2-2.2 Z" opacity="0.95" />
+                                <path d="M190 34 l1.7 3.8 l4.2 1.5 l-4.2 1.5 l-1.7 3.8 l-1.7-3.8 l-4.2-1.5 l4.2-1.5 Z" opacity="0.8" />
+                              </g>
+                            </svg>
+
+                            {/* Percent inside the gauge */}
+                            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                              <div className="translate-y-6 text-center">
+                                <div className="text-[56px] font-semibold leading-none text-foreground">
+                                  {clamped}%
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                            <div className="-mt-3 text-center">
+                            <div className="text-[16px] font-medium leading-none text-secondary-foreground">
+                              {matchScoreLabel}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                </div>
+              </div>
+            </section>
           </div>
         </div>
       </div>
