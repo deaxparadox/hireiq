@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import AuthPageShell from '@/components/auth/AuthPageShell';
+import { getPasswordStrength, isPasswordAcceptable, PASSWORD_MIN_LENGTH } from '@/lib/passwordStrength';
 
 function SignupSuccessIllustration() {
   return (
@@ -85,7 +86,9 @@ function SignupContent() {
   };
 
   const passwordsMatch = !confirmPassword || password === confirmPassword;
-  const canSubmit = email && password && confirmPassword && passwordsMatch && !isSubmitting;
+  const pwStrength = getPasswordStrength(password);
+  const passwordAcceptable = !password ? false : isPasswordAcceptable(password);
+  const canSubmit = email && password && confirmPassword && passwordsMatch && passwordAcceptable && !isSubmitting;
 
   return (
     <AuthPageShell>
@@ -273,7 +276,7 @@ function SignupContent() {
                     placeholder="Create password"
                     className="auth-input"
                     required
-                    minLength={6}
+                    minLength={PASSWORD_MIN_LENGTH}
                   />
                   <Button
                     type="button"
@@ -284,6 +287,53 @@ function SignupContent() {
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </Button>
+                </div>
+
+                {/* Password strength + requirements */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-[12px] font-semibold">
+                    <span className="text-auth-muted">Password strength</span>
+                    <span
+                      className={
+                        pwStrength.score >= 4
+                          ? 'text-emerald-700'
+                          : pwStrength.score >= 3
+                          ? 'text-emerald-700'
+                          : pwStrength.score === 2
+                          ? 'text-amber-700'
+                          : 'text-rose-700'
+                      }
+                      aria-live="polite"
+                    >
+                      {password ? pwStrength.label : '—'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-4 gap-1.5" aria-hidden>
+                    {[1, 2, 3, 4].map((i) => (
+                      <div
+                        key={i}
+                        className={
+                          'h-1.5 rounded-full ' +
+                          (password && pwStrength.score >= i
+                            ? pwStrength.score >= 3
+                              ? 'bg-emerald-500'
+                              : pwStrength.score === 2
+                              ? 'bg-amber-500'
+                              : 'bg-rose-500'
+                            : 'bg-muted')
+                        }
+                      />
+                    ))}
+                  </div>
+                  {password && !passwordAcceptable && (
+                    <ul className="mt-1 space-y-1 text-[12px] text-auth-muted">
+                      {pwStrength.issues.slice(0, 3).map((issue) => (
+                        <li key={issue} className="leading-snug">
+                          {issue}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
 
                 <div className="space-y-2">
@@ -297,6 +347,9 @@ function SignupContent() {
                     className={`auth-input ${!passwordsMatch ? 'border-red-300' : ''}`}
                     required
                   />
+                  {!passwordsMatch && (
+                    <p className="text-[12px] font-semibold text-rose-700">Passwords don’t match.</p>
+                  )}
                 </div>
 
                 <Button

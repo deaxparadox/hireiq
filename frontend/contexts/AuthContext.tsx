@@ -202,8 +202,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null)
       return {}
     } catch (err) {
-      const detail = err instanceof Error ? err.message : String(err)
-      const errorMessage = `Could not sign out cleanly: ${detail}`
+      // Sign-out should not surface raw network errors to the user.
+      // If something unexpected happened, still clear local state and show
+      // a calm message rather than "Failed to fetch".
+      debugError('signOut failed unexpectedly:', err)
+      setSession(null)
+      setUser(null)
+      const errorMessage = 'Signed out, but we had trouble contacting the server. If you see issues, refresh the page.'
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }
     } finally {

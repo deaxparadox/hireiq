@@ -6,6 +6,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Bell, Palette, Shield, Download, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
@@ -215,6 +216,48 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                 <Download className="w-4 h-4" />
                 Export My Data
               </Button>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <p className="ui-heading-thin-caps text-foreground mb-3">Delete your account</p>
+              <p className="ui-body-light text-muted-foreground">
+                You are about to begin the process to delete your
+                account.
+              </p>
+
+              <div className="mt-5">
+                <p className="ui-body-light text-foreground mb-2">REMEMBER:</p>
+                <p className="ui-body-light text-muted-foreground">
+                  You will not able to access your Live Dress account.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <p className="ui-heading-thin-caps text-foreground mb-3">Confirm the deletion your account</p>
+              <p className="ui-body-light text-muted-foreground mb-5">
+                Enter your login details to continue.
+              </p>
+
+              <div className="space-y-4">
+                <div>
+                  <p className="ui-label-uppercase-spaced text-muted-foreground mb-2">Region</p>
+                  <Input
+                    type="text"
+                    placeholder="Enter region"
+                    className="w-full px-4 py-3 border-2 border-border rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary h-auto bg-card"
+                  />
+                </div>
+
+                <div>
+                  <p className="ui-label-uppercase-spaced text-muted-foreground mb-2">Postal code</p>
+                  <Input
+                    type="text"
+                    placeholder="Enter postal code"
+                    className="w-full px-4 py-3 border-2 border-border rounded-lg text-sm focus-visible:ring-2 focus-visible:ring-primary focus-visible:border-primary h-auto bg-card"
+                  />
+                </div>
+              </div>
             </div>
           </>
         )}

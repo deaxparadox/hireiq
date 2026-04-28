@@ -10,34 +10,35 @@ type SignOutClient = {
 
 export async function syncBackendSessionCookie(
   token?: string | null,
-  backendUrl: string = BACKEND_URL
+  backendUrl: string = BACKEND_URL,
+  maxAttempts = 3
 ): Promise<void> {
   const endpoint = `${backendUrl}/apiv1/auth/session`;
+  const method = token && typeof token === 'string' && token.trim() ? 'POST' : 'DELETE';
+  const body = method === 'POST' ? JSON.stringify({ supabase_jwt: token }) : undefined;
+  const headers = method === 'POST' ? { 'Content-Type': 'application/json' } : {};
 
-  if (token && typeof token === 'string' && token.trim()) {
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      method,
+      headers,
       credentials: 'include',
-      body: JSON.stringify({ supabase_jwt: token }),
+      body,
     });
 
-    if (!response.ok) {
-      throw new Error(await response.text());
+    if (response.ok) return;
+
+    const retryAfter = Number.parseInt(response.headers.get('retry-after') || '', 10);
+    const isTransient = response.status === 429 || response.status === 503;
+    const canRetry = isTransient && attempt < maxAttempts;
+
+    if (canRetry) {
+      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : attempt * 1000;
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+      continue;
     }
 
-    return;
-  }
-
-  const response = await fetch(endpoint, {
-    method: 'DELETE',
-    credentials: 'include',
-  });
-
-  if (!response.ok) {
-    throw new Error(await response.text());
+    throw new Error(`Session sync failed (${response.status}): ${await response.text()}`);
   }
 }
 
@@ -47,7 +48,14 @@ export async function signOutCurrentSession(
 ): Promise<{ error: AuthError | null }> {
   const { error } = await authClient.signOut({ scope: 'local' });
 
-  await syncBackendSessionCookie(null, backendUrl);
+  // Best-effort: signing out locally should succeed even if the backend
+  // is temporarily unreachable (network error, deploy restart, rate limit).
+  // Failing to clear the backend cookie is not worth blocking sign-out UX.
+  try {
+    await syncBackendSessionCookie(null, backendUrl);
+  } catch {
+    // Intentionally swallow — callers may log if desired.
+  }
 
   return { error };
 }

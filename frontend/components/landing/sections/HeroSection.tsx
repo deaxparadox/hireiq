@@ -41,7 +41,9 @@ export default function HeroSection({ isAuthenticated }: { isAuthenticated: bool
             <div className="landing-stat-label">Companies Scanned</div>
           </div>
           <div className="text-center">
-            <div className="landing-stat-number">1<span>s</span></div>
+            <div className="landing-stat-number">
+              1<span id="seconds-symbol">s</span>
+            </div>
             <div className="landing-stat-label">Latency Matching</div>
           </div>
           <div className="text-center">
