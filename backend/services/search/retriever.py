@@ -128,6 +128,7 @@ async def _path_a_jobs_backed(
     cap: int,
     thread_id: str,
     cutoff: Optional[str] = None,
+    industry_terms: Optional[List[str]] = None,
 ) -> List[Dict]:
     """
     Path A: ontology-translated job matching.
@@ -169,10 +170,21 @@ async def _path_a_jobs_backed(
             loc_clause = _build_location_or_clause(location)
             if loc_clause:
                 cq = cq.or_(loc_clause)
+        # When industry terms are available, filter companies by industry to
+        # prevent category contamination (PL categories are job functions like
+        # "software_development", not company industries — they match broadly).
+        if industry_terms:
+            ind_clauses = ",".join(
+                f"industry.ilike.%{_sanitize_ilike(t)}%"
+                for t in industry_terms
+                if _sanitize_ilike(t)
+            )
+            if ind_clauses:
+                cq = cq.or_(ind_clauses)
 
         cresult = cq.limit(cap).execute()
         companies = cresult.data or []
-        logger.info("[%s] Path A: %d companies (cats=%d, onet=%d)", thread_id, len(companies), len(categories), len(onet_codes))
+        logger.info("[%s] Path A: %d companies (cats=%d, onet=%d, ind_filter=%d)", thread_id, len(companies), len(categories), len(onet_codes), len(industry_terms or []))
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
@@ -216,7 +228,7 @@ async def _path_b_industry_ilike(
     industry_key = ctx.normalized_keys.get("target_industry")
     cache = get_ontology_cache() if industry_key else None
     if industry_key and cache:
-        for db_term in cache.get_db_label_terms(str(industry_key), "industry", limit=10):
+        for db_term in cache.get_db_label_terms(str(industry_key), "industry", limit=7):
             _add(db_term)
 
     # Synonym fallback: only when precise terms (raw + canonical + db_labels)
@@ -229,6 +241,13 @@ async def _path_b_industry_ilike(
 
     if not terms:
         return []
+
+    # Cap at 7 terms to prevent statement timeout on 18K+ companies table.
+    # Terms are ordered by specificity: raw → canonical → db_labels → synonyms.
+    # (9+ terms caused timeout; 7 is safe while keeping key labels like "Financial Services")
+    if len(terms) > 7:
+        logger.info("[%s] Path B: capping ILIKE terms %d → 7: dropped %s", thread_id, len(terms), terms[7:])
+        terms = terms[:7]
 
     try:
         query = client.table("companies").select("*")
@@ -243,6 +262,23 @@ async def _path_b_industry_ilike(
 
         result = query.limit(cap).execute()
         companies = result.data or []
+
+        # Only return companies that have at least 1 open job
+        if companies:
+            cids = [str(c["id"]) for c in companies if c.get("id")]
+            if cids:
+                try:
+                    jr = client.table("jobs").select("company_id").in_(
+                        "company_id", cids
+                    ).eq("status", "open").limit(5000).execute()
+                    has_jobs = {str(r["company_id"]) for r in (jr.data or []) if r.get("company_id")}
+                    pre = len(companies)
+                    companies = [c for c in companies if str(c.get("id")) in has_jobs]
+                    if pre != len(companies):
+                        logger.info("[%s] Path B job-existence: %d → %d", thread_id, pre, len(companies))
+                except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
+                    logger.warning("[%s] Path B job check failed (keeping all): %s", thread_id, e)
+
         logger.info("[%s] Path B: %d companies (%d ilike terms: %s)", thread_id, len(companies), len(terms), terms[:5])
         return companies
 
@@ -360,17 +396,47 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
     cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_JOB_AGE_DAYS)).isoformat()
 
+    # Profile role should influence tiering (Layer 3), not narrow retrieval.
+    # Only use onet_codes in Path A when role was explicitly mentioned.
+    _ef = ctx.explicit_fields or set()
+    onet_for_path_a = onet_codes if "target_role" in _ef else []
+
     cap = max(limit * 3, 300)
 
+    # Build industry terms for Path A's company-industry filter.
+    # Prevents category contamination (PL categories are job functions, not industries).
+    # Uses same sources as Path B: raw → canonical → ontology db_labels, capped at 5.
+    _industry_terms_for_a: List[str] = []
+    _seen_ind: Set[str] = set()
+    def _add_ind(t: str) -> None:
+        s = t.strip()
+        if s and s.lower() not in _seen_ind:
+            _seen_ind.add(s.lower())
+            _industry_terms_for_a.append(s)
+    if ctx.raw_industry:
+        for _p in ctx.raw_industry.split(","):
+            _add_ind(_p)
+    if ctx.industry and ctx.industry.is_set and ctx.industry.value:
+        for _p in str(ctx.industry.value).split(","):
+            _add_ind(_p)
+    _ind_key = ctx.normalized_keys.get("target_industry")
+    if _ind_key:
+        from core.ontology_cache import get_ontology_cache
+        _ind_cache = get_ontology_cache()
+        if _ind_cache:
+            for _dbt in _ind_cache.get_db_label_terms(str(_ind_key), "industry", limit=7):
+                _add_ind(_dbt)
+    _industry_terms_for_a = _industry_terms_for_a[:7]
+
     logger.info(
-        "[%s] retrieve: cats=%d onet=%d loc=%r raw_ind=%r raw_role=%r company=%r",
-        thread_id, len(categories), len(onet_codes), location,
-        ctx.raw_industry, ctx.raw_role, company_name_val,
+        "[%s] retrieve: cats=%d onet=%d (path_a=%d) loc=%r raw_ind=%r raw_role=%r company=%r ind_filter=%s",
+        thread_id, len(categories), len(onet_codes), len(onet_for_path_a), location,
+        ctx.raw_industry, ctx.raw_role, company_name_val, _industry_terms_for_a,
     )
 
     # Run all three paths + blacklist fetch in parallel
     path_a, path_b, path_c, blacklist_ids = await asyncio.gather(
-        _path_a_jobs_backed(client, categories, onet_codes, location, company_name_val, cap, thread_id, cutoff=cutoff),
+        _path_a_jobs_backed(client, categories, onet_for_path_a, location, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=_industry_terms_for_a),
         _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id),
         _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id, cutoff=cutoff),
         asyncio.to_thread(_fetch_blacklist, client, thread_id),
@@ -391,26 +457,9 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         logger.error("[%s] Blacklist exception: %s", thread_id, blacklist_ids)
         blacklist_ids = set()
 
-    # Industry-focused: skip Path A only when there is genuinely NO role
-    # (not from profile, not from explicit). If the user has a role at all
-    # (even from profile), Path A's ontology job matching is valuable.
-    has_role = bool(ctx.role and ctx.role.value)
-    _ef = ctx.explicit_fields or set()
-    _industry_focused = (
-        bool(ctx.industry and ctx.industry.is_set)
-        and not has_role
-        and "skills" not in _ef
-        and "career_level" not in _ef
-    )
-
-    if _industry_focused:
-        all_companies = list(path_b) + list(path_c)
-        logger.info(
-            "[%s] Industry-focused merge: B=%d + C=%d (skipped A=%d)",
-            thread_id, len(path_b), len(path_c), len(path_a),
-        )
-    else:
-        all_companies = list(path_a) + list(path_b) + list(path_c)
+    # Always merge all three paths. Path A provides job-verified companies
+    # even for industry-only searches (uses categories without onet_codes).
+    all_companies = list(path_a) + list(path_b) + list(path_c)
     deduped = _dedupe_by_id(all_companies)
 
     # Blacklist exclusion
