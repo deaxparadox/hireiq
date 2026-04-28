@@ -273,4 +273,6 @@ export interface OpportunityDetailsSectionProps {
   showGraphEnrich?: boolean;  // Server-driven feature flag
   compact?: boolean;
   stackedCompact?: boolean;
+  isSaved?: boolean;
+  onSaveClick?: () => void;
 }

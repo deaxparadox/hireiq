@@ -144,7 +144,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   };
 
   const getIcon = () => {
-    const iconClass = 'w-5 h-5 flex-shrink-0';
+    const iconClass = 'w-6 h-6 flex-shrink-0';
     switch (toast.type) {
       case 'success':
         return <CheckCircle className={`${iconClass} text-emerald-500`} />;
@@ -159,7 +159,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
   };
 
   const getStyles = () => {
-    const base = 'bg-card border shadow-lg';
+    const base = 'bg-card border-2 shadow-xl';
     switch (toast.type) {
       case 'success':
         return `${base} border-emerald-200`;
@@ -177,7 +177,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
     <div
       role="alert"
       className={`
-        pointer-events-auto max-w-sm w-full rounded-xl p-4
+        pointer-events-auto max-w-md w-full rounded-xl p-5
         transition-all duration-200 ease-out
         ${getStyles()}
         ${isVisible && !isLeaving
@@ -189,7 +189,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
       <div className="flex gap-3">
         {getIcon()}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold text-foreground">{toast.title}</p>
+          <p className="text-base font-semibold text-foreground">{toast.title}</p>
           {toast.message && (
             <p className="mt-1 text-sm text-secondary-foreground">{toast.message}</p>
           )}
@@ -199,7 +199,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
                 toast.action?.onClick();
                 handleDismiss();
               }}
-              className="mt-2 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
+              className="mt-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
             >
               {toast.action.label}
             </button>

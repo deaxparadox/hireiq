@@ -6,7 +6,13 @@ const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 export type ResumeUploadStatus = 'idle' | 'uploading' | 'success' | 'error';
 
 interface UseResumeUploadOptions {
-  onSuccess?: (parsed: Record<string, unknown>, rawText: string, rawFilename: string) => void;
+  onSuccess?: (
+    parsed: Record<string, unknown>,
+    rawText: string,
+    rawFilename: string,
+    emailMismatch: boolean,
+    resumeEmail: string,
+  ) => void;
 }
 
 export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
@@ -39,7 +45,7 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       const fd = new FormData();
       fd.append('file', file);
 
-      const data = await apiClient<{ parsed_profile?: Record<string, unknown>; raw_cv_text?: string; raw_cv_filename?: string }>('/user/upload-resume', {
+      const data = await apiClient<{ parsed_profile?: Record<string, unknown>; raw_cv_text?: string; raw_cv_filename?: string; email_mismatch?: boolean; resume_email?: string }>('/user/upload-resume', {
         method: 'POST',
         body: fd,
       });
@@ -47,9 +53,11 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       const parsed: Record<string, unknown> = data.parsed_profile || {};
       const rawText: string = typeof data.raw_cv_text === 'string' ? data.raw_cv_text : '';
       const rawFilename: string = typeof data.raw_cv_filename === 'string' ? data.raw_cv_filename : file.name;
+      const emailMismatch = !!data.email_mismatch;
+      const resumeEmail = typeof data.resume_email === 'string' ? data.resume_email : '';
 
       setUploadStatus('success');
-      onSuccess?.(parsed, rawText, rawFilename);
+      onSuccess?.(parsed, rawText, rawFilename, emailMismatch, resumeEmail);
     } catch (e: unknown) {
       const msg = (() => {
         if (e instanceof ApiError && e.status === 429) {

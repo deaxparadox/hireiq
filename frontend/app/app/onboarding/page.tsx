@@ -7,9 +7,9 @@ import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { apiClient } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
-import { Upload, Mic, ArrowRight, CheckCircle, FileText, X } from 'lucide-react';
+import { Upload, Mic, ArrowRight, CheckCircle, FileText, X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { debugError } from '@/lib/debugLog';
+import { debugError, debugWarn } from '@/lib/debugLog';
 import { getPostVoiceRoute } from '@/lib/profileJourney';
 
 type Step = 'upload' | 'voice';
@@ -24,24 +24,77 @@ function OnboardingPage() {
   const [step, setStep] = useState<Step>('upload');
   const [selectedFileName, setSelectedFileName] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
+  const [pendingMergeData, setPendingMergeData] = useState<{
+    parsed: Record<string, unknown>;
+    rawCvText: string;
+    rawCvFilename: string;
+  } | null>(null);
+  const [mismatchResumeEmail, setMismatchResumeEmail] = useState('');
+  const [mergeError, setMergeError] = useState(false);
 
-  const { uploadStatus, uploadMessage, validateAndUpload } = useResumeUpload({
-    onSuccess: async (parsed, rawCvText, rawCvFilename) => {
-      try {
-        await apiClient('/user/apply-resume-merge', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            candidate_profile: parsed,
-            raw_cv_text: rawCvText,
-            raw_cv_filename: rawCvFilename,
-          }),
-        });
-      } catch (e) {
-        debugError('CV merge failed:', e);
+  const doMerge = async (parsed: Record<string, unknown>, rawCvText: string, rawCvFilename: string): Promise<boolean> => {
+    try {
+      await apiClient('/user/apply-resume-merge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          candidate_profile: parsed,
+          raw_cv_text: rawCvText,
+          raw_cv_filename: rawCvFilename,
+        }),
+      });
+      return true;
+    } catch (e) {
+      debugError('CV merge failed:', e);
+      return false;
+    }
+  };
+
+  const { uploadStatus, uploadMessage, validateAndUpload, resetUpload } = useResumeUpload({
+    onSuccess: async (parsed, rawCvText, rawCvFilename, emailMismatch, resumeEmail) => {
+      if (emailMismatch) {
+        debugWarn(`Resume email mismatch: CV contains ${resumeEmail}, which differs from account email`);
+        setPendingMergeData({ parsed, rawCvText, rawCvFilename });
+        setMismatchResumeEmail(resumeEmail);
+        return;
+      }
+      const ok = await doMerge(parsed, rawCvText, rawCvFilename);
+      if (!ok) {
+        setPendingMergeData({ parsed, rawCvText, rawCvFilename });
+        setMergeError(true);
       }
     },
   });
+
+  const confirmMismatchMerge = async () => {
+    if (!pendingMergeData) return;
+    const ok = await doMerge(pendingMergeData.parsed, pendingMergeData.rawCvText, pendingMergeData.rawCvFilename);
+    if (ok) {
+      setPendingMergeData(null);
+      setMismatchResumeEmail('');
+    } else {
+      setMismatchResumeEmail('');
+      setMergeError(true);
+    }
+  };
+
+  const retryMerge = async () => {
+    if (!pendingMergeData) return;
+    setMergeError(false);
+    const ok = await doMerge(pendingMergeData.parsed, pendingMergeData.rawCvText, pendingMergeData.rawCvFilename);
+    if (ok) {
+      setPendingMergeData(null);
+    } else {
+      setMergeError(true);
+    }
+  };
+
+  const dismissAndReset = () => {
+    setPendingMergeData(null);
+    setMismatchResumeEmail('');
+    setMergeError(false);
+    resetUpload();
+  };
 
   // Auth guard
   React.useEffect(() => {
@@ -174,6 +227,10 @@ function OnboardingPage() {
             className={`block w-full cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-colors ${
               isDragOver
                 ? 'border-primary bg-primary/5'
+                : uploadStatus === 'success' && mergeError
+                ? 'border-red-400 bg-red-50'
+                : uploadStatus === 'success' && pendingMergeData
+                ? 'border-amber-400 bg-amber-50'
                 : uploadStatus === 'success'
                 ? 'border-green-400 bg-green-50'
                 : uploadStatus === 'error'
@@ -198,6 +255,22 @@ function OnboardingPage() {
                 <div className="auth-spinner w-8 h-8 text-primary" />
                 <p className="text-[14px] font-medium text-secondary-foreground">
                   Parsing your CV…
+                </p>
+              </div>
+            ) : uploadStatus === 'success' && mergeError ? (
+              <div className="flex flex-col items-center gap-3">
+                <X className="h-10 w-10 text-red-500" />
+                <p className="text-[15px] font-semibold text-red-700">{selectedFileName}</p>
+                <p className="text-[13px] text-red-600">
+                  CV was parsed but could not be saved. Please try again.
+                </p>
+              </div>
+            ) : uploadStatus === 'success' && pendingMergeData ? (
+              <div className="flex flex-col items-center gap-3">
+                <AlertTriangle className="h-10 w-10 text-amber-500" />
+                <p className="text-[15px] font-semibold text-amber-700">{selectedFileName}</p>
+                <p className="text-[13px] text-amber-600">
+                  This CV contains {mismatchResumeEmail}, which differs from your account email. Is this your resume?
                 </p>
               </div>
             ) : uploadStatus === 'success' ? (
@@ -229,7 +302,47 @@ function OnboardingPage() {
 
           {/* Actions */}
           <div className="mt-5 flex flex-col gap-3">
-            {uploadStatus === 'success' && (
+            {uploadStatus === 'success' && mergeError && (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => void retryMerge()}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 h-auto [&_svg]:size-auto"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Retry save
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={dismissAndReset}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-[14px] font-bold shadow-sm transition-all active:scale-95 h-auto"
+                >
+                  Upload a different CV
+                </Button>
+              </>
+            )}
+            {uploadStatus === 'success' && pendingMergeData && !mergeError && (
+              <>
+                <Button
+                  type="button"
+                  onClick={() => void confirmMismatchMerge()}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-[14px] font-bold text-white shadow-sm transition-all hover:bg-amber-700 active:scale-95 h-auto [&_svg]:size-auto"
+                >
+                  <CheckCircle className="h-4 w-4" />
+                  Yes, use this CV
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={dismissAndReset}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3 text-[14px] font-bold shadow-sm transition-all active:scale-95 h-auto"
+                >
+                  Upload a different CV
+                </Button>
+              </>
+            )}
+            {uploadStatus === 'success' && !pendingMergeData && !mergeError && (
               <Button
                 type="button"
                 onClick={handleContinueToVoice}
