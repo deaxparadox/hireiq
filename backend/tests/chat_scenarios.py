@@ -224,6 +224,28 @@ SCENARIOS = [
         "expect": {"has_companies": True, "min_companies": 5},
     },
 
+    # === Profile isolation tests ===
+    {
+        "name": "Explicit no-profile search",
+        "messages": ["fintech jobs in Amsterdam"],
+        "expect": {"has_companies": True, "extracted_role": None},
+    },
+    {
+        "name": "Implicit profile request",
+        "messages": ["where would I be a good fit?"],
+        "expect": {"has_companies": True, "extracted_role_from_profile": True},
+    },
+    {
+        "name": "Partial profile - skills only",
+        "messages": ["fintech jobs matching my skills"],
+        "expect": {"has_companies": True, "extracted_industry": "fintech"},
+    },
+    {
+        "name": "Profile override",
+        "messages": ["I want to try data science roles"],
+        "expect": {"has_companies": True, "extracted_role_contains": "data scien"},
+    },
+
     # === Compound / messy input (known limitations #4, #5) ===
     {
         "name": "Multiple industries in one message",
@@ -371,6 +393,37 @@ def run_checks(expect: Dict, turn: Dict) -> List[Dict]:
         got = turn["route"]
         results.append(_check(got != bad, f"route={got} (not {bad})",
                               f"Expected route != {bad}, got {got}"))
+
+    if "extracted_role" in expect:
+        want = expect["extracted_role"]
+        got = turn["extracted_role"]
+        if want is None:
+            results.append(_check(got is None or got == "",
+                                  f"extracted_role is null/empty (got: {got})",
+                                  f"Expected extracted_role=null, got '{got}' (profile leaked)"))
+        else:
+            results.append(_check(got == want, f"extracted_role={got}",
+                                  f"Expected extracted_role={want}, got {got}"))
+
+    if "extracted_role_from_profile" in expect and expect["extracted_role_from_profile"]:
+        got = turn["extracted_role"] or turn["search_role"]
+        results.append(_check(got is not None and len(str(got)) > 1,
+                              f"role from profile: {got}",
+                              f"Expected role from profile, got null"))
+
+    if "extracted_industry" in expect:
+        want = expect["extracted_industry"].lower()
+        got = (turn["extracted_industry"] or "").lower()
+        results.append(_check(want in got,
+                              f"extracted_industry contains '{want}' (got: {got})",
+                              f"Expected '{want}' in extracted_industry, got '{got}'"))
+
+    if "extracted_role_contains" in expect:
+        want = expect["extracted_role_contains"].lower()
+        got = (turn["extracted_role"] or "").lower()
+        results.append(_check(want in got,
+                              f"extracted_role contains '{want}' (got: {got})",
+                              f"Expected '{want}' in extracted_role, got '{got}'"))
 
     if "companies_should_not_have" in expect:
         needle = expect["companies_should_not_have"].lower()

@@ -262,7 +262,7 @@ def build_extraction_context(messages: List, profile: Dict, context: Dict) -> st
         context_parts.append("")  # blank line
 
     # ==========================================================================
-    # USER PROFILE (for personalization)
+    # USER PROFILE (reference only — must NOT leak into extraction)
     # ==========================================================================
     if profile:
         sanitized = prepare_profile_for_llm(profile)
@@ -278,7 +278,27 @@ def build_extraction_context(messages: List, profile: Dict, context: Dict) -> st
             if sanitized.get(key):
                 relevant_profile[key] = sanitized[key]
         if relevant_profile:
-            context_parts.append(f"USER PROFILE: {json.dumps(relevant_profile)}")
+            context_parts.append(
+                "USER PROFILE (reference information about the logged-in user):\n"
+                f"{json.dumps(relevant_profile)}\n\n"
+                "PROFILE USAGE RULES:\n"
+                "- Extract search criteria ONLY from the user's current message, NOT from their profile.\n"
+                "- If user says 'fintech jobs in Amsterdam', extract industry=fintech, location=Amsterdam, role=null. "
+                "Do NOT inject their profile's target_role or target_industry.\n"
+                "- USE profile fields ONLY when the user explicitly references themselves:\n"
+                "  'for me', 'my skills', 'my background', 'my profile', 'my role', 'my experience',\n"
+                "  'where would I fit', 'am I qualified', 'what are my chances',\n"
+                "  'should I apply', 'match my profile', 'based on my CV',\n"
+                "  'companies hiring for my role', 'jobs that match my skills'\n"
+                "- When user references a SPECIFIC profile field ('my skills', 'my role'),\n"
+                "  only use THAT field from the profile, not all fields.\n"
+                "  Example: 'fintech jobs matching my skills' → industry=fintech (from message),\n"
+                "  skills from profile, but role=null (not from profile).\n"
+                "- If user says 'I want to try X' or 'forget my background', they are\n"
+                "  overriding their profile. Extract X as the target, ignore profile.\n"
+                "- When in doubt: extract from the message only. Never assume the user\n"
+                "  wants their profile injected unless they ask for it."
+            )
             context_parts.append("")
 
     # Conversation phase
