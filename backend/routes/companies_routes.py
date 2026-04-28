@@ -744,6 +744,7 @@ async def update_company_status(company_id: str, request: Request):
         new_status = body.get("status")
         rejection_reason = body.get("rejection_reason")
         rejection_reason_detail = body.get("rejection_reason_detail")
+        applied_job_id = body.get("applied_job_id")  # UUID of the specific job applied to
         
         if not new_status:
             raise HTTPException(status_code=400, detail="Status is required")
@@ -789,13 +790,18 @@ async def update_company_status(company_id: str, request: Request):
                 update_data['contacted_at'] = datetime.utcnow().isoformat()
                 logger.info(f"   - Auto-setting contacted_at timestamp")
 
-        # Auto-set applied_at when status changes to 'applied' (if not already set)
+        # Auto-set applied_at and applied_job_id when status changes to 'applied'
         if new_status == 'applied':
-            # Check current record to see if applied_at is already set
             current = db_auth_manager.supabase.table('saved_companies').select('applied_at').eq('id', company_id).eq('user_id', user_id).execute()
             if current.data and not current.data[0].get('applied_at'):
                 update_data['applied_at'] = datetime.utcnow().isoformat()
                 logger.info(f"   - Auto-setting applied_at timestamp")
+            # Store the specific job ID that was applied to — this is the reliable path.
+            # The fire-and-forget activities POST can fail; this column cannot be lost
+            # independently because it piggybacks on the already-reliable PATCH call.
+            if applied_job_id:
+                update_data['applied_job_id'] = str(applied_job_id)
+                logger.info(f"   - Storing applied_job_id: {applied_job_id}")
 
         # Verify ownership and update
         result = db_auth_manager.supabase.table('saved_companies').update(update_data).eq('id', company_id).eq('user_id', user_id).execute()

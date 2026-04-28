@@ -182,6 +182,20 @@ app = FastAPI(
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
+# Defense in depth: if a non-RateLimitExceeded exception escapes slowapi's _check_limits
+# (e.g. a RuntimeError from the limits storage backend), _check_limits falls back to
+# _rate_limit_exceeded_handler which crashes on exc.detail. Registering a handler for
+# RuntimeError here causes _check_limits to find it first and return None, which makes
+# SlowAPIMiddleware skip the error and call the route normally (fail open).
+def _slowapi_runtime_error_passthrough(request: Request, exc: RuntimeError):
+    import logging as _logging
+    _logging.getLogger(__name__).error(
+        "slowapi internal RuntimeError on %s (failing open): %s", request.url.path, exc
+    )
+    return None  # None → sync_check_limits returns (None, False) → SlowAPIMiddleware calls call_next
+
+app.add_exception_handler(RuntimeError, _slowapi_runtime_error_passthrough)
+
 
 # Add middleware in correct order (last added = runs first on request)
 # Security headers: keep near the outer edge so all responses get headers

@@ -28,6 +28,53 @@ _STOPWORDS = {
 }
 
 
+def _build_ontology_skill_map() -> dict[str, str]:
+    """
+    Build a mapping: lowercase synonym/name → canonical skill name.
+    Structure: categories → subcategories → skills list → {name, synonyms}.
+
+    This lets us:
+    - Filter out non-skills (e.g. 'engineering', 'WhatsApp contact us')
+    - Map raw synonyms to canonical names (e.g. 'WhatsApp' → 'Social Media Marketing')
+      so the missing-skill label is meaningful, not the noisy raw tag.
+    """
+    try:
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        skills_data = cache.get_skills()
+        mapping: dict[str, str] = {}
+        for cat_data in (skills_data.get("categories") or {}).values():
+            if not isinstance(cat_data, dict):
+                continue
+            for subcat_data in (cat_data.get("subcategories") or {}).values():
+                if not isinstance(subcat_data, dict):
+                    continue
+                for skill in subcat_data.get("skills") or []:
+                    if not isinstance(skill, dict):
+                        continue
+                    canonical = skill.get("name") or ""
+                    if not canonical:
+                        continue
+                    mapping[canonical.lower()] = canonical
+                    for syn in skill.get("synonyms") or []:
+                        if syn:
+                            mapping[str(syn).lower()] = canonical
+        return mapping
+    except Exception:
+        return {}
+
+
+# Built lazily on first use.
+_ONTOLOGY_SKILL_MAP: dict[str, str] = {}
+
+
+def _get_ontology_skill_map() -> dict[str, str]:
+    global _ONTOLOGY_SKILL_MAP
+    if not _ONTOLOGY_SKILL_MAP:
+        _ONTOLOGY_SKILL_MAP = _build_ontology_skill_map()
+    return _ONTOLOGY_SKILL_MAP
+
+
 @dataclass
 class ResumeContext:
     profile: Dict[str, Any]
@@ -155,11 +202,30 @@ class TailoredResumeService:
         return [str(skill).strip() for skill in skills if str(skill).strip()]
 
     def _job_skill_targets(self, job: Dict[str, Any]) -> list[str]:
+        skill_map = _get_ontology_skill_map()
         raw = []
-        for key in ("required_skills", "extracted_skills", "tags", "categories"):
+
+        # Curated sources: include as-is (assumed already filtered by upstream systems)
+        for key in ("required_skills", "extracted_skills"):
             value = job.get(key)
             if isinstance(value, list):
                 raw.extend(str(item).strip() for item in value if str(item).strip())
+
+        # tags from PredictLeads are raw keyword extractions from job text — they include
+        # app names, contact methods, generic nouns, etc. Map each tag through the ontology:
+        # - unknown terms (e.g. 'engineering', 'contact us') → skipped
+        # - synonyms (e.g. 'WhatsApp') → canonical name (e.g. 'Social Media Marketing')
+        tags = job.get("tags")
+        if isinstance(tags, list):
+            for tag in tags:
+                tag_str = str(tag).strip()
+                canonical = skill_map.get(tag_str.lower())
+                if canonical:
+                    raw.append(canonical)
+
+        # categories are PL ontology buckets (e.g. "software_development") — too broad,
+        # skip to avoid generic terms like 'engineering' showing as missing skills.
+
         requirements = str(job.get("requirements") or "")
         raw.extend(part.strip() for part in re.split(r"[,/\n]", requirements) if part.strip())
 
