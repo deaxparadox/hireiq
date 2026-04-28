@@ -242,6 +242,14 @@ JSON shape:
   "closing": "1-2 sentences"
 }}
 
+Example of good output (professional tone):
+{{
+  "opening": "The Senior ML Engineer role at Acme caught my attention because of your focus on real-time inference at scale — an area where I've spent the last four years. My background in production NLP systems makes this a natural fit.",
+  "value_proposition": "Your requirement for distributed model serving aligns directly with my work at XSPACES, where I redesigned the inference stack to handle 2M daily requests with sub-100ms p99 latency.",
+  "achievements": "In my most recent project I reduced model size by 60% through quantization without accuracy loss, cutting cloud compute costs by $180k annually.",
+  "closing": "I'd welcome a conversation about how I can bring this experience to Acme's ML platform team."
+}}
+
 RULES:
 - Total length across all sections: 200-300 words.
 - Opening: mention the company and role specifically. Do NOT open with "I am writing to apply".
