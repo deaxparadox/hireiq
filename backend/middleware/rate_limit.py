@@ -47,7 +47,11 @@ def get_user_or_ip(request: Request) -> str:
 
 
 # Shared limiter for per-route decorators (Story 9: 300/min default; stricter on chat/portfolio)
-limiter = Limiter(key_func=get_user_or_ip, default_limits=["300/minute"])
+# swallow_errors=True: if the limits storage backend raises an internal error (e.g. RuntimeError
+# under concurrent load), slowapi logs it and lets the request through instead of re-raising.
+# Without this, the RuntimeError propagates to _rate_limit_exceeded_handler which crashes trying
+# to access exc.detail → AttributeError → 500 on all requests including /auth/session.
+limiter = Limiter(key_func=get_user_or_ip, default_limits=["300/minute"], swallow_errors=True)
 
 
 class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
@@ -110,14 +114,7 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
                     headers={"Retry-After": str(retry_after)},
                 )
 
-        try:
-            return await call_next(request)
-        except AttributeError as e:
-            # slowapi bug: its internal handler crashes with AttributeError when it
-            # receives a RuntimeError instead of RateLimitExceeded (missing .detail).
-            # Catch here to prevent the crash from propagating to auth middleware.
-            logger.error("slowapi internal crash caught in GlobalRateLimitMiddleware: %s", e)
-            return JSONResponse(status_code=500, content={"detail": "Internal server error"})
+        return await call_next(request)
 
 
 def rate_limit_exceeded_handler(request: Request, exc: Exception):
