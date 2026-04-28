@@ -294,21 +294,22 @@ class TailoredResumeService:
                 for key in ("role", "title", "company", "description", "city", "country")
             )
             overlap = len(self._tokenize(text) & job_tokens)
+            is_current = str(experience.get("endYear") or "").strip().lower() in (
+                "", "present", "current"
+            )
+            weighted_overlap = overlap * 1.5 if is_current else float(overlap)
             ranked.append(
                 {
                     **experience,
                     "_source_index": index,
                     "_overlap_score": overlap,
+                    "_weighted_score": weighted_overlap,
                 }
             )
 
         ranked.sort(
             key=lambda item: (
-                item.get("_overlap_score", 0),
-                1 if (
-                    item.get("_overlap_score", 0) > 0
-                    and item.get("endYear") in (None, "", "Present", "present", "Current", "current")
-                ) else 0,
+                item.get("_weighted_score", 0),
                 -(item.get("_source_index", 0)),
             ),
             reverse=True,
@@ -338,6 +339,9 @@ class TailoredResumeService:
         )
 
         prompt = f"""Write a concise tailored resume summary in 2-3 sentences.
+
+Example of good output:
+"Senior ML Engineer with 6 years building production NLP systems, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization at XSPACES. Bringing this background to the MLOps Lead role to scale model deployment infrastructure."
 
 Rules:
 - Do not fabricate skills, employers, metrics, or degrees.
@@ -441,6 +445,66 @@ Job context:
             changes.append("Kept the original ordering because the current resume already aligns closely with this role.")
         return changes[:4]
 
+    async def _rewrite_bullets(
+        self,
+        experiences: list[Dict[str, Any]],
+        job: Dict[str, Any],
+    ) -> list[Dict[str, Any]]:
+        """Rewrite top 3 experience bullet points to align with the JD. Falls back to originals on any error."""
+        if not experiences:
+            return experiences
+
+        job_context = f"{job.get('title') or ''}: {str(job.get('requirements') or '')[:600]}"
+        exp_input_parts: list[str] = []
+        for i, exp in enumerate(experiences[:3]):
+            desc = exp.get("description") or ""
+            if isinstance(desc, list):
+                desc_text = " ".join(str(x) for x in desc)
+            else:
+                desc_text = str(desc)
+            exp_input_parts.append(
+                f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:600]}"
+            )
+
+        prompt = f"""Rewrite the experience bullets below to align with this job.
+
+Job: {job_context}
+
+Example of good bullet: "Reduced API latency by 40% by introducing request batching and model quantization"
+Example of good bullet: "Led team of 5 engineers to deliver real-time NLP pipeline serving 500k daily users"
+
+Rules:
+- Use "Achieved [result] by [action]" format where a metric exists.
+- If no metric exists, use strong active verbs: Led, Built, Reduced, Delivered, Designed.
+- Each bullet must be under 140 characters.
+- Return 3-4 bullets per role. Do NOT fabricate metrics, employers, or dates.
+- Return a JSON array only: [{{"role_index": 0, "bullets": ["...", "..."]}}]
+
+Experiences:
+{chr(10).join(exp_input_parts)}
+"""
+        try:
+            response = await llm.ainvoke(prompt)
+            content = getattr(response, "content", response)
+            if isinstance(content, list):
+                content = "".join(
+                    p.get("text", "") if isinstance(p, dict) else str(p) for p in content
+                )
+            m = re.search(r"\[[\s\S]*\]", str(content))
+            if not m:
+                return experiences
+            rewrites = json.loads(m.group(0))
+            result = list(experiences)
+            for item in rewrites:
+                idx = int(item.get("role_index", -1))
+                bullets = item.get("bullets") or []
+                if 0 <= idx < len(result) and bullets:
+                    result[idx] = {**result[idx], "description": [str(b).strip() for b in bullets if str(b).strip()]}
+            return result
+        except Exception as exc:
+            logger.warning("BULLET_REWRITE_FAILED: %s — using originals", exc)
+            return experiences
+
     def _format_date_range(self, item: Dict[str, Any]) -> str:
         start = str(item.get("startYear") or item.get("start") or "").strip()
         end = str(item.get("endYear") or item.get("end") or "").strip()
@@ -457,10 +521,13 @@ Job context:
                 part for part in [str(item.get("city") or "").strip(), str(item.get("country") or "").strip()] if part
             )
             date_range = html.escape(self._format_date_range(item))
-            description = str(item.get("description") or "").strip()
-            description_lines = [line.strip(" -•") for line in re.split(r"[\n•]+", description) if line.strip()]
+            description_raw = item.get("description") or ""
+            if isinstance(description_raw, list):
+                description_lines = [str(line).strip(" -•") for line in description_raw if str(line).strip()]
+            else:
+                description_lines = [line.strip(" -•") for line in re.split(r"[\n•]+", str(description_raw)) if line.strip()]
             bullets = "".join(
-                f"<li>{html.escape(line)}</li>" for line in description_lines[:4]
+                f"<li>{html.escape(line)}</li>" for line in description_lines[:5]
             )
             blocks.append(
                 f"""
@@ -509,13 +576,23 @@ Job context:
         return "".join(rows) or "<p class=\"muted\">No education details available.</p>"
 
     def _skills_html(self, highlighted_skills: list[str], all_skills: list[str]) -> str:
-        ordered = highlighted_skills + [skill for skill in all_skills if skill not in highlighted_skills]
-        if not ordered:
+        if not highlighted_skills and not all_skills:
             return "<p class=\"muted\">No skills available.</p>"
-        return "".join(
-            f'<span class="chip{" chip-highlighted" if skill in highlighted_skills else ""}">{html.escape(skill)}</span>'
-            for skill in ordered[:24]
+        supporting = [s for s in all_skills if s not in highlighted_skills][:12]
+        core_chips = "".join(
+            f'<span class="chip chip-highlighted">{html.escape(s)}</span>'
+            for s in highlighted_skills[:12]
         )
+        supporting_chips = "".join(
+            f'<span class="chip">{html.escape(s)}</span>'
+            for s in supporting
+        )
+        sections: list[str] = []
+        if core_chips:
+            sections.append(f'<p class="skills-label">Core Skills</p><div class="chips">{core_chips}</div>')
+        if supporting_chips:
+            sections.append(f'<p class="skills-label">Supporting Skills</p><div class="chips">{supporting_chips}</div>')
+        return "".join(sections) or "<p class=\"muted\">No skills available.</p>"
 
     def _render_html(
         self,
@@ -617,6 +694,14 @@ Job context:
       li {{
         margin-bottom: 6px;
       }}
+      .skills-label {{
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        margin: 12px 0 6px;
+      }}
     </style>
   </head>
   <body>
@@ -673,6 +758,7 @@ Job context:
 
         highlighted_skills, missing_skills = self._skill_overlap(ctx.profile, ctx.job)
         ranked_experience = self._rank_experience(ctx.profile, ctx.job)
+        ranked_experience = await self._rewrite_bullets(ranked_experience, ctx.job)
         job_targets = self._job_skill_targets(ctx.job)
         summary = await self._generate_summary(
             profile=ctx.profile,
