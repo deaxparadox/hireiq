@@ -489,6 +489,7 @@ async def rank_and_filter(
             jobs_by_class=jobs_by_class,
         )
         tiered["_total_open_jobs"] = len(company_jobs)
+        tiered["open_job_count"] = len(company_jobs)
         tiered_results.append(tiered)
 
     # Unverified (LLM) companies → Tier C
