@@ -338,27 +338,27 @@ class TailoredResumeService:
             else "None extracted — use role titles and skills only."
         )
 
-        prompt = f"""Write a concise tailored resume summary in 2-3 sentences.
+        prompt = f"""Write a concise resume summary in 2-3 sentences for the candidate below.
 
 Example of good output:
 "Senior ML Engineer with 6 years building production NLP systems, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization at XSPACES. Bringing this background to the MLOps Lead role to scale model deployment infrastructure."
 
-Rules:
+CRITICAL RULES — read carefully:
+- The summary MUST reflect the candidate's ACTUAL experience and domain. Do NOT invent a new career identity.
+- The target job is used for POSITIONING only — highlight strengths relevant to the job, but never claim the candidate works in a different field than their CV shows.
+- If the candidate is an AI Engineer, write them as an AI Engineer. Do not rewrite them as a Mechanical Engineer just because the job is in that field.
 - Do not fabricate skills, employers, metrics, or degrees.
-- Frame the candidate for this specific role and company.
-- If specific achievements are provided, reference at least one metric or outcome.
-- Keep it plain text only. No bullets, no markdown.
+- Reference at least one real metric or achievement if provided.
+- Plain text only. No bullets, no markdown. Max 3 sentences.
 
-Candidate context:
+Candidate (this is who they actually are — do not change their identity):
 - Current role: {profile.get('current_role') or ''}
-- Target role: {profile.get('target_role') or ''}
-- Persona: {self._persona_pitch(profile)}
-- Top matching skills: {', '.join(highlighted_skills[:6])}
 - Relevant experience: {', '.join(top_roles)}
+- Top matching skills: {', '.join(highlighted_skills[:6])}
 - Specific achievements:
 {achievements_text}
 
-Job context:
+Target job (use for positioning only — do not replace the candidate's background with this):
 - Job title: {job.get('title') or ''}
 - Company: {company.get('name') or ''}
 - Key requirements: {str(job.get('requirements') or '')[:400]}
@@ -606,6 +606,51 @@ Experiences:
             sections.append(f'<p class="skills-label">Additional Skills</p><div class="chips">{supporting_chips}</div>')
         return "".join(sections) or "<p class=\"muted\">No skills available.</p>"
 
+    _PLACEHOLDER_RE = re.compile(r'\[(?:PHONE|EMAIL|LOCATION|CANDIDATE|URL|NAME)[^\]]*\]', re.IGNORECASE)
+
+    def _validate_before_render(
+        self,
+        *,
+        profile: Dict[str, Any],
+        ranked_experience: list[Dict[str, Any]],
+        summary: str,
+    ) -> None:
+        """Log warnings for data quality issues. Never raises — rendering always proceeds."""
+        user_hint = str(profile.get("user_id") or "unknown")
+
+        # Check summary for placeholders
+        if self._PLACEHOLDER_RE.search(summary):
+            logger.warning("RENDER_VALIDATION user=%s: placeholder in summary", user_hint)
+
+        for i, exp in enumerate(ranked_experience):
+            company = str(exp.get("company") or "")
+            role = str(exp.get("role") or "")
+
+            # Check for placeholders in any field
+            for field, value in exp.items():
+                if isinstance(value, str) and self._PLACEHOLDER_RE.search(value):
+                    logger.warning(
+                        "RENDER_VALIDATION user=%s: placeholder in experience[%d].%s",
+                        user_hint, i, field,
+                    )
+
+            # Check for blob descriptions (single string over 300 chars)
+            desc = exp.get("description") or ""
+            if isinstance(desc, str) and len(desc) > 300:
+                logger.warning(
+                    "RENDER_VALIDATION user=%s: experience[%d] '%s @ %s' has blob description (%d chars) — should be bullets",
+                    user_hint, i, role, company, len(desc),
+                )
+
+            # Check for missing dates
+            start = str(exp.get("startYear") or "").strip()
+            end = str(exp.get("endYear") or "").strip()
+            if not start and not end:
+                logger.warning(
+                    "RENDER_VALIDATION user=%s: experience[%d] '%s @ %s' has no dates",
+                    user_hint, i, role, company,
+                )
+
     def _render_html(
         self,
         *,
@@ -780,6 +825,11 @@ Experiences:
             job=ctx.job,
             highlighted_skills=highlighted_skills,
             ranked_experience=ranked_experience,
+        )
+        self._validate_before_render(
+            profile=ctx.profile,
+            ranked_experience=ranked_experience,
+            summary=summary,
         )
         html_resume = self._render_html(
             profile=ctx.profile,
