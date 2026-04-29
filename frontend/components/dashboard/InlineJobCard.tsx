@@ -1,8 +1,8 @@
 // frontend/components/dashboard/InlineJobCard.tsx
 // Individual job card displayed inline under a company with dual CTAs
 
-import React, { useState } from 'react';
-import { MapPin, ExternalLink, ChevronDown, ChevronUp, Briefcase, Users } from 'lucide-react';
+import React from 'react';
+import { MapPin, ExternalLink, Briefcase, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export interface InlineJob {
@@ -46,10 +46,6 @@ export default function InlineJobCard({
   onTrackProgress,
   onFollowUpHelp,
 }: InlineJobCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-
-  const hasDetails = job.description || (job.categories && job.categories.length > 0) || job.relevance_reason;
-
   // Story 5: prefer structured location_data over legacy location text.
   const displayLocation = (() => {
     const first = job.location_data?.[0];
@@ -139,60 +135,14 @@ export default function InlineJobCard({
         </div>
       )}
  
-      {/* Expandable Details */}
-      {hasDetails && (
-        <div className="ml-8 mt-1.5">
-          <Button
-            variant="outline"
-            onClick={() => setIsExpanded(!isExpanded)}
-            className={`relative flex h-auto items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[8px] font-medium text-primary shadow-sm hover:bg-card hover:text-primary hover:shadow [&_svg]:size-auto ${
-              isExpanded ? 'border-[0.75px] border-primary/30' : 'border-[0.75px] border-border'
-            }`}
-          >
-            {isExpanded ? (
-              <>
-                <ChevronUp className="h-3 w-3 text-primary  text-sm" />
-                <span>Collapse info</span>
-              </>
-            ) : (
-              <>
-                <ChevronDown className="h-3 w-3 text-primary text-sm" />
-                <span>Why it matches</span>
-              </>
-            )}
-          </Button>
- 
-          {isExpanded && (
-            <div className="mt-2 space-y-2.5 text-[12px] text-secondary-foreground bg-muted/80 border border-border-light p-2.5 rounded-xl">
-              {job.relevance_reason && (
-                <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1 h-1 rounded-full bg-primary opacity-40" />
-                  <p className="leading-relaxed">
-                    <span className="font-bold text-foreground">Match Reason: </span>
-                    {job.relevance_reason}
-                  </p>
-                </div>
-              )}
-              {job.description && (
-                <div className="flex gap-2 text-muted-foreground">
-                  <div className="mt-1 flex-shrink-0 w-1 h-1 rounded-full bg-border" />
-                  <p className="line-clamp-3 leading-relaxed">
-                    {job.description}
-                  </p>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
- 
       {/* CTAs */}
-      <div className="mt-4 ml-8 flex items-center gap-2">
+      <div className="mt-4 ml-4 flex items-center gap-4">
         {isApplied ? (
           <Button
             variant="outline"
+            size="sm"
             onClick={() => onApplyTrack(job)}
-            className="flex-1 text-[12px] bg-emerald-50 border-emerald-200 text-emerald-700 px-3 py-2 rounded-lg hover:bg-emerald-100 font-bold shadow-sm h-auto"
+            className="flex-1 bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 font-semibold"
           >
             Track
           </Button>
@@ -200,17 +150,20 @@ export default function InlineJobCard({
           <>
             <Button
               variant="outline"
+              size="sm"
               onClick={() => onConnectFirst(job)}
-              className="flex-1 gap-1 text-[11px] bg-card border-border text-secondary-foreground px-3 py-1.5 rounded-xl hover:bg-muted font-semibold shadow-sm h-auto [&_svg]:size-auto"
+              className="flex-1 gap-1.5 font-semibold"
             >
-              <Users className="w-2 h-2 opacity-85 shrink-0" strokeWidth={1.4} />
+              <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
               Connect First
             </Button>
             <Button
+              variant="default"
+              size="sm"
               onClick={() => onApplyTrack(job)}
-              className="flex-1 gap-1 text-[11px] bg-primary text-white px-3 py-1.5 rounded-xl hover:opacity-90 font-semibold shadow-md h-auto [&_svg]:size-auto"
+              className="flex-1 gap-1.5 font-semibold"
             >
-              <Briefcase className="w-2 h-2 opacity-90 shrink-0" strokeWidth={1.4} />
+              <Briefcase className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
               Apply & Track
             </Button>
           </>
