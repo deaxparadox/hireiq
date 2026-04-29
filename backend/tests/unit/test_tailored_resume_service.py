@@ -2,6 +2,206 @@ import pytest
 
 from services.engage.tailored_resume_service import TailoredResumeService, _resume_cache
 
+# ---------------------------------------------------------------------------
+# CV quality fixes (Sprint: fix+improve CV parser data quality)
+# ---------------------------------------------------------------------------
+
+
+class TestFormatDateRange:
+    """_format_date_range must strip [PHONE] placeholders from startYear/endYear."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def test_phone_in_start_year_removed(self):
+        result = self.svc._format_date_range({"startYear": "[PHONE]", "endYear": "Present"})
+        assert "[PHONE]" not in result
+        assert result == "Present"
+
+    def test_phone_in_end_year_removed(self):
+        result = self.svc._format_date_range({"startYear": "2019", "endYear": "[PHONE]"})
+        assert "[PHONE]" not in result
+        assert result == "2019"
+
+    def test_both_phone_returns_empty(self):
+        result = self.svc._format_date_range({"startYear": "[PHONE]", "endYear": "[PHONE]"})
+        assert result == ""
+
+    def test_valid_year_range_unchanged(self):
+        result = self.svc._format_date_range({"startYear": "2018", "endYear": "2023"})
+        assert result == "2018 - 2023"
+
+    def test_present_preserved(self):
+        result = self.svc._format_date_range({"startYear": "2021", "endYear": "Present"})
+        assert result == "2021 - Present"
+
+    def test_other_placeholder_removed(self):
+        result = self.svc._format_date_range({"startYear": "[EMAIL]", "endYear": "2022"})
+        assert "[EMAIL]" not in result
+        assert result == "2022"
+
+    def test_missing_years_return_empty(self):
+        result = self.svc._format_date_range({})
+        assert result == ""
+
+
+class TestSkillsHtml:
+    """_skills_html must produce Core Skills / Supporting Skills labeled sections."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def test_core_skills_section_present(self):
+        html = self.svc._skills_html(["Python", "FastAPI"], ["Python", "FastAPI", "SQL"])
+        assert "Core Skills" in html
+
+    def test_supporting_skills_section_present(self):
+        html = self.svc._skills_html(["Python"], ["Python", "SQL", "Docker"])
+        assert "Supporting Skills" in html
+
+    def test_highlighted_skills_get_chip_highlighted_class(self):
+        html = self.svc._skills_html(["Python"], ["Python", "SQL"])
+        assert 'chip-highlighted' in html
+
+    def test_supporting_skills_not_in_core_section(self):
+        html = self.svc._skills_html(["Python"], ["Python", "SQL"])
+        # SQL is supporting — it should appear after the supporting label
+        core_pos = html.find("Core Skills")
+        supporting_pos = html.find("Supporting Skills")
+        sql_pos = html.find("SQL")
+        assert core_pos < supporting_pos < sql_pos
+
+    def test_no_double_chips_wrapper(self):
+        html = self.svc._skills_html(["Python"], ["Python", "SQL"])
+        # Should not wrap everything in an extra <div class="chips">
+        assert html.strip().startswith('<p class="skills-label">')
+
+    def test_empty_skills_returns_fallback(self):
+        html = self.svc._skills_html([], [])
+        assert "No skills available" in html
+
+    def test_all_highlighted_no_supporting_section(self):
+        html = self.svc._skills_html(["Python", "SQL"], ["Python", "SQL"])
+        assert "Core Skills" in html
+        assert "Supporting Skills" not in html
+
+
+class TestExperienceHtml:
+    """_experience_html must render list descriptions as bullets and strip [PHONE] from dates."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def _single_exp(self, **kwargs):
+        base = {
+            "company": "Acme Corp",
+            "role": "Engineer",
+            "startYear": "2020",
+            "endYear": "Present",
+            "description": ["Built APIs", "Reduced latency by 40%"],
+        }
+        base.update(kwargs)
+        return [base]
+
+    def test_list_description_renders_as_multiple_bullets(self):
+        html = self.svc._experience_html(self._single_exp(
+            description=["Led migration to AWS", "Reduced costs by 30%", "Managed team of 5"]
+        ))
+        assert html.count("<li>") == 3
+
+    def test_string_description_renders_as_bullet(self):
+        html = self.svc._experience_html(self._single_exp(description="Built APIs and reduced latency"))
+        assert "<li>" in html
+
+    def test_phone_in_start_year_not_in_output(self):
+        html = self.svc._experience_html(self._single_exp(startYear="[PHONE]"))
+        assert "[PHONE]" not in html
+
+    def test_phone_in_end_year_not_in_output(self):
+        html = self.svc._experience_html(self._single_exp(endYear="[PHONE]"))
+        assert "[PHONE]" not in html
+
+    def test_both_valid_years_appear_in_output(self):
+        html = self.svc._experience_html(self._single_exp(startYear="2019", endYear="2022"))
+        assert "2019" in html
+        assert "2022" in html
+
+    def test_empty_description_renders_no_bullets(self):
+        html = self.svc._experience_html(self._single_exp(description=[]))
+        assert "<li>" not in html
+
+
+class TestRankExperience:
+    """_rank_experience must apply 1.5x recency weighting to current roles."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def _profile(self, experiences):
+        return {"resume_work_experience": experiences}
+
+    def _job(self, title="Python Engineer", requirements="Python engineering"):
+        return {"title": title, "description": requirements, "requirements": requirements}
+
+    def test_current_role_ranked_above_older_equal_relevance(self):
+        # Both roles have identical text — current one must win via 1.5x
+        profile = self._profile([
+            {"company": "Old Co", "role": "Python Engineer", "endYear": "2015",
+             "description": ["Python engineering work"]},
+            {"company": "New Co", "role": "Python Engineer", "endYear": "Present",
+             "description": ["Python engineering work"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["company"] == "New Co"
+
+    def test_weighted_score_is_15x_overlap_for_present(self):
+        profile = self._profile([
+            {"company": "Co", "role": "Python Engineer", "endYear": "Present",
+             "description": ["Python engineering"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["_weighted_score"] == ranked[0]["_overlap_score"] * 1.5
+
+    def test_non_current_role_weighted_score_equals_overlap(self):
+        profile = self._profile([
+            {"company": "Co", "role": "Python Engineer", "endYear": "2020",
+             "description": ["Python engineering"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["_weighted_score"] == float(ranked[0]["_overlap_score"])
+
+    def test_current_keyword_treated_as_present(self):
+        profile = self._profile([
+            {"company": "Old Co", "role": "Python Engineer", "endYear": "2010",
+             "description": ["Python engineering"]},
+            {"company": "New Co", "role": "Python Engineer", "endYear": "Current",
+             "description": ["Python engineering"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["company"] == "New Co"
+
+    def test_empty_end_year_treated_as_current(self):
+        profile = self._profile([
+            {"company": "Old Co", "role": "Python Engineer", "endYear": "2010",
+             "description": ["Python engineering"]},
+            {"company": "New Co", "role": "Python Engineer", "endYear": "",
+             "description": ["Python engineering"]},
+        ])
+        ranked = self.svc._rank_experience(profile, self._job())
+        assert ranked[0]["company"] == "New Co"
+
+    def test_highly_relevant_old_role_beats_less_relevant_current(self):
+        # Old role has 3 keyword hits; current role has 1 — old should win despite 1.5x
+        profile = self._profile([
+            {"company": "Old Co", "role": "Python Engineer Developer", "endYear": "2010",
+             "description": ["Python engineer developer work done"]},
+            {"company": "New Co", "role": "Designer", "endYear": "Present",
+             "description": ["Creative design work"]},
+        ])
+        job = self._job(title="Python Engineer Developer", requirements="Python engineer developer")
+        ranked = self.svc._rank_experience(profile, job)
+        assert ranked[0]["company"] == "Old Co"
+
 
 def test_skill_overlap_identifies_highlighted_and_missing_skills():
     service = TailoredResumeService()
@@ -139,7 +339,8 @@ async def test_generate_tailored_resume_uses_cache_for_same_cv(monkeypatch):
     assert second["from_cache"] is True
     assert second["match_score"] >= 28
     assert "Tailored backend engineer summary." in second["rendered_html"]
-    assert call_count["llm"] == 1
+    # 2 LLM calls on first generation: summary + _rewrite_bullets; 0 on cache hit
+    assert call_count["llm"] == 2
 
 
 @pytest.mark.asyncio
