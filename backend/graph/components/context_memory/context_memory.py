@@ -17,7 +17,6 @@ CONTEXT-AWARE CHATBOT REQUIREMENTS:
 from graph.state import ConversationState, ConversationPhase
 from core.metrics import track_node_execution
 from middleware.error_handler import get_error_handler
-from utils.state_validation import validate_state
 from core.search_context import SearchContext, set_search_context, get_search_context
 from typing import Dict, Any, List
 import logging
@@ -113,11 +112,6 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
     memory_start_time = datetime.now()
     
     try:
-        # Validate state before context updates
-        is_valid_before, issues_before = validate_state(state, "context_memory_before", thread_id)
-        if not is_valid_before:
-            logger.warning(f"[{thread_id}] State validation issues before context memory: {issues_before}")
-        
         # Initialize context if needed
         if not state.get("conversation_context"):
             state["conversation_context"] = _initialize_conversation_context()
@@ -186,13 +180,6 @@ async def update_context_memory(state: ConversationState) -> ConversationState:
         
         # Log memory update completion
         _log_memory_completion(context, profile, memory_stats, thread_id)
-        
-        # Validate state after context updates
-        is_valid_after, issues_after = validate_state(state, "context_memory_after", thread_id)
-        if not is_valid_after:
-            logger.error(f"[{thread_id}] CRITICAL: State corruption detected after context memory updates!")
-            for issue in issues_after:
-                logger.error(f"[{thread_id}] State corruption issue: {issue}")
         
         return state
         

@@ -7,24 +7,19 @@ Modified: Removed auto-sync, added profile suggestion approval endpoint
 import importlib
 
 # Legacy: force reload to avoid circular import issues with graph/services.
-# Can be removed once circular dependencies are resolved (client feedback: document only, do not remove if it breaks).
-# Legacy: force reload to avoid circular import issues with graph/services.
-# Can be removed once circular dependencies are resolved (client feedback: document only, do not remove if it breaks).
 try:
-    import graph.components.search.search_engine as search_legacy
     import graph.components.hybrid_routing.hybrid_routing as hybrid_routing_module
     import graph.components.search.post_context as post_context_module
     import services.search.job_matching_service as job_matching_module
     import services.tiering.company_tiering_service as tiering_module
     import graph.workflow.graph
     print("🔄 FORCING MODULE RELOADS")
-    importlib.reload(search_legacy)
     importlib.reload(hybrid_routing_module)
     importlib.reload(post_context_module)
     importlib.reload(job_matching_module)
     importlib.reload(tiering_module)
     importlib.reload(graph.workflow.graph)
-    print("✅ Modules reloaded: search.legacy, hybrid_routing, post_context, job_matching, tiering, workflow.graph")
+    print("✅ Modules reloaded: hybrid_routing, post_context, job_matching, tiering, workflow.graph")
 except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
     # TD1-2: Avoid blind exception handling; reload failures are expected during dev/circular-import edge cases.
     print(f"⚠️ Module reload issue: {e}")

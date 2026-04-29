@@ -16,7 +16,6 @@ from services.resume_parser import (
     extract_text_from_pdf,
     parse_resume_with_gemini,
 )
-from services.resume_refresh import schedule_match_warm
 from utils.cv_pii import detect_pii, extract_contact_pii, redact_pii
 from utils.db_auth import apply_resume_merge_and_save, is_database_available, get_user_profile
 
@@ -132,7 +131,6 @@ async def apply_resume_merge(request: Request, body: ApplyResumeMergeBody):
     if not ok:
         raise HTTPException(status_code=500, detail="Failed to save profile")
 
-    schedule_match_warm(user.id)
     return {"success": True}
 
 

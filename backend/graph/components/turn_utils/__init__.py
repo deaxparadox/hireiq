@@ -1,10 +1,9 @@
 # graph/nodes/turn_utils/__init__.py
 """
-SHIM: This module re-exports from services/turn_classification_service.py
-Implementation moved from: backend/domains/conversation/turn_classification.py
+Re-exports from turn_utils.py (canonical implementation).
 """
 
-from services.conversation.turn_classification_service import (
+from graph.components.turn_utils.turn_utils import (
     # Configuration constants
     USE_TURN_LLM_FALLBACK,
     MAX_LLM_CALLS_PER_TURN,

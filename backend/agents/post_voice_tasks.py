@@ -59,9 +59,7 @@ async def _persist_persona_summary(user_id: str, persona_payload: Dict[str, Any]
 
 
 async def _generate_lmr(user_id: str, profile: Dict[str, Any]):
-    from services.intelligence.labor_market_research_service import generate_and_persist_lmr
-
-    return await generate_and_persist_lmr(user_id, profile)
+    logger.info("POST_VOICE_TASKS: LMR generation skipped (service removed) user=%s", user_id[:8])
 
 
 def _model_to_dict(model: Any) -> Dict[str, Any]:
