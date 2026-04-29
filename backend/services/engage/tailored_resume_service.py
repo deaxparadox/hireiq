@@ -518,14 +518,21 @@ Experiences:
         start = _safe_year(item.get("startYear") or item.get("start"))
         end = _safe_year(item.get("endYear") or item.get("end"))
         if start and end:
-            return f"{start} - {end}"
-        return start or end
+            return f"{start} – {end}"
+        if start:
+            return start
+        # End-only: a real year alone is meaningful; "Present" alone is not
+        if end and end.lower() not in ("present", "current"):
+            return end
+        return ""
 
     def _experience_html(self, ranked_experience: list[Dict[str, Any]]) -> str:
         blocks: list[str] = []
         for item in ranked_experience:
             title = html.escape(str(item.get("role") or item.get("title") or "Experience"))
-            company = html.escape(str(item.get("company") or ""))
+            raw_company = str(item.get("company") or "")
+            # title-case ALL-CAPS company names (e.g. "XSPACES" → "Xspaces")
+            company = html.escape(raw_company.title() if raw_company.isupper() else raw_company)
             location = ", ".join(
                 part for part in [str(item.get("city") or "").strip(), str(item.get("country") or "").strip()] if part
             )
@@ -538,17 +545,15 @@ Experiences:
             bullets = "".join(
                 f"<li>{html.escape(line)}</li>" for line in description_lines[:5]
             )
+            meta_line = " · ".join(part for part in [company, html.escape(location)] if part)
             blocks.append(
                 f"""
                 <section class="resume-item">
                   <div class="row">
-                    <div>
-                      <h3>{title}</h3>
-                      <p class="meta">{company}</p>
-                    </div>
-                    <div class="meta right">{date_range}</div>
+                    <h3>{title}</h3>
+                    {f'<span class="meta">{date_range}</span>' if date_range else ''}
                   </div>
-                  {f'<p class="meta">{html.escape(location)}</p>' if location else ''}
+                  {f'<p class="meta">{meta_line}</p>' if meta_line else ''}
                   {f'<ul>{bullets}</ul>' if bullets else ''}
                 </section>
                 """
@@ -565,9 +570,7 @@ Experiences:
             degree = html.escape(str(item.get("degree") or "Education"))
             major = html.escape(str(item.get("major") or ""))
             school = html.escape(str(item.get("school") or ""))
-            date_range = html.escape(
-                " - ".join(part for part in [str(item.get("startYear") or "").strip(), str(item.get("endYear") or "").strip()] if part)
-            )
+            date_range = html.escape(self._format_date_range(item))
             subtitle = " · ".join(part for part in [major, school] if part)
             rows.append(
                 f"""
@@ -600,7 +603,7 @@ Experiences:
         if core_chips:
             sections.append(f'<p class="skills-label">Core Skills</p><div class="chips">{core_chips}</div>')
         if supporting_chips:
-            sections.append(f'<p class="skills-label">Supporting Skills</p><div class="chips">{supporting_chips}</div>')
+            sections.append(f'<p class="skills-label">Additional Skills</p><div class="chips">{supporting_chips}</div>')
         return "".join(sections) or "<p class=\"muted\">No skills available.</p>"
 
     def _render_html(
@@ -614,10 +617,8 @@ Experiences:
         ranked_experience: list[Dict[str, Any]],
     ) -> str:
         full_name = html.escape(str(profile.get("resume_full_name") or "Candidate"))
-        current_role = html.escape(str(job.get("title") or profile.get("current_role") or "Target Role"))
+        current_role = html.escape(str(profile.get("current_role") or job.get("title") or ""))
         all_skills = self._normalize_skill_list(profile.get("resume_skills") or [])
-        language = html.escape(str(profile.get("working_language_pref") or ""))
-        company_name = html.escape(str(company.get("name") or ""))
         return f"""<!DOCTYPE html>
 <html>
   <head>
@@ -668,10 +669,9 @@ Experiences:
         text-align: right;
       }}
       .summary {{
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 18px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #1e293b;
       }}
       .chips {{
         display: flex;
@@ -703,6 +703,11 @@ Experiences:
       li {{
         margin-bottom: 6px;
       }}
+      .role {{
+        font-size: 15px;
+        color: #475569;
+        margin: 4px 0 0;
+      }}
       .skills-label {{
         font-size: 11px;
         font-weight: 600;
@@ -711,17 +716,17 @@ Experiences:
         color: #94a3b8;
         margin: 12px 0 6px;
       }}
+      @media print {{
+        @page {{ margin: 15mm; }}
+        body {{ padding: 0; }}
+      }}
     </style>
   </head>
   <body>
     <div class="page">
       <header class="header">
         <h1>{full_name}</h1>
-        <div class="row">
-          <p>{current_role}</p>
-          <p class="meta right">{company_name}</p>
-        </div>
-        {f'<p class="meta">{language}</p>' if language else ''}
+        {f'<p class="role">{current_role}</p>' if current_role else ''}
       </header>
 
       <section>

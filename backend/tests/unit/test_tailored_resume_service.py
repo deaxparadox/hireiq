@@ -14,9 +14,10 @@ class TestFormatDateRange:
         self.svc = TailoredResumeService()
 
     def test_phone_in_start_year_removed(self):
+        # [PHONE] stripped; "Present" alone with no start year is omitted (meaningless without context)
         result = self.svc._format_date_range({"startYear": "[PHONE]", "endYear": "Present"})
         assert "[PHONE]" not in result
-        assert result == "Present"
+        assert result == ""
 
     def test_phone_in_end_year_removed(self):
         result = self.svc._format_date_range({"startYear": "2019", "endYear": "[PHONE]"})
@@ -29,16 +30,22 @@ class TestFormatDateRange:
 
     def test_valid_year_range_unchanged(self):
         result = self.svc._format_date_range({"startYear": "2018", "endYear": "2023"})
-        assert result == "2018 - 2023"
+        assert result == "2018 – 2023"
 
     def test_present_preserved(self):
         result = self.svc._format_date_range({"startYear": "2021", "endYear": "Present"})
-        assert result == "2021 - Present"
+        assert result == "2021 – Present"
 
     def test_other_placeholder_removed(self):
+        # [EMAIL] in startYear stripped; endYear 2022 is a real year so shown alone
         result = self.svc._format_date_range({"startYear": "[EMAIL]", "endYear": "2022"})
         assert "[EMAIL]" not in result
         assert result == "2022"
+
+    def test_present_only_without_start_returns_empty(self):
+        # "Present" alone with no start year is meaningless — omit
+        result = self.svc._format_date_range({"startYear": "[PHONE]", "endYear": "Present"})
+        assert result == ""
 
     def test_missing_years_return_empty(self):
         result = self.svc._format_date_range({})
@@ -46,7 +53,7 @@ class TestFormatDateRange:
 
 
 class TestSkillsHtml:
-    """_skills_html must produce Core Skills / Supporting Skills labeled sections."""
+    """_skills_html must produce Core Skills / Additional Skills labeled sections."""
 
     def setup_method(self):
         self.svc = TailoredResumeService()
@@ -57,7 +64,7 @@ class TestSkillsHtml:
 
     def test_supporting_skills_section_present(self):
         html = self.svc._skills_html(["Python"], ["Python", "SQL", "Docker"])
-        assert "Supporting Skills" in html
+        assert "Additional Skills" in html
 
     def test_highlighted_skills_get_chip_highlighted_class(self):
         html = self.svc._skills_html(["Python"], ["Python", "SQL"])
@@ -67,7 +74,7 @@ class TestSkillsHtml:
         html = self.svc._skills_html(["Python"], ["Python", "SQL"])
         # SQL is supporting — it should appear after the supporting label
         core_pos = html.find("Core Skills")
-        supporting_pos = html.find("Supporting Skills")
+        supporting_pos = html.find("Additional Skills")
         sql_pos = html.find("SQL")
         assert core_pos < supporting_pos < sql_pos
 
@@ -83,7 +90,7 @@ class TestSkillsHtml:
     def test_all_highlighted_no_supporting_section(self):
         html = self.svc._skills_html(["Python", "SQL"], ["Python", "SQL"])
         assert "Core Skills" in html
-        assert "Supporting Skills" not in html
+        assert "Additional Skills" not in html
 
 
 class TestExperienceHtml:

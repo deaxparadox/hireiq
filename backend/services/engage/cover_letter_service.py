@@ -251,7 +251,7 @@ Example of good output (professional tone):
 }}
 
 RULES:
-- Total length across all sections: 200-300 words.
+- Total length across all sections: 220-300 words.
 - Opening: mention the company and role specifically. Do NOT open with "I am writing to apply".
 - Value proposition: connect ONE job requirement to ONE aspect of the candidate's background. Specific, not generic.
 - Achievements: quote a real metric or outcome. If no metric, describe scope (team size, system scale, timeframe).
