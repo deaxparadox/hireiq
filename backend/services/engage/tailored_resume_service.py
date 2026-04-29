@@ -506,8 +506,17 @@ Experiences:
             return experiences
 
     def _format_date_range(self, item: Dict[str, Any]) -> str:
-        start = str(item.get("startYear") or item.get("start") or "").strip()
-        end = str(item.get("endYear") or item.get("end") or "").strip()
+        _placeholder = re.compile(r'^\[.*\]$')
+        _year = re.compile(r'^(19|20)\d{2}$|^[Pp]resent$|^[Cc]urrent$')
+
+        def _safe_year(val: Any) -> str:
+            v = str(val or "").strip()
+            if not v or _placeholder.match(v) or not _year.match(v):
+                return ""
+            return v
+
+        start = _safe_year(item.get("startYear") or item.get("start"))
+        end = _safe_year(item.get("endYear") or item.get("end"))
         if start and end:
             return f"{start} - {end}"
         return start or end
@@ -727,7 +736,7 @@ Experiences:
 
       <section>
         <h2>Skills</h2>
-        <div class="chips">{self._skills_html(highlighted_skills, all_skills)}</div>
+        {self._skills_html(highlighted_skills, all_skills)}
       </section>
 
       <section>
