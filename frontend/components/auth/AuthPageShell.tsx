@@ -5,11 +5,12 @@ import Link from 'next/link';
 
 interface AuthPageShellProps {
   children: React.ReactNode;
+  variant?: 'default' | 'signup';
 }
 
-export default function AuthPageShell({ children }: AuthPageShellProps) {
+export default function AuthPageShell({ children, variant }: AuthPageShellProps) {
   return (
-    <div className="auth-bg min-h-screen w-full flex flex-col">
+    <div className={`auth-bg min-h-screen w-full flex flex-col${variant === 'signup' ? ' auth-signup' : ''}`}>
       <header className="landing-header">
         <div className="landing-header-inner">
           <Link href="/" className="landing-logo" aria-label="Trajectry">

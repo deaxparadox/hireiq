@@ -91,7 +91,7 @@ function SignupContent() {
   const canSubmit = email && password && confirmPassword && passwordsMatch && passwordAcceptable && !isSubmitting;
 
   return (
-    <AuthPageShell>
+    <AuthPageShell variant="signup">
         {successMessage ? (
           <div className="w-full max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="w-full rounded-[32px] p-6 md:p-12">
@@ -187,9 +187,9 @@ function SignupContent() {
           {!showEmailForm && !successMessage && (
             <div className="auth-info-box mb-8 flex items-start gap-3">
               <div className="mt-0.5 p-1.5 rounded-lg bg-card shadow-sm border border-auth-info-border">
-                 <LockIcon size={16} className="text-primary" />
+                 <LockIcon size={16} className="text-rose-600" />
               </div>
-              <p className="text-[13px] leading-relaxed text-auth-heading">
+              <p className="text-[13px] leading-relaxed text-rose-700">
                 <span className="font-bold">100% confidential.</span> Find companies, roles with the best odds and connect directly with hiring teams
               </p>
             </div>
@@ -200,7 +200,7 @@ function SignupContent() {
               {/* Steps */}
               <div className="mx-auto mb-10 flex w-full max-w-[340px] flex-col gap-6">
                 <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                     1
                   </div>
                   <p className="text-[14px] font-medium leading-snug text-auth-body">
@@ -208,11 +208,11 @@ function SignupContent() {
                   </p>
                   <span
                     aria-hidden
-                    className="absolute left-5 top-[40px] h-12 w-px -translate-x-1/2 bg-[#F3E5DB]"
+                    className="absolute left-5 top-[40px] h-12 w-px -translate-x-1/2 bg-border"
                   />
                 </div>
                 <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                     2
                   </div>
                   <p className="text-[14px] font-medium leading-snug text-auth-body">
@@ -220,11 +220,11 @@ function SignupContent() {
                   </p>
                   <span
                     aria-hidden
-                    className="absolute left-5 top-[40px] h-6 w-px -translate-x-1/2 bg-[#F3E5DB]"
+                    className="absolute left-5 top-[40px] h-6 w-px -translate-x-1/2 bg-border"
                   />
                 </div>
                 <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                     3
                   </div>
                   <p className="text-[14px] font-medium leading-snug text-auth-body">
