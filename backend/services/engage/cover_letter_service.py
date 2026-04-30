@@ -18,6 +18,10 @@ SECTION_KEYS = ("opening", "value_proposition", "achievements", "closing")
 TONE_VALUES = {"professional", "conversational", "formal"}
 
 
+def _title_case_company(name: str) -> str:
+    return name.title() if name.isupper() else name
+
+
 @dataclass
 class CoverLetterContext:
     profile: Dict[str, Any]
@@ -133,7 +137,7 @@ class CoverLetterService:
                 if not isinstance(item, dict):
                     continue
                 role = item.get("role") or item.get("title") or ""
-                company = item.get("company") or ""
+                company = _title_case_company(str(item.get("company") or ""))
                 highlights = item.get("highlights") or item.get("achievements") or []
                 if isinstance(highlights, list):
                     highlight_text = "; ".join(str(h) for h in highlights[:2])
@@ -172,7 +176,7 @@ class CoverLetterService:
             for item in work_experience[:4]:
                 if isinstance(item, dict):
                     role = item.get("role") or item.get("title") or ""
-                    co = item.get("company") or ""
+                    co = _title_case_company(str(item.get("company") or ""))
                     if role:
                         role_list.append(f"{role} at {co}")
 
