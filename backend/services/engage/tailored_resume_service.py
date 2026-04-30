@@ -27,6 +27,12 @@ _STOPWORDS = {
     "plus", "who", "what", "when", "where", "which", "also", "able", "into", "per",
 }
 
+# Skills that should always display in uppercase regardless of how they are stored.
+_UPPERCASE_SKILL_WORDS = {
+    "sql", "html", "css", "api", "aws", "gcp", "ml", "ai", "nlp", "cv", "etl",
+    "sdk", "rest", "git", "php", "c++", "c#", "r", "bi",
+}
+
 
 def _build_ontology_skill_map() -> dict[str, str]:
     """
@@ -194,6 +200,17 @@ class TailoredResumeService:
             return str(persona_block.get("pitch") or persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
         return ""
 
+    def _display_skill(self, skill: str) -> str:
+        s = skill.strip()
+        if s.lower() in _UPPERCASE_SKILL_WORDS:
+            return s.upper()
+        if s == s.lower():
+            return s.title()
+        return s
+
+    def _title_case_company(self, name: str) -> str:
+        return name.title() if name.isupper() else name
+
     def _normalize_skill_list(self, skills: Any) -> list[str]:
         if isinstance(skills, str):
             skills = [part.strip() for part in skills.split(",")]
@@ -326,7 +343,8 @@ class TailoredResumeService:
         ranked_experience: list[Dict[str, Any]],
     ) -> str:
         top_roles = [
-            f"{entry.get('role') or entry.get('title') or 'Role'} at {entry.get('company') or 'Company'}"
+            f"{entry.get('role') or entry.get('title') or 'Role'} at "
+            f"{self._title_case_company(str(entry.get('company') or 'Company'))}"
             for entry in ranked_experience[:2]
         ]
 
@@ -446,35 +464,43 @@ Candidate:
         experiences: list[Dict[str, Any]],
         job: Dict[str, Any],
     ) -> list[Dict[str, Any]]:
-        """Rewrite top 3 experience bullet points to align with the JD. Falls back to originals on any error."""
+        """Reformat experience descriptions into clean bullets. Preserves all domain-specific content."""
         if not experiences:
             return experiences
 
-        job_context = f"{job.get('title') or ''}: {str(job.get('requirements') or '')[:600]}"
         exp_input_parts: list[str] = []
-        for i, exp in enumerate(experiences[:3]):
+        for i, exp in enumerate(experiences[:5]):
             desc = exp.get("description") or ""
             if isinstance(desc, list):
                 desc_text = " ".join(str(x) for x in desc)
             else:
                 desc_text = str(desc)
             exp_input_parts.append(
-                f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:600]}"
+                f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:800]}"
             )
 
-        prompt = f"""Rewrite the experience bullets below to align with this job.
+        prompt = f"""You are reformatting resume experience descriptions into clean bullet points.
+Your job is to improve STRUCTURE and CLARITY only — do NOT change the substance.
 
-Job: {job_context}
+CRITICAL RULES:
+- PRESERVE every specific technology name, tool, framework, library, and metric EXACTLY as written. Never replace them with generic terms.
+- Do NOT genericize: "Apache Kafka" must stay "Apache Kafka", not "streaming technologies". "AWS SageMaker" stays "AWS SageMaker", not "cloud AI services".
+- Do NOT add, invent, or imply skills, metrics, employers, or dates that are not in the original text.
+- Convert long prose into 3–5 concise action bullets per role.
+- Start each bullet with a strong verb: Built, Led, Reduced, Delivered, Designed, Deployed, Trained, Developed, Implemented.
+- Keep each bullet under 140 characters.
+- If a real metric exists (%, $, users, ms, etc.) keep it exactly.
 
-Example of good bullet: "Reduced API latency by 40% by introducing request batching and model quantization"
-Example of good bullet: "Led team of 5 engineers to deliver real-time NLP pipeline serving 500k daily users"
+Good example:
+Input: "Developed real-time analytics for streaming data using Apache Kafka and Flink. Used AWS SageMaker for model training and deployment."
+Output: ["Built real-time analytics pipeline using Apache Kafka and Apache Flink", "Deployed ML models via AWS SageMaker for scalable training and inference"]
 
-Rules:
-- Use "Achieved [result] by [action]" format where a metric exists.
-- If no metric exists, use strong active verbs: Led, Built, Reduced, Delivered, Designed.
-- Each bullet must be under 140 characters.
-- Return 3-4 bullets per role. Do NOT fabricate metrics, employers, or dates.
-- Return a JSON array only: [{{"role_index": 0, "bullets": ["...", "..."]}}]
+Bad example (do NOT do this):
+Input: "Developed real-time analytics using Apache Kafka"
+Output: "Built end-to-end engineering solutions using advanced computational methods" ← WRONG: loses all specificity
+
+Return JSON only — no markdown fences:
+[{{"role_index": 0, "bullets": ["...", "..."]}}]
 
 Experiences:
 {chr(10).join(exp_input_parts)}
@@ -586,13 +612,14 @@ Experiences:
     def _skills_html(self, highlighted_skills: list[str], all_skills: list[str]) -> str:
         if not highlighted_skills and not all_skills:
             return "<p class=\"muted\">No skills available.</p>"
-        supporting = [s for s in all_skills if s not in highlighted_skills][:12]
+        highlighted_set = {s.lower() for s in highlighted_skills}
+        supporting = [s for s in all_skills if s.lower() not in highlighted_set][:12]
         core_chips = "".join(
-            f'<span class="chip chip-highlighted">{html.escape(s)}</span>'
+            f'<span class="chip chip-highlighted">{html.escape(self._display_skill(s))}</span>'
             for s in highlighted_skills[:12]
         )
         supporting_chips = "".join(
-            f'<span class="chip">{html.escape(s)}</span>'
+            f'<span class="chip">{html.escape(self._display_skill(s))}</span>'
             for s in supporting
         )
         sections: list[str] = []
