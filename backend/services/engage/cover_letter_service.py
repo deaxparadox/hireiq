@@ -236,28 +236,29 @@ Return valid JSON only.
 
 JSON shape:
 {{
-  "opening": "2-3 sentences",
-  "value_proposition": "2-3 sentences",
-  "achievements": "2-3 sentences",
-  "closing": "1-2 sentences"
+  "opening": "2 sentences max",
+  "value_proposition": "2 sentences max",
+  "achievements": "2 sentences max",
+  "closing": "1 sentence"
 }}
 
 Example of good output (professional tone):
 {{
   "opening": "The Senior ML Engineer role at Acme caught my attention because of your focus on real-time inference at scale — an area where I've spent the last four years. My background in production NLP systems makes this a natural fit.",
   "value_proposition": "Your requirement for distributed model serving aligns directly with my work at XSPACES, where I redesigned the inference stack to handle 2M daily requests with sub-100ms p99 latency.",
-  "achievements": "In my most recent project I reduced model size by 60% through quantization without accuracy loss, cutting cloud compute costs by $180k annually.",
+  "achievements": "I reduced model size by 60% through quantization without accuracy loss, cutting cloud compute costs by $180k annually.",
   "closing": "I'd welcome a conversation about how I can bring this experience to Acme's ML platform team."
 }}
 
 RULES:
-- Total length across all sections: 220-300 words.
-- Opening: mention the company and role specifically. Do NOT open with "I am writing to apply".
-- Value proposition: connect ONE job requirement to ONE aspect of the candidate's background. Specific, not generic.
-- Achievements: quote a real metric or outcome. If no metric, describe scope (team size, system scale, timeframe).
-- Closing: express interest and readiness for next step. One sentence.
-- Do not fabricate metrics, skills, employers, or dates.
-- Do not include salutations, subject lines, signatures, markdown, bullets, or code fences.
+- Total length across all sections: 220-300 words. Strictly enforce this — each section is SHORT.
+- Opening: 2 sentences only. Mention company and role. Do NOT open with "I am writing to apply".
+- Value proposition: 2 sentences only. Connect ONE job requirement to ONE thing from the candidate's background.
+- Achievements: 2 sentences only. One specific metric or outcome. If no metric, describe scope briefly.
+- Closing: 1 sentence only. Express interest in next step.
+- Do NOT say the candidate's background is "unconventional", that they are "pivoting", or that their experience "might seem" wrong for the role.
+- Do NOT fabricate metrics, skills, employers, or dates.
+- Do NOT include salutations, subject lines, signatures, markdown, bullets, or code fences.
 
 {requirement_matches}
 

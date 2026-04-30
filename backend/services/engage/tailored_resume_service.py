@@ -338,30 +338,26 @@ class TailoredResumeService:
             else "None extracted — use role titles and skills only."
         )
 
-        prompt = f"""Write a concise resume summary in 2-3 sentences for the candidate below.
+        prompt = f"""Write a 2-3 sentence professional resume summary for the candidate below.
 
-Example of good output:
-"Senior ML Engineer with 6 years building production NLP systems, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization at XSPACES. Bringing this background to the MLOps Lead role to scale model deployment infrastructure."
+Good example:
+"Senior ML Engineer with 6 years building production NLP systems at XSPACES, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization. Known for strong analytical thinking and delivering at scale."
 
-CRITICAL RULES — read carefully:
-- The summary MUST reflect the candidate's ACTUAL experience and domain. Do NOT invent a new career identity.
-- The target job is used for POSITIONING only — highlight strengths relevant to the job, but never claim the candidate works in a different field than their CV shows.
-- If the candidate is an AI Engineer, write them as an AI Engineer. Do not rewrite them as a Mechanical Engineer just because the job is in that field.
-- Do not fabricate skills, employers, metrics, or degrees.
-- Reference at least one real metric or achievement if provided.
-- Plain text only. No bullets, no markdown. Max 3 sentences.
+CRITICAL RULES:
+- Write who the candidate IS — their actual role, domain, and achievements.
+- Do NOT mention the target job title or company name in the summary.
+- Do NOT say the candidate is "applying to", "eager to join", or "transitioning to" anything.
+- Do NOT say their background "might seem unconventional" or that they are "pivoting".
+- Do NOT invent skills, employers, metrics, or degrees not present in the CV.
+- Use at least one real metric or achievement if available.
+- Plain text only. No bullets, no markdown. Max 3 sentences, max 80 words.
 
-Candidate (this is who they actually are — do not change their identity):
+Candidate:
 - Current role: {profile.get('current_role') or ''}
-- Relevant experience: {', '.join(top_roles)}
-- Top matching skills: {', '.join(highlighted_skills[:6])}
-- Specific achievements:
+- Experience: {', '.join(top_roles)}
+- Top skills: {', '.join(highlighted_skills[:6])}
+- Achievements:
 {achievements_text}
-
-Target job (use for positioning only — do not replace the candidate's background with this):
-- Job title: {job.get('title') or ''}
-- Company: {company.get('name') or ''}
-- Key requirements: {str(job.get('requirements') or '')[:400]}
 """
         try:
             response = await llm.ainvoke(prompt)
