@@ -136,13 +136,13 @@ export default function InlineJobCard({
       )}
  
       {/* CTAs */}
-      <div className="mt-4 ml-4 flex items-center gap-4">
+      <div className="mt-4 mx-4 flex items-center gap-4">
         {isApplied ? (
           <Button
             variant="outline"
             size="sm"
             onClick={() => onApplyTrack(job)}
-            className="flex-1 bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 font-semibold"
+            className="flex-1 h-8 bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800 font-medium"
           >
             Track
           </Button>
@@ -152,18 +152,18 @@ export default function InlineJobCard({
               variant="outline"
               size="sm"
               onClick={() => onConnectFirst(job)}
-              className="flex-1 gap-1.5 font-semibold"
+              className="flex-1 gap-1.5 font-medium"
             >
-              <Users className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+              <Users className="w-3 h-3 shrink-0" strokeWidth={1.2} />
               Connect First
             </Button>
             <Button
               variant="default"
               size="sm"
               onClick={() => onApplyTrack(job)}
-              className="flex-1 gap-1.5 font-semibold"
+              className="flex-1 gap-1.5 font-medium"
             >
-              <Briefcase className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+              <Briefcase className="w-3 h-3 shrink-0" strokeWidth={1.2} />
               Apply & Track
             </Button>
           </>

@@ -58,6 +58,7 @@ function SignupContent() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [showEmailForm, setShowEmailForm] = useState(false);
@@ -273,6 +274,8 @@ function SignupContent() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setIsPasswordFocused(true)}
+                    onBlur={() => setIsPasswordFocused(false)}
                     placeholder="Create password"
                     className="auth-input"
                     required
@@ -289,52 +292,54 @@ function SignupContent() {
                   </Button>
                 </div>
 
-                {/* Password strength + requirements */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[12px] font-semibold">
-                    <span className="text-auth-muted">Password strength</span>
-                    <span
-                      className={
-                        pwStrength.score >= 4
-                          ? 'text-emerald-700'
-                          : pwStrength.score >= 3
-                          ? 'text-emerald-700'
-                          : pwStrength.score === 2
-                          ? 'text-amber-700'
-                          : 'text-rose-700'
-                      }
-                      aria-live="polite"
-                    >
-                      {password ? pwStrength.label : '—'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-1.5" aria-hidden>
-                    {[1, 2, 3, 4].map((i) => (
-                      <div
-                        key={i}
+                {/* Password strength + requirements (only while typing password) */}
+                {isPasswordFocused && password && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[12px] font-semibold">
+                      <span className="text-auth-muted">Password strength</span>
+                      <span
                         className={
-                          'h-1.5 rounded-full ' +
-                          (password && pwStrength.score >= i
-                            ? pwStrength.score >= 3
-                              ? 'bg-emerald-500'
-                              : pwStrength.score === 2
-                              ? 'bg-amber-500'
-                              : 'bg-rose-500'
-                            : 'bg-muted')
+                          pwStrength.score >= 4
+                            ? 'text-emerald-700'
+                            : pwStrength.score >= 3
+                            ? 'text-emerald-700'
+                            : pwStrength.score === 2
+                            ? 'text-amber-700'
+                            : 'text-rose-700'
                         }
-                      />
-                    ))}
-                  </div>
-                  {password && !passwordAcceptable && (
-                    <ul className="mt-1 space-y-1 text-[12px] text-auth-muted">
-                      {pwStrength.issues.slice(0, 3).map((issue) => (
-                        <li key={issue} className="leading-snug">
-                          {issue}
-                        </li>
+                        aria-live="polite"
+                      >
+                        {pwStrength.label}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5" aria-hidden>
+                      {[1, 2, 3, 4].map((i) => (
+                        <div
+                          key={i}
+                          className={
+                            'h-1.5 rounded-full ' +
+                            (pwStrength.score >= i
+                              ? pwStrength.score >= 3
+                                ? 'bg-emerald-500'
+                                : pwStrength.score === 2
+                                ? 'bg-amber-500'
+                                : 'bg-rose-500'
+                              : 'bg-muted')
+                          }
+                        />
                       ))}
-                    </ul>
-                  )}
-                </div>
+                    </div>
+                    {!passwordAcceptable && (
+                      <ul className="mt-1 space-y-1 text-[12px] text-auth-muted">
+                        {pwStrength.issues.slice(0, 3).map((issue) => (
+                          <li key={issue} className="leading-snug">
+                            {issue}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="signup-confirm-password" className="sr-only">Confirm password</Label>
