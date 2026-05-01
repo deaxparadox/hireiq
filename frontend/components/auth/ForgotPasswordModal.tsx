@@ -70,7 +70,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 variant="ghost"
                 size="icon"
                 onClick={onClose}
-                className="p-2 -mr-2 -mt-2 cursor-pointer rounded-full hover:bg-muted text-muted-foreground hover:text-foreground shrink-0 h-auto w-auto [&_svg]:size-auto"
+                className="p-2 -mr-2 -mt-2 cursor-pointer text-muted-foreground hover:text-secondary-foreground hover:bg-transparent shrink-0 h-auto w-auto [&_svg]:size-auto"
                 aria-label="Close"
               >
                 <X className="w-5 h-5" />
@@ -106,7 +106,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                 <Button
                   type="submit"
                   disabled={!email || isSubmitting}
-                  className="w-full py-4 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
+                  className="w-full py-2 h-auto bg-primary hover:bg-primary-hover text-primary-foreground rounded-3xl font-bold text-[15px] shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2 group"
                 >
                   {isSubmitting ? (
                     <Spinner size="sm" className="text-white/80" />

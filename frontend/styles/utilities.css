@@ -161,6 +161,13 @@
   border-top: 1px solid rgba(15, 23, 42, 0.08);
 }
 
+/* ========== SIGNUP RED THEME ========== */
+.auth-signup .auth-info-box {
+  background: linear-gradient(180deg, rgba(254, 242, 242, 0.96) 0%, rgba(255, 248, 248, 1) 100%);
+  border: none;
+  box-shadow: none;
+}
+
 /* ========== ERROR / STATUS PAGES ========== */
 .error-page {
   background: linear-gradient(180deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-mid) 50%, var(--color-bg-gradient-end) 100%);

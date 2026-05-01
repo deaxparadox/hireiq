@@ -448,7 +448,7 @@ export default function ApplicationMaterialsModal({
                     variant={isActive ? 'default' : 'outline'}
                     type="button"
                     onClick={() => setTone(option)}
-                    className={`h-auto rounded-full px-3 py-1.5 text-xs font-medium capitalize ${
+                    className={`h-auto rounded-full px-3 py-1 text-xs font-medium capitalize ${
                       isActive
                         ? 'bg-primary text-primary-foreground'
                         : 'border border-border text-secondary-foreground'
@@ -601,7 +601,7 @@ export default function ApplicationMaterialsModal({
                 </div>
               </div>
 
-            <section className="rounded-sm border border-border bg-card p-6 shadow-sm">
+            <section className=" border border-border bg-card p-6 shadow-sm">
               <div className="mb-5 flex items-center gap-3">
                 
                 <h3 className="text-lg font-semibold text-foreground">
@@ -653,7 +653,7 @@ export default function ApplicationMaterialsModal({
                 <div className="flex items-center justify-center rounded-sm border border-border bg-background p-5">
                   <div className="w-full max-w-sm">
                     <div className="mb-4 flex items-center justify-between">
-                      <span className="text-xs font-medium text-muted-foreground">
+                      <span className="text-sm font-medium text-center text-muted-foreground">
                         {jobTitle || 'Role'} at {companyName || 'Company'}
                       </span>
                     </div>

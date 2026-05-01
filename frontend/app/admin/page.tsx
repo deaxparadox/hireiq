@@ -100,8 +100,8 @@ export default function AdminDashboard() {
             </div>
           )}
           {/* Top Level Metrics */}
-          <div className="mb-12">
-            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
+          <div className="mb-10">
+            <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground mb-4">
               Platform Metrics
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -171,10 +171,10 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
             {/* Quick Links (2 columns) */}
             <div className="lg:col-span-2">
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
                   Control Modules
                 </h3>
@@ -214,7 +214,7 @@ export default function AdminDashboard() {
 
             {/* System Status (1 column) */}
             <div className="lg:col-span-1">
-               <div className="flex items-center justify-between mb-8">
+               <div className="flex items-center justify-between mb-4">
                  <h3 className="text-[12px] font-figtree font-semibold tracking-[0.12em] uppercase text-foreground">
                    Infrastructure
                  </h3>
@@ -260,7 +260,7 @@ export default function AdminDashboard() {
           {/* Recent Activity */}
           {analytics?.audit_logs.recent_actions && analytics.audit_logs.recent_actions.length > 0 && (
             <div>
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-4">
                 <h3 className="text-[12px] font-figtree tracking-[0.12em] uppercase text-foreground">
                   Live Event Stream
                 </h3>

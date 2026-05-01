@@ -58,6 +58,7 @@ function SignupContent() {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [showEmailForm, setShowEmailForm] = useState(false);
@@ -91,7 +92,7 @@ function SignupContent() {
   const canSubmit = email && password && confirmPassword && passwordsMatch && passwordAcceptable && !isSubmitting;
 
   return (
-    <AuthPageShell>
+    <AuthPageShell variant="signup">
         {successMessage ? (
           <div className="w-full max-w-5xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="w-full rounded-[32px] p-6 md:p-12">
@@ -187,9 +188,9 @@ function SignupContent() {
           {!showEmailForm && !successMessage && (
             <div className="auth-info-box mb-8 flex items-start gap-3">
               <div className="mt-0.5 p-1.5 rounded-lg bg-card shadow-sm border border-auth-info-border">
-                 <LockIcon size={16} className="text-primary" />
+                 <LockIcon size={16} className="text-rose-600" />
               </div>
-              <p className="text-[13px] leading-relaxed text-auth-heading">
+              <p className="text-[13px] leading-relaxed text-rose-700">
                 <span className="font-bold">100% confidential.</span> Find companies, roles with the best odds and connect directly with hiring teams
               </p>
             </div>
@@ -200,7 +201,7 @@ function SignupContent() {
               {/* Steps */}
               <div className="mx-auto mb-10 flex w-full max-w-[340px] flex-col gap-6">
                 <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                     1
                   </div>
                   <p className="text-[14px] font-medium leading-snug text-auth-body">
@@ -208,11 +209,11 @@ function SignupContent() {
                   </p>
                   <span
                     aria-hidden
-                    className="absolute left-5 top-[40px] h-12 w-px -translate-x-1/2 bg-[#F3E5DB]"
+                    className="absolute left-5 top-[40px] h-12 w-px -translate-x-1/2 bg-border"
                   />
                 </div>
                 <div className="relative grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                     2
                   </div>
                   <p className="text-[14px] font-medium leading-snug text-auth-body">
@@ -220,11 +221,11 @@ function SignupContent() {
                   </p>
                   <span
                     aria-hidden
-                    className="absolute left-5 top-[40px] h-6 w-px -translate-x-1/2 bg-[#F3E5DB]"
+                    className="absolute left-5 top-[40px] h-6 w-px -translate-x-1/2 bg-border"
                   />
                 </div>
                 <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#F1DDD2] bg-white text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-border bg-card text-[15px] font-semibold text-auth-heading shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
                     3
                   </div>
                   <p className="text-[14px] font-medium leading-snug text-auth-body">
@@ -273,6 +274,8 @@ function SignupContent() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    onFocus={() => setIsPasswordFocused(true)}
+                    onBlur={() => setIsPasswordFocused(false)}
                     placeholder="Create password"
                     className="auth-input"
                     required
@@ -289,52 +292,54 @@ function SignupContent() {
                   </Button>
                 </div>
 
-                {/* Password strength + requirements */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[12px] font-semibold">
-                    <span className="text-auth-muted">Password strength</span>
-                    <span
-                      className={
-                        pwStrength.score >= 4
-                          ? 'text-emerald-700'
-                          : pwStrength.score >= 3
-                          ? 'text-emerald-700'
-                          : pwStrength.score === 2
-                          ? 'text-amber-700'
-                          : 'text-rose-700'
-                      }
-                      aria-live="polite"
-                    >
-                      {password ? pwStrength.label : '—'}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-1.5" aria-hidden>
-                    {[1, 2, 3, 4].map((i) => (
-                      <div
-                        key={i}
+                {/* Password strength + requirements (only while typing password) */}
+                {isPasswordFocused && password && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-[12px] font-semibold">
+                      <span className="text-auth-muted">Password strength</span>
+                      <span
                         className={
-                          'h-1.5 rounded-full ' +
-                          (password && pwStrength.score >= i
-                            ? pwStrength.score >= 3
-                              ? 'bg-emerald-500'
-                              : pwStrength.score === 2
-                              ? 'bg-amber-500'
-                              : 'bg-rose-500'
-                            : 'bg-muted')
+                          pwStrength.score >= 4
+                            ? 'text-emerald-700'
+                            : pwStrength.score >= 3
+                            ? 'text-emerald-700'
+                            : pwStrength.score === 2
+                            ? 'text-amber-700'
+                            : 'text-rose-700'
                         }
-                      />
-                    ))}
-                  </div>
-                  {password && !passwordAcceptable && (
-                    <ul className="mt-1 space-y-1 text-[12px] text-auth-muted">
-                      {pwStrength.issues.slice(0, 3).map((issue) => (
-                        <li key={issue} className="leading-snug">
-                          {issue}
-                        </li>
+                        aria-live="polite"
+                      >
+                        {pwStrength.label}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5" aria-hidden>
+                      {[1, 2, 3, 4].map((i) => (
+                        <div
+                          key={i}
+                          className={
+                            'h-1.5 rounded-full ' +
+                            (pwStrength.score >= i
+                              ? pwStrength.score >= 3
+                                ? 'bg-emerald-500'
+                                : pwStrength.score === 2
+                                ? 'bg-amber-500'
+                                : 'bg-rose-500'
+                              : 'bg-muted')
+                          }
+                        />
                       ))}
-                    </ul>
-                  )}
-                </div>
+                    </div>
+                    {!passwordAcceptable && (
+                      <ul className="mt-1 space-y-1 text-[12px] text-auth-muted">
+                        {pwStrength.issues.slice(0, 3).map((issue) => (
+                          <li key={issue} className="leading-snug">
+                            {issue}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
 
                 <div className="space-y-2">
                   <Label htmlFor="signup-confirm-password" className="sr-only">Confirm password</Label>
