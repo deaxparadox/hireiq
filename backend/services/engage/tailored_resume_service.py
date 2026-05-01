@@ -27,6 +27,12 @@ _STOPWORDS = {
     "plus", "who", "what", "when", "where", "which", "also", "able", "into", "per",
 }
 
+# Skills that should always display in uppercase regardless of how they are stored.
+_UPPERCASE_SKILL_WORDS = {
+    "sql", "html", "css", "api", "aws", "gcp", "ml", "ai", "nlp", "cv", "etl",
+    "sdk", "rest", "git", "php", "c++", "c#", "r", "bi",
+}
+
 
 def _build_ontology_skill_map() -> dict[str, str]:
     """
@@ -194,6 +200,17 @@ class TailoredResumeService:
             return str(persona_block.get("pitch") or persona_block.get("elevator_pitch") or persona_block.get("summary") or "").strip()
         return ""
 
+    def _display_skill(self, skill: str) -> str:
+        s = skill.strip()
+        if s.lower() in _UPPERCASE_SKILL_WORDS:
+            return s.upper()
+        if s == s.lower():
+            return s.title()
+        return s
+
+    def _title_case_company(self, name: str) -> str:
+        return name.title() if name.isupper() else name
+
     def _normalize_skill_list(self, skills: Any) -> list[str]:
         if isinstance(skills, str):
             skills = [part.strip() for part in skills.split(",")]
@@ -326,7 +343,8 @@ class TailoredResumeService:
         ranked_experience: list[Dict[str, Any]],
     ) -> str:
         top_roles = [
-            f"{entry.get('role') or entry.get('title') or 'Role'} at {entry.get('company') or 'Company'}"
+            f"{entry.get('role') or entry.get('title') or 'Role'} at "
+            f"{self._title_case_company(str(entry.get('company') or 'Company'))}"
             for entry in ranked_experience[:2]
         ]
 
@@ -338,30 +356,26 @@ class TailoredResumeService:
             else "None extracted — use role titles and skills only."
         )
 
-        prompt = f"""Write a concise tailored resume summary in 2-3 sentences.
+        prompt = f"""Write a 2-3 sentence professional resume summary for the candidate below.
 
-Example of good output:
-"Senior ML Engineer with 6 years building production NLP systems, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization at XSPACES. Bringing this background to the MLOps Lead role to scale model deployment infrastructure."
+Good example:
+"Senior ML Engineer with 6 years building production NLP systems at XSPACES, including a recommendation engine serving 2M daily users. Reduced model inference latency by 40% through quantization. Known for strong analytical thinking and delivering at scale."
 
-Rules:
-- Do not fabricate skills, employers, metrics, or degrees.
-- Frame the candidate for this specific role and company.
-- If specific achievements are provided, reference at least one metric or outcome.
-- Keep it plain text only. No bullets, no markdown.
+CRITICAL RULES:
+- Write who the candidate IS — their actual role, domain, and achievements.
+- Do NOT mention the target job title or company name in the summary.
+- Do NOT say the candidate is "applying to", "eager to join", or "transitioning to" anything.
+- Do NOT say their background "might seem unconventional" or that they are "pivoting".
+- Do NOT invent skills, employers, metrics, or degrees not present in the CV.
+- Use at least one real metric or achievement if available.
+- Plain text only. No bullets, no markdown. Max 3 sentences, max 80 words.
 
-Candidate context:
+Candidate:
 - Current role: {profile.get('current_role') or ''}
-- Target role: {profile.get('target_role') or ''}
-- Persona: {self._persona_pitch(profile)}
-- Top matching skills: {', '.join(highlighted_skills[:6])}
-- Relevant experience: {', '.join(top_roles)}
-- Specific achievements:
+- Experience: {', '.join(top_roles)}
+- Top skills: {', '.join(highlighted_skills[:6])}
+- Achievements:
 {achievements_text}
-
-Job context:
-- Job title: {job.get('title') or ''}
-- Company: {company.get('name') or ''}
-- Key requirements: {str(job.get('requirements') or '')[:400]}
 """
         try:
             response = await llm.ainvoke(prompt)
@@ -450,35 +464,43 @@ Job context:
         experiences: list[Dict[str, Any]],
         job: Dict[str, Any],
     ) -> list[Dict[str, Any]]:
-        """Rewrite top 3 experience bullet points to align with the JD. Falls back to originals on any error."""
+        """Reformat experience descriptions into clean bullets. Preserves all domain-specific content."""
         if not experiences:
             return experiences
 
-        job_context = f"{job.get('title') or ''}: {str(job.get('requirements') or '')[:600]}"
         exp_input_parts: list[str] = []
-        for i, exp in enumerate(experiences[:3]):
+        for i, exp in enumerate(experiences[:5]):
             desc = exp.get("description") or ""
             if isinstance(desc, list):
                 desc_text = " ".join(str(x) for x in desc)
             else:
                 desc_text = str(desc)
             exp_input_parts.append(
-                f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:600]}"
+                f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:800]}"
             )
 
-        prompt = f"""Rewrite the experience bullets below to align with this job.
+        prompt = f"""You are reformatting resume experience descriptions into clean bullet points.
+Your job is to improve STRUCTURE and CLARITY only — do NOT change the substance.
 
-Job: {job_context}
+CRITICAL RULES:
+- PRESERVE every specific technology name, tool, framework, library, and metric EXACTLY as written. Never replace them with generic terms.
+- Do NOT genericize: "Apache Kafka" must stay "Apache Kafka", not "streaming technologies". "AWS SageMaker" stays "AWS SageMaker", not "cloud AI services".
+- Do NOT add, invent, or imply skills, metrics, employers, or dates that are not in the original text.
+- Convert long prose into 3–5 concise action bullets per role.
+- Start each bullet with a strong verb: Built, Led, Reduced, Delivered, Designed, Deployed, Trained, Developed, Implemented.
+- Keep each bullet under 140 characters.
+- If a real metric exists (%, $, users, ms, etc.) keep it exactly.
 
-Example of good bullet: "Reduced API latency by 40% by introducing request batching and model quantization"
-Example of good bullet: "Led team of 5 engineers to deliver real-time NLP pipeline serving 500k daily users"
+Good example:
+Input: "Developed real-time analytics for streaming data using Apache Kafka and Flink. Used AWS SageMaker for model training and deployment."
+Output: ["Built real-time analytics pipeline using Apache Kafka and Apache Flink", "Deployed ML models via AWS SageMaker for scalable training and inference"]
 
-Rules:
-- Use "Achieved [result] by [action]" format where a metric exists.
-- If no metric exists, use strong active verbs: Led, Built, Reduced, Delivered, Designed.
-- Each bullet must be under 140 characters.
-- Return 3-4 bullets per role. Do NOT fabricate metrics, employers, or dates.
-- Return a JSON array only: [{{"role_index": 0, "bullets": ["...", "..."]}}]
+Bad example (do NOT do this):
+Input: "Developed real-time analytics using Apache Kafka"
+Output: "Built end-to-end engineering solutions using advanced computational methods" ← WRONG: loses all specificity
+
+Return JSON only — no markdown fences:
+[{{"role_index": 0, "bullets": ["...", "..."]}}]
 
 Experiences:
 {chr(10).join(exp_input_parts)}
@@ -518,14 +540,21 @@ Experiences:
         start = _safe_year(item.get("startYear") or item.get("start"))
         end = _safe_year(item.get("endYear") or item.get("end"))
         if start and end:
-            return f"{start} - {end}"
-        return start or end
+            return f"{start} – {end}"
+        if start:
+            return start
+        # End-only: a real year alone is meaningful; "Present" alone is not
+        if end and end.lower() not in ("present", "current"):
+            return end
+        return ""
 
     def _experience_html(self, ranked_experience: list[Dict[str, Any]]) -> str:
         blocks: list[str] = []
         for item in ranked_experience:
             title = html.escape(str(item.get("role") or item.get("title") or "Experience"))
-            company = html.escape(str(item.get("company") or ""))
+            raw_company = str(item.get("company") or "")
+            # title-case ALL-CAPS company names (e.g. "XSPACES" → "Xspaces")
+            company = html.escape(raw_company.title() if raw_company.isupper() else raw_company)
             location = ", ".join(
                 part for part in [str(item.get("city") or "").strip(), str(item.get("country") or "").strip()] if part
             )
@@ -538,17 +567,15 @@ Experiences:
             bullets = "".join(
                 f"<li>{html.escape(line)}</li>" for line in description_lines[:5]
             )
+            meta_line = " · ".join(part for part in [company, html.escape(location)] if part)
             blocks.append(
                 f"""
                 <section class="resume-item">
                   <div class="row">
-                    <div>
-                      <h3>{title}</h3>
-                      <p class="meta">{company}</p>
-                    </div>
-                    <div class="meta right">{date_range}</div>
+                    <h3>{title}</h3>
+                    {f'<span class="meta">{date_range}</span>' if date_range else ''}
                   </div>
-                  {f'<p class="meta">{html.escape(location)}</p>' if location else ''}
+                  {f'<p class="meta">{meta_line}</p>' if meta_line else ''}
                   {f'<ul>{bullets}</ul>' if bullets else ''}
                 </section>
                 """
@@ -565,9 +592,7 @@ Experiences:
             degree = html.escape(str(item.get("degree") or "Education"))
             major = html.escape(str(item.get("major") or ""))
             school = html.escape(str(item.get("school") or ""))
-            date_range = html.escape(
-                " - ".join(part for part in [str(item.get("startYear") or "").strip(), str(item.get("endYear") or "").strip()] if part)
-            )
+            date_range = html.escape(self._format_date_range(item))
             subtitle = " · ".join(part for part in [major, school] if part)
             rows.append(
                 f"""
@@ -587,21 +612,67 @@ Experiences:
     def _skills_html(self, highlighted_skills: list[str], all_skills: list[str]) -> str:
         if not highlighted_skills and not all_skills:
             return "<p class=\"muted\">No skills available.</p>"
-        supporting = [s for s in all_skills if s not in highlighted_skills][:12]
+        highlighted_set = {s.lower() for s in highlighted_skills}
+        supporting = [s for s in all_skills if s.lower() not in highlighted_set][:12]
         core_chips = "".join(
-            f'<span class="chip chip-highlighted">{html.escape(s)}</span>'
+            f'<span class="chip chip-highlighted">{html.escape(self._display_skill(s))}</span>'
             for s in highlighted_skills[:12]
         )
         supporting_chips = "".join(
-            f'<span class="chip">{html.escape(s)}</span>'
+            f'<span class="chip">{html.escape(self._display_skill(s))}</span>'
             for s in supporting
         )
         sections: list[str] = []
         if core_chips:
             sections.append(f'<p class="skills-label">Core Skills</p><div class="chips">{core_chips}</div>')
         if supporting_chips:
-            sections.append(f'<p class="skills-label">Supporting Skills</p><div class="chips">{supporting_chips}</div>')
+            sections.append(f'<p class="skills-label">Additional Skills</p><div class="chips">{supporting_chips}</div>')
         return "".join(sections) or "<p class=\"muted\">No skills available.</p>"
+
+    _PLACEHOLDER_RE = re.compile(r'\[(?:PHONE|EMAIL|LOCATION|CANDIDATE|URL|NAME)[^\]]*\]', re.IGNORECASE)
+
+    def _validate_before_render(
+        self,
+        *,
+        profile: Dict[str, Any],
+        ranked_experience: list[Dict[str, Any]],
+        summary: str,
+    ) -> None:
+        """Log warnings for data quality issues. Never raises — rendering always proceeds."""
+        user_hint = str(profile.get("user_id") or "unknown")
+
+        # Check summary for placeholders
+        if self._PLACEHOLDER_RE.search(summary):
+            logger.warning("RENDER_VALIDATION user=%s: placeholder in summary", user_hint)
+
+        for i, exp in enumerate(ranked_experience):
+            company = str(exp.get("company") or "")
+            role = str(exp.get("role") or "")
+
+            # Check for placeholders in any field
+            for field, value in exp.items():
+                if isinstance(value, str) and self._PLACEHOLDER_RE.search(value):
+                    logger.warning(
+                        "RENDER_VALIDATION user=%s: placeholder in experience[%d].%s",
+                        user_hint, i, field,
+                    )
+
+            # Check for blob descriptions (single string over 300 chars)
+            desc = exp.get("description") or ""
+            if isinstance(desc, str) and len(desc) > 300:
+                logger.warning(
+                    "RENDER_VALIDATION user=%s: experience[%d] '%s @ %s' has blob description (%d chars) — should be bullets",
+                    user_hint, i, role, company, len(desc),
+                )
+
+            # Check for missing dates
+            start = str(exp.get("startYear") or "").strip()
+            end = str(exp.get("endYear") or "").strip()
+            if not start and not end:
+                logger.warning(
+                    "RENDER_VALIDATION user=%s: experience[%d] '%s @ %s' has no dates",
+                    user_hint, i, role, company,
+                )
 
     def _render_html(
         self,
@@ -614,10 +685,8 @@ Experiences:
         ranked_experience: list[Dict[str, Any]],
     ) -> str:
         full_name = html.escape(str(profile.get("resume_full_name") or "Candidate"))
-        current_role = html.escape(str(job.get("title") or profile.get("current_role") or "Target Role"))
+        current_role = html.escape(str(profile.get("current_role") or job.get("title") or ""))
         all_skills = self._normalize_skill_list(profile.get("resume_skills") or [])
-        language = html.escape(str(profile.get("working_language_pref") or ""))
-        company_name = html.escape(str(company.get("name") or ""))
         return f"""<!DOCTYPE html>
 <html>
   <head>
@@ -668,10 +737,9 @@ Experiences:
         text-align: right;
       }}
       .summary {{
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 18px;
+        font-size: 14px;
+        line-height: 1.7;
+        color: #1e293b;
       }}
       .chips {{
         display: flex;
@@ -703,6 +771,11 @@ Experiences:
       li {{
         margin-bottom: 6px;
       }}
+      .role {{
+        font-size: 15px;
+        color: #475569;
+        margin: 4px 0 0;
+      }}
       .skills-label {{
         font-size: 11px;
         font-weight: 600;
@@ -711,17 +784,17 @@ Experiences:
         color: #94a3b8;
         margin: 12px 0 6px;
       }}
+      @media print {{
+        @page {{ margin: 15mm; }}
+        body {{ padding: 0; }}
+      }}
     </style>
   </head>
   <body>
     <div class="page">
       <header class="header">
         <h1>{full_name}</h1>
-        <div class="row">
-          <p>{current_role}</p>
-          <p class="meta right">{company_name}</p>
-        </div>
-        {f'<p class="meta">{language}</p>' if language else ''}
+        {f'<p class="role">{current_role}</p>' if current_role else ''}
       </header>
 
       <section>
@@ -775,6 +848,11 @@ Experiences:
             job=ctx.job,
             highlighted_skills=highlighted_skills,
             ranked_experience=ranked_experience,
+        )
+        self._validate_before_render(
+            profile=ctx.profile,
+            ranked_experience=ranked_experience,
+            summary=summary,
         )
         html_resume = self._render_html(
             profile=ctx.profile,
