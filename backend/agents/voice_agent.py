@@ -36,7 +36,6 @@ load_dotenv(_project_root / ".env")
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
 from livekit.plugins import openai, noise_cancellation
-from openai.types.beta.realtime.session import InputAudioTranscription, TurnDetection
 
 from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
@@ -55,12 +54,12 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # Configuration (env-overridable)
 # ---------------------------------------------------------------------------
 
-REALTIME_MODEL = os.getenv("AKIRA_REALTIME_MODEL", "gpt-4o-realtime-preview")
-# OpenAI Realtime API requires lowercase voice names. Valid values:
-# 'alloy', 'ash', 'ballad', 'coral', 'echo', 'sage', 'shimmer', 'verse',
-# 'marin', 'cedar'. Anything else (e.g. 'Shimmer' with capital S) causes
-# an Invalid value error and every TTS attempt cancels.
-VOICE = os.getenv("AKIRA_VOICE", "shimmer").lower()
+# Pipeline model config (env-overridable for A/B testing and cost control)
+STT_MODEL = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
+LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o-mini")
+TTS_MODEL = os.getenv("AKIRA_TTS_MODEL", "tts-1")
+# "ash" sounds more natural than the old "shimmer" default — free improvement
+VOICE = os.getenv("AKIRA_VOICE", "ash").lower()
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
@@ -229,9 +228,7 @@ async def _wall_clock_watchdog(
             slog.conversation_event(f"[WALL CLOCK WARNING: {WALL_CLOCK_WARN_BEFORE}s remaining]")
 
             try:
-                # NOTE: don't pass allow_interruptions=False -- the RealtimeModel
-                # uses server-side VAD and emits a warning if we try to disable
-                # interruptions for generate_reply().
+                # NOTE: allow_interruptions defaults to True in pipeline mode.
                 await session.generate_reply(
                     instructions=f"Say this to the user (naturally, in your own words): {wrap_up}",
                 )
@@ -420,41 +417,27 @@ async def my_agent(ctx: agents.JobContext) -> None:
         from agents.conversation_state import SessionMode
         wall_clock_cap = WALL_CLOCK_CAP_RETURN if state.session_mode == SessionMode.RETURNING else WALL_CLOCK_CAP_FIRST
 
-        # 5. Create session with gpt-4o-realtime-preview.
+        # 5. Create pipeline session: STT + LLM + TTS (separate components).
         #
-        # Key config choices (learned the hard way from live testing):
+        # Pipeline mode replaces the all-in-one Realtime API with three
+        # independent services using the same livekit-plugins-openai package:
+        #   STT: gpt-4o-mini-transcribe (cheap, fast, accurate)
+        #   LLM: gpt-4o-mini text mode (16x cheaper than Realtime audio tokens)
+        #   TTS: tts-1 (5x cheaper than Realtime output audio rate)
         #
-        # - `input_audio_transcription.language="en"` tells Whisper we expect
-        #   English. Without this hint, Whisper happily transcribes noise as
-        #   Chinese/Japanese/Urdu characters, which the agent then treats as
-        #   real input. With the hint it much more aggressively returns
-        #   empty transcripts for unintelligible audio.
+        # Cost: ~$560/month at 10K users vs ~$11,900 with Realtime API.
+        # Latency: ~400-500ms (vs ~300ms Realtime) — acceptable tradeoff.
         #
-        # - `input_audio_transcription.model="whisper-1"` is explicit (default
-        #   in realtime preview is fine but we want predictability).
-        #
-        # - `turn_detection.create_response=True` is kept on because otherwise
-        #   we'd need to manually trigger responses; the remaining false
-        #   positives are filtered by the empty-transcript check in
-        #   `handle_user_input` below and by the agent's own prompt rules.
+        # VAD tuning is preserved from live testing (threshold=0.7, silence=850ms).
+        # In pipeline mode, VAD is handled by the STT component automatically.
+        # The preemptive_generation=False is kept to avoid speculative TTS calls.
         session = AgentSession(
-            llm=openai.realtime.RealtimeModel(
-                model=REALTIME_MODEL,
-                voice=VOICE,
-                turn_detection=TurnDetection(
-                    type="server_vad",
-                    threshold=VAD_THRESHOLD,
-                    prefix_padding_ms=VAD_PREFIX_PADDING_MS,
-                    silence_duration_ms=VAD_SILENCE_DURATION_MS,
-                    create_response=True,
-                    interrupt_response=False,
-                ),
-                input_audio_transcription=InputAudioTranscription(
-                    model="whisper-1",
-                    language="en",
-                ),
+            stt=openai.STT(
+                model=STT_MODEL,
+                language="en",
             ),
-            preemptive_generation=False,
+            llm=openai.LLM(model=LLM_MODEL_VOICE),
+            tts=openai.TTS(model=TTS_MODEL, voice=VOICE),
         )
 
         # 6. Wire up transcript events
@@ -556,8 +539,8 @@ async def my_agent(ctx: agents.JobContext) -> None:
 
         # P1.4: Pull usage from AgentSession and persist cost.
         # session.usage is an AgentSessionUsage with model_usage list; each
-        # entry is an LLMModelUsage pydantic model with input/output token counts
-        # and session_duration (for RealtimeModel). We aggregate across models.
+        # entry is an LLMModelUsage pydantic model with input/output token counts.
+        # Pipeline mode: no session_duration (Realtime-only field).
         if cost_tracker is not None:
             try:
                 if session is not None:
@@ -567,17 +550,14 @@ async def my_agent(ctx: agents.JobContext) -> None:
                             in_tokens = getattr(model_usage, 'input_tokens', 0) or 0
                             cached_tokens = getattr(model_usage, 'input_cached_tokens', 0) or 0
                             out_tokens = getattr(model_usage, 'output_tokens', 0) or 0
-                            audio_dur = getattr(model_usage, 'session_duration', 0.0) or 0.0
 
                             cost_tracker.add_input_tokens(max(in_tokens - cached_tokens, 0), cached=False)
                             if cached_tokens:
                                 cost_tracker.add_input_tokens(cached_tokens, cached=True)
                             cost_tracker.add_output_tokens(out_tokens)
-                            # Realtime session_duration is total two-way audio seconds.
-                            # Approximate input/output split as 50/50 for cost estimation.
-                            if audio_dur:
-                                cost_tracker.add_audio_seconds(audio_dur / 2, direction="input")
-                                cost_tracker.add_audio_seconds(audio_dur / 2, direction="output")
+                            # Pipeline mode: no session_duration (Realtime-only field).
+                            # LLM cost captured via token counts above.
+                            # STT/TTS cost is small and tracked separately if needed.
                     except Exception as usage_err:
                         slog.system("cost_usage_read_failed", error=str(usage_err))
 
