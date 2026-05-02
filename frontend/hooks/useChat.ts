@@ -63,11 +63,24 @@ const getStoredChatBootstrap = (): StoredChatBootstrap => {
 
       if (isRecentSession) {
         restoredMessages = (sessionState.messages || []).map((msg: Message) => {
+          // Sanitize content — old sessions may have stored Gemini content objects
+          // {type, text, extras} instead of plain strings (fixed in backend 8bedacb).
+          const safeContent = typeof msg.content === 'string'
+            ? msg.content
+            : Array.isArray(msg.content)
+              ? (msg.content as unknown[]).map((p) =>
+                  typeof p === 'string' ? p :
+                  (p && typeof p === 'object' && 'text' in p) ? String((p as Record<string, unknown>).text) : ''
+                ).join('')
+              : (msg.content && typeof msg.content === 'object' && 'text' in (msg.content as object))
+                ? String((msg.content as Record<string, unknown>).text)
+                : String(msg.content ?? '');
+
           if (msg.panel_data) {
             const { panel_data, ...messageWithoutPanel } = msg;
-            return messageWithoutPanel;
+            return { ...messageWithoutPanel, content: safeContent };
           }
-          return msg;
+          return { ...msg, content: safeContent };
         });
         restoredSessionId = sessionState.sessionId || null;
       }
@@ -244,11 +257,22 @@ export const useChat = (options?: UseChatOptions) => {
       });
       debugLog('Response from backend');
 
+      // Ensure message content is always a plain string — Gemini may return
+      // content as a list of parts [{type, text, extras}] on non-tool responses.
+      const safeMessage = typeof data.message === 'string'
+        ? data.message
+        : Array.isArray(data.message)
+          ? (data.message as unknown[]).map((p) =>
+              typeof p === 'string' ? p :
+              (p && typeof p === 'object' && 'text' in p) ? String((p as Record<string, unknown>).text) : ''
+            ).join('')
+          : String(data.message ?? '');
+
       // Create bot message with panel_data for inline display
       let botMessage: Message = {
         id: nextMessageId.current++,
         type: 'bot',
-        content: data.message,
+        content: safeMessage,
         panel_data: data.panel_data // Attach panel_data directly to message
       };
 
