@@ -58,6 +58,7 @@ from routes import (
     billing_routes,
     signal_routes,
 )
+from routes.chat_v2_routes import router as chat_v2_router
 
 # Core imports
 from config.settings import settings
@@ -243,6 +244,7 @@ api_v1_router.include_router(user_interactions_routes.router)
 api_v1_router.include_router(portfolio_routes.router)
 api_v1_router.include_router(admin_routes.router)
 api_v1_router.include_router(chat_routes.router)
+api_v1_router.include_router(chat_v2_router)  # v2: Gemini tool-calling agent
 api_v1_router.include_router(companies_routes.router)
 api_v1_router.include_router(jobs_routes.router)
 api_v1_router.include_router(contacts_routes.router)
