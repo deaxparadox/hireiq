@@ -599,14 +599,8 @@ async def get_profile_matches(request: Request, limit: int = 10):
                 detail="User profile not found. Please complete your profile to see matches."
             )
 
-        # 3. VALIDATE PROFILE - require target_industry for meaningful matches
+        # 3. VALIDATE PROFILE
         target_industry = profile.get("target_industry")
-        if not target_industry:
-            raise HTTPException(
-                status_code=400,
-                detail="Profile missing target_industry. Please update your profile to see matches."
-            )
-
         target_location = profile.get("target_location")
         target_company_type = profile.get("target_company_type")
         target_role = profile.get("target_role")
@@ -615,6 +609,13 @@ async def get_profile_matches(request: Request, limit: int = 10):
         working_languages = profile.get("working_language_pref") or []
         # SCHEMA: user_profiles.resume_skills contains user's skills (NOT "skills")
         profile_skills = profile.get("resume_skills") or []
+
+        # No industry is valid (open to all) — only error if nothing to search with
+        if not target_industry and not target_role and not profile_skills:
+            raise HTTPException(
+                status_code=400,
+                detail="Profile is incomplete. Please add at least a target role or skills to see matches."
+            )
 
         logger.info(f"   - Profile filters: industry='{target_industry}', location='{target_location}', company_type='{target_company_type}'")
         logger.info(f"   - Additional: career_level='{career_level}', languages={len(working_languages) if working_languages else 0}, skills={len(profile_skills) if profile_skills else 0}")

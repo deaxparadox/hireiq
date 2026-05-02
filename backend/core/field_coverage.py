@@ -37,13 +37,9 @@ ALWAYS_HARD_FIELDS: Set[str] = {
 # Fields that can become hard filters when enriched
 # Only include fields you WILL enrich - keep conservative
 DYNAMIC_FIELDS: Set[str] = {
-    "work_env_type",      # Remote/hybrid/onsite
-    "visa_sponsorship",   # Sponsor international hires
-    "tech_stack",         # Technology stack (partial coverage)
-    # Future (add when enrichment pipeline ready):
-    # "culture_keywords",
-    # "diversity_inclusion",
-    # "perks",
+    # No fields currently enriched on companies table.
+    # Add here when companies.visa_sponsorship / companies.work_env_type
+    # columns are populated.
 }
 
 # Scoring boost weights based on coverage

@@ -6,24 +6,6 @@ Modified: Removed auto-sync, added profile suggestion approval endpoint
 
 import importlib
 
-# Legacy: force reload to avoid circular import issues with graph/services.
-try:
-    import graph.components.hybrid_routing.hybrid_routing as hybrid_routing_module
-    import graph.components.search.post_context as post_context_module
-    import services.search.job_matching_service as job_matching_module
-    import services.tiering.company_tiering_service as tiering_module
-    import graph.workflow.graph
-    print("🔄 FORCING MODULE RELOADS")
-    importlib.reload(hybrid_routing_module)
-    importlib.reload(post_context_module)
-    importlib.reload(job_matching_module)
-    importlib.reload(tiering_module)
-    importlib.reload(graph.workflow.graph)
-    print("✅ Modules reloaded: hybrid_routing, post_context, job_matching, tiering, workflow.graph")
-except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
-    # TD1-2: Avoid blind exception handling; reload failures are expected during dev/circular-import edge cases.
-    print(f"⚠️ Module reload issue: {e}")
-
 # Now import normally - using v3 (7-node refactored workflow)
 from graph.workflow.graph import get_enhanced_workflow
 
@@ -369,15 +351,6 @@ async def startup_event():
     print(f"🚀 Enhanced Profile Management + User-Approved Updates")
     print(f"{'🚀' * 80}")
     
-    # Show enhanced workflow integration status first
-    print(f"🚀 Loading enhanced workflow integration status...")
-    try:
-        from graph.workflow.graph import log_integration_status
-        log_integration_status()
-    except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
-        # TD1-2: Avoid blind exception handling; integration status is best-effort for startup logs.
-        print(f"⚠️ Could not load integration status: {e}")
-    
     # Initialize ontology cache for high-performance access
     print(f"\n🚀 Initializing ontology cache...")
     try:
@@ -449,21 +422,7 @@ async def startup_event():
         workflow = await get_enhanced_workflow()
         print(f"✅ Enhanced workflow compiled and ready")
         
-        # Verify enhanced features are available
-        try:
-            from graph.workflow.graph import NodeTracker
-            print(f"✅ NodeTracker class available for execution tracking")
-        except ImportError:
-            print(f"⚠️ NodeTracker class not available")
-            
-        # Test workflow health
-        try:
-            from graph.workflow.graph import workflow_health_check
-            health_result = await workflow_health_check()
-            print(f"✅ Workflow health check: {'PASSED' if health_result else 'FAILED'}")
-        except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
-            # TD1-2: Avoid blind exception handling; health check is best-effort for startup logs.
-            print(f"⚠️ Workflow health check failed: {e}")
+        print(f"✅ 1-node chat graph compiled successfully")
             
     except (ImportError, AttributeError, RuntimeError, ValueError, TypeError) as e:
         # TD1-2: Avoid blind exception handling; workflow compile failures should be actionable.
@@ -511,23 +470,6 @@ async def startup_event():
     print(f"   - Workflow: ✅ Enhanced with Pending Suggestions")
     print(f"   - Search: {'✅ Supabase Primary' if settings.supabase_key else '⚠️ Local JSON'}")
     print(f"   - Profile Updates: ✅ User-Approved Only")
-    
-    # Enhanced workflow execution verification
-    print(f"\n🚀 Enhanced Workflow Execution Verification:")
-    try:
-        # Test that enhanced debugging is available
-        print(f"   - Node Execution Tracker: ✅ Available")
-
-        # Test expected execution path (7-node workflow_v3 architecture)
-        expected_nodes = [
-            "check_user", "extract_and_understand", "decide_route",
-            "search", "filter_context", "clarify", "generate_response"
-        ]
-        print(f"   - Expected Execution Path: ✅ {' → '.join(expected_nodes)}")
-        
-    except (RuntimeError, ValueError, TypeError, KeyError) as e:
-        # TD1-2: Avoid blind exception handling; startup diagnostics should be best-effort.
-        print(f"   - Enhanced Features: ⚠️ Some features unavailable: {e}")
     
     print(f"\n{'✅' * 80}")
     print(f"✅ CAREER ADVISOR API READY")

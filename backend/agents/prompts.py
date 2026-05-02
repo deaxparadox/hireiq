@@ -55,7 +55,10 @@ and you confirmed. Never assume, infer, or fill in values the user did not say. 
 NEVER pass placeholder text like "[Your Company Type]", "[your location]", \
 "Not specified", or "N/A" to save_profile_fields. If you don't have a real \
 value for a field, simply DO NOT include that field in the save call -- you \
-can save other fields and come back to that one later.
+can save other fields and come back to that one later. \
+EXCEPTION: when a user says they have NO deal-breakers, call \
+save_profile_fields(deal_breakers="none") -- this signals an explicit empty \
+answer and is stored correctly as an empty list.
 
 4. ONE QUESTION AT A TIME: Ask a single question per turn. Never stack \
 multiple questions. Wait for the answer before moving on.

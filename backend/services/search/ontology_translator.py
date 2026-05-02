@@ -160,6 +160,24 @@ PROFESSION_TO_ONET: Dict[str, List[str]] = {
     "electrical_engineers": ["17-2071"],
     "lawyers": ["23-1011"],
     "teachers": ["25-2021", "25-2031", "25-3099"],
+    # Modern role name aliases
+    "full_stack_developer":      ["15-1252", "15-1254"],
+    "fullstack_developer":       ["15-1252", "15-1254"],
+    "frontend_developer":        ["15-1254"],
+    "frontend_engineer":         ["15-1254"],
+    "backend_developer":         ["15-1252"],
+    "backend_engineer":          ["15-1252"],
+    "web_developer":             ["15-1254"],
+    "mobile_developer":          ["15-1252"],
+    "ios_developer":             ["15-1252"],
+    "android_developer":         ["15-1252"],
+    "devops_engineer":           ["15-1244"],
+    "data_engineer":             ["15-1242", "15-2051"],
+    "machine_learning_engineer": ["15-2051"],
+    "ai_engineer":               ["15-2051"],
+    "cloud_engineer":            ["15-1244"],
+    "site_reliability_engineer": ["15-1244"],
+    "platform_engineer":         ["15-1244"],
 }
 
 
@@ -450,6 +468,12 @@ def translate_categories_to_industry(categories: List[str]) -> str:
 
 def _profession_fallback(profession_key: str) -> List[str]:
     key = _norm_key(profession_key)
+    if any(t in key for t in ("full_stack", "fullstack", "frontend", "web_dev", "backend", "mobile_dev", "ios", "android")):
+        return ["15-1252", "15-1254"]
+    if any(t in key for t in ("devops", "sre", "site_reliability", "platform_eng", "cloud_eng")):
+        return ["15-1244"]
+    if any(t in key for t in ("data_eng", "machine_learn", "ml_eng", "ai_eng")):
+        return ["15-2051"]
     if any(t in key for t in ("software", "developer", "engineer")):
         return ["15-1252", "15-1253", "15-1254"]
     if "data" in key:
