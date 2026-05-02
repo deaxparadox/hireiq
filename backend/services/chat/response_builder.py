@@ -88,7 +88,16 @@ async def _generate_response_text(
 
     try:
         result = await llm.ainvoke(prompt)
-        text = (getattr(result, "content", None) or str(result)).strip()
+        raw = getattr(result, "content", None) or str(result)
+        # Gemini may return content as list of parts — extract plain text
+        if isinstance(raw, list):
+            text = "".join(
+                p.get("text", "") if isinstance(p, dict)
+                else (str(p.text) if hasattr(p, "text") else str(p))
+                for p in raw
+            ).strip()
+        else:
+            text = str(raw).strip()
         if text:
             return text
     except Exception as e:

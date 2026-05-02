@@ -17,6 +17,30 @@ from services.search.core_search_service import CoreSearchInput, execute_core_se
 
 logger = logging.getLogger(__name__)
 
+
+def _extract_text(content: Any) -> str:
+    """Extract plain string from Gemini content (may be string, list of parts, or content block)."""
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for part in content:
+            if isinstance(part, str):
+                parts.append(part)
+            elif isinstance(part, dict):
+                parts.append(part.get("text", ""))
+            elif hasattr(part, "text"):
+                parts.append(str(part.text))
+        return "".join(parts)
+    if isinstance(content, dict):
+        return content.get("text", str(content))
+    if hasattr(content, "text"):
+        return str(content.text)
+    return str(content)
+
+
 _SYSTEM_PROMPT_TEMPLATE = """\
 You are Akira, a career search assistant for the Netherlands job market.
 
@@ -176,7 +200,7 @@ async def handle_chat_message(
 
     if not tool_calls:
         return {
-            "response": ai_response.content or "",
+            "response": _extract_text(ai_response.content),
             "panel_data": {"action": "clear"},
             "companies": [],
             "search_context": {},
