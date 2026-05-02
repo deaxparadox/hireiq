@@ -7,12 +7,18 @@ Zero DB writes, zero schema changes, zero PL API calls — pure computation.
 """
 
 import logging
+import time as _time
 from datetime import datetime, timezone, timedelta
 from typing import Any, Dict, List, Optional
 
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
+
+# Per-industry market signals cache (TTL: 60 min)
+# Market signals derive from PredictLeads jobs/companies which sync at most daily.
+_market_signals_cache: dict = {}
+_MARKET_SIGNALS_TTL: float = 3600.0
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -420,7 +426,24 @@ class HiringSignalsService:
         """Compute three-axis market signals for a single industry.
 
         Returns dict with keys: activity, job_count_90d, employer_count, fill_speed.
+        Cached per industry for 60 minutes — market data changes at most daily.
         """
+        cache_key = target_industry.lower().strip()
+        cached = _market_signals_cache.get(cache_key)
+        if cached and (_time.time() - cached["ts"]) < _MARKET_SIGNALS_TTL:
+            logger.debug("market_signals cache hit for industry=%s", target_industry)
+            return cached["value"]
+
+        result = self._compute_market_signals_live(target_role, target_industry)
+        _market_signals_cache[cache_key] = {"value": result, "ts": _time.time()}
+        return result
+
+    def _compute_market_signals_live(
+        self,
+        target_role: str,
+        target_industry: str,
+    ) -> Dict[str, Any]:
+        """Live DB computation — called only on cache miss."""
         try:
             companies = self._fetch_companies_by_industry(target_industry)
         except (PostgrestAPIError, Exception) as e:

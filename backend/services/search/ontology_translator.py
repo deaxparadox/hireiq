@@ -331,7 +331,7 @@ def _industry_fallback(industry_key: str) -> List[str]:
         "tech": ["software_development", "engineering", "it"],
         "software": ["software_development", "it"],
         "data": ["data_science", "it"],
-        "finance": ["finance", "accounting"],
+        "financ": ["finance", "accounting"],
         "bank": ["finance", "accounting"],
         "health": ["healthcare", "medical"],
         "medical": ["medical", "healthcare"],
@@ -347,6 +347,22 @@ def _industry_fallback(industry_key: str) -> List[str]:
         "energy": ["energy", "utilities"],
         "construct": ["construction"],
         "agric": ["agriculture"],
+        "product":   ["manufacturing", "production"],
+        "equip":     ["manufacturing", "engineering"],
+        "machin":    ["manufacturing", "engineering"],
+        "aerospace": ["engineering", "manufacturing"],
+        "chemical":  ["manufacturing", "production"],
+        "textile":   ["manufacturing", "production"],
+        "beverage":  ["manufacturing", "production"],
+        "food":      ["manufacturing", "production"],
+        "pharmac":   ["medical", "healthcare"],
+        "semicon":   ["manufacturing", "engineering"],
+        "shipbuild": ["manufacturing", "engineering"],
+        "packag":    ["manufacturing", "production"],
+        "plastics":  ["manufacturing", "production"],
+        "metals":    ["manufacturing", "production"],
+        "paper":     ["manufacturing", "production"],
+        "tobacco":   ["manufacturing", "production"],
     }
 
     categories: List[str] = []
@@ -357,12 +373,12 @@ def _industry_fallback(industry_key: str) -> List[str]:
     if categories:
         return _dedupe_keep_order([c for c in categories if c in PL_CATEGORIES])
 
-    # Safe default: manufacturing-containing terms get manufacturing,
-    # everything else gets broad IT default.
+    # Unknown industry — return empty rather than guessing IT as default.
+    # IT was the wrong default for non-IT industries like manufacturing sub-types.
     logger.debug("Ontology translator fallback used for industry_key=%s", industry_key)
-    if "manufactur" in key or "metal" in key or "product" in key:
+    if "manufactur" in key or "metal" in key:
         return ["manufacturing", "production"]
-    return ["software_development", "engineering", "it"]
+    return []
 
 
 # DB alias expansion: PredictLeads writes some categories with slightly
