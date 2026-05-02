@@ -111,14 +111,19 @@ frontend/
   styles/tokens.css             # Design tokens (accent: #2589C9)
 ```
 
-## Workflow v3 (LangGraph)
+## Chat Pipeline (Gemini tool calling)
 
-```
-ingest_and_prepare -> [extract_and_normalize | generate_response]
-extract_and_normalize -> decide_route
-decide_route -> [execute_search | filter_context | clarify_user | generate_response]
-[execute_search | filter_context | clarify_user] -> generate_response -> END
-```
+- User message -> Gemini tool calling -> search/clarify/respond
+- Tools: search_companies, get_company_details, clarify
+- Search uses shared pipeline: L1 normalize -> L2 retrieve -> L3 rank
+- State: 10 fields in ChatState (LangGraph checkpointed via SQLite)
+- Files:
+  - services/chat/chat_agent.py — handle_chat_message(), tool dispatch
+  - services/chat/tools.py — Gemini tool schemas (CHAT_TOOLS)
+  - services/chat/response_builder.py — panel_data formatting
+  - routes/chat_routes.py — POST /api/chat endpoint
+  - graph/workflow/graph.py — 1-node LangGraph (state persistence)
+  - graph/state.py — ChatState TypedDict (10 fields)
 
 ## Key Patterns
 

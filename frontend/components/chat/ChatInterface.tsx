@@ -40,7 +40,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     isTyping,
     isLoading,
     sessionId,
-    isReturningUser,
     progress,
     sendMessage,
     uploadFile

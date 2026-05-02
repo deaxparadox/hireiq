@@ -2,13 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
 import { apiClient, ApiError } from '@/lib/apiClient';
-import { API_URL } from '@/lib/config';
 import { useAuth } from './useAuth';
 import type {
   Message,
   PanelData,
   ProfileData,
-  ProgressEvent,
   ChatState,
   Company,
 } from '../types';
@@ -100,17 +98,13 @@ export const useChat = (options?: UseChatOptions) => {
   const { session, loading: authLoading } = useAuth();
   const [initialBootstrap] = useState<StoredChatBootstrap>(() => getStoredChatBootstrap());
 
-  const progressEventSourceRef = useRef<EventSource | null>(null);
   // Core state
   const [messages, setMessages] = useState<Message[]>(initialBootstrap.messages);
   const [isTyping, setIsTyping] = useState(false);
   const [isLoading, setIsLoading] = useState(!initialBootstrap.hasStoredState);
   const [sessionId, setSessionId] = useState<string | null>(initialBootstrap.sessionId);
-  const [isReturningUser, setIsReturningUser] = useState(false);
-  const [checkingExistingSession, setCheckingExistingSession] = useState(initialBootstrap.hasStoredState);
-
-  // Real-time progress from backend SSE
-  const [progress, setProgress] = useState<ProgressEvent | null>(null);
+  // TypingIndicator always uses its FALLBACK_STEPS animation (SSE endpoint removed)
+  const progress = null;
 
   // Use a ref to track next message ID (persists across renders and filtering)
   const nextMessageId = useRef(initialBootstrap.nextMessageId);
@@ -158,27 +152,12 @@ export const useChat = (options?: UseChatOptions) => {
     }
   }, [messages, sessionId]);
 
-  // P2.4: Cleanup the SSE connection when the hook unmounts. Previously the
-  // module-level EventSource could remain open forever if the component
-  // tree was torn down mid-stream.
-  useEffect(() => {
-    return () => {
-      if (progressEventSourceRef.current) {
-        progressEventSourceRef.current.close();
-        progressEventSourceRef.current = null;
-      }
-    };
-  }, []);
-
   // Wait for auth to resolve before initializing conversation
   const hasInitializedRef = useRef(false);
   useEffect(() => {
     if (authLoading || hasInitializedRef.current) return;
     hasInitializedRef.current = true;
 
-    if (typeof window !== 'undefined' && localStorage.getItem(STORAGE_KEYS.sessionId)) {
-      setCheckingExistingSession(true);
-    }
     initializeConversation();
   }, [authLoading]);
 
@@ -187,62 +166,6 @@ export const useChat = (options?: UseChatOptions) => {
       localStorage.setItem(STORAGE_KEYS.sessionId, sessionId);
     }
   }, [sessionId]);
-
-  // NEW: Session validation function
-  const validateCurrentSession = async (threadId: string): Promise<boolean> => {
-    try {
-      debugLog('Validating session:', threadId);
-      
-      const result = await apiClient<{ valid: boolean }>('/api/session/validate', {
-        method: 'POST',
-        body: JSON.stringify({ thread_id: threadId }),
-      });
-      debugLog('Session validation result:', result);
-      
-      return result.valid === true;
-    } catch (error) {
-      debugWarn('Session validation failed:', error);
-      return false;
-    }
-  };
-
-  interface InteractionError {
-    status?: number;
-    detail?: {
-      error?: string;
-      requires_refresh?: boolean;
-    };
-  }
-
-  // NEW: Handle user interaction errors with session recovery
-  const handleInteractionError = async (error: InteractionError): Promise<boolean> => {
-    debugLog('Handling interaction error:', error);
-    if (error.status === 422 && error.detail?.error === 'session_invalid') {
-      debugLog('Session invalid, attempting recovery...');
-      if (error.detail?.requires_refresh) {
-        debugLog('Session expired, refreshing conversation...');
-        
-        // Clear session storage and reinitialize
-        sessionStorage.removeItem(STORAGE_KEYS.chatSessionState);
-        localStorage.removeItem(STORAGE_KEYS.sessionId);
-        
-        // Reinitialize conversation
-        await initializeConversation();
-        
-        // Show user-friendly message
-        const errorMessage: Message = {
-          id: nextMessageId.current++,
-          type: 'bot',
-          content: '🔄 Session expired. I\'ve refreshed our conversation. Please try your action again.'
-        };
-        setMessages(prev => [...prev, errorMessage]);
-        
-        return true; // Indicates recovery attempted
-      }
-    }
-    
-    return false; // No recovery possible
-  };
 
   // Load session state from sessionStorage (simplified for inline display)
   const loadSessionFromStorage = (): Message[] => {
@@ -268,171 +191,32 @@ export const useChat = (options?: UseChatOptions) => {
     return filteredProfile;
   };
 
-  // PRESERVED: Your complete initializeConversation function
-  const initializeConversation = async () => {
-    // When unauthenticated, skip the API call and go straight to the fallback path
-    if (!session?.access_token) {
-      debugLog('No auth session — skipping /chat/initialize API call');
-      const restoredMessages = loadSessionFromStorage();
-      if (restoredMessages.length > 1) {
-        setMessages(restoredMessages);
-        const maxId = Math.max(...restoredMessages.map(m => m.id));
-        nextMessageId.current = maxId + 1;
-      } else {
-        setMessages([{
-          id: nextMessageId.current++,
-          type: 'bot',
-          content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
-        }]);
-      }
+  const initializeConversation = () => {
+    const restoredMessages = loadSessionFromStorage();
 
-      const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
-      setSessionId(newSessionId);
-      setIsLoading(false);
-      setHasInitialized(true);
-      return;
+    if (restoredMessages.length > 1) {
+      setMessages(restoredMessages);
+      nextMessageId.current = Math.max(...restoredMessages.map(m => m.id)) + 1;
+    } else {
+      setMessages([{
+        id: nextMessageId.current++,
+        type: 'bot',
+        content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
+      }]);
     }
 
-    try {
-      debugLog('Initializing conversation...');
-      let existingSessionId = null;
-      if (typeof window !== 'undefined') {
-        existingSessionId = localStorage.getItem(STORAGE_KEYS.sessionId);
-      }
-      debugLog('Existing session from localStorage');
+    const storedSessionId = typeof window !== 'undefined'
+      ? localStorage.getItem(STORAGE_KEYS.sessionId)
+      : null;
+    const newSessionId = storedSessionId
+      || (Math.random().toString(36).substring(2) + Date.now().toString(36));
 
-      const data = await apiClient<{
-        is_returning: boolean;
-        message: string;
-        session_id: string;
-        profile?: Record<string, unknown>;
-        last_interaction?: string;
-      }>('/chat/initialize', {
-        method: 'POST',
-        body: JSON.stringify({ session_id: existingSessionId }),
-      });
-      debugLog('Initialization response');
-
-      setIsReturningUser(data.is_returning);
-
-      // Use the greeting from backend - it always has the latest welcome message
-      const greeting = data.message;
-
-      // Try to restore session state from sessionStorage (inline display - no panel/artifact restoration)
-      const restoredMessages = loadSessionFromStorage();
-
-      if (restoredMessages.length > 1) { // More than just greeting
-        debugLog('Restoring session state with', restoredMessages.length, 'messages');
-        setMessages(restoredMessages);
-
-        // Sync nextMessageId to avoid ID conflicts with restored messages
-        const maxId = Math.max(...restoredMessages.map(m => m.id));
-        nextMessageId.current = maxId + 1;
-        debugLog('Synced nextMessageId after restoring messages');
-      } else {
-        setMessages([{
-          id: nextMessageId.current++,
-          type: 'bot',
-          content: greeting
-        }]);
-      }
-
-      setSessionId(data.session_id);
-
-      if (data.profile && Object.keys(data.profile).length > 0) {
-        options?.onProfileExtracted?.(filterProfile(data.profile));
-      }
-
-      if (data.is_returning && data.last_interaction) {
-        debugLog('Returning user, last seen');
-      }
-
-    } catch (error) {
-      debugError('Error initializing conversation:', error);
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(STORAGE_KEYS.sessionId);
-      }
-
-      // Use the new welcome message even in error case
-      // Try to restore session state from sessionStorage (error case)
-      const restoredMessages = loadSessionFromStorage();
-      if (restoredMessages.length > 1) {
-        debugLog('Restoring session state (error case) with', restoredMessages.length, 'messages');
-        setMessages(restoredMessages);
-
-        // Sync nextMessageId to avoid ID conflicts with restored messages
-        const maxId = Math.max(...restoredMessages.map(m => m.id));
-        nextMessageId.current = maxId + 1;
-        debugLog('Synced nextMessageId after restoring messages (error case)');
-      } else {
-        setMessages([{
-          id: nextMessageId.current++,
-          type: 'bot',
-          content: "Hey there! I'm Akira\n\nI find companies in the Netherlands where you can actually get hired - visa sponsorship, culture fit, the works. Save them, and I'll show you matching jobs and who to contact.\n\nWhat industry are you interested in?"
-        }]);
-      }
-
-      const newSessionId = Math.random().toString(36).substring(2) + Date.now().toString(36);
-      setSessionId(newSessionId);
-    } finally {
-      setIsLoading(false);
-      // Mark initialization as complete (both success and error cases)
-      setHasInitialized(true);
-    }
+    setSessionId(newSessionId);
+    setIsLoading(false);
+    setHasInitialized(true);
   };
 
-  // Helper function to connect to SSE progress stream
-  const connectProgressStream = (currentSessionId: string) => {
-    // Clean up any existing connection
-    if (progressEventSourceRef.current) {
-      progressEventSourceRef.current.close();
-      progressEventSourceRef.current = null;
-    }
-
-    // Reset progress state
-    setProgress(null);
-
-    try {
-      const sseUrl = `${API_URL}/chat/progress/${currentSessionId}`;
-      debugLog('Connecting to SSE progress stream');
-
-      progressEventSourceRef.current = new EventSource(sseUrl);
-
-      progressEventSourceRef.current.onmessage = (event) => {
-        try {
-          const progressData: ProgressEvent = JSON.parse(event.data);
-          debugLog('Progress event:', progressData.type);
-
-          if (progressData.type === 'progress') {
-            setProgress(progressData);
-          } else if (progressData.type === 'complete') {
-            debugLog('Progress stream complete');
-            setProgress(null);
-            if (progressEventSourceRef.current) {
-              progressEventSourceRef.current.close();
-              progressEventSourceRef.current = null;
-            }
-          }
-          // Ignore 'ping' events - they're just keepalives
-        } catch (err) {
-          debugError('Error parsing progress event:', err);
-        }
-      };
-
-      progressEventSourceRef.current.onerror = (error) => {
-        debugLog('SSE connection closed or error');
-        if (progressEventSourceRef.current) {
-          progressEventSourceRef.current.close();
-          progressEventSourceRef.current = null;
-        }
-      };
-
-    } catch (err) {
-      debugError('Failed to connect to progress stream:', err);
-    }
-  };
-
-  // MODIFIED: Your sendMessage function with panel_data detection and SSE progress
+  // MODIFIED: Your sendMessage function with panel_data detection
   const sendMessage = async (content: string) => {
     if (!content.trim() || !sessionId) return;
 
@@ -445,10 +229,6 @@ export const useChat = (options?: UseChatOptions) => {
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
 
-    // Connect to SSE progress stream BEFORE sending the message
-    // This ensures we catch all progress events from the start
-    connectProgressStream(sessionId);
-
     try {
       debugLog('Sending message');
       const data = await apiClient<{
@@ -458,9 +238,8 @@ export const useChat = (options?: UseChatOptions) => {
       }>('/chat', {
         method: 'POST',
         body: JSON.stringify({
-          content: userMessage.content,
-          session_id: sessionId,
-          timestamp: new Date().toISOString(),
+          message: userMessage.content,
+          thread_id: sessionId,
         }),
       });
       debugLog('Response from backend');
@@ -507,12 +286,6 @@ export const useChat = (options?: UseChatOptions) => {
       setMessages(prev => [...prev, errorMessage]);
     } finally {
       setIsTyping(false);
-      // Clean up SSE connection (it should have closed itself, but ensure cleanup)
-      setProgress(null);
-      if (progressEventSourceRef.current) {
-        progressEventSourceRef.current.close();
-        progressEventSourceRef.current = null;
-      }
     }
   };
 
@@ -581,17 +354,11 @@ export const useChat = (options?: UseChatOptions) => {
     isTyping,
     isLoading,
     sessionId,
-    isReturningUser,
-    checkingExistingSession,
-    progress,  // Real-time progress from backend SSE
+    progress,
 
     // Actions
     sendMessage,
     uploadFile,
     initializeConversation,
-
-    // Session management
-    validateCurrentSession,
-    handleInteractionError
   };
 };

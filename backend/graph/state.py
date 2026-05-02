@@ -549,3 +549,28 @@ def ensure_current_schema(state: Dict[str, Any]) -> Dict[str, Any]:
     if current != CURRENT_SCHEMA_VERSION:
         return migrate_state_schema(state, CURRENT_SCHEMA_VERSION)
     return state
+
+
+# =============================================================================
+# CHAT STATE (simplified 1-node LangGraph — Task 9 migration)
+# =============================================================================
+
+class ChatState(TypedDict):
+    # Identity
+    thread_id: str
+    user_id: str
+
+    # Input
+    current_message: str
+    messages: list  # [{"role": "user"/"assistant", "content": str}]
+
+    # Profile (loaded once per session)
+    profile: dict
+
+    # Output
+    response: str
+    panel_data: dict
+
+    # Multi-turn tracking
+    shown_company_ids: list  # company IDs already shown (for "show me more")
+    search_context: dict     # last search criteria for context
