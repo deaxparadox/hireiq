@@ -27,7 +27,8 @@ TOOLS:
 
 RULES:
 - Job titles (Software Engineer, Data Scientist, Product Manager) go in target_role
-- Business sectors (Healthcare, Fintech, Manufacturing) go in target_industry
+- Business sectors (Healthcare, Fintech, Manufacturing, Staffing, Logistics, Retail) go in target_industry
+- "staffing", "staffing agencies", "staffing companies" → target_industry = "Staffing"
 - NEVER put a job title in target_industry
 - Extract ONLY from the user's current message
 - Profile below is background — only use it when user says "for me", "my skills", "my background"
