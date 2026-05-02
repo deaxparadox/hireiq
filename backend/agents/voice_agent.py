@@ -35,7 +35,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
-from livekit.plugins import openai, noise_cancellation
+from livekit.plugins import openai, noise_cancellation, silero
 
 from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
@@ -429,9 +429,18 @@ async def my_agent(ctx: agents.JobContext) -> None:
         # Latency: ~400-500ms (vs ~300ms Realtime) — acceptable tradeoff.
         #
         # VAD tuning is preserved from live testing (threshold=0.7, silence=850ms).
-        # In pipeline mode, VAD is handled by the STT component automatically.
-        # The preemptive_generation=False is kept to avoid speculative TTS calls.
+        # openai.STT (Whisper) is non-streaming — requires an explicit VAD.
+        # silero.VAD.load() provides client-side voice activity detection.
+        # Parameters map from the old TurnDetection config:
+        #   activation_threshold   ← VAD_THRESHOLD (0.7)
+        #   min_silence_duration   ← VAD_SILENCE_DURATION_MS / 1000 (0.85s)
+        #   prefix_padding_duration ← VAD_PREFIX_PADDING_MS / 1000 (0.5s)
         session = AgentSession(
+            vad=silero.VAD.load(
+                activation_threshold=VAD_THRESHOLD,
+                min_silence_duration=VAD_SILENCE_DURATION_MS / 1000,
+                prefix_padding_duration=VAD_PREFIX_PADDING_MS / 1000,
+            ),
             stt=openai.STT(
                 model=STT_MODEL,
                 language="en",
