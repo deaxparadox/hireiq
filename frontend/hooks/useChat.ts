@@ -455,12 +455,12 @@ export const useChat = (options?: UseChatOptions) => {
         message: string;
         panel_data?: PanelData;
         extracted_fields?: Record<string, unknown>;
-      }>('/chat', {
+      }>('/api/v2/chat', {
+        // ROLLBACK: change back to '/chat' if v2 has issues
         method: 'POST',
         body: JSON.stringify({
-          content: userMessage.content,
-          session_id: sessionId,
-          timestamp: new Date().toISOString(),
+          message: userMessage.content,
+          thread_id: sessionId,
         }),
       });
       debugLog('Response from backend');
