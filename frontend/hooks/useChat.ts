@@ -455,8 +455,7 @@ export const useChat = (options?: UseChatOptions) => {
         message: string;
         panel_data?: PanelData;
         extracted_fields?: Record<string, unknown>;
-      }>('/api/v2/chat', {
-        // ROLLBACK: change back to '/chat' if v2 has issues
+      }>('/chat', {
         method: 'POST',
         body: JSON.stringify({
           message: userMessage.content,

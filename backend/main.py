@@ -57,7 +57,7 @@ from routes import (
     billing_routes,
     signal_routes,
 )
-from routes.chat_v2_routes import router as chat_v2_router
+from routes.chat_routes import router as chat_router
 
 # Core imports
 from config.settings import settings
@@ -156,7 +156,7 @@ logger.info("🗂️  Enrichment cache initialized for browse endpoint (24h TTL)
 # REQUEST MODELS
 # ============================================
 
-# Note: InitializeRequest was in routes/chat_routes.py (v1, deleted — v2 uses chat_v2_routes.py).
+# Note: InitializeRequest was in legacy chat_routes.py (deleted).
 # Note: SaveCompanyRequest and JobsRequest moved to routes/companies_routes.py
 
 # ============================================
@@ -242,7 +242,7 @@ api_v1_router.include_router(application_materials_routes.router)
 api_v1_router.include_router(user_interactions_routes.router)
 api_v1_router.include_router(portfolio_routes.router)
 api_v1_router.include_router(admin_routes.router)
-api_v1_router.include_router(chat_v2_router)  # v2: Gemini tool-calling agent
+api_v1_router.include_router(chat_router)
 api_v1_router.include_router(companies_routes.router)
 api_v1_router.include_router(jobs_routes.router)
 api_v1_router.include_router(contacts_routes.router)
@@ -536,10 +536,9 @@ async def startup_event():
     print(f"{'✅' * 80}\n")
 
 # ============================================
-# CHAT ROUTES (v1 deleted — see routes/chat_v2_routes.py for active v2 endpoint)
+# CHAT ROUTES (Gemini tool-calling agent — see routes/chat_routes.py)
 # ============================================
-# The v1 chat_routes.py (LangGraph pipeline) has been removed.
-# Active endpoint: POST /chat/v2 in routes/chat_v2_routes.py
+# Active endpoint: POST /api/chat in routes/chat_routes.py
 
 
 # ============================================

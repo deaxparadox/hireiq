@@ -1,7 +1,6 @@
-# backend/routes/chat_v2_routes.py
+# backend/routes/chat_routes.py
 """
-v2 chat endpoint — invokes simplified LangGraph for state persistence.
-ROLLBACK: Change '/api/v2/chat' back to '/api/chat' in Step 10.
+Chat endpoint — invokes simplified LangGraph for state persistence.
 """
 import logging
 import uuid
@@ -16,18 +15,18 @@ from graph.workflow.graph import get_enhanced_workflow
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(tags=["chat-v2"])
+router = APIRouter(tags=["chat"])
 
 
-class ChatV2Request(BaseModel):
+class ChatRequest(BaseModel):
     message: str
     thread_id: Optional[str] = None
 
 
-@router.post("/api/v2/chat")
-async def chat_v2(
+@router.post("/api/chat")
+async def chat(
     request: Request,
-    body: ChatV2Request,
+    body: ChatRequest,
     current_user: AuthenticatedUser = Depends(require_auth),
 ):
     user_id = current_user.id

@@ -1,6 +1,6 @@
 # backend/services/chat/chat_agent.py
 """
-v2 chat agent using Gemini tool calling.
+Chat agent using Gemini tool calling.
 
 One LLM call decides intent + extracts fields + calls tools.
 Shares the same search pipeline as /browse (execute_core_search).
@@ -151,7 +151,7 @@ async def handle_chat_message(
     shown_company_ids: Optional[List[str]] = None,
 ) -> Dict[str, Any]:
     """
-    Main v2 chat handler using Gemini tool calling.
+    Main chat handler using Gemini tool calling.
 
     Returns:
         {"response": str, "panel_data": dict, "companies": list, "search_context": dict}
