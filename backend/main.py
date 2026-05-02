@@ -41,7 +41,6 @@ from routes import (
     user_interactions_routes,
     portfolio_routes,
     admin_routes,
-    chat_routes,
     companies_routes,
     jobs_routes,
     contacts_routes,
@@ -157,7 +156,7 @@ logger.info("🗂️  Enrichment cache initialized for browse endpoint (24h TTL)
 # REQUEST MODELS
 # ============================================
 
-# Note: InitializeRequest moved to routes/chat_routes.py (canonical location).
+# Note: InitializeRequest was in routes/chat_routes.py (v1, deleted — v2 uses chat_v2_routes.py).
 # Note: SaveCompanyRequest and JobsRequest moved to routes/companies_routes.py
 
 # ============================================
@@ -243,7 +242,6 @@ api_v1_router.include_router(application_materials_routes.router)
 api_v1_router.include_router(user_interactions_routes.router)
 api_v1_router.include_router(portfolio_routes.router)
 api_v1_router.include_router(admin_routes.router)
-api_v1_router.include_router(chat_routes.router)
 api_v1_router.include_router(chat_v2_router)  # v2: Gemini tool-calling agent
 api_v1_router.include_router(companies_routes.router)
 api_v1_router.include_router(jobs_routes.router)
@@ -538,14 +536,10 @@ async def startup_event():
     print(f"{'✅' * 80}\n")
 
 # ============================================
-# CHAT ROUTES (MOVED TO routes/chat_routes.py)
+# CHAT ROUTES (v1 deleted — see routes/chat_v2_routes.py for active v2 endpoint)
 # ============================================
-# The following endpoints have been moved to routes/chat_routes.py:
-# - GET /chat/progress/{session_id} (SSE streaming)
-# - POST /chat/initialize
-# - POST /chat
-# - GET /conversation/{thread_id}
-# - DELETE /conversation/{thread_id}
+# The v1 chat_routes.py (LangGraph pipeline) has been removed.
+# Active endpoint: POST /chat/v2 in routes/chat_v2_routes.py
 
 
 # ============================================
@@ -571,10 +565,10 @@ async def startup_event():
 # ============================================
 
 # ============================================
-# CONVERSATION MANAGEMENT (MOVED TO routes/chat_routes.py)
+# CONVERSATION MANAGEMENT (was in routes/chat_routes.py — deleted with v1)
 # ============================================
 # GET /conversation/{thread_id} and DELETE /conversation/{thread_id}
-# have been moved to routes/chat_routes.py
+# were part of the v1 chat_routes.py which has been removed.
 
 # User/conversations, delete-all-data, data-summary → routes/user_routes.py
 # Schema industries/normalize → routes/schema_routes.py
