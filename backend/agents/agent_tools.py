@@ -236,7 +236,11 @@ def _normalize_fields(data: dict[str, Any]) -> dict[str, Any]:
         if key not in ALL_PROFILE_FIELDS:
             continue
         sanitized = sanitize_value(value)
-        if sanitized in (None, "", [], {}):
+        if sanitized is None or sanitized == "":
+            continue
+        if isinstance(sanitized, list) and len(sanitized) == 0 and key != "deal_breakers":
+            continue
+        if isinstance(sanitized, dict) and len(sanitized) == 0:
             continue
         # Drop LLM-leaked placeholders like "[Your Company Type]" so they
         # don't end up persisted as if they were real user data.
@@ -472,8 +476,12 @@ class AkiraAgent(Agent):
                 raw[field] = value
 
         # Handle list-like fields passed as strings
-        if deal_breakers and isinstance(deal_breakers, str):
-            raw["deal_breakers"] = [s.strip() for s in deal_breakers.split(",") if s.strip()]
+        if deal_breakers is not None and isinstance(deal_breakers, str):
+            stripped = deal_breakers.strip().lower()
+            if stripped in ("none", "no", "no deal breakers", "n/a", "not applicable", "nothing", ""):
+                raw["deal_breakers"] = []
+            elif stripped:
+                raw["deal_breakers"] = [s.strip() for s in deal_breakers.split(",") if s.strip()]
         if resume_skills and isinstance(resume_skills, str):
             raw["resume_skills"] = [s.strip() for s in resume_skills.split(",") if s.strip()]
 
