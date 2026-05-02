@@ -23,7 +23,7 @@ class ChatRequest(BaseModel):
     thread_id: Optional[str] = None
 
 
-@router.post("/api/chat")
+@router.post("/chat")
 async def chat(
     request: Request,
     body: ChatRequest,
