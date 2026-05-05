@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BackToTopButton from '@/components/legal/BackToTopButton';
 
 interface Section {
   title: string;
@@ -114,18 +115,20 @@ const sections: Section[] = [
   },
 ];
 
-function SectionCard({ section }: { section: Section }) {
+function SectionCard({ section, index }: { section: Section; index: number }) {
   const bodyParagraphs = Array.isArray(section.body) ? section.body : [section.body];
   return (
-    <section className="rounded-2xl border border-border bg-muted p-6">
-      <h2 className="text-lg font-semibold">{section.title}</h2>
+    <section className="scroll-mt-24 border-t border-border pt-8 first:border-t-0 first:pt-0">
+      <h2 className="text-[24px] font-semibold leading-tight tracking-tight text-foreground">
+        {index + 1}. {section.title}
+      </h2>
       {bodyParagraphs.map((p, i) => (
-        <p key={i} className="mt-3 text-sm leading-7 text-muted-foreground">{p}</p>
+        <p key={i} className="mt-4 text-[15px] leading-7 text-muted-foreground">{p}</p>
       ))}
       {section.bullets && (
-        <ul className="mt-3 list-disc pl-5 space-y-1.5">
+        <ul className="mt-4 list-disc space-y-2 pl-5">
           {section.bullets.map((b, i) => (
-            <li key={i} className="text-sm leading-7 text-muted-foreground">{b}</li>
+            <li key={i} className="text-[15px] leading-7 text-muted-foreground">{b}</li>
           ))}
         </ul>
       )}
@@ -135,30 +138,74 @@ function SectionCard({ section }: { section: Section }) {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-card px-6 py-12 text-foreground">
-      <div className="mx-auto max-w-4xl space-y-10">
-        <div className="space-y-4">
-          <Link href="/" className="text-sm font-medium text-primary hover:underline underline-offset-4">
-            Back to Trajectry
+    <main id="top" className="legal-page min-h-screen bg-card text-foreground">
+      <header className="landing-header legal-print-hidden">
+        <div className="landing-header-inner">
+          <Link href="/" className="landing-logo">
+            Trajectry
           </Link>
-          <div className="space-y-3">
-            <p className="text-sm uppercase tracking-[0.18em] text-muted-foreground">Privacy Policy</p>
-            <h1 className="text-4xl font-semibold tracking-tight">How Trajectry handles your data</h1>
-            <p className="max-w-3xl text-base leading-7 text-muted-foreground">
-              This policy explains how Trajectry collects, uses, stores, and protects your personal data when you
-              create an account, chat with Akira, upload a resume, save companies or jobs, send outreach,
-              use voice onboarding, or interact with any other feature of the platform.
-            </p>
-            <p className="text-sm text-muted-foreground">Effective date: April 10, 2026</p>
-          </div>
-        </div>
 
-        <div className="grid gap-5">
-          {sections.map((section) => (
-            <SectionCard key={section.title} section={section} />
-          ))}
+          <nav className="flex items-center gap-8">
+            <Link href="/#how" className="landing-nav-link hidden md:inline">
+              How it works
+            </Link>
+            <Link href="/#faq" className="landing-nav-link hidden md:inline">
+              FAQ
+            </Link>
+            <Link href="/auth/login" className="landing-nav-login">
+              Login
+            </Link>
+            <Link
+              href="/auth/signup"
+              className="landing-nav-cta"
+            >
+              Sign up
+            </Link>
+          </nav>
         </div>
-      </div>
+      </header>
+
+      <section className="mx-auto max-w-6xl px-6 pb-16 pt-20">
+        <h1 className="max-w-3xl text-[52px] font-semibold leading-[1.02] tracking-tight text-foreground md:text-[68px]">
+          Privacy Policy
+        </h1>
+        <p className="mt-6 max-w-2xl text-[17px] leading-8 text-muted-foreground">
+          What data we collect about you, how we use it, who we share it with,
+          and the rights you have to access, correct, or delete it.
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-6 pb-24">
+        <article className="max-w-3xl">
+          <div className="pb-8">
+            <h2 className="text-[34px] font-semibold leading-tight tracking-tight text-foreground">
+              Privacy Policy
+            </h2>
+            <p className="mt-3 text-[14px] leading-7 text-muted-foreground">
+              Effective from April 10, 2026. Read this alongside our{' '}
+              <Link href="/terms" className="underline hover:text-foreground">
+                Terms of Service
+              </Link>
+              .
+            </p>
+          </div>
+
+          <div className="space-y-10">
+            {sections.map((section, index) => (
+              <SectionCard key={section.title} section={section} index={index} />
+            ))}
+          </div>
+          <p className="mt-12 border-t border-border pt-8 text-[14px] leading-6 text-muted-foreground">
+            Questions about this policy? Email{' '}
+            <a href="mailto:legal@trajectry.ai" className="text-primary underline hover:text-primary/80">
+              legal@trajectry.ai
+            </a>
+            .
+          </p>
+        </article>
+      </section>
+
+      <BackToTopButton />
     </main>
   );
 }

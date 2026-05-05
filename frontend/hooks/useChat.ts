@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { debugLog, debugError, debugWarn } from '../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import { useAuth } from './useAuth';
 import type {
   Message,
@@ -121,9 +121,29 @@ export const useChat = (options?: UseChatOptions) => {
 
   // Use a ref to track next message ID (persists across renders and filtering)
   const nextMessageId = useRef(initialBootstrap.nextMessageId);
+  const activeRequestsRef = useRef<Set<AbortController>>(new Set());
+  const mountedRef = useRef(true);
 
   // Track if we're in initial load vs active conversation
   const [hasInitialized, setHasInitialized] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      mountedRef.current = false;
+      activeRequestsRef.current.forEach((controller) => controller.abort());
+      activeRequestsRef.current.clear();
+    };
+  }, []);
+
+  const createTrackedRequest = (): AbortController => {
+    const controller = new AbortController();
+    activeRequestsRef.current.add(controller);
+    return controller;
+  };
+
+  const finishTrackedRequest = (controller: AbortController) => {
+    activeRequestsRef.current.delete(controller);
+  };
 
   // P2.4: Save messages to sessionStorage with a bounded buffer.
   // Long conversations were filling sessionStorage indefinitely; we now
@@ -241,6 +261,7 @@ export const useChat = (options?: UseChatOptions) => {
 
     setMessages(prev => [...prev, userMessage]);
     setIsTyping(true);
+    const controller = createTrackedRequest();
 
     try {
       debugLog('Sending message');
@@ -250,11 +271,13 @@ export const useChat = (options?: UseChatOptions) => {
         extracted_fields?: Record<string, unknown>;
       }>('/chat', {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify({
           message: userMessage.content,
           thread_id: sessionId,
         }),
       });
+      if (!mountedRef.current || controller.signal.aborted) return;
       debugLog('Response from backend');
 
       // Ensure message content is always a plain string — Gemini may return
@@ -297,6 +320,7 @@ export const useChat = (options?: UseChatOptions) => {
       }
       
     } catch (error) {
+      if (isApiAbortError(error)) return;
       debugError('Error sending message:', error);
       const is429 = error instanceof ApiError && error.status === 429;
       const retryAfter = is429 ? error.retryAfter : undefined;
@@ -309,7 +333,10 @@ export const useChat = (options?: UseChatOptions) => {
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
-      setIsTyping(false);
+      finishTrackedRequest(controller);
+      if (mountedRef.current) {
+        setIsTyping(activeRequestsRef.current.size > 0);
+      }
     }
   };
 
@@ -320,6 +347,7 @@ export const useChat = (options?: UseChatOptions) => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('session_id', sessionId);
+    const controller = createTrackedRequest();
 
     try {
       setIsTyping(true);
@@ -338,8 +366,10 @@ export const useChat = (options?: UseChatOptions) => {
         extracted_fields?: Record<string, unknown>;
       }>('/chat/upload', {
         method: 'POST',
+        signal: controller.signal,
         body: formData,
       });
+      if (!mountedRef.current || controller.signal.aborted) return;
       debugLog('File upload response');
 
       const botMessage: Message = {
@@ -356,6 +386,7 @@ export const useChat = (options?: UseChatOptions) => {
       }
 
     } catch (error) {
+      if (isApiAbortError(error)) return;
       debugError('Error uploading file:', error);
       const is429 = error instanceof ApiError && error.status === 429;
       const retryAfter = is429 ? error.retryAfter : undefined;
@@ -368,7 +399,10 @@ export const useChat = (options?: UseChatOptions) => {
       };
       setMessages(prev => [...prev, errorMessage]);
     } finally {
-      setIsTyping(false);
+      finishTrackedRequest(controller);
+      if (mountedRef.current) {
+        setIsTyping(activeRequestsRef.current.size > 0);
+      }
     }
   };
 

@@ -1,12 +1,12 @@
 // frontend/hooks/usePipelineState.ts
 // Custom hook owning all state + handlers for SavedCompaniesKanban
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/components/ui/Toast';
 import { debugLog, debugError } from '@/lib/debugLog';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import type { InlineJob } from '@/components/dashboard/InlineJobCard';
 import type { Contact } from '@/components/contacts';
 import type { SavedCompany } from '@/components/opportunities/mappers';
@@ -108,12 +108,30 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   const { session } = useAuth();
   const toast = useToast();
   const router = useRouter();
+  const activeRequestsRef = useRef<Set<AbortController>>(new Set());
 
-  const fetchAppliedJobIds = async (): Promise<Set<string>> => {
+  const createTrackedRequest = (): AbortController => {
+    const controller = new AbortController();
+    activeRequestsRef.current.add(controller);
+    return controller;
+  };
+
+  const finishTrackedRequest = (controller: AbortController) => {
+    activeRequestsRef.current.delete(controller);
+  };
+
+  useEffect(() => {
+    return () => {
+      activeRequestsRef.current.forEach((controller) => controller.abort());
+      activeRequestsRef.current.clear();
+    };
+  }, []);
+
+  const fetchAppliedJobIds = async (signal?: AbortSignal): Promise<Set<string>> => {
     try {
       const data = await apiClient<{ data?: AppliedActivity[] }>(
         '/api/tracking/activities?activity_type=applied',
-        { method: 'GET' }
+        { method: 'GET', signal }
       );
 
       const ids = new Set<string>();
@@ -125,13 +143,14 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
       return ids;
     } catch (err) {
+      if (isApiAbortError(err)) return new Set();
       debugError('Failed to fetch applied job IDs:', err);
       return new Set();
     }
   };
 
   // Fetch saved companies from backend
-  const fetchSavedCompanies = async () => {
+  const fetchSavedCompanies = async (signal?: AbortSignal) => {
     if (!session?.access_token) {
       setError('Please log in to view saved companies');
       return;
@@ -143,12 +162,14 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     try {
       const data = await apiClient<{ data?: SavedCompany[] }>('/api/companies/saved', {
         method: 'GET',
+        signal,
       });
       setCompanies(data.data || []);
-      const restoredAppliedJobs = await fetchAppliedJobIds();
+      const restoredAppliedJobs = await fetchAppliedJobIds(signal);
       setAppliedJobs(restoredAppliedJobs);
       debugLog('📊 Fetched saved companies:', data.data?.length || 0);
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching saved companies:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to fetch saved companies');
     } finally {
@@ -222,10 +243,12 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
     debugLog('🔍 Fetching jobs for:', companyName);
     setJobsLoading(companyName);
+    const controller = createTrackedRequest();
 
     try {
       const data = await apiClient<CompanyJobsResponse>(`/api/companies/${encodeURIComponent(companyName)}/jobs`, {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify({ search_context: searchContext }),
       });
       let jobs: InlineJob[] = [];
@@ -257,6 +280,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
       debugLog(`✅ Loaded ${jobs.length} jobs for ${companyName}`);
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching jobs:', err);
       if (err instanceof ApiError && err.status === 401) {
         setError('Authentication failed. Please log out and log back in.');
@@ -266,6 +290,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
         setError('Network error while fetching jobs. Please check your connection.');
       }
     } finally {
+      finishTrackedRequest(controller);
       setJobsLoading(null);
     }
   };
@@ -438,16 +463,19 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
     setConnectEngageLoading(true);
     setConnectEngageError(null);
+    const controller = createTrackedRequest();
 
     try {
       const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/api/jobs/connect-engage', {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify({ shortlisted_job_ids: [job.id] }),
       });
       const guidance = Array.isArray(data) ? data : [data];
       setNetworkingGuidance(guidance);
       debugLog('✅ Fetched networking guidance');
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching networking guidance:', err);
       if (err instanceof ApiError) {
         const detail = (err.body as Record<string, unknown>)?.detail;
@@ -461,6 +489,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
         setConnectEngageError('Failed to fetch networking guidance');
       }
     } finally {
+      finishTrackedRequest(controller);
       setConnectEngageLoading(false);
     }
   };
@@ -471,16 +500,19 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
     setConnectEngageLoading(true);
     setConnectEngageError(null);
+    const controller = createTrackedRequest();
 
     try {
       const data = await apiClient<NetworkingGuidanceItem | NetworkingGuidanceItem[]>('/api/jobs/connect-engage', {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify({ shortlisted_job_ids: [] }),
       });
       const guidance = Array.isArray(data) ? data : [data];
       setNetworkingGuidance(guidance);
       debugLog('✅ Fetched speculative networking guidance');
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching speculative networking guidance:', err);
       if (err instanceof ApiError) {
         const detail = (err.body as Record<string, unknown>)?.detail;
@@ -494,6 +526,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
         setConnectEngageError('Failed to fetch networking guidance');
       }
     } finally {
+      finishTrackedRequest(controller);
       setConnectEngageLoading(false);
     }
   };
@@ -531,9 +564,11 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
       };
     }
 
+    const controller = createTrackedRequest();
     try {
       const data = await apiClient<CompanyJobsResponse>(`/api/companies/${encodeURIComponent(company.company_data.name)}/jobs`, {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify({ search_context: company.search_context }),
       });
 
@@ -566,7 +601,13 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
         };
       }
     } catch (err) {
+      if (isApiAbortError(err)) return {
+        companyId: fallbackCompanyId,
+        jobId: job.db_job_id || null,
+      };
       debugError('Failed to resolve canonical job for application materials:', err);
+    } finally {
+      finishTrackedRequest(controller);
     }
 
     return {
@@ -713,7 +754,9 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   // Fetch on open
   useEffect(() => {
     if (isOpen) {
-      fetchSavedCompanies();
+      const controller = new AbortController();
+      void fetchSavedCompanies(controller.signal);
+      return () => controller.abort();
     }
   }, [isOpen, session?.access_token]);
 
@@ -761,6 +804,7 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
     handleSignUp,
     handleExplore,
     deleteCompany,
+    fetchSavedCompanies,
     fetchCompanyJobs,
     toggleJobsExpansion,
     openClearAllConfirm,

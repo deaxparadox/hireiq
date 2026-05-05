@@ -2,7 +2,7 @@
 
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bell, Palette, Shield, Download, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -11,8 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useSettings } from '@/contexts/SettingsContext';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import SettingsLayout from './SettingsLayout';
+import InlineErrorState from '../custom-ui/InlineErrorState';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -51,6 +52,15 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
   const toast = useToast();
   const [activeTab, setActiveTab] = useState<SettingsTab>('notifications');
   const [isSaving, setIsSaving] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      exportControllerRef.current?.abort();
+    };
+  }, []);
 
   const handleSettingChange = (key: string, value: boolean | string) => {
     updateSettings({ [key]: value });
@@ -70,7 +80,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
     }
 
     try {
-      const data = await apiClient('/user/data-summary');
+      exportControllerRef.current?.abort();
+      const controller = new AbortController();
+      exportControllerRef.current = controller;
+      setIsExporting(true);
+      setExportError(null);
+      const data = await apiClient('/user/data-summary', {
+        signal: controller.signal,
+      });
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -79,8 +96,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       a.click();
       URL.revokeObjectURL(url);
     } catch (error) {
+      if (isApiAbortError(error)) return;
       debugError('Export error:', error);
-      toast.error('Export failed', error instanceof ApiError ? error.message : 'Please try again.');
+      const message = error instanceof ApiError ? error.message : 'Please try again.';
+      setExportError(message);
+      toast.error('Export failed', message);
+    } finally {
+      exportControllerRef.current = null;
+      setIsExporting(false);
     }
   };
 
@@ -136,6 +159,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
                   key={theme}
                   variant="outline"
                   onClick={() => handleSettingChange('theme', theme)}
+                  aria-pressed={settings.theme === theme}
                   className={`p-4 rounded-lg border-2 text-sm font-medium h-auto ${
                     settings.theme === theme
                       ? 'border-primary bg-accent text-primary'
@@ -208,13 +232,29 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               <p className="text-sm text-muted-foreground mb-4">
                 Download a copy of all your data including profile, conversations, and saved companies.
               </p>
+              {exportError && (
+                <InlineErrorState
+                  id="settings-export-error"
+                  title="Could not export your data"
+                  message={exportError}
+                  onRetry={handleExportData}
+                  retryLabel="Retry export"
+                  className="mb-4 px-4 py-6"
+                />
+              )}
               <Button
                 variant="secondary"
                 onClick={handleExportData}
+                disabled={isExporting}
+                aria-describedby={exportError ? 'settings-export-error' : undefined}
                 className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-secondary-foreground bg-muted hover:bg-muted rounded-lg h-auto [&_svg]:size-auto"
               >
-                <Download className="w-4 h-4" />
-                Export My Data
+                {isExporting ? (
+                  <div className="h-4 w-4 rounded-full border-2 border-muted-foreground border-t-transparent animate-spin" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
+                {isExporting ? 'Exporting...' : 'Export My Data'}
               </Button>
             </div>
 
@@ -267,6 +307,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
       <Button
         onClick={handleSave}
         disabled={isSaving}
+        aria-label="Save settings"
         className="fixed bottom-8 right-8 w-14 h-14 bg-primary hover:bg-primary-hover text-white rounded-full shadow-lg flex items-center justify-center z-50 [&_svg]:size-auto"
         title="Save Settings"
       >
@@ -288,16 +329,21 @@ interface SettingToggleProps {
   onChange: (value: boolean) => void;
 }
 
-const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, checked, onChange }) => (
+const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, checked, onChange }) => {
+  const id = `setting-toggle-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
+  return (
   <div className="flex items-center justify-between p-6 rounded-xl border border-border bg-card">
     <div>
-      <p className="text-sm font-semibold text-foreground">{title}</p>
-      <p className="text-sm text-muted-foreground mt-0.5">{description}</p>
+      <p id={`${id}-label`} className="text-sm font-semibold text-foreground">{title}</p>
+      <p id={`${id}-description`} className="text-sm text-muted-foreground mt-0.5">{description}</p>
     </div>
     <Button
       variant="ghost"
       role="switch"
       aria-checked={checked}
+      aria-labelledby={`${id}-label`}
+      aria-describedby={`${id}-description`}
       onClick={() => onChange(!checked)}
       className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer p-0 ${
         checked ? 'bg-primary hover:bg-primary' : 'bg-muted hover:bg-muted'
@@ -310,6 +356,7 @@ const SettingToggle: React.FC<SettingToggleProps> = ({ title, description, check
       />
     </Button>
   </div>
-);
+  );
+};
 
 export default SettingsModal;

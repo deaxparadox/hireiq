@@ -32,7 +32,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../ui/Toast';
 import { ConfirmModal } from '../custom-ui/ConfirmModal';
 import { debugError } from '../../lib/debugLog';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import { ReminderListSkeleton } from './TrackingSkeletons';
 import { trackingCardClass, trackingInnerCardClass } from './trackingCardStyles';
 
@@ -97,10 +97,12 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
   const toast = useToast();
 
   useEffect(() => {
-    fetchReminders();
+    const controller = new AbortController();
+    void fetchReminders(controller.signal);
+    return () => controller.abort();
   }, [session?.access_token, companyId]);
 
-  const fetchReminders = async () => {
+  const fetchReminders = async (signal?: AbortSignal) => {
     if (!session?.access_token) return;
 
     setLoading(true);
@@ -113,10 +115,12 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
       }
 
       const data = await apiClient<{ reminders?: Reminder[] }>(url, {
+        signal,
       });
 
       setReminders(data.reminders || []);
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching reminders:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to load reminders');
     } finally {
@@ -289,7 +293,9 @@ const ReminderWidget: React.FC<ReminderWidgetProps> = ({ companyId, onRefresh, o
           <p className="text-sm font-bold text-red-600 uppercase tracking-tight">{error}</p>
           <Button
             variant="outline"
-            onClick={fetchReminders}
+            onClick={() => {
+              void fetchReminders();
+            }}
             className="mt-4 px-4 py-2 bg-card border border-red-200 text-red-600 rounded-full font-bold text-xs uppercase tracking-wider hover:bg-red-50 h-auto"
           >
             Try again

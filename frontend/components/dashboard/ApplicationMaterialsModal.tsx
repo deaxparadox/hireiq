@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, Download, Loader2, X } from 'lucide-react';
 
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import {
   type CoverLetterSectionKey,
   type CoverLetterSections,
@@ -127,6 +127,7 @@ export default function ApplicationMaterialsModal({
   useEffect(() => {
     if (!isOpen || !companyId || !jobId) return;
     let cancelled = false;
+    const controller = new AbortController();
     const activeCompanyId = companyId;
     const activeJobId = jobId;
 
@@ -146,11 +147,13 @@ export default function ApplicationMaterialsModal({
           companyId: activeCompanyId,
           jobId: activeJobId,
           tone,
+          signal: controller.signal,
         });
         if (cancelled) return;
         saveCoverLetterCache(activeCompanyId, activeJobId, tone, result);
         setSections(result.sections);
       } catch (err) {
+        if (isApiAbortError(err)) return;
         debugError('Failed to load cover letter', err);
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : 'Failed to generate cover letter.');
@@ -166,12 +169,14 @@ export default function ApplicationMaterialsModal({
     loadCoverLetter();
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [isOpen, companyId, jobId, tone]);
 
   useEffect(() => {
     if (!isOpen || !companyId || !jobId) return;
     let cancelled = false;
+    const controller = new AbortController();
     const activeCompanyId = companyId;
     const activeJobId = jobId;
 
@@ -183,10 +188,12 @@ export default function ApplicationMaterialsModal({
         const result = await generateTailoredResume({
           companyId: activeCompanyId,
           jobId: activeJobId,
+          signal: controller.signal,
         });
         if (cancelled) return;
         setResumeData(result);
       } catch (err) {
+        if (isApiAbortError(err)) return;
         debugError('Failed to load tailored resume', err);
         if (!cancelled) {
           setResumeError(err instanceof ApiError ? err.message : 'Failed to generate tailored resume.');
@@ -202,6 +209,7 @@ export default function ApplicationMaterialsModal({
     loadResume();
     return () => {
       cancelled = true;
+      controller.abort();
     };
   }, [isOpen, companyId, jobId]);
 

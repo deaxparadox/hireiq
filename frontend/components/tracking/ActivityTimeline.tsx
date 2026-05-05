@@ -24,7 +24,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
 import { debugError } from '../../lib/debugLog';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import { ActivityListSkeleton } from './TrackingSkeletons';
 import { trackingCardClass, trackingInnerCardClass } from './trackingCardStyles';
 
@@ -165,10 +165,12 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
   const LIMIT = 20;
 
   useEffect(() => {
-    fetchActivities(true);
+    const controller = new AbortController();
+    void fetchActivities(true, controller.signal);
+    return () => controller.abort();
   }, [session?.access_token, filterType, companyId]);
 
-  const fetchActivities = async (reset = false) => {
+  const fetchActivities = async (reset = false, signal?: AbortSignal) => {
     if (!session?.access_token) return;
 
     if (reset) {
@@ -191,6 +193,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       }
 
       const data = await apiClient<{ data?: Activity[]; count?: number }>(url, {
+        signal,
       });
 
       // TD1-7: List endpoints return {data, count}.
@@ -207,6 +210,7 @@ const ActivityTimeline: React.FC<ActivityTimelineProps> = ({ companyId, onRefres
       setHasMore(derivedHasMore);
       setOffset(currentOffset + items.length);
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching activities:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to load activities');
     } finally {

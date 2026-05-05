@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { fadeIn } from '../data/landingData';
@@ -14,7 +15,15 @@ export default function HeroSection({ isAuthenticated }: { isAuthenticated: bool
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <div className="landing-pill mb-6">
-          <div className="landing-pill-icon">Ak</div>
+          <div className="landing-pill-icon">
+            <Image
+              src="/akira.png"
+              alt=""
+              width={24}
+              height={24}
+              className="landing-pill-logo"
+            />
+          </div>
           Meet Akira, your AI job matching agent
         </div>
         <h1 className="landing-h1-hero">
@@ -35,19 +44,21 @@ export default function HeroSection({ isAuthenticated }: { isAuthenticated: bool
             Personalise My Path
           </Link>
         </div>
-        <div className="flex justify-center gap-10 md:gap-16 mt-14 flex-wrap">
-          <div className="text-center">
+        <div className="flex flex-wrap justify-center gap-10 md:gap-16 mt-14">
+          <div className="flex min-w-[7.5rem] max-w-[12rem] flex-1 flex-col items-center text-center sm:min-w-0 sm:max-w-none sm:flex-none sm:basis-[10.5rem]">
             <div className="landing-stat-number">10<span>k+</span></div>
             <div className="landing-stat-label">Companies Scanned</div>
           </div>
-          <div className="text-center">
+          <div className="flex min-w-[7.5rem] max-w-[12rem] flex-1 flex-col items-center text-center sm:min-w-0 sm:max-w-none sm:flex-none sm:basis-[10.5rem]">
             <div className="landing-stat-number">
               1<span id="seconds-symbol">s</span>
             </div>
             <div className="landing-stat-label">Latency Matching</div>
           </div>
-          <div className="text-center">
-            <div className="landing-stat-number">24/7</div>
+          <div className="flex min-w-[7.5rem] max-w-[12rem] flex-1 flex-col items-center text-center sm:min-w-0 sm:max-w-none sm:flex-none sm:basis-[10.5rem]">
+            <div className="landing-stat-number">
+              24<span className="landing-stat-slash">/</span>7
+            </div>
             <div className="landing-stat-label">Market Vigilance</div>
           </div>
         </div>

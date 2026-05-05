@@ -2,7 +2,7 @@
 
 'use client';
 
-import React, { useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
 import { ExternalLink, Calendar } from 'lucide-react';
 import OpportunityCardHeader from './OpportunityCardHeader';
 import OpportunityValueSection from './OpportunityValueSection';
@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import OpportunityJobsSection from './OpportunityJobsSection';
 import type { OpportunityCardProps, Company } from './types';
 
-export default function OpportunityCard({
+function OpportunityCard({
   opportunity,
   onSave,
   isSaved = false,
@@ -50,14 +50,14 @@ export default function OpportunityCard({
 
   // Determine card type and get tier-based color scheme
   // Story 5: industry can be omitted; use type fallback for company detection.
-  const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
-  const co = isCompany ? (opportunity as Company) : undefined;
+  const isCompany = useMemo(() => opportunity.type === 'company' || 'industry' in opportunity, [opportunity]);
+  const co = useMemo(() => isCompany ? (opportunity as Company) : undefined, [isCompany, opportunity]);
   const tierForTheme = co
     ? co.match_quality || (co.tier === 'C' ? 'explore' : co.tier)
     : undefined;
 
   // Extract "why you'd fit" from various sources
-  const getWhyYouFit = (): string | undefined => {
+  const whyYouFit = useMemo((): string | undefined => {
     if (opportunity.whyYouFit) {
       return opportunity.whyYouFit;
     }
@@ -70,21 +70,18 @@ export default function OpportunityCard({
     }
 
     return undefined;
-  };
-
-  const whyYouFit = getWhyYouFit();
+  }, [isCompany, opportunity]);
 
   // Extract "Why this works" (Week 3: E→P→I graph-based explanation)
-  const getWhyThisWorks = (): string | undefined => {
+  const whyThisWorks = useMemo((): string | undefined => {
     if (!isCompany) return undefined;
     const company = opportunity as Company;
     return company.why_this_works;
-  };
-  const whyThisWorks = getWhyThisWorks();
+  }, [isCompany, opportunity]);
 
   // Extract industry fit data for graph enrich display
   // Priority: graph_why/graph_score (Week 1) > career_intelligence.industry_fit (legacy)
-  const getIndustryFitData = () => {
+  const { explanation: industryFitExplanation, share: industryFitShare } = useMemo(() => {
     if (!isCompany) return { explanation: undefined, share: undefined };
     const company = opportunity as Company;
 
@@ -105,11 +102,10 @@ export default function OpportunityCard({
       explanation: industryFit?.explanation,
       share: industryFit?.employment_share ?? undefined,
     };
-  };
-  const { explanation: industryFitExplanation, share: industryFitShare } = getIndustryFitData();
+  }, [isCompany, opportunity]);
 
   // Handle save with loading state
-  const handleSave = async (opp: typeof opportunity) => {
+  const handleSave = useCallback(async (opp: typeof opportunity) => {
     if (!onSave) return;
 
     setIsSaving(true);
@@ -118,23 +114,31 @@ export default function OpportunityCard({
     } finally {
       setIsSaving(false);
     }
-  };
+  }, [onSave]);
 
   // Handle card click
-  const handleCardClick = () => {
+  const handleCardClick = useCallback(() => {
     if (onCardClick) {
       onCardClick();
     } else if (opportunity.website) {
       window.open(opportunity.website, '_blank', 'noopener,noreferrer');
     }
-  };
+  }, [onCardClick, opportunity.website]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       handleCardClick();
     }
-  };
+  }, [handleCardClick]);
+
+  const handleDetailsToggle = useCallback(() => {
+    setIsExpanded(prev => !prev);
+  }, []);
+
+  const handleSaveCurrentOpportunity = useCallback(() => {
+    void handleSave(opportunity);
+  }, [handleSave, opportunity]);
 
   return (
     <div
@@ -219,12 +223,12 @@ export default function OpportunityCard({
         <OpportunityDetailsSection
           opportunity={opportunity}
           isExpanded={isExpanded}
-          onToggle={() => setIsExpanded(!isExpanded)}
+          onToggle={handleDetailsToggle}
           showGraphEnrich={showGraphEnrich}
           compact={compact}
           stackedCompact={stackedCompact}
           isSaved={isSaved}
-          onSaveClick={onSave ? () => handleSave(opportunity) : undefined}
+          onSaveClick={onSave ? handleSaveCurrentOpportunity : undefined}
         />
 
         {/* Dates + Website Row (Kanban only) - Sticks to bottom */}
@@ -313,3 +317,5 @@ export default function OpportunityCard({
     </div>
   );
 }
+
+export default memo(OpportunityCard);

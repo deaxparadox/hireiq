@@ -105,7 +105,7 @@ Best regards`;
         <div className="flex items-center justify-between shrink-0 pb-3">
           <h2 className="text-[13px] font-medium leading-none text-foreground">Connect</h2>
           {networkingGuidance.length > 0 && (
-            <Button variant="ghost" onClick={onClearAll} className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0 text-muted-foreground" title="Clear">Clear</Button>
+            <Button variant="ghost" onClick={onClearAll} aria-label="Clear networking guidance" className="text-[14px] leading-none hover:opacity-80 hover:bg-transparent h-auto p-0 text-muted-foreground" title="Clear">Clear</Button>
           )}
         </div>
       )}
@@ -183,6 +183,7 @@ Best regards`;
                         variant="ghost"
                         size="icon"
                         onClick={() => onRemove(guidance.job_id)}
+                        aria-label={`Remove networking guidance for ${guidance.job_title}`}
                         className="text-xs p-1 hover:text-red-600 text-muted-foreground hover:bg-transparent h-auto w-auto"
                         title="Remove"
                       >
@@ -287,13 +288,15 @@ Best regards`;
                         <Button
                           variant="ghost"
                           onClick={() => onToggleTips(guidance.job_id)}
+                          aria-expanded={expandedTips.has(guidance.job_id)}
+                          aria-controls={`networking-tips-${guidance.job_id}`}
                           className="flex items-center justify-between w-full text-xs font-medium h-auto p-0 hover:bg-transparent text-secondary-foreground"
                         >
                           <span className="flex items-center gap-1.5">💡 Tips & strategies</span>
                           <span className="text-muted-foreground">{expandedTips.has(guidance.job_id) ? '−' : '+'}</span>
                         </Button>
                         {expandedTips.has(guidance.job_id) && (
-                          <div className="mt-2 space-y-1">
+                          <div id={`networking-tips-${guidance.job_id}`} className="mt-2 space-y-1">
                             {guidance.networking_guidance.connection_strategies.map((tip, index) => (
                               <div key={index} className="text-xs px-3 py-2 rounded text-secondary-foreground bg-border-light">
                                 · {tip}

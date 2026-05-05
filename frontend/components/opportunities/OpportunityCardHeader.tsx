@@ -2,7 +2,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { Users, Heart, Loader2, MapPin, Briefcase } from 'lucide-react';
 import type { OpportunityCardHeaderProps, Company } from './types';
 import TierBadge, { getTierBadgeConfig, type TierBadgeInput } from './TierBadge';
@@ -10,7 +10,7 @@ import StatusDropdown from './StatusDropdown';
 import { deriveIndustryDisplay } from './industryTranslator';
 import { Button } from '@/components/ui/button';
 
-export default function OpportunityCardHeader({
+function OpportunityCardHeader({
   opportunity,
   onSave,
   isSaved = false,
@@ -21,32 +21,32 @@ export default function OpportunityCardHeader({
   stackedCompact = false,
 }: OpportunityCardHeaderProps) {
   // Story 5: industry is optional; detect company by type first.
-  const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
-  const company = isCompany ? (opportunity as Company) : null;
+  const isCompany = useMemo(() => opportunity.type === 'company' || 'industry' in opportunity, [opportunity]);
+  const company = useMemo(() => isCompany ? (opportunity as Company) : null, [isCompany, opportunity]);
 
-  const handleSave = async (e: React.MouseEvent) => {
+  const handleSave = useCallback(async (e: React.MouseEvent) => {
     e.stopPropagation();
     e.preventDefault();
 
     if (isSaving || !onSave) return;
     await onSave(opportunity);
-  };
+  }, [isSaving, onSave, opportunity]);
 
-  const getCompanyInitial = () => {
+  const companyInitial = useMemo(() => {
     return opportunity.name.charAt(0).toUpperCase();
-  };
+  }, [opportunity.name]);
 
   // Story 5: render location from structured location_data first, then fallback.
-  const getDisplayLocation = (): string | undefined => {
+  const displayLocation = useMemo((): string | undefined => {
     if (!company) return undefined;
     const first = company.location_data?.[0];
     const parts = [first?.city, first?.country].filter(Boolean);
     if (parts.length) return parts.join(', ');
     return company.location;
-  };
+  }, [company]);
 
   // Get hiring status badge based on tier - uses shared TierBadge helper
-  const getHiringBadge = () => {
+  const hiringBadge = useMemo(() => {
     if (!isCompany || !company) return null;
 
     // ============================================================
@@ -94,25 +94,24 @@ export default function OpportunityCardHeader({
     }
 
     return null;
-  };
+  }, [company, isCompany]);
 
   // Industry/focus tags (compact pills)
-  const getIndustryTags = () => {
+  const industryTags = useMemo(() => {
     const tags: React.ReactElement[] = [];
 
     if (isCompany && company) {
       // Hiring badge based on tier
-      const hiringBadge = getHiringBadge();
       if (hiringBadge) {
         tags.push(hiringBadge);
       }
 
     }
     return tags;
-  };
+  }, [company, hiringBadge, isCompany]);
 
   // Work-style & lifestyle badges (separate row)
-  const getLifestyleBadges = () => {
+  const lifestyleBadges = useMemo(() => {
     const badges: React.ReactElement[] = [];
 
     if (isCompany && company) {
@@ -131,7 +130,7 @@ export default function OpportunityCardHeader({
     }
 
     return badges.slice(0, 3); // Max 3 lifestyle badges
-  };
+  }, [company, isCompany]);
 
   return (
     <div className={`flex items-start ${stackedCompact ? 'gap-3' : compact ? 'gap-2' : 'gap-3'}`}>
@@ -149,7 +148,7 @@ export default function OpportunityCardHeader({
           <span
             className={`font-bold font-card text-muted-foreground ${compact ? 'text-base' : 'text-lg'}`}
           >
-            {getCompanyInitial()}
+            {companyInitial}
           </span>
         ) : (
           <Users className={`text-emerald-600 ${compact ? 'w-4 h-4' : 'w-5 h-5'}`} />
@@ -179,10 +178,10 @@ export default function OpportunityCardHeader({
                 <Briefcase className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
                 <span className="truncate">{deriveIndustryDisplay(company.industry, company.categories)}</span>
               </span>
-              {getDisplayLocation() && (
+              {displayLocation && (
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3 h-3 flex-shrink-0 text-muted-foreground" />
-                  <span className="truncate">{getDisplayLocation()}</span>
+                  <span className="truncate">{displayLocation}</span>
                 </span>
               )}
             </>
@@ -195,13 +194,13 @@ export default function OpportunityCardHeader({
             stackedCompact ? 'mb-0 min-h-[32px]' : compact ? 'mb-1 min-h-[52px]' : 'mb-2'
           }`}
         >
-          {compact ? getIndustryTags().slice(0, 2) : getIndustryTags()}
+          {compact ? industryTags.slice(0, 2) : industryTags}
         </div>
 
         {/* Work-style & lifestyle badges */}
         {isCompany && !compact && (
           <div className="flex flex-wrap items-center gap-1.5">
-            {getLifestyleBadges()}
+            {lifestyleBadges}
           </div>
         )}
       </div>
@@ -225,13 +224,13 @@ export default function OpportunityCardHeader({
         if (!canSave) {
           // Show disabled heart with tooltip for Tier C companies
           return (
-            <div className="relative group flex-shrink-0">
+            <div className="relative group flex-shrink-0 -mt-1">
               <Button
                 variant="ghost"
                 size="icon"
                 disabled
                 aria-label="Save available for verified companies"
-                className="h-11 w-11 rounded-lg p-2 cursor-not-allowed bg-transparent text-border shadow-none [&_svg]:size-auto"
+                className="h-8 w-8 rounded-lg cursor-not-allowed bg-transparent text-border shadow-none [&_svg]:size-auto"
               >
                 <Heart className="h-4 w-4" />
               </Button>
@@ -252,7 +251,7 @@ export default function OpportunityCardHeader({
             disabled={isSaving}
             aria-label={isSaved ? 'Remove from saved' : 'Save'}
             className={`
-              flex-shrink-0 h-11 w-11 rounded-lg p-2 cursor-pointer bg-transparent shadow-none [&_svg]:size-auto
+              flex-shrink-0 -mt-1 h-8 w-8 rounded-lg p-1 cursor-pointer bg-transparent shadow-none [&_svg]:size-auto
               ${isSaving
                 ? 'text-muted-foreground cursor-wait'
                 : isSaved
@@ -272,3 +271,5 @@ export default function OpportunityCardHeader({
     </div>
   );
 }
+
+export default memo(OpportunityCardHeader);

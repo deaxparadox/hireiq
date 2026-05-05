@@ -16,8 +16,21 @@ export class ApiError extends Error {
   }
 }
 
-type ApiClientOptions = Omit<RequestInit, 'headers'> & {
+export type ApiClientOptions = Omit<RequestInit, 'headers'> & {
   headers?: Record<string, string>;
+  /**
+   * Number of retries for transient failures. Defaults to 2 for GET/HEAD and 0
+   * for mutating requests to avoid replaying non-idempotent writes.
+   */
+  retries?: number;
+  /**
+   * Base delay for exponential backoff when Retry-After is not provided.
+   */
+  retryDelayMs?: number;
+  /**
+   * Optional request timeout. Uses AbortController and composes with a caller signal.
+   */
+  timeoutMs?: number;
   /**
    * If true, suppress throwing on non-2xx and return `{ ok: false }` instead.
    * Defaults to false (throw).
@@ -79,6 +92,57 @@ function extractErrorMessage(body: unknown, fallback: string): string {
   return fallback;
 }
 
+export function isApiAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+    || error instanceof Error && error.name === 'AbortError';
+}
+
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status === 502 || status === 503 || status === 504;
+}
+
+function isRetryableMethod(method?: string): boolean {
+  const normalized = (method || 'GET').toUpperCase();
+  return normalized === 'GET' || normalized === 'HEAD';
+}
+
+function getRetryDelayMs(attempt: number, retryAfter?: number, baseDelayMs = 400): number {
+  if (retryAfter && Number.isFinite(retryAfter) && retryAfter > 0) {
+    return retryAfter * 1000;
+  }
+
+  return Math.min(baseDelayMs * 2 ** attempt, 5000);
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function createRequestSignal(
+  callerSignal: AbortSignal | null | undefined,
+  timeoutMs: number | undefined
+): { signal?: AbortSignal; cleanup: () => void } {
+  if (!timeoutMs || timeoutMs <= 0) {
+    return { signal: callerSignal ?? undefined, cleanup: () => undefined };
+  }
+
+  const controller = new AbortController();
+  const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
+
+  if (callerSignal) {
+    if (callerSignal.aborted) {
+      controller.abort();
+    } else {
+      callerSignal.addEventListener('abort', () => controller.abort(), { once: true });
+    }
+  }
+
+  return {
+    signal: controller.signal,
+    cleanup: () => globalThis.clearTimeout(timeoutId),
+  };
+}
+
 /**
  * Centralized backend API client for the frontend (TD1-5).
  * - Uses `API_URL` (includes `/apiv1`)
@@ -91,41 +155,62 @@ export async function apiClient<T = unknown>(
   path: string,
   options: ApiClientOptions = {}
 ): Promise<T> {
-  const { headers: extraHeaders, noThrow, ...fetchOptions } = options;
+  const { headers: extraHeaders, noThrow, retries, retryDelayMs, timeoutMs, ...fetchOptions } = options;
   const url = buildUrl(path);
   const sanitizedHeaders = stripAuthorizationHeader(extraHeaders ?? {});
+  const maxRetries = retries ?? (isRetryableMethod(fetchOptions.method) ? 2 : 0);
 
-  const response = await fetch(url, {
-    ...fetchOptions,
-    credentials: fetchOptions.credentials ?? 'include',
-    headers: {
-      ...getAuthHeaders(sanitizedHeaders),
-      // Don't set Content-Type for FormData — browser must set it with the multipart boundary
-      ...(fetchOptions.body && !(fetchOptions.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
-    },
-  });
+  for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    const { signal, cleanup } = createRequestSignal(fetchOptions.signal, timeoutMs);
 
-  const body = await readResponseBody(response);
+    try {
+      const response = await fetch(url, {
+        ...fetchOptions,
+        signal,
+        credentials: fetchOptions.credentials ?? 'include',
+        headers: {
+          ...getAuthHeaders(sanitizedHeaders),
+          // Don't set Content-Type for FormData — browser must set it with the multipart boundary
+          ...(fetchOptions.body && !(fetchOptions.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+        },
+      });
 
-  if (!response.ok) {
-    // TD1-5: Centralize error parsing + debug logging.
-    const message = extractErrorMessage(body, `HTTP ${response.status}`);
-    const retryAfter =
-      response.status === 429
-        ? Number.parseInt(response.headers.get('retry-after') || '', 10)
-        : undefined;
-    const err = new ApiError(
-      message,
-      response.status,
-      body,
-      Number.isFinite(retryAfter as number) ? (retryAfter as number) : undefined
-    );
-    debugError('apiClient error', { url, status: response.status, body });
+      const body = await readResponseBody(response);
 
-    throw err;
+      if (!response.ok) {
+        // TD1-5: Centralize error parsing + debug logging.
+        const message = extractErrorMessage(body, `HTTP ${response.status}`);
+        const retryAfter =
+          response.status === 429 || response.status === 503
+            ? Number.parseInt(response.headers.get('retry-after') || '', 10)
+            : undefined;
+        const normalizedRetryAfter = Number.isFinite(retryAfter as number) ? (retryAfter as number) : undefined;
+        const canRetry = attempt < maxRetries && isRetryableStatus(response.status);
+
+        if (canRetry) {
+          await sleep(getRetryDelayMs(attempt, normalizedRetryAfter, retryDelayMs));
+          continue;
+        }
+
+        const err = new ApiError(message, response.status, body, normalizedRetryAfter);
+        debugError('apiClient error', { url, status: response.status, body });
+
+        throw err;
+      }
+
+      return body as T;
+    } catch (error) {
+      if (isApiAbortError(error) || attempt >= maxRetries) {
+        throw error;
+      }
+
+      await sleep(getRetryDelayMs(attempt, undefined, retryDelayMs));
+    } finally {
+      cleanup();
+    }
   }
 
-  return body as T;
+  throw new ApiError('Network error', 0);
 }
 
 export async function apiClientResult<T = unknown>(

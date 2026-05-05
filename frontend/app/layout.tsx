@@ -34,12 +34,26 @@ const playfairDisplay = Playfair_Display({
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { PostHogProvider } from "@/components/providers/PostHogProvider";
+import { SWRProvider } from "@/components/providers/SWRProvider";
 import { PostHogPageView } from "@/components/analytics/PostHogPageView";
-import { AkiraFloatingVoiceButton } from "@/components/voice/AkiraFloatingVoiceButton";
+import { WebVitalsReporter } from "@/components/analytics/WebVitalsReporter";
+import { AkiraFloatingVoiceGate } from "@/components/voice/AkiraFloatingVoiceGate";
+import CookieConsentBanner from "@/components/custom-ui/CookieConsentBanner";
 
 export const metadata: Metadata = {
   title: "Trajectry",
   description: "AI-powered career discovery platform",
+  openGraph: {
+    title: "Trajectry",
+    description: "AI-powered career discovery platform",
+    siteName: "Trajectry",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Trajectry",
+    description: "AI-powered career discovery platform",
+  },
   icons: {
     icon: '/Tlogo2.png',
     shortcut: '/Tlogo2.png',
@@ -57,13 +71,17 @@ export default function RootLayout({
       <body className="antialiased">
         <AuthProvider>
           <SettingsProvider>
-            <PostHogProvider>
-              <PostHogPageView />
-              <ToastProvider>
-                {children}
-                <AkiraFloatingVoiceButton />
-              </ToastProvider>
-            </PostHogProvider>
+            <SWRProvider>
+              <PostHogProvider>
+                <PostHogPageView />
+                <WebVitalsReporter />
+                <ToastProvider>
+                  {children}
+                  <CookieConsentBanner />
+                  <AkiraFloatingVoiceGate />
+                </ToastProvider>
+              </PostHogProvider>
+            </SWRProvider>
           </SettingsProvider>
         </AuthProvider>
       </body>

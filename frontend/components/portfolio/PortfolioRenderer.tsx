@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import PersonaSkeleton from './PersonaSkeleton';
 import '../../styles/Portfolio.css';
 
@@ -246,6 +246,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [lastProfileHash, setLastProfileHash] = useState<string>('');
   const [hasTriggered, setHasTriggered] = useState(false);
+  const generateControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      generateControllerRef.current?.abort();
+    };
+  }, []);
 
   const generateProfileHash = (profile: Record<string, unknown>) => {
     const profileString = JSON.stringify(profile, Object.keys(profile).sort());
@@ -317,6 +324,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     setIsLoading(true);
     setError(null);
     setHasTriggered(true);
+    generateControllerRef.current?.abort();
+    const controller = new AbortController();
+    generateControllerRef.current = controller;
 
     try {
       const requestBody = {
@@ -327,6 +337,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
       const data: PersonaSummaryResponse = await apiClient('/portfolio/generate', {
         method: 'POST',
+        signal: controller.signal,
         body: JSON.stringify(requestBody),
       });
       debugLog('Persona summary received:', data);
@@ -336,11 +347,15 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       saveToCache(data, currentProfileHash);
       trackEvent('portfolio_generated');
     } catch (err: unknown) {
+      if (isApiAbortError(err)) return;
       debugError('Persona generation failed:', err);
       const errorMsg = err instanceof ApiError ? err.message : (err instanceof Error ? err.message : 'Failed to generate persona');
       setError(errorMsg);
       if (onError) onError(errorMsg);
     } finally {
+      if (generateControllerRef.current === controller) {
+        generateControllerRef.current = null;
+      }
       setIsLoading(false);
     }
   };
@@ -402,11 +417,11 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
     tone?: 'blue' | 'violet' | 'green' | 'amber' | 'slate';
   }) => {
     const toneClasses: Record<NonNullable<typeof tone>, string> = {
-      blue: 'text-blue-700',
-      violet: 'text-violet-700',
-      green: 'text-emerald-700',
-      amber: 'text-amber-700',
-      slate: 'text-slate-700',
+      blue: 'text-primary',
+      violet: 'text-primary',
+      green: 'text-primary',
+      amber: 'text-primary',
+      slate: 'text-primary',
     };
     return (
       <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl ${toneClasses[tone]}`}>
@@ -517,7 +532,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
         <div className="text-center">
           <Button
             onClick={handleRetry}
-            className="portfolio-error-retry bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md cursor-pointer transition-colors h-auto"
+            className="portfolio-error-retry bg-primary hover:bg-primary-hover text-white px-4 py-2 rounded-md cursor-pointer transition-colors h-auto"
           >
             Click here if it&apos;s taking too long
           </Button>
@@ -728,7 +743,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                                   <Button
                                     variant="link"
                                     onClick={() => onSearchIndustry(item.industry_name)}
-                                    className="h-auto cursor-pointer p-0 text-left text-[13.5px] font-semibold text-foreground hover:underline"
+                                    className="h-auto cursor-pointer p-0 text-left text-[13.5px] font-semibold text-primary hover:text-primary-hover hover:underline"
                                     title={`Search for companies in ${item.industry_name}`}
                                   >
                                     {item.industry_name} &rarr;
@@ -776,8 +791,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
       <div className="flex justify-center pt-4">
         <Button
           onClick={handleRetry}
-          variant="outline"
-          className="gap-2 cursor-pointer"
+          className="gap-2 cursor-pointer bg-primary hover:bg-primary-hover text-white"
         >
           <RefreshCw size={16} />
           Regenerate persona

@@ -8,28 +8,25 @@ import {
   LayoutDashboard, 
   Users, 
   ScrollText, 
+  Activity,
   ArrowLeft,
   ChevronRight,
-  Shield,
-  Menu,
-  X,
-  BarChart3
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { Button } from '@/components/ui/button';
-import { apiClient } from '@/lib/apiClient';
-import { debugLog, debugError } from '@/lib/debugLog';
+import { apiClient, isApiAbortError } from '@/lib/apiClient';
+import { debugError } from '@/lib/debugLog';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { session, loading: authLoading } = useAuth();
-  const [userRole, setUserRole] = useState<string>('user');
   const [authChecked, setAuthChecked] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     const verifyAdmin = async () => {
       if (authLoading) return;
 
@@ -40,25 +37,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       try {
         const data = await apiClient<{ role: string }>('/user/role', {
+          signal: controller.signal,
         });
         if (data.role !== 'admin') {
           router.push('/');
           return;
         }
-        setUserRole(data.role);
         setAuthChecked(true);
       } catch (err) {
+        if (isApiAbortError(err)) return;
         debugError('AdminLayout: Error verifying admin:', err);
         router.push('/');
       }
     };
 
     verifyAdmin();
+    return () => controller.abort();
   }, [session, router, authLoading]);
 
   if (authLoading || !authChecked) {
     return (
-      <div className="min-h-screen bg-muted flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-card">
         <LoadingSpinner text="Connecting to Admin Portal..." size="xl" className="[&_p]:text-muted-foreground [&_svg]:text-primary" />
       </div>
     );
@@ -68,32 +67,46 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
     { name: 'User Directory', href: '/admin/users', icon: Users },
     { name: 'Security Ledger', href: '/admin/audit-logs', icon: ScrollText },
+    { name: 'Health', href: '/admin/health', icon: Activity },
   ];
 
   return (
-    <div className="min-h-screen bg-muted flex">
+    <div className="flex min-h-screen bg-card">
       {/* Admin Sidebar */}
       <aside 
-        className={`fixed inset-y-0 left-0 z-50 bg-card border-r border-border transition-all duration-300 ease-in-out ${
+        className={`fixed inset-y-0 left-0 z-50 hidden flex-col border-r border-border bg-card/95 shadow-[8px_0_30px_rgba(15,23,42,0.03)] transition-all duration-300 ease-in-out md:flex ${
           isSidebarOpen ? 'w-64' : 'w-20'
-        } hidden md:flex flex-col`}
+        }`}
       >
-        <div className="h-16 flex items-center px-6 border-b border-border-light">
-          <Link href="/" className="flex items-center gap-3 overflow-hidden">
+        <div className={`flex h-20 items-center border-b border-border ${isSidebarOpen ? 'px-5' : 'justify-center px-3'}`}>
+          <Link href="/" className={`flex items-center overflow-hidden ${isSidebarOpen ? 'gap-3' : 'flex-col gap-1'}`}>
             <Image
-              src="/Tlogo2.png"
+              src="/TBlack.png"
               alt="Logo"
               width={28}
               height={28}
-              className="w-8 h-8 object-contain shrink-0"
+              className={`${isSidebarOpen ? 'h-9 w-9' : 'h-8 w-8'} shrink-0 object-contain`}
             />
-            {isSidebarOpen && (
-              <span className="font-bold text-lg tracking-tight whitespace-nowrap">Admin Portal</span>
+            {isSidebarOpen ? (
+              <span className="flex min-w-0 flex-col">
+                <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-foreground">
+                  Trajectry Admin
+                </span>
+              </span>
+            ) : (
+              <span className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                Admin
+              </span>
             )}
           </Link>
         </div>
 
-        <nav className="flex-1 px-3 py-6 space-y-1">
+        <nav className="flex-1 space-y-1 px-3 py-6">
+          {isSidebarOpen && (
+            <p className="mb-3 px-4 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+              Workspace
+            </p>
+          )}
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
@@ -102,31 +115,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-200 group ${
+                className={`group flex items-center gap-3 rounded-xl border px-4 py-3 transition-all duration-200 ${
                   isActive 
-                    ? 'bg-primary text-white shadow-sm' 
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground font-[inherit] cursor-pointer'
+                    ? 'border-primary/20 bg-primary/10 text-primary shadow-sm' 
+                    : 'border-transparent text-muted-foreground hover:border-border hover:bg-muted/60 hover:text-foreground'
                 }`}
               >
-                <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-muted-foreground group-hover:text-secondary-foreground'}`} />
+                <Icon className={`h-5 w-5 shrink-0 ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`} />
                 {isSidebarOpen && (
-                  <span className="text-sm font-semibold whitespace-nowrap">{item.name}</span>
+                  <span className="whitespace-nowrap text-sm font-semibold">{item.name}</span>
                 )}
                 {isActive && isSidebarOpen && (
-                  <ChevronRight className="w-4 h-4 ml-auto opacity-70" />
+                  <ChevronRight className="ml-auto h-4 w-4 opacity-70" />
                 )}
               </Link>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-border-light">
+        <div className="space-y-3 border-t border-border p-4">
+          
           <Link
             href="/app"
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-muted-foreground hover:bg-red-50 hover:text-red-600 transition-all group font-[inherit] cursor-pointer`}
+            className="group flex items-center gap-3 rounded-xl border border-transparent px-4 py-3 text-muted-foreground transition-all hover:border-border hover:bg-muted/60 hover:text-foreground"
           >
-            <ArrowLeft className="w-5 h-5 shrink-0 group-hover:-translate-x-1 transition-transform" />
-            {isSidebarOpen && <span className="text-sm font-semibold">Exit Admin</span>}
+            <ArrowLeft className="h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1" />
+            {isSidebarOpen && <span className="text-sm font-semibold">Back to App</span>}
           </Link>
         </div>
         
@@ -135,14 +149,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           variant="ghost"
           size="icon"
           onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="absolute -right-3 top-13 w-6 h-6 bg-card border border-border rounded-full flex items-center justify-center shadow-sm hover:shadow-md transition-all cursor-pointer p-0 [&_svg]:size-auto"
+          className="absolute -right-3 top-16 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-border bg-card p-0 shadow-sm transition-all hover:shadow-md [&_svg]:size-auto"
         >
-          <ChevronRight className={`w-3 h-3 text-muted-foreground transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
+          <ChevronRight className={`h-3 w-3 text-muted-foreground transition-transform duration-300 ${isSidebarOpen ? 'rotate-180' : ''}`} />
         </Button>
       </aside>
 
       {/* Main Content */}
-      <main className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${isSidebarOpen ? 'md:pl-64' : 'md:pl-20'}`}>
+      <main className={`flex min-h-screen flex-1 flex-col transition-all duration-300 ${isSidebarOpen ? 'md:pl-64' : 'md:pl-20'}`}>
         {children}
       </main>
     </div>

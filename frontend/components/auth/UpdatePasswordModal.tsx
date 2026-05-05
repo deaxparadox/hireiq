@@ -58,7 +58,13 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
     : null;
 
   return (
-    <AuthModalShell isOpen={isOpen} onClose={onClose} backdropClose={!isSuccess}>
+    <AuthModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      backdropClose={!isSuccess}
+      labelledBy="update-password-title"
+      describedBy="update-password-description"
+    >
             {!isSuccess && (
               <div className="flex items-center justify-end mb-6">
                 <Button
@@ -86,10 +92,10 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             <div className="text-center mb-8">
-              <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
+              <h2 id="update-password-title" className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
                 {isSuccess ? 'Password secure' : 'Secure your account'}
               </h2>
-              <p className="text-[15px] text-muted-foreground leading-relaxed font-medium px-2">
+              <p id="update-password-description" className="text-[15px] text-muted-foreground leading-relaxed font-medium px-2">
                 {isSuccess 
                   ? 'Your password has been updated. Redirecting you to sign in...' 
                   : 'Great! Now choose a strong password that you haven\'t used before.'}
@@ -97,7 +103,11 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
             </div>
 
             {(error || validationError) && (
-              <ErrorAlert message={error || validationError || ''} className="mb-6 font-medium animate-in slide-in-from-top-2" />
+              <ErrorAlert
+                id="update-password-error"
+                message={error || validationError || ''}
+                className="mb-6 font-medium animate-in slide-in-from-top-2"
+              />
             )}
 
             {!isSuccess ? (
@@ -117,6 +127,8 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="Min. 8 characters"
                         className="w-full pl-12 pr-12 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
+                        aria-invalid={Boolean(error || validationError)}
+                        aria-describedby={error || validationError ? 'update-password-error' : undefined}
                         required
                         autoFocus
                       />
@@ -126,6 +138,7 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         size="icon"
                         onClick={() => setShowPassword(!showPassword)}
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-1 rounded-md h-auto w-auto [&_svg]:size-auto"
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </Button>
@@ -146,6 +159,8 @@ export default function UpdatePasswordModal({ isOpen, onClose, onSuccess }: Upda
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         placeholder="Re-type your password"
                         className="w-full pl-12 pr-4 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
+                        aria-invalid={Boolean(validationError)}
+                        aria-describedby={validationError ? 'update-password-error' : undefined}
                         required
                       />
                     </div>

@@ -27,7 +27,7 @@ import { useProfile } from '@/contexts/ProfileContext';
 import { useToast } from '../ui/Toast';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { ConfirmModal } from '../custom-ui/ConfirmModal';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import { getAppEntryRoute, canProceedToMatches } from '@/lib/profileJourney';
 import {
   DropdownMenu,
@@ -92,7 +92,7 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     return Math.round((filledFields.length / TOTAL_FIELDS) * 100);
   };
 
-  const fetchUserRole = async () => {
+  const fetchUserRole = async (signal?: AbortSignal) => {
     if (!session?.access_token) {
       setUserRole('user');
       return;
@@ -101,9 +101,11 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
     try {
       const data = await apiClient<{ role: string }>('/user/role', {
         method: 'GET',
+        signal,
       });
       setUserRole(data.role || 'user');
     } catch (error) {
+      if (isApiAbortError(error)) return;
       debugError('Error fetching user role:', error);
       setUserRole('user');
     }
@@ -119,7 +121,9 @@ const Sidebar: React.FC<SidebarProps> = ({ sessionId, onFileUpload, onNewChat })
 
   useEffect(() => {
     if (session?.access_token && session?.user?.id) {
-      fetchUserRole();
+      const controller = new AbortController();
+      void fetchUserRole(controller.signal);
+      return () => controller.abort();
     }
   }, [session?.user?.id]);
 

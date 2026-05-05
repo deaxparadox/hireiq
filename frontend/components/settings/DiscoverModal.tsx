@@ -13,6 +13,7 @@ import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
 import OpportunityCard from '../opportunities/OpportunityCard';
 import OpportunityCardSkeleton from '../opportunities/OpportunityCardSkeleton';
+import InlineErrorState from '../custom-ui/InlineErrorState';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 import MatchesOnboarding from '../custom-ui/MatchesOnboarding';
 import SignupNudgeModal from '../custom-ui/SignupNudgeModal';
@@ -20,7 +21,7 @@ import { Spinner } from '../custom-ui/ios-spinner';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
 import { requireAuth } from '../../lib/authGuard';
 import type { Company } from '../../types';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, isApiAbortError } from '@/lib/apiClient';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import { useProfileOptional } from '@/contexts/ProfileContext';
 
@@ -154,7 +155,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
   // Fetch curated companies from Supabase with enrichment
   // Uses best_match sort and limit=8 for curated inbox feel
-  const fetchCompanies = useCallback(async (forceRefresh = false) => {
+  const fetchCompanies = useCallback(async (forceRefresh = false, signal?: AbortSignal) => {
     const currentHash = getProfileHash(profile);
 
     if (!forceRefresh) {
@@ -177,6 +178,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       // P3.6: apiClient sends auth via httpOnly session cookie
       const data = await apiClient<{ data?: Company[] }>('/api/companies/browse?limit=8&sort=best_match', {
         method: 'GET',
+        signal,
       });
       // TD1-7: List endpoints return {data, count}.
       const companies = data.data || [];
@@ -188,6 +190,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         // sessionStorage full — skip silently
       }
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching companies:', err);
       setError('Unable to load companies');
       setCompanies([]);
@@ -200,6 +203,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   // No viewMode check needed - go directly to companies
   useEffect(() => {
     if (isOpen && session?.access_token) {
+      const controller = new AbortController();
       const cachedCompanies = readCachedCompanies();
       if (cachedCompanies && cachedCompanies.length > 0) {
         setCompanies(cachedCompanies);
@@ -207,7 +211,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         setLoading(false);
         return;
       }
-      fetchCompanies();
+      fetchCompanies(false, controller.signal);
+      return () => controller.abort();
     }
   }, [isOpen, session?.access_token, fetchCompanies, readCachedCompanies]);
 
@@ -338,10 +343,12 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
 
                 {/* Error State */}
                 {error && !loading && (
-                  <div className="text-center py-12">
-                    <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
-                    <p className="text-muted-foreground">{error}</p>
-                  </div>
+                  <InlineErrorState
+                    title="Could not load company matches"
+                    message={error}
+                    onRetry={() => fetchCompanies(true)}
+                    className="my-6"
+                  />
                 )}
 
                 {/* Empty State */}

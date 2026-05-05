@@ -149,6 +149,6 @@
 }
 
 #seconds-symbol {
-  transform: translateY(4px);
+  transform: none;
   font-size: 28px;
 }

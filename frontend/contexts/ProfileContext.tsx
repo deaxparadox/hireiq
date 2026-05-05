@@ -16,10 +16,8 @@
  * `refresh()` re-fetches from the backend and propagates the update to all
  * subscribers in one render.
  *
- * Why not SWR / react-query: keeping deps light. The functionality we need
- * is small enough that 80 lines of context + a fetch is clearer than a new
- * dependency. If we ever need stale-while-revalidate or background polling,
- * swap this internals out for SWR without changing the consumer API.
+ * Internally this uses SWR for request dedupe, caching, and background
+ * revalidation while preserving the existing context API for consumers.
  */
 
 import React, {
@@ -27,10 +25,9 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from 'react';
-import { apiClient } from '@/lib/apiClient';
+import { useApiQuery } from '@/hooks/useApiQuery';
 import { debugError } from '@/lib/debugLog';
 
 export type ProfileData = Record<string, unknown>;
@@ -38,6 +35,7 @@ export type ProfileData = Record<string, unknown>;
 interface ProfileContextValue {
   profile: ProfileData;
   loading: boolean;
+  error: string | null;
   /** Force a refetch from the backend. Returns the new profile. */
   refresh: () => Promise<ProfileData>;
   /** Locally merge fields into the profile without hitting the network.
@@ -61,57 +59,54 @@ export function ProfileProvider({
   enabled?: boolean;
 }) {
   const [profile, setProfile] = useState<ProfileData>({});
-  const [loading, setLoading] = useState<boolean>(enabled);
-
-  // De-dupe concurrent refresh() calls so a burst of consumers doesn't
-  // multiply backend load.
-  const inflightRef = useRef<Promise<ProfileData> | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const {
+    data,
+    error: swrError,
+    isLoading,
+    mutate,
+  } = useApiQuery<{ profile?: ProfileData }>(enabled ? '/user/profile' : null);
 
   const refresh = useCallback(async (): Promise<ProfileData> => {
-    if (inflightRef.current) {
-      return inflightRef.current;
+    try {
+      setError(null);
+      const nextData = await mutate();
+      const next = nextData?.profile || {};
+      setProfile(next);
+      return next;
+    } catch (err) {
+      debugError('useProfile: refresh failed', err);
+      setError('Could not load your profile. Please check your connection and try again.');
+      return profile;
     }
-    const promise = (async () => {
-      // Only show loading spinner for the initial fetch. Subsequent refreshes
-      // (e.g. after a save) are background reconciliations — setting loading=true
-      // would unmount consumers that gate on it (like ProfileModal), destroying
-      // form state.
-      const isInitialLoad = Object.keys(profile).length === 0;
-      if (isInitialLoad) setLoading(true);
-      try {
-        const data = await apiClient<{ profile?: ProfileData }>('/user/profile');
-        const next: ProfileData = data?.profile || {};
-        setProfile(next);
-        return next;
-      } catch (err) {
-        debugError('useProfile: refresh failed', err);
-        return profile;
-      } finally {
-        if (isInitialLoad) setLoading(false);
-        inflightRef.current = null;
-      }
-    })();
-    inflightRef.current = promise;
-    return promise;
-  }, [profile]);
+  }, [mutate, profile]);
 
   const mergeLocal = useCallback((patch: ProfileData) => {
     setProfile((prev) => ({ ...prev, ...patch }));
   }, []);
 
-  // Fetch once on mount when enabled.
   useEffect(() => {
     if (!enabled) {
-      setLoading(false);
+      setProfile({});
       return;
     }
-    void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled]);
+
+    if (data) {
+      setError(null);
+      setProfile(data.profile || {});
+    }
+  }, [data, enabled]);
+
+  useEffect(() => {
+    if (!swrError) return;
+    debugError('useProfile: refresh failed', swrError);
+    setError('Could not load your profile. Please check your connection and try again.');
+  }, [swrError]);
 
   const value: ProfileContextValue = {
     profile,
-    loading,
+    loading: enabled && isLoading && Object.keys(profile).length === 0,
+    error,
     refresh,
     mergeLocal,
   };

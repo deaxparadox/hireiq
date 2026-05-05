@@ -9,7 +9,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useAkira } from '@/contexts/AkiraContext';
 import { debugLog, debugError } from '@/lib/debugLog';
 import { trackEvent } from '@/lib/analytics';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import {
   canProceedToMatches as canProfileProceedToMatches,
   getMissingMatchFieldDetails,
@@ -71,21 +71,29 @@ export function useProfileForm({
   const lastProfileFetchAt = useRef<number>(0);
   const PROFILE_FETCH_THROTTLE_MS = 2000;
   const portfolioCacheClearRef = useRef<{ clearCache?: () => void }>({});
+  const saveControllerRef = useRef<AbortController | null>(null);
   const onProfileUpdateRef = useRef(onProfileUpdate);
   const toastRef = useRef(toast);
   onProfileUpdateRef.current = onProfileUpdate;
   toastRef.current = toast;
 
+  useEffect(() => {
+    return () => {
+      saveControllerRef.current?.abort();
+    };
+  }, []);
+
   // ── Helpers ────────────────────────────────────────────────────────
   const isProfileComplete = (profile: Record<string, unknown>) =>
     canProfileProceedToMatches(profile);
 
-  const fetchLatestProfile = async (): Promise<ProfileData | null> => {
+  const fetchLatestProfile = async (signal?: AbortSignal): Promise<ProfileData | null> => {
     if (!userToken) return null;
     try {
-      const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET' });
+      const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET', signal });
       return data.profile || {};
     } catch (error) {
+      if (isApiAbortError(error)) return null;
       debugError('Error fetching latest profile:', error);
       return null;
     }
@@ -123,11 +131,12 @@ export function useProfileForm({
     }
 
     let cancelled = false;
+    const controller = new AbortController();
     const check = async () => {
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
       lastProfileFetchAt.current = Date.now();
       try {
-        const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET' });
+        const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET', signal: controller.signal });
         if (cancelled) {
           setProfileCheckDone(true);
           return;
@@ -143,23 +152,28 @@ export function useProfileForm({
         }
         setShowFormView(true);
       } catch (e) {
+        if (isApiAbortError(e)) return;
         if (!cancelled) setProfileCheckDone(true);
         debugError('Error checking profile:', e);
       }
     };
     check();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
   }, [isOpen, startWithVoice, userToken]);
 
   // Poll GET /user/profile while Akira is active
   useEffect(() => {
     if (!isOpen || !userToken || !startWithVoice || akira.ui === 'closed' || !profileCheckDone) return;
+    const controller = new AbortController();
 
     const fetchAndShowForm = async () => {
       if (Date.now() - lastProfileFetchAt.current < PROFILE_FETCH_THROTTLE_MS) return;
       lastProfileFetchAt.current = Date.now();
       try {
-        const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET' });
+        const data = await apiClient<{ profile?: ProfileData }>('/user/profile', { method: 'GET', signal: controller.signal });
         const profile = data.profile || {};
         if (!isProfileComplete(profile) || hasShownCompleteToast.current) return;
 
@@ -170,6 +184,7 @@ export function useProfileForm({
         onProfileUpdateRef.current?.(profile as unknown as ProfileData);
         toastRef.current?.success('Profile saved', 'Your profile has been saved. You can review or edit it below.');
       } catch (e) {
+        if (isApiAbortError(e)) return;
         debugError('Error checking profile:', e);
       }
     };
@@ -184,6 +199,7 @@ export function useProfileForm({
     return () => {
       clearTimeout(startDelay);
       if (intervalRef.current) clearInterval(intervalRef.current);
+      controller.abort();
     };
   }, [isOpen, userToken, startWithVoice, akira.ui, profileCheckDone]);
 
@@ -233,10 +249,14 @@ export function useProfileForm({
     redirectOnComplete: boolean;
   }): Promise<boolean> => {
     setIsSaving(true);
+    saveControllerRef.current?.abort();
+    const controller = new AbortController();
+    saveControllerRef.current = controller;
     try {
       if (userToken) {
         await apiClient('/user/profile', {
           method: 'PUT',
+          signal: controller.signal,
           body: JSON.stringify({ session_id: sessionId, profile_data: profileData }),
         });
 
@@ -270,10 +290,14 @@ export function useProfileForm({
       }
       return true;
     } catch (error) {
+      if (isApiAbortError(error)) return false;
       debugError('Error saving profile:', error);
       toast.error('Save failed', error instanceof ApiError ? error.message : 'An unexpected error occurred. Please try again.');
       return false;
     } finally {
+      if (saveControllerRef.current === controller) {
+        saveControllerRef.current = null;
+      }
       setIsSaving(false);
     }
   };

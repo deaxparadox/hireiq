@@ -56,6 +56,29 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
     }
   };
 
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const lastIndex = TABS.length - 1;
+    const nextIndex =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? index === lastIndex ? 0 : index + 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? index === 0 ? lastIndex : index - 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? lastIndex
+              : null;
+
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextTab = TABS[nextIndex];
+    setActiveTab(nextTab.key);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`settings-tab-${nextTab.key}`)?.focus();
+    });
+  };
+
   if (!isOpen) return null;
 
   const wrapperClass = getEmbeddableWrapperClass({
@@ -98,26 +121,37 @@ const UnifiedSettingsModal: React.FC<UnifiedSettingsModalProps> = ({
       </header>
 
       {/* Tabs Nav */}
-      <nav className="flex px-6 gap-6 border-b border-border bg-card shrink-0" aria-label="Settings sections">
-        {TABS.map((tab) => (
+      <nav className="flex px-6 gap-6 border-b border-border bg-card shrink-0" role="tablist" aria-label="Settings sections">
+        {TABS.map((tab, index) => (
           <Button
             key={tab.key}
+            id={`settings-tab-${tab.key}`}
             variant="ghost"
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
+            aria-controls={`settings-panel-${tab.key}`}
+            tabIndex={activeTab === tab.key ? 0 : -1}
             className={`py-3 text-sm font-medium cursor-pointer border-b-2 rounded-none h-auto px-0 flex items-center gap-2 hover:bg-transparent [&_svg]:size-auto ${
               activeTab === tab.key
                 ? 'border-primary text-primary'
                 : 'border-transparent text-muted-foreground hover:text-secondary-foreground'
             }`}
             onClick={() => setActiveTab(tab.key)}
+            onKeyDown={(event) => handleTabKeyDown(event, index)}
           >
-            <tab.icon className="w-4 h-4" />
+            <tab.icon className="w-4 h-4" aria-hidden />
             {tab.label}
           </Button>
         ))}
       </nav>
 
-      <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
+      <div
+        id={`settings-panel-${activeTab}`}
+        className="flex-1 flex flex-col min-h-0 overflow-hidden"
+        role="tabpanel"
+        aria-labelledby={`settings-tab-${activeTab}`}
+      >
         {activeTab === 'settings' && (
           <SettingsModal
             isOpen

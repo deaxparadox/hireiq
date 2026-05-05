@@ -41,7 +41,12 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
   };
 
   return (
-    <AuthModalShell isOpen={isOpen} onClose={onClose}>
+    <AuthModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="forgot-password-title"
+      describedBy="forgot-password-description"
+    >
             {onBackToLogin && !isSent && (
               <Button
                 type="button"
@@ -56,10 +61,10 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
 
             <div className="mb-8 flex items-start justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
+                <h2 id="forgot-password-title" className="text-2xl font-bold text-foreground mb-2 tracking-tight font-serif">
                   {isSent ? 'Check your inbox' : 'Reset password'}
                 </h2>
-                <p className="text-[15px] text-muted-foreground leading-relaxed font-medium">
+                <p id="forgot-password-description" className="text-[15px] text-muted-foreground leading-relaxed font-medium">
                   {isSent
                     ? `We've sent a secure reset link to ${email}. Please check your spam folder too.`
                     : 'Enter your email address and we\'ll send you a secure link to reset your password.'}
@@ -78,7 +83,11 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
             </div>
 
             {error && (
-              <ErrorAlert message={error} className="mb-6 font-medium animate-in slide-in-from-top-2" />
+              <ErrorAlert
+                id="forgot-password-error"
+                message={error}
+                className="mb-6 font-medium animate-in slide-in-from-top-2"
+              />
             )}
 
             {!isSent ? (
@@ -97,6 +106,8 @@ export default function ForgotPasswordModal({ isOpen, onClose, onBackToLogin }: 
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@company.com"
                       className="w-full pl-12 pr-4 py-3.5 bg-muted/50 border border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all text-foreground font-medium placeholder:text-muted-foreground"
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={error ? 'forgot-password-error' : undefined}
                       required
                       autoFocus
                     />

@@ -45,6 +45,29 @@ export default function ProfileTabBar({
   nextDisabled,
   nextTitle,
 }: ProfileTabBarProps) {
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const lastIndex = visibleTabs.length - 1;
+    const nextIndex =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? index === lastIndex ? 0 : index + 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? index === 0 ? lastIndex : index - 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? lastIndex
+              : null;
+
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextTab = visibleTabs[nextIndex];
+    onTabChange(nextTab.key);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`profile-tab-${nextTab.key}`)?.focus();
+    });
+  };
+
   return (
     <div className="shrink-0 border-b border-border bg-card">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-1 sm:py-1 relative">
@@ -52,28 +75,32 @@ export default function ProfileTabBar({
           <div
             className="inline-flex items-stretch gap-0.5 p-1 rounded-[11px] min-w-min bg-border-light shadow-inset-subtle"
           >
-            {visibleTabs.map((tab) => {
+            {visibleTabs.map((tab, index) => {
               const isActive = activeTab === tab.key;
               const TabIcon = tabIcons[tab.key];
               return (
                 <Button
                   key={tab.key}
+                  id={`profile-tab-${tab.key}`}
                   type="button"
                   variant="ghost"
                   role="tab"
                   aria-selected={isActive}
+                  aria-controls={`profile-panel-${tab.key}`}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => {
                     onTabChange(tab.key);
                   }}
-                  className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent [&_svg]:size-auto ${isActive
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
+                  className={`group shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent [&_svg]:size-auto ${isActive
                       ? 'bg-card text-primary hover:text-primary shadow-sm ring-1 ring-border'
                       : tab.isPrivate
-                        ? '!text-black hover:bg-card/70'
+                        ? '!text-black hover:!text-primary hover:bg-card/70'
                         : '!text-black hover:!text-primary hover:bg-card/55'
                     } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                 >
                   <TabIcon
-                    className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : '!text-black'}`}
+                    className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-primary' : '!text-black group-hover:!text-primary'}`}
                     aria-hidden
                   />
                   <span className="whitespace-nowrap">{tab.label}</span>

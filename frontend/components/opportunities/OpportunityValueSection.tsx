@@ -2,7 +2,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { memo } from 'react';
 import { FileText, Lightbulb, Target, GraduationCap } from 'lucide-react';
 import { getTierColorScheme } from './tierTheme';
 import type { OpportunityValueSectionProps } from './types';
@@ -10,7 +10,7 @@ import type { OpportunityValueSectionProps } from './types';
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
-export default function OpportunityValueSection({
+function OpportunityValueSection({
   description,
   whyYouFit,
   tier,
@@ -161,3 +161,5 @@ export default function OpportunityValueSection({
     </div>
   );
 }
+
+export default memo(OpportunityValueSection);

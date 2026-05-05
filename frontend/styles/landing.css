@@ -252,6 +252,15 @@
   font-size: 9px;
   font-weight: 700;
   color: var(--landing-accent);
+  overflow: hidden;
+}
+
+.landing-pill-logo {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: center 18%;
 }
 
 .landing-badge {
@@ -368,12 +377,24 @@
 
 .landing-stat-number {
   font-family: var(--landing-serif);
-  font-size: 40px;
+  font-size: 30px;
   font-weight: 400;
   letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
 }
 
-.landing-stat-number span { font-size: 24px; }
+.landing-stat-number span {
+  font-size: inherit;
+}
+
+.landing-stat-slash {
+  font-size: 0.82em;
+  letter-spacing: 0;
+}
 
 .landing-stat-label {
   font-size: 12px;
@@ -381,6 +402,7 @@
   letter-spacing: 0.12em;
   color: var(--landing-text-tertiary);
   font-weight: 600;
+  margin-top: 0.5rem;
 }
 
 .stat-card {

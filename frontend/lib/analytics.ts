@@ -4,6 +4,7 @@
  */
 
 import posthog from 'posthog-js';
+import type { NextWebVitalsMetric } from 'next/app';
 
 const isClient = typeof window !== 'undefined';
 const USER_SETTINGS_STORAGE_KEY = 'user-settings';
@@ -60,5 +61,65 @@ export function trackPageView(path: string, options?: { title?: string }): void 
   client.capture('$pageview', {
     $current_url: path.startsWith('http') ? path : `${window.location.origin}${path}`,
     ...(options?.title && { title: options.title }),
+  });
+}
+
+type WebVitalRating = 'good' | 'needs-improvement' | 'poor';
+
+function getWebVitalRating(metric: NextWebVitalsMetric): WebVitalRating {
+  const value = metric.value;
+
+  switch (metric.name) {
+    case 'CLS':
+      if (value <= 0.1) return 'good';
+      if (value <= 0.25) return 'needs-improvement';
+      return 'poor';
+    case 'FID':
+      if (value <= 100) return 'good';
+      if (value <= 300) return 'needs-improvement';
+      return 'poor';
+    case 'INP':
+      if (value <= 200) return 'good';
+      if (value <= 500) return 'needs-improvement';
+      return 'poor';
+    case 'LCP':
+      if (value <= 2500) return 'good';
+      if (value <= 4000) return 'needs-improvement';
+      return 'poor';
+    case 'FCP':
+      if (value <= 1800) return 'good';
+      if (value <= 3000) return 'needs-improvement';
+      return 'poor';
+    case 'TTFB':
+      if (value <= 800) return 'good';
+      if (value <= 1800) return 'needs-improvement';
+      return 'poor';
+    default:
+      return 'good';
+  }
+}
+
+function normalizeWebVitalValue(metric: NextWebVitalsMetric): number {
+  if (metric.name === 'CLS') {
+    return Math.round(metric.value * 1000) / 1000;
+  }
+
+  return Math.round(metric.value);
+}
+
+/**
+ * Track Core Web Vitals from Next.js. Values are rounded to keep payloads small
+ * and avoid accidental high-cardinality data.
+ */
+export function trackWebVital(metric: NextWebVitalsMetric): void {
+  if (!isAnalyticsEnabled()) return;
+
+  trackEvent('web_vital', {
+    metric_id: metric.id,
+    metric_name: metric.name,
+    metric_label: metric.label,
+    metric_value: normalizeWebVitalValue(metric),
+    metric_start_time: Math.round(metric.startTime),
+    metric_rating: getWebVitalRating(metric),
   });
 }
