@@ -37,7 +37,7 @@ def test_no_jobs_returns_neutral_score():
     )
     assert score == 50
     assert br.get("insufficient_data") is False
-    assert br.get("null_components") == 4  # all neutral, but not forced to 0
+    assert br.get("null_components") == 8  # 8 components, all neutral when no jobs
 
 
 def test_role_match_onet_exact():
@@ -411,7 +411,7 @@ class TestNullWeightRedistribution:
         }
         score, br = compute_apply_now_composite_score(company, {}, {}, None, None)
         assert score == 50
-        assert br["null_components"] == 4
+        assert br["null_components"] == 8  # all 8 components null with empty jobs
 
     def test_one_null_redistributes_weight(self):
         """With skills null (anonymous user), perfect role+location+freshness.
@@ -437,7 +437,7 @@ class TestNullWeightRedistribution:
             "jobs_by_class": {"A": [], "B": []},
         }
         score, br = compute_apply_now_composite_score(company, {}, {}, None, None)
-        assert br["null_components"] == 4
+        assert br["null_components"] == 8  # all 8 components null with empty jobs
         assert score == 50
 
     def test_anonymous_user_with_role_location_match_scores_above_83(self):
