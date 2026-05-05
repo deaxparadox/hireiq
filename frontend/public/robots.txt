@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trajectry.ai/sitemap.xml
