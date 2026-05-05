@@ -62,6 +62,7 @@ function SignupContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [showEmailForm, setShowEmailForm] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
 
   const { signUp, error, clearError } = useAuth();
 
@@ -69,6 +70,7 @@ function SignupContent() {
     e.preventDefault();
     if (!email || !password || !confirmPassword) return;
     if (password !== confirmPassword) return;
+    if (!agreedToTerms) return;
 
     setIsSubmitting(true);
     clearError();
@@ -89,7 +91,7 @@ function SignupContent() {
   const passwordsMatch = !confirmPassword || password === confirmPassword;
   const pwStrength = getPasswordStrength(password);
   const passwordAcceptable = !password ? false : isPasswordAcceptable(password);
-  const canSubmit = email && password && confirmPassword && passwordsMatch && passwordAcceptable && !isSubmitting;
+  const canSubmit = email && password && confirmPassword && passwordsMatch && passwordAcceptable && agreedToTerms && !isSubmitting;
 
   return (
     <AuthPageShell variant="signup">
@@ -181,7 +183,7 @@ function SignupContent() {
         )}
 
         {/* Signup Card */}
-        <div className={`auth-card w-full p-7 md:p-9 ${showEmailForm ? 'mt-2' : ''}`}>
+        <div className={`auth-card w-full p-7 md:p-9 ${showEmailForm ? '' : ''}`}>
 
 
           {/* Confidentiality Box - Only on Info Step */}
@@ -240,6 +242,12 @@ function SignupContent() {
               >
                 Sign up
               </Button>
+              <p className="mt-5 text-center text-[13px] text-auth-body">
+                Already have an account?{' '}
+                <Link href="/auth/login" className="font-bold hover:underline text-primary">
+                  Login
+                </Link>
+              </p>
             </>
           )}
 
@@ -255,41 +263,48 @@ function SignupContent() {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="signup-email" className="sr-only">Email address</Label>
+                  <Label htmlFor="signup-email" className="auth-field-label">Email</Label>
                   <Input
                     id="signup-email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email address"
+                    placeholder="Enter your email address"
                     className="auth-input"
                     required
+                    autoComplete="email"
                   />
                 </div>
 
-                <div className="relative">
-                  <Label htmlFor="signup-password" className="sr-only">Create password</Label>
-                  <Input
-                    id="signup-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onFocus={() => setIsPasswordFocused(true)}
-                    onBlur={() => setIsPasswordFocused(false)}
-                    placeholder="Create password"
-                    className="auth-input"
-                    required
-                    minLength={PASSWORD_MIN_LENGTH}
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
-                  >
-                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                  </Button>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-password" className="auth-field-label">Password</Label>
+                  <div className="relative">
+                    <Input
+                      id="signup-password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onFocus={() => setIsPasswordFocused(true)}
+                      onBlur={() => setIsPasswordFocused(false)}
+                      placeholder="Any password you like"
+                      className="auth-input pr-12"
+                      required
+                      minLength={PASSWORD_MIN_LENGTH}
+                      autoComplete="new-password"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-secondary-foreground hover:bg-transparent p-2 cursor-pointer h-auto w-auto [&_svg]:size-auto"
+                    >
+                      {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                    </Button>
+                  </div>
+                  <p className="text-[12px] text-auth-muted font-medium">
+                    Minimum {PASSWORD_MIN_LENGTH} characters.
+                  </p>
                 </div>
 
                 {/* Password strength + requirements (only while typing password) */}
@@ -342,13 +357,13 @@ function SignupContent() {
                 )}
 
                 <div className="space-y-2">
-                  <Label htmlFor="signup-confirm-password" className="sr-only">Confirm password</Label>
+                  <Label htmlFor="signup-confirm-password" className="auth-field-label">Confirm Password</Label>
                   <Input
                     id="signup-confirm-password"
                     type={showPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Confirm password"
+                    placeholder="Retype password"
                     className={`auth-input ${!passwordsMatch ? 'border-red-300' : ''}`}
                     required
                   />
@@ -357,6 +372,26 @@ function SignupContent() {
                   )}
                 </div>
 
+                <label
+                  htmlFor="signup-terms"
+                  className="flex cursor-pointer items-center gap-3 text-[14px] font-medium leading-snug text-auth-heading"
+                >
+                  <input
+                    id="signup-terms"
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={(e) => setAgreedToTerms(e.target.checked)}
+                    className="h-4 w-4 shrink-0 cursor-pointer rounded border border-border accent-primary"
+                    required
+                  />
+                  <span>
+                    I agree to the{' '}
+                    <Link href="/terms" className="underline underline-offset-2 hover:text-primary">
+                      Terms &amp; Conditions
+                    </Link>
+                  </span>
+                </label>
+
                 <Button
                   type="submit"
                   disabled={!canSubmit}
@@ -364,26 +399,32 @@ function SignupContent() {
                 >
                   {isSubmitting ? <Spinner size="sm" /> : "Continue"}
                 </Button>
+
+                <p className="text-center text-[13px] text-auth-body">
+                  Already have an account?{' '}
+                  <Link href="/auth/login" className="font-bold hover:underline text-primary">
+                    Login
+                  </Link>
+                </p>
               </form>
             </div>
           )}
+        </div>
 
-          <div className="auth-footer-divider mt-8 pt-8 text-center">
-             <p className="text-[14px] text-auth-body">
-               Already have an account?{' '}
-               <Link href="/auth/login" className="font-bold hover:underline text-primary">
-                 Log In
-               </Link>
-             </p>
+        {!showEmailForm && !successMessage && (
+          <div className="text-center px-4">
+            <p className="text-[12px] text-muted-foreground leading-relaxed">
+              By continuing, you agree to our{' '}
+              <Link href="/terms" className="underline hover:text-secondary-foreground">
+                Terms of Service
+              </Link>{' '}
+              and{' '}
+              <Link href="/privacy" className="underline hover:text-secondary-foreground">
+                Privacy Policy
+              </Link>
+            </p>
           </div>
-        </div>
-
-        {/* Footer */}
-        <div className="text-center px-4">
-           <p className="text-[12px] text-muted-foreground leading-relaxed">
-             By continuing, you agree to our <Link href="/terms" className="underline hover:text-secondary-foreground">Terms of Service</Link> and <Link href="/privacy" className="underline hover:text-secondary-foreground">Privacy Policy</Link>
-           </p>
-        </div>
+        )}
         </div>
         )}
     </AuthPageShell>

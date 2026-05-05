@@ -54,7 +54,7 @@ export default function Error({ error, reset }: ErrorProps) {
           </Button>
           <Link
             href="/"
-            className="error-btn-secondary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-80"
+            className="error-btn-secondary inline-flex rounded-3xl items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-80"
           >
             <Home className="w-4 h-4" aria-hidden />
             Go home

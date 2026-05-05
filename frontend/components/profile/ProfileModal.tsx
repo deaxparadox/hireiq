@@ -118,11 +118,11 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             <div className="relative mt-2 mb-4 flex justify-center">
               <Spinner size="xl" className="text-primary" />
             </div>
-            <div className="space-y-2">
+            <div className="flex flex-col items-center space-y-2 text-center">
               <h3 className="text-lg font-bold text-foreground font-card">
                 Checking your career profile
               </h3>
-              <p className="text-sm text-muted-foreground max-w-[240px] leading-relaxed">
+              <p className="max-w-[240px] text-center text-sm leading-relaxed text-muted-foreground">
                 Syncing data and preparing your personalized experience...
               </p>
             </div>
@@ -155,7 +155,12 @@ const ProfileModal: React.FC<ProfileModalProps> = ({
             nextTitle={state.effectiveHighlightRequired && !state.canProceedToMatches ? 'Fill in Target Role and Skills first' : undefined}
           />
 
-          <div className="flex-1 overflow-auto p-6 bg-background relative">
+          <div
+            id={`profile-panel-${state.activeTab}`}
+            className="flex-1 overflow-auto p-6 bg-background relative"
+            role="tabpanel"
+            aria-labelledby={`profile-tab-${state.activeTab}`}
+          >
             <div className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-background to-transparent pointer-events-none z-10" aria-hidden />
             <div className="max-w-full mx-auto animate-fade-in pb-24">
               {state.effectiveHighlightRequired && (

@@ -21,7 +21,7 @@ export default function NotFound() {
         <div className="error-divider w-12 h-px mx-auto mb-10" />
         <Link
           href="/"
-          className="error-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
+          className="error-btn-primary inline-flex rounded-3xl items-center justify-center gap-2 px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
         >
           <Home className="w-4 h-4" aria-hidden />
           Go home

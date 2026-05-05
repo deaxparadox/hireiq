@@ -33,7 +33,7 @@ export default function KanbanHeader({
   onClose,
 }: KanbanHeaderProps) {
   return (
-    <header className="section-header border-b">
+    <header className="section-header border-b flex-wrap">
       <div className="section-header-icon" aria-hidden>
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -62,22 +62,22 @@ export default function KanbanHeader({
           Manage your target companies and track your application progress
         </p>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex min-w-0 shrink basis-full flex-wrap items-center justify-end gap-2 sm:basis-auto sm:flex-nowrap sm:shrink-0">
         {isAuthenticated && (
           <>
-            <div className="relative">
+            <div className="relative w-full max-w-[7.75rem] sm:w-auto sm:max-w-none">
               <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-landing-text-muted" />
               <Input
                 type="text"
                 placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="w-[160px] pl-8 pr-3 py-1.5 rounded-full text-[13px] focus-visible:ring-2 focus-visible:ring-primary/30 bg-card h-auto border border-landing-border text-landing-text"
+                className="w-full min-w-[5rem] max-w-[7.75rem] pl-8 pr-2.5 py-1.5 rounded-full text-[13px] focus-visible:ring-2 focus-visible:ring-primary/30 bg-card h-auto border border-landing-border text-landing-text sm:max-w-none sm:w-[7.25rem] md:w-[8rem]"
               />
             </div>
             <Select value={selectedIndustry} onValueChange={(val) => onIndustryChange(val)}>
               <SelectTrigger
-                className="rounded-full pl-3 pr-8 py-1.5 text-[13px] focus:ring-2 focus:ring-primary/30 bg-card cursor-pointer max-w-[135px] truncate h-auto border-landing-border text-landing-text"
+                className="rounded-full pl-3 pr-8 py-1.5 text-[13px] focus:ring-2 focus:ring-primary/30 bg-card cursor-pointer h-auto min-h-10 w-fit max-w-[10rem] min-w-[8rem] shrink-0 border-landing-border text-landing-text"
               >
                 <SelectValue placeholder="All industries" />
               </SelectTrigger>
