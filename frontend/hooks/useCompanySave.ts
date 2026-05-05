@@ -44,6 +44,16 @@ type CompanyLike = {
   website?: string;
   open_job_count?: number;
   salary_range?: unknown;
+  employees_min?: number;
+  employees_max?: number;
+  founded_year?: string;
+  company_type?: string;
+  funding_stage?: string;
+  funding_amount?: string;
+  revenue_range?: string;
+  logo_url?: string;
+  social_url?: string;
+  specialties?: string[];
   match_reasons?: unknown;
   positioning_advice?: string | string[];
   relevance_score?: number;
@@ -109,6 +119,16 @@ export function buildSaveData(
       website: company.website,
       open_job_count: company.open_job_count,
       salary_range: company.salary_range,
+      employees_min: company.employees_min,
+      employees_max: company.employees_max,
+      founded_year: company.founded_year,
+      company_type: company.company_type,
+      funding_stage: company.funding_stage,
+      funding_amount: company.funding_amount,
+      revenue_range: company.revenue_range,
+      logo_url: company.logo_url,
+      social_url: company.social_url,
+      specialties: company.specialties,
       match_reasons: company.match_reasons,
       positioning_advice: company.positioning_advice,
       relevance_score: company.relevance_score,

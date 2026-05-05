@@ -23,6 +23,16 @@ export interface SavedCompany {
     domain?: string;
     open_job_count?: number;
     salary_range?: string;
+    employees_min?: number;
+    employees_max?: number;
+    founded_year?: string;
+    company_type?: string;
+    funding_stage?: string;
+    funding_amount?: string;
+    revenue_range?: string;
+    logo_url?: string;
+    social_url?: string;
+    specialties?: string[];
     match_reasons?: string[];
     positioning_advice?: string[];
     relevance_score?: number;
@@ -103,6 +113,16 @@ export function mapSavedCompanyToOpportunity(savedCompany: SavedCompany): Compan
     location_data: data.location_data,
     categories: data.categories,
     relevance_score: data.relevance_score,
+    employees_min: data.employees_min,
+    employees_max: data.employees_max,
+    founded_year: data.founded_year,
+    company_type: data.company_type,
+    funding_stage: data.funding_stage,
+    funding_amount: data.funding_amount,
+    revenue_range: data.revenue_range,
+    logo_url: data.logo_url,
+    social_url: data.social_url,
+    specialties: data.specialties,
 
     // Legacy fields (match_reasons → whyYouFit is handled by OpportunityCard)
     match_reasons: data.match_reasons,

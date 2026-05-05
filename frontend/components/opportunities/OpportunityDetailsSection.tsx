@@ -122,8 +122,8 @@ function OpportunityDetailsSection({
           className={`animate-in fade-in slide-in-from-top-1 duration-300 ${compact ? 'mt-4 pb-1 space-y-4' : 'mt-5 pb-2 space-y-6'
             }`}
         >
-          {/* stackedCompact insight sections: Open Roles, Company Snapshot, About */}
-          {stackedCompact && isCompany && company && (
+          {/* Company insight sections: Open Roles, Company Snapshot, About */}
+          {isCompany && company && (
             <>
               {/* Open Roles — from matching_jobs */}
               {company.matching_jobs && company.matching_jobs.length > 0 && (
