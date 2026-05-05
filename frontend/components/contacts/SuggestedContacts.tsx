@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import ContactCard, { Contact } from './ContactCard';
 import { debugLog, debugError } from '../../lib/debugLog';
 import type { MatchQualityPublic } from '@/lib/matchQuality';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, isApiAbortError } from '@/lib/apiClient';
 
 // LinkedIn Boolean search from the API
 interface LinkedInSearch {
@@ -71,7 +71,7 @@ export default function SuggestedContacts({
   const [source, setSource] = useState<'cache' | 'apollo' | 'linkedin_fallback' | null>(null);
 
   // Fetch contacts from API
-  const fetchContacts = async () => {
+  const fetchContacts = async (signal?: AbortSignal) => {
     setLoading(true);
     setError(null);
     if (!companyId && !companyName) {
@@ -111,6 +111,7 @@ export default function SuggestedContacts({
 
       const wrapped: { data: ContactsApiResponse } = await apiClient(endpoint, {
         method: 'GET',
+        signal,
       });
 
       // TD1-7: Contacts endpoints are wrapped in {data}.
@@ -125,6 +126,7 @@ export default function SuggestedContacts({
         setError(data.fallback_reason);
       }
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching contacts:', err);
       setError('Unable to find contacts right now. Try refreshing or use LinkedIn search.');
     } finally {
@@ -144,8 +146,10 @@ export default function SuggestedContacts({
     setLinkedInSearches([]);
 
     if (companyName || companyId) {
+      const controller = new AbortController();
       debugLog('📞 Fetching contacts for:', companyName, 'domain:', companyDomain);
-      fetchContacts();
+      void fetchContacts(controller.signal);
+      return () => controller.abort();
     }
   }, [companyName, companyId, companyDomain, matchQuality, isStartup]);
 
@@ -199,7 +203,9 @@ export default function SuggestedContacts({
           <Button
             variant="ghost"
             size="icon"
-            onClick={fetchContacts}
+            onClick={() => {
+              void fetchContacts();
+            }}
             disabled={loading}
             className="p-1 text-muted-foreground hover:text-secondary-foreground hover:bg-muted rounded transition-colors disabled:opacity-50 h-auto w-auto [&_svg]:size-auto"
             title="Refresh contacts"
@@ -261,7 +267,9 @@ export default function SuggestedContacts({
             <Button
               type="button"
               variant="link"
-              onClick={fetchContacts}
+              onClick={() => {
+                void fetchContacts();
+              }}
               className="mt-3 text-xs font-medium text-primary hover:underline h-auto p-0"
             >
               Try again

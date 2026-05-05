@@ -5,7 +5,8 @@ import { X, Check, Gift, Loader2, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSearchParams } from 'next/navigation';
 import { ApiError } from '@/lib/apiClient';
-import { BillingPlan, createBillingPortalSession, createCheckoutSession, getBillingStatus, type BillingStatus } from '@/lib/billingApi';
+import { BillingPlan, createBillingPortalSession, createCheckoutSession, type BillingStatus } from '@/lib/billingApi';
+import { useApiQuery } from '@/hooks/useApiQuery';
 import { debugError, debugLog } from '../../lib/debugLog';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import ErrorAlert from '../custom-ui/ErrorAlert';
@@ -60,41 +61,28 @@ const PLANS: Plan[] = [
 const UpgradePlanModal: React.FC<UpgradePlanModalProps> = ({ isOpen, onClose, hideHeader, embedInPage }) => {
   const searchParams = useSearchParams();
   const [billingStatus, setBillingStatus] = useState<BillingStatus | null>(null);
-  const [isLoadingStatus, setIsLoadingStatus] = useState(true);
   const [activeAction, setActiveAction] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const {
+    data: billingStatusResponse,
+    error: billingStatusError,
+    isLoading: isLoadingStatus,
+  } = useApiQuery<BillingStatus>(isOpen ? '/api/billing/status' : null);
 
   const checkoutState = searchParams?.get('checkout');
 
   useEffect(() => {
-    if (!isOpen) return;
-    let cancelled = false;
-
-    async function loadBillingStatus() {
-      try {
-        setIsLoadingStatus(true);
-        setError(null);
-        const status = await getBillingStatus();
-        if (!cancelled) {
-          setBillingStatus(status);
-        }
-      } catch (err) {
-        debugError('Failed to load billing status', err);
-        if (!cancelled) {
-          setError(err instanceof ApiError ? err.message : 'Failed to load billing status.');
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoadingStatus(false);
-        }
-      }
+    if (billingStatusResponse) {
+      setBillingStatus(billingStatusResponse);
+      setError(null);
     }
+  }, [billingStatusResponse]);
 
-    loadBillingStatus();
-    return () => {
-      cancelled = true;
-    };
-  }, [isOpen]);
+  useEffect(() => {
+    if (!billingStatusError) return;
+    debugError('Failed to load billing status', billingStatusError);
+    setError(billingStatusError instanceof ApiError ? billingStatusError.message : 'Failed to load billing status.');
+  }, [billingStatusError]);
 
   const bannerMessage = useMemo(() => {
     if (checkoutState === 'success') return 'Subscription started successfully. Billing status will refresh shortly.';

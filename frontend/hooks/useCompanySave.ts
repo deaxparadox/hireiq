@@ -21,8 +21,8 @@
  * add it here too -- the Saved/Kanban view depends on these being present.
  */
 
-import { useCallback } from 'react';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { useCallback, useEffect, useRef } from 'react';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import { useToast } from '@/components/ui/Toast';
 import { trackEvent } from '@/lib/analytics';
 import { debugError, debugLog } from '@/lib/debugLog';
@@ -147,11 +147,21 @@ export function buildSaveData(
 export function useCompanySave(opts: UseCompanySaveOptions) {
   const toast = useToast();
   const { savedCompanyIds, setSavedCompanyIds, fetchSavedCompanies, analyticsExtra } = opts;
+  const activeRequestsRef = useRef<Set<AbortController>>(new Set());
+
+  useEffect(() => {
+    return () => {
+      activeRequestsRef.current.forEach((controller) => controller.abort());
+      activeRequestsRef.current.clear();
+    };
+  }, []);
 
   const toggleSaveCompany = useCallback(
     async (company: CompanyLike, context: CompanySaveContext) => {
       const companyId = (company.company_id || company.id || company.name) as string | number;
       const isCurrentlySaved = savedCompanyIds.includes(companyId);
+      const controller = new AbortController();
+      activeRequestsRef.current.add(controller);
 
       try {
         if (isCurrentlySaved) {
@@ -159,6 +169,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
           try {
             await apiClient('/api/companies/saved/remove', {
               method: 'DELETE',
+              signal: controller.signal,
               body: JSON.stringify({
                 company_name: company.name,
                 chat_id: context.chatId,
@@ -173,6 +184,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
             debugLog('❌ Unsaved company:', company.name);
             toast.info('Company removed', `${company.name} removed from your list`);
           } catch (error) {
+            if (isApiAbortError(error)) return;
             // Best-effort local fix when the row was already gone server-side.
             if (error instanceof ApiError && String(error.message).toLowerCase().includes('not found')) {
               setSavedCompanyIds((prev) => prev.filter((id) => id !== companyId));
@@ -194,6 +206,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
         try {
           const result = await apiClient<{ action?: string }>('/api/companies/save', {
             method: 'POST',
+            signal: controller.signal,
             body: JSON.stringify(saveData),
           });
 
@@ -216,6 +229,7 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
             trackEvent('company_saved', { already_saved: false, ...analyticsExtra });
           }
         } catch (error) {
+          if (isApiAbortError(error)) return;
           debugError('Failed to save company:', error);
           const detail = error instanceof ApiError
             ? error.message
@@ -223,11 +237,14 @@ export function useCompanySave(opts: UseCompanySaveOptions) {
           toast.error('Could not save company', detail);
         }
       } catch (error) {
+        if (isApiAbortError(error)) return;
         debugError('Error saving/unsaving company:', error);
         const detail = error instanceof ApiError
           ? error.message
           : (error instanceof Error ? error.message : 'Network or server error');
         toast.error('Could not save company', detail);
+      } finally {
+        activeRequestsRef.current.delete(controller);
       }
     },
     [savedCompanyIds, setSavedCompanyIds, fetchSavedCompanies, toast, analyticsExtra],

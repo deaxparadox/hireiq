@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useEffect, useRef, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfileOptional } from '@/contexts/ProfileContext';
 import { useResumeUpload } from '@/hooks/useResumeUpload';
-import { apiClient } from '@/lib/apiClient';
+import { apiClient, isApiAbortError } from '@/lib/apiClient';
 import { AkiraOnboarding } from '@/components/voice/AkiraOnboarding';
 import { Upload, Mic, ArrowRight, CheckCircle, FileText, X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,13 @@ function OnboardingPage() {
   // P2.3: Refresh the shared profile cache after voice session ends so the
   // matches page sees fresh data without an extra fetch.
   const profileCtx = useProfileOptional();
+  const voiceDoneControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      voiceDoneControllerRef.current?.abort();
+    };
+  }, []);
 
   const [step, setStep] = useState<Step>('upload');
   const [selectedFileName, setSelectedFileName] = useState('');
@@ -143,10 +150,15 @@ function OnboardingPage() {
     const maxRetries = 5;
     const retryDelayMs = 500;
     let lastProfile: Record<string, unknown> = {};
+    voiceDoneControllerRef.current?.abort();
+    const controller = new AbortController();
+    voiceDoneControllerRef.current = controller;
 
     for (let attempt = 0; attempt < maxRetries; attempt++) {
       try {
-        const data = await apiClient<{ profile?: Record<string, unknown> }>('/user/profile');
+        const data = await apiClient<{ profile?: Record<string, unknown> }>('/user/profile', {
+          signal: controller.signal,
+        });
         lastProfile = data.profile || {};
 
         // If the profile passes the matches gate, go straight to matches.
@@ -163,6 +175,7 @@ function OnboardingPage() {
           return;
         }
       } catch (e) {
+        if (isApiAbortError(e)) return;
         debugError(`Profile fetch attempt ${attempt + 1} failed:`, e);
       }
 

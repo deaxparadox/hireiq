@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { RefreshCw, Copy, Check, ExternalLink, Linkedin, X, Mail, Send } from 'lucide-react';
 import { debugError } from '../../lib/debugLog';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import { API_URL } from '@/lib/config';
 import ErrorAlert from '../custom-ui/ErrorAlert';
 import { Button } from '@/components/ui/button';
@@ -123,7 +123,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
   }, []);
 
   // Generate draft from API
-  const generateDraft = useCallback(async (toneOverride?: Tone) => {
+  const generateDraft = useCallback(async (toneOverride?: Tone, signal?: AbortSignal) => {
     const effectiveTone = toneOverride ?? tone;
     setDraftState('loading');
     setErrorMessage(null);
@@ -133,6 +133,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     try {
       const data = await apiClient<{ subject: string; body: string; metadata: { used_signals?: string[] } }>('/api/engage/email-draft', {
         method: 'POST',
+        signal,
         body: JSON.stringify({
           match_quality: company.match_quality,
           contact: {
@@ -175,6 +176,7 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
       saveToCache(newCacheKey, cachedData);
 
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Email draft error:', err);
       setErrorMessage(err instanceof ApiError ? err.message : err instanceof Error ? err.message : 'Failed to generate draft');
       setDraftState('error');
@@ -187,7 +189,9 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
     if (cached) {
       applyCachedData(cached);
     } else {
-      generateDraft();
+      const controller = new AbortController();
+      generateDraft(undefined, controller.signal);
+      return () => controller.abort();
     }
     // Only run on mount or when cache key changes
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -243,16 +247,20 @@ export default function EmailDraftPanel({ embedded = false, contact, company, jo
 
   // Check if email service is available on mount
   useEffect(() => {
+    const controller = new AbortController();
     const checkEmailService = async () => {
       try {
         const data = await apiClient<{ configured?: boolean }>('/api/emails/status', {
+          signal: controller.signal,
         });
         setEmailServiceAvailable(Boolean(data.configured));
-      } catch {
+      } catch (err) {
+        if (isApiAbortError(err)) return;
         setEmailServiceAvailable(false);
       }
     };
     checkEmailService();
+    return () => controller.abort();
   }, []);
 
   // Phase 2A: Send email via platform (Resend)

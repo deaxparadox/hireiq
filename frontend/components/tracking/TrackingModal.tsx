@@ -39,7 +39,7 @@ import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
 import ActivityTimeline from './ActivityTimeline';
 import ReminderWidget from './ReminderWidget';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 import EmailDraftPanel from '../engage/EmailDraftPanel';
 import { trackingCardClass, trackingInnerCardClass } from './trackingCardStyles';
 
@@ -131,11 +131,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
   // Fetch tracking summary on mount (only for authenticated users)
   useEffect(() => {
     if (isOpen && session?.access_token) {
-      fetchSummary();
+      const controller = new AbortController();
+      void fetchSummary(controller.signal);
+      return () => controller.abort();
     }
   }, [isOpen, session?.access_token]);
 
-  const fetchSummary = async () => {
+  const fetchSummary = async (signal?: AbortSignal) => {
     if (!session?.access_token) return;
 
     setLoading(true);
@@ -143,9 +145,11 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
 
     try {
       const data = await apiClient<TrackingSummary>('/api/tracking/summary', {
+        signal,
       });
       setSummary(data);
     } catch (err) {
+      if (isApiAbortError(err)) return;
       debugError('Error fetching tracking summary:', err);
       setError(err instanceof ApiError ? err.message : 'Failed to load tracking data. Please try again.');
     } finally {
@@ -251,13 +255,13 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
-                    className={`shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent transition-[color,background-color,box-shadow,transform] duration-200 [&_svg]:size-auto ${isActive
+                    className={`group shrink-0 cursor-pointer rounded-[10px] px-2.5 sm:px-3.5 py-2 text-[12px] sm:text-[13px] font-medium leading-tight h-auto inline-flex items-center gap-1.5 sm:gap-2 hover:bg-transparent transition-[color,background-color,box-shadow,transform] duration-200 [&_svg]:size-auto ${isActive
                         ? 'bg-card text-primary hover:text-primary shadow-sm ring-1 ring-border'
                         : '!text-black hover:!text-primary hover:bg-card/55'
                       } ${isActive ? 'scale-[1.01]' : 'active:scale-[0.99]'}`}
                   >
                     <TabIcon
-                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : '!text-black'}`}
+                      className={`w-4 h-4 shrink-0 ${isActive ? 'text-primary' : '!text-black group-hover:!text-primary'}`}
                       aria-hidden
                     />
                     <span className="whitespace-nowrap">{tab.label}</span>
@@ -292,7 +296,9 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               <AlertCircle className="w-12 h-12 text-destructive" />
               <p className="text-secondary-foreground">{error}</p>
               <Button
-                onClick={fetchSummary}
+                onClick={() => {
+                  void fetchSummary();
+                }}
                 className="px-4 py-2 bg-primary text-primary-foreground rounded-full hover:bg-primary-hover"
               >
                 Try Again
@@ -619,6 +625,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       variant="ghost"
                       size="icon"
                       onClick={() => setFollowUpContext(null)}
+                      aria-label="Close follow-up draft"
                       className="text-muted-foreground hover:text-foreground h-auto w-auto p-1.5 [&_svg]:size-auto"
                     >
                       <X className="w-4 h-4" />

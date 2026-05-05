@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { apiClient, ApiError } from '@/lib/apiClient';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { apiClient, ApiError, isApiAbortError } from '@/lib/apiClient';
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 
@@ -18,6 +18,13 @@ interface UseResumeUploadOptions {
 export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
   const [uploadStatus, setUploadStatus] = useState<ResumeUploadStatus>('idle');
   const [uploadMessage, setUploadMessage] = useState('');
+  const uploadControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      uploadControllerRef.current?.abort();
+    };
+  }, []);
 
   const resetUpload = useCallback(() => {
     setUploadStatus('idle');
@@ -40,6 +47,9 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
     }
 
     setUploadStatus('uploading');
+    uploadControllerRef.current?.abort();
+    const controller = new AbortController();
+    uploadControllerRef.current = controller;
 
     try {
       const fd = new FormData();
@@ -47,6 +57,7 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
 
       const data = await apiClient<{ parsed_profile?: Record<string, unknown>; raw_cv_text?: string; raw_cv_filename?: string; email_mismatch?: boolean; resume_email?: string }>('/user/upload-resume', {
         method: 'POST',
+        signal: controller.signal,
         body: fd,
       });
 
@@ -59,6 +70,7 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       setUploadStatus('success');
       onSuccess?.(parsed, rawText, rawFilename, emailMismatch, resumeEmail);
     } catch (e: unknown) {
+      if (isApiAbortError(e)) return;
       const msg = (() => {
         if (e instanceof ApiError && e.status === 429) {
           return `You're uploading too frequently. Please wait ${e.retryAfter ?? 60} seconds and try again.`;
@@ -69,6 +81,10 @@ export function useResumeUpload({ onSuccess }: UseResumeUploadOptions = {}) {
       })();
       setUploadStatus('error');
       setUploadMessage(msg);
+    } finally {
+      if (uploadControllerRef.current === controller) {
+        uploadControllerRef.current = null;
+      }
     }
   }, [onSuccess]);
 

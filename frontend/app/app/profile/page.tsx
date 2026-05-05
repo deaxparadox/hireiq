@@ -4,6 +4,7 @@ import React, { useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ProfileModal from '@/components/profile/ProfileModal';
 import ProfileSkeleton from '@/components/profile/ProfileSkeleton';
+import InlineErrorState from '@/components/custom-ui/InlineErrorState';
 import { useAppShell } from '@/contexts/AppShellContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfile } from '@/contexts/ProfileContext';
@@ -43,6 +44,21 @@ function ProfilePage() {
   // Skeleton loading: shows the profile page shape while data loads
   if (isLoading || authLoading) {
     return <ProfileSkeleton />;
+  }
+
+  if (profileCtx.error) {
+    return (
+      <div className="flex flex-1 items-center justify-center bg-landing-bg p-6">
+        <InlineErrorState
+          title="Could not load your profile"
+          message={profileCtx.error}
+          onRetry={async () => {
+            await profileCtx.refresh();
+          }}
+          className="w-full max-w-xl"
+        />
+      </div>
+    );
   }
 
   return (

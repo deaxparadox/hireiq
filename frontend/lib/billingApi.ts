@@ -12,8 +12,8 @@ export type BillingStatus = {
   access_allowed: boolean;
 };
 
-export async function getBillingStatus(): Promise<BillingStatus> {
-  return await apiClient<BillingStatus>('/api/billing/status');
+export async function getBillingStatus(signal?: AbortSignal): Promise<BillingStatus> {
+  return await apiClient<BillingStatus>('/api/billing/status', { signal });
 }
 
 export async function createCheckoutSession(plan: BillingPlan): Promise<{ url: string; session_id: string }> {

@@ -8,6 +8,7 @@ import KanbanDetailPanel from './KanbanDetailPanel';
 import ApplicationMaterialsModal from './ApplicationMaterialsModal';
 import KanbanSkeleton from './KanbanSkeleton';
 import { ConfirmModal } from '../custom-ui/ConfirmModal';
+import InlineErrorState from '../custom-ui/InlineErrorState';
 import MatchesEmptyState from '../custom-ui/MatchesEmptyState';
 import { Button } from '@/components/ui/button';
 import { getEmbeddableWrapperClass } from '@/lib/embeddableModal';
@@ -89,6 +90,15 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                 onExplore={state.handleExplore}
               />
             </div>
+          </div>
+        ) : state.error ? (
+          <div className="flex h-full w-full items-center justify-center bg-landing-bg p-6">
+            <InlineErrorState
+              title="Could not load saved companies"
+              message={state.error}
+              onRetry={state.fetchSavedCompanies}
+              className="w-full max-w-xl"
+            />
           </div>
         ) : (
           <div className="h-full min-w-0 overflow-hidden px-4 py-3 sm:px-8 md:px-10">
