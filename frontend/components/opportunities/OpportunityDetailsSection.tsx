@@ -2,7 +2,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { ChevronDown, ArrowRight, Users, Briefcase, Building2, FileText, Heart } from 'lucide-react';
 import type { OpportunityDetailsSectionProps, Company } from './types';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 // Environment variable fallback for graph enrich UI elements
 const ENV_SHOW_GRAPH_ENRICH = process.env.NEXT_PUBLIC_SHOW_GRAPH_ENRICH === 'true';
 
-export default function OpportunityDetailsSection({
+function OpportunityDetailsSection({
   opportunity,
   isExpanded,
   onToggle,
@@ -23,26 +23,31 @@ export default function OpportunityDetailsSection({
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
   // Story 5: industry is optional; detect company by type first.
-  const isCompany = opportunity.type === 'company' || 'industry' in opportunity;
-  const company = isCompany ? (opportunity as Company) : null;
+  const isCompany = useMemo(() => opportunity.type === 'company' || 'industry' in opportunity, [opportunity]);
+  const company = useMemo(() => isCompany ? (opportunity as Company) : null, [isCompany, opportunity]);
 
   // Check if there's any content to show in expanded section
   // Note: description is now shown in OpportunityValueSection, not here
-  const hasWhyYouFit = opportunity.whyYouFit || (isCompany && company?.match_reasons?.length);
+  const hasWhyYouFit = useMemo(
+    () => opportunity.whyYouFit || (isCompany && company?.match_reasons?.length),
+    [company?.match_reasons?.length, isCompany, opportunity.whyYouFit]
+  );
 
-  const hasContent = isCompany
-    ? (stackedCompact ||
-      company?.featured_job ||
-      (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
-      hasWhyYouFit)
-    : false;
+  const hasContent = useMemo(() => (
+    isCompany
+      ? (stackedCompact ||
+        company?.featured_job ||
+        (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
+        hasWhyYouFit)
+      : false
+  ), [company?.career_intelligence?.career_paths?.length, company?.featured_job, hasWhyYouFit, isCompany, shouldShowGraphEnrich, stackedCompact]);
 
   if (!hasContent) {
     return null;
   }
 
   // Defensive title cleaning for featured job
-  const cleanJobTitle = (title: string): string => {
+  const cleanJobTitle = useCallback((title: string): string => {
     if (!title) return '';
 
     let cleaned = title;
@@ -62,12 +67,12 @@ export default function OpportunityDetailsSection({
     }
 
     return cleaned.trim();
-  };
+  }, []);
 
-  const handleContactClick = (e: React.MouseEvent, url: string) => {
+  const handleContactClick = useCallback((e: React.MouseEvent, url: string) => {
     e.stopPropagation();
     window.open(url, '_blank', 'noopener,noreferrer');
-  };
+  }, []);
 
   return (
     <div
@@ -263,3 +268,5 @@ export default function OpportunityDetailsSection({
     </div>
   );
 }
+
+export default memo(OpportunityDetailsSection);

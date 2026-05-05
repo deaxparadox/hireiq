@@ -4,10 +4,11 @@
 
 "use client";
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { X, Bookmark, Wand2, User, Lock, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NudgeReason, NUDGE_REASONS } from '../../constants/nudgeReasons';
+import { useFocusTrap } from '@/hooks/useFocusTrap';
 
 interface SignupNudgeModalProps {
   isOpen: boolean;
@@ -38,6 +39,9 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
   reason,
   companyName,
 }) => {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, isOpen, onClose);
+
   if (!isOpen) return null;
 
   // Content varies based on what triggered the nudge
@@ -113,7 +117,15 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden">
+      <div
+        ref={dialogRef}
+        className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="signup-nudge-title"
+        aria-describedby="signup-nudge-description"
+        tabIndex={-1}
+      >
         {/* Close button */}
         <Button
           variant="ghost"
@@ -133,10 +145,10 @@ const SignupNudgeModal: React.FC<SignupNudgeModalProps> = ({
           </div>
 
           {/* Title & Description */}
-          <h2 className="text-xl font-semibold text-foreground mb-2">
+          <h2 id="signup-nudge-title" className="text-xl font-semibold text-foreground mb-2">
             {title}
           </h2>
-          <p className="text-muted-foreground mb-6">
+          <p id="signup-nudge-description" className="text-muted-foreground mb-6">
             {description}
           </p>
 

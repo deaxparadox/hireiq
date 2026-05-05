@@ -51,7 +51,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   const toast = useToast();
 
   // Extract user initial from session (email or name)
-  const getUserInitial = (): string => {
+  const userInitial = useMemo((): string => {
     if (!session?.user) return 'U';
     // Try to get name from user metadata first
     const name = session.user.user_metadata?.name || session.user.user_metadata?.full_name;
@@ -63,26 +63,25 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       return session.user.email.charAt(0).toUpperCase();
     }
     return 'U';
-  };
-  const userInitial = getUserInitial();
+  }, [session?.user]);
 
   // Time-of-day greeting
-  const getGreeting = (): string => {
+  const greeting = useMemo((): string => {
     const hour = new Date().getHours();
     if (hour < 12) return 'Good morning';
     if (hour < 18) return 'Good afternoon';
     return 'Good evening';
-  };
+  }, []);
 
   // Extract first name from session metadata
-  const getUserFirstName = (): string | null => {
+  const userFirstName = useMemo((): string | null => {
     if (!session?.user) return null;
     const name = session.user.user_metadata?.name || session.user.user_metadata?.full_name;
     if (name && typeof name === 'string') {
       return name.split(' ')[0];
     }
     return null;
-  };
+  }, [session?.user]);
 
   const [inputValue, setInputValue] = useState('');
   const [hasMessages, setHasMessages] = useState(false);
@@ -139,13 +138,6 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
   }, [onSendMessageRef, sendMessage]);
 
-  // Handle file upload from sidebar
-  useEffect(() => {
-    if (fileUploadTrigger) {
-      handleFileUpload(fileUploadTrigger);
-    }
-  }, [fileUploadTrigger]);
-
   // No manual scroll needed — followOutput handles everything since
   // the typing indicator is now part of the data array.
 
@@ -159,7 +151,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     return items;
   }, [messages, isTyping]);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(async () => {
     if (!inputValue.trim() || !sessionId) return;
 
     const messageToSend = inputValue;
@@ -176,30 +168,37 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     }
 
     await sendMessage(messageToSend);
-  };
+  }, [hasMessages, inputValue, isTransitioning, sendMessage, sessionId]);
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyPress = useCallback((e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      handleSend();
+      void handleSend();
     }
-  };
+  }, [handleSend]);
 
-  const handleFileUpload = async (file: File) => {
+  const handleFileUpload = useCallback(async (file: File) => {
     // Set hasMessages to true when file is uploaded
     if (!hasMessages) {
       setHasMessages(true);
     }
     await uploadFile(file);
-  };
+  }, [hasMessages, uploadFile]);
 
-  const handleEditMessage = async (messageId: number, newContent: string) => {
+  // Handle file upload from sidebar
+  useEffect(() => {
+    if (fileUploadTrigger) {
+      void handleFileUpload(fileUploadTrigger);
+    }
+  }, [fileUploadTrigger, handleFileUpload]);
+
+  const handleEditMessage = useCallback(async (messageId: number, newContent: string) => {
     debugLog('🔧 Edit message requested:', { messageId, newContent });
 
     // When user edits a message, send the new content as a fresh message
     // This is how ChatGPT/Claude work - editing regenerates the conversation
     await sendMessage(newContent);
-  };
+  }, [sendMessage]);
 
   // P3.3: Save logic extracted to shared useCompanySave hook (~80 lines deduped).
   const { toggleSaveCompany } = useCompanySave({
@@ -209,7 +208,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
     analyticsExtra: { source: 'chat' },
   });
 
-  const handleSaveCompany = async (company: Company) => {
+  const handleSaveCompany = useCallback(async (company: Company) => {
     debugLog('💾 Save company:', company.name);
 
     // Auth gate stays here -- chat has its own UX around login prompts.
@@ -230,7 +229,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
       searchQuery,
       intent: 'search_companies',
     });
-  };
+  }, [messages, session?.access_token, sessionId, toast, toggleSaveCompany]);
 
 
   const handleBubbleSendMessage = useCallback((msg: string) => {
@@ -243,6 +242,33 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
   }), []);
 
   const virtuosoStyle = useMemo(() => ({ height: '100%' as const }), []);
+
+  const renderChatItem = useCallback((index: number, item: typeof chatItems[number]) => {
+    if (item.type === 'typing') {
+      return (
+        <div className="mx-auto mt-4 max-w-3xl px-4 sm:px-6 pb-2">
+          <TypingIndicator progress={progress} />
+        </div>
+      );
+    }
+    const message = item.data;
+    const isWelcomeMessage = index === 0 && message.type === 'bot';
+    return (
+      <div className={`mx-auto max-w-3xl px-4 sm:px-6 ${index === 0 ? 'pt-6' : 'mt-4'}`}>
+        <MessageBubble
+          key={message.id || index}
+          message={message}
+          isUser={message.type === 'user'}
+          showActions={!isWelcomeMessage}
+          onEditMessage={handleEditMessage}
+          onSaveCompany={handleSaveCompany}
+          savedCompanyIds={savedCompanyIds}
+          onSendMessage={handleBubbleSendMessage}
+          userInitial={userInitial}
+        />
+      </div>
+    );
+  }, [handleBubbleSendMessage, handleEditMessage, handleSaveCompany, progress, savedCompanyIds, userInitial]);
 
   if (isLoading) {
     return (
@@ -269,32 +295,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
                 followOutput={(isAtBottom) => isAtBottom ? 'smooth' : false}
                 initialTopMostItemIndex={Math.max(0, chatItems.length - 1)}
                 atBottomThreshold={150}
-                itemContent={(index, item) => {
-                  if (item.type === 'typing') {
-                    return (
-                      <div className="mx-auto mt-4 max-w-3xl px-4 sm:px-6 pb-2">
-                        <TypingIndicator progress={progress} />
-                      </div>
-                    );
-                  }
-                  const message = item.data;
-                  const isWelcomeMessage = index === 0 && message.type === 'bot';
-                  return (
-                    <div className={`mx-auto max-w-3xl px-4 sm:px-6 ${index === 0 ? 'pt-6' : 'mt-4'}`}>
-                      <MessageBubble
-                        key={message.id || index}
-                        message={message}
-                        isUser={message.type === 'user'}
-                        showActions={!isWelcomeMessage}
-                        onEditMessage={handleEditMessage}
-                        onSaveCompany={handleSaveCompany}
-                        savedCompanyIds={savedCompanyIds}
-                        onSendMessage={handleBubbleSendMessage}
-                        userInitial={userInitial}
-                      />
-                    </div>
-                  );
-                }}
+                itemContent={renderChatItem}
                 components={virtuosoComponents}
                 style={virtuosoStyle}
               />
@@ -329,7 +330,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({
             {/* Greeting + heading - fades out during transition */}
             <div className={`landing-header-section mb-8 ${isTransitioning ? 'landing-header-exit' : ''}`}>
               <p className="text-xl font-normal text-muted-foreground text-center">
-                {getGreeting()}{getUserFirstName() ? `, ${getUserFirstName()}` : ''}
+                {greeting}{userFirstName ? `, ${userFirstName}` : ''}
               </p>
               <h1 className="landing-heading-explore text-foreground">
                 What would you like to explore?
@@ -440,4 +441,4 @@ const EXAMPLE_PROMPTS = [
   "What are the fastest-growing companies hiring right now?"
 ];
 
-export default ChatInterface;
+export default React.memo(ChatInterface);

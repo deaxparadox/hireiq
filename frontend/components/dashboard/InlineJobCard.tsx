@@ -1,7 +1,7 @@
 // frontend/components/dashboard/InlineJobCard.tsx
 // Individual job card displayed inline under a company with dual CTAs
 
-import React from 'react';
+import React, { memo, useMemo } from 'react';
 import { MapPin, ExternalLink, Briefcase, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -37,7 +37,7 @@ interface InlineJobCardProps {
   onFollowUpHelp?: (job: InlineJob) => void;
 }
 
-export default function InlineJobCard({
+function InlineJobCard({
   job,
   companyName,
   isApplied = false,
@@ -47,26 +47,25 @@ export default function InlineJobCard({
   onFollowUpHelp,
 }: InlineJobCardProps) {
   // Story 5: prefer structured location_data over legacy location text.
-  const displayLocation = (() => {
+  const displayLocation = useMemo(() => {
     const first = job.location_data?.[0];
     const parts = [first?.city, first?.country].filter(Boolean);
     if (parts.length) return parts.join(', ');
     return job.location;
-  })();
+  }, [job.location, job.location_data]);
 
-  const displaySalary = job.salary || (
+  const displaySalary = useMemo(() => job.salary || (
     typeof job.salary_min_usd === 'number' || typeof job.salary_max_usd === 'number'
       ? `$${job.salary_min_usd?.toLocaleString() || 0} - $${job.salary_max_usd?.toLocaleString() || 0}`
       : undefined
-  );
+  ), [job.salary, job.salary_max_usd, job.salary_min_usd]);
 
   // Calculate job age in days based on when it was originally posted
-  const getJobAgeDays = (): number | null => {
+  const jobAgeDays = useMemo((): number | null => {
     if (!job.posted_at) return null;
     const postedDate = new Date(job.posted_at);
     return Math.floor((Date.now() - postedDate.getTime()) / (1000 * 60 * 60 * 24));
-  };
-  const jobAgeDays = getJobAgeDays();
+  }, [job.posted_at]);
 
   return (
     <div className={`group/job border rounded-xl p-3.5 transition-all duration-300 ${
@@ -172,3 +171,5 @@ export default function InlineJobCard({
     </div>
   );
 }
+
+export default memo(InlineJobCard);

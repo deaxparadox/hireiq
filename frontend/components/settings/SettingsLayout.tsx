@@ -53,6 +53,29 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
     }
   };
 
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const lastIndex = tabs.length - 1;
+    const nextIndex =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown'
+        ? index === lastIndex ? 0 : index + 1
+        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+          ? index === 0 ? lastIndex : index - 1
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? lastIndex
+              : null;
+
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    const nextTab = tabs[nextIndex];
+    onTabChange(nextTab.key);
+    window.requestAnimationFrame(() => {
+      document.getElementById(`settings-inner-tab-${nextTab.key}`)?.focus();
+    });
+  };
+
   if (!isOpen) return null;
 
   const wrapperClass = getEmbeddableWrapperClass({
@@ -93,19 +116,26 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
           </div>
 
           <div className="border-b border-border bg-card">
-            <nav className="flex px-6 gap-8">
-              {tabs.map((tab) => (
+            <nav className="flex px-6 gap-8" role="tablist" aria-label={`${title} sections`}>
+              {tabs.map((tab, index) => (
                 <Button
                   key={tab.key}
+                  id={`settings-inner-tab-${tab.key}`}
                   variant="ghost"
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.key}
+                  aria-controls={`settings-inner-panel-${tab.key}`}
+                  tabIndex={activeTab === tab.key ? 0 : -1}
                   className={`py-4 text-sm cursor-pointer font-medium border-b-2 rounded-none h-auto px-0 flex items-center gap-2 hover:bg-transparent [&_svg]:size-auto ${
                     activeTab === tab.key
                       ? 'border-primary text-primary'
                       : 'border-transparent text-muted-foreground hover:text-secondary-foreground'
                   }`}
                   onClick={() => onTabChange(tab.key)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
                 >
-                  {tab.icon && <tab.icon className="w-4 h-4" />}
+                  {tab.icon && <tab.icon className="w-4 h-4" aria-hidden />}
                   {tab.label}
                 </Button>
               ))}
@@ -125,7 +155,12 @@ const SettingsLayout: React.FC<SettingsLayoutProps> = ({
           {sidebarExtra}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-8 bg-landing-bg">
+        <div
+          id={`settings-inner-panel-${activeTab}`}
+          className="flex-1 overflow-y-auto p-8 bg-landing-bg"
+          role="tabpanel"
+          aria-labelledby={`settings-inner-tab-${activeTab}`}
+        >
           {children}
         </div>
       </div>
