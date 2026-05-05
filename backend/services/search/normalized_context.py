@@ -52,6 +52,7 @@ class NormalizedContext:
     # ── Preference fields ─────────────────────────────────────────
     visa_sponsorship: TaggedField = field(default_factory=TaggedField)
     min_salary: TaggedField = field(default_factory=TaggedField)
+    target_salary: TaggedField = field(default_factory=TaggedField)  # what user WANTS to earn
     working_language: TaggedField = field(default_factory=TaggedField)
     work_env_type: TaggedField = field(default_factory=TaggedField)
     career_level: TaggedField = field(default_factory=TaggedField)

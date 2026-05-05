@@ -22,8 +22,19 @@ from services.search.job_matching_service import _match_role_with_ontology
 from config.search_config import (
     WEIGHT_ROLE,
     WEIGHT_SKILLS,
+    WEIGHT_SENIORITY,
+    WEIGHT_SALARY,
     WEIGHT_LOCATION,
+    WEIGHT_LANGUAGE,
     WEIGHT_FRESHNESS,
+    WEIGHT_COMPANY_TYPE,
+    SALARY_FULL_MATCH_SCORE,
+    SALARY_PARTIAL_MATCH_SCORE,
+    SALARY_BELOW_SCORE,
+    SALARY_MISSING_SCORE,
+    COMPANY_TYPE_EXACT_SCORE,
+    COMPANY_TYPE_RELATED_SCORE,
+    COMPANY_TYPE_MISMATCH_SCORE,
     SKILLS_BAND_FULL,
     SKILLS_BAND_HIGH,
     SKILLS_BAND_MID,
@@ -400,6 +411,156 @@ def _deal_breaker_hit(company: Dict[str, Any], deal_breakers: List[Any]) -> bool
     return False
 
 
+# ── Phase 1 new components ──────────────────────────────────────────
+
+def _salary_match_component(
+    matching_jobs: List[Dict[str, Any]],
+    target_salary: Optional[int],
+) -> Tuple[float, bool]:
+    """Score how well job salary range matches user's target salary.
+
+    is_null=True when target_salary is None OR no jobs have salary data — neutral, not penalised.
+    """
+    if not target_salary or not matching_jobs:
+        return SALARY_MISSING_SCORE, True
+
+    best = -1.0
+    any_data = False
+    for job in matching_jobs:
+        s_min = job.get("salary_min") or job.get("salary_min_usd")
+        s_max = job.get("salary_max") or job.get("salary_max_usd")
+        if s_min is None and s_max is None:
+            continue
+        any_data = True
+        try:
+            s_min = int(s_min) if s_min is not None else 0
+            s_max = int(s_max) if s_max is not None else s_min
+        except (TypeError, ValueError):
+            continue
+        if s_max >= target_salary:
+            best = max(best, SALARY_FULL_MATCH_SCORE)
+        elif s_min <= target_salary <= s_max:
+            best = max(best, SALARY_PARTIAL_MATCH_SCORE)
+        else:
+            best = max(best, SALARY_BELOW_SCORE)
+
+    if not any_data:
+        return SALARY_MISSING_SCORE, True
+    if best < 0:
+        return SALARY_MISSING_SCORE, True
+    return best, False
+
+
+def _seniority_match_component(
+    matching_jobs: List[Dict[str, Any]],
+    career_level: Optional[str],
+) -> Tuple[float, bool]:
+    """Positive seniority match score — complements the existing penalty in _role_match_component.
+
+    Returns 1.0 when all jobs match seniority, 0.6 when mixed, 0.1 when fully misaligned.
+    is_null=True when career_level is missing OR no jobs have seniority data.
+    """
+    if not career_level or not matching_jobs:
+        return 0.5, True
+
+    level_key = str(career_level).strip().lower().replace("_", " ").replace("-", " ")
+    compatible: Optional[Set[str]] = None
+    for key, seniorities in _LEVEL_TO_SENIORITY.items():
+        if key in level_key or level_key in key:
+            compatible = seniorities
+            break
+    if compatible is None:
+        return 0.5, True
+
+    total = 0
+    matched = 0
+    for job in matching_jobs:
+        job_seniority = str(job.get("seniority") or "").strip().lower()
+        if not job_seniority:
+            continue
+        total += 1
+        if job_seniority in compatible:
+            matched += 1
+
+    if total == 0:
+        return 0.5, True
+
+    ratio = matched / total
+    if ratio >= 0.8:
+        return 1.0, False
+    if ratio >= 0.4:
+        return 0.6, False
+    return 0.1, False
+
+
+_COMPANY_TYPE_FAMILIES: Dict[str, Set[str]] = {
+    "startup": {"startup", "private", "venture_backed", "seed", "series_a", "series_b"},
+    "scaleup": {"startup", "private", "series_b", "series_c", "growth"},
+    "enterprise": {"public", "corporate", "enterprise", "large"},
+    "public": {"public", "enterprise", "listed"},
+    "nonprofit": {"nonprofit", "ngo", "foundation", "charity"},
+    "consulting": {"consulting", "agency", "professional_services"},
+}
+
+
+def _company_type_match_component(
+    company: Dict[str, Any],
+    target_company_type: Optional[str],
+) -> Tuple[float, bool]:
+    """Score how well company type matches user preference.
+
+    is_null=True when target_company_type is None — neutral.
+    """
+    if not target_company_type:
+        return 0.5, True
+
+    company_type = str(company.get("company_type") or "").strip().lower()
+    if not company_type:
+        return 0.5, True
+
+    target = target_company_type.strip().lower()
+
+    if target == company_type or target in company_type or company_type in target:
+        return COMPANY_TYPE_EXACT_SCORE, False
+
+    family = _COMPANY_TYPE_FAMILIES.get(target)
+    if family and company_type in family:
+        return COMPANY_TYPE_RELATED_SCORE, False
+
+    return COMPANY_TYPE_MISMATCH_SCORE, False
+
+
+def _language_match_component(
+    matching_jobs: List[Dict[str, Any]],
+    working_language_pref: Optional[str],
+) -> Tuple[float, bool]:
+    """Soft scoring boost when job language matches user's working language preference.
+
+    Language is already a hard filter (FactFilterService). This adds a soft signal
+    that rewards jobs explicitly matching user's language.
+    is_null=True when pref is missing OR jobs have no language data.
+    """
+    if not working_language_pref or not matching_jobs:
+        return 0.5, True
+
+    pref = str(working_language_pref).strip().lower()
+    any_data = False
+    best = 0.0
+    for job in matching_jobs:
+        lang = str(job.get("language") or "").strip().lower()
+        if not lang:
+            continue
+        any_data = True
+        if pref in lang or lang in pref:
+            best = max(best, 1.0)
+        else:
+            best = max(best, 0.2)
+
+    if not any_data:
+        return 0.5, True
+    return best, False
+
+
 # ── Main composite score ────────────────────────────────────────────
 
 def compute_apply_now_composite_score(
@@ -448,34 +609,53 @@ def compute_apply_now_composite_score(
         or user_profile.get("work_env_type")
     )
 
-    # ── 4-component scoring ────────────────────────────────────────
+    # ── 8-component scoring ────────────────────────────────────────
     r_score, r_null = _role_match_component(
         matching_jobs, profession_key, target_role, user_skill_terms, career_level
     )
     sk_score, sk_null, matched_skill_set = _skills_overlap_component(matching_jobs, user_skill_terms)
-
     l_score, l_null = _location_match_component(
         company, matching_jobs, str(target_location), remote_preference
     )
-
     f_score, f_null = _freshness_component(matching_jobs)
 
-    null_components = sum(1 for x in (r_null, sk_null, l_null, f_null) if x)
+    # Phase 1 — new signals
+    target_salary_val = user_profile.get("target_salary")
+    target_company_type_val = user_profile.get("target_company_type")
+    working_language_pref_val = (
+        user_profile.get("working_language_pref")
+        or user_profile.get("working_language")
+    )
+
+    sal_score, sal_null = _salary_match_component(matching_jobs, target_salary_val)
+    sen_score, sen_null = _seniority_match_component(matching_jobs, career_level)
+    ct_score, ct_null = _company_type_match_component(company, target_company_type_val)
+    lang_score, lang_null = _language_match_component(matching_jobs, working_language_pref_val)
+
+    null_components = sum(1 for x in (r_null, sk_null, l_null, f_null, sal_null, sen_null, ct_null, lang_null) if x)
 
     components = {
         "role_match": r_score,
         "skills_overlap": sk_score,
         "location_match": l_score,
         "freshness": f_score,
+        "seniority_match": sen_score,
+        "salary_match": sal_score,
+        "company_type_match": ct_score,
+        "language_match": lang_score,
     }
 
     # Redistribute null component weights to non-null components proportionally.
     # Without redistribution, null components (scored 0.5) drag scores toward 50.
     _scored = [
-        ("role", WEIGHT_ROLE, r_score, r_null),
-        ("skills", WEIGHT_SKILLS, sk_score, sk_null),
-        ("location", WEIGHT_LOCATION, l_score, l_null),
-        ("freshness", WEIGHT_FRESHNESS, f_score, f_null),
+        ("role",         WEIGHT_ROLE,         r_score,    r_null),
+        ("skills",       WEIGHT_SKILLS,       sk_score,   sk_null),
+        ("seniority",    WEIGHT_SENIORITY,    sen_score,  sen_null),
+        ("salary",       WEIGHT_SALARY,       sal_score,  sal_null),
+        ("location",     WEIGHT_LOCATION,     l_score,    l_null),
+        ("language",     WEIGHT_LANGUAGE,     lang_score, lang_null),
+        ("freshness",    WEIGHT_FRESHNESS,    f_score,    f_null),
+        ("company_type", WEIGHT_COMPANY_TYPE, ct_score,   ct_null),
     ]
     active = [(name, w, s) for name, w, s, is_null in _scored if not is_null]
 

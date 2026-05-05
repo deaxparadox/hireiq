@@ -27,6 +27,7 @@ from config.search_config import (
     MAX_JOB_AGE_DAYS,
     MODE_FILTER_CONFIG,
     MODE_FILTER_DEFAULT,
+    MIN_SCORE_THRESHOLD,
     TIER_DEFAULT_SCORES,
     TIERING_MAX_TOTAL_JOBS,
     TIERING_MAX_JOBS_PER_COMPANY,
@@ -90,6 +91,10 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
         "target_industry": ctx.industry.value if ctx.industry else None,
         "working_language_pref": ctx.working_language.value if ctx.working_language else None,
         "remote_preference": ctx.work_env_type.value if ctx.work_env_type else None,
+        # Phase 1 additions
+        "target_salary": ctx.target_salary.value if ctx.target_salary else None,
+        "target_company_type": ctx.company_type.value if ctx.company_type else None,
+        "career_level": ctx.career_level.value if ctx.career_level else None,
     }
 
 
@@ -614,6 +619,15 @@ async def rank_and_filter(
     # Shim: downstream consumers expect relevance_score (0-1 float)
     for c in tiered_results:
         c["relevance_score"] = (c.get("composite_score") or 0) / 100.0
+
+    # Apply quality floor — Tier A/B only (companies with matching jobs).
+    # Tier C companies bypass the floor since they're shown as "explore" matches.
+    if MIN_SCORE_THRESHOLD > 0:
+        tiered_results = [
+            c for c in tiered_results
+            if c.get("tier") == "C"
+            or (c.get("composite_score") or 0) >= MIN_SCORE_THRESHOLD
+        ]
 
     # ================================================================
     # STEP 4: Filter by mode thresholds + agent action assignment
