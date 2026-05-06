@@ -28,9 +28,9 @@ COMPANY_TYPE_MISMATCH_SCORE = 0.1
 
 # ── Quality Floor ────────────────────────────────────────────────────
 # Minimum composite score (0-100) for a company to appear in results.
-# 0 = show everything (current behaviour). Raise via env var to tune without deploy.
+# Default 55 (0.55 on 0-1 scale) to enforce quality. Override via env var.
 import os
-MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "0"))
+MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "55"))
 
 # ── Skills Scoring Bands ──────────────────────────────────────────
 # Number of overlapping skills → score

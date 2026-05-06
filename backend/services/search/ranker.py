@@ -83,6 +83,7 @@ def _build_search_context(ctx: NormalizedContext) -> Dict[str, Any]:
 def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
     """Build user_profile adapter dict from NormalizedContext for scoring."""
     return {
+        "user_id": ctx.user_id,
         "resume_skills": ctx.skills.value if ctx.skills else [],
         "target_location": ctx.location.value if ctx.location else None,
         "deal_breakers": ctx.deal_breakers.value if ctx.deal_breakers else [],
@@ -98,86 +99,362 @@ def _build_user_profile(ctx: NormalizedContext) -> Dict[str, Any]:
     }
 
 
-def _compute_composite_score_legacy(
-    company: Dict[str, Any],
-    search_context: Dict[str, Any],
-    user_profile: Dict[str, Any],
-) -> int:
-    """Simplified legacy score for Tier C companies (no matching jobs)."""
-    from datetime import datetime, timedelta, timezone
+# ── Unified scorer (replaces compute_apply_now_composite_score + legacy) ──
 
-    tier_base = {"A": 80, "B": 60, "C": 40}.get(str(company.get("tier", "C")), 40)
-    score = float(tier_base)
 
-    raw_graph = company.get("graph_score")
+_UNIFIED_WEIGHTS: Dict[str, float] = {
+    "skill_overlap":    0.25,
+    "hiring_activity":  0.20,
+    "salary_match":     0.20,
+    "seniority_role":   0.15,
+    "freshness":        0.10,
+    "career_priority":  0.10,
+}
+
+
+def _select_best_job(
+    jobs_by_class: Dict[str, List[Dict]],
+    user_skill_terms: Set[str],
+) -> Optional[Dict]:
+    """Pick the single highest-quality matching job for a company."""
+    candidates = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
+    if not candidates:
+        return None
+
+    def _quality(job: Dict) -> int:
+        skills = {str(s).lower() for s in (job.get("extracted_skills") or job.get("tags") or [])}
+        overlap = len(user_skill_terms & skills) if user_skill_terms else 0
+        tier_bonus = 3 if job.get("_match_class") == "ROLE" else 1
+        return overlap + tier_bonus
+
+    return max(candidates, key=_quality)
+
+
+def _expand_skill_terms(terms: Set[str]) -> Set[str]:
+    """Expand a set of skill terms using the ontology cache (synonyms + canonical)."""
     try:
-        graph_value = float(raw_graph) if raw_graph is not None else 0.0
+        from core.ontology_cache import get_ontology_cache
+        cache = get_ontology_cache()
+        expanded: Set[str] = set()
+        for term in terms:
+            for syn in cache.get_synonyms_for_term(term, "skill"):
+                expanded.add(str(syn).strip().lower())
+        return expanded or terms
+    except Exception:
+        return terms
+
+
+def _sig_skill_overlap(
+    best_job: Optional[Dict],
+    company: Dict,
+    user_skill_terms: Set[str],
+) -> Tuple[float, bool]:
+    if not user_skill_terms:
+        return 0.5, True
+
+    expanded_user = _expand_skill_terms(user_skill_terms)
+
+    if best_job:
+        raw_job_skills = {str(s).lower() for s in (best_job.get("extracted_skills") or best_job.get("tags") or [])}
+        expanded_job = _expand_skill_terms(raw_job_skills) if raw_job_skills else raw_job_skills
+    else:
+        blob = " ".join([
+            str(company.get("description") or ""),
+            str(company.get("specialties") or ""),
+        ]).lower()
+        expanded_job = {s for s in expanded_user if s in blob}
+
+    matched = len(expanded_user & expanded_job)
+    denom = max(len(user_skill_terms), 3)
+    ratio = matched / denom
+    if ratio >= 1.0:
+        return 1.0, False
+    if ratio >= 0.6:
+        return 0.8, False
+    if ratio >= 0.2:
+        return 0.5, False
+    if matched >= 1:
+        return 0.3, False
+    return 0.1, False
+
+
+def _sig_hiring_activity(
+    company: Dict,
+    hiring_signals: Optional[Dict],
+) -> Tuple[float, bool]:
+    if hiring_signals:
+        activity = hiring_signals.get("hiring_activity_score")
+        if activity is not None:
+            return min(1.0, float(activity) / 100.0), False
+    total = company.get("_total_open_jobs") or company.get("open_job_count") or 0
+    try:
+        total = int(total)
     except (TypeError, ValueError):
-        graph_value = 0.0
-    if graph_value > 0:
-        score += max(0.0, min(10.0, graph_value * 10.0 if graph_value <= 1.0 else graph_value))
+        total = 0
+    if total >= 10:
+        return 1.0, False
+    if total >= 6:
+        return 0.8, False
+    if total >= 3:
+        return 0.6, False
+    if total >= 1:
+        return 0.3, False
+    return 0.0, True
 
-    user_skills = search_context.get("skills") or user_profile.get("resume_skills") or []
-    user_skill_terms = {
-        str(s).strip().lower() for s in user_skills if s is not None and str(s).strip()
-    }
-    if user_skill_terms:
-        job_terms: Set[str] = set()
-        jobs_by_class = company.get("jobs_by_class") or {}
-        jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
-        for job in jobs:
-            for tag in (job.get("extracted_skills") or job.get("tags") or []):
-                t = str(tag).strip().lower()
-                if t:
-                    job_terms.add(t)
-        overlap = len(user_skill_terms.intersection(job_terms))
-        if overlap > 0:
-            score += min(10.0, overlap * 2.5)
 
-    target_location = (
-        search_context.get("location")
-        or search_context.get("target_location")
-        or user_profile.get("target_location")
-        or ""
-    )
-    target_location_l = str(target_location).strip().lower()
-    if isinstance(target_location_l, list):
-        target_location_l = target_location_l[0] if target_location_l else ""
-    if target_location_l:
-        location_blobs: List[str] = []
-        if company.get("location"):
-            location_blobs.append(str(company.get("location")).lower())
-        for loc in (company.get("location_data") or []):
-            if isinstance(loc, dict):
-                city = str(loc.get("city") or "").lower()
-                country = str(loc.get("country") or "").lower()
-                region = str(loc.get("region") or "").lower()
-                location_blobs.append(" ".join([city, country, region]).strip())
-        merged_location = " ".join(location_blobs)
-        if "remote" in target_location_l and "remote" in merged_location:
-            score += 7.0
-        elif target_location_l in merged_location:
-            score += 10.0
+def _sig_salary_match(
+    best_job: Optional[Dict],
+    target_salary: Any,
+) -> Tuple[float, bool]:
+    if not target_salary or not best_job:
+        return 0.5, True
+    try:
+        raw = str(target_salary).replace(",", "").replace("$", "").strip()
+        if raw.upper().endswith("K"):
+            raw = raw[:-1] + "000"
+        target = float(raw)
+        sal_max = best_job.get("salary_max_usd") or best_job.get("salary_max")
+        sal_min = best_job.get("salary_min_usd") or best_job.get("salary_min")
+        if not sal_max:
+            return 0.5, True
+        sal_max_f = float(sal_max)
+        if sal_max_f >= target:
+            return 1.0, False
+        sal_min_f = float(sal_min or 0)
+        if sal_min_f <= target <= sal_max_f:
+            return 0.6, False
+        return 0.1, False
+    except (TypeError, ValueError):
+        return 0.5, True
+
+
+def _sig_seniority_role(
+    best_job: Optional[Dict],
+    user_profile: Dict,
+    profession_key: Optional[str],
+    assessments: Optional[Dict] = None,
+) -> Tuple[float, bool]:
+    if not best_job:
+        return 0.5, True
+    total, n = 0.0, 0
+
+    if profession_key:
+        onet_code = str(best_job.get("onet_code") or "")
+        onet_fam = str(best_job.get("onet_family") or "")
+        if onet_code and profession_key in onet_code:
+            total += 1.0
+        elif onet_fam and profession_key[:4] == onet_fam[:4]:
+            total += 0.7
         else:
-            target_country = target_location_l.split(",")[-1].strip() if "," in target_location_l else ""
-            if target_country and target_country in merged_location:
-                score += 5.0
+            total += 0.3
+        n += 1
 
+    career_level = user_profile.get("career_level") or user_profile.get("experience_level")
+    job_seniority = best_job.get("seniority")
+    if career_level and job_seniority:
+        try:
+            from services.tiering.company_tiering_service import _is_level_compatible
+            base_compat = _is_level_compatible(career_level, job_seniority)
+        except Exception:
+            base_compat = None
+
+        # Step 1: basic level match
+        if base_compat is None:
+            level_score = 0.5
+        elif base_compat:
+            level_score = 1.0
+        else:
+            level_score = 0.2
+
+        # Step 2: credibility adjustment from assessments
+        if assessments and not base_compat:
+            credibility = assessments.get("overall_credibility") or 0.0
+            career_level_lower = str(career_level).lower()
+            job_seniority_lower = str(job_seniority).lower()
+            is_mid_level = any(k in career_level_lower for k in ("mid", "senior", "intermediate"))
+            is_senior_job = any(k in job_seniority_lower for k in ("senior", "lead", "principal", "staff"))
+            is_senior_level = any(k in career_level_lower for k in ("senior", "lead", "principal", "staff"))
+            is_mid_job = any(k in job_seniority_lower for k in ("mid", "intermediate", "associate"))
+            if credibility > 0.8 and is_mid_level and is_senior_job:
+                level_score = 0.7
+            elif credibility < 0.5 and is_senior_level and is_mid_job:
+                level_score = 0.7
+
+        total += level_score
+        n += 1
+
+    if n == 0:
+        return 0.5, True
+
+    base = total / n
+
+    # Step 3: role type alignment bonus from assessments (IC vs management) — additive cap 1.0
+    if assessments and best_job:
+        job_title_lower = str(best_job.get("title") or "").lower()
+        technical_depth = assessments.get("technical_depth") or 0.0
+        communication_clarity = assessments.get("communication_clarity") or 0.0
+        is_ic_title = any(k in job_title_lower for k in ("engineer", "developer", "analyst", "scientist", "architect", "specialist"))
+        is_mgmt_title = any(k in job_title_lower for k in ("manager", "director", "head of", "vp", "lead", "chief"))
+        if technical_depth > 0.8 and is_ic_title:
+            base = min(1.0, base + 0.1)
+        elif technical_depth < 0.5 and communication_clarity > 0.7 and is_mgmt_title:
+            base = min(1.0, base + 0.1)
+
+    return min(1.0, base), False
+
+
+def _sig_freshness(best_job: Optional[Dict]) -> Tuple[float, bool]:
+    if not best_job:
+        return 0.5, True
+    date_str = best_job.get("last_seen_at") or best_job.get("posted_at") or best_job.get("first_seen_at")
+    if not date_str:
+        return 0.5, True
+    try:
+        posted = datetime.fromisoformat(str(date_str).replace("Z", "+00:00"))
+        days_old = (datetime.now(timezone.utc) - posted).days
+        if days_old <= 2:
+            return 1.0, False
+        if days_old <= 7:
+            return 0.7, False
+        return 0.4, False
+    except (ValueError, TypeError):
+        return 0.5, True
+
+
+def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
+    """Map user's company-type preference to company size + age signal."""
+    pref = (
+        user_profile.get("target_company_type") or
+        user_profile.get("company_type_preference") or ""
+    ).lower()
+    employees = company.get("employees_min") or 0
+    try:
+        employees = int(employees)
+    except (TypeError, ValueError):
+        employees = 0
+
+    founded_year = company.get("founded_year")
+    try:
+        founded_year = int(founded_year) if founded_year else None
+    except (TypeError, ValueError):
+        founded_year = None
+
+    _GROWTH = {"startup", "early stage", "seed", "growth", "series a", "series b", "small"}
+    _STABLE = {"enterprise", "corporate", "large", "established", "public", "stability"}
+
+    is_growth = any(kw in pref for kw in _GROWTH)
+    is_stable = any(kw in pref for kw in _STABLE)
+    if not is_growth and not is_stable:
+        return 0.5, True
+
+    is_small = 0 < employees < 200
+    is_large = employees >= 1000
+    is_young = founded_year is not None and founded_year > 2018
+    is_old = founded_year is not None and founded_year < 2010
+
+    if is_growth:
+        size_score = 1.0 if is_small else 0.6 if not is_large else 0.2
+        age_score = 1.0 if is_young else 0.5 if founded_year is None else 0.3
+        return (size_score * 0.7 + age_score * 0.3), False
+    # stability
+    size_score = 1.0 if is_large else 0.6 if not is_small else 0.3
+    age_score = 1.0 if is_old else 0.5 if founded_year is None else 0.4
+    return (size_score * 0.7 + age_score * 0.3), False
+
+
+def compute_unified_score(
+    company: Dict[str, Any],
+    best_job: Optional[Dict[str, Any]],
+    user_profile: Dict[str, Any],
+    hiring_signals: Optional[Dict[str, Any]] = None,
+    profession_key: Optional[str] = None,
+    user_preferences: Optional[List[Dict]] = None,
+    assessments: Optional[Dict[str, Any]] = None,
+) -> Tuple[int, Dict[str, Any]]:
+    """Unified composite score (0-100) for any company tier.
+
+    Replaces compute_apply_now_composite_score (Tier A/B) and the legacy
+    scorer (Tier C) with one function. Uses best-job-per-company approach.
+    """
+    # Deal-breaker hard exit
     deal_breakers = user_profile.get("deal_breakers") or []
     if deal_breakers:
-        company_blob = " ".join([
+        blob = " ".join([
             str(company.get("name") or "").lower(),
             str(company.get("description") or "").lower(),
-            str(company.get("location") or "").lower(),
+            str(company.get("industry") or "").lower(),
             str(company.get("company_type") or "").lower(),
             str(company.get("funding_stage") or "").lower(),
         ])
-        for breaker in deal_breakers:
-            b = str(breaker).strip().lower()
-            if b and b in company_blob:
-                return 0
+        for b in deal_breakers:
+            if str(b).strip().lower() in blob:
+                return 0, {"deal_breaker": True}
 
-    return max(0, min(100, int(round(score))))
+    user_skills = user_profile.get("resume_skills") or []
+    if isinstance(user_skills, str):
+        user_skills = [user_skills]
+    skill_terms: Set[str] = {str(s).strip().lower() for s in user_skills if s}
+
+    target_salary = user_profile.get("target_salary")
+
+    sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms)
+    ha, ha_n = _sig_hiring_activity(company, hiring_signals)
+    sal, sal_n = _sig_salary_match(best_job, target_salary)
+    sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments)
+    fr, fr_n = _sig_freshness(best_job)
+    cp, cp_n = _sig_career_priority(company, user_profile)
+
+    signals = [
+        ("skill_overlap",   _UNIFIED_WEIGHTS["skill_overlap"],   sk,  sk_n),
+        ("hiring_activity", _UNIFIED_WEIGHTS["hiring_activity"],  ha,  ha_n),
+        ("salary_match",    _UNIFIED_WEIGHTS["salary_match"],     sal, sal_n),
+        ("seniority_role",  _UNIFIED_WEIGHTS["seniority_role"],   sr,  sr_n),
+        ("freshness",       _UNIFIED_WEIGHTS["freshness"],        fr,  fr_n),
+        ("career_priority", _UNIFIED_WEIGHTS["career_priority"],  cp,  cp_n),
+    ]
+    active = [(name, w, s) for name, w, s, is_null in signals if not is_null]
+
+    if active:
+        total_w = sum(w for _, w, _ in active)
+        raw = sum((w / total_w) * s for _, w, s in active)
+    else:
+        raw = 0.5
+
+    final = max(0, min(100, int(round(raw * 100))))
+
+    # User preference exclusions (CI-2: explicit industry/company_type exclusions)
+    preference_penalty = None
+    if user_preferences and final > 0:
+        cind = (company.get("industry") or "").lower()
+        ctype = (company.get("company_type") or "").lower()
+        cid = company.get("id") or company.get("company_id")
+        for pref in user_preferences:
+            pt = pref.get("preference_type")
+            if pt == "exclusion":
+                cat = pref.get("category", "")
+                val = pref.get("value", "").lower()
+                if (cat == "industry" and val in cind) or (cat == "company_type" and val in ctype):
+                    final = 0
+                    preference_penalty = f"excluded_{cat}:{val}"
+                    break
+            if pt == "company_reaction" and pref.get("sentiment") == "negative":
+                if pref.get("company_id") == cid:
+                    final = 0
+                    preference_penalty = f"negative_reaction:{company.get('name', '')}"
+                    break
+
+    return final, {
+        "skill_overlap":   sk,
+        "hiring_activity": ha,
+        "salary_match":    sal,
+        "seniority_role":  sr,
+        "freshness":       fr,
+        "career_priority": cp,
+        "null_signals":    sum(1 for _, _, _, n in signals if n),
+        "raw_weighted_01": round(raw, 4),
+        "deal_breaker":    False,
+        "preference_penalty": preference_penalty,
+    }
 
 
 # ── main entry point ──────────────────────────────────────────────
@@ -196,9 +473,6 @@ async def rank_and_filter(
     matching the TieredCompany shape.
     """
     # Lazy imports to avoid circular dependency (tiering → search → ranker → tiering)
-    from services.tiering.apply_now_composite_scoring import (
-        compute_apply_now_composite_score,
-    )
     from services.tiering.company_tiering_service import (
         classify_job,
         MatchClass,
@@ -292,11 +566,9 @@ async def rank_and_filter(
 
     # FactFilterService per company
     filter_service = FactFilterService()
-    original_job_counts: Dict[str, int] = {}
     total_removed = 0
     for company_id in list(jobs_by_company.keys()):
         company_jobs = jobs_by_company[company_id]
-        original_job_counts[company_id] = len(company_jobs)
         filter_result = filter_service.filter(company_jobs, user_for_filtering)
         jobs_by_company[company_id] = filter_result["kept_jobs"]
         total_removed += filter_result["stats"]["removed"]
@@ -360,30 +632,22 @@ async def rank_and_filter(
                     filtered.append(job)
             jobs_by_company[cid] = filtered
 
-    # Drop companies where ALL jobs removed (EXPLICIT visa filter)
+    # Drop companies where ALL jobs removed by EXPLICIT visa filter.
+    # Language filter is now applied at SQL level in retriever.py (Part 1 migration).
     _visa_required = (
         bool(ctx.visa_sponsorship.value)
         and ctx.visa_sponsorship.source == FieldSource.EXPLICIT
     ) if ctx.visa_sponsorship else False
-    _user_lang = (ctx.working_language.value or "").strip() if ctx.working_language and ctx.working_language.value else ""
 
-    if _visa_required or _user_lang:
+    if _visa_required:
         pre_filter_excluded: Set[str] = set()
         for _company in verified_companies:
             _cid = str(_company.get("id") or _company.get("company_id"))
             _remaining = jobs_by_company.get(_cid, [])
-            _orig = original_job_counts.get(_cid, 0)
-
-            if _user_lang and _orig > 0 and len(_remaining) == 0:
+            if _remaining and all(j.get("visa_sponsorship") is False for j in _remaining):
                 pre_filter_excluded.add(_cid)
-                continue
-            if _visa_required and _remaining:
-                if all(j.get("visa_sponsorship") is False for j in _remaining):
-                    pre_filter_excluded.add(_cid)
-                    continue
-
         if pre_filter_excluded:
-            logger.info("[%s] Hard excluded %d companies (language/visa)", thread_id, len(pre_filter_excluded))
+            logger.info("[%s] Hard excluded %d companies (visa)", thread_id, len(pre_filter_excluded))
             verified_companies = [
                 c for c in verified_companies
                 if str(c.get("id") or c.get("company_id")) not in pre_filter_excluded
@@ -508,47 +772,51 @@ async def rank_and_filter(
         tiered_results.append(tiered)
 
     # ================================================================
-    # STEP 2: Score with composite
+    # STEP 2: Score with unified scorer (best-job-per-company)
     # ================================================================
-    # Fetch market view + profession key for composite scoring
-    story2_market_view = None
-    story2_profession_key = profession_key
-    target_role_for_market = target_role
-    if target_role_for_market:
+    user_skill_terms: Set[str] = {str(s).strip().lower() for s in user_skills if s}
+
+    # Fetch user assessments once (async, single row lookup)
+    _user_assessments: Optional[Dict] = None
+    _uid = user_profile.get("user_id") or ""
+    if _uid and supabase_client:
         try:
-            from services.user.portfolio_service import portfolio_service
-            from core.ontology_cache import get_ontology_cache
-            from services.hiring_signals_service import get_hiring_signals_service
+            from utils.db_auth import get_user_assessments as _get_assessments
+            _user_assessments = await _get_assessments(_uid)
+        except Exception as _ae:
+            logger.debug("[%s] Assessments fetch failed: %s", thread_id, _ae)
 
-            cache = get_ontology_cache()
-            _, role_meta = cache.normalize_term(target_role_for_market, "profession")
-            pk = role_meta.get("key", target_role_for_market)
-            if not pk:
-                pk = str(target_role_for_market).lower().replace(" ", "_")
-            story2_profession_key = pk
-            story2_market_view = portfolio_service._build_market_view(
-                target_role_for_market, pk, target_role_for_market,
-                hs_service=get_hiring_signals_service(),
-            )
-        except (KeyError, TypeError, ValueError, ImportError, AttributeError) as e:
-            logger.debug("[%s] Market view unavailable: %s", thread_id, e)
-
-    scoring_context = {"user_preferences": user_preferences or []}
+    # Pre-compute hiring signals for all companies before scoring loop.
+    # Uses jobs already fetched in STEP 0 — no extra DB round-trip.
+    _signals_map: Dict[str, Dict] = {}
+    try:
+        from services.hiring_signals_service import get_hiring_signals_service
+        _hs_service = get_hiring_signals_service()
+        if _hs_service:
+            for _company in tiered_results:
+                _cid = str(_company.get("company_id") or _company.get("id") or "")
+                if _cid and _cid in jobs_by_company:
+                    _sig = _hs_service.compute_signals(
+                        _cid, jobs_by_company[_cid], company_by_id.get(_cid, _company)
+                    )
+                    _signals_map[_cid] = _sig.to_dict()
+    except Exception as _hs_err:
+        logger.warning("[%s] Hiring signals pre-compute failed: %s", thread_id, _hs_err)
 
     for company in tiered_results:
-        if company.get("tier") in ("A", "B") and company.get("has_matching_jobs"):
-            score, breakdown = compute_apply_now_composite_score(
-                company, search_context, user_profile,
-                story2_market_view, story2_profession_key,
-                context=scoring_context,
-            )
-            company["composite_score"] = score
-            company["score_breakdown"] = breakdown
-        else:
-            company["composite_score"] = _compute_composite_score_legacy(
-                company, search_context, user_profile,
-            )
-            company["score_breakdown"] = None
+        _cid = str(company.get("company_id") or company.get("id") or "")
+        best_job = _select_best_job(company.get("jobs_by_class") or {}, user_skill_terms)
+        score, breakdown = compute_unified_score(
+            company=company,
+            best_job=best_job,
+            user_profile=user_profile,
+            hiring_signals=_signals_map.get(_cid),
+            profession_key=profession_key,
+            user_preferences=user_preferences,
+            assessments=_user_assessments,
+        )
+        company["composite_score"] = score
+        company["score_breakdown"] = breakdown
 
     if is_industry_focused:
         for company in tiered_results:
@@ -573,8 +841,7 @@ async def rank_and_filter(
                         all_job_skills.add(t)
             company["matched_skills"] = [s for s in user_skill_lower if s in all_job_skills]
         else:
-            breakdown = company.get("score_breakdown")
-            company["matched_skills"] = breakdown.get("matched_skills", []) if breakdown else []
+            company["matched_skills"] = []
         jobs_by_class = company.get("jobs_by_class") or {}
         all_match_jobs = list(jobs_by_class.get("A", [])) + list(jobs_by_class.get("B", []))
         seen_titles: Set[str] = set()
@@ -588,28 +855,17 @@ async def rank_and_filter(
                 break
         company["matched_job_titles"] = matched_titles
 
-    # HS-2: Compute intent grades from hiring signals (pure computation, no extra DB queries)
+    # HS-2: Assign intent grades using signals already computed above (reuse _signals_map)
     try:
-        from services.hiring_signals_service import get_hiring_signals_service
         from services.signals.intent_scorer import score_batch_intent
-
-        _hs_service = get_hiring_signals_service()
-        if _hs_service:
-            _signals_map = {}
-            for company in tiered_results:
-                _cid = str(company.get("company_id") or company.get("id") or "")
-                if _cid and _cid in jobs_by_company:
-                    _sig = _hs_service.compute_signals(
-                        _cid, jobs_by_company[_cid], company_by_id.get(_cid, company)
-                    )
-                    _signals_map[_cid] = _sig.to_dict()
-            score_batch_intent(tiered_results, _signals_map)
-        else:
-            score_batch_intent(tiered_results, {})
+        score_batch_intent(tiered_results, _signals_map)
     except Exception as e:
         logger.warning("[%s] Intent scoring failed, defaulting to F: %s", thread_id, e)
-        from services.signals.intent_scorer import score_batch_intent
-        score_batch_intent(tiered_results, {})
+        try:
+            from services.signals.intent_scorer import score_batch_intent as _sbi
+            _sbi(tiered_results, {})
+        except Exception:
+            pass
 
     # Generate template-based match reasons (zero-latency, no LLM)
     from services.search.match_reasons import generate_match_reasons
@@ -620,14 +876,13 @@ async def rank_and_filter(
     for c in tiered_results:
         c["relevance_score"] = (c.get("composite_score") or 0) / 100.0
 
-    # Apply quality floor — Tier A/B only (companies with matching jobs).
-    # Tier C companies bypass the floor since they're shown as "explore" matches.
+    # Apply quality floor uniformly across all tiers.
+    # Unified scorer produces valid scores for Tier C too, so no bypass needed.
     if MIN_SCORE_THRESHOLD > 0:
-        tiered_results = [
-            c for c in tiered_results
-            if c.get("tier") == "C"
-            or (c.get("composite_score") or 0) >= MIN_SCORE_THRESHOLD
-        ]
+        _pre_threshold = len(tiered_results)
+        tiered_results = [c for c in tiered_results if (c.get("composite_score") or 0) >= MIN_SCORE_THRESHOLD]
+        if _pre_threshold != len(tiered_results):
+            logger.info("[%s] Quality floor (%d): %d → %d", thread_id, MIN_SCORE_THRESHOLD, _pre_threshold, len(tiered_results))
 
     # ================================================================
     # STEP 4: Filter by mode thresholds + agent action assignment
@@ -719,7 +974,9 @@ async def rank_and_filter(
         -(c.get("role_match_job_count") or c.get("matching_job_count") or 0),
         -(c.get("composite_score") or 0),
     ))
-    final = tiered_results[:limit]
+    # Return ALL companies above threshold; client handles pagination.
+    # `limit` is kept as parameter for backward compat but no longer caps output.
+    final = tiered_results
 
     elapsed = time.time() - start
     logger.info("[%s] rank_and_filter: %d companies in %.2fs", thread_id, len(final), elapsed)

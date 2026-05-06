@@ -476,6 +476,20 @@ async def normalize(
         industry.value if industry.is_set else None, final_nk,
     )
 
+    # ── LMR cached industries (pre-computed post-voice, supplement expansion) ──
+    # Only used when no explicit industry was given, to avoid overriding user intent.
+    if not industry.is_set:
+        _cached_lmr = profile.get("cached_lmr_industries") or []
+        if isinstance(_cached_lmr, list) and _cached_lmr:
+            _lmr_seen = {t.lower() for t in expanded_terms if t}
+            _lmr_new = [
+                t for t in _cached_lmr
+                if isinstance(t, str) and t.strip() and t.strip().lower() not in _lmr_seen
+            ][:3]
+            if _lmr_new:
+                expanded_terms = list(expanded_terms) + _lmr_new
+                logger.info("[%s] LMR industries added: %s", thread_id, _lmr_new)
+
     # Resolve canonical display name for industry so Path B can tokenize it
     if industry.is_set:
         try:
@@ -542,4 +556,5 @@ async def normalize(
         normalization_metadata=nm,
         profile_fallback_fields=pfb,
         thread_id=thread_id,
+        user_id=profile.get("user_id", ""),
     )
