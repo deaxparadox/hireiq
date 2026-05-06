@@ -1,14 +1,14 @@
 // lib/supabase.ts
-import { createClient } from '@supabase/supabase-js'
+// Browser Supabase client — uses @supabase/ssr so sessions are stored in cookies
+// that middleware can read and validate with createServerClient + getUser().
+import { createBrowserClient } from '@supabase/ssr';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+export const supabase = createBrowserClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    autoRefreshToken: true,
-    persistSession: true,
+    // Auth callback page exchanges the PKCE code explicitly; keep URL detection off.
     detectSessionInUrl: false,
-    flowType: 'pkce',
-  }
-})
+  },
+});
