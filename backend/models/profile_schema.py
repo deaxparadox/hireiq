@@ -91,6 +91,7 @@ OPTIONAL_FIELDS: list[str] = [
     "target_salary",
     "career_priority",
     "years_experience",
+    "quantified_achievements",
 ]
 
 
@@ -122,6 +123,7 @@ FIELD_DISPLAY_NAMES: dict[str, str] = {
     "target_salary": "target salary",
     "career_priority": "career priority",
     "years_experience": "years of experience",
+    "quantified_achievements": "key achievements & metrics",
 }
 
 

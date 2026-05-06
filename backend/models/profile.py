@@ -179,7 +179,7 @@ class UserProfile(BaseModel):
     target_salary: Optional[int] = Field(None, ge=0, description="Target salary (min_salary_fulltime is floor)")
     deal_breakers: Optional[List[str]] = Field(default_factory=list, description="e.g. ['no fully onsite', 'no tobacco']")
     remote_preference: Optional[str] = Field(None, description="remote, hybrid, onsite, or flexible")
-    quantified_achievements: Optional[List[str]] = Field(default_factory=list, description="e.g. ['17% YoY revenue', 'scaled to 2M users']")
+    quantified_achievements: Optional[List[Dict[str, Any]]] = Field(default_factory=list, description="Structured achievement objects: [{text, role, company, impact, skills_used, relevance_tags, has_metric, enriched_text, source}]")
     professional_summary: Optional[str] = Field(None, description="AI-generated narrative for outreach")
 
     # ========================================================================

@@ -9,6 +9,7 @@ Three tools replacing the old insert_user_information + update_profile_fields:
 
 import json
 import logging
+import re
 import time
 from typing import Any, Optional
 
@@ -444,10 +445,13 @@ class AkiraAgent(Agent):
         remote_preference: str = "",
         deal_breakers: str = "",
         resume_skills: str = "",
+        quantified_achievements: str = "",
     ) -> str:
         """Save confirmed profile fields to the database.
         Only call this AFTER you have confirmed the values with the user.
         Pass only the fields you want to save -- all are optional.
+        For quantified_achievements, pass a comma-separated string of metrics/wins,
+        e.g. quantified_achievements="grew revenue 17% YoY, reduced churn by 30%, led team of 12"
         Example: save_profile_fields(target_role="Software Engineer", target_industry="Fintech")"""
 
         if not self._state.user_id:
@@ -484,6 +488,8 @@ class AkiraAgent(Agent):
                 raw["deal_breakers"] = [s.strip() for s in deal_breakers.split(",") if s.strip()]
         if resume_skills and isinstance(resume_skills, str):
             raw["resume_skills"] = [s.strip() for s in resume_skills.split(",") if s.strip()]
+        if quantified_achievements and isinstance(quantified_achievements, str):
+            raw["quantified_achievements"] = [s.strip() for s in quantified_achievements.split(",") if s.strip()]
 
         if not raw:
             self._slog.system("tool_called", tool="save_profile_fields", result="error", reason="no_fields")
@@ -549,6 +555,210 @@ class AkiraAgent(Agent):
             "status": "success",
             "saved": saved_fields,
             "profile_complete": True,
+        })
+
+    @function_tool()
+    async def save_job_achievement(self, company_name: str, achievement: str) -> str:
+        """Add a confirmed quantifiable achievement as a bullet point to the user's
+        experience entry for the given company.
+
+        Call this AFTER confirming the achievement with the user.
+        Example: save_job_achievement(company_name="Acme Corp", achievement="Reduced deployment time by 40%")
+
+        If the company name doesn't match any job on file, returns an error message."""
+
+        if not self._state.user_id:
+            self._slog.system("tool_called", tool="save_job_achievement", result="error", reason="no_user_id")
+            return json.dumps({"status": "error", "message": "No user session. Please sign in first."})
+
+        company_name = (company_name or "").strip()
+        achievement = (achievement or "").strip()
+        if not company_name or not achievement:
+            return json.dumps({"status": "error", "message": "Company name and achievement are required."})
+
+        jobs: list[Any] = list(self._state.profile.get("resume_work_experience") or [])
+
+        # Find the matching job by case-insensitive containment
+        target_idx: Optional[int] = None
+        for i, job in enumerate(jobs):
+            if not isinstance(job, dict):
+                continue
+            stored = str(job.get("company") or "").strip().lower()
+            if company_name.lower() in stored or stored in company_name.lower():
+                target_idx = i
+                break
+
+        if target_idx is None:
+            return json.dumps({
+                "status": "error",
+                "message": f"No job found for company '{company_name}'. Check the company name and try again.",
+            })
+
+        # Append the achievement bullet to that job's description
+        job_copy = dict(jobs[target_idx])
+        desc = job_copy.get("description") or []
+        if isinstance(desc, str):
+            desc = [line.strip(" -•") for line in re.split(r"[\n•]+", desc) if line.strip()]
+        elif not isinstance(desc, list):
+            desc = []
+        desc = list(desc)
+        desc.append(achievement)
+        job_copy["description"] = desc
+        jobs[target_idx] = job_copy
+
+        # Enrich matching achievement in quantified_achievements or append new one
+        qa: list[Any] = list(self._state.profile.get("quantified_achievements") or [])
+        job_role = str(job_copy.get("role") or "").strip().lower()
+        matched_qa_idx: Optional[int] = None
+        for qi, qa_item in enumerate(qa):
+            if not isinstance(qa_item, dict):
+                continue
+            qa_company = str(qa_item.get("company") or "").strip().lower()
+            qa_role = str(qa_item.get("role") or "").strip().lower()
+            if (company_name.lower() in qa_company or qa_company in company_name.lower()
+                    or (job_role and job_role == qa_role)):
+                matched_qa_idx = qi
+                break
+
+        if matched_qa_idx is not None:
+            qa_copy = dict(qa[matched_qa_idx])
+            qa_copy["enriched_text"] = achievement
+            qa_copy["source"] = "cv+voicebot"
+            qa_copy["has_metric"] = True
+            qa[matched_qa_idx] = qa_copy
+        else:
+            qa.append({
+                "text": achievement,
+                "role": job_copy.get("role"),
+                "company": company_name,
+                "impact": None,
+                "skills_used": [],
+                "has_metric": True,
+                "enriched_text": None,
+                "source": "voicebot",
+            })
+
+        try:
+            from agents.database import async_upsert_profile
+            success = await async_upsert_profile(
+                self._state.user_id,
+                {"resume_work_experience": jobs, "quantified_achievements": qa},
+            )
+            if not success:
+                return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+        except Exception as e:
+            logger.warning("save_job_achievement DB error: %s", e)
+            return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+
+        # Update local state so subsequent prompts reflect the change
+        self._state.profile["resume_work_experience"] = jobs
+        self._state.profile["quantified_achievements"] = qa
+
+        self._slog.system(
+            "tool_called",
+            tool="save_job_achievement",
+            company=company_name,
+            achievement=achievement[:80],
+            result="success",
+        )
+        self._slog.conversation_event(f"[JOB_ACHIEVEMENT: {company_name} → {achievement[:80]}]")
+
+        return json.dumps({
+            "status": "success",
+            "company": company_name,
+            "saved_achievement": achievement,
+        })
+
+    @function_tool()
+    async def save_achievement_update(
+        self,
+        achievement_index: int,
+        enriched_text: str,
+        additional_skills: Optional[list[str]] = None,
+    ) -> str:
+        """Update a specific CV achievement with richer context provided during the conversation.
+
+        Call this after the user provides metrics, scale, or business impact for an
+        achievement that previously lacked quantifiable data.
+
+        achievement_index: 0-based index into the user's quantified_achievements list.
+        enriched_text: improved achievement text including the new detail (e.g. numbers, team size, revenue).
+        additional_skills: optional list of new skills the user mentioned in their explanation.
+
+        Example: save_achievement_update(achievement_index=2, enriched_text="Reduced deployment time by 40%, saving 8 hours per week across 12 teams", additional_skills=["CI/CD", "GitLab"])
+        """
+        if not self._state.user_id:
+            self._slog.system("tool_called", tool="save_achievement_update", result="error", reason="no_user_id")
+            return json.dumps({"status": "error", "message": "No user session. Please sign in first."})
+
+        enriched_text = (enriched_text or "").strip()
+        if not enriched_text:
+            return json.dumps({"status": "error", "message": "enriched_text is required."})
+
+        qa: list[Any] = list(self._state.profile.get("quantified_achievements") or [])
+        if achievement_index < 0 or achievement_index >= len(qa):
+            return json.dumps({
+                "status": "error",
+                "message": f"Achievement index {achievement_index} is out of range (0–{len(qa) - 1}).",
+            })
+
+        raw = qa[achievement_index]
+        if isinstance(raw, dict):
+            item: dict[str, Any] = dict(raw)
+        else:
+            item = {
+                "text": str(raw),
+                "role": None,
+                "company": None,
+                "impact": None,
+                "skills_used": [],
+                "relevance_tags": [],
+                "has_metric": False,
+                "enriched_text": None,
+                "source": "cv",
+            }
+
+        item["enriched_text"] = enriched_text
+        item["has_metric"] = True
+        item["source"] = "cv+voicebot"
+
+        if additional_skills:
+            existing: list[str] = item.get("skills_used") or []
+            existing_lower = {s.lower() for s in existing}
+            new_skills = [s.strip() for s in additional_skills if s.strip() and s.strip().lower() not in existing_lower]
+            item["skills_used"] = existing + new_skills
+
+        qa[achievement_index] = item
+
+        try:
+            from agents.database import async_upsert_profile
+            success = await async_upsert_profile(
+                self._state.user_id,
+                {"quantified_achievements": qa},
+            )
+            if not success:
+                return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+        except Exception as e:
+            logger.warning("save_achievement_update DB error: %s", e)
+            return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+
+        self._state.profile["quantified_achievements"] = qa
+
+        self._slog.system(
+            "tool_called",
+            tool="save_achievement_update",
+            index=achievement_index,
+            result="success",
+        )
+        self._slog.conversation_event(
+            f"[ACHIEVEMENT_UPDATED: index={achievement_index} → {enriched_text[:80]}]"
+        )
+
+        return json.dumps({
+            "status": "success",
+            "achievement_index": achievement_index,
+            "original_text": item.get("text") or "",
+            "enriched_text": enriched_text,
         })
 
     @function_tool()

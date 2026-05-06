@@ -7,6 +7,100 @@ from services.engage.tailored_resume_service import TailoredResumeService, _resu
 # ---------------------------------------------------------------------------
 
 
+class TestResolveFullName:
+    """_resolve_full_name must handle pipe-artifact names from two-column PDFs."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def _p(self, name="", raw=""):
+        return {"resume_full_name": name, "raw_cv_text": raw}
+
+    def test_clean_two_word_name_returned_directly(self):
+        assert self.svc._resolve_full_name(self._p("Jane Doe")) == "Jane Doe"
+
+    def test_pipe_only_name_not_returned(self):
+        # "| |" has no alphabetic words — should not be used as a name
+        result = self.svc._resolve_full_name(self._p("| |"))
+        assert result != "| |"
+
+    def test_pipe_only_name_falls_back_to_candidate(self):
+        # No raw_cv_text to scan — must fall back to "Candidate"
+        result = self.svc._resolve_full_name(self._p("| |", raw=""))
+        assert result == "Candidate"
+
+    def test_pipe_separated_name_in_raw_cv_extracted(self):
+        # Two-column PDF: "Ritesh | Kumar" → should extract "Ritesh Kumar"
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="Ritesh | Kumar\nSr.AI/ML Engineer\nNoida, India",
+        ))
+        assert "Ritesh" in result
+        assert "Kumar" in result
+
+    def test_single_stored_first_name_returned_without_scanning(self):
+        # Single clean word → return it directly; do NOT scan raw_cv_text
+        # (scanning for upgrades caused false positives like education lines)
+        result = self.svc._resolve_full_name(self._p(
+            name="Ritesh",
+            raw="Ritesh Kumar Singh\nSr.AI/ML Engineer",
+        ))
+        assert result == "Ritesh"
+
+    def test_single_stored_name_returned_as_is(self):
+        # Single first name → shown as-is per user requirement
+        result = self.svc._resolve_full_name(self._p(
+            name="Jane",
+            raw="Jane Doe\nSoftware Engineer",
+        ))
+        assert result == "Jane"
+
+    def test_invalid_stored_name_triggers_raw_scan(self):
+        # "Ritesh || Engineer" has a pipe → stored is invalid → scan raw_cv_text
+        # Pass 1 finds "Ritesh Kumar" (both words alpha, "Kumar" not in blocklist)
+        result = self.svc._resolve_full_name(self._p(
+            name="Ritesh || Engineer",
+            raw="Ritesh Kumar\nML Engineer",
+        ))
+        assert result == "Ritesh Kumar"
+
+    def test_section_header_lines_not_used_as_name(self):
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="Summary of Experience\nJane Doe\nEngineer",
+        ))
+        assert result == "Jane Doe"
+
+    def test_fallback_to_candidate_when_no_clean_line_found(self):
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="| | Sr.AI/ML Engineer\n| Noida | India",
+        ))
+        assert result == "Candidate"
+
+    def test_role_title_stored_as_name_returns_candidate(self):
+        # CV parser sometimes stores the job title as the name ("Sr.AI/ML Engineer").
+        # "Sr.AI/ML" has "/" → stored is invalid → scan raw_cv_text.
+        # "Engineer" is in blocklist, and location "Noida, U.P." has a comma so
+        # it fails the all-alpha word check → nothing valid found → "Candidate".
+        result = self.svc._resolve_full_name(self._p(
+            name="Sr.AI/ML Engineer",
+            raw="Sr.AI/ML Engineer\nNoida, U.P.",
+        ))
+        assert result == "Candidate"
+
+    def test_education_line_not_used_as_name(self):
+        # "Bachelor of Technology" → "Technology" is in blocklist → skipped
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="Bachelor of Technology\nInformation Technology",
+        ))
+        assert result == "Candidate"
+
+    def test_empty_profile_returns_candidate(self):
+        assert self.svc._resolve_full_name({}) == "Candidate"
+
+
 class TestFormatDateRange:
     """_format_date_range must strip [PHONE] placeholders from startYear/endYear."""
 
@@ -209,6 +303,60 @@ class TestRankExperience:
         ranked = self.svc._rank_experience(profile, job)
         assert ranked[0]["company"] == "Old Co"
 
+    def test_roles_with_achievements_boosted_over_equal_roles_without(self):
+        # Two old roles with identical text overlap; AchCo has 2 achievements → should rank higher.
+        profile = {
+            "resume_work_experience": [
+                {"company": "NoAchCo", "role": "Python Engineer", "endYear": "2018",
+                 "description": ["Python engineering work"]},
+                {"company": "AchCo", "role": "Python Engineer", "endYear": "2016",
+                 "description": ["Python engineering work"]},
+            ],
+            "quantified_achievements": [
+                {"text": "Grew revenue 40%", "company": "AchCo", "has_metric": True},
+                {"text": "Led team of 8", "company": "AchCo", "has_metric": True},
+            ],
+        }
+        ranked = self.svc._rank_experience(
+            profile, self._job(title="Python Engineer", requirements="Python engineering")
+        )
+        assert ranked[0]["company"] == "AchCo"
+
+    def test_achievement_boost_uses_case_insensitive_company_match(self):
+        profile = {
+            "resume_work_experience": [
+                {"company": "Acme Corp", "role": "Engineer", "endYear": "2020",
+                 "description": ["Python engineering"]},
+            ],
+            "quantified_achievements": [
+                {"text": "Grew revenue 40%", "company": "acme corp", "has_metric": True},
+            ],
+        }
+        ranked = self.svc._rank_experience(
+            profile, self._job(title="Engineer", requirements="Python engineering")
+        )
+        # Boost should apply even with case mismatch
+        assert ranked[0]["_weighted_score"] > ranked[0]["_overlap_score"]
+
+    def test_achievement_boost_capped_at_three(self):
+        profile = {
+            "resume_work_experience": [
+                {"company": "AchCo", "role": "Engineer", "endYear": "2020",
+                 "description": ["Python work"]},
+            ],
+            "quantified_achievements": [
+                {"text": f"achievement {i}", "company": "AchCo", "has_metric": True}
+                for i in range(10)  # 10 achievements — boost should cap at 3
+            ],
+        }
+        ranked = self.svc._rank_experience(
+            profile, self._job(title="Engineer", requirements="Python")
+        )
+        overlap = ranked[0]["_overlap_score"]
+        weighted = ranked[0]["_weighted_score"]
+        # For a non-current role: weighted = float(overlap) + boost (max 3)
+        assert weighted <= float(overlap) + 3
+
 
 def test_skill_overlap_identifies_highlighted_and_missing_skills():
     service = TailoredResumeService()
@@ -346,8 +494,8 @@ async def test_generate_tailored_resume_uses_cache_for_same_cv(monkeypatch):
     assert second["from_cache"] is True
     assert second["match_score"] >= 28
     assert "Tailored backend engineer summary." in second["rendered_html"]
-    # 2 LLM calls on first generation: summary + _rewrite_bullets; 0 on cache hit
-    assert call_count["llm"] == 2
+    # 3 LLM calls on first generation: _enhance_achievements + _rewrite_bullets + summary; 0 on cache hit
+    assert call_count["llm"] == 3
 
 
 @pytest.mark.asyncio
@@ -457,3 +605,245 @@ async def test_generate_tailored_resume_invalidates_cache_when_cv_changes(monkey
     assert second["from_cache"] is False
     assert "Summary one." in first["rendered_html"]
     assert "Summary two." in second["rendered_html"]
+
+
+# =============================================================================
+# _rewrite_bullets — enriched_text substitution before LLM
+# =============================================================================
+
+class TestRewriteBulletsEnrichment:
+    """_rewrite_bullets must inject enriched_text into the LLM prompt before rewriting."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def _job(self):
+        return {"title": "Analyst", "description": "Data analysis"}
+
+    @pytest.mark.asyncio
+    async def test_enriched_text_appears_in_llm_prompt(self, monkeypatch):
+        prompts_received = []
+
+        async def _capture(prompt):
+            prompts_received.append(prompt)
+            return type("R", (), {"content": '[{"role_index": 0, "bullets": ["done"]}]'})()
+
+        monkeypatch.setattr("services.engage.tailored_resume_service.llm.ainvoke", _capture)
+
+        achievements = [{
+            "text": "Built dashboards",
+            "enriched_text": "Built dashboards used by 12 teams tracking €40M pipeline",
+            "has_metric": True,
+        }]
+        experiences = [{"role": "Analyst", "company": "Acme", "endYear": "Present",
+                        "description": ["Built dashboards", "Ran weekly reports"]}]
+
+        await self.svc._rewrite_bullets(experiences, self._job(), achievements=achievements)
+
+        assert len(prompts_received) == 1
+        assert "€40M pipeline" in prompts_received[0]
+
+    @pytest.mark.asyncio
+    async def test_unmatched_bullets_not_substituted(self, monkeypatch):
+        prompts_received = []
+
+        async def _capture(prompt):
+            prompts_received.append(prompt)
+            return type("R", (), {"content": '[{"role_index": 0, "bullets": ["done"]}]'})()
+
+        monkeypatch.setattr("services.engage.tailored_resume_service.llm.ainvoke", _capture)
+
+        achievements = [{
+            "text": "Led APAC expansion",
+            "enriched_text": "Led APAC expansion into 5 countries",
+            "has_metric": True,
+        }]
+        # Experience has no bullet matching "Led APAC expansion"
+        experiences = [{"role": "Engineer", "company": "Acme", "endYear": "Present",
+                        "description": ["Built APIs", "Improved system uptime"]}]
+
+        await self.svc._rewrite_bullets(experiences, self._job(), achievements=achievements)
+
+        assert len(prompts_received) == 1
+        assert "5 countries" not in prompts_received[0]
+
+    @pytest.mark.asyncio
+    async def test_no_achievements_leaves_bullets_unchanged(self, monkeypatch):
+        prompts_received = []
+
+        async def _capture(prompt):
+            prompts_received.append(prompt)
+            return type("R", (), {"content": '[{"role_index": 0, "bullets": ["done"]}]'})()
+
+        monkeypatch.setattr("services.engage.tailored_resume_service.llm.ainvoke", _capture)
+
+        experiences = [{"role": "Engineer", "company": "Acme", "endYear": "Present",
+                        "description": ["Built APIs"]}]
+
+        await self.svc._rewrite_bullets(experiences, self._job(), achievements=[])
+
+        assert "Built APIs" in prompts_received[0]
+
+    @pytest.mark.asyncio
+    async def test_achievement_without_enriched_text_skipped(self, monkeypatch):
+        prompts_received = []
+
+        async def _capture(prompt):
+            prompts_received.append(prompt)
+            return type("R", (), {"content": '[{"role_index": 0, "bullets": ["done"]}]'})()
+
+        monkeypatch.setattr("services.engage.tailored_resume_service.llm.ainvoke", _capture)
+
+        achievements = [{"text": "Built dashboards", "enriched_text": None, "has_metric": False}]
+        experiences = [{"role": "Analyst", "company": "Acme", "endYear": "Present",
+                        "description": ["Built dashboards"]}]
+
+        await self.svc._rewrite_bullets(experiences, self._job(), achievements=achievements)
+
+        # Original bullet text should be in the prompt; no enriched substitute
+        assert "Built dashboards" in prompts_received[0]
+
+
+# =============================================================================
+# db_auth — quantified_achievements dicts survive JSONB cleaning
+# =============================================================================
+
+class TestDbAuthAchievementPreservation:
+    """upsert_user_profile must not stringify dict achievements."""
+
+    def _make_fake_supabase(self, write_capture: list, existing: bool = False):
+        """Build a fake Supabase client supporting select/update/insert chains."""
+
+        class _Chain:
+            def __init__(self, mode="select", data=None):
+                self._mode = mode
+                self._data = data
+
+            def select(self, *_):
+                return _Chain("select")
+
+            def eq(self, *_):
+                return self
+
+            def update(self, data):
+                write_capture.append(data)
+                return _Chain("write", data)
+
+            def insert(self, data):
+                write_capture.append(data)
+                return _Chain("write", data)
+
+            def execute(self):
+                if self._mode == "select":
+                    rows = [{"user_id": "u1"}] if existing else []
+                    return type("R", (), {"data": rows})()
+                return type("R", (), {"data": [{"user_id": "u1"}]})()
+
+        class FakeClient:
+            def table(self, _):
+                return _Chain()
+
+        return FakeClient()
+
+    @pytest.mark.asyncio
+    async def test_dict_achievements_preserved_in_upsert_payload(self):
+        from utils.db_auth import DatabaseAuthManager
+
+        captured = []
+        mgr = object.__new__(DatabaseAuthManager)
+        mgr.supabase = self._make_fake_supabase(captured, existing=True)
+
+        dict_achievements = [
+            {"text": "Grew revenue 40%", "role": "Director", "company": "Acme",
+             "impact": "+40%", "skills_used": ["CRM"], "relevance_tags": ["revenue"],
+             "has_metric": True, "enriched_text": None, "source": "cv"},
+        ]
+
+        await mgr.upsert_user_profile(
+            user_id="u1",
+            email="test@example.com",
+            profile_data={"quantified_achievements": dict_achievements},
+        )
+
+        assert len(captured) == 1
+        saved = captured[0].get("quantified_achievements")
+        assert saved is not None
+        assert isinstance(saved, list)
+        assert isinstance(saved[0], dict), "Dict achievement was stringified — should remain a dict"
+        assert saved[0]["text"] == "Grew revenue 40%"
+
+    @pytest.mark.asyncio
+    async def test_falsy_achievement_entries_filtered(self):
+        from utils.db_auth import DatabaseAuthManager
+
+        captured = []
+        mgr = object.__new__(DatabaseAuthManager)
+        mgr.supabase = self._make_fake_supabase(captured, existing=True)
+
+        achievements = [
+            {"text": "Grew revenue 40%", "has_metric": True},
+            None,
+        ]
+
+        await mgr.upsert_user_profile(
+            user_id="u1",
+            email="test@example.com",
+            profile_data={"quantified_achievements": achievements},
+        )
+
+        saved = captured[0].get("quantified_achievements")
+        assert None not in saved
+        assert any(isinstance(s, dict) for s in saved)
+
+
+# =============================================================================
+# portfolio_service — dict achievements handled without crash
+# =============================================================================
+
+class TestPortfolioAchievementDicts:
+    """_collect_certification_snippets must handle dict-format achievements."""
+
+    def setup_method(self):
+        from services.user.portfolio_service import _collect_certification_snippets
+        self._collect_certs = _collect_certification_snippets
+
+    def test_dict_achievements_do_not_crash(self):
+        profile = {
+            "quantified_achievements": [
+                {"text": "Grew revenue 40%", "has_metric": True, "enriched_text": None},
+                {"text": "AWS Solutions Architect certified", "has_metric": False, "enriched_text": None},
+            ]
+        }
+        # Should not raise — previously did str(dict) which produced garbage
+        result = self._collect_certs(profile)
+        assert isinstance(result, list)
+
+    def test_certification_dict_entry_detected(self):
+        # "AWS Certified Solutions Architect" contains "certified" → matches CERT_PATTERNS
+        profile = {
+            "quantified_achievements": [
+                {"text": "AWS Certified Solutions Architect", "has_metric": False, "enriched_text": None},
+            ]
+        }
+        result = self._collect_certs(profile)
+        assert any("AWS" in r for r in result)
+
+    def test_legacy_string_format_still_works(self):
+        profile = {
+            "quantified_achievements": [
+                "AWS Certified Solutions Architect",
+                "Grew revenue 40% YoY",
+            ]
+        }
+        result = self._collect_certs(profile)
+        assert any("AWS" in r for r in result)
+
+    def test_non_certification_dict_not_included(self):
+        profile = {
+            "quantified_achievements": [
+                {"text": "Grew revenue 40% YoY", "has_metric": True, "enriched_text": None},
+            ]
+        }
+        result = self._collect_certs(profile)
+        # "Grew revenue" is not a certification keyword
+        assert not any("revenue" in r.lower() for r in result)

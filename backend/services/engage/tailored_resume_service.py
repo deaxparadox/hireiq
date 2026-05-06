@@ -33,6 +33,63 @@ _UPPERCASE_SKILL_WORDS = {
     "sdk", "rest", "git", "php", "c++", "c#", "r", "bi",
 }
 
+# Resume section headers — used to skip lines when scanning raw_cv_text for a full name.
+_NAME_SECTION_WORDS = frozenset({
+    "summary", "experience", "education", "skills", "objective", "contact",
+    "profile", "about", "portfolio", "projects", "certifications", "awards",
+    "references", "languages", "work", "employment", "career",
+})
+
+# Words that appear in job titles and degree lines — a line containing any of
+# these cannot be a person's name.
+_NAME_BLOCKLIST = frozenset({
+    # Job title words
+    "engineer", "manager", "analyst", "designer", "developer", "scientist",
+    "architect", "consultant", "director", "officer", "lead", "senior",
+    "junior", "jr", "sr", "chief", "head", "president", "vice", "associate",
+    "principal", "specialist", "coordinator", "intern", "assistant", "executive",
+    # Degree / education words
+    "bachelor", "master", "doctor", "phd", "mba", "bsc", "msc", "mtech",
+    "btech", "technology", "engineering", "science", "arts", "information",
+    "computer", "degree", "university", "college", "institute",
+    # CV header words
+    "resume", "curriculum", "vitae",
+})
+
+# Regex patterns to detect achievement-like strings hiding inside resume_skills.
+# A "skill" containing a % metric and descriptive words is almost certainly
+# an achievement sentence that the CV parser misclassified.
+def _normalize_achievement(item: Any) -> Dict[str, Any]:
+    """Normalise a string or partial dict into the canonical achievement schema."""
+    if isinstance(item, str):
+        return {"text": item, "role": None, "company": None, "impact": None,
+                "skills_used": [], "has_metric": False, "enriched_text": None, "source": "cv"}
+    if isinstance(item, dict):
+        return {
+            "text": item.get("text") or "",
+            "role": item.get("role"),
+            "company": item.get("company"),
+            "impact": item.get("impact"),
+            "skills_used": item.get("skills_used") or [],
+            "has_metric": bool(item.get("has_metric")),
+            "enriched_text": item.get("enriched_text"),
+            "source": item.get("source") or "cv",
+        }
+    return {"text": str(item), "role": None, "company": None, "impact": None,
+            "skills_used": [], "has_metric": False, "enriched_text": None, "source": "cv"}
+
+
+_ACHIEVEMENT_IN_SKILL_RE = re.compile(
+    r'\b\d+\s*%|\b(efficiency|optimization|improvement|reduction|cost.saving|'
+    r'revenue|growth|throughput|latency|error.rate|uptime)\b',
+    re.IGNORECASE,
+)
+_ACHIEVEMENT_VERB_START_RE = re.compile(
+    r'^(improved|reduced|increased|grew|cut|saved|led|achieved|delivered|'
+    r'generated|streamlined|optimized|boosted|eliminated|accelerated|doubled)\s',
+    re.IGNORECASE,
+)
+
 
 def _build_ontology_skill_map() -> dict[str, str]:
     """
@@ -191,6 +248,92 @@ class TailoredResumeService:
             "payload": payload,
         }
 
+    def _resolve_full_name(self, profile: Dict[str, Any]) -> str:
+        """Return the best displayable full name for the resume header.
+
+        Rules (per user requirement — show what's available, never garbage):
+          1. If resume_full_name consists entirely of purely-alpha words with no
+             pipe chars → use it as-is.  Works for both "Ritesh" (first-name-only)
+             and "Ritesh Kumar" (full name).
+          2. If stored name is invalid (contains slashes, dots, pipes — CV parser
+             artifact like "Sr.AI/ML Engineer" or "| |"):
+               Pass 1 — scan first 8 lines of raw_cv_text for a 2–4 word all-alpha
+               line that contains no role / education / section words.
+               Pass 2 — pipe-strip scan for "Firstname | Lastname" two-column PDFs,
+               but only when stored had ZERO valid alpha words (pure pipe artifact).
+          3. Return "Candidate" if nothing valid found.
+        """
+        stored = str(profile.get("resume_full_name") or "").strip()
+        stored_words = stored.split()
+        alpha_stored = [w for w in stored_words if w.isalpha()]
+
+        # All stored words are purely alpha and no pipe → trust it (first or full name)
+        if (alpha_stored
+                and len(alpha_stored) == len(stored_words)
+                and "|" not in stored):
+            return stored
+
+        # Stored name is invalid — try raw_cv_text
+        raw = str(profile.get("raw_cv_text") or "").strip()
+        if raw:
+            # Pass 1: every word in the candidate line must be all-alpha, and none
+            # may be a known role/education word that would indicate a job title or
+            # degree entry rather than a person's name.
+            for raw_line in raw.split("\n")[:8]:
+                line = raw_line.strip()
+                words = line.split()
+                if not (2 <= len(words) <= 4):
+                    continue
+                if not all(w.isalpha() for w in words):
+                    continue
+                if any(w.lower() in _NAME_BLOCKLIST for w in words):
+                    continue
+                if len(line) >= 55:
+                    continue
+                if any(line.lower().startswith(w) for w in _NAME_SECTION_WORDS):
+                    continue
+                return line
+
+            # Pass 2: pipe-strip scan — only when stored had ZERO alpha words
+            # (handles "Firstname | Lastname" two-column PDF layouts).
+            # Skip lines that start with a pipe — those are second-column lines
+            # like "| Noida | India", not the name column.
+            if not alpha_stored:
+                for raw_line in raw.split("\n")[:8]:
+                    if not raw_line.lstrip()[:1].isalpha():
+                        continue
+                    words = [w for w in raw_line.replace("|", " ").split() if w.isalpha()]
+                    if not (2 <= len(words) <= 4):
+                        continue
+                    candidate = " ".join(words)
+                    if any(w.lower() in _NAME_BLOCKLIST for w in words):
+                        continue
+                    if len(candidate) >= 55:
+                        continue
+                    if any(candidate.lower().startswith(w) for w in _NAME_SECTION_WORDS):
+                        continue
+                    return candidate
+
+        return "Candidate"
+
+    def _is_skill_string(self, s: str) -> bool:
+        """Return True if s looks like a technical skill name.
+
+        Resume parsers sometimes misclassify achievement sentences
+        (e.g. "Efficiency improvement by 20% through workflow optimization")
+        as skills. Strings that are long, contain percentage metrics, or begin
+        with an action verb followed by many words are achievements, not skills.
+        They are filtered from the skills section so they don't pollute the
+        skill chips display.
+        """
+        if len(s) > 45:
+            return False
+        if _ACHIEVEMENT_IN_SKILL_RE.search(s) and len(s.split()) > 3:
+            return False
+        if _ACHIEVEMENT_VERB_START_RE.match(s) and len(s.split()) > 3:
+            return False
+        return True
+
     def _persona_pitch(self, profile: Dict[str, Any]) -> str:
         persona = profile.get("persona_summary_json") or {}
         if not isinstance(persona, dict):
@@ -216,7 +359,11 @@ class TailoredResumeService:
             skills = [part.strip() for part in skills.split(",")]
         if not isinstance(skills, list):
             return []
-        return [str(skill).strip() for skill in skills if str(skill).strip()]
+        raw = [str(skill).strip() for skill in skills if str(skill).strip()]
+        filtered = [s for s in raw if self._is_skill_string(s)]
+        # If filtering removes everything (all items were achievement sentences),
+        # fall back to the raw list so the skills section is never blank.
+        return filtered if filtered else raw
 
     def _job_skill_targets(self, job: Dict[str, Any]) -> list[str]:
         skill_map = _get_ontology_skill_map()
@@ -302,6 +449,14 @@ class TailoredResumeService:
             )
         )
 
+        # Build per-company achievement count for score boost
+        achievements = profile.get("quantified_achievements") or []
+        achievement_company_counts: dict[str, int] = {}
+        for a in (achievements if isinstance(achievements, list) else []):
+            company_val = (a.get("company") or "").strip().lower() if isinstance(a, dict) else ""
+            if company_val:
+                achievement_company_counts[company_val] = achievement_company_counts.get(company_val, 0) + 1
+
         ranked: list[Dict[str, Any]] = []
         for index, experience in enumerate(experiences):
             if not isinstance(experience, dict):
@@ -315,6 +470,12 @@ class TailoredResumeService:
                 "", "present", "current"
             )
             weighted_overlap = overlap * 1.5 if is_current else float(overlap)
+
+            # Boost roles that have associated structured achievements (max +3)
+            exp_company = str(experience.get("company") or "").strip().lower()
+            achievement_boost = min(achievement_company_counts.get(exp_company, 0), 3)
+            weighted_overlap += achievement_boost
+
             ranked.append(
                 {
                     **experience,
@@ -349,7 +510,12 @@ class TailoredResumeService:
         ]
 
         quantified = profile.get("quantified_achievements") or []
-        achievement_list = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+        normed_qa = [_normalize_achievement(a) for a in (quantified if isinstance(quantified, list) else []) if a]
+        achievement_list = [
+            (a.get("enriched_text") or a.get("text") or "").strip()
+            for a in normed_qa
+            if (a.get("enriched_text") or a.get("text") or "").strip()
+        ]
         achievements_text = (
             "\n".join(f"- {a}" for a in achievement_list[:3])
             if achievement_list
@@ -395,7 +561,12 @@ Candidate:
             )
             headline_role = job.get("title") or profile.get("target_role") or profile.get("current_role") or "this role"
             quantified = profile.get("quantified_achievements") or []
-            achievement_list = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+            normed_fb = [_normalize_achievement(a) for a in (quantified if isinstance(quantified, list) else []) if a]
+            achievement_list = [
+                (a.get("enriched_text") or a.get("text") or "").strip()
+                for a in normed_fb
+                if (a.get("enriched_text") or a.get("text") or "").strip()
+            ]
             if achievement_list:
                 best = achievement_list[0].lower().rstrip(".")
                 return (
@@ -459,22 +630,150 @@ Candidate:
             changes.append("Kept the original ordering because the current resume already aligns closely with this role.")
         return changes[:4]
 
+    async def _enhance_achievements(
+        self,
+        *,
+        profile: Dict[str, Any],
+        job: Dict[str, Any],
+    ) -> list[str]:
+        """LLM-strengthen raw quantified achievements for this specific job application.
+
+        Items already enriched by the voicebot (enriched_text set) are returned as-is.
+        Falls back to raw achievements if LLM call fails.
+        """
+        raw = profile.get("quantified_achievements") or []
+        if not isinstance(raw, list):
+            raw = []
+
+        normed = [_normalize_achievement(a) for a in raw if a]
+        if not normed:
+            return []
+
+        # Separate pre-enriched from those that need LLM enhancement
+        pre_enriched: list[tuple[int, str]] = []
+        to_enhance: list[tuple[int, str]] = []
+        for i, a in enumerate(normed):
+            if a.get("enriched_text"):
+                pre_enriched.append((i, a["enriched_text"]))
+            else:
+                text = a.get("text") or ""
+                if text.strip():
+                    to_enhance.append((i, text.strip()))
+
+        # Build ordered result list (will be filled by index)
+        result: list[Optional[str]] = [None] * len(normed)
+        for i, text in pre_enriched:
+            result[i] = text
+
+        if to_enhance:
+            job_title = str(job.get("title") or "")
+            job_desc = str(job.get("description") or "")[:500]
+            bullets_input = [text for _, text in to_enhance[:8]]
+
+            prompt = f"""You are polishing resume achievement bullets for a specific job application.
+
+Job title: {job_title}
+Job context: {job_desc}
+
+Candidate's raw achievements:
+{chr(10).join(f"- {a}" for a in bullets_input)}
+
+CRITICAL RULES:
+- Keep every real metric EXACTLY as stated (%, $, numbers, timeframes, team sizes).
+- Do NOT invent numbers, employers, or results that are not in the original.
+- You may strengthen action verbs and tighten wording for impact.
+- Each bullet must be under 120 characters.
+- Return ONLY a JSON array of strings, no markdown: ["...", "..."]
+- Return the same count of bullets (or fewer if merging makes sense — never pad).
+"""
+            try:
+                response = await llm.ainvoke(prompt)
+                content = getattr(response, "content", response)
+                if isinstance(content, list):
+                    content = "".join(
+                        p.get("text", "") if isinstance(p, dict) else str(p) for p in content
+                    )
+                m = re.search(r"\[[\s\S]*?\]", str(content))
+                if m:
+                    enhanced = json.loads(m.group(0))
+                    if isinstance(enhanced, list):
+                        enhanced_texts = [str(e).strip() for e in enhanced if str(e).strip()]
+                        for j, (i, _) in enumerate(to_enhance[:len(enhanced_texts)]):
+                            result[i] = enhanced_texts[j]
+            except Exception as exc:
+                logger.warning("ACHIEVEMENTS_ENHANCE_FAILED: %s — using originals", exc)
+
+        # Fill any remaining None slots with the raw text
+        for i, a in enumerate(normed):
+            if result[i] is None:
+                result[i] = a.get("text") or ""
+
+        return [s for s in result if s][:8]
+
+    def _achievements_html(self, achievements: list[str]) -> str:
+        if not achievements:
+            return ""
+        items = "".join(
+            f"<li class=\"achievement-item\">{html.escape(a)}</li>"
+            for a in achievements[:8]
+        )
+        return f'<ul class="achievement-list">{items}</ul>'
+
+    def _achievements_section_html(self, achievements: list[str]) -> str:
+        body = self._achievements_html(achievements)
+        if not body:
+            return ""
+        return f"""
+      <section>
+        <h2>Key Achievements</h2>
+        {body}
+      </section>"""
+
     async def _rewrite_bullets(
         self,
         experiences: list[Dict[str, Any]],
         job: Dict[str, Any],
+        achievements: list[Any] | None = None,
     ) -> list[Dict[str, Any]]:
-        """Reformat experience descriptions into clean bullets. Preserves all domain-specific content."""
+        """Reformat experience descriptions into clean bullets. Preserves all domain-specific content.
+
+        If `achievements` is provided, bullets matching an achievement's original text are pre-substituted
+        with its enriched_text (voicebot-enhanced version) before the LLM rewrites them.
+        """
         if not experiences:
             return experiences
 
+        # Build lookup: original achievement text (lower) → enriched_text
+        enriched_lookup: dict[str, str] = {}
+        for a in (achievements or []):
+            if isinstance(a, dict) and a.get("enriched_text") and a.get("text"):
+                enriched_lookup[a["text"].strip().lower()] = a["enriched_text"].strip()
+
+        def _substitute_enriched(desc: Any) -> list[str]:
+            """Replace bullets that match an enriched achievement with the richer version."""
+            if isinstance(desc, list):
+                bullets = [str(x) for x in desc]
+            else:
+                bullets = [str(desc)] if str(desc).strip() else []
+            if not enriched_lookup:
+                return bullets
+            result_bullets = []
+            for bullet in bullets:
+                b_lower = bullet.strip().lower()
+                replaced = False
+                for orig_lower, enriched in enriched_lookup.items():
+                    if orig_lower and (orig_lower in b_lower or b_lower in orig_lower):
+                        result_bullets.append(enriched)
+                        replaced = True
+                        break
+                if not replaced:
+                    result_bullets.append(bullet)
+            return result_bullets
+
         exp_input_parts: list[str] = []
         for i, exp in enumerate(experiences[:5]):
-            desc = exp.get("description") or ""
-            if isinstance(desc, list):
-                desc_text = " ".join(str(x) for x in desc)
-            else:
-                desc_text = str(desc)
+            bullets = _substitute_enriched(exp.get("description") or "")
+            desc_text = " ".join(bullets)
             exp_input_parts.append(
                 f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:800]}"
             )
@@ -683,8 +982,9 @@ Experiences:
         summary: str,
         highlighted_skills: list[str],
         ranked_experience: list[Dict[str, Any]],
+        enhanced_achievements: list[str],
     ) -> str:
-        full_name = html.escape(str(profile.get("resume_full_name") or "Candidate"))
+        full_name = html.escape(self._resolve_full_name(profile))
         current_role = html.escape(str(profile.get("current_role") or job.get("title") or ""))
         all_skills = self._normalize_skill_list(profile.get("resume_skills") or [])
         return f"""<!DOCTYPE html>
@@ -784,6 +1084,26 @@ Experiences:
         color: #94a3b8;
         margin: 12px 0 6px;
       }}
+      .achievement-list {{
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }}
+      .achievement-item {{
+        position: relative;
+        padding: 5px 0 5px 20px;
+        font-size: 14px;
+        color: #1e293b;
+        border-bottom: 1px solid #f8fafc;
+      }}
+      .achievement-item::before {{
+        content: "✦";
+        position: absolute;
+        left: 0;
+        top: 6px;
+        font-size: 9px;
+        color: #4338ca;
+      }}
       @media print {{
         @page {{ margin: 15mm; }}
         body {{ padding: 0; }}
@@ -840,7 +1160,14 @@ Experiences:
 
         highlighted_skills, missing_skills = self._skill_overlap(ctx.profile, ctx.job)
         ranked_experience = self._rank_experience(ctx.profile, ctx.job)
-        ranked_experience = await self._rewrite_bullets(ranked_experience, ctx.job)
+        ranked_experience = await self._rewrite_bullets(
+            ranked_experience, ctx.job,
+            achievements=ctx.profile.get("quantified_achievements") or [],
+        )
+        enhanced_achievements = await self._enhance_achievements(
+            profile=ctx.profile,
+            job=ctx.job,
+        )
         job_targets = self._job_skill_targets(ctx.job)
         summary = await self._generate_summary(
             profile=ctx.profile,
@@ -861,6 +1188,7 @@ Experiences:
             summary=summary,
             highlighted_skills=highlighted_skills,
             ranked_experience=ranked_experience,
+            enhanced_achievements=enhanced_achievements,
         )
         payload = {
             "company_id": company_id,
@@ -881,6 +1209,7 @@ Experiences:
             ),
             "highlighted_skills": highlighted_skills,
             "missing_skills": missing_skills,
+            "enhanced_achievements": enhanced_achievements,
             "rendered_html": html_resume,
             "from_cache": False,
         }

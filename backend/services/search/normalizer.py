@@ -369,6 +369,9 @@ async def normalize(
     salary_val = nf.get("min_salary") or ef.get("min_salary")
     min_salary = _tagged(salary_val, _source_for("min_salary", expl, mode)) if salary_val else TaggedField()
 
+    ts_val = nf.get("target_salary") or ef.get("target_salary")
+    target_salary = _tagged(ts_val, _source_for("target_salary", expl, mode)) if ts_val else TaggedField()
+
     lang_val = nf.get("working_language") or ef.get("working_language")
     working_lang = _tagged(lang_val, _source_for("working_language", expl, mode)) if lang_val else TaggedField()
 
@@ -520,6 +523,7 @@ async def normalize(
         skills=skills,
         visa_sponsorship=visa,
         min_salary=min_salary,
+        target_salary=target_salary,
         working_language=working_lang,
         work_env_type=work_env,
         career_level=career_level,

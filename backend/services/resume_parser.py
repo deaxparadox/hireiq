@@ -19,6 +19,62 @@ ALLOWED_EXTENSIONS = frozenset({".pdf", ".docx"})
 _PLACEHOLDER_RE = re.compile(r'^\[.*\]$')
 _YEAR_RE = re.compile(r'^(19|20)\d{2}$|^[Pp]resent$|^[Cc]urrent$')
 
+# Detect numbers, currencies, K/M/B suffixes, or metric nouns that signal a measurable outcome.
+_METRIC_RE = re.compile(
+    r'\b\d+\s*%'
+    r'|[$€£¥]\s*\d+'
+    r'|\b\d{2,}[KkMmBb]?\b'
+    r'|\b(users?|clients?|days?|hours?|weeks?|months?|markets?|teams?|people|'
+    r'countries|regions|headcount|seats?|accounts?)\b',
+    re.IGNORECASE,
+)
+
+
+def _has_metric(text: str) -> bool:
+    """True if text contains a quantifiable metric."""
+    return bool(_METRIC_RE.search(text or ""))
+
+
+def _normalize_achievement(item: Any) -> Dict[str, Any]:
+    """Normalise a string or partial dict achievement into the canonical schema."""
+    if isinstance(item, str):
+        return {
+            "text": item,
+            "role": None,
+            "company": None,
+            "impact": None,
+            "skills_used": [],
+            "relevance_tags": [],
+            "has_metric": _has_metric(item),
+            "enriched_text": None,
+            "source": "cv",
+        }
+    if isinstance(item, dict):
+        text = item.get("text") or ""
+        return {
+            "text": text,
+            "role": item.get("role"),
+            "company": item.get("company"),
+            "impact": item.get("impact"),
+            "skills_used": item.get("skills_used") or [],
+            "relevance_tags": item.get("relevance_tags") or [],
+            "has_metric": item.get("has_metric") if item.get("has_metric") is not None else _has_metric(text),
+            "enriched_text": item.get("enriched_text"),
+            "source": item.get("source") or "cv",
+        }
+    # Fallback for unexpected types
+    return {
+        "text": str(item),
+        "role": None,
+        "company": None,
+        "impact": None,
+        "skills_used": [],
+        "relevance_tags": [],
+        "has_metric": _has_metric(str(item)),
+        "enriched_text": None,
+        "source": "cv",
+    }
+
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
     from PyPDF2 import PdfReader
@@ -136,7 +192,14 @@ Return a single JSON object ONLY (no markdown) with these keys:
   description must be an array of 2-5 short bullet strings, each under 150 characters, each starting with an action verb.
   Example description: ["Led migration of legacy system to AWS reducing costs by 30%", "Built real-time NLP pipeline serving 500k daily users"]
 - resume_skills: array of short skill strings (be thorough — extract all technical tools, languages, frameworks, and domain skills mentioned)
-- quantified_achievements: array of strings with metrics or certifications (e.g. "AWS Solutions Architect", "Increased revenue 23% YoY")
+- quantified_achievements: array of objects, one per achievement found in the CV. Max 10, pick strongest.
+  Each object: {{"text": "exact quote from CV", "role": "job role it came from or null", "company": "company name or null", "impact": "brief impact phrase or null", "skills_used": ["skill1"], "relevance_tags": ["domain1", "domain2"], "has_metric": true/false}}
+  Examples: {{"text": "Grew ARR by 40% YoY", "role": "Sales Director", "company": "Acme", "impact": "+40% ARR", "skills_used": ["CRM", "forecasting"], "relevance_tags": ["sales", "revenue growth"], "has_metric": true}}
+  Rules: only include bullets describing a RESULT or OUTCOME (not routine duties). "Managed a team of 5" = skip. "Grew team from 3 to 12, increasing output by 40%" = include.
+  Set has_metric=true if the text contains specific numbers, percentages, or monetary values. Set has_metric=false for soft achievements like "Launched new product line in APAC".
+  relevance_tags: 1-3 domain/skill tags that describe what this achievement is about (e.g. "forecasting", "team leadership", "cost reduction").
+  Use empty array if no achievements found.
+- certifications: array of strings for certifications and credentials found in the CV (e.g. "AWS Solutions Architect", "PMP", "CFA"). Do NOT include these in quantified_achievements.
 
 Use empty arrays where unknown. Use null for missing strings.
 
@@ -159,15 +222,24 @@ RESUME TEXT:
         logger.warning("resume_parser: JSON decode failed: %s", e)
         return {}, {}
 
+    raw_achievements = data.get("quantified_achievements") or []
+    if not isinstance(raw_achievements, list):
+        raw_achievements = []
+    normalized_achievements = [_normalize_achievement(a) for a in raw_achievements if a]
+
+    raw_certs = data.get("certifications") or []
+    certifications = [str(c).strip() for c in raw_certs if str(c).strip()] if isinstance(raw_certs, list) else []
+
     parsed: Dict[str, Any] = {
         "current_role": data.get("current_role"),
         "working_language_pref": data.get("working_language_pref"),
         "resume_education": _clean_education(data.get("resume_education")),
         "resume_work_experience": _clean_work_experience(data.get("resume_work_experience")),
         "resume_skills": data.get("resume_skills") or [],
-        "quantified_achievements": data.get("quantified_achievements") or [],
+        "quantified_achievements": normalized_achievements,
+        "certifications": certifications,
     }
-    for k in ("resume_education", "resume_work_experience", "resume_skills", "quantified_achievements"):
+    for k in ("resume_education", "resume_work_experience", "resume_skills", "quantified_achievements", "certifications"):
         if not isinstance(parsed[k], list):
             parsed[k] = []
 
