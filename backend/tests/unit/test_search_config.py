@@ -1,7 +1,8 @@
 """Validation tests for central search config."""
 
 from config.search_config import (
-    WEIGHT_ROLE, WEIGHT_SKILLS, WEIGHT_LOCATION, WEIGHT_FRESHNESS,
+    WEIGHT_ROLE, WEIGHT_SKILLS, WEIGHT_SENIORITY, WEIGHT_SALARY,
+    WEIGHT_LOCATION, WEIGHT_LANGUAGE, WEIGHT_FRESHNESS, WEIGHT_COMPANY_TYPE,
     SKILLS_BAND_FULL, SKILLS_BAND_HIGH, SKILLS_BAND_MID,
     SKILLS_SCORE_FULL, SKILLS_SCORE_HIGH, SKILLS_SCORE_MID, SKILLS_SCORE_ZERO,
     FRESHNESS_RECENT_DAYS, FRESHNESS_MODERATE_DAYS,
@@ -23,12 +24,19 @@ from config.search_config import (
 
 class TestWeights:
     def test_weights_sum_to_one(self):
-        total = WEIGHT_ROLE + WEIGHT_SKILLS + WEIGHT_LOCATION + WEIGHT_FRESHNESS
+        total = (
+            WEIGHT_ROLE + WEIGHT_SKILLS + WEIGHT_SENIORITY + WEIGHT_SALARY
+            + WEIGHT_LOCATION + WEIGHT_LANGUAGE + WEIGHT_FRESHNESS + WEIGHT_COMPANY_TYPE
+        )
         assert abs(total - 1.0) < 1e-9, f"Weights sum to {total}, expected 1.0"
 
     def test_all_weights_positive(self):
-        for name, w in [("role", WEIGHT_ROLE), ("skills", WEIGHT_SKILLS),
-                         ("location", WEIGHT_LOCATION), ("freshness", WEIGHT_FRESHNESS)]:
+        for name, w in [
+            ("role", WEIGHT_ROLE), ("skills", WEIGHT_SKILLS),
+            ("seniority", WEIGHT_SENIORITY), ("salary", WEIGHT_SALARY),
+            ("location", WEIGHT_LOCATION), ("language", WEIGHT_LANGUAGE),
+            ("freshness", WEIGHT_FRESHNESS), ("company_type", WEIGHT_COMPANY_TYPE),
+        ]:
             assert w > 0, f"{name} weight must be positive, got {w}"
 
 
