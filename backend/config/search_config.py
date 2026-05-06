@@ -15,6 +15,14 @@ WEIGHT_LANGUAGE = 0.05      # Working language vs job language (NEW)
 WEIGHT_FRESHNESS = 0.07     # Job posting age
 WEIGHT_COMPANY_TYPE = 0.03  # Target company type vs company type (NEW)
 
+_TOTAL_WEIGHT = (
+    WEIGHT_ROLE + WEIGHT_SKILLS + WEIGHT_SENIORITY + WEIGHT_SALARY
+    + WEIGHT_LOCATION + WEIGHT_LANGUAGE + WEIGHT_FRESHNESS + WEIGHT_COMPANY_TYPE
+)
+assert abs(_TOTAL_WEIGHT - 1.0) < 1e-9, (
+    f"Search config weights must sum to 1.0, got {_TOTAL_WEIGHT:.4f}"
+)
+
 # ── Salary Match Scoring ────────────────────────────────────────────
 SALARY_FULL_MATCH_SCORE = 1.0    # job.salary_max >= target_salary
 SALARY_PARTIAL_MATCH_SCORE = 0.6 # target_salary is within salary range
@@ -28,9 +36,9 @@ COMPANY_TYPE_MISMATCH_SCORE = 0.1
 
 # ── Quality Floor ────────────────────────────────────────────────────
 # Minimum composite score (0-100) for a company to appear in results.
-# 0 = show everything (current behaviour). Raise via env var to tune without deploy.
+# Default 55 (0.55 on 0-1 scale) to enforce quality. Override via env var.
 import os
-MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "0"))
+MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "55"))
 
 # ── Skills Scoring Bands ──────────────────────────────────────────
 # Number of overlapping skills → score

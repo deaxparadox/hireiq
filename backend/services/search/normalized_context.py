@@ -93,3 +93,6 @@ class NormalizedContext:
 
     # ── Thread ID ─────────────────────────────────────────────────
     thread_id: str = "unknown"
+
+    # ── User ID (for assessments fetch in L3) ─────────────────────
+    user_id: str = ""

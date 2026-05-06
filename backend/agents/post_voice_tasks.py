@@ -59,7 +59,76 @@ async def _persist_persona_summary(user_id: str, persona_payload: Dict[str, Any]
 
 
 async def _generate_lmr(user_id: str, profile: Dict[str, Any]):
-    logger.info("POST_VOICE_TASKS: LMR generation skipped (service removed) user=%s", user_id[:8])
+    """Compute and cache labor-market-relevant industries for the user.
+
+    Uses hiring_signals_service to rank candidate industries by real hiring
+    activity, then caches the top industries in user_profiles.cached_lmr_industries
+    so the search normalizer can expand industry search without a live KG call.
+    """
+    import asyncio
+
+    role = profile.get("target_role") or profile.get("current_role")
+    skills = profile.get("resume_skills") or []
+    if not role and not skills:
+        logger.info("POST_VOICE_TASKS: LMR skipped (no role/skills) user=%s", user_id[:8])
+        return
+
+    try:
+        from services.user.portfolio_service import portfolio_service
+        from services.hiring_signals_service import get_hiring_signals_service
+
+        # Step 1: Get candidate industries from KG ontology
+        ti = await portfolio_service._build_transferable_industries(profile)
+        if not ti or not getattr(ti, "primary", None):
+            logger.info("POST_VOICE_TASKS: LMR: no transferable industries for user=%s", user_id[:8])
+            return
+
+        candidate_industries = [
+            fit.industry for fit in ti.primary[:10]
+            if getattr(fit, "industry", None)
+        ]
+        if not candidate_industries:
+            return
+
+        # Step 2: Score each candidate industry by real hiring activity
+        hs_service = get_hiring_signals_service()
+        if hs_service and role:
+            scored: list = []
+            for ind in candidate_industries:
+                try:
+                    demand = await asyncio.to_thread(
+                        hs_service.compute_industry_demand, str(role), str(ind)
+                    )
+                    scored.append((ind, demand.avg_activity_score))
+                except Exception as _ie:
+                    logger.debug("POST_VOICE_TASKS: LMR: demand failed for %s: %s", ind, _ie)
+                    scored.append((ind, 0.0))
+            # Sort by hiring activity descending; keep industries with any activity
+            scored.sort(key=lambda x: x[1], reverse=True)
+            industries = [ind for ind, score in scored if score > 0][:5]
+            # Fallback: if no industry has activity, use top KG candidates
+            if not industries:
+                industries = candidate_industries[:5]
+        else:
+            industries = candidate_industries[:5]
+
+        from utils.db_auth import get_shared_supabase_service_role
+
+        client, err = get_shared_supabase_service_role()
+        if not client:
+            logger.warning("POST_VOICE_TASKS: LMR: supabase unavailable: %s", err)
+            return
+
+        client.table("user_profiles").update(
+            {"cached_lmr_industries": industries}
+        ).eq("user_id", user_id).execute()
+
+        logger.info(
+            "POST_VOICE_TASKS: LMR cached %d industries for user=%s: %s",
+            len(industries), user_id[:8], industries,
+        )
+    except (ImportError, AttributeError, TypeError, ValueError, RuntimeError) as e:
+        logger.warning("POST_VOICE_TASKS: LMR failed for user=%s: %s", user_id[:8], e)
 
 
 def _model_to_dict(model: Any) -> Dict[str, Any]:

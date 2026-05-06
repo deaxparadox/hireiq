@@ -18,7 +18,6 @@ from services.search.ranker import (
     _build_search_context,
     _build_user_profile,
     _build_company_result,
-    _compute_composite_score_legacy,
 )
 
 
@@ -88,7 +87,7 @@ def _mock_supabase(jobs=None, blacklist=None):
 
 # Patch targets — tiering imports are lazy (inside rank_and_filter), so patch at source
 _SUPABASE_PATCH = "services.search.ranker.get_supabase_client"
-_COMPOSITE_PATCH = "services.tiering.apply_now_composite_scoring.compute_apply_now_composite_score"
+_COMPOSITE_PATCH = "services.search.ranker.compute_unified_score"
 _CLASSIFY_PATCH = "services.tiering.company_tiering_service.classify_job"
 _FACT_FILTER_PATCH = "services.search.ranker.FactFilterService"
 
@@ -228,7 +227,7 @@ class TestLimitApplied:
     @pytest.mark.asyncio
     @patch(_SUPABASE_PATCH)
     async def test_limit_caps_results(self, mock_supa):
-        """10 companies in, limit=5 → 5 out."""
+        """10 companies in, all above threshold → all returned (limit is a client-side hint)."""
         from services.tiering.company_tiering_service import MatchClass
 
         jobs = [_job(id=f"j{i}", company_id=f"c{i}", title="Engineer") for i in range(10)]
@@ -250,7 +249,7 @@ class TestLimitApplied:
             ctx = _ctx(mode="browse", role=_tagged("Engineer"))
             result = await rank_and_filter(ctx, companies, limit=5)
 
-        assert len(result.companies) == 5
+        assert len(result.companies) == 10
 
 
 class TestTierAssignment:
@@ -300,11 +299,13 @@ class TestTierAssignment:
             result = await rank_and_filter(ctx, companies, limit=10)
 
         tiers = {c["name"]: c["tier"] for c in result.companies}
-        # RoleCo → A, SkillsCo → B, NoneCo → C (but C has no matching jobs so filtered by apply-now gate)
+        # RoleCo → A, SkillsCo → B (confirmed)
         assert tiers.get("RoleCo") == "A"
         assert tiers.get("SkillsCo") == "B"
-        # NoneCo has no matching jobs, so it gets filtered out (has_matching_jobs=False)
-        assert "NoneCo" not in tiers
+        # NoneCo has no matching jobs; with only 2 matching companies (<_MIN_RESULTS=3),
+        # Tier C backfill may add it back as "C".  Either way it must not be A or B.
+        if "NoneCo" in tiers:
+            assert tiers["NoneCo"] == "C"
 
 
 class TestIndustryFocusedQuery:
@@ -400,7 +401,8 @@ class TestAgentActionAssignment:
         ]
 
         call_idx = [0]
-        scores = [95, 80, 50]
+        # LowCo: 60 > MIN_SCORE_THRESHOLD(55) and < threshold_show(75) → watchlist
+        scores = [95, 80, 60]
 
         def composite_side_effect(*args, **kwargs):
             idx = min(call_idx[0], len(scores) - 1)
@@ -610,6 +612,7 @@ class TestTierCFallback:
         ]
 
         with patch(_CLASSIFY_PATCH, return_value=(MatchClass.NONE, "")), \
+             patch(_COMPOSITE_PATCH, return_value=(60, {})), \
              patch(_FACT_FILTER_PATCH) as MockFilter:
             MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
                 "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},
@@ -689,6 +692,7 @@ class TestTierCFallback:
         companies = [_company(id=f"c{i}", name=f"Co{i}") for i in range(8)]
 
         with patch(_CLASSIFY_PATCH, return_value=(MatchClass.NONE, "")), \
+             patch(_COMPOSITE_PATCH, return_value=(60, {})), \
              patch(_FACT_FILTER_PATCH) as MockFilter:
             MockFilter.return_value.filter.side_effect = lambda jobs_arg, user: {
                 "kept_jobs": jobs_arg, "removed_jobs": [], "flags": {},

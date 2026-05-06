@@ -100,6 +100,7 @@ def _normalize_availability(value: str) -> str:
 
 _ontology_cache = None
 _ontology_load_attempted = False
+_ontology_lock = __import__("threading").Lock()
 
 
 def _get_ontology():
@@ -111,7 +112,10 @@ def _get_ontology():
     global _ontology_cache, _ontology_load_attempted
     if _ontology_load_attempted:
         return _ontology_cache
-    _ontology_load_attempted = True
+    with _ontology_lock:
+        if _ontology_load_attempted:
+            return _ontology_cache
+        _ontology_load_attempted = True
     try:
         from core.ontology_cache import get_ontology_cache
         oc = get_ontology_cache()
@@ -578,13 +582,15 @@ class AkiraAgent(Agent):
 
         jobs: list[Any] = list(self._state.profile.get("resume_work_experience") or [])
 
-        # Find the matching job by case-insensitive containment
+        # Find the matching job by word-boundary match to prevent "app" matching "Apple"
         target_idx: Optional[int] = None
         for i, job in enumerate(jobs):
             if not isinstance(job, dict):
                 continue
             stored = str(job.get("company") or "").strip().lower()
-            if company_name.lower() in stored or stored in company_name.lower():
+            needle = company_name.strip().lower()
+            pattern = r'\b' + re.escape(needle) + r'\b'
+            if re.search(pattern, stored) or re.search(r'\b' + re.escape(stored) + r'\b', needle):
                 target_idx = i
                 break
 

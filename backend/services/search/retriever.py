@@ -116,6 +116,85 @@ def _dedupe_by_id(companies: List[Dict]) -> List[Dict]:
     return result
 
 
+def _parse_deal_breaker_exclusions(deal_breakers: Any) -> List[str]:
+    """Extract industry exclusion terms from deal_breakers for SQL NOT ILIKE filtering.
+
+    Strips negation prefixes and returns up to 5 sanitized terms.
+    Generic work-mode terms (remote, hybrid, overtime) are skipped to avoid
+    over-restricting the industry filter.
+    """
+    if not deal_breakers:
+        return []
+    if isinstance(deal_breakers, str):
+        deal_breakers = [deal_breakers]
+    if not isinstance(deal_breakers, list):
+        return []
+
+    _SKIP = {"no", "not", "remote", "hybrid", "onsite", "office", "travel", "overtime",
+             "hours", "commute", "relocation", "equity", "none"}
+    terms: List[str] = []
+    seen: Set[str] = set()
+
+    for db in deal_breakers:
+        if not db or not isinstance(db, str):
+            continue
+        clean = db.strip().lower()
+        for prefix in ("no ", "not ", "avoid ", "exclude ", "without ", "no-"):
+            if clean.startswith(prefix):
+                clean = clean[len(prefix):].strip()
+                break
+        if len(clean) < 4 or any(c.isdigit() for c in clean) or clean in _SKIP:
+            continue
+        safe = _sanitize_ilike(clean)
+        if safe and safe.lower() not in seen:
+            seen.add(safe.lower())
+            terms.append(safe)
+
+    return terms[:5]
+
+
+def _parse_work_mode_exclusions(deal_breakers: Any) -> List[str]:
+    """Extract work-mode exclusion terms from deal_breakers for SQL NOT ILIKE on employment_type.
+
+    Returns values that map to jobs.employment_type (e.g. "remote", "hybrid", "onsite").
+    Only activates when explicitly negated: "no remote", "no hybrid", "no onsite".
+    """
+    if not deal_breakers:
+        return []
+    if isinstance(deal_breakers, str):
+        deal_breakers = [deal_breakers]
+    if not isinstance(deal_breakers, list):
+        return []
+
+    _WORK_MODE_MAP: Dict[str, str] = {
+        "remote": "remote",
+        "hybrid": "hybrid",
+        "onsite": "onsite",
+        "on-site": "onsite",
+        "in-office": "onsite",
+        "in office": "onsite",
+        "office": "onsite",
+    }
+    exclusions: List[str] = []
+    seen: Set[str] = set()
+
+    for db in deal_breakers:
+        if not db or not isinstance(db, str):
+            continue
+        clean = db.strip().lower()
+        # Only apply if explicitly negated
+        for prefix in ("no ", "not ", "avoid ", "exclude ", "no-"):
+            if clean.startswith(prefix):
+                rest = clean[len(prefix):].strip()
+                mapped = _WORK_MODE_MAP.get(rest)
+                if mapped and mapped not in seen:
+                    seen.add(mapped)
+                    exclusions.append(mapped)
+                break
+
+    return exclusions
+
+
 # ── parallel retrieval paths ──────────────────────────────────────
 
 
@@ -129,6 +208,9 @@ async def _path_a_jobs_backed(
     thread_id: str,
     cutoff: Optional[str] = None,
     industry_terms: Optional[List[str]] = None,
+    lang: Optional[str] = None,
+    excluded_industry_terms: Optional[List[str]] = None,
+    excluded_work_modes: Optional[List[str]] = None,
 ) -> List[Dict]:
     """
     Path A: ontology-translated job matching.
@@ -148,6 +230,15 @@ async def _path_a_jobs_backed(
             code_clauses = ",".join(f"onet_code.ilike.{c}%" for c in onet_codes if c)
             if code_clauses:
                 query = query.or_(code_clauses)
+        # Language filter: include null-language jobs (unknown = keep) and jobs matching user pref.
+        # Applied at SQL level so mismatched-language companies never reach L3.
+        if lang:
+            safe_lang = _sanitize_ilike(lang)
+            if safe_lang:
+                query = query.or_(f"language.is.null,language.eq.,language.ilike.%{safe_lang}%")
+        # Work-mode exclusions from deal_breakers (e.g. "no remote" → exclude remote jobs)
+        for wm in (excluded_work_modes or []):
+            query = query.not_.ilike("employment_type", f"%{wm}%")
         # Location filter skipped on jobs — location_data JSONB scan causes timeouts
         # on 90k rows. Companies table is filtered by location after joining.
 
@@ -181,10 +272,13 @@ async def _path_a_jobs_backed(
             )
             if ind_clauses:
                 cq = cq.or_(ind_clauses)
+        # Deal-breaker hard exclusion: drop companies whose industry matches a user exclusion term.
+        for exc_term in (excluded_industry_terms or []):
+            cq = cq.not_.ilike("industry", f"%{exc_term}%")
 
         cresult = cq.limit(cap).execute()
         companies = cresult.data or []
-        logger.info("[%s] Path A: %d companies (cats=%d, onet=%d, ind_filter=%d)", thread_id, len(companies), len(categories), len(onet_codes), len(industry_terms or []))
+        logger.info("[%s] Path A: %d companies (cats=%d, onet=%d, ind_filter=%d, exc=%d)", thread_id, len(companies), len(categories), len(onet_codes), len(industry_terms or []), len(excluded_industry_terms or []))
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
@@ -199,6 +293,7 @@ async def _path_b_industry_ilike(
     company_name: Optional[str],
     cap: int,
     thread_id: str,
+    excluded_industry_terms: Optional[List[str]] = None,
 ) -> List[Dict]:
     """
     Path B: industry ILIKE using three sources (no tokenization):
@@ -259,6 +354,8 @@ async def _path_b_industry_ilike(
             loc_clause = _build_location_or_clause(location)
             if loc_clause:
                 query = query.or_(loc_clause)
+        for exc_term in (excluded_industry_terms or []):
+            query = query.not_.ilike("industry", f"%{exc_term}%")
 
         result = query.limit(cap).execute()
         companies = result.data or []
@@ -295,6 +392,9 @@ async def _path_c_job_title_ilike(
     cap: int,
     thread_id: str,
     cutoff: Optional[str] = None,
+    lang: Optional[str] = None,
+    excluded_industry_terms: Optional[List[str]] = None,
+    excluded_work_modes: Optional[List[str]] = None,
 ) -> List[Dict]:
     """
     Path C: raw role string → jobs.title ILIKE → company_ids → companies.
@@ -317,6 +417,14 @@ async def _path_c_job_title_ilike(
         else:
             role_clauses = ",".join(f"title.ilike.%{p}%" for p in role_parts)
             jq = jq.or_(role_clauses)
+        # Language filter applied at SQL level (same logic as Path A)
+        if lang:
+            safe_lang = _sanitize_ilike(lang)
+            if safe_lang:
+                jq = jq.or_(f"language.is.null,language.eq.,language.ilike.%{safe_lang}%")
+        # Work-mode exclusions from deal_breakers
+        for wm in (excluded_work_modes or []):
+            jq = jq.not_.ilike("employment_type", f"%{wm}%")
         # Location filter skipped on jobs — location_data JSONB scan causes timeouts
         # on 90k rows. Companies table is filtered by location after joining.
 
@@ -339,10 +447,12 @@ async def _path_c_job_title_ilike(
             loc_clause = _build_location_or_clause(location)
             if loc_clause:
                 cq = cq.or_(loc_clause)
+        for exc_term in (excluded_industry_terms or []):
+            cq = cq.not_.ilike("industry", f"%{exc_term}%")
 
         cresult = cq.limit(cap).execute()
         companies = cresult.data or []
-        logger.info("[%s] Path C: %d companies (raw_role=%r)", thread_id, len(companies), raw_role)
+        logger.info("[%s] Path C: %d companies (raw_role=%r, exc=%d)", thread_id, len(companies), raw_role, len(excluded_industry_terms or []))
         return companies
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
@@ -396,6 +506,20 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     company_name_val = ctx.company_name.value if ctx.company_name.is_set else None
     cutoff = (datetime.now(timezone.utc) - timedelta(days=MAX_JOB_AGE_DAYS)).isoformat()
 
+    # Language filter for SQL jobs query (moved from ranker to retriever)
+    lang_filter = (ctx.working_language.value or "").strip() if ctx.working_language and ctx.working_language.value else ""
+
+    # Deal-breaker hard exclusion terms for companies SQL query
+    db_raw = ctx.deal_breakers.value if ctx.deal_breakers and ctx.deal_breakers.is_set else []
+    excluded_industry_terms = _parse_deal_breaker_exclusions(db_raw)
+    if excluded_industry_terms:
+        logger.info("[%s] Deal-breaker industry exclusions: %s", thread_id, excluded_industry_terms)
+
+    # Deal-breaker work-mode exclusions for jobs SQL query (employment_type filter)
+    excluded_work_modes = _parse_work_mode_exclusions(db_raw)
+    if excluded_work_modes:
+        logger.info("[%s] Deal-breaker work-mode exclusions: %s", thread_id, excluded_work_modes)
+
     # Profile role should influence tiering (Layer 3), not narrow retrieval.
     # Only use onet_codes in Path A when role was explicitly mentioned.
     _ef = ctx.explicit_fields or set()
@@ -429,16 +553,17 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
     _industry_terms_for_a = _industry_terms_for_a[:7]
 
     logger.info(
-        "[%s] retrieve: cats=%d onet=%d (path_a=%d) loc=%r raw_ind=%r raw_role=%r company=%r ind_filter=%s",
+        "[%s] retrieve: cats=%d onet=%d (path_a=%d) loc=%r raw_ind=%r raw_role=%r company=%r ind_filter=%s lang=%r exc=%s",
         thread_id, len(categories), len(onet_codes), len(onet_for_path_a), location,
         ctx.raw_industry, ctx.raw_role, company_name_val, _industry_terms_for_a,
+        lang_filter or None, excluded_industry_terms,
     )
 
     # Run all three paths + blacklist fetch in parallel
     path_a, path_b, path_c, blacklist_ids = await asyncio.gather(
-        _path_a_jobs_backed(client, categories, onet_for_path_a, location, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=_industry_terms_for_a),
-        _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id),
-        _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id, cutoff=cutoff),
+        _path_a_jobs_backed(client, categories, onet_for_path_a, location, company_name_val, cap, thread_id, cutoff=cutoff, industry_terms=_industry_terms_for_a, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None),
+        _path_b_industry_ilike(client, ctx, location, company_name_val, cap, thread_id, excluded_industry_terms=excluded_industry_terms),
+        _path_c_job_title_ilike(client, ctx.raw_role, location, company_name_val, cap, thread_id, cutoff=cutoff, lang=lang_filter or None, excluded_industry_terms=excluded_industry_terms, excluded_work_modes=excluded_work_modes or None),
         asyncio.to_thread(_fetch_blacklist, client, thread_id),
         return_exceptions=True,
     )
