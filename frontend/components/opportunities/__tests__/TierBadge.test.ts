@@ -20,7 +20,7 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Apply now · 5 role matches');
+      expect(config.label).toBe('Hiring · 5 role matches');
       expect(config.showPulse).toBe(true);
       expect(config.bgClass).toBe('bg-emerald-50');
       expect(config.textClass).toBe('text-emerald-700');
@@ -36,7 +36,7 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Apply now · 1 role match');
+      expect(config.label).toBe('Hiring · 1 role match');
       expect(config.tooltip).toBe('1 open position matching your target role');
     });
 
@@ -50,7 +50,7 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Apply now · Role fit');
+      expect(config.label).toBe('Hiring · Role fit');
     });
   });
 
@@ -70,7 +70,7 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Apply now · 5 skill matches');
+      expect(config.label).toBe('Hiring · 5 skill matches');
       expect(config.showPulse).toBeUndefined();
       expect(config.bgClass).toBe('bg-amber-50');
       expect(config.textClass).toBe('text-amber-700');
@@ -86,7 +86,7 @@ describe('getTierBadgeConfig', () => {
       };
       const config = getTierBadgeConfig(input);
 
-      expect(config.label).toBe('Apply now · 3 skill matches');
+      expect(config.label).toBe('Hiring · 3 jobs using Python, React');
       expect(config.tooltip).toBe('3 jobs using Python, React');
       expect(config.bgClass).toBe('bg-amber-50');
     });
@@ -231,7 +231,7 @@ describe('Tier badge label consistency', () => {
     };
     const config = getTierBadgeConfig(input);
 
-    expect(config.label).toMatch(/^Apply now · \d+ role matches$/);
+    expect(config.label).toMatch(/^Hiring · \d+ role matches$/);
   });
 
   it('Tier B label shows skills-matching jobs', () => {
@@ -245,7 +245,7 @@ describe('Tier badge label consistency', () => {
     };
     const config = getTierBadgeConfig(input);
 
-    expect(config.label).toBe('Apply now · 3 skill matches');
+    expect(config.label).toBe('Hiring · 3 skill matches');
     expect(config.bgClass).toBe('bg-amber-50');
   });
 
@@ -256,7 +256,7 @@ describe('Tier badge label consistency', () => {
     };
     const config = getTierBadgeConfig(input);
 
-    expect(config.label).toBe('Apply now · Skills fit');
+    expect(config.label).toBe('Hiring · Skills fit');
     expect(config.bgClass).toBe('bg-amber-50');
   });
 
@@ -425,7 +425,7 @@ describe('Verification Contract - DB companies never show Unverified', () => {
       const config = getTierBadgeConfig(input);
 
       expect(config.label).not.toBe('Unverified');
-      expect(config.label).toBe('Apply now · 3 skill matches');
+      expect(config.label).toBe('Hiring · 3 skill matches');
       expect(config.bgClass).toBe('bg-amber-50');
     });
 

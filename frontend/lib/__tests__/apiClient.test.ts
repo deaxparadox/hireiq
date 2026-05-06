@@ -1,5 +1,26 @@
-import { apiClient } from '../apiClient';
+import { ApiError, apiClient } from '../apiClient';
 import { getAuthHeaders } from '../authHeaders';
+
+function jsonResponse(
+  ok: boolean,
+  status: number,
+  body: unknown
+): Response {
+  const headers = new Map<string, string>(
+    Object.entries({
+      'content-type': 'application/json',
+    }).filter(([, v]) => v != null) as [string, string][]
+  );
+  return {
+    ok,
+    status,
+    headers: {
+      get: (name: string) => headers.get(name.toLowerCase()) ?? null,
+    },
+    json: async () => body,
+    text: async () => (typeof body === 'string' ? body : JSON.stringify(body)),
+  } as Response;
+}
 
 describe('auth transport helpers', () => {
   const originalFetch = globalThis.fetch;
@@ -7,6 +28,7 @@ describe('auth transport helpers', () => {
   afterEach(() => {
     globalThis.fetch = originalFetch;
     jest.restoreAllMocks();
+    jest.useRealTimers();
   });
 
   it('does not attach authorization headers from shared auth helpers', () => {
@@ -46,4 +68,44 @@ describe('auth transport helpers', () => {
       })
     );
   });
+
+  it('retries GET on 503 then returns JSON body', async () => {
+    jest.useFakeTimers();
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(false, 503, { error: 'unavailable' }))
+      .mockResolvedValueOnce(jsonResponse(true, 200, { ok: true }));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const p = apiClient<{ ok: boolean }>('/retry-test', {
+      method: 'GET',
+      retries: 2,
+      retryDelayMs: 10,
+    });
+
+    await jest.advanceTimersByTimeAsync(20);
+    const data = await p;
+
+    expect(data).toEqual({ ok: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not retry POST on 503 (single attempt by default)', async () => {
+    jest.useFakeTimers();
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue(jsonResponse(false, 503, { error: 'unavailable' }));
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    const p = apiClient('/write', {
+      method: 'POST',
+      body: JSON.stringify({ a: 1 }),
+      retries: undefined,
+      retryDelayMs: 10,
+    });
+
+    await expect(p).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
 });
