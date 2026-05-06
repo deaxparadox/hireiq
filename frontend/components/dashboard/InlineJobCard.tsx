@@ -81,7 +81,7 @@ function InlineJobCard({
               <Briefcase className="w-3.5 h-3.5" />
             </div>
             <p 
-              className="font-bold text-[14px] text-foreground truncate tracking-tight font-card"
+              className="font-bold text-[14px] text-foreground truncate tracking-tight font-card capitalize"
             >
               {job.title}
             </p>
@@ -129,7 +129,7 @@ function InlineJobCard({
       {/* Job age info */}
       {jobAgeDays !== null && jobAgeDays > 0 && !isApplied && (
         <div className="mt-2.5 ml-8 flex items-center gap-1.5 text-[11px] text-muted-foreground">
-          <div className="w-1 h-1 rounded-full bg-border" />
+          <div className="h-1 w-1 rounded-full bg-emerald-500" />
           <span>Active for {jobAgeDays} {jobAgeDays === 1 ? 'day' : 'days'}</span>
         </div>
       )}
