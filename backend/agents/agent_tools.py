@@ -670,6 +670,98 @@ class AkiraAgent(Agent):
         })
 
     @function_tool()
+    async def save_achievement_update(
+        self,
+        achievement_index: int,
+        enriched_text: str,
+        additional_skills: Optional[list[str]] = None,
+    ) -> str:
+        """Update a specific CV achievement with richer context provided during the conversation.
+
+        Call this after the user provides metrics, scale, or business impact for an
+        achievement that previously lacked quantifiable data.
+
+        achievement_index: 0-based index into the user's quantified_achievements list.
+        enriched_text: improved achievement text including the new detail (e.g. numbers, team size, revenue).
+        additional_skills: optional list of new skills the user mentioned in their explanation.
+
+        Example: save_achievement_update(achievement_index=2, enriched_text="Reduced deployment time by 40%, saving 8 hours per week across 12 teams", additional_skills=["CI/CD", "GitLab"])
+        """
+        if not self._state.user_id:
+            self._slog.system("tool_called", tool="save_achievement_update", result="error", reason="no_user_id")
+            return json.dumps({"status": "error", "message": "No user session. Please sign in first."})
+
+        enriched_text = (enriched_text or "").strip()
+        if not enriched_text:
+            return json.dumps({"status": "error", "message": "enriched_text is required."})
+
+        qa: list[Any] = list(self._state.profile.get("quantified_achievements") or [])
+        if achievement_index < 0 or achievement_index >= len(qa):
+            return json.dumps({
+                "status": "error",
+                "message": f"Achievement index {achievement_index} is out of range (0–{len(qa) - 1}).",
+            })
+
+        raw = qa[achievement_index]
+        if isinstance(raw, dict):
+            item: dict[str, Any] = dict(raw)
+        else:
+            item = {
+                "text": str(raw),
+                "role": None,
+                "company": None,
+                "impact": None,
+                "skills_used": [],
+                "relevance_tags": [],
+                "has_metric": False,
+                "enriched_text": None,
+                "source": "cv",
+            }
+
+        item["enriched_text"] = enriched_text
+        item["has_metric"] = True
+        item["source"] = "cv+voicebot"
+
+        if additional_skills:
+            existing: list[str] = item.get("skills_used") or []
+            existing_lower = {s.lower() for s in existing}
+            new_skills = [s.strip() for s in additional_skills if s.strip() and s.strip().lower() not in existing_lower]
+            item["skills_used"] = existing + new_skills
+
+        qa[achievement_index] = item
+
+        try:
+            from agents.database import async_upsert_profile
+            success = await async_upsert_profile(
+                self._state.user_id,
+                {"quantified_achievements": qa},
+            )
+            if not success:
+                return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+        except Exception as e:
+            logger.warning("save_achievement_update DB error: %s", e)
+            return json.dumps({"status": "error", "message": "Failed to save. Please try again."})
+
+        self._state.profile["quantified_achievements"] = qa
+
+        self._slog.system(
+            "tool_called",
+            tool="save_achievement_update",
+            index=achievement_index,
+            result="success",
+        )
+        self._slog.conversation_event(
+            f"[ACHIEVEMENT_UPDATED: index={achievement_index} → {enriched_text[:80]}]"
+        )
+
+        return json.dumps({
+            "status": "success",
+            "achievement_index": achievement_index,
+            "original_text": item.get("text") or "",
+            "enriched_text": enriched_text,
+        })
+
+    @function_tool()
     async def get_platform_info(self, question: str) -> str:
         """Answer questions about the Trajectry platform, job matching,
         how the service works, or what happens with user data.

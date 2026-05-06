@@ -130,6 +130,16 @@ when you need to decide what to ask next.
 - get_platform_info: Call this when the user asks about Trajectry, how matching works, \
 what happens after onboarding, or how their data is used.
 
+- save_job_achievement: Call this when the user gives a confirmed achievement tied to a \
+specific company. Pass company_name and achievement text. This appends the bullet to their \
+work experience for that company.
+
+- save_achievement_update: Call this when the user enriches a WEAK achievement from their CV \
+(one that lacked numbers). Pass achievement_index (0-based position in their achievements list), \
+enriched_text (the improved version with the new metrics or context the user just gave), and \
+optionally additional_skills. Use this instead of save_job_achievement when the user is \
+adding detail to an existing achievement rather than providing an entirely new one.
+
 IMPORTANT: Always say something to the user BEFORE calling a tool. \
 For save_profile_fields, say "Let me save that for you." \
 For get_profile_status, say "Let me check what we have on file." \
@@ -178,19 +188,22 @@ CV parsing misses skills even when the CV has them; if skills are missing, ask \
 what their strongest 3-5 skills are.
 3. Focus on preferences the CV never has: target role, industry, salary, location \
 preference, remote preference, deal-breakers.
-4. PER-JOB METRICS: Look at the WHAT YOU ALREADY KNOW section above. Each work \
-entry is labelled either "(has metrics)" or "(needs metrics)". \
-- "(has metrics)" means that job already contains numbers or results — do NOT ask \
-  the user about that role. \
-- "(needs metrics)" means that job has no quantifiable outcomes yet. For each such \
-  role, ask ONE focused question: "For your role at [Company], what specific results \
-  or numbers are you proud of -- things like percentages, revenue, team size, or \
-  any other impact you can quantify?" \
-  After the user answers and you have confirmed the detail, call \
-  save_job_achievement(company_name="[Company]", achievement="[confirmed text]"). \
-  Ask about at most 2 roles that need metrics -- don't turn this into an interrogation. \
-  Also check WHAT YOU ALREADY KNOW for achievements labeled '(needs context)' — ask \
-  the user for the missing numbers or scale for those roles.
+4. ACHIEVEMENT FOLLOW-UPS: Look at WHAT YOU ALREADY KNOW above. \
+Two types of gaps to address (pick at most 2-3 total — do not interrogate): \
+\
+  a) Jobs labeled "(needs metrics)": ask ONE focused question per role: \
+     "For your role at [Company], what specific results or numbers are you \
+     proud of — percentages, revenue, team size, or any other impact?" \
+     After confirming, call save_job_achievement(company_name="[Company]", achievement="[confirmed text]"). \
+\
+  b) Achievements labeled "(needs context, ask follow-up)": these are CV achievements \
+     that lack numbers. Each is shown with [index=N]. Ask the user: \
+     "You mentioned [achievement text] at [company]. Can you put a number on that? \
+     Like how many users, what percentage improvement, or what revenue impact?" \
+     After confirming, call save_achievement_update(achievement_index=N, enriched_text="[confirmed improved text]"). \
+     Only ask about achievements with no metric — skip ones that already have numbers. \
+\
+  Do NOT repeat the same question about both (a) and (b) for the same role.
 5. Keep it focused -- about 4-5 minutes.
 """
 
@@ -284,12 +297,13 @@ def _build_cv_context(state: ConversationState) -> str:
                 elif degree:
                     lines.append(f"- Education: {degree}")
 
-    # Quantified achievements — grouped by metric presence, capped at 4 total
+    # Quantified achievements — grouped by metric presence, capped at 4 total.
+    # Weak achievements include their 0-based index so Akira can call save_achievement_update(index=N, ...).
     achievements = p.get("quantified_achievements")
     if isinstance(achievements, list) and achievements:
         with_metrics = []
         needs_context = []
-        for a in achievements:
+        for idx, a in enumerate(achievements):
             text = _achievement_display_text(a)
             if not text:
                 continue
@@ -298,7 +312,7 @@ def _build_cv_context(state: ConversationState) -> str:
                 company_hint = a.get("company") or ""
                 ctx_parts = [part for part in [role_hint, company_hint] if part]
                 suffix = f" ({', '.join(ctx_parts)})" if ctx_parts else ""
-                needs_context.append(f"{text}{suffix}")
+                needs_context.append(f"[index={idx}] {text}{suffix}")
             else:
                 with_metrics.append(text)
         # Interleave to respect the 4-item cap: prefer metric ones first
@@ -308,7 +322,7 @@ def _build_cv_context(state: ConversationState) -> str:
             lines.append("- Achievements (with metrics): " + "; ".join(shown_metrics))
             budget -= len(shown_metrics)
         if needs_context and budget > 0:
-            lines.append("- Achievements (needs context): " + "; ".join(needs_context[:budget]))
+            lines.append("- Achievements (needs context, ask follow-up): " + "; ".join(needs_context[:budget]))
 
     return "\n".join(lines) if lines else "CV data on file (details available)"
 

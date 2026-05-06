@@ -449,6 +449,14 @@ class TailoredResumeService:
             )
         )
 
+        # Build per-company achievement count for score boost
+        achievements = profile.get("quantified_achievements") or []
+        achievement_company_counts: dict[str, int] = {}
+        for a in (achievements if isinstance(achievements, list) else []):
+            company_val = (a.get("company") or "").strip().lower() if isinstance(a, dict) else ""
+            if company_val:
+                achievement_company_counts[company_val] = achievement_company_counts.get(company_val, 0) + 1
+
         ranked: list[Dict[str, Any]] = []
         for index, experience in enumerate(experiences):
             if not isinstance(experience, dict):
@@ -462,6 +470,12 @@ class TailoredResumeService:
                 "", "present", "current"
             )
             weighted_overlap = overlap * 1.5 if is_current else float(overlap)
+
+            # Boost roles that have associated structured achievements (max +3)
+            exp_company = str(experience.get("company") or "").strip().lower()
+            achievement_boost = min(achievement_company_counts.get(exp_company, 0), 3)
+            weighted_overlap += achievement_boost
+
             ranked.append(
                 {
                     **experience,
@@ -719,18 +733,47 @@ CRITICAL RULES:
         self,
         experiences: list[Dict[str, Any]],
         job: Dict[str, Any],
+        achievements: list[Any] | None = None,
     ) -> list[Dict[str, Any]]:
-        """Reformat experience descriptions into clean bullets. Preserves all domain-specific content."""
+        """Reformat experience descriptions into clean bullets. Preserves all domain-specific content.
+
+        If `achievements` is provided, bullets matching an achievement's original text are pre-substituted
+        with its enriched_text (voicebot-enhanced version) before the LLM rewrites them.
+        """
         if not experiences:
             return experiences
 
+        # Build lookup: original achievement text (lower) → enriched_text
+        enriched_lookup: dict[str, str] = {}
+        for a in (achievements or []):
+            if isinstance(a, dict) and a.get("enriched_text") and a.get("text"):
+                enriched_lookup[a["text"].strip().lower()] = a["enriched_text"].strip()
+
+        def _substitute_enriched(desc: Any) -> list[str]:
+            """Replace bullets that match an enriched achievement with the richer version."""
+            if isinstance(desc, list):
+                bullets = [str(x) for x in desc]
+            else:
+                bullets = [str(desc)] if str(desc).strip() else []
+            if not enriched_lookup:
+                return bullets
+            result_bullets = []
+            for bullet in bullets:
+                b_lower = bullet.strip().lower()
+                replaced = False
+                for orig_lower, enriched in enriched_lookup.items():
+                    if orig_lower and (orig_lower in b_lower or b_lower in orig_lower):
+                        result_bullets.append(enriched)
+                        replaced = True
+                        break
+                if not replaced:
+                    result_bullets.append(bullet)
+            return result_bullets
+
         exp_input_parts: list[str] = []
         for i, exp in enumerate(experiences[:5]):
-            desc = exp.get("description") or ""
-            if isinstance(desc, list):
-                desc_text = " ".join(str(x) for x in desc)
-            else:
-                desc_text = str(desc)
+            bullets = _substitute_enriched(exp.get("description") or "")
+            desc_text = " ".join(bullets)
             exp_input_parts.append(
                 f"Role {i}: {exp.get('role') or ''} at {exp.get('company') or ''}\n{desc_text[:800]}"
             )
@@ -1117,7 +1160,10 @@ Experiences:
 
         highlighted_skills, missing_skills = self._skill_overlap(ctx.profile, ctx.job)
         ranked_experience = self._rank_experience(ctx.profile, ctx.job)
-        ranked_experience = await self._rewrite_bullets(ranked_experience, ctx.job)
+        ranked_experience = await self._rewrite_bullets(
+            ranked_experience, ctx.job,
+            achievements=ctx.profile.get("quantified_achievements") or [],
+        )
         enhanced_achievements = await self._enhance_achievements(
             profile=ctx.profile,
             job=ctx.job,

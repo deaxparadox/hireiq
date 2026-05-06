@@ -425,10 +425,17 @@ class DatabaseAuthManager:
                             cleaned_profile_data[key] = [s.strip() for s in value.split(',') if s.strip()]
                         else:
                             cleaned_profile_data[key] = None
-                    elif key in ('deal_breakers', 'quantified_achievements'):
-                        # Store as JSONB array; Supabase accepts list as JSONB
+                    elif key == 'deal_breakers':
+                        # Store as JSONB array of strings
                         if isinstance(value, list):
                             clean_items = [str(item).strip() for item in value if item and str(item).strip()]
+                            cleaned_profile_data[key] = clean_items if clean_items else None
+                        else:
+                            cleaned_profile_data[key] = None
+                    elif key == 'quantified_achievements':
+                        # Store as JSONB array of structured dicts (new format) or strings (legacy)
+                        if isinstance(value, list):
+                            clean_items = [item for item in value if item]
                             cleaned_profile_data[key] = clean_items if clean_items else None
                         else:
                             cleaned_profile_data[key] = None

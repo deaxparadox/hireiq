@@ -527,7 +527,7 @@ def _collect_certification_snippets(profile_data: Dict[str, Any]) -> List[str]:
         return []
     out: List[str] = []
     for a in qa:
-        s = str(a).strip()
+        s = (a.get("text") or "").strip() if isinstance(a, dict) else str(a).strip()
         if not s:
             continue
         low = s.lower()
@@ -1878,7 +1878,10 @@ class PortfolioGeneratorService:
         if profile_data.get("quantified_achievements"):
             qa = profile_data["quantified_achievements"]
             if isinstance(qa, list) and len(qa) > 0:
-                summary_parts.append(f"Achievements: {', '.join(str(a) for a in qa[:5])}")
+                texts = [(a.get("enriched_text") or a.get("text") or "").strip() if isinstance(a, dict) else str(a).strip() for a in qa[:5]]
+                texts = [t for t in texts if t]
+                if texts:
+                    summary_parts.append(f"Achievements: {', '.join(texts)}")
 
         if profile_data.get("working_language_pref"):
             summary_parts.append(f"Languages: {profile_data['working_language_pref']}")

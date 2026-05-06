@@ -1,11 +1,13 @@
 """
 Unit tests for the quantifiable achievements feature.
 
-Covers four layers added in the implementation:
-  1. profile_schema  — quantified_achievements field registration
-  2. prompts         — CV context surfacing + objective instructions for Akira
-  3. agent_tools     — _normalize_fields passes lists, drops placeholders
+Covers:
+  1. profile_schema   — quantified_achievements field registration
+  2. prompts          — CV context surfacing + objective instructions for Akira
+  3. agent_tools      — _normalize_fields, save_job_achievement, save_achievement_update
   4. TailoredResumeService — HTML rendering, LLM enhancement, end-to-end payload
+  5. achievement_helpers  — get_achievement_text, get_relevant_achievements
+  6. resume_parser    — certifications as separate field, relevance_tags
 
 Run from backend/: pytest tests/unit/test_voice_quantifiable.py -v
 """
@@ -815,3 +817,323 @@ async def test_generate_tailored_resume_payload_includes_enhanced_achievements(m
         "17%" in a or "revenue" in a.lower()
         for a in result["enhanced_achievements"]
     )
+
+
+# =============================================================================
+# 12. save_achievement_update tool
+# =============================================================================
+
+class TestSaveAchievementUpdate:
+    """save_achievement_update must enrich a specific achievement by index."""
+
+    def _make_agent(self, achievements: list, monkeypatch) -> tuple:
+        import sys
+        import types
+        from agents.agent_tools import AkiraAgent
+        from agents.conversation_state import ConversationState
+
+        state = ConversationState(user_id="user-test", session_id="s-1")
+        state.profile["quantified_achievements"] = achievements
+
+        upsert_calls = []
+
+        async def _fake_upsert(user_id, data):
+            upsert_calls.append(data)
+            return True
+
+        fake_db = types.ModuleType("agents.database")
+        fake_db.async_upsert_profile = _fake_upsert
+        monkeypatch.setitem(sys.modules, "agents.database", fake_db)
+
+        class _FakeSlog:
+            def system(self, *a, **kw): pass
+            def conversation_event(self, *a, **kw): pass
+
+        agent = object.__new__(AkiraAgent)
+        agent._state = state
+        agent._slog = _FakeSlog()
+        return agent, upsert_calls
+
+    @pytest.mark.asyncio
+    async def test_enriches_weak_achievement_by_index(self, monkeypatch):
+        achievements = [
+            {"text": "Led APAC expansion", "has_metric": False, "enriched_text": None,
+             "source": "cv", "skills_used": [], "relevance_tags": []},
+            {"text": "Increased ARR 40%", "has_metric": True, "enriched_text": None,
+             "source": "cv", "skills_used": [], "relevance_tags": []},
+        ]
+        agent, _ = self._make_agent(achievements, monkeypatch)
+        from agents.agent_tools import AkiraAgent
+        result_json = await AkiraAgent.save_achievement_update(
+            agent,
+            achievement_index=0,
+            enriched_text="Led APAC expansion into 5 countries adding $2M ARR",
+        )
+        result = json.loads(result_json)
+        assert result["status"] == "success"
+        updated = agent._state.profile["quantified_achievements"][0]
+        assert updated["enriched_text"] == "Led APAC expansion into 5 countries adding $2M ARR"
+        assert updated["has_metric"] is True
+        assert updated["source"] == "cv+voicebot"
+
+    @pytest.mark.asyncio
+    async def test_preserves_original_text(self, monkeypatch):
+        achievements = [{"text": "Original text", "has_metric": False,
+                         "enriched_text": None, "source": "cv", "skills_used": []}]
+        agent, _ = self._make_agent(achievements, monkeypatch)
+        from agents.agent_tools import AkiraAgent
+        await AkiraAgent.save_achievement_update(
+            agent, achievement_index=0,
+            enriched_text="Original text with 40% improvement",
+        )
+        updated = agent._state.profile["quantified_achievements"][0]
+        assert updated["text"] == "Original text"
+        assert updated["enriched_text"] == "Original text with 40% improvement"
+
+    @pytest.mark.asyncio
+    async def test_appends_additional_skills_without_duplicates(self, monkeypatch):
+        achievements = [{"text": "Built dashboards", "has_metric": False,
+                         "enriched_text": None, "source": "cv", "skills_used": ["Tableau"]}]
+        agent, _ = self._make_agent(achievements, monkeypatch)
+        from agents.agent_tools import AkiraAgent
+        await AkiraAgent.save_achievement_update(
+            agent, achievement_index=0,
+            enriched_text="Built dashboards used by 12 teams",
+            additional_skills=["Power BI", "SQL", "Tableau"],  # Tableau already exists
+        )
+        updated = agent._state.profile["quantified_achievements"][0]
+        assert "Tableau" in updated["skills_used"]
+        assert "Power BI" in updated["skills_used"]
+        assert "SQL" in updated["skills_used"]
+        assert updated["skills_used"].count("Tableau") == 1  # no duplicate
+
+    @pytest.mark.asyncio
+    async def test_out_of_range_index_returns_error(self, monkeypatch):
+        achievements = [{"text": "Led APAC expansion", "has_metric": False}]
+        agent, _ = self._make_agent(achievements, monkeypatch)
+        from agents.agent_tools import AkiraAgent
+        result_json = await AkiraAgent.save_achievement_update(
+            agent, achievement_index=5, enriched_text="some enriched text",
+        )
+        result = json.loads(result_json)
+        assert result["status"] == "error"
+        assert "out of range" in result["message"].lower() or "5" in result["message"]
+
+    @pytest.mark.asyncio
+    async def test_empty_enriched_text_returns_error(self, monkeypatch):
+        achievements = [{"text": "Led APAC expansion", "has_metric": False}]
+        agent, _ = self._make_agent(achievements, monkeypatch)
+        from agents.agent_tools import AkiraAgent
+        result_json = await AkiraAgent.save_achievement_update(
+            agent, achievement_index=0, enriched_text="",
+        )
+        result = json.loads(result_json)
+        assert result["status"] == "error"
+
+    @pytest.mark.asyncio
+    async def test_legacy_string_achievement_converted_to_dict(self, monkeypatch):
+        achievements = ["Led APAC expansion into new markets"]  # legacy string format
+        agent, _ = self._make_agent(achievements, monkeypatch)
+        from agents.agent_tools import AkiraAgent
+        result_json = await AkiraAgent.save_achievement_update(
+            agent, achievement_index=0,
+            enriched_text="Led APAC expansion into 5 countries adding $2M ARR",
+        )
+        result = json.loads(result_json)
+        assert result["status"] == "success"
+        updated = agent._state.profile["quantified_achievements"][0]
+        assert isinstance(updated, dict)
+        assert updated["text"] == "Led APAC expansion into new markets"
+        assert updated["enriched_text"] == "Led APAC expansion into 5 countries adding $2M ARR"
+
+
+# =============================================================================
+# 13. prompts — weak achievements carry [index=N] in cv_context
+# =============================================================================
+
+class TestCvContextAchievementIndex:
+    """Weak achievements in cv_context must include [index=N] for save_achievement_update."""
+
+    def setup_method(self):
+        from agents.prompts import _build_cv_context
+        from agents.conversation_state import ConversationState
+        self._build_cv_context = _build_cv_context
+        self.ConversationState = ConversationState
+
+    def _make_state(self, profile: dict) -> object:
+        state = self.ConversationState(user_id=None, session_id="test-session")
+        state.profile = profile
+        return state
+
+    def test_weak_achievement_shows_index(self):
+        state = self._make_state({
+            "quantified_achievements": [
+                {"text": "Led APAC expansion", "has_metric": False},
+            ]
+        })
+        ctx = self._build_cv_context(state)
+        assert "[index=0]" in ctx
+
+    def test_strong_achievement_has_no_index(self):
+        state = self._make_state({
+            "quantified_achievements": [
+                {"text": "Grew ARR by 40%", "has_metric": True},
+            ]
+        })
+        ctx = self._build_cv_context(state)
+        assert "[index=" not in ctx
+
+    def test_mixed_achievements_index_on_weak_only(self):
+        state = self._make_state({
+            "quantified_achievements": [
+                {"text": "Grew ARR by 40%", "has_metric": True},   # index 0 — strong
+                {"text": "Led APAC expansion", "has_metric": False}, # index 1 — weak
+            ]
+        })
+        ctx = self._build_cv_context(state)
+        assert "[index=1]" in ctx
+        assert "[index=0]" not in ctx
+
+
+# =============================================================================
+# 14. achievement_helpers — get_achievement_text, get_relevant_achievements
+# =============================================================================
+
+class TestAchievementHelpers:
+    """Shared utility functions for achievement handling."""
+
+    def setup_method(self):
+        from utils.achievement_helpers import get_achievement_text, get_relevant_achievements
+        self.get_text = get_achievement_text
+        self.get_relevant = get_relevant_achievements
+
+    def test_legacy_string_returned_as_is(self):
+        assert self.get_text("Grew revenue 23%") == "Grew revenue 23%"
+
+    def test_dict_with_enriched_prefers_enriched(self):
+        a = {"text": "Led APAC", "enriched_text": "Led APAC into 5 countries adding $2M ARR"}
+        assert self.get_text(a) == "Led APAC into 5 countries adding $2M ARR"
+
+    def test_dict_without_enriched_falls_back_to_text(self):
+        a = {"text": "Led APAC expansion", "enriched_text": None}
+        assert self.get_text(a) == "Led APAC expansion"
+
+    def test_empty_dict_returns_empty_string(self):
+        assert self.get_text({}) == ""
+
+    def test_get_relevant_ranks_by_tag_overlap(self):
+        a_match = {"text": "Led team", "relevance_tags": ["leadership"], "has_metric": True, "enriched_text": None}
+        a_no_match = {"text": "Built dashboards", "relevance_tags": ["data viz"], "has_metric": False, "enriched_text": None}
+        result = self.get_relevant([a_match, a_no_match], job_skills=["leadership"])
+        assert result[0] == a_match
+
+    def test_get_relevant_prefers_has_metric_true(self):
+        a_with_metric = {"text": "Grew revenue", "relevance_tags": [], "has_metric": True, "enriched_text": None}
+        a_no_metric = {"text": "Led APAC", "relevance_tags": [], "has_metric": False, "enriched_text": None}
+        result = self.get_relevant([a_no_metric, a_with_metric], job_skills=[])
+        assert result[0] == a_with_metric
+
+    def test_get_relevant_respects_limit(self):
+        achievements = [{"text": f"item {i}", "relevance_tags": [], "has_metric": False, "enriched_text": None}
+                        for i in range(10)]
+        result = self.get_relevant(achievements, job_skills=[], limit=3)
+        assert len(result) == 3
+
+    def test_get_relevant_empty_list_returns_empty(self):
+        assert self.get_relevant([], job_skills=["leadership"]) == []
+
+    def test_get_relevant_handles_legacy_strings(self):
+        achievements = ["Grew revenue 40%", "Led team"]
+        result = self.get_relevant(achievements, job_skills=["sales"])
+        assert len(result) == 2
+
+
+# =============================================================================
+# 15. resume_parser — certifications field + relevance_tags in achievements
+# =============================================================================
+
+class TestCertificationsParsed:
+    """parse_resume_with_gemini must return certifications as a separate list
+    and preserve relevance_tags in structured achievements."""
+
+    @pytest.mark.asyncio
+    async def test_certifications_returned_as_separate_field(self, monkeypatch):
+        import json as _json
+        from services.resume_parser import parse_resume_with_gemini
+
+        fake_response = {
+            "current_role": "Software Engineer",
+            "working_language_pref": "English",
+            "resume_education": [],
+            "resume_work_experience": [],
+            "resume_skills": ["Python"],
+            "quantified_achievements": [
+                {"text": "Grew revenue 40%", "role": "Engineer", "company": "Acme",
+                 "impact": "+40%", "skills_used": ["CRM"], "relevance_tags": ["revenue growth"],
+                 "has_metric": True}
+            ],
+            "certifications": ["AWS Solutions Architect", "PMP"],
+        }
+
+        async def _fake_invoke(prompt):
+            return type("R", (), {"content": _json.dumps(fake_response)})()
+
+        monkeypatch.setattr("services.resume_parser._resume_llm.ainvoke", _fake_invoke)
+
+        parsed, _ = await parse_resume_with_gemini("Some CV text here")
+
+        assert "certifications" in parsed
+        assert parsed["certifications"] == ["AWS Solutions Architect", "PMP"]
+        assert len(parsed["quantified_achievements"]) == 1
+
+    @pytest.mark.asyncio
+    async def test_relevance_tags_preserved_in_achievements(self, monkeypatch):
+        import json as _json
+        from services.resume_parser import parse_resume_with_gemini
+
+        fake_response = {
+            "current_role": "Analyst",
+            "working_language_pref": "English",
+            "resume_education": [], "resume_work_experience": [], "resume_skills": [],
+            "quantified_achievements": [
+                {"text": "Improved forecast accuracy from 62% to 91%",
+                 "role": "Revenue Ops Manager", "company": "TechNova",
+                 "impact": "+29pp", "skills_used": ["forecasting"],
+                 "relevance_tags": ["forecasting", "revenue operations"],
+                 "has_metric": True}
+            ],
+            "certifications": [],
+        }
+
+        async def _fake_invoke(prompt):
+            return type("R", (), {"content": _json.dumps(fake_response)})()
+
+        monkeypatch.setattr("services.resume_parser._resume_llm.ainvoke", _fake_invoke)
+
+        parsed, _ = await parse_resume_with_gemini("Some CV text")
+
+        ach = parsed["quantified_achievements"][0]
+        assert ach["relevance_tags"] == ["forecasting", "revenue operations"]
+        assert ach["has_metric"] is True
+
+    @pytest.mark.asyncio
+    async def test_missing_certifications_field_returns_empty_list(self, monkeypatch):
+        import json as _json
+        from services.resume_parser import parse_resume_with_gemini
+
+        # Gemini response without certifications key (old format)
+        fake_response = {
+            "current_role": "Engineer",
+            "working_language_pref": "English",
+            "resume_education": [], "resume_work_experience": [], "resume_skills": [],
+            "quantified_achievements": [],
+            # "certifications" key absent
+        }
+
+        async def _fake_invoke(prompt):
+            return type("R", (), {"content": _json.dumps(fake_response)})()
+
+        monkeypatch.setattr("services.resume_parser._resume_llm.ainvoke", _fake_invoke)
+
+        parsed, _ = await parse_resume_with_gemini("CV text")
+        assert parsed["certifications"] == []
