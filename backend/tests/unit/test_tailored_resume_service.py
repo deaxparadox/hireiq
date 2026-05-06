@@ -7,6 +7,100 @@ from services.engage.tailored_resume_service import TailoredResumeService, _resu
 # ---------------------------------------------------------------------------
 
 
+class TestResolveFullName:
+    """_resolve_full_name must handle pipe-artifact names from two-column PDFs."""
+
+    def setup_method(self):
+        self.svc = TailoredResumeService()
+
+    def _p(self, name="", raw=""):
+        return {"resume_full_name": name, "raw_cv_text": raw}
+
+    def test_clean_two_word_name_returned_directly(self):
+        assert self.svc._resolve_full_name(self._p("Jane Doe")) == "Jane Doe"
+
+    def test_pipe_only_name_not_returned(self):
+        # "| |" has no alphabetic words — should not be used as a name
+        result = self.svc._resolve_full_name(self._p("| |"))
+        assert result != "| |"
+
+    def test_pipe_only_name_falls_back_to_candidate(self):
+        # No raw_cv_text to scan — must fall back to "Candidate"
+        result = self.svc._resolve_full_name(self._p("| |", raw=""))
+        assert result == "Candidate"
+
+    def test_pipe_separated_name_in_raw_cv_extracted(self):
+        # Two-column PDF: "Ritesh | Kumar" → should extract "Ritesh Kumar"
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="Ritesh | Kumar\nSr.AI/ML Engineer\nNoida, India",
+        ))
+        assert "Ritesh" in result
+        assert "Kumar" in result
+
+    def test_single_stored_first_name_returned_without_scanning(self):
+        # Single clean word → return it directly; do NOT scan raw_cv_text
+        # (scanning for upgrades caused false positives like education lines)
+        result = self.svc._resolve_full_name(self._p(
+            name="Ritesh",
+            raw="Ritesh Kumar Singh\nSr.AI/ML Engineer",
+        ))
+        assert result == "Ritesh"
+
+    def test_single_stored_name_returned_as_is(self):
+        # Single first name → shown as-is per user requirement
+        result = self.svc._resolve_full_name(self._p(
+            name="Jane",
+            raw="Jane Doe\nSoftware Engineer",
+        ))
+        assert result == "Jane"
+
+    def test_invalid_stored_name_triggers_raw_scan(self):
+        # "Ritesh || Engineer" has a pipe → stored is invalid → scan raw_cv_text
+        # Pass 1 finds "Ritesh Kumar" (both words alpha, "Kumar" not in blocklist)
+        result = self.svc._resolve_full_name(self._p(
+            name="Ritesh || Engineer",
+            raw="Ritesh Kumar\nML Engineer",
+        ))
+        assert result == "Ritesh Kumar"
+
+    def test_section_header_lines_not_used_as_name(self):
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="Summary of Experience\nJane Doe\nEngineer",
+        ))
+        assert result == "Jane Doe"
+
+    def test_fallback_to_candidate_when_no_clean_line_found(self):
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="| | Sr.AI/ML Engineer\n| Noida | India",
+        ))
+        assert result == "Candidate"
+
+    def test_role_title_stored_as_name_returns_candidate(self):
+        # CV parser sometimes stores the job title as the name ("Sr.AI/ML Engineer").
+        # "Sr.AI/ML" has "/" → stored is invalid → scan raw_cv_text.
+        # "Engineer" is in blocklist, and location "Noida, U.P." has a comma so
+        # it fails the all-alpha word check → nothing valid found → "Candidate".
+        result = self.svc._resolve_full_name(self._p(
+            name="Sr.AI/ML Engineer",
+            raw="Sr.AI/ML Engineer\nNoida, U.P.",
+        ))
+        assert result == "Candidate"
+
+    def test_education_line_not_used_as_name(self):
+        # "Bachelor of Technology" → "Technology" is in blocklist → skipped
+        result = self.svc._resolve_full_name(self._p(
+            name="| |",
+            raw="Bachelor of Technology\nInformation Technology",
+        ))
+        assert result == "Candidate"
+
+    def test_empty_profile_returns_candidate(self):
+        assert self.svc._resolve_full_name({}) == "Candidate"
+
+
 class TestFormatDateRange:
     """_format_date_range must strip [PHONE] placeholders from startYear/endYear."""
 
@@ -346,8 +440,8 @@ async def test_generate_tailored_resume_uses_cache_for_same_cv(monkeypatch):
     assert second["from_cache"] is True
     assert second["match_score"] >= 28
     assert "Tailored backend engineer summary." in second["rendered_html"]
-    # 2 LLM calls on first generation: summary + _rewrite_bullets; 0 on cache hit
-    assert call_count["llm"] == 2
+    # 3 LLM calls on first generation: _enhance_achievements + _rewrite_bullets + summary; 0 on cache hit
+    assert call_count["llm"] == 3
 
 
 @pytest.mark.asyncio

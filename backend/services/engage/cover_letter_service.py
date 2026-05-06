@@ -126,7 +126,11 @@ class CoverLetterService:
 
     def _work_achievements_hint(self, profile: Dict[str, Any]) -> str:
         quantified = profile.get("quantified_achievements") or []
-        achievement_lines = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+        achievement_lines = []
+        for a in (quantified if isinstance(quantified, list) else []):
+            text = (a.get("enriched_text") or a.get("text") or "").strip() if isinstance(a, dict) else str(a).strip()
+            if text:
+                achievement_lines.append(text)
 
         work_experience = profile.get("resume_work_experience")
         raw_cv_text = str(profile.get("raw_cv_text") or "")[:4000]
@@ -168,7 +172,11 @@ class CoverLetterService:
         requirements_text = str(job.get("requirements") or job.get("description") or "")
 
         quantified = profile.get("quantified_achievements") or []
-        achievement_list = [str(a).strip() for a in (quantified if isinstance(quantified, list) else []) if str(a).strip()]
+        achievement_list = []
+        for a in (quantified if isinstance(quantified, list) else []):
+            text = (a.get("enriched_text") or a.get("text") or "").strip() if isinstance(a, dict) else str(a).strip()
+            if text:
+                achievement_list.append(text)
 
         work_experience = profile.get("resume_work_experience") or []
         role_list = []
