@@ -127,9 +127,8 @@ function SignupContent() {
                         <span>
                           if you can&apos;t resolve the issue, please contact{' '}
                           <a href="mailto:support@trajectry.com" className="font-semibold hover:underline text-primary">
-                            support@trajectry.com
+                            support@trajectry.ai
                           </a>
-                          .
                         </span>
                       </li>
                     </ul>
