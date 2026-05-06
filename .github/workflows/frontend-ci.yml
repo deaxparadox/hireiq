@@ -50,11 +50,42 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run unit tests
-        run: npm test -- --runInBand
+      - name: Run unit tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          name: frontend-coverage
+          path: frontend/coverage
 
       - name: Run type check
         run: npx tsc --noEmit
 
       - name: Build frontend
         run: npm run build
+
+  # Enable with repo Settings → Variables: FRONTEND_VERCEL_CI_DEPLOY = true
+  # Requires secrets VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (not used when variable is unset).
+  # Many repos rely on Vercel’s Git integration only; treat this job as additive.
+  deploy-vercel:
+    name: Deploy frontend (Vercel, optional)
+    needs: build-and-test
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.FRONTEND_VERCEL_CI_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: amondnet/vercel-action@v25
+        id: deploy
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          working-directory: frontend
+          production: true

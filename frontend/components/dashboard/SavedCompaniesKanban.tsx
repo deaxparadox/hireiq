@@ -77,7 +77,7 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
 
       {/* 2-Panel Layout */}
       <div className="flex-1 overflow-hidden min-h-0 bg-landing-bg">
-        {state.loading ? (
+        {state.shortlistShowsSkeleton ? (
           <KanbanSkeleton />
         ) : !state.session?.access_token ? (
           <div className="h-full w-full flex items-center justify-center p-6 bg-landing-bg">

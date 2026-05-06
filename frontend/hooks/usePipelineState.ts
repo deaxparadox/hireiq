@@ -81,6 +81,8 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
   // Core state
   const [companies, setCompanies] = useState<SavedCompany[]>([]);
   const [loading, setLoading] = useState(false);
+  /** False until the first saved-companies request finishes (avoids empty shortlist flash before useEffect runs). */
+  const [shortlistDataReady, setShortlistDataReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState('all');
@@ -174,6 +176,9 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
       setError(err instanceof ApiError ? err.message : 'Failed to fetch saved companies');
     } finally {
       setLoading(false);
+      if (!signal?.aborted) {
+        setShortlistDataReady(true);
+      }
     }
   };
 
@@ -751,19 +756,30 @@ export function usePipelineState({ isOpen, embedInPage, onClose }: UsePipelineSt
 
   const detailOpen = Boolean(currentNetworkingContext || selectedContactForEmail);
 
-  // Fetch on open
+  // Fetch on open — gate UI with shortlistDataReady so the first authenticated paint isn’t an empty grid
   useEffect(() => {
-    if (isOpen) {
-      const controller = new AbortController();
-      void fetchSavedCompanies(controller.signal);
-      return () => controller.abort();
+    if (!isOpen) return;
+
+    if (!session?.access_token) {
+      setShortlistDataReady(true);
+      return;
     }
+
+    setShortlistDataReady(false);
+    const controller = new AbortController();
+    void fetchSavedCompanies(controller.signal);
+    return () => controller.abort();
   }, [isOpen, session?.access_token]);
+
+  const shortlistShowsSkeleton =
+    Boolean(session?.access_token) && (!shortlistDataReady || loading);
 
   return {
     // State
     companies,
     loading,
+    shortlistDataReady,
+    shortlistShowsSkeleton,
     error,
     searchQuery,
     setSearchQuery,

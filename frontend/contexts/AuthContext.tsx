@@ -26,18 +26,6 @@ interface AuthActions {
 type AuthContextType = AuthState & AuthActions
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
-const FRONTEND_AUTH_MARKER_COOKIE = 'ta_auth'
-
-function syncFrontendAuthMarker(isAuthenticated: boolean) {
-  if (typeof document === 'undefined') return
-
-  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-  if (isAuthenticated) {
-    document.cookie = `${FRONTEND_AUTH_MARKER_COOKIE}=1; Path=/; Max-Age=${7 * 24 * 60 * 60}; SameSite=Lax${secure}`
-  } else {
-    document.cookie = `${FRONTEND_AUTH_MARKER_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax${secure}`
-  }
-}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -51,7 +39,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const { data: { session } } = await supabase.auth.getSession()
         setSession(session)
         setUser(session?.user ?? null)
-        syncFrontendAuthMarker(Boolean(session?.access_token))
       } catch (err) {
         debugError('Error getting initial session:', err)
         setError('Failed to initialize authentication')
@@ -74,7 +61,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (typeof window !== 'undefined') {
           const token = session?.access_token
           await syncBackendSessionCookie(token, BACKEND_URL)
-          syncFrontendAuthMarker(Boolean(token))
           debugLog(token ? 'SEC-4: Session cookie created successfully' : 'SEC-4: Session cookie deleted')
         }
       } catch (e) {
@@ -214,7 +200,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setSession(null)
       setUser(null)
-      syncFrontendAuthMarker(false)
       return {}
     } catch (err) {
       // Sign-out should not surface raw network errors to the user.
@@ -223,7 +208,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       debugError('signOut failed unexpectedly:', err)
       setSession(null)
       setUser(null)
-      syncFrontendAuthMarker(false)
       const errorMessage = 'Signed out, but we had trouble contacting the server. If you see issues, refresh the page.'
       setError(errorMessage)
       return { error: { message: errorMessage } as AuthError }

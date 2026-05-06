@@ -7,9 +7,11 @@
         "dev": "next dev --turbopack",
         "prebuild": "node scripts/validate-env.mjs",
         "build": "next build",
+        "analyze": "ANALYZE=true next build",
         "start": "next start",
         "lint": "next lint",
-        "test": "jest"
+        "test": "jest",
+        "test:coverage": "jest --runInBand --coverage"
     },
     "_comment_sec8": "SEC-8: Dependencies reviewed 2026-03-31. Next.js 15.5.12, React 19, Supabase 2.53.0 - all current. Run 'npm audit' and 'npm outdated' monthly.",
     "dependencies": {
@@ -25,6 +27,7 @@
         "@radix-ui/react-tabs": "^1.1.13",
         "@radix-ui/react-tooltip": "^1.2.8",
         "@sentry/nextjs": "^10.43.0",
+        "@supabase/ssr": "^0.6.1",
         "@supabase/supabase-js": "^2.53.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -41,6 +44,7 @@
         "tailwind-merge": "^3.3.1"
     },
     "devDependencies": {
+        "@next/bundle-analyzer": "^16.2.4",
         "@tailwindcss/postcss": "^4",
         "@testing-library/jest-dom": "^6.9.1",
         "@testing-library/react": "^16.3.1",

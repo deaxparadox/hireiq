@@ -160,7 +160,7 @@ export default function KanbanCompanyList({
                 isSaved={true}
                 isSelected={isSelected}
                 compact={true}
-                hideValueHeadings={true}
+                showMatchReasonsProminent={true}
                 onCardClick={() => {
                   if (openConnectOnCardClick) {
                     if (showJobs && jobs.length > 0) {
