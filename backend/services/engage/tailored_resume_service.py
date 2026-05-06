@@ -362,8 +362,8 @@ class TailoredResumeService:
         raw = [str(skill).strip() for skill in skills if str(skill).strip()]
         filtered = [s for s in raw if self._is_skill_string(s)]
         # If filtering removes everything (all items were achievement sentences),
-        # fall back to the raw list so the skills section is never blank.
-        return filtered if filtered else raw
+        # fall back to at most 3 raw entries to avoid flooding the skills section.
+        return filtered if filtered else raw[:3]
 
     def _job_skill_targets(self, job: Dict[str, Any]) -> list[str]:
         skill_map = _get_ontology_skill_map()

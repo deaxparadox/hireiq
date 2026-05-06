@@ -156,6 +156,7 @@ def _role_match_component(
     target_role: Optional[str],
     user_skill_terms: Set[str],
     career_level: Optional[str] = None,
+    all_jobs: Optional[List[Dict[str, Any]]] = None,
 ) -> Tuple[float, bool]:
     if not matching_jobs:
         return 0.5, True
@@ -166,7 +167,8 @@ def _role_match_component(
         for j in matching_jobs
     ]
     best = max(scores)
-    if career_level and _is_seniority_misaligned(matching_jobs, career_level):
+    seniority_jobs = all_jobs if all_jobs is not None else matching_jobs
+    if career_level and _is_seniority_misaligned(seniority_jobs, career_level):
         best *= SENIORITY_MISALIGNMENT_PENALTY
     return best, False
 
@@ -580,6 +582,7 @@ def compute_apply_now_composite_score(
     matching_jobs: List[Dict[str, Any]] = list(jobs_by_class.get("A", [])) + list(
         jobs_by_class.get("B", [])
     )
+    all_jobs: List[Dict[str, Any]] = matching_jobs + list(jobs_by_class.get("C", []))
 
     user_skills = search_context.get("skills") or user_profile.get("resume_skills") or []
     user_skill_terms = {str(s).strip().lower() for s in user_skills if s}
@@ -611,7 +614,7 @@ def compute_apply_now_composite_score(
 
     # ── 8-component scoring ────────────────────────────────────────
     r_score, r_null = _role_match_component(
-        matching_jobs, profession_key, target_role, user_skill_terms, career_level
+        matching_jobs, profession_key, target_role, user_skill_terms, career_level, all_jobs
     )
     sk_score, sk_null, matched_skill_set = _skills_overlap_component(matching_jobs, user_skill_terms)
     l_score, l_null = _location_match_component(
@@ -674,6 +677,8 @@ def compute_apply_now_composite_score(
     preference_penalty_applied = False
     preference_penalty_reason = None
     
+    if not context:
+        logger.debug("compute_apply_now_composite_score: context=None, preference penalty skipped")
     if context:
         user_preferences = context.get("user_preferences", [])
         company_industry = (company.get("industry") or "").lower()
