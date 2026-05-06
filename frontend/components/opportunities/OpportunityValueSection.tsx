@@ -74,8 +74,8 @@ function OpportunityValueSection({
         </div>
       )}
 
-      {/* Description — hidden entirely in stackedCompact (moved to DetailsSection "About") */}
-      {!stackedCompact && (description || !isExpanded) && (
+      {/* Description — only when not in match-style value layout (About lives under View Insights) */}
+      {!showMatchReasonsProminent && (description || !isExpanded) && (
         <div
           className={`${
             stackedCompact
@@ -120,7 +120,7 @@ function OpportunityValueSection({
         </div>
       )}
 
-      {/* Why you'd fit — only when expanded (standard mode, not prominent) */}
+      {/* Why you match — only when expanded (standard mode, not prominent) */}
       {!showMatchReasonsProminent && isExpanded && whyYouFit && (
         <div className={`pt-3 border-t border-ui-border-cool ${compact ? 'mt-3' : 'mt-4'}`}>
           <div className="flex items-center gap-1.5 mb-2.5">
@@ -128,7 +128,7 @@ function OpportunityValueSection({
             <span
               className="font-bold uppercase tracking-wider text-[12px] font-card text-foreground"
             >
-              Why you'd fit
+              Why you match
             </span>
           </div>
           <p

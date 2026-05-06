@@ -19,6 +19,7 @@ function OpportunityDetailsSection({
   stackedCompact = false,
   isSaved = false,
   onSaveClick,
+  hideInsightsOpenRoles = false,
 }: OpportunityDetailsSectionProps) {
   // Use server-driven flag if provided, otherwise fall back to env var
   const shouldShowGraphEnrich = showGraphEnrich ?? ENV_SHOW_GRAPH_ENRICH;
@@ -33,14 +34,39 @@ function OpportunityDetailsSection({
     [company?.match_reasons?.length, isCompany, opportunity.whyYouFit]
   );
 
-  const hasContent = useMemo(() => (
-    isCompany
-      ? (stackedCompact ||
-        company?.featured_job ||
-        (shouldShowGraphEnrich && company?.career_intelligence?.career_paths?.length) ||
-        hasWhyYouFit)
-      : false
-  ), [company?.career_intelligence?.career_paths?.length, company?.featured_job, hasWhyYouFit, isCompany, shouldShowGraphEnrich, stackedCompact]);
+  const hasOpenRolesInInsights =
+    !hideInsightsOpenRoles &&
+    !!company?.matching_jobs &&
+    company.matching_jobs.length > 0;
+  const hasSnapshot = !!(
+    company &&
+    (company.employees_min || company.employees_max || company.founded_year)
+  );
+  const hasAbout = Boolean(opportunity.description);
+
+  const hasContent = useMemo(
+    () =>
+      isCompany
+        ? stackedCompact ||
+          Boolean(company?.featured_job) ||
+          (shouldShowGraphEnrich &&
+            Boolean(company?.career_intelligence?.career_paths?.length)) ||
+          hasWhyYouFit ||
+          hasOpenRolesInInsights ||
+          hasSnapshot ||
+          hasAbout
+        : false,
+    [
+      company,
+      hasAbout,
+      hasOpenRolesInInsights,
+      hasSnapshot,
+      hasWhyYouFit,
+      isCompany,
+      shouldShowGraphEnrich,
+      stackedCompact,
+    ]
+  );
 
   if (!hasContent) {
     return null;
@@ -125,8 +151,10 @@ function OpportunityDetailsSection({
           {/* Company insight sections: Open Roles, Company Snapshot, About */}
           {isCompany && company && (
             <>
-              {/* Open Roles — from matching_jobs */}
-              {company.matching_jobs && company.matching_jobs.length > 0 && (
+              {/* Open Roles — from matching_jobs (omitted on shortlist when Job matches panel lists roles) */}
+              {!hideInsightsOpenRoles &&
+                company.matching_jobs &&
+                company.matching_jobs.length > 0 && (
                 <div className="px-0.5">
                   <div className="flex items-center gap-1.5 mb-1.5 opacity-60">
                     <Briefcase className="h-3 w-3 text-muted-foreground" />

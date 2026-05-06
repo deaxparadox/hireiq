@@ -46,6 +46,8 @@ function OpportunityCard({
 }: OpportunityCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  /** Matches grid: compact + prominent. Shortlist/Kanban: compact + saved — same value layout, without fixed stacked card height. */
+  const prominentMatchValueSection = showMatchReasonsProminent || (compact && isSaved);
   const stackedCompact = compact && showMatchReasonsProminent;
 
   // Determine card type and get tier-based color scheme
@@ -56,7 +58,7 @@ function OpportunityCard({
     ? co.match_quality || (co.tier === 'C' ? 'explore' : co.tier)
     : undefined;
 
-  // Extract "why you'd fit" from various sources
+  // Extract "why you match" from various sources
   const whyYouFit = useMemo((): string | undefined => {
     if (opportunity.whyYouFit) {
       return opportunity.whyYouFit;
@@ -155,7 +157,7 @@ function OpportunityCard({
           : 'border-ui-border-cool [box-shadow:0_4px_18px_var(--color-panel-shadow-soft)] hover:-translate-y-0.5 hover:border-primary hover:[box-shadow:0_14px_34px_var(--color-accent-shadow-soft)]'
       } ${
         !isExpanded
-          ? stackedCompact
+          ? stackedCompact && !isSaved
             ? 'h-[340px] w-full min-w-0'
             : compact
             ? 'h-fit max-h-none w-full min-w-0 [align-self:start]'
@@ -212,7 +214,7 @@ function OpportunityCard({
           industryFitExplanation={industryFitExplanation}
           industryFitShare={industryFitShare}
           showGraphEnrich={showGraphEnrich}
-          showMatchReasonsProminent={showMatchReasonsProminent}
+          showMatchReasonsProminent={prominentMatchValueSection}
           whyThisWorks={whyThisWorks}
           compact={compact}
           stackedCompact={stackedCompact}
@@ -229,6 +231,7 @@ function OpportunityCard({
           stackedCompact={stackedCompact}
           isSaved={isSaved}
           onSaveClick={onSave ? handleSaveCurrentOpportunity : undefined}
+          hideInsightsOpenRoles={isSaved && showJobsSection}
         />
 
         {/* Dates + Website Row (Kanban only) - Sticks to bottom */}

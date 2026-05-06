@@ -275,4 +275,6 @@ export interface OpportunityDetailsSectionProps {
   stackedCompact?: boolean;
   isSaved?: boolean;
   onSaveClick?: () => void;
+  /** Shortlist + jobs strip: role titles already in “Why you match” / Job matches — skip duplicate Open Roles in insights. */
+  hideInsightsOpenRoles?: boolean;
 }
