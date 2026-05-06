@@ -66,6 +66,8 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   // State for companies view (no viewMode needed - always show companies directly)
   const [companies, setCompanies] = useState<Company[]>([]);
   const [loading, setLoading] = useState(false);
+  /** False until first load path finishes (cache or network) — avoids empty “No companies” flash before useEffect/fetch. */
+  const [matchesDataReady, setMatchesDataReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const profileCtx = useProfileOptional();
   const profile = profileCtx?.profile ?? {};
@@ -156,6 +158,11 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   // Fetch curated companies from Supabase with enrichment
   // Uses best_match sort and limit=8 for curated inbox feel
   const fetchCompanies = useCallback(async (forceRefresh = false, signal?: AbortSignal) => {
+    const markMatchesReady = () => {
+      if (!signal?.aborted) {
+        setMatchesDataReady(true);
+      }
+    };
     const currentHash = getProfileHash(profile);
 
     if (!forceRefresh) {
@@ -164,6 +171,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         const cachedData = sessionStorage.getItem(MATCHES_CACHE_KEY);
         if (cachedHash === currentHash && cachedData) {
           setCompanies(JSON.parse(cachedData));
+          markMatchesReady();
           return;
         }
       } catch {
@@ -196,6 +204,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       setCompanies([]);
     } finally {
       setLoading(false);
+      markMatchesReady();
     }
   }, [session?.access_token, profile]);
 
@@ -203,12 +212,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
   // No viewMode check needed - go directly to companies
   useEffect(() => {
     if (isOpen && session?.access_token) {
+      setMatchesDataReady(false);
       const controller = new AbortController();
       const cachedCompanies = readCachedCompanies();
       if (cachedCompanies && cachedCompanies.length > 0) {
         setCompanies(cachedCompanies);
         setError(null);
         setLoading(false);
+        setMatchesDataReady(true);
         return;
       }
       fetchCompanies(false, controller.signal);
@@ -229,10 +240,14 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
       setCompanies([]);
       setError(null);
       setLoading(false);
+      setMatchesDataReady(true);
     }
   }, [session?.access_token]);
 
   if (!isOpen) return null;
+
+  const matchesShowsLoading =
+    Boolean(session?.access_token) && (!matchesDataReady || loading);
 
   const wrapperClass = getEmbeddableWrapperClass({
     embedInPage,
@@ -302,7 +317,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
             <div className="flex-1 overflow-y-auto px-16 md:px-12 py-5">
               <div className="w-full min-w-0">
                 {/* Loading State with Skeleton */}
-                {loading && (
+                {matchesShowsLoading && (
                   <div className="space-y-8 animate-fade-in">
                     <div className="flex flex-col items-center justify-center pt-8 pb-4">
                       {/* New Minimal Circular Loader (iOS Style) */}
@@ -342,7 +357,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Error State */}
-                {error && !loading && (
+                {error && !matchesShowsLoading && (
                   <InlineErrorState
                     title="Could not load company matches"
                     message={error}
@@ -352,7 +367,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Empty State */}
-                {!loading && !error && companies.length === 0 && (
+                {!matchesShowsLoading && !error && companies.length === 0 && (
                   <div className="text-center py-12">
                     <Building2 className="w-12 h-12 mx-auto mb-4 opacity-40 text-muted-foreground" />
                     <p className="text-muted-foreground">No companies found</p>
@@ -360,7 +375,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Companies Grid with OpportunityCard - prominent match reasons */}
-                {!loading && companies.length > 0 && (
+                {!matchesShowsLoading && companies.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                     {companies.map((company, index) => {
                       const companyId = company.company_id || company.id || company.name;
@@ -397,7 +412,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
                 )}
 
                 {/* Results count - Premium Badge Design */}
-                {!loading && companies.length > 0 && (
+                {!matchesShowsLoading && companies.length > 0 && (
                   <div className="mt-8 flex justify-center">
                     <div
                       className="inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 shadow-[0_10px_24px_rgba(15,23,42,0.10),inset_0_1px_0_rgba(255,255,255,0.85)] transition-all font-card border-border bg-card/95 backdrop-blur-sm"
