@@ -350,7 +350,7 @@ const DiscoverModal: React.FC<DiscoverModalProps> = ({ isOpen, onClose, onNewCha
         signal,
       });
       // TD1-7: List endpoints return {data, count}.
-      const companies = data.data || [];
+      const companies = data?.data || [];
       setCompanies(companies);
       try {
         sessionStorage.setItem(MATCHES_CACHE_KEY, JSON.stringify(companies));
