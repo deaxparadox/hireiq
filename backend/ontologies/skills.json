@@ -9,7 +9,7 @@
       "LinkedIn Skills Graph",
       "Lightcast Open Skills Taxonomy"
     ],
-    "total_skills": 1181,
+    "total_skills": 1187,
     "total_categories": 12,
     "total_subcategories": 185,
     "skill_types": [
@@ -2687,6 +2687,23 @@
               "demand_trend": "stable_high"
             }
           ]
+        },
+        "natural_language_processing": {
+          "canonical_name": "Natural Language Processing",
+          "skills": [
+            {
+              "id": "SK_NLP1",
+              "name": "NLP",
+              "type": "technical",
+              "synonyms": [
+                "Natural Language Processing",
+                "text mining",
+                "text analytics",
+                "computational linguistics"
+              ],
+              "description": "Processing and analyzing natural language data"
+            }
+          ]
         }
       }
     },
@@ -2765,6 +2782,17 @@
                 "Kubernetes Engine"
               ],
               "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK_AZ01",
+              "name": "Azure",
+              "type": "technical",
+              "synonyms": [
+                "Microsoft Azure",
+                "Azure Cloud",
+                "Azure DevOps"
+              ],
+              "description": "Microsoft cloud computing platform"
             }
           ]
         },
@@ -4698,6 +4726,17 @@
                 "Content Creation"
               ],
               "demand_trend": "high_growth"
+            },
+            {
+              "id": "SK_PS01",
+              "name": "Adobe Photoshop",
+              "type": "tool",
+              "synonyms": [
+                "Photoshop",
+                "PS",
+                "photo editing"
+              ],
+              "description": "Image editing software"
             }
           ]
         },
@@ -11996,6 +12035,22 @@
               "related_skills": []
             }
           ]
+        },
+        "agile_methodologies": {
+          "canonical_name": "Agile Methodologies",
+          "skills": [
+            {
+              "id": "SK_KB01",
+              "name": "Kanban",
+              "type": "soft",
+              "synonyms": [
+                "Kanban board",
+                "Kanban methodology",
+                "pull system"
+              ],
+              "description": "Visual workflow management methodology"
+            }
+          ]
         }
       }
     },
@@ -14596,6 +14651,47 @@
                 "org structure"
               ],
               "related_skills": []
+            }
+          ]
+        },
+        "process_improvement": {
+          "canonical_name": "Process Improvement",
+          "skills": [
+            {
+              "id": "SK_LS01",
+              "name": "Lean Six Sigma",
+              "type": "domain",
+              "synonyms": [
+                "LSS",
+                "Six Sigma",
+                "Lean",
+                "DMAIC",
+                "continuous improvement",
+                "lean manufacturing",
+                "kaizen"
+              ],
+              "description": "Process improvement methodology combining Lean and Six Sigma"
+            }
+          ]
+        },
+        "quality": {
+          "canonical_name": "Quality",
+          "skills": [
+            {
+              "id": "SK_QM01",
+              "name": "Quality Management",
+              "type": "domain",
+              "synonyms": [
+                "QMS",
+                "quality management system",
+                "total quality management",
+                "TQM",
+                "quality assurance",
+                "quality control",
+                "QA/QC",
+                "ISO 9001"
+              ],
+              "description": "Systematic quality management processes"
             }
           ]
         }
