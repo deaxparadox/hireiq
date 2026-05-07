@@ -129,10 +129,18 @@ async def _search_companies_tool(
         explicit_fields=explicit_fields,
     )
 
+    profile_for_search = {
+        "id": profile.get("id"),
+        "skills": profile.get("skills", profile.get("resume_skills", [])),
+        "languages": profile.get("languages", []),
+        "career_level": profile.get("career_level"),
+        "target_location": profile.get("target_location"),
+    }
+
     result = await execute_core_search(
         search_input=search_input,
         mode="chat",
-        user_profile=profile,
+        user_profile=profile_for_search,
         limit=10,
         thread_id=thread_id,
         exclude_ids=exclude_ids if exclude_ids else None,
@@ -209,6 +217,7 @@ async def handle_chat_message(
     tool_call = tool_calls[0]
     tool_name = tool_call["name"]
     tool_args = tool_call.get("args", {})
+    logger.info(f"TOOL CALL: {tool_name} args={tool_args}")
 
     if tool_name == "clarify":
         return {
