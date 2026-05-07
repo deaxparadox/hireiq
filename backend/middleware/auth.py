@@ -35,7 +35,9 @@ PUBLIC_ROUTES = {
     "/apiv1/ready",
     "/apiv1/livekit/health",
     "/apiv1/api/billing/webhook",
-    # SEC-7: API docs removed - disabled in production (return 404 when DEBUG=False)
+    "/apiv1/docs",
+    "/apiv1/redoc",
+    "/apiv1/openapi.json",
 }
 
 # SEC-9: Cleaned up optional-auth routes - chat now requires auth to prevent LLM abuse
