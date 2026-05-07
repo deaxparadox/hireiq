@@ -404,21 +404,21 @@ def compute_unified_score(
     fr, fr_n = _sig_freshness(best_job)
     cp, cp_n = _sig_career_priority(company, user_profile)
 
-    signals = [
-        ("skill_overlap",   _UNIFIED_WEIGHTS["skill_overlap"],   sk,  sk_n),
-        ("hiring_activity", _UNIFIED_WEIGHTS["hiring_activity"],  ha,  ha_n),
-        ("salary_match",    _UNIFIED_WEIGHTS["salary_match"],     sal, sal_n),
-        ("seniority_role",  _UNIFIED_WEIGHTS["seniority_role"],   sr,  sr_n),
-        ("freshness",       _UNIFIED_WEIGHTS["freshness"],        fr,  fr_n),
-        ("career_priority", _UNIFIED_WEIGHTS["career_priority"],  cp,  cp_n),
-    ]
-    active = [(name, w, s) for name, w, s, is_null in signals if not is_null]
+    skill_score = sk if not sk_n else 0.5
+    hiring_score = ha if not ha_n else 0.5
+    salary_score = sal if not sal_n else 0.5
+    role_score = sr if not sr_n else 0.5
+    freshness_score = fr if not fr_n else 0.5
+    career_score = cp if not cp_n else 0.5
 
-    if active:
-        total_w = sum(w for _, w, _ in active)
-        raw = sum((w / total_w) * s for _, w, s in active)
-    else:
-        raw = 0.5
+    raw = (
+        skill_score * _UNIFIED_WEIGHTS["skill_overlap"]
+        + hiring_score * _UNIFIED_WEIGHTS["hiring_activity"]
+        + salary_score * _UNIFIED_WEIGHTS["salary_match"]
+        + role_score * _UNIFIED_WEIGHTS["seniority_role"]
+        + freshness_score * _UNIFIED_WEIGHTS["freshness"]
+        + career_score * _UNIFIED_WEIGHTS["career_priority"]
+    )
 
     final = max(0, min(100, int(round(raw * 100))))
 
@@ -444,13 +444,13 @@ def compute_unified_score(
                     break
 
     return final, {
-        "skill_overlap":   sk,
-        "hiring_activity": ha,
-        "salary_match":    sal,
-        "seniority_role":  sr,
-        "freshness":       fr,
-        "career_priority": cp,
-        "null_signals":    sum(1 for _, _, _, n in signals if n),
+        "skill_overlap":   skill_score,
+        "hiring_activity": hiring_score,
+        "salary_match":    salary_score,
+        "seniority_role":  role_score,
+        "freshness":       freshness_score,
+        "career_priority": career_score,
+        "null_signals":    sum(1 for n in (sk_n, ha_n, sal_n, sr_n, fr_n, cp_n) if n),
         "raw_weighted_01": round(raw, 4),
         "deal_breaker":    False,
         "preference_penalty": preference_penalty,
@@ -875,6 +875,19 @@ async def rank_and_filter(
     # Shim: downstream consumers expect relevance_score (0-1 float)
     for c in tiered_results:
         c["relevance_score"] = (c.get("composite_score") or 0) / 100.0
+
+    # TEMP: Log top 5 companies by composite score for debugging
+    _sorted_for_log = sorted(tiered_results, key=lambda c: c.get("composite_score") or 0, reverse=True)
+    for _c in _sorted_for_log[:5]:
+        _bd = _c.get("score_breakdown") or {}
+        logger.info(
+            "[%s] SCORE: %s = %d (skill=%.2f hiring=%.2f salary=%.2f role=%.2f fresh=%.2f career=%.2f | nulls=%d raw=%.4f)",
+            thread_id, _c.get("name", "?"), _c.get("composite_score", 0),
+            _bd.get("skill_overlap", 0), _bd.get("hiring_activity", 0),
+            _bd.get("salary_match", 0), _bd.get("seniority_role", 0),
+            _bd.get("freshness", 0), _bd.get("career_priority", 0),
+            _bd.get("null_signals", 0), _bd.get("raw_weighted_01", 0),
+        )
 
     # Apply quality floor — lower threshold for industry-focused queries
     # where companies can't score high without role/skills signals.
