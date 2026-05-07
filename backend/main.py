@@ -40,6 +40,9 @@ from routes import (
     schema_routes,
     billing_routes,
     signal_routes,
+    digest_routes,
+    referral_routes,
+    salary_routes,
 )
 from routes.chat_routes import router as chat_router
 
@@ -239,6 +242,9 @@ api_v1_router.include_router(core_routes.router)
 api_v1_router.include_router(schema_routes.router)
 api_v1_router.include_router(billing_routes.router)
 api_v1_router.include_router(signal_routes.router)
+api_v1_router.include_router(digest_routes.router)
+api_v1_router.include_router(referral_routes.router)
+api_v1_router.include_router(salary_routes.router)
 
 app.include_router(api_v1_router)
 

@@ -172,14 +172,48 @@ class EmailService:
             return True, "Suppression check unavailable"
         return False, None
 
-    def _append_unsubscribe_footer(self, to_email: str, body_html: str) -> tuple[str, str]:
+    def _get_referral_code(self, user_id: str) -> Optional[str]:
+        """Look up the sender's referral code for CTA injection. Never raises."""
+        try:
+            from utils.db_auth import db_auth_manager
+            if not db_auth_manager.is_available():
+                return None
+            result = (
+                db_auth_manager.supabase.table("referral_codes")
+                .select("code")
+                .eq("user_id", user_id)
+                .limit(1)
+                .execute()
+            )
+            return result.data[0]["code"] if result.data else None
+        except Exception:
+            return None
+
+    def _append_unsubscribe_footer(
+        self, to_email: str, body_html: str, referral_code: Optional[str] = None
+    ) -> tuple[str, str]:
         """
         Add legal unsubscribe footer and RFC-compliant List-Unsubscribe header value.
+        Optionally appends a branded Trajectry CTA with the sender's referral link.
         """
         token = generate_unsubscribe_token(to_email)
         unsubscribe_url = f"{settings.backend_url.rstrip('/')}/apiv1/api/unsubscribe?token={token}"
+
+        referral_cta = ""
+        if referral_code:
+            click_url = (
+                f"{settings.backend_url.rstrip('/')}/apiv1/api/referral/click"
+                f"?code={referral_code}"
+            )
+            referral_cta = (
+                f'<p style="font-size:12px;color:#6b7280;margin-bottom:4px;">'
+                f'Sent via <a href="{click_url}" style="color:#2589C9;">Trajectry</a>'
+                f' — AI-powered job search.</p>'
+            )
+
         footer = (
             '<hr style="margin-top:24px;margin-bottom:12px;border:0;border-top:1px solid #e5e7eb;" />'
+            f'{referral_cta}'
             f'<p style="font-size:12px;color:#6b7280;">If you prefer not to receive future outreach, '
             f'<a href="{unsubscribe_url}">unsubscribe here</a>.</p>'
         )
@@ -282,7 +316,10 @@ class EmailService:
 
         # From address (platform sends on behalf of user)
         from_email = f"{user_name} <noreply@{self.from_domain}>"
-        body_with_footer, list_unsubscribe_header = self._append_unsubscribe_footer(to_email, body_html)
+        referral_code = self._get_referral_code(user_id)
+        body_with_footer, list_unsubscribe_header = self._append_unsubscribe_footer(
+            to_email, body_html, referral_code=referral_code
+        )
 
         try:
             # Send via Resend

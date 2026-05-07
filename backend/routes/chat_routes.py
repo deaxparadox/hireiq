@@ -2,6 +2,7 @@
 """
 Chat endpoint — invokes simplified LangGraph for state persistence.
 """
+import asyncio
 import logging
 import uuid
 from typing import Optional
@@ -10,7 +11,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 
 from middleware.auth import require_auth, AuthenticatedUser
-from utils.db_auth import get_user_profile
+from utils.db_auth import get_user_profile, log_user_interaction
 from graph.workflow.graph import get_enhanced_workflow
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,20 @@ async def chat(
         {"role": "assistant", "content": result_state.get("response", "")},
     ]
     await workflow.aupdate_state(config, {"messages": new_history})
+
+    turn_number = len(history) // 2 + 1
+    companies_returned = len((result_state.get("panel_data") or {}).get("companies") or [])
+    asyncio.create_task(log_user_interaction(
+        thread_id,
+        user_id,
+        {
+            "interaction_type": "chat_turn",
+            "turn_number": turn_number,
+            "user_message": body.message,
+            "bot_response": result_state.get("response", ""),
+            "companies_returned": companies_returned,
+        },
+    ))
 
     return {
         "message": result_state.get("response", ""),

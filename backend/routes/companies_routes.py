@@ -12,6 +12,7 @@ Contains 7 endpoints:
 - POST /api/companies/{company_name}/jobs - Get jobs for a company
 """
 
+import asyncio
 import json
 import logging
 from datetime import datetime
@@ -33,6 +34,27 @@ logger = logging.getLogger(__name__)
 
 # Initialize router
 router = APIRouter(tags=["companies"])
+
+
+async def _log_activity(
+    user_id: str,
+    activity_type: str,
+    company_id: Optional[str] = None,
+    metadata: Optional[Dict[str, Any]] = None,
+) -> None:
+    """Fire-and-forget insert into activities table. Never raises."""
+    try:
+        from utils.db_auth import db_auth_manager
+        if not db_auth_manager.is_available():
+            return
+        db_auth_manager.supabase.table("activities").insert({
+            "user_id": user_id,
+            "activity_type": activity_type,
+            "company_id": company_id,
+            "metadata": metadata or {},
+        }).execute()
+    except Exception:
+        pass
 
 # CA.11.5: Use shared singleton so browse/matches endpoints see the same
 # cached enrichment data as anywhere else in the process.
@@ -232,6 +254,12 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         if result.data:
             logger.info(f"✅ Company saved successfully: {company_name}")
+            asyncio.create_task(_log_activity(
+                user_id,
+                "company_saved",
+                company_id=str(request.company_id) if request.company_id else None,
+                metadata={"company_name": company_name, "status": request.status, "source": request.source},
+            ))
             return {
                 "success": True,
                 "message": f"Saved {company_name} to your list",
@@ -242,7 +270,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
             }
         else:
             raise HTTPException(status_code=500, detail="Failed to save company")
-            
+
     except HTTPException:
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
@@ -809,6 +837,11 @@ async def update_company_status(company_id: str, request: Request):
         
         if result.data:
             logger.info(f"✅ Company status updated successfully")
+            asyncio.create_task(_log_activity(
+                user_id,
+                "company_status_changed",
+                metadata={"saved_company_id": company_id, "new_status": new_status},
+            ))
             return {
                 "success": True,
                 "message": f"Status updated to {new_status}",
@@ -818,7 +851,7 @@ async def update_company_status(company_id: str, request: Request):
         else:
             logger.error(f"❌ Company not found or access denied")
             raise HTTPException(status_code=404, detail="Company not found or access denied")
-            
+
     except HTTPException:
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
@@ -912,6 +945,12 @@ async def delete_saved_company(request: Request):
         
         if result.data:
             logger.info(f"✅ Company deleted successfully: {company_name}")
+            asyncio.create_task(_log_activity(
+                user_id,
+                "company_removed",
+                company_id=existing_result.data[0].get("company_id"),
+                metadata={"company_name": company_name},
+            ))
             return {
                 "success": True,
                 "message": f"Removed {company_name} from saved companies",
@@ -921,7 +960,7 @@ async def delete_saved_company(request: Request):
         else:
             logger.error(f"❌ Failed to delete company")
             raise HTTPException(status_code=500, detail="Failed to delete company")
-            
+
     except HTTPException:
         raise
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
