@@ -156,7 +156,9 @@ def _sig_skill_overlap(
 
     if best_job:
         raw_job_skills = {str(s).lower() for s in (best_job.get("extracted_skills") or best_job.get("tags") or [])}
-        expanded_job = _expand_skill_terms(raw_job_skills) if raw_job_skills else raw_job_skills
+        if not raw_job_skills:
+            return 0.5, True
+        expanded_job = _expand_skill_terms(raw_job_skills)
     else:
         blob = " ".join([
             str(company.get("description") or ""),
@@ -324,8 +326,8 @@ def _sig_freshness(best_job: Optional[Dict]) -> Tuple[float, bool]:
 def _sig_career_priority(company: Dict, user_profile: Dict) -> Tuple[float, bool]:
     """Map user's company-type preference to company size + age signal."""
     pref = (
-        user_profile.get("target_company_type") or
-        user_profile.get("company_type_preference") or ""
+        user_profile.get("career_priority") or
+        user_profile.get("target_company_type") or ""
     ).lower()
     employees = company.get("employees_min") or 0
     try:

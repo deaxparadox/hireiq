@@ -36,9 +36,10 @@ COMPANY_TYPE_MISMATCH_SCORE = 0.1
 
 # ── Quality Floor ────────────────────────────────────────────────────
 # Minimum composite score (0-100) for a company to appear in results.
-# Default 55 (0.55 on 0-1 scale) to enforce quality. Override via env var.
+# Default 40 — with neutral null signals (0.5), a score of 40+ means
+# at least some real signal matches above neutral baseline.
 import os
-MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "55"))
+MIN_SCORE_THRESHOLD = int(os.getenv("MIN_SCORE_THRESHOLD", "40"))
 
 # ── Skills Scoring Bands ──────────────────────────────────────────
 # Number of overlapping skills → score
