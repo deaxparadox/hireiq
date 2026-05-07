@@ -270,8 +270,11 @@ class TrackingSummary(BaseModel):
 
     # Activity breakdown
     activities_this_week: int = Field(default=0, description="Activities in last 7 days")
-    emails_sent: int = Field(default=0, description="Total emails sent (Phase 2)")
+    emails_sent: int = Field(default=0, description="Total emails sent")
     applications_submitted: int = Field(default=0, description="Total applications")
+    companies_contacted: int = Field(default=0, description="Companies with 'contacted' status")
+    emails_opened: int = Field(default=0, description="Total emails opened by recipients")
+    email_open_rate: Optional[float] = Field(None, description="Email open rate (0.0–1.0), None when no emails sent")
 
     class Config:
         extra = "allow"
