@@ -522,6 +522,8 @@ class TailoredResumeService:
             else "None extracted — use role titles and skills only."
         )
 
+        persona_pitch = self._persona_pitch(profile)
+
         prompt = f"""Write a 2-3 sentence professional resume summary for the candidate below.
 
 Good example:
@@ -540,6 +542,7 @@ Candidate:
 - Current role: {profile.get('current_role') or ''}
 - Experience: {', '.join(top_roles)}
 - Top skills: {', '.join(highlighted_skills[:6])}
+- Persona pitch (use as tone/framing reference, do not copy verbatim): {persona_pitch or '(not available)'}
 - Achievements:
 {achievements_text}
 """
