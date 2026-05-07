@@ -53,7 +53,6 @@ Usage:
             print(f"Search: {search['label']} - {search['url']}")
 """
 
-import warnings
 
 # Protocol types (new architecture)
 from .provider_protocol import (
@@ -118,47 +117,6 @@ from .job_signals import (
 )
 
 
-# =============================================================================
-# BACKWARDS COMPATIBILITY - Deprecated aliases
-# =============================================================================
-# These are kept for backwards compatibility during migration.
-# Use the new names in new code.
-
-def get_apollo_client() -> ApolloProvider:
-    """
-    Deprecated: Use get_apollo_provider() instead.
-
-    Returns an ApolloProvider instance for backwards compatibility.
-    """
-    warnings.warn(
-        "get_apollo_client() is deprecated, use get_apollo_provider()",
-        DeprecationWarning,
-        stacklevel=2
-    )
-    return get_apollo_provider()
-
-
-def get_prospeo_client() -> ProspeoProvider:
-    """
-    Deprecated: Use get_prospeo_provider() instead.
-
-    Returns a ProspeoProvider instance for backwards compatibility.
-    """
-    warnings.warn(
-        "get_prospeo_client() is deprecated, use get_prospeo_provider()",
-        DeprecationWarning,
-        stacklevel=2
-    )
-    return get_prospeo_provider()
-
-
-# Type aliases for gradual migration
-ApolloClient = ApolloProvider
-ProspeoClient = ProspeoProvider
-ApolloContact = ProviderContact
-ProspeoContact = ProviderContact
-
-
 __all__ = [
     # Protocol types
     "ContactProvider",
@@ -201,11 +159,4 @@ __all__ = [
     "get_job_signal_telemetry",
     "reset_job_signal_telemetry",
     "VALID_ROLE_DOMAINS",
-    # Legacy aliases (deprecated)
-    "get_apollo_client",
-    "get_prospeo_client",
-    "ApolloClient",
-    "ProspeoClient",
-    "ApolloContact",
-    "ProspeoContact",
 ]

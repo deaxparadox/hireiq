@@ -5,6 +5,8 @@ Runs after the voice session ends to generate persona artifacts that are
 useful for the matches experience without blocking the realtime flow.
 """
 
+import hashlib
+import json
 import logging
 from typing import Any, Dict, Optional
 
@@ -12,6 +14,23 @@ import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
+
+# Must stay in sync with portfolio_routes._PROFILE_HASH_FIELDS so the portfolio
+# page recognises the L2 cache entry written here without regenerating.
+_PROFILE_HASH_FIELDS = (
+    "current_role", "target_role", "target_industry", "target_company_type",
+    "target_location", "resume_education", "resume_work_experience",
+    "resume_skills", "quantified_achievements", "professional_summary",
+    "career_priority", "deal_breakers", "remote_preference",
+    "years_experience", "experience_level", "working_language_pref",
+    "min_salary_fulltime", "target_salary",
+)
+
+
+def _profile_hash(profile: Dict[str, Any]) -> str:
+    relevant = {k: profile.get(k) for k in _PROFILE_HASH_FIELDS if profile.get(k) is not None}
+    blob = json.dumps(relevant, sort_keys=True, default=str).encode()
+    return hashlib.sha256(blob).hexdigest()[:16]
 
 
 def _has_value(value: Any) -> bool:
@@ -46,15 +65,18 @@ async def _generate_persona_summary(profile: Dict[str, Any], user_id: str):
     )
 
 
-async def _persist_persona_summary(user_id: str, persona_payload: Dict[str, Any]) -> None:
+async def _persist_persona_summary(
+    user_id: str, persona_payload: Dict[str, Any], profile_hash: Optional[str] = None
+) -> None:
     from utils.db_auth import get_shared_supabase_service_role
 
     client, err = get_shared_supabase_service_role()
     if not client:
         raise RuntimeError(f"service-role supabase unavailable: {err}")
 
+    payload = {**persona_payload, "_profile_hash": profile_hash} if profile_hash else persona_payload
     client.table("user_profiles").update(
-        {"persona_summary_json": persona_payload}
+        {"persona_summary_json": payload}
     ).eq("user_id", user_id).execute()
 
 
@@ -158,10 +180,12 @@ async def run_post_voice_tasks(user_id: str) -> None:
             )
             return
 
+        p_hash = _profile_hash(profile)
+
         try:
             persona = await _generate_persona_summary(profile, user_id)
-            await _persist_persona_summary(user_id, _model_to_dict(persona))
-            logger.info("POST_VOICE_TASKS: persona persisted for user=%s", user_id[:8])
+            await _persist_persona_summary(user_id, _model_to_dict(persona), profile_hash=p_hash)
+            logger.info("POST_VOICE_TASKS: persona persisted for user=%s (hash=%s)", user_id[:8], p_hash)
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.warning("POST_VOICE_TASKS: persona generation failed for user=%s: %s", user_id[:8], e)
 

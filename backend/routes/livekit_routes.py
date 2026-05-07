@@ -8,7 +8,7 @@ Tokens are restricted to minimum grants and expire in 15 minutes.
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Optional
-from fastapi import APIRouter, HTTPException, Depends, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Depends, Request
 from pydantic import BaseModel, Field, validator
 from livekit import api
 
@@ -156,6 +156,24 @@ async def create_token(
             status_code=500,
             detail="Failed to generate token. Please try again later."
         )
+
+
+@router.post("/post-tasks", status_code=202)
+async def trigger_post_voice_tasks(
+    background_tasks: BackgroundTasks,
+    current_user=Depends(require_auth),
+):
+    """
+    Trigger post-voice background tasks (persona summary + LMR industry expansion)
+    for the authenticated user. Runs asynchronously — returns 202 immediately.
+
+    Call this from the frontend after the voice session ends.
+    """
+    from agents.post_voice_tasks import run_post_voice_tasks
+    user_id = current_user.id
+    background_tasks.add_task(run_post_voice_tasks, user_id)
+    logger.info("post-voice tasks enqueued user_id=%s", (user_id[:8] + "...") if user_id else "?")
+    return {"status": "accepted"}
 
 
 @router.get("/health")

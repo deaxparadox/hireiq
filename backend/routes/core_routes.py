@@ -18,8 +18,7 @@ from postgrest.exceptions import APIError as PostgrestAPIError
 
 logger = logging.getLogger(__name__)
 
-# API version for responses (import from main to avoid drift, or define here as single source)
-API_VERSION = "6.1.0"
+from config.version import APP_VERSION as API_VERSION
 
 router = APIRouter(tags=["core"])
 

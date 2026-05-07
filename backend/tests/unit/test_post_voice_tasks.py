@@ -37,7 +37,7 @@ async def test_run_post_voice_tasks_generates_persona_and_lmr(monkeypatch):
 
         return _FakePersona()
 
-    async def fake_persist_persona(user_id: str, persona_payload):
+    async def fake_persist_persona(user_id: str, persona_payload, profile_hash=None):
         calls["persist"].append((user_id, persona_payload))
 
     async def fake_generate_lmr(user_id: str, profile):
