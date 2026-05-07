@@ -34,7 +34,7 @@ function KanbanPanel({
       {action ? (
         <div className="flex shrink-0 justify-end pb-1.5">{action}</div>
       ) : null}
-      <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto py-0">{children}</div>
+      <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto py-0 ">{children}</div>
     </div>
   );
 }
@@ -122,9 +122,9 @@ export default function SavedCompaniesKanban({ isOpen, onClose, embedInPage }: S
                         variant="ghost"
                         onClick={state.openClearAllConfirm}
                         className="text-[10px] font-medium hover:opacity-80 hover:bg-transparent h-auto p-0 text-landing-text-muted"
-                        title="Remove all"
+                        title="Clear"
                       >
-                        Clear all
+                        Clear
                       </Button>
                     ) : null
                   }

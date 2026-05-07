@@ -115,12 +115,14 @@ Best regards`;
           {/* ALWAYS show context header and contacts when a company is selected */}
           {currentContext?.company && (
             <>
-              {/* Context Header - minimal */}
               <div className="rounded-lg px-3">
-                <div className="text-2xl font-semibold text-foreground font-bold">
-                  <span>{currentContext.job?.title || 'General'}</span>
-                  <span className="mx-2 text-primary">in</span>
-                  <span>{currentContext.company.company_data.name}</span>
+                <div className="text-2xl font-semibold text-foreground font-serif leading-tight ![font-family:var(--font-playfair)]">
+                  <span>Connect for </span>
+                  <span className="capitalize text-primary">
+                    {currentContext.job?.title || 'general'}
+                  </span>
+                  <span className="text-foreground"> in </span>
+                  <span className="text-primary">{currentContext.company.company_data.name}</span>
                 </div>
               </div>
 
