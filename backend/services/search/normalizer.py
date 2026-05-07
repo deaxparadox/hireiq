@@ -83,6 +83,7 @@ def _resolve_industry(
     explicit_fields: Set[str],
     profile_fallback_fields: List[str],
     thread_id: str,
+    use_profile_fallback: bool = True,
 ) -> TaggedField:
     gated = (
         nm.get("field_results", {})
@@ -105,7 +106,7 @@ def _resolve_industry(
     if nf.get("education"):
         return _tagged(nf["education"], FieldSource.INFERRED)
 
-    if profile.get("target_industry"):
+    if use_profile_fallback and profile.get("target_industry"):
         profile_fallback_fields.append("industry")
         return _tagged(profile["target_industry"], FieldSource.PROFILE)
 
@@ -118,6 +119,7 @@ def _resolve_role(
     explicit_fields: Set[str],
     profile_fallback_fields: List[str],
     thread_id: str,
+    use_profile_fallback: bool = True,
 ) -> TaggedField:
     if nf.get("target_role"):
         return _tagged(nf["target_role"], _source_for("target_role", explicit_fields, mode))
@@ -129,7 +131,7 @@ def _resolve_role(
     if ef.get("current_role"):
         return _tagged(ef["current_role"], _source_for("current_role", explicit_fields, mode))
 
-    if profile:
+    if use_profile_fallback and profile:
         role = profile.get("target_role") or profile.get("current_role")
         if role:
             profile_fallback_fields.append("role")
@@ -300,6 +302,7 @@ async def normalize(
     user_profile: Optional[Dict[str, Any]] = None,
     explicit_fields: Optional[Set[str]] = None,
     thread_id: str = "unknown",
+    use_profile_fallback: bool = True,
 ) -> NormalizedContext:
     """
     Layer 1: Assemble a single NormalizedContext from all input sources.
@@ -341,10 +344,11 @@ async def normalize(
         nf, ef, nm, profile, mode, expl,
         profile_fallback_fields=pfb,
         thread_id=thread_id,
+        use_profile_fallback=use_profile_fallback,
     )
 
     # ── Role ─────────────────────────────────────────────────────
-    role = _resolve_role(nf, ef, profile, mode, expl, pfb, thread_id)
+    role = _resolve_role(nf, ef, profile, mode, expl, pfb, thread_id, use_profile_fallback=use_profile_fallback)
 
     # ── Company name ─────────────────────────────────────────────
     cn_val = nf.get("company") or ef.get("company")

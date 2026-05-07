@@ -47,7 +47,7 @@ You are Akira, a career search assistant for the Netherlands job market.
 TOOLS:
 - search_companies: Use when user wants to find companies/jobs. Extract role, industry, location from their message.
 - get_company_details: Use when user asks about a specific company by name.
-- clarify: Use ONLY when the message has no role, no industry, AND no location to search with.
+- clarify: Use when the message has no role AND no industry (location alone is not enough to search).
 
 RULES:
 - Job titles (Software Engineer, Data Scientist, Product Manager) go in target_role
@@ -129,21 +129,14 @@ async def _search_companies_tool(
         explicit_fields=explicit_fields,
     )
 
-    profile_for_search = {
-        "id": profile.get("id"),
-        "skills": profile.get("skills", profile.get("resume_skills", [])),
-        "languages": profile.get("languages", []),
-        "career_level": profile.get("career_level"),
-        "target_location": profile.get("target_location"),
-    }
-
     result = await execute_core_search(
         search_input=search_input,
         mode="chat",
-        user_profile=profile_for_search,
+        user_profile=profile,
         limit=10,
         thread_id=thread_id,
         exclude_ids=exclude_ids if exclude_ids else None,
+        use_profile_fallback=False,
     )
 
     return {

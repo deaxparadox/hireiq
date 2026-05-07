@@ -334,6 +334,7 @@ async def _path_b_industry_ilike(
             if len(syn.strip()) >= 4:
                 _add(syn)
 
+    logger.info(f"PATH B TERMS ({len(terms)}): {terms}")
     if not terms:
         return []
 
@@ -376,6 +377,7 @@ async def _path_b_industry_ilike(
                 except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as e:
                     logger.warning("[%s] Path B job check failed (keeping all): %s", thread_id, e)
 
+        logger.info(f"PATH B RESULT: {len(companies)} companies")
         logger.info("[%s] Path B: %d companies (%d ilike terms: %s)", thread_id, len(companies), len(terms), terms[:5])
         return companies
 
