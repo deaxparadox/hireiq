@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { AlertTriangle, Trash2, FileText, Bookmark } from 'lucide-react';
+import { AlertTriangle, Trash2, Bookmark } from 'lucide-react';
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -12,7 +12,6 @@ interface BreadcrumbsMenuProps {
   onReport: () => void;
   onDelete: () => void;
   isUser: boolean;
-  onSources?: () => void;
   onBookmark?: () => void;
 }
 
@@ -20,7 +19,6 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
   onReport,
   onDelete,
   isUser,
-  onSources,
   onBookmark,
 }) => {
   return (
@@ -29,13 +27,6 @@ const BreadcrumbsMenu: React.FC<BreadcrumbsMenuProps> = ({
         <DropdownMenuItem onClick={onBookmark} className="cursor-pointer">
           <Bookmark className="text-muted-foreground" />
           Bookmark
-        </DropdownMenuItem>
-      )}
-
-      {!isUser && onSources && (
-        <DropdownMenuItem onClick={onSources} className="cursor-pointer">
-          <FileText className="text-muted-foreground" />
-          Sources
         </DropdownMenuItem>
       )}
 

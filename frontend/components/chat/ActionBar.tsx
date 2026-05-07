@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Share2, Download, RefreshCw, Check, Loader2 } from 'lucide-react';
+import { Share2, Download, Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '../ui/Toast';
 import { debugError } from '../../lib/debugLog';
@@ -16,7 +16,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
   const toast = useToast();
   const [shareState, setShareState] = useState<'idle' | 'success'>('idle');
   const [exportState, setExportState] = useState<'idle' | 'loading' | 'success'>('idle');
-  const [rewriteState, setRewriteState] = useState<'idle' | 'loading'>('idle');
 
   const handleShare = async () => {
     try {
@@ -75,17 +74,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
     } catch (error) {
       debugError('Export failed:', error);
       toast.error('Export failed', 'Please try again.');
-    }
-  };
-
-  const handleRewrite = async () => {
-    try {
-      // TODO: Implement actual rewrite API call
-      // const response = await fetch('/api/chat/rewrite', { ... });
-      toast.info('Coming soon', 'Rewrite functionality coming soon!');
-    } catch (error) {
-      debugError('Rewrite failed:', error);
-      toast.error('Rewrite failed', 'Please try again.');
     }
   };
 
@@ -156,19 +144,6 @@ const ActionBar: React.FC<ActionBarProps> = ({ messageId, messageContent, isUser
         ariaLabel="Export message"
       />
 
-      {!isUser && (
-        <ActionButton
-          onClick={async () => {
-            setRewriteState('loading');
-            await handleRewrite();
-            setRewriteState('idle');
-          }}
-          icon={RefreshCw}
-          label="Rewrite"
-          state={rewriteState}
-          ariaLabel="Rewrite message"
-        />
-      )}
     </div>
   );
 };
