@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import ActionBar from './ActionBar';
 import MessageActions from './MessageActions';
-import OpportunityCard from '../opportunities/OpportunityCard';
+import FilteredCompanyList from '../opportunities/FilteredCompanyList';
 import type { Company, Message } from '../../types';
 
 interface MessageBubbleProps {
@@ -21,8 +21,6 @@ interface MessageBubbleProps {
   onSendMessage?: (message: string) => void;
   userInitial?: string;
 }
-
-const INITIAL_COMPANY_DISPLAY = 10;
 
 const MessageBubble: React.FC<MessageBubbleProps> = ({
   message,
@@ -39,7 +37,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState(message.content);
   const [copied, setCopied] = useState(false);
-  const [showAllCompanies, setShowAllCompanies] = useState(false);
   const bubbleShellClass = 'rounded-3xl border border-border/70 bg-card px-4 py-3.5 shadow-sm';
 
   // Parse text and make quoted suggestions clickable
@@ -211,36 +208,14 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
                       {renderClickableContent(mainContent)}
                     </div>
 
-                    {message.panel_data && message.panel_data.companies && message.panel_data.companies.length > 0 && (() => {
-                      const allCompanies = message.panel_data.companies;
-                      const visibleCompanies = showAllCompanies
-                        ? allCompanies
-                        : allCompanies.slice(0, INITIAL_COMPANY_DISPLAY);
-                      const hiddenCount = allCompanies.length - visibleCompanies.length;
-                      return (
-                        <div className="space-y-3">
-                          {visibleCompanies.map((company, idx) => (
-                            <OpportunityCard
-                              key={company.id || `${company.name}-${idx}`}
-                              opportunity={company}
-                              onSave={onSaveCompany}
-                              isSaved={savedCompanyIds.includes(company.id || company.name)}
-                              showGraphEnrich={message.panel_data?.features?.show_graph_enrich}
-                              showMatchReasonsProminent
-                              compact
-                            />
-                          ))}
-                          {hiddenCount > 0 && (
-                            <button
-                              onClick={() => setShowAllCompanies(true)}
-                              className="w-full py-2 text-sm text-muted-foreground hover:text-foreground border border-border/50 rounded-xl transition-colors"
-                            >
-                              Show {hiddenCount} more {hiddenCount === 1 ? 'company' : 'companies'}
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })()}
+                    {message.panel_data?.companies && message.panel_data.companies.length > 0 && (
+                      <FilteredCompanyList
+                        companies={message.panel_data.companies}
+                        onSave={onSaveCompany}
+                        savedCompanyIds={savedCompanyIds}
+                        showGraphEnrich={message.panel_data?.features?.show_graph_enrich}
+                      />
+                    )}
 
                     {hasNextSteps && (
                       <div className="border-t border-border-light pt-3 text-[14px] leading-7 whitespace-pre-wrap break-words text-landing-text">
