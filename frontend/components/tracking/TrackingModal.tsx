@@ -293,7 +293,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
               />
             </div>
           </div>
-        ) : loading ? (
+        ) : loading || !summary ? (
           <TrackingOverviewSkeleton />
         ) : error ? (
           <div className="flex items-center justify-center h-64">
