@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { getLiveKitToken } from '../lib/livekitApi';
+import { getLiveKitToken, triggerPostVoiceTasks } from '../lib/livekitApi';
 import { useAuth } from './useAuth';
 import { debugLog, debugError } from '../lib/debugLog';
 
@@ -106,6 +106,7 @@ export const useLiveKit = (): UseLiveKitReturn => {
           setIsConnected(false);
           setRoom(null);
           activeRoomRef.current = null;
+          void triggerPostVoiceTasks(); // enqueue LMR + persona update in background
         });
 
         newRoom.on(RoomEvent.Reconnecting, () => {

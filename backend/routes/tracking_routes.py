@@ -759,6 +759,15 @@ async def get_tracking_summary(request: Request):
         applications_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "applied").execute()
         applications_submitted = len(applications_result.data) if applications_result.data else 0
 
+        # Get email sent / opened counts (from activities — source of truth for user-initiated emails)
+        email_sent_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "email_sent").execute()
+        emails_sent_count = len(email_sent_result.data) if email_sent_result.data else 0
+
+        email_opened_result = db_auth_manager.supabase.table("activities").select("id").eq("user_id", user_id).eq("activity_type", "email_opened").execute()
+        emails_opened_count = len(email_opened_result.data) if email_opened_result.data else 0
+
+        email_open_rate = (emails_opened_count / emails_sent_count) if emails_sent_count > 0 else None
+
         # Get pending reminders
         reminders_result = db_auth_manager.supabase.table("reminders").select("*").eq("user_id", user_id).in_("status", ["pending", "snoozed"]).order("due_at", desc=False).limit(5).execute()
         upcoming_reminders = [format_reminder_for_response(r) for r in (reminders_result.data or [])]
@@ -780,8 +789,11 @@ async def get_tracking_summary(request: Request):
             overdue_reminders=overdue_count,
             upcoming_reminders=upcoming_reminders,
             activities_this_week=activities_this_week,
-            emails_sent=0,  # Phase 2
+            emails_sent=emails_sent_count,
             applications_submitted=applications_submitted,
+            companies_contacted=companies_by_status.get("contacted", 0),
+            emails_opened=emails_opened_count,
+            email_open_rate=email_open_rate,
         )
 
     except HTTPException:

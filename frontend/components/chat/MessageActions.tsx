@@ -106,102 +106,6 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
     }
   };
 
-  const handleSources = async () => {
-    try {
-      // TODO: Implement sources API endpoint when ready
-      // For now, show improved placeholder
-      const sourcesWindow = window.open('', '_blank', 'width=700,height=500,scrollbars=yes,noopener');
-      if (sourcesWindow) {
-        const safeId = String(messageId).replace(/[^0-9a-zA-Z_-]/g, '');
-        sourcesWindow.document.write(`
-          <html>
-            <head>
-              <title>Sources for Response #${safeId}</title>
-              <style>
-                body { 
-                  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
-                  padding: 20px; 
-                  line-height: 1.6;
-                  background: var(--color-background);
-                  color: var(--color-text-primary);
-                }
-                .header {
-                  border-bottom: 1px solid var(--color-border);
-                  padding-bottom: 16px;
-                  margin-bottom: 24px;
-                  color: var(--color-text-primary);
-                }
-                .source { 
-                  margin-bottom: 16px; 
-                  padding: 16px; 
-                  border-left: 4px solid var(--color-text-primary);
-                  background: var(--color-surface-hover);
-                  border-radius: 0 8px 8px 0;
-                }
-                .source-title { 
-                  font-weight: 600;
-                  margin-bottom: 8px;
-                  color: var(--color-text-primary);
-                }
-                .source-url {
-                  color: var(--color-text-primary);
-                  text-decoration: none; 
-                }
-                .placeholder { 
-                  color: var(--color-text-muted);
-                  font-style: italic;
-                  background: var(--color-warning-light);
-                  padding: 16px;
-                  border-radius: 8px;
-                  border: 1px solid var(--color-warning);
-                }
-                .coming-soon {
-                  background: var(--color-surface-hover);
-                  border: 1px solid var(--color-border);
-                  color: var(--color-text-primary);
-                  padding: 12px;
-                  border-radius: 8px;
-                  margin-top: 16px;
-                  text-align: center;
-                  font-weight: 500;
-                }
-              </style>
-            </head>
-            <body>
-              <div class="header">
-                <h1>Sources & References</h1>
-                <p>Message ID: ${safeId}</p>
-              </div>
-              
-              <div class="placeholder">
-                <h2>⚠️ Feature in Development</h2>
-                <p>The sources feature is being developed and will include:</p>
-                <ul>
-                  <li><strong>Company Database</strong> - References to our company data sources</li>
-                  <li><strong>Industry Reports</strong> - Links to relevant industry analysis</li>
-                  <li><strong>Career Resources</strong> - References to career guidance materials</li>
-                  <li><strong>Statistical Data</strong> - Sources for salary and market data</li>
-                  <li><strong>Academic Sources</strong> - Research papers and studies</li>
-                </ul>
-              </div>
-              
-              <div class="coming-soon">
-                🚀 Coming Soon: Full source attribution and transparency
-              </div>
-            </body>
-          </html>
-        `);
-      } else {
-        toast.warning('Popup blocked', 'Please allow popups to view sources.');
-      }
-      
-    } catch (error) {
-      debugError('Failed to fetch sources:', error);
-      toast.error('Sources failed', 'Please try again.');
-    }
-    
-  };
-
   const handleBookmark = async () => {
     try {
       await createBookmark(messageId, messageContent, sessionId, 'bot', {
@@ -300,7 +204,6 @@ const MessageActions: React.FC<MessageActionsProps> = ({ messageId, messageConte
         <BreadcrumbsMenu
           onReport={handleReport}
           onDelete={handleDelete}
-          onSources={handleSources}
           onBookmark={handleBookmark}
           isUser={isUser}
         />

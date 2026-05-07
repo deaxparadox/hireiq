@@ -29,7 +29,9 @@ import {
   SendHorizontal,
   Zap,
   CalendarClock,
-  Orbit
+  Orbit,
+  MailOpen,
+  PhoneCall,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '../../hooks/useAuth';
@@ -63,6 +65,9 @@ interface TrackingSummary {
   activities_this_week: number;
   emails_sent: number;
   applications_submitted: number;
+  companies_contacted: number;
+  emails_opened: number;
+  email_open_rate: number | null;
 }
 
 interface Activity {
@@ -310,7 +315,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
             {activeTab === 'overview' && summary && (
               <div className="space-y-6">
                 {/* KPI Row */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                   <div className={`p-4 sm:p-5 ${trackingCardClass}`}>
                     <div className="relative flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -380,16 +385,55 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       </div>
                     </div>
                   </div>
+
+                  <div className={`p-4 sm:p-5 ${trackingCardClass}`}>
+                    <div className="relative flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card">
+                          Contacted
+                        </p>
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
+                          {summary.companies_contacted}
+                        </p>
+                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">Companies</p>
+                      </div>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-muted/40 text-foreground">
+                        <PhoneCall className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className={`p-4 sm:p-5 ${trackingCardClass}`}>
+                    <div className="relative flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="text-[12px] font-semibold tracking-[0.14em] uppercase text-muted-foreground font-card">
+                          Email opens
+                        </p>
+                        <p className="mt-2 text-[28px] font-semibold leading-none text-foreground font-card">
+                          {summary.email_open_rate != null
+                            ? `${Math.round(summary.email_open_rate * 100)}%`
+                            : '—'}
+                        </p>
+                        <p className="mt-2 text-[12px] font-medium text-secondary-foreground">
+                          {summary.emails_sent > 0 ? `${summary.emails_opened} of ${summary.emails_sent} sent` : 'No emails yet'}
+                        </p>
+                      </div>
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm bg-muted/40 text-foreground">
+                        <MailOpen className="w-4 h-4 text-black" aria-hidden strokeWidth={1.5} />
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Pipeline status */}
                 {Object.keys(summary.companies_by_status).length > 0 && (
                   <div className={`overflow-hidden p-5 ${trackingCardClass}`}>
                     {(() => {
-                      const order = ['interested', 'applied', 'interviewing', 'offer', 'rejected'] as const;
+                      const order = ['interested', 'contacted', 'applied', 'interviewing', 'offer', 'rejected'] as const;
                       const total = Object.values(summary.companies_by_status).reduce((a, b) => a + b, 0);
                       const steps = order.map((k) => [k, Number(summary.companies_by_status[k] ?? 0)] as const);
                       const colorFor = (status: (typeof order)[number]) => (
+                        status === 'contacted' ? 'var(--color-accent-light)' :
                         status === 'applied' ? 'var(--color-accent)' :
                         status === 'interviewing' ? 'var(--color-warning)' :
                         status === 'offer' ? 'var(--color-success)' :
@@ -398,6 +442,7 @@ const TrackingModal: React.FC<TrackingModalProps> = ({ isOpen, onClose, onNaviga
                       );
                       const labelFor = (status: (typeof order)[number]) => (
                         status === 'interested' ? 'Interested' :
+                        status === 'contacted' ? 'Contacted' :
                         status === 'applied' ? 'Applied' :
                         status === 'interviewing' ? 'Interviewing' :
                         status === 'offer' ? 'Offer' :

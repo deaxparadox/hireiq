@@ -31,6 +31,7 @@ import { useResumeUpload } from '@/hooks/useResumeUpload';
 import { getAuthHeaders } from '@/lib/authHeaders';
 import { API_URL } from '@/lib/config';
 import type { ProfileFieldValue } from '@/types';
+import { ConfirmModal } from '../custom-ui/ConfirmModal';
 
 // Types for resume data structures
 interface Education {
@@ -99,6 +100,18 @@ function countParsedResumeFields(parsed: Record<string, unknown>): number {
 
 const MAX_RESUME_HISTORY = 5;
 const RESUME_HISTORY_STORAGE_KEY = 'trajectry_resume_history_v1';
+const RESUME_UPLOAD_STEPS = ['Uploading…', 'Processing…', 'Finalizing…'] as const;
+
+function DotsWave({ className = '' }: { className?: string }) {
+  const dotClass = 'h-1.5 w-1.5 rounded-full bg-primary';
+  return (
+    <span className={`inline-flex items-center gap-1 ${className}`} aria-hidden>
+      <span className={`${dotClass} animate-bounce`} style={{ animationDelay: '0ms' }} />
+      <span className={`${dotClass} animate-bounce`} style={{ animationDelay: '140ms' }} />
+      <span className={`${dotClass} animate-bounce`} style={{ animationDelay: '280ms' }} />
+    </span>
+  );
+}
 
 interface ResumeHistoryItem {
   id: string;
@@ -196,6 +209,8 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
   const [isDownloadingRawCv, setIsDownloadingRawCv] = React.useState(false);
   const [resumeHistory, setResumeHistory] = React.useState<ResumeHistoryItem[]>([]);
   const [activeResumeId, setActiveResumeId] = React.useState<string | null>(null);
+  const [resumeDeleteTarget, setResumeDeleteTarget] = React.useState<ResumeHistoryItem | null>(null);
+  const [uploadStep, setUploadStep] = React.useState<(typeof RESUME_UPLOAD_STEPS)[number]>(RESUME_UPLOAD_STEPS[0]);
   const savedResumeFilename = String(
     profileData.raw_cv_filename || profileData.resume_file_name || ''
   ).trim();
@@ -274,6 +289,14 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
       setActiveResumeId(resumeHistory[0].id);
     }
   }, [activeResumeId, resumeHistory, showRawCvPreview]);
+
+  const deleteResumeFromHistory = React.useCallback((resumeId: string) => {
+    setResumeHistory((current) => {
+      const next = current.filter((r) => r.id !== resumeId);
+      return sameResumeHistory(current, next) ? current : next;
+    });
+    toast.success('Resume removed', 'Removed from your recent resumes.');
+  }, [toast]);
 
   const asArray = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v : []);
 
@@ -511,6 +534,22 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
     setParsedFieldCount(0);
   };
 
+  React.useEffect(() => {
+    if (uploadStatus !== 'uploading') {
+      setUploadStep(RESUME_UPLOAD_STEPS[0]);
+      return;
+    }
+
+    setUploadStep(RESUME_UPLOAD_STEPS[0]);
+    let idx = 0;
+    const interval = window.setInterval(() => {
+      idx = Math.min(idx + 1, RESUME_UPLOAD_STEPS.length - 1);
+      setUploadStep(RESUME_UPLOAD_STEPS[idx]);
+    }, 1400);
+
+    return () => window.clearInterval(interval);
+  }, [uploadStatus]);
+
   const downloadRawCv = async (resume?: ResumeHistoryItem) => {
     const targetFilename = resume?.filename || selectedResumeFilename || savedResumeFilename;
     const targetRawText = resume?.rawText ?? selectedResumeText;
@@ -645,11 +684,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                   className="inline-flex h-auto items-center gap-2 rounded-xl bg-card px-4 py-2 text-[13px] font-bold text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
                 >
                   {uploadStatus === 'uploading' ? (
-                    <RefreshCw className="h-4 w-4 animate-spin" />
+                    <DotsWave />
                   ) : (
                     <FileUp className="h-4 w-4 text-primary" />
                   )}
-                  Upload Resume
+                  {uploadStatus === 'uploading' ? uploadStep : 'Upload Resume'}
                 </Button>
               </div>
 
@@ -702,17 +741,17 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                           </div>
                         </button>
 
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-3">
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
                             onClick={() => {
                               setActiveResumeId(resume.id);
                               setShowRawCvPreview((current) => (isSelected ? !current : true));
                             }}
                             disabled={!previewAvailable}
-                            className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                            className="h-6 w-6 rounded-xl text-secondary-foreground hover:bg-muted/70 hover:text-primary [&_svg]:size-auto"
                             aria-label={isSelected && showRawCvPreview ? 'Hide resume preview' : 'View resume preview'}
                             title={isSelected && showRawCvPreview ? 'Hide preview' : 'View preview'}
                           >
@@ -720,11 +759,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                           </Button>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="ghost"
                             size="icon"
                             onClick={() => void downloadRawCv(resume)}
                             disabled={!previewAvailable || isDownloadingRawCv}
-                            className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                            className="h-6 w-6 rounded-xl text-secondary-foreground hover:bg-muted/70 hover:text-primary [&_svg]:size-auto"
                             aria-label="Download resume text"
                             title="Download"
                           >
@@ -733,6 +772,21 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                             ) : (
                               <Download className="h-4 w-4" />
                             )}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setResumeDeleteTarget(resume);
+                            }}
+                            disabled={isCurrent}
+                            className="h-6 w-6 rounded-xl text-secondary-foreground hover:bg-destructive-light/60 hover:text-destructive disabled:opacity-40 [&_svg]:size-auto"
+                            aria-label={isCurrent ? 'Cannot delete current resume' : 'Delete resume'}
+                            title={isCurrent ? 'Current resume is tied to your profile. Upload a new resume to replace it.' : 'Delete'}
+                          >
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
@@ -761,11 +815,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="icon"
                         onClick={() => setShowRawCvPreview(true)}
                         disabled={!selectedResumePreviewAvailable}
-                        className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                        className="h-6 w-6 rounded-xl text-secondary-foreground hover:bg-muted/70 hover:text-primary [&_svg]:size-auto"
                         aria-label="Open selected resume preview"
                         title="Open preview"
                       >
@@ -773,11 +827,11 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                       </Button>
                       <Button
                         type="button"
-                        variant="outline"
+                        variant="ghost"
                         size="icon"
                         onClick={() => void downloadRawCv(activeResume)}
                         disabled={!selectedResumePreviewAvailable || isDownloadingRawCv}
-                        className="h-10 w-10 rounded-xl bg-card text-secondary-foreground shadow-sm hover:bg-background [&_svg]:size-auto"
+                        className="h-6 w-6 rounded-xl text-secondary-foreground hover:bg-muted/70 hover:text-primary [&_svg]:size-auto"
                         aria-label="Download selected resume"
                         title="Download selected resume"
                       >
@@ -792,12 +846,33 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
                 </div>
               )}
 
-              {uploadStatus === 'uploading' && (
-                <div className="flex items-center gap-2 text-[12px] font-medium text-primary">
-                  <RefreshCw className="h-4 w-4 animate-spin" />
-                  Processing new file...
-                </div>
-              )}
+              <ConfirmModal
+                isOpen={resumeDeleteTarget != null}
+                onClose={() => setResumeDeleteTarget(null)}
+                title="Remove resume?"
+                message={
+                  <div className="space-y-2">
+                    <p>This will remove the resume from your recent list on this device.</p>
+                    {resumeDeleteTarget?.filename ? (
+                      <p className="text-sm text-muted-foreground">
+                        <span className="font-semibold text-foreground">File:</span> {resumeDeleteTarget.filename}
+                      </p>
+                    ) : null}
+                  </div>
+                }
+                confirmLabel="Remove"
+                cancelLabel="Cancel"
+                variant="danger"
+                onConfirm={() => {
+                  if (!resumeDeleteTarget) return;
+                  deleteResumeFromHistory(resumeDeleteTarget.id);
+                  // Keep active resume valid if it was deleted (effect will also correct this)
+                  if (activeResumeId === resumeDeleteTarget.id) {
+                    setActiveResumeId((prev) => (prev === resumeDeleteTarget.id ? null : prev));
+                  }
+                  setResumeDeleteTarget(null);
+                }}
+              />
             </div>
           ) : (
             /* Drop zone only shows if no resume is saved */
@@ -941,7 +1016,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <h3 className={sectionTitleClass}>Education</h3>
         <div className="space-y-4">
           {getEducation().map((edu) => (
-            <div key={edu.id} className="bg-background rounded-lg p-4 border border-border">
+            <div key={edu.id} className="bg-background rounded-lg p-4 border border-border mt-1">
               <div className="flex justify-between items-start mb-4">
                 <div className="text-sm font-medium text-secondary-foreground">
                   {edu.degree && edu.school ? `${edu.degree} from ${edu.school}` : 'New Education'}
@@ -1052,7 +1127,7 @@ const ResumeTab: React.FC<ResumeTabProps> = ({
         <h3 className={sectionTitleClass}>Work Experience</h3>
         <div className="space-y-4">
           {getWorkExperience().map((work) => (
-            <div key={work.id} className="bg-background rounded-lg p-4 border border-border">
+            <div key={work.id} className="bg-background rounded-lg p-4 border border-border mt-1">
               <div className="flex justify-between items-start mb-4">
                 <div className="text-sm font-medium text-secondary-foreground">
                   {work.role && work.company ? `${work.role} at ${work.company}` : 'New Experience'}

@@ -4,7 +4,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Bell, Palette, Shield, Download, Check } from 'lucide-react';
+import { Bell, Palette, Shield, Download, Check, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -56,14 +56,92 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
   const [exportError, setExportError] = useState<string | null>(null);
   const exportControllerRef = useRef<AbortController | null>(null);
 
+  // Digest state
+  const [digestEnabled, setDigestEnabled] = useState(settings.weeklyDigest);
+  const [digestFrequency, setDigestFrequency] = useState<'daily' | 'weekly' | 'monthly'>('weekly');
+  const [digestApiLoading, setDigestApiLoading] = useState(false);
+  const digestControllerRef = useRef<AbortController | null>(null);
+
+  // Referral state
+  const [referralStats, setReferralStats] = useState<{ referral_code: string; click_count: number; conversions: number } | null>(null);
+  const [referralCopied, setReferralCopied] = useState(false);
+  const referralControllerRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
     return () => {
       exportControllerRef.current?.abort();
+      digestControllerRef.current?.abort();
+      referralControllerRef.current?.abort();
     };
   }, []);
 
+  // Load digest preferences + referral stats when modal opens
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const dc = new AbortController();
+    digestControllerRef.current = dc;
+    // Backend wraps prefs in { preferences: { frequency, enabled, ... } }
+    apiClient('/digest/preferences', { signal: dc.signal })
+      .then((d: unknown) => {
+        const prefs = (d as { preferences?: { enabled?: boolean; frequency?: string } }).preferences ?? {};
+        const enabled = prefs.enabled ?? settings.weeklyDigest;
+        const freq = (prefs.frequency as 'daily' | 'weekly' | 'monthly') ?? 'weekly';
+        setDigestEnabled(enabled);
+        setDigestFrequency(freq);
+        updateSettings({ weeklyDigest: enabled });
+      })
+      .catch((err) => { if (!isApiAbortError(err)) debugError('Digest prefs load failed:', err); });
+
+    const rc = new AbortController();
+    referralControllerRef.current = rc;
+    // Backend returns { code, total_clicks, conversions } — remap to our UI shape
+    apiClient('/referral/stats', { signal: rc.signal })
+      .then((d: unknown) => {
+        const data = d as { code: string | null; total_clicks: number; conversions: number };
+        if (data.code) {
+          setReferralStats({ referral_code: data.code, click_count: data.total_clicks, conversions: data.conversions });
+        }
+      })
+      .catch((err) => { if (!isApiAbortError(err)) debugError('Referral stats load failed:', err); });
+
+    return () => { dc.abort(); rc.abort(); };
+  }, [isOpen]);
+
   const handleSettingChange = (key: string, value: boolean | string) => {
     updateSettings({ [key]: value });
+  };
+
+  const handleDigestToggle = async (value: boolean) => {
+    handleSettingChange('weeklyDigest', value);
+    setDigestEnabled(value);
+    setDigestApiLoading(true);
+    try {
+      digestControllerRef.current?.abort();
+      const controller = new AbortController();
+      digestControllerRef.current = controller;
+      await apiClient('/digest/preferences', {
+        method: 'PATCH',
+        signal: controller.signal,
+        body: JSON.stringify({ enabled: value, frequency: digestFrequency }),
+      });
+    } catch (err) {
+      if (!isApiAbortError(err)) debugError('Digest toggle failed:', err);
+    } finally {
+      setDigestApiLoading(false);
+    }
+  };
+
+  const handleDigestFrequency = async (freq: 'daily' | 'weekly' | 'monthly') => {
+    setDigestFrequency(freq);
+    try {
+      await apiClient('/digest/preferences', {
+        method: 'PATCH',
+        body: JSON.stringify({ enabled: digestEnabled, frequency: freq }),
+      });
+    } catch (err) {
+      if (!isApiAbortError(err)) debugError('Digest frequency update failed:', err);
+    }
   };
 
   const handleSave = async () => {
@@ -138,12 +216,91 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, userToke
               checked={settings.jobAlerts}
               onChange={(value) => handleSettingChange('jobAlerts', value)}
             />
-            <SettingToggle
-              title="Weekly Digest"
-              description="Receive a weekly summary of your job search activity"
-              checked={settings.weeklyDigest}
-              onChange={(value) => handleSettingChange('weeklyDigest', value)}
-            />
+            {/* Job Digest — toggle + frequency picker wired to /digest/preferences */}
+            <div className="p-6 rounded-xl border border-border bg-card space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Job Digest</p>
+                  <p className="text-sm text-muted-foreground mt-0.5">Receive a summary of your job search activity</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  role="switch"
+                  aria-checked={digestEnabled}
+                  onClick={() => handleDigestToggle(!digestEnabled)}
+                  disabled={digestApiLoading}
+                  className={`relative w-12 h-7 rounded-full transition-colors cursor-pointer p-0 ${
+                    digestEnabled ? 'bg-primary hover:bg-primary' : 'bg-muted hover:bg-muted'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 left-0.5 w-6 h-6 bg-card rounded-full shadow transition-transform ${
+                      digestEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </Button>
+              </div>
+              {digestEnabled && (
+                <div className="flex items-center gap-3">
+                  <span className="text-sm text-muted-foreground">Frequency</span>
+                  <div className="flex gap-2">
+                    {(['daily', 'weekly', 'monthly'] as const).map((freq) => (
+                      <Button
+                        key={freq}
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleDigestFrequency(freq)}
+                        className={`h-auto px-3 py-1.5 text-xs rounded-full [&_svg]:size-auto ${
+                          digestFrequency === freq
+                            ? 'border-primary bg-accent text-primary'
+                            : 'border-border text-secondary-foreground bg-card'
+                        }`}
+                      >
+                        {freq.charAt(0).toUpperCase() + freq.slice(1)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Referral Program */}
+            {referralStats && (
+              <div className="p-6 rounded-xl border border-border bg-card space-y-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-foreground">Referral Program</h3>
+                  <p className="text-sm text-muted-foreground mt-0.5">Share your link to earn rewards for each signup</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 px-3 py-2 rounded-lg bg-muted text-sm font-mono text-foreground border border-border truncate">
+                    {referralStats.referral_code}
+                  </code>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(referralStats.referral_code);
+                      setReferralCopied(true);
+                      setTimeout(() => setReferralCopied(false), 2000);
+                    }}
+                    className="h-auto px-3 py-2 text-xs text-secondary-foreground hover:bg-muted [&_svg]:size-auto"
+                    title="Copy referral code"
+                  >
+                    {referralCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                  </Button>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-lg border border-border bg-background p-3 text-center">
+                    <p className="text-xl font-semibold text-foreground">{referralStats.click_count}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Clicks</p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-background p-3 text-center">
+                    <p className="text-xl font-semibold text-foreground">{referralStats.conversions}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Conversions</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </>
         )}
 

@@ -66,3 +66,15 @@ export async function checkLiveKitHealth(): Promise<{
     throw error;
   }
 }
+
+/**
+ * Fire-and-forget: trigger LMR + persona background tasks after voice session ends.
+ * Errors are silently swallowed — this is non-critical enrichment.
+ */
+export async function triggerPostVoiceTasks(): Promise<void> {
+  try {
+    await apiClient('/livekit/post-tasks', { method: 'POST' });
+  } catch {
+    // non-critical — do not surface to user
+  }
+}

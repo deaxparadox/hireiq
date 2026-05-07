@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   // Enable standalone build output
   output: "standalone",
   async headers() {
+    const isProd = process.env.NODE_ENV === "production";
     const securityHeaders = [
       {
         key: "Strict-Transport-Security",
@@ -42,7 +43,10 @@ const nextConfig: NextConfig = {
           "font-src 'self' data:",
           "style-src 'self' 'unsafe-inline'",
           "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-          "connect-src 'self' https: wss:",
+          // Dev needs http://localhost:* (backend) and ws:// for tooling; keep prod strict.
+          isProd
+            ? "connect-src 'self' https: wss:"
+            : "connect-src 'self' http: https: ws: wss:",
           "worker-src 'self' blob:",
           "media-src 'self' blob:",
           "form-action 'self'",
