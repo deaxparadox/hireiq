@@ -56,7 +56,18 @@ async def chat(
         "search_context": existing_values.get("search_context", {}),
     }
 
-    result_state = await workflow.ainvoke(input_state, config)
+    try:
+        result_state = await asyncio.wait_for(
+            workflow.ainvoke(input_state, config),
+            timeout=30.0,
+        )
+    except asyncio.TimeoutError:
+        logger.warning("chat ainvoke timed out after 30s for thread=%s", thread_id)
+        return {
+            "message": "The request took too long to process. Please try again.",
+            "panel_data": {},
+            "thread_id": thread_id,
+        }
 
     new_history = list(history) + [
         {"role": "user", "content": body.message},
