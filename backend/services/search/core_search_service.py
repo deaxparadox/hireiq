@@ -277,7 +277,7 @@ async def _execute_core_search_impl(
                         normalized_fields=normalized_fields,
                         normalized_keys=normalized_keys,
                         profile=user_profile,
-                        limit=limit * 2,
+                        limit=limit * 5,
                         thread_id=thread_id,
                         mode=mode,
                         transferable_industry_names=transferable_industry_names,

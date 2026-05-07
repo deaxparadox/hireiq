@@ -876,13 +876,14 @@ async def rank_and_filter(
     for c in tiered_results:
         c["relevance_score"] = (c.get("composite_score") or 0) / 100.0
 
-    # Apply quality floor uniformly across all tiers.
-    # Unified scorer produces valid scores for Tier C too, so no bypass needed.
-    if MIN_SCORE_THRESHOLD > 0:
+    # Apply quality floor — lower threshold for industry-focused queries
+    # where companies can't score high without role/skills signals.
+    _quality_floor = 25 if is_industry_focused else MIN_SCORE_THRESHOLD
+    if _quality_floor > 0:
         _pre_threshold = len(tiered_results)
-        tiered_results = [c for c in tiered_results if (c.get("composite_score") or 0) >= MIN_SCORE_THRESHOLD]
+        tiered_results = [c for c in tiered_results if (c.get("composite_score") or 0) >= _quality_floor]
         if _pre_threshold != len(tiered_results):
-            logger.info("[%s] Quality floor (%d): %d → %d", thread_id, MIN_SCORE_THRESHOLD, _pre_threshold, len(tiered_results))
+            logger.info("[%s] Quality floor (%d): %d → %d", thread_id, _quality_floor, _pre_threshold, len(tiered_results))
 
     # ================================================================
     # STEP 4: Filter by mode thresholds + agent action assignment

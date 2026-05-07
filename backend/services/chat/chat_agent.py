@@ -58,6 +58,7 @@ RULES:
 - Profile below is background — only use it when user says "for me", "my skills", "my background"
 - When user says "what about X?" or "how about X?", they're switching — search with X
 - When user says "show me more", call search_companies with exclude_ids set to already-shown IDs
+- After returning industry-only results (no role or skills specified), suggest the user share their target role, key skills, or both — the more detail, the better the matches
 
 USER PROFILE (background only):
 {profile_summary}

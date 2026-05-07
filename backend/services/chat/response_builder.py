@@ -78,12 +78,23 @@ async def _generate_response_text(
 
     top_names = [c.get("name", "") for c in companies[:3] if c.get("name")]
 
+    role_hint = ""
+    if not role and industry:
+        role_hint = (
+            f"\n\nAfter the summary sentence, add this EXACT follow-up on a new line:\n"
+            f"\"Right now I'm showing all {count} {industry} companies. "
+            f"The more you tell me, the better I can match — your target role, key skills, "
+            f"visa sponsorship needs, preferred company size, work arrangement (remote/hybrid), "
+            f"or language preferences. Even just a role or a few skills will help me show "
+            f"which companies have matching open positions for you.\""
+        )
+
     prompt = (
         f"User asked: \"{message}\"\n"
         f"Search criteria: {', '.join(context_parts) if context_parts else 'broad search'}\n"
         f"Found {count} companies. Top results: {', '.join(top_names)}.\n\n"
         "Write ONE short sentence (max 20 words) acknowledging the results. "
-        "Be specific — mention the industry/role/count. No bullet points. No markdown."
+        f"Be specific — mention the industry/role/count. No bullet points. No markdown.{role_hint}"
     )
 
     try:
