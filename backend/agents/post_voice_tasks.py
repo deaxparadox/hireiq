@@ -194,5 +194,11 @@ async def run_post_voice_tasks(user_id: str) -> None:
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             logger.warning("POST_VOICE_TASKS: LMR generation failed for user=%s: %s", user_id[:8], e)
 
+        try:
+            from services.referral import get_referral_service
+            get_referral_service().ensure_code(user_id)
+        except Exception as e:
+            logger.warning("POST_VOICE_TASKS: referral code generation failed for user=%s: %s", user_id[:8], e)
+
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         logger.warning("POST_VOICE_TASKS: setup failed for user=%s: %s", user_id[:8], e)

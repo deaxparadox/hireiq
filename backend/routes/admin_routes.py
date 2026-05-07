@@ -4,7 +4,8 @@ Administrative endpoints for user management, audit logs, system monitoring,
 metrics, and debug. Extracted from main.py for better separation of concerns.
 """
 
-from datetime import datetime
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -326,6 +327,146 @@ async def get_admin_analytics(request: Request):
         # TD1-2: Avoid blind exception handling; analytics can fail for expected transport/DB issues.
         logger.exception("ADMIN GET_ANALYTICS FAILED")
         raise HTTPException(status_code=500, detail="Failed to get analytics")
+
+
+# ============================================
+# PIPELINE FUNNEL
+# ============================================
+
+@router.get("/admin/pipeline-funnel")
+async def get_pipeline_funnel(request: Request):
+    """
+    Aggregate saved_companies by status + email send/open counts.
+    Single-table queries only — no joins.
+    """
+    require_admin(request)
+
+    from utils.db_auth import db_auth_manager
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    db = db_auth_manager.supabase
+
+    try:
+        # Funnel: fetch all statuses, count in Python
+        status_result = db.table("saved_companies").select("status").execute()
+        status_counts: dict = defaultdict(int)
+        for row in status_result.data or []:
+            s = row.get("status")
+            if s:
+                status_counts[s] += 1
+
+        funnel_keys = ["saved", "interested", "contacted", "applied", "interviewing", "offer", "accepted", "rejected", "withdrawn"]
+        funnel = {k: status_counts.get(k, 0) for k in funnel_keys if status_counts.get(k, 0) > 0 or k in ("saved", "contacted", "applied", "interviewing", "offer")}
+
+        # Email metrics: sent count (outreach only)
+        sent_result = db.table("sent_emails").select("id", count="exact").neq("email_type", "digest").execute()
+        sent_count = sent_result.count if sent_result.count is not None else len(sent_result.data or [])
+
+        # Open count from email_events
+        opened_result = db.table("email_events").select("id", count="exact").eq("event_type", "opened").execute()
+        opened_count = opened_result.count if opened_result.count is not None else len(opened_result.data or [])
+
+        open_rate = round(opened_count / sent_count, 4) if sent_count > 0 else 0.0
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        logger.exception("ADMIN PIPELINE_FUNNEL FAILED")
+        raise HTTPException(status_code=500, detail="Failed to query funnel data")
+
+    return {
+        "funnel": funnel,
+        "emails": {
+            "sent": sent_count,
+            "opened": opened_count,
+            "open_rate": open_rate,
+        },
+    }
+
+
+# ============================================
+# ADMIN FEEDBACK ANALYTICS
+# ============================================
+
+@router.get("/admin/feedback/analytics")
+async def get_admin_feedback_analytics(request: Request):
+    """
+    Platform-wide feedback analytics (admin only).
+    Same logic as /api/feedback/analytics but without user_id filter.
+    """
+    require_admin(request)
+
+    from utils.db_auth import db_auth_manager
+    if not db_auth_manager.is_available():
+        raise HTTPException(status_code=503, detail="Database unavailable")
+
+    try:
+        result = db_auth_manager.supabase.table("user_feedback").select("feedback_type, feedback_value").execute()
+        rows = result.data or []
+
+        total = len(rows)
+        thumbs_up = sum(1 for r in rows if r.get("feedback_type") == "thumbs_up" and r.get("feedback_value"))
+        thumbs_down = sum(1 for r in rows if r.get("feedback_type") == "thumbs_down" and not r.get("feedback_value"))
+        positive = sum(1 for r in rows if r.get("feedback_value"))
+        satisfaction_rate = round(positive / total * 100, 1) if total > 0 else 0.0
+
+    except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
+        logger.exception("ADMIN FEEDBACK_ANALYTICS FAILED")
+        raise HTTPException(status_code=500, detail="Failed to retrieve feedback analytics")
+
+    return {
+        "total_feedback": total,
+        "thumbs_up": thumbs_up,
+        "thumbs_down": thumbs_down,
+        "satisfaction_rate": satisfaction_rate,
+    }
+
+
+# ============================================
+# GROWTH — DAILY SIGNUPS (LAST 30 DAYS)
+# ============================================
+
+@router.get("/admin/growth")
+async def get_admin_growth(request: Request):
+    """
+    Daily new signup counts for the last 30 days.
+    Reuses the list_users() service-role call; buckets created_at by date in Python.
+    """
+    require_admin(request)
+
+    try:
+        from utils.db_auth import get_shared_supabase_service_role
+        admin_client, err = get_shared_supabase_service_role()
+        if not admin_client:
+            raise HTTPException(status_code=500, detail=err or "Service key not configured")
+
+        users = admin_client.auth.admin.list_users()
+    except HTTPException:
+        raise
+    except (ImportError, AttributeError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
+        logger.exception("ADMIN GROWTH list_users FAILED")
+        raise HTTPException(status_code=500, detail="Failed to fetch users")
+
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    daily: dict = defaultdict(int)
+
+    for user in users:
+        created = user.created_at
+        if created and created > cutoff:
+            day = created.strftime("%Y-%m-%d")
+            daily[day] += 1
+
+    # Fill all 30 days, even zeros, so frontend can render a complete chart
+    all_days = []
+    for offset in range(30):
+        day = (cutoff + timedelta(days=offset + 1)).strftime("%Y-%m-%d")
+        all_days.append({"date": day, "count": daily.get(day, 0)})
+
+    total_last_30 = sum(d["count"] for d in all_days)
+
+    return {
+        "daily_signups": all_days,
+        "total_last_30_days": total_last_30,
+    }
 
 
 # ============================================
