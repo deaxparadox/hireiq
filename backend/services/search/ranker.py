@@ -148,8 +148,12 @@ def _sig_skill_overlap(
     best_job: Optional[Dict],
     company: Dict,
     user_skill_terms: Set[str],
+    skills_from_different_role: bool = False,
 ) -> Tuple[float, bool]:
     if not user_skill_terms:
+        return 0.5, True
+
+    if skills_from_different_role:
         return 0.5, True
 
     expanded_user = _expand_skill_terms(user_skill_terms)
@@ -372,6 +376,7 @@ def compute_unified_score(
     profession_key: Optional[str] = None,
     user_preferences: Optional[List[Dict]] = None,
     assessments: Optional[Dict[str, Any]] = None,
+    skills_from_different_role: bool = False,
 ) -> Tuple[int, Dict[str, Any]]:
     """Unified composite score (0-100) for any company tier.
 
@@ -399,7 +404,7 @@ def compute_unified_score(
 
     target_salary = user_profile.get("target_salary")
 
-    sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms)
+    sk, sk_n = _sig_skill_overlap(best_job, company, skill_terms, skills_from_different_role)
     ha, ha_n = _sig_hiring_activity(company, hiring_signals)
     sal, sal_n = _sig_salary_match(best_job, target_salary)
     sr, sr_n = _sig_seniority_role(best_job, user_profile, profession_key, assessments)
@@ -493,6 +498,14 @@ async def rank_and_filter(
     user_profile = _build_user_profile(ctx)
     user_for_filtering = _build_user_for_filtering(ctx)
     profession_key = ctx.normalized_keys.get("target_role")
+
+    # When user explicitly searches a different role than their profile
+    # (e.g. searching "Product Manager" but profile skills are Python/React),
+    # treat skill overlap as neutral instead of penalizing the mismatch.
+    _skills_from_different_role = (
+        ctx.role.source == FieldSource.EXPLICIT
+        and ctx.skills.source == FieldSource.PROFILE
+    )
 
     target_role = search_context.get("target_role")
     user_skills = search_context.get("skills") or []
@@ -816,6 +829,7 @@ async def rank_and_filter(
             profession_key=profession_key,
             user_preferences=user_preferences,
             assessments=_user_assessments,
+            skills_from_different_role=_skills_from_different_role,
         )
         company["composite_score"] = score
         company["score_breakdown"] = breakdown
