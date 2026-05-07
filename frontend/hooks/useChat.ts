@@ -128,6 +128,7 @@ export const useChat = (options?: UseChatOptions) => {
   const [hasInitialized, setHasInitialized] = useState(false);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       activeRequestsRef.current.forEach((controller) => controller.abort());
