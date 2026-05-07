@@ -10,8 +10,10 @@ import {
   Zap,
   UserCircle,
   Target,
+  DollarSign,
 } from 'lucide-react';
 import CareerIntelligenceGrid from './CareerIntelligenceGrid';
+import SalaryBenchmarkWidget from './SalaryBenchmarkWidget';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardContent } from '@/components/ui/card';
 import { debugError, debugLog } from '../../lib/debugLog';
@@ -549,6 +551,16 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
   const { persona, interview_profile, career_intelligence, market_view } = personaData;
 
+  const salaryTargetRole = typeof profileData.target_role === 'string' ? profileData.target_role : '';
+  const salaryTargetLocation = typeof profileData.target_location === 'string' ? profileData.target_location : null;
+  const rawSalary = profileData.target_salary ?? profileData.min_salary_fulltime;
+  const salaryTargetValue =
+    typeof rawSalary === 'number'
+      ? rawSalary
+      : typeof rawSalary === 'string'
+        ? parseInt(rawSalary.replace(/[^0-9]/g, ''), 10) || null
+        : null;
+
 
   return (
     <div className="portfolio-container rounded-sm p-5 sm:p-6">
@@ -703,6 +715,24 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
             </div>
           )}
         </PersonaSectionRow>
+
+        {salaryTargetRole && (
+          <PersonaSectionRow
+            icon={
+              <IconBadge tone="green">
+                <DollarSign />
+              </IconBadge>
+            }
+            title="Salary benchmark"
+            subtitle="How your target salary compares to market data for your role."
+          >
+            <SalaryBenchmarkWidget
+              targetRole={salaryTargetRole}
+              targetLocation={salaryTargetLocation}
+              targetSalary={salaryTargetValue}
+            />
+          </PersonaSectionRow>
+        )}
 
         {market_view && market_view.industries.length > 0 && (
           <PersonaSectionRow
