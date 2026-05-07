@@ -608,8 +608,8 @@ async def retrieve(ctx: NormalizedContext, limit: int = 200, exclude_ids: Option
         ]
         logger.info("[%s] Excluded %d already-shown companies", thread_id, pre_exclude - len(deduped))
 
-    # Cap
-    result = deduped[:limit]
+    # Cap — let L3 scoring + quality floor handle filtering, not an arbitrary cap
+    result = deduped[:200]
     logger.info(
         "[%s] retrieve: %d total → %d deduped → %d after blacklist/exclude → %d capped",
         thread_id, len(all_companies), len(deduped),
