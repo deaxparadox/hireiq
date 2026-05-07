@@ -35,7 +35,7 @@ load_dotenv(_project_root / ".env")
 
 from livekit import agents, rtc
 from livekit.agents import AgentServer, AgentSession, room_io
-from livekit.plugins import openai, noise_cancellation, silero
+from livekit.plugins import openai, cartesia, noise_cancellation, silero
 
 from config.settings import settings
 from agents.conversation_state import ConversationState, FIELD_DISPLAY_NAMES
@@ -57,9 +57,11 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 # Pipeline model config (env-overridable for A/B testing and cost control)
 STT_MODEL = os.getenv("AKIRA_STT_MODEL", "gpt-4o-mini-transcribe")
 LLM_MODEL_VOICE = os.getenv("AKIRA_LLM_MODEL_VOICE", "gpt-4o-mini")
-TTS_MODEL = os.getenv("AKIRA_TTS_MODEL", "tts-1")
-# "ash" sounds more natural than the old "shimmer" default — free improvement
-VOICE = os.getenv("AKIRA_VOICE", "ash").lower()
+# Cartesia TTS — sonic-3 is their latest model (lower latency than OpenAI tts-1)
+CARTESIA_TTS_MODEL = os.getenv("AKIRA_CARTESIA_MODEL", "sonic-3")
+# Default voice: "Gabriella" (warm, professional female) — override via env var
+# with any Cartesia voice ID from https://play.cartesia.ai/voices
+CARTESIA_VOICE_ID = os.getenv("AKIRA_CARTESIA_VOICE_ID", "f786b574-daa5-4673-aa0c-cbe3e8534c02")
 
 # VAD tuning -- previous defaults (0.5 / 300 / 500) were too sensitive.
 # Live testing showed VAD triggering on ambient noise, cutting Akira off
@@ -423,7 +425,7 @@ async def my_agent(ctx: agents.JobContext) -> None:
         # independent services using the same livekit-plugins-openai package:
         #   STT: gpt-4o-mini-transcribe (cheap, fast, accurate)
         #   LLM: gpt-4o-mini text mode (16x cheaper than Realtime audio tokens)
-        #   TTS: tts-1 (5x cheaper than Realtime output audio rate)
+        #   TTS: Cartesia sonic-3 (lower latency than OpenAI tts-1, better voice quality)
         #
         # Cost: ~$560/month at 10K users vs ~$11,900 with Realtime API.
         # Latency: ~400-500ms (vs ~300ms Realtime) — acceptable tradeoff.
@@ -446,7 +448,11 @@ async def my_agent(ctx: agents.JobContext) -> None:
                 language="en",
             ),
             llm=openai.LLM(model=LLM_MODEL_VOICE),
-            tts=openai.TTS(model=TTS_MODEL, voice=VOICE),
+            tts=cartesia.TTS(
+                model=CARTESIA_TTS_MODEL,
+                voice=CARTESIA_VOICE_ID,
+                language="en",
+            ),
         )
 
         # 6. Wire up transcript events

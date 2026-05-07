@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     # OpenAI (required when voice/LiveKit is enabled, for voice agent)
     openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
 
+    # Cartesia TTS (replaces OpenAI TTS in voice pipeline)
+    cartesia_api_key: str = os.getenv("CARTESIA_API_KEY", "")
+
     # Voice agent model + VAD tuning (env-configurable for A/B and cost control)
     # Dev: AKIRA_REALTIME_MODEL=gpt-4o-mini-realtime-preview
     # Prod: AKIRA_REALTIME_MODEL=gpt-4o-realtime-preview (VA-6 default once M0d is live)

@@ -107,6 +107,7 @@ livekit
 livekit-agents
 livekit-api
 livekit-plugins-openai
+livekit-plugins-cartesia
 livekit-plugins-noise-cancellation
 
 # ========================================
