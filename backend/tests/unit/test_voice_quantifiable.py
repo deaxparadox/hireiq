@@ -6,7 +6,7 @@ Covers:
   2. prompts          — CV context surfacing + objective instructions for Akira
   3. agent_tools      — _normalize_fields, save_job_achievement, save_achievement_update
   4. TailoredResumeService — HTML rendering, LLM enhancement, end-to-end payload
-  5. achievement_helpers  — get_achievement_text, get_relevant_achievements
+  5. achievement_helpers  — get_achievement_text
   6. resume_parser    — certifications as separate field, relevance_tags
 
 Run from backend/: pytest tests/unit/test_voice_quantifiable.py -v
@@ -996,16 +996,15 @@ class TestCvContextAchievementIndex:
 
 
 # =============================================================================
-# 14. achievement_helpers — get_achievement_text, get_relevant_achievements
+# 14. achievement_helpers — get_achievement_text
 # =============================================================================
 
 class TestAchievementHelpers:
     """Shared utility functions for achievement handling."""
 
     def setup_method(self):
-        from utils.achievement_helpers import get_achievement_text, get_relevant_achievements
+        from utils.achievement_helpers import get_achievement_text
         self.get_text = get_achievement_text
-        self.get_relevant = get_relevant_achievements
 
     def test_legacy_string_returned_as_is(self):
         assert self.get_text("Grew revenue 23%") == "Grew revenue 23%"
@@ -1020,32 +1019,6 @@ class TestAchievementHelpers:
 
     def test_empty_dict_returns_empty_string(self):
         assert self.get_text({}) == ""
-
-    def test_get_relevant_ranks_by_tag_overlap(self):
-        a_match = {"text": "Led team", "relevance_tags": ["leadership"], "has_metric": True, "enriched_text": None}
-        a_no_match = {"text": "Built dashboards", "relevance_tags": ["data viz"], "has_metric": False, "enriched_text": None}
-        result = self.get_relevant([a_match, a_no_match], job_skills=["leadership"])
-        assert result[0] == a_match
-
-    def test_get_relevant_prefers_has_metric_true(self):
-        a_with_metric = {"text": "Grew revenue", "relevance_tags": [], "has_metric": True, "enriched_text": None}
-        a_no_metric = {"text": "Led APAC", "relevance_tags": [], "has_metric": False, "enriched_text": None}
-        result = self.get_relevant([a_no_metric, a_with_metric], job_skills=[])
-        assert result[0] == a_with_metric
-
-    def test_get_relevant_respects_limit(self):
-        achievements = [{"text": f"item {i}", "relevance_tags": [], "has_metric": False, "enriched_text": None}
-                        for i in range(10)]
-        result = self.get_relevant(achievements, job_skills=[], limit=3)
-        assert len(result) == 3
-
-    def test_get_relevant_empty_list_returns_empty(self):
-        assert self.get_relevant([], job_skills=["leadership"]) == []
-
-    def test_get_relevant_handles_legacy_strings(self):
-        achievements = ["Grew revenue 40%", "Led team"]
-        result = self.get_relevant(achievements, job_skills=["sales"])
-        assert len(result) == 2
 
 
 # =============================================================================
