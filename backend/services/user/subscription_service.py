@@ -23,6 +23,11 @@ class SubscriptionAccess:
     reason: str
     trial_expires_at: Optional[str] = None
     current_period_end: Optional[str] = None
+    # True when access was denied because the system couldn't determine the
+    # real subscription status (DB outage, lookup error). Callers should
+    # surface a "temporarily unavailable" 503 rather than a 402 "subscribe
+    # to continue" — the user's subscription state is unknown, not denied.
+    transient: bool = False
 
 
 def _utcnow() -> datetime:
@@ -78,12 +83,25 @@ class SubscriptionService:
             logger.warning("SUBSCRIPTION: could not mark expired for user=%s: %s", user_id[:8], exc)
 
     async def get_access(self, *, user_id: str, email: Optional[str]) -> SubscriptionAccess:
-        """Return access status for a user. Fails open when DB is unavailable."""
+        """Return access status for a user. Fails CLOSED when DB is unavailable.
+
+        Previously fail-open: a Supabase outage gave every user — including
+        expired trials and cancelled subscriptions — full access and unlimited
+        Gemini calls. Now fail-closed with transient=True so the middleware
+        can return 503 (try again) rather than 402 (you must subscribe).
+        Logs at ERROR level so the outage surfaces in alerting, not just as
+        a customer-support spike.
+        """
         if not db_auth_manager.is_available() or not db_auth_manager.supabase:
+            logger.error(
+                "SUBSCRIPTION: DB unavailable, denying access (fail-closed) for user=%s",
+                user_id[:8],
+            )
             return SubscriptionAccess(
-                status="active",
-                access_allowed=True,
-                reason="db_unavailable_fail_open",
+                status="unknown",
+                access_allowed=False,
+                reason="db_unavailable",
+                transient=True,
             )
 
         try:
@@ -97,11 +115,15 @@ class SubscriptionService:
                 .execute()
             )
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, ValueError, TypeError) as exc:
-            logger.warning("SUBSCRIPTION: lookup failed for user=%s, failing open: %s", user_id[:8], exc)
+            logger.error(
+                "SUBSCRIPTION: lookup failed for user=%s, denying access (fail-closed): %s",
+                user_id[:8], exc,
+            )
             return SubscriptionAccess(
-                status="active",
-                access_allowed=True,
-                reason="lookup_failed_fail_open",
+                status="unknown",
+                access_allowed=False,
+                reason="lookup_failed",
+                transient=True,
             )
 
         row = result.data[0] if result.data else None

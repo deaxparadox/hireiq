@@ -75,15 +75,26 @@ class StripeBillingService:
         return price_id
 
     def map_stripe_status(self, stripe_status: Optional[str]) -> str:
-        """Canonical mapping from Stripe subscription state to app access state."""
+        """Canonical mapping from Stripe subscription state to app access state.
+
+        Unknown statuses fail-closed to "cancelled". Previously they defaulted
+        to "active" — any Stripe state we hadn't seen (e.g. "incomplete",
+        "paused", or anything Stripe adds in future) silently granted full
+        access. New unknowns get logged so the operator can extend the map.
+        """
         status = (stripe_status or "").strip().lower()
         if status == "trialing":
             return "trial"
         if status in {"active", "past_due"}:
             return "active"
-        if status in {"canceled", "cancelled", "unpaid", "incomplete_expired"}:
+        if status in {"canceled", "cancelled", "unpaid", "incomplete_expired", "incomplete", "paused"}:
             return "cancelled"
-        return "active"
+        logger.warning(
+            "STRIPE: unknown subscription status %r — mapping to 'cancelled' (fail-closed). "
+            "Add to map_stripe_status if this is a legitimate active state.",
+            stripe_status,
+        )
+        return "cancelled"
 
     def _upsert_billing_fields(self, *, user_id: str, email: Optional[str], fields: dict[str, Any]) -> None:
         """Single write path for billing fields in user_profiles."""
