@@ -678,6 +678,28 @@ async def rank_and_filter(
                     filtered.append(job)
             jobs_by_company[cid] = filtered
 
+    # Location filter — applies regardless of explicit_fields.
+    # When user's profile (or explicit input) has a location, filter out jobs
+    # in clearly different countries. Jobs with null/empty location are kept
+    # since the company was already location-filtered at the retriever level.
+    _user_location = search_context.get("location")
+    if _user_location:
+        if isinstance(_user_location, list):
+            _user_locs = [str(l).strip().lower() for l in _user_location]
+        else:
+            _user_locs = [str(_user_location).strip().lower()]
+
+        for cid in list(jobs_by_company.keys()):
+            filtered = []
+            for job in jobs_by_company[cid]:
+                job_location = str(job.get("location", "")).lower()
+                if not job_location or job_location == "none":
+                    filtered.append(job)  # keep — no location info
+                elif any(ul in job_location or job_location in ul for ul in _user_locs):
+                    filtered.append(job)  # keep — location matches
+                # else: drop — location mismatch
+            jobs_by_company[cid] = filtered
+
     # Drop companies where ALL jobs removed by EXPLICIT visa filter.
     # Language filter is now applied at SQL level in retriever.py (Part 1 migration).
     _visa_required = (
