@@ -258,13 +258,29 @@ class SupabaseJWTValidator:
             return None
 
         if settings.debug:
-            return self._validate_token_debug(token)
-
-        if not self.jwt_secret and not self.supabase_url:
+            user = self._validate_token_debug(token)
+        elif not self.jwt_secret and not self.supabase_url:
             logger.warning("Neither SUPABASE_JWT_SECRET nor SUPABASE_URL set; cannot verify JWT in production mode")
             return None
+        else:
+            user = self._validate_token_production(token)
 
-        return self._validate_token_production(token)
+        if user is None:
+            return None
+
+        # Check JTI blacklist (token revocation after logout)
+        try:
+            raw_payload = jwt.decode(token, options={"verify_signature": False})
+            jti = raw_payload.get("jti")
+            if jti:
+                from utils.redis_client import is_jti_revoked
+                if await is_jti_revoked(jti):
+                    logger.info("Token JTI %s is revoked (logged out)", jti[:8])
+                    return None
+        except Exception:
+            pass  # Blacklist check is best-effort; never block on Redis failure
+
+        return user
 
 
 # Global validator instance

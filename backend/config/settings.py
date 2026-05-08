@@ -117,6 +117,9 @@ class Settings(BaseSettings):
     # Session Settings
     session_timeout_minutes: int = 30
     
+    # Redis (optional — enables distributed cache and token blacklist)
+    redis_url: str = os.getenv("REDIS_URL", "")
+
     # Database settings for checkpointing (relative to backend directory)
     database_url: Optional[str] = os.getenv("DATABASE_URL", "sqlite:///career_advisor.db")
 

@@ -327,6 +327,14 @@ async def startup_event():
     logging.basicConfig(level=logging.INFO, format='%(message)s')
     startup_logger = logging.getLogger(__name__)
 
+    # Initialize Redis (graceful — no-op if REDIS_URL unset)
+    try:
+        from utils.redis_client import get_redis
+        await get_redis()
+        startup_logger.info("✅ Redis: connection probed at startup")
+    except Exception as e:
+        startup_logger.warning("⚠️ Redis startup probe failed (continuing without Redis): %s", e)
+
     # CA.3: Refuse to boot if DEBUG=true in a non-dev environment. The auth
     # middleware skips JWT signature verification when DEBUG is on (see
     # middleware/auth.py:225), so leaking DEBUG=true to prod silently accepts
@@ -493,6 +501,13 @@ async def shutdown_event():
         shutdown_logger.info("   Contact provider HTTP clients closed")
     except Exception as e:
         shutdown_logger.warning("   Contact provider close failed: %s", e)
+
+    try:
+        from utils.redis_client import close_redis
+        await close_redis()
+        shutdown_logger.info("   Redis connection closed")
+    except Exception:
+        pass
 
     shutdown_logger.info("✅ Graceful shutdown complete")
 
