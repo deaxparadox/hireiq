@@ -116,8 +116,8 @@ async def _search_companies_tool(
         raw_fields["target_industry"] = tool_args["target_industry"]
         explicit_fields.add("target_industry")
     if tool_args.get("location"):
-        raw_fields["target_location"] = tool_args["location"]
-        explicit_fields.add("target_location")
+        raw_fields["location"] = tool_args["location"]
+        explicit_fields.add("location")
     if tool_args.get("skills"):
         raw_fields["skills"] = tool_args["skills"]
         explicit_fields.add("skills")
