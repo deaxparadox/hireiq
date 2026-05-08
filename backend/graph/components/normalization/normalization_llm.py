@@ -14,7 +14,7 @@ Handles:
 import json
 import re
 import logging
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional
 
 import httpx
 from tenacity import (
@@ -237,12 +237,95 @@ Make it:
 Return the normalized value or JSON with normalized field."""
 
 
+def build_ontology_resolution_prompt(unknown_term: str, known_names: List[str], ontology_type: str) -> str:
+    """Build prompt that asks the LLM to resolve an unknown term to the closest known canonical name."""
+    names_list = "\n".join(f"- {name}" for name in sorted(known_names))
+    return f"""You are a career ontology resolver. An unknown {ontology_type} term was not found in our taxonomy.
+
+UNKNOWN TERM: "{unknown_term}"
+
+ALL KNOWN CANONICAL {ontology_type.upper()} NAMES:
+{names_list}
+
+TASK: Find the single best matching canonical name from the list above.
+- If the unknown term is a synonym, abbreviation, or alternate spelling of a known name, return that name.
+- If no reasonable match exists, return "none".
+- Be conservative: only match if you are confident the terms refer to the same {ontology_type}.
+
+Return ONLY valid JSON:
+{{
+    "resolved": "Exact Canonical Name from list or none",
+    "confidence": 0.0-1.0
+}}"""
+
+
+async def llm_resolve_to_ontology(
+    unknown_term: str,
+    ontology_cache,
+    ontology_type: str,
+    thread_id: str
+) -> Optional[str]:
+    """
+    LLM fallback: resolve an unknown term to the closest canonical ontology entry.
+    Caches the result as a dynamic synonym on success.
+
+    Returns the canonical name on success, None on failure.
+    """
+    try:
+        known_names = ontology_cache._get_canonical_terms(ontology_type)
+        if not known_names:
+            logger.warning(f"[{thread_id}] LLM_FALLBACK: no canonical terms for type={ontology_type}")
+            return None
+
+        prompt = build_ontology_resolution_prompt(unknown_term, known_names, ontology_type)
+        content = await _call_llm_with_retry(prompt)
+
+        json_match = re.search(r'\{.*\}', content, re.DOTALL)
+        if not json_match:
+            logger.warning(f"[{thread_id}] LLM_FALLBACK: no JSON in response for '{unknown_term}'")
+            return None
+
+        result = json.loads(json_match.group())
+        resolved = result.get("resolved", "none")
+        confidence = result.get("confidence", 0.0)
+
+        if not resolved or resolved.lower() == "none" or confidence < 0.6:
+            logger.info(
+                f"[{thread_id}] LLM_FALLBACK_MISS: term='{unknown_term}' "
+                f"resolved='{resolved}' confidence={confidence}"
+            )
+            return None
+
+        # Validate: the resolved name must actually exist in ontology
+        lookup = ontology_cache.lookup_term(resolved, ontology_type)
+        if not lookup or not lookup.get("canonical"):
+            logger.warning(
+                f"[{thread_id}] LLM_FALLBACK_INVALID: '{resolved}' not found in ontology"
+            )
+            return None
+
+        # Cache as dynamic synonym
+        ontology_cache.add_dynamic_synonym(unknown_term, lookup["key"], ontology_type)
+
+        logger.info(
+            f"[{thread_id}] LLM_FALLBACK_HIT: '{unknown_term}' -> "
+            f"key='{lookup['key']}' canonical='{lookup['canonical']}' confidence={confidence}"
+        )
+        return lookup["canonical"]
+
+    except Exception as e:
+        logger.warning(f"[{thread_id}] LLM_FALLBACK_ERROR: term='{unknown_term}' error={e}")
+        return None
+
+
 __all__ = [
     'llm_assisted_normalization',
     'build_industry_normalization_prompt',
     'build_location_normalization_prompt',
     'build_company_type_normalization_prompt',
     'build_generic_normalization_prompt',
+    'build_ontology_resolution_prompt',
+    'llm_resolve_to_ontology',
     # HARDENING: Retry configuration constants
     'LLM_MAX_RETRIES',
     'LLM_RETRY_MIN_WAIT',

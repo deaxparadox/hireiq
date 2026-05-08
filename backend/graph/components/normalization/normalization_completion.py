@@ -15,6 +15,9 @@ import re
 from typing import Dict, Any, List, Tuple, Optional
 
 import httpx
+
+from graph.components.normalization.normalization_llm import llm_resolve_to_ontology
+
 logger = logging.getLogger(__name__)
 
 
@@ -191,13 +194,33 @@ async def normalize_raw_extractions(
                     # Get synonyms for query expansion
                     synonyms = lookup_result.get('synonyms', [])
                 else:
-                    # No match in ontology - log for future synonym improvement
-                    logger.info(
-                        f"[{thread_id}] NORMALIZATION_MISS: "
-                        f"term='{term}' candidates={candidates} type={type_hint}"
-                    )
-                    canonical = term.title()
+                    # No match in ontology — try LLM fallback for profession/industry
+                    canonical = None
                     synonyms = []
+
+                    if type_hint in ('profession', 'industry'):
+                        resolved = await llm_resolve_to_ontology(
+                            term, ontology_cache, type_hint, thread_id
+                        )
+                        if resolved:
+                            # Re-lookup to get full synonyms from the now-cached entry
+                            re_lookup = ontology_cache.lookup_term(term.lower().strip(), type_hint)
+                            if re_lookup and re_lookup.get('canonical'):
+                                canonical = re_lookup['canonical']
+                                synonyms = re_lookup.get('synonyms', [])
+                            else:
+                                canonical = resolved
+                            logger.info(
+                                f"[{thread_id}] LLM_FALLBACK_HIT: "
+                                f"term='{term}' -> canonical='{canonical}' type={type_hint}"
+                            )
+
+                    if canonical is None:
+                        logger.info(
+                            f"[{thread_id}] NORMALIZATION_MISS: "
+                            f"term='{term}' candidates={candidates} type={type_hint}"
+                        )
+                        canonical = term.title()
             else:
                 canonical = term.title()
                 synonyms = []

@@ -2250,6 +2250,46 @@ class OntologyCache:
                 'synonyms': []
             }
 
+    def add_dynamic_synonym(self, raw_term: str, resolved_key: str, ontology_type: str) -> bool:
+        """
+        Add a runtime synonym discovered by LLM fallback.
+        Inserts into the type-specific synonym map and the unified lookup.
+        Runtime-only — does not write to JSON files.
+
+        Returns True on success, False if resolved_key doesn't exist.
+        """
+        if ontology_type not in ("profession", "industry"):
+            return False
+
+        type_map = {
+            "profession": self._profession_synonyms,
+            "industry": self._industry_synonyms,
+        }
+        synonym_map = type_map[ontology_type]
+
+        # Find an existing entry for resolved_key to copy its structure
+        template_entry = None
+        for entry in synonym_map.values():
+            if entry.get("key") == resolved_key:
+                template_entry = entry
+                break
+
+        if template_entry is None:
+            return False
+
+        new_entry = dict(template_entry)
+        new_entry["method"] = "llm_fallback"
+
+        normalized = raw_term.lower().strip()
+        synonym_map[normalized] = new_entry
+        self._synonym_to_canonical[normalized] = new_entry
+
+        logger.info(
+            f"DYNAMIC_SYNONYM: '{normalized}' -> key='{resolved_key}' "
+            f"canonical='{new_entry.get('canonical')}' type={ontology_type}"
+        )
+        return True
+
     # ============================================
     # DB LABEL LOOKUP METHODS
     # For key-based search in downstream nodes
