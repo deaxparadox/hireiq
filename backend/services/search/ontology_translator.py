@@ -105,6 +105,8 @@ INDUSTRY_TO_CATEGORIES: Dict[str, List[str]] = {
     "religious_cultural": ["education"],
     "energy_oil_gas": ["energy", "utilities"],
     "fashion_luxury": ["retail", "sales"],
+    "artificial_intelligence": ["software_development", "engineering", "it", "data_science"],
+    "computer_systems": ["software_development", "engineering", "it"],
 }
 
 
