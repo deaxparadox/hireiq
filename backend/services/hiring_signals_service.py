@@ -527,10 +527,17 @@ class HiringSignalsService:
 
     def _fetch_companies_by_industry(self, industry: str) -> List[Dict[str, Any]]:
         """Fetch companies whose industry matches (case-insensitive contains)."""
+        # SEC: escape ILIKE wildcards in user-provided industry so e.g.
+        # industry="%" doesn't return every company. PostgREST parameterizes
+        # the value so this isn't SQLi — purely a result-set-blowup guard.
+        from utils.sql import escape_ilike
+        safe_industry = escape_ilike(industry)
+        if not safe_industry:
+            return []
         result = (
             self._db.table("companies")
             .select("id, employees_min, employees_max, industry")
-            .ilike("industry", f"%{industry}%")
+            .ilike("industry", f"%{safe_industry}%")
             .limit(200)
             .execute()
         )

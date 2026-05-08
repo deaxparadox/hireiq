@@ -70,9 +70,17 @@ async def run_digest(
     x_cron_key: Optional[str] = Header(None, alias="X-Cron-Key"),
 ):
     """Trigger digest generation for all users whose send window has elapsed."""
+    import hmac
     from config.settings import settings
 
-    if not settings.secret_key or x_cron_key != settings.secret_key:
+    # SEC: constant-time comparison so byte-level timing differences can't
+    # leak the secret one character at a time. Network jitter likely buries
+    # the signal in practice, but constant-time is the standard defense for
+    # any secret comparison and costs us nothing.
+    if not settings.secret_key or not hmac.compare_digest(
+        (x_cron_key or "").encode("utf-8"),
+        settings.secret_key.encode("utf-8"),
+    ):
         raise HTTPException(status_code=403, detail="Invalid cron key")
 
     from services.digest import get_digest_service

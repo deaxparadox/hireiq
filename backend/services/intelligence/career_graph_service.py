@@ -44,7 +44,7 @@ ONTOLOGIES_DIR = Path(__file__).parent.parent.parent / "ontologies"
 
 
 @dataclass
-class OntologyCache:
+class CareerGraphOntologyCache:
     """Cached ontology data for fast lookups."""
     p2i: dict
     i2p: dict
@@ -67,13 +67,13 @@ class CareerGraphService:
     """
 
     def __init__(self):
-        self._cache: Optional[OntologyCache] = None
+        self._cache: Optional[CareerGraphOntologyCache] = None
         # Memoization caches for graph traversal results
         # Key: (profession_key, limit) → Value: List[IndustryMatch] or List[AdjacentRole]
         self._industries_cache: Dict[Tuple[str, int], List[IndustryMatch]] = {}
         self._adjacent_roles_cache: Dict[Tuple[str, int], List[AdjacentRole]] = {}
 
-    def _load_ontologies(self) -> OntologyCache:
+    def _load_ontologies(self) -> CareerGraphOntologyCache:
         """Load and cache ontology files."""
         if self._cache is not None:
             return self._cache
@@ -82,7 +82,7 @@ class CareerGraphService:
             with open(ONTOLOGIES_DIR / name, encoding="utf-8") as f:
                 return json.load(f)
 
-        self._cache = OntologyCache(
+        self._cache = CareerGraphOntologyCache(
             p2i=load("profession_to_industries.json"),
             i2p=load("industry_to_professions.json"),
             professions=load("professions.json"),

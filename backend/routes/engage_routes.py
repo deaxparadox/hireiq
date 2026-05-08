@@ -118,7 +118,7 @@ async def generate_email_draft(
 
     user_email = getattr(current_user, 'email', 'unknown')
     user_id = str(current_user.id)
-    logger.info(f"EMAIL_DRAFT_REQUEST user={user_email} match_quality={body.match_quality}")
+    logger.info(f"EMAIL_DRAFT_REQUEST user={user_id[:8]} match_quality={body.match_quality}")
 
     # Load full profile from DB — JWT only carries id/email/full_name, not resume data
     from utils.db_auth import db_auth_manager  # per-function import — project pattern

@@ -114,7 +114,7 @@ async def get_user_profile_endpoint(request: Request):
     if not current_user:
         raise HTTPException(status_code=401, detail="Authentication required")
     try:
-        logger.info(f"👤 GET_USER_PROFILE: {current_user.email}")
+        logger.info(f"👤 GET_USER_PROFILE: user={current_user.id[:8]}")
         profile = await get_user_profile(current_user.id)
         if profile:
             logger.info(f"   - Profile found: {len(profile)} fields")
@@ -236,7 +236,7 @@ async def update_user_profile_endpoint(request: Request):
             pf = PrivateFactSheet(**(body.get("private_fact_sheet") or {}))
             profile_data = merge_profile(cp, sb, pf)
             cleaned_profile = {k: v for k, v in profile_data.items() if v is not None}
-            logger.info(f"👤 UPDATE_USER_PROFILE (three-doc): {current_user.email}")
+            logger.info(f"👤 UPDATE_USER_PROFILE (three-doc): user={current_user.id[:8]}")
         else:
             profile_data = body.get("profile_data", {})
             cleaned_profile = {}
@@ -272,7 +272,7 @@ async def update_user_profile_endpoint(request: Request):
                 else:
                     if value is not None and value != "" and value != []:
                         cleaned_profile[key] = value
-            logger.info(f"👤 UPDATE_USER_PROFILE: {current_user.email}")
+            logger.info(f"👤 UPDATE_USER_PROFILE: user={current_user.id[:8]}")
         save_result = await sync_profile_to_database(current_user.id, current_user.email, cleaned_profile)
         if save_result:
             if session_id:
@@ -327,7 +327,7 @@ async def get_user_conversations_endpoint(request: Request, limit: int = 10):
         raise HTTPException(status_code=401, detail="Authentication required")
 
     try:
-        logger.info(f"📚 GET_USER_CONVERSATIONS: {current_user.email}")
+        logger.info(f"📚 GET_USER_CONVERSATIONS: user={current_user.id[:8]}")
         logger.info(f"   - Limit: {limit}")
 
         conversations = await get_user_conversations(current_user.id, limit)
@@ -526,7 +526,7 @@ async def update_persona(
             update_data
         ).eq("user_id", current_user.id).execute()
 
-        logger.info(f"✅ PERSONA UPDATE: {current_user.email} - {list(update_data.keys())}")
+        logger.info(f"✅ PERSONA UPDATE: user={current_user.id[:8]} - {list(update_data.keys())}")
         return {"status": "ok", "updated_fields": list(update_data.keys())}
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
@@ -563,7 +563,7 @@ async def get_persona(request: Request):
             }
 
         persona_data = result.data[0]
-        logger.info(f"✅ PERSONA GET: {current_user.email}")
+        logger.info(f"✅ PERSONA GET: user={current_user.id[:8]}")
         return persona_data
 
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:

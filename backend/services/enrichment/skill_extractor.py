@@ -62,24 +62,21 @@ Rules:
 - Return valid JSON ONLY, no markdown formatting"""
 
     try:
-        # IMPORTANT: structured_llm is a LangChain _LLMProxy (core/llm.py:161).
-        # It exposes .ainvoke(), NOT a callable with response_schema.
-        # Established pattern: ainvoke → json.loads (see extraction_llm.py:860-861).
+        # Use the centralized structured_llm proxy (core/llm.py). The proxy
+        # gives us retry-with-backoff, the semaphore, and the
+        # gemini-2.5-pro fallback — none of which the previous direct
+        # ChatGoogleGenerativeAI() instantiation had. The proxy's
+        # structured_llm config is also strictly better than what the
+        # bypass set: temperature=0.1 (vs 0.2, more deterministic JSON)
+        # and max_output_tokens=1024 (vs 500, more headroom for long
+        # skill lists). The earlier comment "structured_llm might have
+        # conservative token limits" was wrong — it has more tokens, not
+        # fewer.
         import json
         import re
-        from langchain_google_genai import ChatGoogleGenerativeAI
-        from config.settings import settings
-        
-        # Use direct ChatGoogleGenerativeAI with explicit max_tokens to avoid truncation
-        # structured_llm might have conservative token limits
-        llm_for_extraction = ChatGoogleGenerativeAI(
-            model=settings.llm_model,
-            temperature=0.2,  # Lower temperature for more consistent JSON
-            google_api_key=settings.google_api_key,
-            max_output_tokens=500,  # Ensure enough tokens for complete JSON (default might be too low)
-        )
-        
-        response = await llm_for_extraction.ainvoke(prompt)
+        from core.llm import structured_llm
+
+        response = await structured_llm.ainvoke(prompt)
         
         # Clean response: Gemini often wraps JSON in markdown code fences (```json ... ```)
         content = response.content.strip()

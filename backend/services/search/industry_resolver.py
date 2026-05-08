@@ -82,11 +82,11 @@ class IndustryResolver:
             )
             return len(mappings)
             
-        except Exception as e:
+        except Exception:
             logger.warning(
-                "IndustryResolver: Failed to load DB mappings: %s. "
+                "IndustryResolver: Failed to load DB mappings. "
                 "Continuing with empty cache (will use fuzzy matching only).",
-                e
+                exc_info=True,
             )
             return 0
     
@@ -297,10 +297,11 @@ class IndustryResolver:
                 linkedin_string, ontology_key
             )
             
-        except Exception as e:
+        except Exception:
             logger.warning(
-                "IndustryResolver: Failed to persist mapping '%s' -> '%s': %s",
-                linkedin_string, ontology_key, e
+                "IndustryResolver: Failed to persist mapping '%s' -> '%s'",
+                linkedin_string, ontology_key,
+                exc_info=True,
             )
 
 

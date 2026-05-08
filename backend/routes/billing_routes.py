@@ -100,10 +100,11 @@ async def stripe_webhook(request: Request):
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError) as exc:
         logger.error("STRIPE_WEBHOOK_DOWNSTREAM: %s", exc)
         raise HTTPException(status_code=500, detail="Webhook downstream error")
-    except Exception as exc:
+    except Exception:
         # Stripe SDK raises SignatureVerificationError (a subclass of
         # stripe.error.StripeError) for bad signatures. Importing stripe at
         # module scope can fail in environments without the SDK; catch
-        # broadly here but log with class name so we know what happened.
-        logger.error("STRIPE_WEBHOOK_FAILED: %s: %s", type(exc).__name__, exc)
+        # broadly here. logger.exception captures the full traceback so we
+        # can see what actually came out of the SDK.
+        logger.exception("STRIPE_WEBHOOK_FAILED")
         raise HTTPException(status_code=400, detail="Invalid Stripe webhook")

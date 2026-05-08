@@ -97,7 +97,7 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         user_id = current_user.id
         
-        logger.info(f"💾 SAVE_COMPANY: Starting save for user {current_user.email}")
+        logger.info(f"💾 SAVE_COMPANY: Starting save for user {current_user.id[:8]}")
         logger.info(f"   - Company: {request.company_data.get('name', 'Unknown')}")
         logger.info(f"   - Source: {request.source}")
         logger.info(f"   - Chat ID: {request.chat_id}")
@@ -343,7 +343,7 @@ async def get_saved_companies(request: Request, limit: int = 100):
         
         user_id = current_user.id
         
-        logger.info(f"📊 GET_SAVED_COMPANIES: Fetching for user {current_user.email}")
+        logger.info(f"📊 GET_SAVED_COMPANIES: Fetching for user {current_user.id[:8]}")
         logger.info(f"   - Limit: {limit}")
         
         # Import database manager
@@ -617,7 +617,7 @@ async def get_profile_matches(request: Request, limit: int = 10):
             raise HTTPException(status_code=401, detail="Authentication required for profile matches")
 
         user_id = current_user.id
-        logger.info(f"   - User: {current_user.email}")
+        logger.info(f"   - User: {current_user.id[:8]}")
 
         # 2. LOAD PROFILE from database
         profile = await get_user_profile(user_id)
@@ -784,7 +784,7 @@ async def update_company_status(company_id: str, request: Request):
             raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
 
         logger.info(f"🔄 UPDATE_COMPANY_STATUS: {company_id} → {new_status}")
-        logger.info(f"   - User: {current_user.email}")
+        logger.info(f"   - User: {current_user.id[:8]}")
 
         # Import database manager
         from utils.db_auth import db_auth_manager
@@ -885,7 +885,7 @@ async def delete_saved_company(request: Request):
         if not chat_id:
             raise HTTPException(status_code=400, detail="chat_id is required")
         
-        logger.info(f"🗑️ DELETE_SAVED_COMPANY: Starting delete for user {current_user.email}")
+        logger.info(f"🗑️ DELETE_SAVED_COMPANY: Starting delete for user {current_user.id[:8]}")
         logger.info(f"   - Company: {company_name}")
         logger.info(f"   - Chat ID: {chat_id}")
         logger.info(f"   - Source: {source}")
@@ -994,7 +994,7 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
 
         search_context = jobs_request.search_context
         logger.info(f"🔍 POST_COMPANY_JOBS (DB-first): {company_name}")
-        logger.info(f"   - User: {current_user.email}")
+        logger.info(f"   - User: {current_user.id[:8]}")
         logger.info(f"   - Search context: {search_context}")
 
         from utils.db_auth import db_auth_manager
@@ -1023,8 +1023,14 @@ async def get_company_jobs_with_context(company_name: str, jobs_request: JobsReq
         # Fallback to ilike if no exact match
         if not company_id:
             try:
+                # SEC: escape ILIKE wildcards in user-provided company_name so
+                # a request with name="%" doesn't match every row. PostgREST
+                # parameterizes the value so this isn't SQLi — strictly a
+                # result-set-blowup / timing guard.
+                from utils.sql import escape_ilike
+                safe_company_name = escape_ilike(company_name)
                 # Story 7 (Sprint 2c): select `social_url` instead of removed `career_page_urls`.
-                ilike_result = db_auth_manager.supabase.table('companies').select('id, name, website, social_url').ilike('name', f'%{company_name}%').limit(1).execute()
+                ilike_result = db_auth_manager.supabase.table('companies').select('id, name, website, social_url').ilike('name', f'%{safe_company_name}%').limit(1).execute()
                 if ilike_result.data and len(ilike_result.data) > 0:
                     company_result = ilike_result.data[0]
                     company_id = company_result['id']

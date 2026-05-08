@@ -798,7 +798,7 @@ async def generate_networking_guidance(request: Request, connect_request: Connec
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"🎯 CONNECT_ENGAGE: Generating guidance for user {current_user.email}")
+        logger.info(f"🎯 CONNECT_ENGAGE: Generating guidance for user {user_id[:8]}")
         logger.info(f"   - Job IDs: {connect_request.shortlisted_job_ids}")
 
         from utils.db_auth import db_auth_manager

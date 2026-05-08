@@ -39,16 +39,23 @@ async def salary_benchmark(
     if not db_auth_manager.is_available():
         raise HTTPException(status_code=503, detail="Database unavailable")
 
+    # SEC: escape ILIKE wildcards in user-provided role/location so e.g.
+    # role="%" doesn't pull every row. PostgREST parameterizes the value
+    # so this isn't SQLi — purely a result-set-blowup / timing guard.
+    from utils.sql import escape_ilike
+    safe_role = escape_ilike(role.strip())
+    safe_location = escape_ilike(location.strip()) if location else ""
+
     try:
         query = (
             db_auth_manager.supabase.table("jobs")
             .select("salary_min_usd, salary_max_usd, salary_min, salary_max, salary_currency, location")
-            .ilike("title", f"%{role.strip()}%")
+            .ilike("title", f"%{safe_role}%")
             .not_.is_("salary_max_usd", "null")
             .limit(_MAX_ROWS)
         )
-        if location:
-            query = query.ilike("location", f"%{location.strip()}%")
+        if safe_location:
+            query = query.ilike("location", f"%{safe_location}%")
 
         result = query.execute()
     except Exception as e:

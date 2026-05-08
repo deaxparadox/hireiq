@@ -159,7 +159,10 @@ class EmbeddingGenerator:
             
             return embedding
         
-        logger.error(f"Failed to generate embedding for text: {text[:50]}...")
+        # SEC: don't log the text. Embeddings receive user-provided strings
+        # (chat queries, profile fields) that can contain PII. Length is
+        # enough to differentiate "empty input" from "real input failure".
+        logger.error("Failed to generate embedding (text_length=%d)", len(text or ""))
         return None
     
     def generate_embeddings_batch(self, texts: List[str]) -> List[Optional[np.ndarray]]:

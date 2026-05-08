@@ -161,7 +161,7 @@ async def list_activities(
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"GET_ACTIVITIES: user={current_user.email}, company_id={company_id}, type={activity_type}")
+        logger.info(f"GET_ACTIVITIES: user={current_user.id[:8]}, company_id={company_id}, type={activity_type}")
 
         from utils.db_auth import db_auth_manager
 
@@ -243,7 +243,7 @@ async def create_activity(
 
         user_id = current_user.id
         logger.info(
-            f"CREATE_ACTIVITY: user={current_user.email}, "
+            f"CREATE_ACTIVITY: user={current_user.id[:8]}, "
             f"type={activity_request.activity_type}, "
             f"company_id={activity_request.company_id}"
         )
@@ -303,7 +303,7 @@ async def list_reminders(
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"GET_REMINDERS: user={current_user.email}, status={status}, company_id={company_id}")
+        logger.info(f"GET_REMINDERS: user={current_user.id[:8]}, status={status}, company_id={company_id}")
 
         from utils.db_auth import db_auth_manager
 
@@ -358,7 +358,7 @@ async def create_reminder(
 
         user_id = current_user.id
         logger.info(
-            f"CREATE_REMINDER: user={current_user.email}, "
+            f"CREATE_REMINDER: user={current_user.id[:8]}, "
             f"type={reminder_request.reminder_type}, "
             f"title={reminder_request.title[:50]}"
         )
@@ -430,7 +430,7 @@ async def update_reminder(
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"UPDATE_REMINDER: user={current_user.email}, reminder_id={reminder_id}")
+        logger.info(f"UPDATE_REMINDER: user={current_user.id[:8]}, reminder_id={reminder_id}")
 
         from utils.db_auth import db_auth_manager
 
@@ -486,7 +486,7 @@ async def delete_reminder(
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"DELETE_REMINDER: user={current_user.email}, reminder_id={reminder_id}")
+        logger.info(f"DELETE_REMINDER: user={current_user.id[:8]}, reminder_id={reminder_id}")
 
         from utils.db_auth import db_auth_manager
 
@@ -524,7 +524,7 @@ async def complete_reminder(
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"COMPLETE_REMINDER: user={current_user.email}, reminder_id={reminder_id}")
+        logger.info(f"COMPLETE_REMINDER: user={current_user.id[:8]}, reminder_id={reminder_id}")
 
         from utils.db_auth import db_auth_manager
 
@@ -583,7 +583,7 @@ async def snooze_reminder(
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"SNOOZE_REMINDER: user={current_user.email}, reminder_id={reminder_id}")
+        logger.info(f"SNOOZE_REMINDER: user={current_user.id[:8]}, reminder_id={reminder_id}")
 
         from utils.db_auth import db_auth_manager
 
@@ -705,7 +705,7 @@ async def get_tracking_summary(request: Request):
             raise HTTPException(status_code=401, detail="Authentication required")
 
         user_id = current_user.id
-        logger.info(f"GET_TRACKING_SUMMARY: user={current_user.email}")
+        logger.info(f"GET_TRACKING_SUMMARY: user={current_user.id[:8]}")
 
         from utils.db_auth import db_auth_manager
 

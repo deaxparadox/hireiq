@@ -24,6 +24,8 @@ import logging
 from datetime import datetime
 from typing import Optional, List, Tuple
 
+from utils.pii import mask_email
+
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
@@ -168,7 +170,7 @@ class EmailService:
                 return True, reason
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Fail closed when suppression checks cannot be completed.
-            logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": to_email})
+            logger.warning("SUPPRESSION_CHECK_ERROR", extra={"error": str(e), "to_email": mask_email(to_email)})
             return True, "Suppression check unavailable"
         return False, None
 
@@ -272,7 +274,7 @@ class EmailService:
                     extra={
                         "contact_id": contact_id,
                         "reason": reason,
-                        "to_email": to_email,
+                        "to_email": mask_email(to_email),
                     }
                 )
                 return EmailResult(
@@ -303,7 +305,7 @@ class EmailService:
                     .execute()
                 )
                 if dup_check.data:
-                    logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": to_email})
+                    logger.warning("SEND_BLOCKED_DUPLICATE", extra={"user_id": user_id, "to_email": mask_email(to_email)})
                     return EmailResult(
                         success=False,
                         error="Cannot send: duplicate email to same recipient within 24 hours",
@@ -373,7 +375,7 @@ class EmailService:
                 "EMAIL_SENT",
                 extra={
                     "email_id": email_id,
-                    "to_email": to_email,
+                    "to_email": mask_email(to_email),
                     "external_id": external_id,
                 }
             )
@@ -387,7 +389,7 @@ class EmailService:
             # TD1-2: Avoid blind exception handling; Resend call failures should be explicit.
             logger.error(
                 "EMAIL_SEND_ERROR",
-                extra={"error": str(e), "to_email": to_email}
+                extra={"error": str(e), "to_email": mask_email(to_email)}
             )
             return EmailResult(success=False, error=str(e))
 
@@ -460,7 +462,7 @@ class EmailService:
 
             logger.debug(
                 "LOGGED_EMAIL_ACTIVITY",
-                extra={"activity_type": ActivityType.EMAIL_SENT.value, "to_email": to_email}
+                extra={"activity_type": ActivityType.EMAIL_SENT.value, "to_email": mask_email(to_email)}
             )
 
         except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:

@@ -1618,18 +1618,23 @@ class OntologyCache:
         return self._loaded
     
     def clear_cache(self):
-        """Clear all cached data (for testing/reload scenarios)"""
+        """Clear all cached data (for testing/reload scenarios).
+
+        Previously this assigned to attribute names like `self.industries`,
+        `self.professions`, etc. — none of which exist on this class. The
+        real cache lives in `industry_taxonomy`, `profession_taxonomy`, the
+        `_*_to_*_index` dicts, the synonym map, and the JSON sources
+        (skills, languages, career_levels, skill_profession_mappings,
+        locations). The orphan assignments created shadow attributes that
+        nothing read; the actual cached data was never cleared, so a
+        reload would silently use stale state.
+
+        Delegating to __init__() rebuilds the empty initial state from one
+        source of truth — adding a new cached attribute to __init__ no
+        longer requires remembering to update clear_cache.
+        """
         logger.info("🗑️ Clearing ontology cache")
-        self.industries = {}
-        self.education = {}
-        self.professions = {}
-        self.education_to_professions = {}
-        self.profession_to_industries = {}
-        self.education_to_industries = {}
-        self.industry_to_professions = {}
-        self._synonym_to_canonical = {}
-        self._cache_stats = None
-        self._loaded = False
+        self.__init__()
 
     # ============================================
     # BIDIRECTIONAL SYNONYM LOOKUP

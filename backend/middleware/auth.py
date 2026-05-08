@@ -337,7 +337,11 @@ class AuthenticationMiddleware(BaseHTTPMiddleware):
                 user = await jwt_validator.validate_token(token)
                 if user:
                     _request_access_token.set(token)
-                    logger.info("Authenticated request: %s -> %s", user.email, request.url.path)
+                    # SEC: log user.id[:8] (UUID slice, not PII) instead of email.
+                    # This fires on EVERY authenticated request — at scale that's
+                    # thousands of email-tagged log lines/day in CloudWatch/Datadog,
+                    # which violates GDPR data minimization.
+                    logger.info("Authenticated request: user=%s -> %s", (user.id or "")[:8], request.url.path)
                     # Audit auth for state-changing or admin paths (avoid logging every GET)
                     method = request.method.upper()
                     path = request.url.path or ""

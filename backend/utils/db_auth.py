@@ -352,12 +352,14 @@ class DatabaseAuthManager:
         FIXED: Removed email field from database insert, fixed field mappings
         Create or update user profile with ALL 27+ fields support
         """
-        print(f"🔄 DB: upsert_user_profile called for {email}")
-        print(f"🔍 DB: Profile data keys: {list(profile_data.keys())}")
-        print(f"🔍 DB: Profile data sample: {dict(list(profile_data.items())[:5])}")
-        
+        # SEC: log user_id slice (UUID, not PII) at INFO; per-call detail at
+        # DEBUG only. Previous print() statements bypassed log config and
+        # leaked the email + profile values to stdout (captured by Docker /
+        # systemd / log aggregators).
+        logger.info("DB: upsert_user_profile called for user=%s", (user_id or "")[:8])
+        logger.debug("DB: profile data keys: %s", list(profile_data.keys()))
+
         if not self.supabase:
-            print(f"❌ DB: Skipping profile sync - no Supabase client")
             logger.warning("Skipping profile sync - no Supabase client")
             return False
         

@@ -44,8 +44,8 @@ class ReferralService:
                 .execute()
             )
             return result.data[0]["code"] if result.data else None
-        except Exception as e:
-            logger.warning("REFERRAL_GET_CODE_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.warning("REFERRAL_GET_CODE_ERROR user_id=%s", user_id, exc_info=True)
             return None
 
     def ensure_code(self, user_id: str) -> Optional[str]:
@@ -76,7 +76,7 @@ class ReferralService:
             except Exception as e:
                 if "unique" in str(e).lower():
                     continue  # code collision — try again
-                logger.error("REFERRAL_CREATE_ERROR user_id=%s error=%s", user_id, e)
+                logger.exception("REFERRAL_CREATE_ERROR user_id=%s", user_id)
                 return None
 
         logger.error("REFERRAL_CODE_COLLISION_EXHAUSTED user_id=%s", user_id)
@@ -109,8 +109,8 @@ class ReferralService:
                 .execute()
             )
             return click_id if result.data else None
-        except Exception as e:
-            logger.warning("REFERRAL_CLICK_ERROR code=%s error=%s", code, e)
+        except Exception:
+            logger.warning("REFERRAL_CLICK_ERROR code=%s", code, exc_info=True)
             return None
 
     def convert(self, code: str, referred_user_id: str) -> bool:
@@ -144,8 +144,8 @@ class ReferralService:
 
             logger.info("REFERRAL_CONVERTED code=%s referred_user=%s", code, referred_user_id)
             return True
-        except Exception as e:
-            logger.error("REFERRAL_CONVERT_ERROR code=%s error=%s", code, e)
+        except Exception:
+            logger.exception("REFERRAL_CONVERT_ERROR code=%s", code)
             return False
 
     # ------------------------------------------------------------------ #
@@ -171,8 +171,8 @@ class ReferralService:
             total = len(rows)
             converted = sum(1 for r in rows if r.get("converted"))
             return {"code": code, "total_clicks": total, "conversions": converted}
-        except Exception as e:
-            logger.error("REFERRAL_STATS_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.exception("REFERRAL_STATS_ERROR user_id=%s", user_id)
             return {"code": code, "total_clicks": 0, "conversions": 0}
 
     # ------------------------------------------------------------------ #
