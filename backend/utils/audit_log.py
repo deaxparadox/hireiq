@@ -53,7 +53,7 @@ def log_audit_event(
             r = db_auth_manager.supabase.table("audit_logs").insert(row).execute()
             if r.data and len(r.data) > 0:
                 event["id"] = r.data[0].get("id")
-                logger.info("AUDIT: %s by %s on %s", action, actor_email, target_type)
+                logger.info("AUDIT: %s by user=%s on %s", action, (actor_id or "")[:8], target_type)
                 return event
     except (PostgrestAPIError, httpx.HTTPError, TimeoutError, RuntimeError, ValueError, TypeError, KeyError) as e:
         # TD1-2: Avoid blind exception handling; audit logging should degrade on expected transport/DB issues.
@@ -63,7 +63,7 @@ def log_audit_event(
     _memory_log.insert(0, event)
     if len(_memory_log) > _MEMORY_LOG_MAX:
         _memory_log.pop()
-    logger.info("AUDIT: %s by %s on %s", action, actor_email, target_type)
+    logger.info("AUDIT: %s by user=%s on %s", action, (actor_id or "")[:8], target_type)
     return event
 
 
@@ -78,12 +78,15 @@ def get_audit_events(
     """
     try:
         from utils.db_auth import db_auth_manager
+        from utils.sql import escape_ilike
         if db_auth_manager.supabase and db_auth_manager.is_available():
             q = db_auth_manager.supabase.table("audit_logs").select("*", count="exact").order("created_at", desc=True)
             if action_filter:
-                q = q.ilike("action", f"%{action_filter}%")
+                # SEC: escape ILIKE wildcards in admin-supplied filters; an
+                # action_filter="%" would return every audit row.
+                q = q.ilike("action", f"%{escape_ilike(action_filter)}%")
             if actor_filter:
-                q = q.ilike("actor_email", f"%{actor_filter}%")
+                q = q.ilike("actor_email", f"%{escape_ilike(actor_filter)}%")
             r = q.range(offset, offset + limit - 1).execute()
             rows = r.data or []
             total = getattr(r, "count", None) if r else None

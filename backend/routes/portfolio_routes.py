@@ -130,7 +130,7 @@ async def _get_merged_profile(request: Request, provided_data: Dict[str, Any]):
 
     if current_user:
         user_id = current_user.id
-        logger.info("Authenticated user: %s (ID: %s)", current_user.email, user_id)
+        logger.info("Authenticated user: %s", (user_id or "")[:8])
 
         try:
             db_profile = await get_user_profile(user_id)

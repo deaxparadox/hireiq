@@ -136,8 +136,11 @@ async def create_token(
                     "VOICE AGENT PROFILE: known_fields=%s | skills=%d | jobs=%d | edu=%d | has_raw_cv=%s",
                     list(known.keys()), skill_count, job_count, edu_count, has_raw_cv,
                 )
-                if known:
-                    logger.info("VOICE AGENT PROFILE VALUES: %s", known)
+                # SEC: do NOT log the values — `known` includes resume_email
+                # and resume_full_name when present, both PII that would end
+                # up in CloudWatch/Datadog. Field-name list alone is enough
+                # operationally. Use a one-off DEBUG log locally if you need
+                # to inspect the actual values.
             else:
                 logger.info("VOICE AGENT PROFILE: no profile found — agent will start in NEW mode")
         except Exception as _pe:
