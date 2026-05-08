@@ -226,6 +226,7 @@ async def _execute_core_search_impl(
                     "target_industry": normalized_context.industry.value if normalized_context.industry.value else None,
                     "current_role": normalized_context.role.value if normalized_context.role.value else None,
                     "target_skills": normalized_context.skills.value if normalized_context.skills.value else None,
+                    "location": normalized_context.location.value if normalized_context.location.value else None,
                 }.items() if v
             }
             normalized_keys = normalized_context.normalized_keys or {}
