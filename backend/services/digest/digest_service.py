@@ -14,14 +14,27 @@ Architecture:
 from __future__ import annotations
 
 import hashlib
+import html
 import logging
 import os
 import statistics
 import uuid
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Set
+from urllib.parse import quote as url_quote
 
 import resend
+
+
+def _h(value: Any) -> str:
+    """HTML-escape a value for safe interpolation into element bodies AND
+    attribute values. quote=True escapes both " and ', so the same output
+    is safe inside href="..." and inside <p>...</p>. Non-string inputs are
+    coerced via str() so a stray int/None doesn't crash the template.
+    """
+    if value is None:
+        return ""
+    return html.escape(str(value), quote=True)
 
 from config.settings import settings
 from utils.tokens import generate_digest_token
@@ -325,8 +338,18 @@ class DigestService:
         target_role: str,
         unsubscribe_url: str,
     ) -> str:
+        # SEC: every dynamic value below flows through _h() before reaching
+        # the template. user_name/target_role come from user_profiles which
+        # is user-controlled; companies cards are built per-company in
+        # _company_card and arrive already-escaped. URLs are app-internal
+        # but still escaped (quote=True) as defense in depth in case
+        # frontend_url ever picks up a query string.
         app_url = settings.frontend_url.rstrip("/")
         cards = "\n".join(self._company_card(c, app_url) for c in companies)
+        safe_user_name = _h(user_name)
+        safe_target_role = _h(target_role)
+        safe_app_url = _h(app_url)
+        safe_unsubscribe_url = _h(unsubscribe_url)
 
         return f"""<!DOCTYPE html>
 <html>
@@ -338,7 +361,7 @@ class DigestService:
     <div style="background:#2589C9;padding:28px 32px;">
       <p style="margin:0;font-size:22px;font-weight:700;color:#fff;">Your job matches this week</p>
       <p style="margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85);">
-        Hi {user_name} — here are your top {len(companies)} picks for <strong>{target_role}</strong>
+        Hi {safe_user_name} — here are your top {len(companies)} picks for <strong>{safe_target_role}</strong>
       </p>
     </div>
 
@@ -349,7 +372,7 @@ class DigestService:
 
     <!-- CTA -->
     <div style="padding:0 32px 32px;text-align:center;">
-      <a href="{app_url}" style="display:inline-block;background:#2589C9;color:#fff;text-decoration:none;
+      <a href="{safe_app_url}" style="display:inline-block;background:#2589C9;color:#fff;text-decoration:none;
          padding:12px 28px;border-radius:6px;font-size:14px;font-weight:600;">
         View all matches on Trajectry →
       </a>
@@ -359,7 +382,7 @@ class DigestService:
     <div style="border-top:1px solid #eee;padding:20px 32px;background:#fafafa;">
       <p style="margin:0;font-size:12px;color:#999;line-height:1.6;">
         You're receiving this because you enabled weekly job digests on Trajectry.<br>
-        <a href="{unsubscribe_url}" style="color:#999;">Unsubscribe from digests</a>
+        <a href="{safe_unsubscribe_url}" style="color:#999;">Unsubscribe from digests</a>
       </p>
     </div>
   </div>
@@ -367,30 +390,52 @@ class DigestService:
 </html>"""
 
     def _company_card(self, company: Dict[str, Any], app_url: str) -> str:
+        # SEC: companies fields are DB-controlled and have arrived from
+        # external enrichment APIs (PredictLeads, Apollo). A company named
+        # `<img src=x onerror=alert(1)>` would otherwise execute in any
+        # mail client that renders HTML (most do). Escape every
+        # interpolated value with quote=True so it's safe both inside
+        # element bodies and inside attribute values.
         name = company.get("name", "")
         industry = company.get("industry") or company.get("industries", [""])[0] if company.get("industries") else ""
         location = company.get("location", "")
+        # Slice the raw text (200 chars) BEFORE escaping so we don't truncate
+        # mid-entity (e.g. "&am" instead of "&amp;").
         description = (company.get("description_short") or company.get("description") or "")[:200]
         match_quality = company.get("match_quality", "")
         funding = company.get("funding_stage", "")
         employees = self._employee_range(company)
-        company_url = f"{app_url}/?company={company.get('id', '')}"
+        # company.id is a Supabase UUID in practice, but URL-encode anyway —
+        # a stray quote in the id would break out of the href attribute and
+        # html.escape after that wouldn't help with URL semantics.
+        raw_id = str(company.get("id", "") or "")
+        company_url = f"{app_url}/?company={url_quote(raw_id, safe='')}"
+        safe_company_url = _h(company_url)
+        safe_name = _h(name)
+        safe_description = _h(description)
 
         badge = ""
         if match_quality in ("Top Match", "Strong Match"):
-            badge = f'<span style="background:#e8f4ff;color:#2589C9;font-size:11px;font-weight:600;padding:2px 8px;border-radius:100px;margin-left:8px;">{match_quality}</span>'
+            # match_quality only enters this branch when it's one of two
+            # known constants, so it's already safe — but escape anyway in
+            # case the allow-list ever expands without revisiting this site.
+            badge = (
+                f'<span style="background:#e8f4ff;color:#2589C9;font-size:11px;'
+                f'font-weight:600;padding:2px 8px;border-radius:100px;margin-left:8px;">'
+                f'{_h(match_quality)}</span>'
+            )
 
-        meta_parts = [p for p in [industry, location, funding, employees] if p]
+        meta_parts = [_h(p) for p in [industry, location, funding, employees] if p]
         meta_html = " · ".join(meta_parts)
 
         return f"""      <div style="border:1px solid #eee;border-radius:6px;padding:18px 20px;margin-bottom:16px;">
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
-          <a href="{company_url}" style="font-size:16px;font-weight:600;color:#111;text-decoration:none;">{name}</a>
+          <a href="{safe_company_url}" style="font-size:16px;font-weight:600;color:#111;text-decoration:none;">{safe_name}</a>
           {badge}
         </div>
         <p style="margin:4px 0 0;font-size:12px;color:#888;">{meta_html}</p>
-        <p style="margin:10px 0 0;font-size:13px;color:#444;line-height:1.5;">{description}</p>
-        <a href="{company_url}" style="display:inline-block;margin-top:12px;font-size:13px;color:#2589C9;text-decoration:none;font-weight:500;">
+        <p style="margin:10px 0 0;font-size:13px;color:#444;line-height:1.5;">{safe_description}</p>
+        <a href="{safe_company_url}" style="display:inline-block;margin-top:12px;font-size:13px;color:#2589C9;text-decoration:none;font-weight:500;">
           View &amp; save →
         </a>
       </div>"""
