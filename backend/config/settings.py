@@ -347,6 +347,24 @@ def validate_startup_config() -> None:
             missing=missing,
         )
 
+    # SEC-1: weak SECRET_KEY produces forgeable signed tokens. itsdangerous
+    # uses HMAC-SHA256 underneath. Threshold matches utils/tokens.py:
+    # 24 bytes (192 bits) — enough headroom over NIST's 128-bit minimum to
+    # catch hand-typed/trivially-weak secrets, while leaving room for keys
+    # generated as `secrets.token_urlsafe(20)` (yields 30 bytes encoded).
+    # An attacker who brute-forces the HMAC key can mint unsubscribe /
+    # digest tokens for any user; enforced here so misconfig surfaces at
+    # boot, not at first token decode.
+    _SECRET_KEY_MIN_BYTES = 24
+    if len(settings.secret_key.encode("utf-8")) < _SECRET_KEY_MIN_BYTES:
+        raise ConfigValidationError(
+            f"SECRET_KEY is shorter than {_SECRET_KEY_MIN_BYTES} bytes "
+            f"(currently {len(settings.secret_key.encode('utf-8'))}). "
+            "Generate a strong key with `openssl rand -base64 32` and set "
+            "SECRET_KEY in the environment.",
+            missing=["SECRET_KEY"],
+        )
+
     # SEC-04: Block DEBUG=true in production — prevents JWT bypass and admin escalation
     _env = os.getenv("SENTRY_ENVIRONMENT", os.getenv("ENVIRONMENT", "")).strip().lower()
     if settings.debug and _env == "production":

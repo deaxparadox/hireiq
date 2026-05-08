@@ -9,9 +9,33 @@ from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 from config.settings import settings
 
 
+# NIST SP 800-107 considers >=128-bit (16-byte) keys safe for HMAC-SHA256;
+# we hold at 24 bytes (192 bits) to catch hand-typed or trivially weak
+# secrets (e.g. "password", short passphrases) while leaving headroom for
+# keys generated as `secrets.token_urlsafe(20)` (which yields 30 bytes).
+# RFC 7518 §3.2 recommends 32 bytes — anything ≥24 is fine for our threat
+# model (token forgery requires brute-forcing the HMAC key offline).
+# The startup validator in settings.py enforces this same minimum;
+# duplicating the check here is defense in depth in case
+# SKIP_CONFIG_VALIDATION=1 leaks to a real environment.
+_MIN_SECRET_KEY_BYTES = 24
+
+
 def _serializer() -> URLSafeTimedSerializer:
-    """Create serializer lazily so runtime settings are used."""
-    return URLSafeTimedSerializer(settings.secret_key)
+    """Create serializer lazily so runtime settings are used.
+
+    Raises RuntimeError if SECRET_KEY is empty or too short. Never silently
+    falls back to a default — predictable signing is worse than a 5xx that
+    surfaces the misconfiguration immediately.
+    """
+    key = settings.secret_key or ""
+    if len(key.encode("utf-8")) < _MIN_SECRET_KEY_BYTES:
+        raise RuntimeError(
+            f"SECRET_KEY is missing or shorter than {_MIN_SECRET_KEY_BYTES} bytes. "
+            "Set a strong random value (e.g. `openssl rand -base64 32`) in the "
+            "environment before issuing or decoding signed tokens."
+        )
+    return URLSafeTimedSerializer(key)
 
 
 def generate_unsubscribe_token(email: str) -> str:
