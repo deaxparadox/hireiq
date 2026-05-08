@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from config.settings import settings
 from middleware.auth import get_current_user
+from middleware.rate_limit import limiter
 from models.api_response import ApiListResponse
 
 # Import ontology system for profession detection (used by helper functions)
@@ -784,8 +785,12 @@ def _generate_profession_specific_search_terms(profession_key: str, primary_indu
 # ============================================
 # CONNECT & ENGAGE ENDPOINTS (NEW)
 @router.post("/api/jobs/connect-engage", response_model=List[ConnectEngageResponse])
-async def generate_networking_guidance(connect_request: ConnectEngageRequest, request: Request):
-    """Generate networking guidance for shortlisted jobs"""
+@limiter.limit("5/minute")
+async def generate_networking_guidance(request: Request, connect_request: ConnectEngageRequest):
+    """Generate networking guidance for shortlisted jobs.
+
+    Rate limit: 5/minute per IP — Gemini grounded-search call cost guard.
+    """
     try:
         # Extract user information
         current_user = get_current_user(request)
