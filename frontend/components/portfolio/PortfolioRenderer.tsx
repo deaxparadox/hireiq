@@ -629,6 +629,50 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               );
             })()}
 
+            {(() => {
+              const raw = profileData.resume_skills;
+              if (raw == null) return null;
+              const allSkills: string[] = Array.isArray(raw)
+                ? raw.map((s: unknown) => String(s).trim()).filter(Boolean)
+                : typeof raw === 'string' && raw.trim()
+                  ? raw.split(',').map((s: string) => s.trim()).filter(Boolean)
+                  : [];
+              if (allSkills.length === 0) return null;
+
+              const matchedNames = new Set(
+                (career_intelligence?.transferable_strengths ?? []).map(s => s.skill.toLowerCase())
+              );
+              const matched = allSkills.filter(s => matchedNames.has(s.toLowerCase()));
+              const rest = allSkills.filter(s => !matchedNames.has(s.toLowerCase()));
+              const skills = [...matched, ...rest];
+
+              const limit = 8;
+              const visible = skills.slice(0, limit);
+              const remaining = skills.length - limit;
+              return (
+                <div className="mt-3">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+                    Skills
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {visible.map((s) => (
+                      <span
+                        key={s}
+                        className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-[12px] font-medium text-foreground"
+                      >
+                        {s}
+                      </span>
+                    ))}
+                    {remaining > 0 && (
+                      <span className="inline-flex items-center rounded-full bg-muted/50 px-2.5 py-1 text-[12px] text-muted-foreground">
+                        +{remaining} more
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
             {persona.skills_identity && (
               <div className="mt-3 rounded-sm border border-border bg-muted/20 px-3.5 py-2.5">
                 <p className="text-[13px] italic text-secondary-foreground">
@@ -637,7 +681,7 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               </div>
             )}
 
-            <p className="mt-3 text-[14.5px] text-secondary-foreground leading-relaxed">
+            <p className="mt-3 text-[14.5px] text-secondary-foreground leading-relaxed whitespace-pre-line">
               {persona.pitch}
             </p>
 
