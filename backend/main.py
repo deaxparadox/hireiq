@@ -481,6 +481,22 @@ async def startup_event():
     startup_logger.info(f"✅ All systems operational")
     startup_logger.info(f"{'✅' * 80}\n")
 
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Graceful shutdown: close async HTTP clients and flush pending tasks."""
+    shutdown_logger = logging.getLogger(__name__)
+    shutdown_logger.info("🔻 Graceful shutdown initiated")
+
+    try:
+        from services.contacts.contact_service import get_contact_service
+        await get_contact_service().close()
+        shutdown_logger.info("   Contact provider HTTP clients closed")
+    except Exception as e:
+        shutdown_logger.warning("   Contact provider close failed: %s", e)
+
+    shutdown_logger.info("✅ Graceful shutdown complete")
+
+
 # ============================================
 # CHAT ROUTES (Gemini tool-calling agent — see routes/chat_routes.py)
 # ============================================

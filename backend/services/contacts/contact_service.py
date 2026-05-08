@@ -200,6 +200,17 @@ class ContactService:
             get_prospeo_provider(),
         ]
 
+    async def close(self) -> None:
+        """Close all provider HTTP clients (called from FastAPI shutdown)."""
+        for provider in self._providers:
+            close = getattr(provider, "close", None)
+            if not callable(close):
+                continue
+            try:
+                await close()
+            except Exception as e:
+                logger.warning("ContactService.close: %s failed: %s", type(provider).__name__, e)
+
     async def get_contacts_for_company(
         self,
         company_name: str,
