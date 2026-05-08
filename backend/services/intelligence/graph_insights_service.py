@@ -237,9 +237,33 @@ class GraphInsightsService:
                 "weight": edge.weight,
             }
 
-        # Compute gap using node IDs for accurate matching
+        # Compute gap: exact node ID match first, then name-prefix for compound skills.
+        # The KG has compound skills like "Team Leadership & Coaching" (SK5530)
+        # while users report simpler terms like "Team Leadership" which resolve to
+        # a different node (SK6599). Prefix matching bridges this gap.
         matched = user_skill_node_ids & set(required.keys())
-        missing_ids = set(required.keys()) - user_skill_node_ids
+
+        if len(matched) < len(required):
+            user_name_keys: set = set()
+            for name in user_skills:
+                key = _normalize_key(name)
+                if key:
+                    user_name_keys.add(key)
+            for nid in user_skill_node_ids:
+                node = kg.get_node(nid)
+                if node:
+                    key = _normalize_key(node.canonical_name)
+                    if key:
+                        user_name_keys.add(key)
+
+            for req_id in set(required.keys()) - matched:
+                req_key = _normalize_key(required[req_id]["name"])
+                for ukey in user_name_keys:
+                    if ukey == req_key or req_key.startswith(ukey + "_"):
+                        matched.add(req_id)
+                        break
+
+        missing_ids = set(required.keys()) - matched
         missing_skills = sorted(
             [required[k] for k in missing_ids],
             key=lambda x: x["weight"],
