@@ -543,27 +543,32 @@ class HiringSignalsService:
         """
         Fetch active jobs for a list of company IDs.
         Returns dict: company_id → list of job rows.
+
+        PostgREST caps results at 1000 rows per request, so batch
+        the company_ids to avoid silent truncation.
         """
         if not company_ids:
             return {}
 
-        result = (
-            self._db.table("jobs")
-            .select(
-                "id, company_id, title, seniority, categories, status, "
-                "first_seen_at, posted_at, last_seen_at"
-            )
-            .in_("company_id", company_ids)
-            .eq("status", "open")
-            .limit(2000)
-            .execute()
-        )
-
         grouped: Dict[str, List[Dict[str, Any]]] = {}
-        for job in (result.data or []):
-            cid = job.get("company_id")
-            if cid:
-                grouped.setdefault(cid, []).append(job)
+        _BATCH = 100
+        for i in range(0, len(company_ids), _BATCH):
+            chunk = company_ids[i : i + _BATCH]
+            result = (
+                self._db.table("jobs")
+                .select(
+                    "id, company_id, title, seniority, categories, status, "
+                    "first_seen_at, posted_at, last_seen_at"
+                )
+                .in_("company_id", chunk)
+                .eq("status", "open")
+                .limit(1000)
+                .execute()
+            )
+            for job in (result.data or []):
+                cid = job.get("company_id")
+                if cid:
+                    grouped.setdefault(cid, []).append(job)
         return grouped
 
     def _fetch_jobs_for_market_signals(
@@ -573,20 +578,28 @@ class HiringSignalsService:
         """Fetch ALL jobs (not just open) with first_seen_at in last 12 months.
 
         Returns flat list of job rows for market signal computation.
+
+        PostgREST caps results at 1000 rows per request, so batch
+        the company_ids to avoid silent truncation.
         """
         if not company_ids:
             return []
 
         cutoff = (datetime.now(timezone.utc) - _TWELVE_MONTHS).isoformat()
-        result = (
-            self._db.table("jobs")
-            .select("id, company_id, status, first_seen_at, last_seen_at")
-            .in_("company_id", company_ids)
-            .gte("first_seen_at", cutoff)
-            .limit(5000)
-            .execute()
-        )
-        return result.data or []
+        all_jobs: List[Dict[str, Any]] = []
+        _BATCH = 50
+        for i in range(0, len(company_ids), _BATCH):
+            chunk = company_ids[i : i + _BATCH]
+            result = (
+                self._db.table("jobs")
+                .select("id, company_id, status, first_seen_at, last_seen_at")
+                .in_("company_id", chunk)
+                .gte("first_seen_at", cutoff)
+                .limit(1000)
+                .execute()
+            )
+            all_jobs.extend(result.data or [])
+        return all_jobs
 
 
 # ──────────────────────────────────────────────────────────────────────────────

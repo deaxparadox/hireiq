@@ -361,15 +361,22 @@ async def _path_b_industry_ilike(
         result = query.limit(cap).execute()
         companies = result.data or []
 
-        # Only return companies that have at least 1 open job
+        # Only return companies that have at least 1 open job.
+        # PostgREST silently caps results at 1000 rows, so batch the
+        # lookup to avoid missing companies whose IDs fall outside the
+        # first 1000 returned rows.
         if companies:
             cids = [str(c["id"]) for c in companies if c.get("id")]
             if cids:
                 try:
-                    jr = client.table("jobs").select("company_id").in_(
-                        "company_id", cids
-                    ).eq("status", "open").limit(5000).execute()
-                    has_jobs = {str(r["company_id"]) for r in (jr.data or []) if r.get("company_id")}
+                    has_jobs: Set[str] = set()
+                    _BATCH = 200
+                    for i in range(0, len(cids), _BATCH):
+                        chunk = cids[i : i + _BATCH]
+                        jr = client.table("jobs").select("company_id").in_(
+                            "company_id", chunk
+                        ).eq("status", "open").limit(1000).execute()
+                        has_jobs.update(str(r["company_id"]) for r in (jr.data or []) if r.get("company_id"))
                     pre = len(companies)
                     companies = [c for c in companies if str(c.get("id")) in has_jobs]
                     if pre != len(companies):
