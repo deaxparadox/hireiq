@@ -30,7 +30,8 @@ export interface TierBadgeOutput {
   textClass: string;
   borderClass: string;
   tooltip?: string;
-  showPulse?: boolean;  // Green pulse dot for actively hiring
+  showPulse?: boolean;  // Pulse dot indicating hiring/activity
+  pulseColor?: string;  // Tailwind bg-* class for the dot. Defaults to bg-emerald-500.
 }
 
 /**
@@ -150,6 +151,8 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
       tooltip:
         tier_reason ||
         'Open roles use your skills; role title may differ from your target role',
+      showPulse: true,
+      pulseColor: 'bg-amber-500',
     };
   }
 
@@ -209,6 +212,8 @@ export function getTierBadgeConfig(input: TierBadgeInput): TierBadgeOutput {
       textClass: 'text-blue-600',
       borderClass: 'border-blue-100',
       tooltip: tier_reason || 'Interesting company in your space - worth watching',
+      showPulse: true,
+      pulseColor: 'bg-blue-400',
     };
   }
 
@@ -285,7 +290,7 @@ export default function TierBadge({
       title={config.tooltip}
     >
       {config.showPulse && (
-        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full animate-pulse ${config.pulseColor || 'bg-emerald-500'}`} />
       )}
       <span className="min-w-0 text-left leading-snug line-clamp-2">{config.label}</span>
     </span>
