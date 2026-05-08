@@ -83,8 +83,8 @@ async def generate_fact_sheet(
         logger.info("Fact sheet generated for user=%s (%d chars)", user_id[:8], len(fact_sheet))
         return fact_sheet
 
-    except Exception as e:
-        logger.warning("Fact sheet generation failed for user=%s: %s", user_id[:8], e)
+    except Exception:
+        logger.warning("Fact sheet generation failed for user=%s", user_id[:8], exc_info=True)
         return ""
 
 
@@ -100,6 +100,6 @@ async def get_fact_sheet(user_id: str) -> str | None:
         )
         if result.data:
             return result.data[0].get("fact_sheet") or None
-    except Exception as e:
-        logger.warning("Fact sheet fetch failed for user=%s: %s", user_id[:8], e)
+    except Exception:
+        logger.warning("Fact sheet fetch failed for user=%s", user_id[:8], exc_info=True)
     return None

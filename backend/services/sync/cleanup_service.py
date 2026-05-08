@@ -57,8 +57,8 @@ class CleanupService:
             logger.info(f"✅ CLEANUP: Deleted {count} expired contacts")
             return count
 
-        except Exception as e:
-            logger.error(f"❌ CLEANUP: Failed to delete expired contacts: {e}")
+        except Exception:
+            logger.exception("❌ CLEANUP: Failed to delete expired contacts")
             return 0
 
     async def refresh_has_active_jobs(self) -> Dict[str, int]:
@@ -135,8 +135,8 @@ class CleanupService:
                 "companies_without_jobs": companies_without_jobs,
             }
 
-        except Exception as e:
-            logger.error(f"❌ CLEANUP: Failed to refresh has_active_jobs: {e}")
+        except Exception:
+            logger.exception("❌ CLEANUP: Failed to refresh has_active_jobs")
             return {"companies_with_jobs": 0, "companies_without_jobs": 0}
 
     async def run_all(self) -> Dict[str, any]:

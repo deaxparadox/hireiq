@@ -79,8 +79,8 @@ class DigestService:
             )
             if result.data:
                 return result.data[0]
-        except Exception as e:
-            logger.warning("DIGEST_PREFS_READ_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.warning("DIGEST_PREFS_READ_ERROR user_id=%s", user_id, exc_info=True)
 
         # Create default row
         return self._create_default_preferences(user_id)
@@ -101,8 +101,8 @@ class DigestService:
                 .execute()
             )
             return result.data[0] if result.data else row
-        except Exception as e:
-            logger.warning("DIGEST_PREFS_CREATE_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.warning("DIGEST_PREFS_CREATE_ERROR user_id=%s", user_id, exc_info=True)
             return row
 
     def _default_prefs(self, user_id: str) -> Dict[str, Any]:
@@ -140,8 +140,8 @@ class DigestService:
                 .execute()
             )
             return result.data[0] if result.data else updates
-        except Exception as e:
-            logger.error("DIGEST_PREFS_UPDATE_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.exception("DIGEST_PREFS_UPDATE_ERROR user_id=%s", user_id)
             raise
 
     # ------------------------------------------------------------------ #
@@ -162,8 +162,8 @@ class DigestService:
                 .eq("enabled", True)
                 .execute()
             )
-        except Exception as e:
-            logger.error("DIGEST_DUE_QUERY_ERROR error=%s", e)
+        except Exception:
+            logger.exception("DIGEST_DUE_QUERY_ERROR")
             return []
 
         due: List[str] = []
@@ -214,8 +214,8 @@ class DigestService:
                 .execute()
             )
             excluded_ids = {r["company_id"] for r in (saved.data or []) if r.get("company_id")}
-        except Exception as e:
-            logger.warning("DIGEST_EXCLUDED_IDS_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.warning("DIGEST_EXCLUDED_IDS_ERROR user_id=%s", user_id, exc_info=True)
 
         # Run search
         search_input = CoreSearchInput(
@@ -235,8 +235,8 @@ class DigestService:
                 thread_id=f"digest-{user_id[:8]}",
                 exclude_ids=excluded_ids,
             )
-        except Exception as e:
-            logger.error("DIGEST_SEARCH_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.exception("DIGEST_SEARCH_ERROR user_id=%s", user_id)
             return False
 
         companies = (result.companies or [])[:_TOP_N]
@@ -286,8 +286,8 @@ class DigestService:
                 "html": body_html,
                 "headers": {"X-Trajectry-Email-Id": email_id},
             })
-        except Exception as e:
-            logger.error("DIGEST_RESEND_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.exception("DIGEST_RESEND_ERROR user_id=%s", user_id)
             return False
 
         self._log_sent_email(user_id, user_email, subject, body_html, email_id)
@@ -313,8 +313,8 @@ class DigestService:
                 "email_type": "digest",
                 "status": "sent",
             }).execute()
-        except Exception as e:
-            logger.warning("DIGEST_LOG_ERROR email_id=%s error=%s", email_id, e)
+        except Exception:
+            logger.warning("DIGEST_LOG_ERROR email_id=%s", email_id, exc_info=True)
 
     def _update_last_sent(self, user_id: str) -> None:
         from utils.db_auth import db_auth_manager
@@ -324,8 +324,8 @@ class DigestService:
                 "last_sent_at": datetime.utcnow().isoformat(),
                 "updated_at": datetime.utcnow().isoformat(),
             }).eq("user_id", user_id).execute()
-        except Exception as e:
-            logger.warning("DIGEST_LAST_SENT_UPDATE_ERROR user_id=%s error=%s", user_id, e)
+        except Exception:
+            logger.warning("DIGEST_LAST_SENT_UPDATE_ERROR user_id=%s", user_id, exc_info=True)
 
     # ------------------------------------------------------------------ #
     # HTML template                                                        #

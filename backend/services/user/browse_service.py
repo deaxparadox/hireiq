@@ -231,8 +231,8 @@ class BrowseService:
                     f"[{thread_id}] L1 NormalizedContext: industry={normalized_context.industry.value}, "
                     f"role={normalized_context.role.value}, pfb={normalized_context.profile_fallback_fields}"
                 )
-            except Exception as e:
-                logger.warning(f"[{thread_id}] L1 normalize() failed (non-breaking): {e}")
+            except Exception:
+                logger.warning("[%s] L1 normalize() failed (non-breaking)", thread_id, exc_info=True)
 
             # ============================================================
             # STEP 2: Call UNIFIED search pipeline

@@ -703,8 +703,8 @@ CRITICAL RULES:
                         enhanced_texts = [str(e).strip() for e in enhanced if str(e).strip()]
                         for j, (i, _) in enumerate(to_enhance[:len(enhanced_texts)]):
                             result[i] = enhanced_texts[j]
-            except Exception as exc:
-                logger.warning("ACHIEVEMENTS_ENHANCE_FAILED: %s — using originals", exc)
+            except Exception:
+                logger.warning("ACHIEVEMENTS_ENHANCE_FAILED — using originals", exc_info=True)
 
         # Fill any remaining None slots with the raw text
         for i, a in enumerate(normed):
@@ -825,8 +825,8 @@ Experiences:
                 if 0 <= idx < len(result) and bullets:
                     result[idx] = {**result[idx], "description": [str(b).strip() for b in bullets if str(b).strip()]}
             return result
-        except Exception as exc:
-            logger.warning("BULLET_REWRITE_FAILED: %s — using originals", exc)
+        except Exception:
+            logger.warning("BULLET_REWRITE_FAILED — using originals", exc_info=True)
             return experiences
 
     def _format_date_range(self, item: Dict[str, Any]) -> str:
