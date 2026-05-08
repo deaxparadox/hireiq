@@ -11,6 +11,7 @@ import {
   UserCircle,
   Target,
   DollarSign,
+  ClipboardList,
 } from 'lucide-react';
 import CareerIntelligenceGrid from './CareerIntelligenceGrid';
 import SalaryBenchmarkWidget from './SalaryBenchmarkWidget';
@@ -436,11 +437,13 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
   const PersonaSectionRow = ({
     icon,
     title,
+    tag,
     subtitle,
     children,
   }: {
     icon: React.ReactNode;
     title: string;
+    tag?: string;
     subtitle?: string;
     children: React.ReactNode;
   }) => (
@@ -451,6 +454,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           <div className="min-w-0">
             <h3 className="text-[15px] sm:text-[16px] font-semibold tracking-tight text-foreground leading-tight">
               {title}
+              {tag && (
+                <span className="ml-2 text-[11px] font-normal text-muted-foreground">({tag})</span>
+              )}
             </h3>
             {subtitle && (
               <p className="mt-1 text-[12.5px] sm:text-[13px] text-secondary-foreground leading-snug">
@@ -573,8 +579,9 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
               <UserCircle />
             </IconBadge>
           }
-          title="Professional summary"
-          subtitle="The clearest recruiter-facing snapshot of your current positioning."
+          title="Who they are"
+          tag="who"
+          subtitle="The clearest recruiter-facing snapshot of this candidate."
         >
           <div className="rounded-sm border border-border bg-background p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -590,6 +597,37 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
                 </span>
               )}
             </div>
+
+            {(() => {
+              const glancePills: { label: string; value: string }[] = [];
+              const ye = profileData.years_experience;
+              if (ye != null && String(ye).trim() !== '') {
+                const n = typeof ye === 'number' ? ye : parseInt(String(ye), 10);
+                if (!isNaN(n)) glancePills.push({ label: 'Experience', value: `${n}+ yrs` });
+              }
+              const tl = profileData.target_location;
+              if (tl != null && String(tl).trim() !== '') {
+                glancePills.push({ label: 'Location', value: String(tl).trim() });
+              }
+              const ti = profileData.target_industry;
+              if (ti != null && String(ti).trim() !== '') {
+                glancePills.push({ label: 'Industry', value: String(ti).trim() });
+              }
+              if (glancePills.length === 0) return null;
+              return (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {glancePills.map((pill) => (
+                    <span
+                      key={pill.label}
+                      className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wide px-2.5 py-1 rounded-full border bg-card border-border"
+                    >
+                      <span className="font-normal text-muted-foreground">{pill.label}</span>
+                      <span className="font-semibold text-primary">{pill.value}</span>
+                    </span>
+                  ))}
+                </div>
+              );
+            })()}
 
             {persona.skills_identity && (
               <div className="mt-3 rounded-sm border border-border bg-muted/20 px-3.5 py-2.5">
@@ -619,12 +657,73 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
 
         <PersonaSectionRow
           icon={
+            <IconBadge tone="blue">
+              <Target />
+            </IconBadge>
+          }
+          title="What they bring"
+          tag="what"
+          subtitle={career_intelligence?.transition_type === 'pivot'
+            ? `Path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}`
+            : "Skill gaps, transferable strengths, and what to learn next."}
+        >
+          {career_intelligence ? (
+            <CareerIntelligenceGrid data={career_intelligence} />
+          ) : (
+            <div className="rounded-sm border border-border bg-background p-4 text-[13px] text-secondary-foreground">
+              Add a target role to your profile to unlock career intelligence.
+            </div>
+          )}
+        </PersonaSectionRow>
+
+        {(() => {
+          const capitalize = (v: unknown) => {
+            const s = String(v).trim();
+            return s.charAt(0).toUpperCase() + s.slice(1);
+          };
+          const motivationEntries = [
+            { label: 'Career Priority', value: profileData.career_priority },
+            { label: 'Preferred Company Type', value: profileData.target_company_type },
+          ].filter(e => e.value != null && String(e.value).trim() !== '');
+          if (motivationEntries.length === 0) return null;
+          return (
+            <PersonaSectionRow
+              icon={
+                <IconBadge tone="violet">
+                  <Zap />
+                </IconBadge>
+              }
+              title="Why they move"
+              tag="why"
+              subtitle="What's driving this career move and what they're looking for."
+            >
+              <div className="rounded-sm border border-border bg-background p-4">
+                <div className="space-y-3">
+                  {motivationEntries.map((entry) => (
+                    <div key={entry.label}>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        {entry.label}
+                      </p>
+                      <p className="mt-1 text-[14px] text-foreground">
+                        {capitalize(entry.value)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </PersonaSectionRow>
+          );
+        })()}
+
+        <PersonaSectionRow
+          icon={
             <IconBadge tone={interview_profile ? 'green' : 'amber'}>
               {interview_profile ? <BadgeCheck /> : <Lightbulb />}
             </IconBadge>
           }
-          title="Interview signal"
-          subtitle="Only the most useful interview-backed strengths and improvement notes."
+          title="How they show up"
+          tag="signal"
+          subtitle="Interview-backed strengths and areas for growth."
         >
           {interview_profile ? (
             <div className="space-y-3">
@@ -724,25 +823,65 @@ const PortfolioRenderer: React.FC<PortfolioRendererProps> = ({
           )}
         </PersonaSectionRow>
 
-        <PersonaSectionRow
-          icon={
-            <IconBadge tone="blue">
-              <Target />
-            </IconBadge>
-          }
-          title="Career intelligence"
-          subtitle={career_intelligence?.transition_type === 'pivot'
-            ? `Your path from ${career_intelligence.current_role || 'current role'} to ${career_intelligence.target_role}`
-            : "Skill gaps, strengths, and next steps for your target direction."}
-        >
-          {career_intelligence ? (
-            <CareerIntelligenceGrid data={career_intelligence} />
-          ) : (
-            <div className="rounded-sm border border-border bg-background p-4 text-[13px] text-secondary-foreground">
-              Add a target role to your profile to unlock career intelligence.
-            </div>
-          )}
-        </PersonaSectionRow>
+        {(() => {
+          const humanizeRemote = (v: unknown): string | null => {
+            if (v == null) return null;
+            const s = String(v).trim().toLowerCase();
+            if (!s) return null;
+            if (s === 'remote') return 'Remote-first';
+            if (s === 'hybrid') return 'Hybrid';
+            if (s === 'onsite' || s === 'on-site' || s === 'office') return 'On-site only';
+            return String(v).trim();
+          };
+          const humanizeVisa = (v: unknown): string | null => {
+            if (v === true || (typeof v === 'string' && v.trim().toLowerCase() === 'yes')) return 'Visa sponsorship required';
+            if (v === false || (typeof v === 'string' && v.trim().toLowerCase() === 'no')) return 'No sponsorship needed';
+            if (v != null && String(v).trim() !== '') return String(v).trim();
+            return null;
+          };
+          const humanizeAvailability = (v: unknown): string | null => {
+            if (v == null) return null;
+            const s = String(v).trim().toLowerCase();
+            if (!s) return null;
+            if (s === 'immediately' || s === 'immediate') return 'Available immediately';
+            return String(v).trim();
+          };
+          const logisticsEntries = [
+            { label: 'Deal Breakers', value: profileData.deal_breakers },
+            { label: 'Remote Preference', value: humanizeRemote(profileData.remote_preference) },
+            { label: 'Working Languages', value: profileData.working_language_pref },
+            { label: 'Visa Sponsorship', value: humanizeVisa(profileData.visa_sponsorship_required) },
+            { label: 'Availability', value: humanizeAvailability(profileData.availability_to_start) },
+          ].filter(e => e.value != null && String(e.value).trim() !== '');
+          if (logisticsEntries.length === 0) return null;
+          return (
+            <PersonaSectionRow
+              icon={
+                <IconBadge tone="slate">
+                  <ClipboardList />
+                </IconBadge>
+              }
+              title="What to expect"
+              tag="objections"
+              subtitle="Deal-breakers, preferences, and logistics."
+            >
+              <div className="rounded-sm border border-border bg-background p-4">
+                <div className="space-y-3">
+                  {logisticsEntries.map((entry) => (
+                    <div key={entry.label}>
+                      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                        {entry.label}
+                      </p>
+                      <p className="mt-1 text-[14px] text-foreground">
+                        {String(entry.value)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </PersonaSectionRow>
+          );
+        })()}
 
         {salaryTargetRole && (
           <PersonaSectionRow

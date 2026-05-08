@@ -474,13 +474,21 @@ def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
         sample = ", ".join(skills[:4])
         return f"Hands-on professional with strengths across {sample}."
 
+    target = str(profile_data.get("target_role", "")).strip()
+
     top = cat_counts.most_common(2)
     first_k, first_n = top[0]
     name0 = _skill_category_display(cache, first_k)
+
     if len(top) < 2 or top[1][1] < 2:
-        return f"Primarily rooted in {name0}, with depth anchored in their core toolkit."
+        if target:
+            return f"{target} professional grounded in {name0}."
+        return f"Professional grounded in {name0}."
+
     name1 = _skill_category_display(cache, top[1][0])
-    return f"{name0}-leaning professional with complementary strength in {name1}."
+    if target:
+        return f"{target} leader blending {name0} with {name1}."
+    return f"Professional combining {name0} depth with {name1} expertise."
 
 
 def _detect_career_transition(current_role: Optional[str], target_role: Optional[str]) -> Optional[str]:

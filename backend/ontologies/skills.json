@@ -18993,11 +18993,11 @@
       }
     },
     "generated": {
-      "canonical_name": "Generated Skills",
+      "canonical_name": "Applied Skills",
       "description": "Skills auto-generated from profession mapping references",
       "subcategories": {
         "general": {
-          "canonical_name": "General Generated Skills",
+          "canonical_name": "General Applied Skills",
           "skills": [
             {
               "id": "SK1058",

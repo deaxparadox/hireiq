@@ -74,11 +74,11 @@ function CareerIntelligenceGrid({ data }: CareerIntelligenceGridProps) {
               {data.transferable_strengths.map((s, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[12px] text-foreground"
+                  className="inline-flex items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-[12px]"
                 >
-                  {s.skill}
+                  <span className="font-medium text-foreground">{s.skill}</span>
                   {s.category && (
-                    <span className="text-muted-foreground">&middot; {s.category}</span>
+                    <span className="text-[11px] text-muted-foreground">{s.category}</span>
                   )}
                 </span>
               ))}
