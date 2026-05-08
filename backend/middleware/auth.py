@@ -35,6 +35,18 @@ PUBLIC_ROUTES = {
     "/apiv1/ready",
     "/apiv1/livekit/health",
     "/apiv1/api/billing/webhook",
+    # Resend delivery / bounce / complaint webhooks. Authenticated in-handler
+    # via HMAC signature against WEBHOOK_SIGNATURE_HEADER (email_webhooks.py:60).
+    # Without this exemption, every Resend callback returns 401 from the
+    # middleware before the signature check runs and we get zero delivery
+    # telemetry. Same pattern as /apiv1/api/billing/webhook (Stripe HMAC).
+    "/apiv1/webhooks/resend",
+    "/apiv1/webhooks/resend/health",
+    # One-click unsubscribe. Authenticated in-handler via a signed itsdangerous
+    # token (unsubscribe_routes.py:22). Required to be reachable without a
+    # session cookie or bearer token — recipients click the link from their
+    # mail client. CAN-SPAM and GDPR both require this to actually work.
+    "/apiv1/api/unsubscribe",
     "/apiv1/docs",
     "/apiv1/redoc",
     "/apiv1/openapi.json",
@@ -258,6 +270,11 @@ class SupabaseJWTValidator:
             return None
 
         if settings.debug:
+            # SECURITY: signature verification BYPASSED. The startup guard
+            # in main.py refuses to boot if DEBUG=true with any prod signal,
+            # but log every bypass so it shows up in any monitoring that
+            # accidentally finds itself reading dev logs.
+            logger.warning("AUTH_BYPASS: JWT decoded without signature check (DEBUG=true)")
             user = self._validate_token_debug(token)
         elif not self.jwt_secret and not self.supabase_url:
             logger.warning("Neither SUPABASE_JWT_SECRET nor SUPABASE_URL set; cannot verify JWT in production mode")

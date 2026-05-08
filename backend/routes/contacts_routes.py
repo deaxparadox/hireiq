@@ -23,12 +23,13 @@ from typing import Any, Dict, List, Optional, Literal
 import httpx
 from postgrest.exceptions import APIError as PostgrestAPIError
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from config.settings import settings
-from middleware.auth import get_current_user
+from middleware.auth import AuthenticatedUser, get_current_user
 from middleware.rate_limit import limiter
+from routes.admin_routes import require_admin
 from services.contacts import ContactService, ContactsResponse, get_contact_service
 from models.apply_now import MatchQualityPublic
 from models.api_response import ApiResponse
@@ -383,12 +384,13 @@ async def get_llm_company_contacts(
 @router.post("/api/contacts/seed")
 async def seed_contacts(
     seed_request: SeedContactRequest,
+    _admin: AuthenticatedUser = Depends(require_admin),
 ):
     """
-    Seed test contacts for a company (development only).
+    Seed test contacts for a company (admin + debug mode only).
 
-    This endpoint allows seeding contacts manually for testing purposes.
-    In production, contacts would come from Apollo API.
+    Writes arbitrary contact rows to company_contacts; without admin auth a
+    leaked DEBUG=true would let any authenticated user inject contact data.
 
     Args:
         seed_request: Company info and contacts to seed
@@ -396,7 +398,6 @@ async def seed_contacts(
     Returns:
         Count of contacts stored
     """
-    # Only allow in debug mode
     if not settings.debug:
         raise HTTPException(
             status_code=403,
