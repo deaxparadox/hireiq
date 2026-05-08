@@ -67,6 +67,24 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright smoke tests
+        # Landing-page smoke only — chat-flow tests in chat-flows.spec.ts
+        # are test.fixme'd until an auth fixture lands. Project pinned to
+        # chromium to keep CI minutes down; webkit/firefox stay local-only.
+        run: npx playwright test --project=chromium e2e/smoke.spec.ts
+
+      - name: Upload Playwright report
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
+
   # Enable with repo Settings → Variables: FRONTEND_VERCEL_CI_DEPLOY = true
   # Requires secrets VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (not used when variable is unset).
   # Many repos rely on Vercel’s Git integration only; treat this job as additive.
