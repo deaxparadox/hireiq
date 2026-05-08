@@ -119,7 +119,17 @@ class EmailService:
                        If not provided, will import from utils.db_auth.
         """
         self.api_key = os.getenv("RESEND_API_KEY")
-        self.from_domain = os.getenv("EMAIL_FROM_DOMAIN", DEFAULT_FROM_DOMAIN)
+        env_from_domain = os.getenv("EMAIL_FROM_DOMAIN")
+        self.from_domain = env_from_domain or DEFAULT_FROM_DOMAIN
+        # Audit fix: surface deployments that forgot to set EMAIL_FROM_DOMAIN
+        # so misconfig is visible at startup rather than after emails ship
+        # from an unverified sender. Logged once per service init.
+        if not env_from_domain:
+            logger.warning(
+                "EMAIL_FROM_DOMAIN env var not set — falling back to default %r. "
+                "Set EMAIL_FROM_DOMAIN explicitly in production to ensure SPF/DKIM alignment.",
+                DEFAULT_FROM_DOMAIN,
+            )
         self._resend = None
         self._db_manager = db_manager
 

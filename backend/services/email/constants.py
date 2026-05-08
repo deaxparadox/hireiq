@@ -67,8 +67,16 @@ class ActivityType(str, Enum):
     EMAIL_COMPLAINED = "email_complained"
 
 
-# Default configuration
-DEFAULT_FROM_DOMAIN = "resend.dev"  # Resend test domain (no verification needed)
+# Default configuration.
+#
+# Audit fix: previously defaulted to "resend.dev" (Resend's sandbox domain),
+# which is unverified — production emails sent from it fail SPF/DKIM and
+# land in spam or are rejected outright. Default is now the production
+# brand domain so a missing EMAIL_FROM_DOMAIN env var still produces a
+# deliverable From: header. The env var should still be set explicitly
+# in every deployment; email_service logs a WARN on startup if it falls
+# back to this default so misconfig is visible.
+DEFAULT_FROM_DOMAIN = "trajectry.com"
 
 # Email constraints
 MAX_SUBJECT_LENGTH = 60

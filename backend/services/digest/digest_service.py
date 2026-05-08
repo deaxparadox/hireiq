@@ -37,6 +37,7 @@ def _h(value: Any) -> str:
     return html.escape(str(value), quote=True)
 
 from config.settings import settings
+from services.email.constants import DEFAULT_FROM_DOMAIN
 from utils.tokens import generate_digest_token
 
 logger = logging.getLogger(__name__)
@@ -56,7 +57,10 @@ class DigestService:
     """Manages digest preferences and email generation/sending."""
 
     def __init__(self) -> None:
-        self._from_domain = os.getenv("EMAIL_FROM_DOMAIN", "trajectry.com")
+        # Audit fix: use the unified DEFAULT_FROM_DOMAIN so digest and
+        # outreach emails share one source of truth instead of three
+        # diverging hardcoded values across services.
+        self._from_domain = os.getenv("EMAIL_FROM_DOMAIN", DEFAULT_FROM_DOMAIN)
 
     # ------------------------------------------------------------------ #
     # Preferences                                                          #
