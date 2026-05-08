@@ -476,14 +476,21 @@ def _build_skills_identity(profile_data: Dict[str, Any]) -> Optional[str]:
 
     target = str(profile_data.get("target_role", "")).strip()
 
-    top = cat_counts.most_common(2)
+    top = [(k, n) for k, n in cat_counts.most_common(3) if k != "generated"]
+    if not top:
+        sample = ", ".join(skills[:4])
+        if target:
+            return f"{target} professional with strengths across {sample}."
+        return f"Hands-on professional with strengths across {sample}."
+    top = top[:2]
+
     first_k, first_n = top[0]
     name0 = _skill_category_display(cache, first_k)
 
     if len(top) < 2 or top[1][1] < 2:
         if target:
-            return f"{target} professional grounded in {name0}."
-        return f"Professional grounded in {name0}."
+            return f"{target} professional with strength in {name0}."
+        return f"Professional with strength in {name0}."
 
     name1 = _skill_category_display(cache, top[1][0])
     if target:
