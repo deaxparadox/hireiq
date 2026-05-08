@@ -139164,6 +139164,648 @@
           "importance": "low"
         }
       ]
+    },
+    "doctors": {
+      "canonical_name": "Doctors",
+      "profession_id": "",
+      "isco_code": "2211",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Doctor / Resident",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Critical Thinking",
+              "to_key": "SK821"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Problem Solving",
+              "to_key": "SK6488"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Data Analysis",
+              "to_key": "SK6259"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Research",
+              "to_key": "SK6522"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            }
+          ]
+        },
+        "IC3": {
+          "level_name": "Specialist / Attending",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Critical Thinking",
+              "to_key": "SK821"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Research",
+              "to_key": "SK6522"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Data Analysis",
+              "to_key": "SK6259"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            }
+          ]
+        }
+      },
+      "required_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Communication",
+          "to_key": "SK800"
+        },
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Critical Thinking",
+          "to_key": "SK821"
+        }
+      ],
+      "preferred_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "high",
+          "to_name": "Leadership",
+          "to_key": "SK810"
+        }
+      ]
+    },
+    "lawyers": {
+      "canonical_name": "Lawyers",
+      "profession_id": "",
+      "isco_code": "2611",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Associate",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Critical Thinking",
+              "to_key": "SK821"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Research",
+              "to_key": "SK6522"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Negotiation",
+              "to_key": "SK6447"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            }
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Associate / Partner",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Critical Thinking",
+              "to_key": "SK821"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Negotiation",
+              "to_key": "SK6447"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Business Development",
+              "to_key": "SK6187"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            }
+          ]
+        }
+      },
+      "required_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Communication",
+          "to_key": "SK800"
+        },
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Critical Thinking",
+          "to_key": "SK821"
+        }
+      ],
+      "preferred_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "high",
+          "to_name": "Negotiation",
+          "to_key": "SK6447"
+        }
+      ]
+    },
+    "researchers": {
+      "canonical_name": "Researchers",
+      "profession_id": "",
+      "isco_code": "2120",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Junior Researcher",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Research",
+              "to_key": "SK6522"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Data Analysis",
+              "to_key": "SK6259"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Critical Thinking",
+              "to_key": "SK821"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Python",
+              "to_key": "SK6510"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Statistics",
+              "to_key": "SK6578"
+            }
+          ],
+          "nice_to_have_skills": []
+        },
+        "IC3": {
+          "level_name": "Senior Researcher / Principal",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Research",
+              "to_key": "SK6522"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Data Analysis",
+              "to_key": "SK6259"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Business Development",
+              "to_key": "SK6187"
+            }
+          ]
+        }
+      },
+      "required_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Research",
+          "to_key": "SK6522"
+        },
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Data Analysis",
+          "to_key": "SK6259"
+        }
+      ],
+      "preferred_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "high",
+          "to_name": "Python",
+          "to_key": "SK6510"
+        }
+      ]
+    },
+    "scrum_masters": {
+      "canonical_name": "Scrum Masters",
+      "profession_id": "",
+      "isco_code": "2511",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Scrum Master",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Agile Methodologies",
+              "to_key": "SK421"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Problem Solving",
+              "to_key": "SK6488"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Coaching",
+              "to_key": "SK_SOFT_021"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            }
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Scrum Master / Agile Coach",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Agile Methodologies",
+              "to_key": "SK421"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Coaching",
+              "to_key": "SK_SOFT_021"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Change Management",
+              "to_key": "SK6207"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Business Development",
+              "to_key": "SK6187"
+            }
+          ]
+        }
+      },
+      "required_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Agile Methodologies",
+          "to_key": "SK421"
+        },
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Project Management",
+          "to_key": "SK6503"
+        }
+      ],
+      "preferred_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "high",
+          "to_name": "Leadership",
+          "to_key": "SK810"
+        }
+      ]
+    },
+    "teachers": {
+      "canonical_name": "Teachers",
+      "profession_id": "",
+      "isco_code": "2330",
+      "career_levels": {
+        "IC1": {
+          "level_name": "Teacher",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Curriculum Development",
+              "to_key": "SK6253"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Critical Thinking",
+              "to_key": "SK821"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Coaching",
+              "to_key": "SK_SOFT_021"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Data Analysis",
+              "to_key": "SK6259"
+            }
+          ]
+        },
+        "IC3": {
+          "level_name": "Senior Teacher / Department Head",
+          "required_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Communication",
+              "to_key": "SK800"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Leadership",
+              "to_key": "SK810"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "critical",
+              "to_name": "Curriculum Development",
+              "to_key": "SK6253"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Coaching",
+              "to_key": "SK_SOFT_021"
+            }
+          ],
+          "preferred_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "high",
+              "to_name": "Strategic Thinking",
+              "to_key": "SK205"
+            },
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Project Management",
+              "to_key": "SK6503"
+            }
+          ],
+          "nice_to_have_skills": [
+            {
+              "min_proficiency": "intermediate",
+              "importance": "medium",
+              "to_name": "Change Management",
+              "to_key": "SK6207"
+            }
+          ]
+        }
+      },
+      "required_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Communication",
+          "to_key": "SK800"
+        },
+        {
+          "min_proficiency": "intermediate",
+          "importance": "critical",
+          "to_name": "Curriculum Development",
+          "to_key": "SK6253"
+        }
+      ],
+      "preferred_skills": [
+        {
+          "min_proficiency": "intermediate",
+          "importance": "high",
+          "to_name": "Leadership",
+          "to_key": "SK810"
+        }
+      ]
     }
   }
 }

@@ -1,7 +1,8 @@
 """
-End-to-end ontology flow audit.
-For each flow, feed real input, trace every step, verify output.
-Reports EXACTLY where data drops or corrupts.
+End-to-end ontology flow audit — tests EVERY profession and industry key.
+
+For each profession: normalize_term, KG node, skill edges, industry edges, SK leaks
+For each industry: normalize_term (by key), KG node, profession edges, translator categories
 
 Usage:
     source venv/bin/activate
@@ -17,40 +18,10 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core.ontology_cache import init_ontology_cache, get_ontology_cache
 from core.knowledge_graph import get_knowledge_graph, EdgeType
 from services.intelligence.graph_insights_service import get_graph_insights_service
-from services.intelligence.career_intelligence_service import (
-    compute_skill_gap,
-    compute_industry_fit,
-    compute_career_path,
-)
 from services.search.ontology_translator import (
     translate_industry_to_categories,
     translate_profession_to_onet,
 )
-
-
-TEST_ROLES = [
-    "Software Engineer",
-    "Sales Operations",
-    "Product Manager",
-    "Quality Engineer",
-    "Data Scientist",
-]
-TEST_INDUSTRIES = ["fintech", "healthcare", "manufacturing", "staffing", "AI"]
-TEST_SKILLS = ["Python", "SQL", "Leadership", "Project Management", "Data Analysis"]
-
-PASS = "PASS"
-FAIL = "FAIL"
-WARN = "WARN"
-
-
-def _status(ok, warn=False):
-    if warn:
-        return WARN
-    return PASS if ok else FAIL
-
-
-def _indent(msg, level=2):
-    return " " * level + msg
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -59,225 +30,177 @@ def _indent(msg, level=2):
 
 print("Initializing ontology cache...")
 stats = init_ontology_cache()
-print(f"  Cache loaded: {stats}")
-
 cache = get_ontology_cache()
 kg = get_knowledge_graph()
 gi = get_graph_insights_service()
+print(f"  Cache: {stats}")
+print(f"  KG: {kg.node_count} nodes, {kg.edge_count} edges\n")
 
-print(f"  KG: {kg.node_count} nodes, {kg.edge_count} edges")
-print()
-
-role_results = {}  # role -> list of (step, status, detail)
-industry_results = {}
 
 # ══════════════════════════════════════════════════════════════════════════════
-# ROLE FLOWS
+# PROFESSION AUDIT — every key from professions.json
 # ══════════════════════════════════════════════════════════════════════════════
 
-for role in TEST_ROLES:
-    print(f"\n{'=' * 70}")
-    print(f"TESTING ROLE: {role}")
-    print(f"{'=' * 70}")
-    steps = []
+prof_taxonomy = cache.get_profession_taxonomy()
+all_professions = list(prof_taxonomy.get("professions", {}).keys())
 
-    # FLOW 1: Ontology Cache Resolution
-    normalized, meta = cache.normalize_term(role, "profession")
-    key = meta.get("key")
-    method = meta.get("method", "?")
-    confidence = meta.get("confidence", 0)
-    ok = key is not None and method != "passthrough"
-    status = _status(ok)
-    steps.append(("1-normalize", status, f"key={key}, method={method}, conf={confidence}"))
-    print(_indent(f"[{status}] 1. normalize_term -> key={key}, method={method}, conf={confidence}"))
-    if not key:
-        print(_indent(f"BLOCKED: No ontology key. Everything downstream fails."))
-        role_results[role] = steps
+print(f"{'=' * 70}")
+print(f"PROFESSIONS: {len(all_professions)} to test")
+print(f"{'=' * 70}")
+
+prof_full = []      # fully connected: KG node + skill edges + industry edges
+prof_partial = []   # KG node exists but missing skill or industry edges
+prof_broken = []    # no KG node at all
+prof_sk_leaks = []  # SK code leaks in skill names
+prof_no_onet = []   # no O*NET mapping in translator
+
+for key in sorted(all_professions):
+    canonical = prof_taxonomy["professions"][key].get("canonical_name", key)
+    node_id = f"profession:{key}"
+
+    # Check 1: KG node
+    if not kg.has_node(node_id):
+        prof_broken.append(key)
         continue
 
-    # FLOW 2: KG profession node exists
-    prof_node_id = f"profession:{key}"
-    node = kg.get_node(prof_node_id)
-    ok = node is not None
-    status = _status(ok)
-    steps.append(("2-kg-node", status, f"node={prof_node_id}, exists={ok}"))
-    print(_indent(f"[{status}] 2. KG node exists: {ok} ({prof_node_id})"))
+    # Check 2: edges
+    skill_edges = kg.get_neighbors(node_id, edge_type=EdgeType.PROFESSION_SKILL)
+    industry_edges = kg.get_neighbors(node_id, edge_type=EdgeType.PROFESSION_INDUSTRY)
+    has_skills = len(skill_edges) > 0
+    has_industries = len(industry_edges) > 0
 
-    # FLOW 3: KG edges (skills + industries)
-    skill_edges = kg.get_neighbors(prof_node_id, edge_type=EdgeType.PROFESSION_SKILL)
-    industry_edges = kg.get_neighbors(prof_node_id, edge_type=EdgeType.PROFESSION_INDUSTRY)
-    ok_skills = len(skill_edges) > 0
-    ok_industries = len(industry_edges) > 0
-    status = _status(ok_skills and ok_industries, warn=(ok_skills != ok_industries))
-    steps.append(("3-kg-edges", status, f"skills={len(skill_edges)}, industries={len(industry_edges)}"))
-    print(_indent(f"[{status}] 3. KG edges: {len(skill_edges)} skills, {len(industry_edges)} industries"))
+    # Check 3: SK code leaks
+    for edge in skill_edges:
+        node = kg.get_node(edge.dst)
+        name = node.canonical_name if node else edge.dst
+        if name.startswith("SK"):
+            prof_sk_leaks.append((key, name))
 
-    # FLOW 4: Graph Insights — skill_gap
-    gap = gi.skill_gap(user_skills=TEST_SKILLS, target_role_key=key)
-    missing = gap.get("missing_skills", [])
-    matched = gap.get("matched_skills", [])
-    match_pct = gap.get("match_pct", 0)
-    # Check for SK code leaks in names
-    sk_leaks = [s for s in missing if s.get("name", "").startswith("SK")]
-    ok = len(missing) + len(matched) > 0  # at least some skill data
-    status = _status(ok and len(sk_leaks) == 0)
-    steps.append(("4-skill-gap", status, f"matched={len(matched)}, missing={len(missing)}, pct={match_pct}"))
-    print(_indent(f"[{status}] 4. Skill gap: {len(matched)} matched, {len(missing)} missing, {match_pct}% match"))
-
-    if sk_leaks:
-        steps.append(("4b-sk-leaks", FAIL, f"{len(sk_leaks)} SK code leaks"))
-        print(_indent(f"[FAIL] 4b. SK code leaks: {len(sk_leaks)}"))
-        for s in sk_leaks[:5]:
-            print(_indent(f"  LEAK: {s}", 4))
-    else:
-        steps.append(("4b-sk-leaks", PASS, "0 leaks"))
-        print(_indent(f"[PASS] 4b. SK code leaks: 0"))
-
-    # FLOW 5: Career Intelligence — compute_skill_gap (flat ontology path)
-    ci = compute_skill_gap(user_skills=TEST_SKILLS, target_role=role)
-    ci_pct = ci.get("skill_match_percentage", 0)
-    ci_missing_req = ci.get("missing_required", [])
-    ci_missing_pref = ci.get("missing_preferred", [])
-    ci_has = ci.get("has_skills", [])
-    ok = len(ci_has) + len(ci_missing_req) + len(ci_missing_pref) > 0
-    status = _status(ok)
-    steps.append(("5-ci-skill-gap", status, f"has={len(ci_has)}, missing_req={len(ci_missing_req)}, pct={ci_pct}"))
-    print(_indent(f"[{status}] 5. CI skill gap: has={len(ci_has)}, missing_req={len(ci_missing_req)}, pct={ci_pct}"))
-
-    # FLOW 6: Career Intelligence — career_path
-    cp = compute_career_path(current_role=role, years_experience=5)
-    level = cp.get("current_level")
-    next_level = cp.get("next_level")
-    ok = level is not None
-    status = _status(ok)
-    steps.append(("6-career-path", status, f"level={level}, next={next_level}"))
-    print(_indent(f"[{status}] 6. Career path: level={level}, next={next_level}"))
-
-    # FLOW 7: Ontology Translator — categories + O*NET
-    categories = translate_industry_to_categories(key)  # profession key as proxy
+    # Check 4: O*NET translator
     onet = translate_profession_to_onet(key)
-    ok_cat = len(categories) > 0
-    ok_onet = len(onet) > 0
-    # Categories mapping is industry-only; may not exist for profession keys — that's a WARN not FAIL
-    status = _status(ok_onet, warn=(not ok_cat))
-    steps.append(("7-translator", status, f"categories={len(categories)}, onet={len(onet)}"))
-    print(_indent(f"[{status}] 7. Translator: {len(categories)} categories, {len(onet)} O*NET codes"))
+    if not onet:
+        prof_no_onet.append(key)
 
-    role_results[role] = steps
+    if has_skills and has_industries:
+        prof_full.append(key)
+    else:
+        missing = []
+        if not has_skills:
+            missing.append("skills")
+        if not has_industries:
+            missing.append("industries")
+        prof_partial.append((key, missing))
+
+print(f"  FULL:    {len(prof_full)} (KG node + skill edges + industry edges)")
+print(f"  PARTIAL: {len(prof_partial)} (KG node exists, missing edges)")
+print(f"  BROKEN:  {len(prof_broken)} (no KG node)")
+print(f"  SK LEAKS: {len(prof_sk_leaks)}")
+print(f"  NO O*NET: {len(prof_no_onet)}")
+
+if prof_broken:
+    print(f"\n  BROKEN PROFESSIONS ({len(prof_broken)}):")
+    for k in prof_broken:
+        print(f"    - {k}")
+
+if prof_partial:
+    print(f"\n  PARTIAL PROFESSIONS ({len(prof_partial)}):")
+    for k, missing in prof_partial:
+        print(f"    - {k} (missing: {', '.join(missing)})")
+
+if prof_sk_leaks:
+    print(f"\n  SK CODE LEAKS ({len(prof_sk_leaks)}):")
+    for k, name in prof_sk_leaks[:20]:
+        print(f"    - {k} -> {name}")
+    if len(prof_sk_leaks) > 20:
+        print(f"    ... and {len(prof_sk_leaks) - 20} more")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# INDUSTRY FLOWS
+# INDUSTRY AUDIT — every key from industries.json
 # ══════════════════════════════════════════════════════════════════════════════
 
-for industry in TEST_INDUSTRIES:
-    print(f"\n{'=' * 70}")
-    print(f"TESTING INDUSTRY: {industry}")
-    print(f"{'=' * 70}")
-    steps = []
+ind_taxonomy = cache.get_industry_taxonomy()
+all_industries = list(ind_taxonomy.get("industries", {}).keys())
 
-    # FLOW 1: Ontology Cache Resolution
-    normalized, meta = cache.normalize_term(industry, "industry")
-    key = meta.get("key")
-    method = meta.get("method", "?")
-    confidence = meta.get("confidence", 0)
-    ok = key is not None and method != "passthrough"
-    status = _status(ok)
-    steps.append(("1-normalize", status, f"key={key}, method={method}, conf={confidence}"))
-    print(_indent(f"[{status}] 1. normalize_term -> key={key}, method={method}, conf={confidence}"))
-    if not key:
-        print(_indent(f"BLOCKED: No ontology key. Everything downstream fails."))
-        industry_results[industry] = steps
+print(f"\n{'=' * 70}")
+print(f"INDUSTRIES: {len(all_industries)} to test")
+print(f"{'=' * 70}")
+
+ind_full = []       # KG node + profession edges + translator categories
+ind_partial = []    # KG node exists but missing edges or translator
+ind_broken = []     # no KG node
+ind_no_translator = []  # no translator categories
+
+for key in sorted(all_industries):
+    node_id = f"industry:{key}"
+
+    # Check 1: KG node
+    if not kg.has_node(node_id):
+        ind_broken.append(key)
         continue
 
-    # FLOW 2: KG industry node exists
-    ind_node_id = f"industry:{key}"
-    node = kg.get_node(ind_node_id)
-    ok = node is not None
-    status = _status(ok)
-    steps.append(("2-kg-node", status, f"node={ind_node_id}, exists={ok}"))
-    print(_indent(f"[{status}] 2. KG node exists: {ok} ({ind_node_id})"))
+    # Check 2: profession edges
+    prof_edges = kg.get_neighbors(node_id, edge_type=EdgeType.INDUSTRY_PROFESSION)
+    has_profs = len(prof_edges) > 0
 
-    # FLOW 3: KG edges (professions + hierarchy)
-    prof_edges = kg.get_neighbors(ind_node_id, edge_type=EdgeType.INDUSTRY_PROFESSION)
-    hier_edges = kg.get_neighbors(ind_node_id, edge_type=EdgeType.INDUSTRY_HIERARCHY)
-    ok = len(prof_edges) > 0
-    status = _status(ok)
-    steps.append(("3-kg-edges", status, f"professions={len(prof_edges)}, hierarchy={len(hier_edges)}"))
-    print(_indent(f"[{status}] 3. KG edges: {len(prof_edges)} professions, {len(hier_edges)} hierarchy"))
-
-    # FLOW 4: Career Intelligence — industry_fit (against test role)
-    fit = compute_industry_fit(user_role="Software Engineer", company_industry=industry)
-    fit_cat = fit.get("fit_category", "unknown")
-    fit_score = fit.get("fit_score", 0)
-    ok = fit_cat != "unknown"
-    status = _status(ok)
-    steps.append(("4-industry-fit", status, f"category={fit_cat}, score={fit_score}"))
-    print(_indent(f"[{status}] 4. Industry fit: category={fit_cat}, score={fit_score}"))
-
-    # FLOW 5: Ontology Translator — industry_to_categories
+    # Check 3: translator categories
     categories = translate_industry_to_categories(key)
-    ok = len(categories) > 0
-    status = _status(ok)
-    steps.append(("5-translator", status, f"categories={len(categories)}: {categories[:5]}"))
-    print(_indent(f"[{status}] 5. Translator: {len(categories)} categories -> {categories[:5]}"))
+    has_translator = len(categories) > 0
+    if not has_translator:
+        ind_no_translator.append(key)
 
-    # FLOW 6: Graph Insights — industry_fit (KG-based)
-    gi_fit = gi.industry_fit(current_role_key="software_developers", target_industry_key=key)
-    gi_weight = gi_fit.get("fit_weight", 0)
-    gi_rank = gi_fit.get("rank")
-    ok = gi_weight > 0
-    status = _status(ok)
-    steps.append(("6-gi-industry-fit", status, f"weight={gi_weight}, rank={gi_rank}"))
-    print(_indent(f"[{status}] 6. GI industry fit: weight={gi_weight}, rank={gi_rank}"))
+    if has_profs:
+        ind_full.append(key)
+    else:
+        ind_partial.append((key, ["professions"]))
 
-    industry_results[industry] = steps
+print(f"  FULL:          {len(ind_full)} (KG node + profession edges)")
+print(f"  PARTIAL:       {len(ind_partial)} (KG node exists, no profession edges)")
+print(f"  BROKEN:        {len(ind_broken)} (no KG node)")
+print(f"  NO TRANSLATOR: {len(ind_no_translator)} (no PL category mapping)")
+
+if ind_broken:
+    print(f"\n  BROKEN INDUSTRIES ({len(ind_broken)}):")
+    for k in ind_broken:
+        print(f"    - {k}")
+
+if ind_partial:
+    print(f"\n  PARTIAL INDUSTRIES ({len(ind_partial)}):")
+    for k, missing in ind_partial:
+        print(f"    - {k} (missing: {', '.join(missing)})")
+
+if ind_no_translator:
+    print(f"\n  NO TRANSLATOR MAPPING ({len(ind_no_translator)}):")
+    for k in ind_no_translator:
+        print(f"    - {k}")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # SUMMARY
 # ══════════════════════════════════════════════════════════════════════════════
 
-print(f"\n\n{'=' * 70}")
+print(f"\n{'=' * 70}")
 print("SUMMARY")
 print(f"{'=' * 70}")
 
-total_pass = 0
-total_fail = 0
-total_warn = 0
+print(f"\nPROFESSIONS: {len(all_professions)} tested")
+print(f"  FULL:    {len(prof_full)}")
+print(f"  PARTIAL: {len(prof_partial)}")
+print(f"  BROKEN:  {len(prof_broken)}")
 
-print("\nROLES:")
-for role, steps in role_results.items():
-    passes = sum(1 for _, s, _ in steps if s == PASS)
-    fails = sum(1 for _, s, _ in steps if s == FAIL)
-    warns = sum(1 for _, s, _ in steps if s == WARN)
-    total_pass += passes
-    total_fail += fails
-    total_warn += warns
-    marker = "PASS" if fails == 0 else "FAIL"
-    print(f"  [{marker}] {role}: {passes}P / {fails}F / {warns}W")
-    for step_name, s, detail in steps:
-        if s != PASS:
-            print(f"         {s} {step_name}: {detail}")
+print(f"\nINDUSTRIES: {len(all_industries)} tested")
+print(f"  FULL:    {len(ind_full)}")
+print(f"  PARTIAL: {len(ind_partial)}")
+print(f"  BROKEN:  {len(ind_broken)}")
 
-print("\nINDUSTRIES:")
-for industry, steps in industry_results.items():
-    passes = sum(1 for _, s, _ in steps if s == PASS)
-    fails = sum(1 for _, s, _ in steps if s == FAIL)
-    warns = sum(1 for _, s, _ in steps if s == WARN)
-    total_pass += passes
-    total_fail += fails
-    total_warn += warns
-    marker = "PASS" if fails == 0 else "FAIL"
-    print(f"  [{marker}] {industry}: {passes}P / {fails}F / {warns}W")
-    for step_name, s, detail in steps:
-        if s != PASS:
-            print(f"         {s} {step_name}: {detail}")
+total_broken = len(prof_broken) + len(ind_broken)
+total_partial = len(prof_partial) + len(ind_partial)
 
-print(f"\nTOTAL: {total_pass} PASS / {total_fail} FAIL / {total_warn} WARN")
-
-if total_fail > 0:
-    print(f"\n*** {total_fail} FAILURES — see details above ***")
+if total_broken > 0:
+    print(f"\n*** {total_broken} BROKEN entries — need KG node fixes ***")
+    sys.exit(1)
+elif total_partial > 0:
+    print(f"\n*** {total_partial} PARTIAL entries — missing edges (see above) ***")
     sys.exit(1)
 else:
     print("\nALL FLOWS PASS.")

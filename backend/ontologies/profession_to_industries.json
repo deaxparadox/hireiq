@@ -16349,6 +16349,147 @@
           }
         ]
       }
+    },
+    "doctors": {
+      "canonical_name": "Doctors",
+      "description": "Medical doctors across healthcare settings",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Healthcare & Social Assistance",
+            "confidence": 0.95,
+            "role_type": "specialist",
+            "to_name": "Healthcare & Social Assistance",
+            "to_key": "healthcare_social"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Educational Services",
+            "confidence": 0.7,
+            "role_type": "support",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          }
+        ]
+      }
+    },
+    "lawyers": {
+      "canonical_name": "Lawyers",
+      "description": "Legal professionals across industries",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Professional Services",
+            "confidence": 0.95,
+            "role_type": "specialist",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Finance & Insurance",
+            "confidence": 0.7,
+            "role_type": "support",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          },
+          {
+            "industry": "Public Administration",
+            "confidence": 0.7,
+            "role_type": "support",
+            "to_name": "Public Administration",
+            "to_key": "public_administration"
+          }
+        ]
+      }
+    },
+    "researchers": {
+      "canonical_name": "Researchers",
+      "description": "Research professionals across academic and industry settings",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "confidence": 0.9,
+            "role_type": "specialist",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          },
+          {
+            "industry": "Professional Services",
+            "confidence": 0.85,
+            "role_type": "specialist",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Healthcare & Social Assistance",
+            "confidence": 0.7,
+            "role_type": "support",
+            "to_name": "Healthcare & Social Assistance",
+            "to_key": "healthcare_social"
+          }
+        ]
+      }
+    },
+    "scrum_masters": {
+      "canonical_name": "Scrum Masters",
+      "description": "Agile facilitators across technology and business sectors",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Information",
+            "confidence": 0.9,
+            "role_type": "specialist",
+            "to_name": "Information",
+            "to_key": "information"
+          },
+          {
+            "industry": "Professional Services",
+            "confidence": 0.85,
+            "role_type": "specialist",
+            "to_name": "Professional, Scientific & Technical Services",
+            "to_key": "professional_services"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Finance & Insurance",
+            "confidence": 0.7,
+            "role_type": "support",
+            "to_name": "Finance & Insurance",
+            "to_key": "finance_insurance"
+          }
+        ]
+      }
+    },
+    "teachers": {
+      "canonical_name": "Teachers",
+      "description": "Educators across school levels and training contexts",
+      "industry_distribution": {
+        "primary_industries": [
+          {
+            "industry": "Educational Services",
+            "confidence": 0.95,
+            "role_type": "specialist",
+            "to_name": "Educational Services",
+            "to_key": "educational_services"
+          }
+        ],
+        "secondary_industries": [
+          {
+            "industry": "Other Services",
+            "confidence": 0.5,
+            "role_type": "support",
+            "to_name": "Other Services",
+            "to_key": "other_services"
+          }
+        ]
+      }
     }
   },
   "industry_profession_clusters": {
