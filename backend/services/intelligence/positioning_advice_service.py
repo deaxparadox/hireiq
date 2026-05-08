@@ -12,13 +12,59 @@ Examples:
 - "Recent Series B - mention growth mindset in cover letter"
 """
 
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Optional, Tuple
 from dataclasses import dataclass
+import asyncio
+import hashlib
+import json
 import logging
+import time
 import httpx
 from core.llm import llm
 
 logger = logging.getLogger(__name__)
+
+
+# Audit fix: 30-minute in-memory cache for generated positioning advice.
+# Keyed by (company_name + user skills fingerprint + target_role) so the
+# same user re-viewing the same company within 30 min reuses the prior
+# LLM-generated tips. Process-local (in-memory) is sufficient — advice is
+# user-scoped and short-lived; we don't need cross-instance consistency.
+_ADVICE_CACHE_TTL_S = 30 * 60  # 30 minutes
+_advice_cache: Dict[str, Tuple[float, List[str]]] = {}
+_advice_cache_locks: Dict[str, asyncio.Lock] = {}
+
+
+def _advice_cache_key(
+    company_name: str,
+    user_skills: List[str],
+    target_role: Optional[str],
+) -> str:
+    """Stable cache key. Skills are sorted so order doesn't bust the cache;
+    SHA-256 keeps the key short and avoids storing user PII as the key."""
+    skills_norm = sorted({(s or "").strip().lower() for s in user_skills if s})
+    payload = json.dumps(
+        {"c": (company_name or "").strip().lower(),
+         "s": skills_norm,
+         "r": (target_role or "").strip().lower()},
+        separators=(",", ":"), sort_keys=True,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _advice_cache_get(key: str) -> Optional[List[str]]:
+    entry = _advice_cache.get(key)
+    if entry is None:
+        return None
+    expires_at, value = entry
+    if time.time() >= expires_at:
+        _advice_cache.pop(key, None)
+        return None
+    return value
+
+
+def _advice_cache_set(key: str, value: List[str]) -> None:
+    _advice_cache[key] = (time.time() + _ADVICE_CACHE_TTL_S, value)
 
 
 @dataclass
@@ -84,23 +130,49 @@ class PositioningAdviceService:
 
             self.logger.info(f"[{company_name}] User skills: {user_skills[:5] if user_skills else 'None'}")
 
-            # Generate advice using LLM with extracted signals
-            advice = await self._generate_advice_from_signals(
-                signals=signals,
-                user_skills=user_skills,
-                target_role=target_role or user_profile.get("target_role", ""),
-                user_profile=user_profile
-            )
+            effective_target_role = target_role or user_profile.get("target_role", "")
 
-            if advice:
-                self.logger.info(f"[{company_name}] Generated {len(advice)} positioning tips via LLM")
-                return advice[:3]  # Max 3 tips
+            # Audit fix: 30-min cache to avoid repeated LLM calls for the
+            # same (company, user) pair (e.g. when the user reopens the same
+            # company card). Per-key lock dedupes concurrent misses so two
+            # parallel requests don't both burn a Gemini call.
+            cache_key = _advice_cache_key(company_name, user_skills, effective_target_role)
+            cached = _advice_cache_get(cache_key)
+            if cached is not None:
+                self.logger.info(f"[{company_name}] Positioning advice cache hit")
+                return cached[:3]
 
-            # Fallback to rule-based advice if LLM fails or returns empty
-            self.logger.info(f"[{company_name}] LLM returned empty, using fallback advice")
-            fallback = self._generate_fallback_advice(signals, user_skills)
-            self.logger.info(f"[{company_name}] Fallback generated {len(fallback)} tips")
-            return fallback
+            lock = _advice_cache_locks.setdefault(cache_key, asyncio.Lock())
+            async with lock:
+                # Re-check inside the lock — another task may have populated
+                # the cache while we were waiting.
+                cached = _advice_cache_get(cache_key)
+                if cached is not None:
+                    self.logger.info(f"[{company_name}] Positioning advice cache hit (post-lock)")
+                    return cached[:3]
+
+                # Generate advice using LLM with extracted signals
+                advice = await self._generate_advice_from_signals(
+                    signals=signals,
+                    user_skills=user_skills,
+                    target_role=effective_target_role,
+                    user_profile=user_profile
+                )
+
+                if advice:
+                    self.logger.info(f"[{company_name}] Generated {len(advice)} positioning tips via LLM")
+                    final = advice[:3]
+                    _advice_cache_set(cache_key, final)
+                    return final
+
+                # Fallback to rule-based advice if LLM fails or returns empty
+                self.logger.info(f"[{company_name}] LLM returned empty, using fallback advice")
+                fallback = self._generate_fallback_advice(signals, user_skills)
+                self.logger.info(f"[{company_name}] Fallback generated {len(fallback)} tips")
+                # Don't cache fallback — it's deterministic from signals, and
+                # caching it would mean a transient LLM failure poisons the
+                # cache for 30 minutes.
+                return fallback
 
         except (httpx.HTTPError, TimeoutError, ValueError, TypeError, KeyError) as e:
             # TD1-2: Avoid blind exception handling; LLM/shape failures should degrade to fallback advice.

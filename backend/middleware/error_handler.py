@@ -216,8 +216,7 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
             return response
             
         except (RuntimeError, ValueError, TypeError, KeyError) as e:
-            # TD1-2: Avoid blind exception handling; middleware should only catch expected runtime/shape errors.
-            # Capture error
+            # Expected runtime/shape errors — capture and return structured 500.
             error_id = global_error_handler.capture_error(
                 error=e,
                 context={
@@ -227,8 +226,6 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                     "client_host": request.client.host if request.client else None
                 }
             )
-            
-            # Return structured error response
             return JSONResponse(
                 status_code=500,
                 content={
@@ -236,6 +233,36 @@ class ErrorHandlerMiddleware(BaseHTTPMiddleware):
                     "error_id": error_id,
                     "message": "An error occurred while processing your request"
                 }
+            )
+        except Exception as e:
+            # Catch-all for everything else: PostgrestAPIError, httpx.HTTPError,
+            # AttributeError, asyncio.TimeoutError, anything from a third-party
+            # SDK, etc. Without this, those leak as raw 500s with stack traces
+            # in the response body (FastAPI's default error rendering).
+            # capture_error reports to Sentry if configured; the response body
+            # only carries the error_id so users can quote it in support
+            # without exposing internal details.
+            error_id = global_error_handler.capture_error(
+                error=e,
+                context={
+                    "method": request.method,
+                    "path": str(request.url.path),
+                    "query_params": dict(request.query_params),
+                    "client_host": request.client.host if request.client else None,
+                    "exception_class": type(e).__name__,
+                }
+            )
+            logger.exception(
+                "UNHANDLED_EXCEPTION error_id=%s path=%s class=%s",
+                error_id, request.url.path, type(e).__name__,
+            )
+            return JSONResponse(
+                status_code=500,
+                content={
+                    "error": "Internal server error",
+                    "error_id": error_id,
+                    "message": "An unexpected error occurred. Please try again or contact support with this ID.",
+                },
             )
 
 class NodeErrorHandler:

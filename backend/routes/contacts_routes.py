@@ -432,6 +432,7 @@ async def seed_contacts(
 
 @router.get("/api/contacts/linkedin-search")
 async def get_linkedin_search_urls(
+    request: Request,
     company_name: str = Query(..., description="Company name"),
     match_quality: MatchQualityPublic = Query(
         ...,
@@ -446,6 +447,10 @@ async def get_linkedin_search_urls(
     """
     Generate LinkedIn Boolean search URLs for a company.
     """
+    current_user = get_current_user(request)
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+
     from services.contacts import get_linkedin_fallback
 
     fallback = get_linkedin_fallback()

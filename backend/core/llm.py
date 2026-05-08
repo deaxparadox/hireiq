@@ -1,5 +1,7 @@
 import asyncio
 import logging
+import time
+from typing import Any, Dict, Optional
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from config.settings import settings
@@ -16,6 +18,100 @@ logger = logging.getLogger(__name__)
 _LLM_MAX_RETRIES = 3
 _LLM_BASE_DELAY = 1.0
 _FALLBACK_MODEL = "gemini-2.5-pro"
+
+
+# ---------------------------------------------------------------------------
+# Audit fix: token / cost / latency observability for Gemini text calls.
+#
+# (a) Token tracking — per-call structured log of input/output/total tokens
+#     extracted from response.usage_metadata, plus an estimated USD cost
+#     using current Gemini Flash pricing.
+# (b) Distributed-tracing alternative — per-call latency log so we have
+#     basic observability without re-enabling LangSmith (prompt-PII risk)
+#     or wiring OpenTelemetry infrastructure.
+#
+# Pricing source: ai.google.dev/gemini-api/docs/pricing — Gemini 2.5 Flash
+# (default model). Numbers are approximate; the goal is order-of-magnitude
+# cost visibility for triage, not invoicing.
+# ---------------------------------------------------------------------------
+_GEMINI_PRICING_PER_1K: Dict[str, Dict[str, float]] = {
+    "gemini-2.5-flash":      {"input": 0.000075, "output": 0.0003},
+    "gemini-2.5-flash-lite": {"input": 0.0000375, "output": 0.00015},
+    "gemini-2.5-pro":        {"input": 0.00125,   "output": 0.005},
+}
+_DEFAULT_PRICING = {"input": 0.000075, "output": 0.0003}
+
+# Per-call warning threshold; above this we log a WARNING so cost spikes
+# are visible in log search. Tuned to ~$0.005 (single Pro call with a few
+# thousand output tokens or a Flash call with a giant prompt).
+_LLM_COST_WARN_USD = 0.005
+
+
+def _extract_usage(response: Any) -> Optional[Dict[str, int]]:
+    """Pull token counts off a LangChain AIMessage. Returns None if the
+    underlying LLM didn't surface usage_metadata (older clients, mocks)."""
+    meta = getattr(response, "usage_metadata", None)
+    if not meta:
+        return None
+    if isinstance(meta, dict):
+        m = meta
+    else:
+        m = {
+            "input_tokens": getattr(meta, "input_tokens", 0),
+            "output_tokens": getattr(meta, "output_tokens", 0),
+            "total_tokens": getattr(meta, "total_tokens", 0),
+        }
+    inp = int(m.get("input_tokens") or 0)
+    out = int(m.get("output_tokens") or 0)
+    tot = int(m.get("total_tokens") or (inp + out))
+    if inp == 0 and out == 0 and tot == 0:
+        return None
+    return {"input_tokens": inp, "output_tokens": out, "total_tokens": tot}
+
+
+def _estimate_cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
+    """Order-of-magnitude USD cost. Falls back to Flash pricing for an
+    unrecognized model — better than silently logging $0."""
+    pricing = _GEMINI_PRICING_PER_1K.get(model, _DEFAULT_PRICING)
+    return (input_tokens / 1000.0) * pricing["input"] + (output_tokens / 1000.0) * pricing["output"]
+
+
+def _log_llm_call(
+    *,
+    model: str,
+    duration_ms: float,
+    status: str,
+    response: Any = None,
+    error: Optional[BaseException] = None,
+) -> None:
+    """Emit one structured log per LLM call. Always includes model and
+    latency so SREs can chart p50/p95 without distributed tracing. Includes
+    token counts and estimated cost when usage_metadata is available."""
+    if status != "ok":
+        logger.info(
+            "LLM_CALL model=%s status=%s duration_ms=%.0f error=%s",
+            model, status, duration_ms,
+            type(error).__name__ if error is not None else "",
+        )
+        return
+
+    usage = _extract_usage(response)
+    if usage is None:
+        logger.info(
+            "LLM_CALL model=%s status=ok duration_ms=%.0f tokens=unknown",
+            model, duration_ms,
+        )
+        return
+
+    cost = _estimate_cost_usd(model, usage["input_tokens"], usage["output_tokens"])
+    log_fn = logger.warning if cost >= _LLM_COST_WARN_USD else logger.info
+    log_fn(
+        "LLM_CALL model=%s status=ok duration_ms=%.0f "
+        "tokens_in=%d tokens_out=%d tokens_total=%d est_cost_usd=%.5f",
+        model, duration_ms,
+        usage["input_tokens"], usage["output_tokens"], usage["total_tokens"],
+        cost,
+    )
 
 
 def _is_server_error(error: Exception) -> bool:
@@ -129,7 +225,13 @@ class _LLMProxy:
         sem = _get_llm_semaphore()
         last_error = None
         timeout = settings.llm_timeout_seconds
+        # Resolve once outside the retry loop so the log line names the
+        # actual model used, not the fallback (which gets its own log).
+        model_name = (
+            settings.llm_lite_model if self._is_lite else settings.llm_model
+        )
         for attempt in range(_LLM_MAX_RETRIES):
+            started = time.perf_counter()
             try:
                 async with sem:
                     instance = self._get_instance()
@@ -137,13 +239,31 @@ class _LLMProxy:
                         instance.ainvoke(*args, **kwargs),
                         timeout=timeout,
                     )
+                    _log_llm_call(
+                        model=model_name,
+                        duration_ms=(time.perf_counter() - started) * 1000.0,
+                        status="ok",
+                        response=result,
+                    )
                     return result
             except asyncio.TimeoutError:
                 last_error = TimeoutError(f"LLM call timed out after {timeout}s")
                 logger.warning("LLM timeout (attempt %s/%s)", attempt + 1, _LLM_MAX_RETRIES)
+                _log_llm_call(
+                    model=model_name,
+                    duration_ms=(time.perf_counter() - started) * 1000.0,
+                    status="timeout",
+                    error=last_error,
+                )
             except (GoogleAPIError, RuntimeError, ValueError, TypeError) as e:
                 # TD1-2: Avoid blind exception handling; retry only on expected API/shape/runtime failures.
                 last_error = e
+                _log_llm_call(
+                    model=model_name,
+                    duration_ms=(time.perf_counter() - started) * 1000.0,
+                    status="error",
+                    error=e,
+                )
                 err_str = str(e).lower()
                 if "429" in err_str or "rate" in err_str or "quota" in err_str or "resource_exhausted" in err_str:
                     delay = _LLM_BASE_DELAY * (2 ** attempt)
@@ -161,6 +281,7 @@ class _LLMProxy:
                 "Primary model failed after %s retries. Falling back to %s",
                 _LLM_MAX_RETRIES, _FALLBACK_MODEL,
             )
+            started = time.perf_counter()
             try:
                 async with sem:
                     fallback_instance = ChatGoogleGenerativeAI(
@@ -172,9 +293,21 @@ class _LLMProxy:
                         fallback_instance.ainvoke(*args, **kwargs),
                         timeout=timeout,
                     )
+                    _log_llm_call(
+                        model=_FALLBACK_MODEL,
+                        duration_ms=(time.perf_counter() - started) * 1000.0,
+                        status="ok",
+                        response=result,
+                    )
                     logger.info("Fallback to %s succeeded", _FALLBACK_MODEL)
                     return result
             except Exception as fallback_err:
+                _log_llm_call(
+                    model=_FALLBACK_MODEL,
+                    duration_ms=(time.perf_counter() - started) * 1000.0,
+                    status="error",
+                    error=fallback_err,
+                )
                 logger.error("Fallback model also failed: %s", fallback_err)
 
         raise last_error or RuntimeError("LLM call failed after all retries")

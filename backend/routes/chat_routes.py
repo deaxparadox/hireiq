@@ -14,6 +14,7 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
 from middleware.auth import require_auth, AuthenticatedUser
+from utils.background_tasks import safe_create_task
 from utils.db_auth import get_user_profile, log_user_interaction
 from graph.workflow.graph import get_enhanced_workflow
 
@@ -82,17 +83,20 @@ async def chat(
 
     turn_number = len(history) // 2 + 1
     companies_returned = len((result_state.get("panel_data") or {}).get("companies") or [])
-    asyncio.create_task(log_user_interaction(
-        thread_id,
-        user_id,
-        {
-            "interaction_type": "chat_turn",
-            "turn_number": turn_number,
-            "user_message": body.message,
-            "bot_response": result_state.get("response", ""),
-            "companies_returned": companies_returned,
-        },
-    ))
+    safe_create_task(
+        log_user_interaction(
+            thread_id,
+            user_id,
+            {
+                "interaction_type": "chat_turn",
+                "turn_number": turn_number,
+                "user_message": body.message,
+                "bot_response": result_state.get("response", ""),
+                "companies_returned": companies_returned,
+            },
+        ),
+        name="log_user_interaction:chat_turn",
+    )
 
     return {
         "message": result_state.get("response", ""),
@@ -222,18 +226,21 @@ async def chat_stream(
 
             # Fire-and-forget interaction logging (same shape as JSON endpoint).
             turn_number = len(history) // 2 + 1
-            asyncio.create_task(log_user_interaction(
-                thread_id,
-                user_id,
-                {
-                    "interaction_type": "chat_turn",
-                    "turn_number": turn_number,
-                    "user_message": body.message,
-                    "bot_response": accumulated_text,
-                    "companies_returned": len(final_companies),
-                    "streamed": True,
-                },
-            ))
+            safe_create_task(
+                log_user_interaction(
+                    thread_id,
+                    user_id,
+                    {
+                        "interaction_type": "chat_turn",
+                        "turn_number": turn_number,
+                        "user_message": body.message,
+                        "bot_response": accumulated_text,
+                        "companies_returned": len(final_companies),
+                        "streamed": True,
+                    },
+                ),
+                name="log_user_interaction:chat_turn_streamed",
+            )
 
             yield _sse("done", {
                 "response": accumulated_text,

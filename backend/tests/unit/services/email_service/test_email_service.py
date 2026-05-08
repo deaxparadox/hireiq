@@ -301,6 +301,55 @@ def test_invariant_body_hash_is_sha256():
     # This verifies our hashing approach matches what the service uses
 
 
+@pytest.mark.asyncio
+async def test_send_via_resend_with_retry_retries_on_timeout(monkeypatch):
+    """Transient TimeoutError must be retried up to RESEND_MAX_ATTEMPTS."""
+    import sys
+    svc_module = sys.modules["services.email.email_service"]
+
+    # Speed up the backoff so the test finishes quickly.
+    monkeypatch.setattr(svc_module, "RESEND_BACKOFF_BASE_S", 0.0)
+
+    calls = {"n": 0}
+
+    def flaky_send(payload):
+        calls["n"] += 1
+        if calls["n"] < svc_module.RESEND_MAX_ATTEMPTS:
+            raise TimeoutError("simulated timeout")
+        return {"id": "ok"}
+
+    fake_resend = Mock()
+    fake_resend.Emails.send.side_effect = flaky_send
+
+    result = await svc_module._send_via_resend_with_retry(fake_resend, {"to": "x@y.com"})
+
+    assert result == {"id": "ok"}
+    assert calls["n"] == svc_module.RESEND_MAX_ATTEMPTS
+
+
+@pytest.mark.asyncio
+async def test_send_via_resend_with_retry_fails_fast_on_non_transient(monkeypatch):
+    """Non-transient errors (e.g. ValueError) must NOT be retried."""
+    import sys
+    svc_module = sys.modules["services.email.email_service"]
+
+    monkeypatch.setattr(svc_module, "RESEND_BACKOFF_BASE_S", 0.0)
+
+    calls = {"n": 0}
+
+    def always_value_error(payload):
+        calls["n"] += 1
+        raise ValueError("bad payload")
+
+    fake_resend = Mock()
+    fake_resend.Emails.send.side_effect = always_value_error
+
+    with pytest.raises(ValueError):
+        await svc_module._send_via_resend_with_retry(fake_resend, {"to": "x@y.com"})
+
+    assert calls["n"] == 1
+
+
 def test_invariant_status_is_delivery_only():
     """
     INVARIANT: EmailStatus must only contain delivery states.

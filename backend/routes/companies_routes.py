@@ -27,6 +27,7 @@ from config.settings import settings
 from middleware.auth import get_current_user
 from models.api_response import ApiListResponse
 from models.profile import get_candidate_and_brief_from_profile
+from utils.background_tasks import safe_create_task
 from utils.db_auth import get_user_profile
 from utils.enrichment_cache import get_enrichment_cache
 
@@ -254,12 +255,15 @@ async def save_company(request: SaveCompanyRequest, http_request: Request):
         
         if result.data:
             logger.info(f"✅ Company saved successfully: {company_name}")
-            asyncio.create_task(_log_activity(
-                user_id,
-                "company_saved",
-                company_id=str(request.company_id) if request.company_id else None,
-                metadata={"company_name": company_name, "status": request.status, "source": request.source},
-            ))
+            safe_create_task(
+                _log_activity(
+                    user_id,
+                    "company_saved",
+                    company_id=str(request.company_id) if request.company_id else None,
+                    metadata={"company_name": company_name, "status": request.status, "source": request.source},
+                ),
+                name="log_activity:company_saved",
+            )
             return {
                 "success": True,
                 "message": f"Saved {company_name} to your list",
@@ -755,8 +759,37 @@ async def get_profile_matches(request: Request, limit: int = 10):
         raise HTTPException(status_code=500, detail="Failed to get profile matches")
 
 
+from typing import Literal
+
+_PipelineStatus = Literal[
+    "interested", "contacted", "applied", "interviewing",
+    "offer", "rejected", "withdrawn", "accepted",
+]
+
+
+class UpdateCompanyStatusRequest(BaseModel):
+    """Body for PATCH /api/companies/saved/{company_id}/status.
+
+    Replaces the earlier `await request.json() + .get()` shape that
+    accepted any JSON keys without validation. Pydantic now rejects
+    unknown fields, missing `status`, or out-of-allow-list values with
+    422 before the handler runs.
+    """
+
+    status: _PipelineStatus = Field(..., description="New pipeline status")
+    rejection_reason: Optional[str] = Field(None, max_length=200)
+    rejection_reason_detail: Optional[str] = Field(None, max_length=2000)
+    applied_job_id: Optional[str] = Field(None, description="UUID of the specific job applied to")
+
+    model_config = {"extra": "forbid"}  # reject unknown keys
+
+
 @router.patch("/api/companies/saved/{company_id}/status")
-async def update_company_status(company_id: str, request: Request):
+async def update_company_status(
+    company_id: str,
+    request: Request,
+    body: UpdateCompanyStatusRequest,
+):
     """
     Update the status of a saved company (for kanban drag-and-drop)
     """
@@ -765,23 +798,12 @@ async def update_company_status(company_id: str, request: Request):
         current_user = get_current_user(request)
         if not current_user:
             raise HTTPException(status_code=401, detail="Authentication required")
-        
-        user_id = current_user.id
-        
-        # Parse request body
-        body = await request.json()
-        new_status = body.get("status")
-        rejection_reason = body.get("rejection_reason")
-        rejection_reason_detail = body.get("rejection_reason_detail")
-        applied_job_id = body.get("applied_job_id")  # UUID of the specific job applied to
-        
-        if not new_status:
-            raise HTTPException(status_code=400, detail="Status is required")
 
-        # Validate status (Phase 1 tracking: expanded status set with 'contacted')
-        allowed_statuses = ['interested', 'contacted', 'applied', 'interviewing', 'offer', 'rejected', 'withdrawn', 'accepted']
-        if new_status not in allowed_statuses:
-            raise HTTPException(status_code=400, detail=f"Status must be one of: {allowed_statuses}")
+        user_id = current_user.id
+        new_status = body.status
+        rejection_reason = body.rejection_reason
+        rejection_reason_detail = body.rejection_reason_detail
+        applied_job_id = body.applied_job_id
 
         logger.info(f"🔄 UPDATE_COMPANY_STATUS: {company_id} → {new_status}")
         logger.info(f"   - User: {current_user.id[:8]}")
@@ -837,11 +859,14 @@ async def update_company_status(company_id: str, request: Request):
         
         if result.data:
             logger.info(f"✅ Company status updated successfully")
-            asyncio.create_task(_log_activity(
-                user_id,
-                "company_status_changed",
-                metadata={"saved_company_id": company_id, "new_status": new_status},
-            ))
+            safe_create_task(
+                _log_activity(
+                    user_id,
+                    "company_status_changed",
+                    metadata={"saved_company_id": company_id, "new_status": new_status},
+                ),
+                name="log_activity:company_status_changed",
+            )
             return {
                 "success": True,
                 "message": f"Status updated to {new_status}",
@@ -945,12 +970,15 @@ async def delete_saved_company(request: Request):
         
         if result.data:
             logger.info(f"✅ Company deleted successfully: {company_name}")
-            asyncio.create_task(_log_activity(
-                user_id,
-                "company_removed",
-                company_id=existing_result.data[0].get("company_id"),
-                metadata={"company_name": company_name},
-            ))
+            safe_create_task(
+                _log_activity(
+                    user_id,
+                    "company_removed",
+                    company_id=existing_result.data[0].get("company_id"),
+                    metadata={"company_name": company_name},
+                ),
+                name="log_activity:company_removed",
+            )
             return {
                 "success": True,
                 "message": f"Removed {company_name} from saved companies",

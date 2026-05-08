@@ -464,6 +464,7 @@ class BaseContactProvider(ABC):
         method: str,
         url: str,
         json: Dict[str, Any],
+        timeout: Optional[float] = None,
     ) -> httpx.Response:
         """
         Make an HTTP request with automatic retry on transient failures.
@@ -475,6 +476,10 @@ class BaseContactProvider(ABC):
             method: HTTP method (GET, POST, etc.)
             url: Full URL to request
             json: JSON payload
+            timeout: Optional per-call timeout in seconds. Falls back to the
+                client's configured timeout when not provided. Use this for
+                enrichment endpoints that should fail faster than the search
+                default (e.g. 15s Apollo, 10s Prospeo).
 
         Returns:
             httpx.Response on success
@@ -485,10 +490,13 @@ class BaseContactProvider(ABC):
         """
         client = await self._get_client()
         last_exception: Optional[Exception] = None
+        request_kwargs: Dict[str, Any] = {"json": json}
+        if timeout is not None:
+            request_kwargs["timeout"] = timeout
 
         for attempt in range(self.config.max_retries):
             try:
-                response = await client.request(method, url, json=json)
+                response = await client.request(method, url, **request_kwargs)
 
                 # Handle rate limiting specially
                 if response.status_code == 429:

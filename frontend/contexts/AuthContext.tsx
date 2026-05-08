@@ -69,6 +69,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       if (event === 'SIGNED_IN') {
         setError(null)
+
+        // GDPR Art 7(1): if signup set the pending-terms flag, persist
+        // acceptance now that we have an authenticated session. Server
+        // sets the timestamp to prevent client backdating. Best-effort:
+        // a transient failure leaves the flag in place so the next
+        // SIGNED_IN retries.
+        try {
+          if (typeof window !== 'undefined' &&
+              window.localStorage.getItem('trajectry_pending_terms_acceptance') === '1' &&
+              session?.access_token) {
+            const resp = await fetch(`${BACKEND_URL}/user/accept-terms`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${session.access_token}`,
+                'Content-Type': 'application/json',
+              },
+            })
+            if (resp.ok) {
+              window.localStorage.removeItem('trajectry_pending_terms_acceptance')
+            } else {
+              debugError('Failed to record terms acceptance:', resp.status)
+            }
+          }
+        } catch (e) {
+          debugError('Terms acceptance request failed:', e)
+        }
       }
 
       if (event === 'PASSWORD_RECOVERY') {
