@@ -1,9 +1,9 @@
 {
   "schema_metadata": {
     "version": "5.0.0",
-    "last_updated": "2026-05-07",
+    "last_updated": "2026-05-08",
     "total_professions": 360,
-    "total_synonyms": 977,
+    "total_synonyms": 1028,
     "description": "Profession taxonomy with 355 specific roles derived from skill_profession_mappings",
     "source": "Rebuilt from skill_profession_mappings.json keys + generated synonyms"
   },
@@ -166,7 +166,9 @@
         "financial analyst",
         "finance analyst",
         "financial analysis",
-        "financial modeling"
+        "financial modeling",
+        "Financial Controller",
+        "Business Controller"
       ],
       "profession_id": "PROF013",
       "isco_code": "2411"
@@ -235,7 +237,10 @@
         "supply chain manager",
         "supply chain",
         "logistics manager",
-        "logistics planner"
+        "logistics planner",
+        "Werkvoorbereider",
+        "Logistiek medewerker",
+        "Planner"
       ],
       "profession_id": "PROF_SCP",
       "isco_code": "1324"
@@ -334,7 +339,8 @@
         "ops manager",
         "head of operations",
         "operations director",
-        "operations"
+        "operations",
+        "Teamleider"
       ],
       "profession_id": "PROF_OM",
       "isco_code": "1219"
@@ -346,7 +352,9 @@
         "project management",
         "PM",
         "program manager",
-        "PgM"
+        "PgM",
+        "Projectleider",
+        "Projectmanager"
       ],
       "profession_id": "PROF_PM",
       "isco_code": "1219"
@@ -421,7 +429,8 @@
         "TA specialist",
         "talent acquisition",
         "headhunter",
-        "recruitment"
+        "recruitment",
+        "Corporate Recruiter"
       ],
       "profession_id": "PROF_TAS",
       "isco_code": "2423"
@@ -897,7 +906,9 @@
     "branch_manager": {
       "canonical_name": "Branch Manager",
       "synonyms": [
-        "Branch Manager"
+        "Branch Manager",
+        "Filiaalmanager",
+        "Assistent Filiaalmanager"
       ],
       "profession_id": "PROF_BRM",
       "isco_code": "1346"
@@ -931,7 +942,8 @@
       "canonical_name": "Dentists",
       "synonyms": [
         "Dentists",
-        "Dentist"
+        "Dentist",
+        "Tandarts"
       ],
       "profession_id": "PROF_DENTISTS",
       "isco_code": "2261"
@@ -996,7 +1008,8 @@
       "canonical_name": "Psychiatrists",
       "synonyms": [
         "Psychiatrists",
-        "Psychiatrist"
+        "Psychiatrist",
+        "Psychiater"
       ],
       "profession_id": "PROF_PSYCHIAT",
       "isco_code": "2212"
@@ -1045,7 +1058,8 @@
         "Automotive Service Technicians",
         "Automotive Service Technician",
         "automotive technicians",
-        "automotive technician"
+        "automotive technician",
+        "Automonteur (met APK)"
       ],
       "profession_id": "PROF_AUTOMOTI",
       "isco_code": "7231"
@@ -1055,7 +1069,12 @@
       "synonyms": [
         "Industrial Maintenance Technicians",
         "Industrial Maintenance Technician",
-        "industrial maintenance"
+        "industrial maintenance",
+        "Servicemonteur",
+        "Monteur",
+        "Servicetechnicus",
+        "Medewerker Technische Dienst",
+        "Field Service Engineer"
       ],
       "profession_id": "PROF_INDUSTRI",
       "isco_code": "7233"
@@ -1584,7 +1603,8 @@
       "canonical_name": "Construction Managers",
       "synonyms": [
         "Construction Managers",
-        "Construction Manager"
+        "Construction Manager",
+        "Uitvoerder"
       ],
       "profession_id": "PROF_CONSTRUC",
       "isco_code": "1323"
@@ -1622,7 +1642,8 @@
       "canonical_name": "Chefs",
       "synonyms": [
         "Chefs",
-        "Chef"
+        "Chef",
+        "Zelfstandig werkend kok"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -1813,7 +1834,8 @@
       "canonical_name": "Systems Administrators",
       "synonyms": [
         "Systems Administrators",
-        "Systems Administrator"
+        "Systems Administrator",
+        "Functioneel Beheerder"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -1910,7 +1932,8 @@
         "Human Resources Professionals",
         "Human Resources Professional",
         "human resources specialists",
-        "human resources specialist"
+        "human resources specialist",
+        "HR Adviseur"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -1921,7 +1944,9 @@
         "Accountants & Auditors",
         "Accountants & Auditor",
         "accountants",
-        "accountant"
+        "accountant",
+        "Financieel Administratief Medewerker",
+        "Calculator"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -1934,7 +1959,9 @@
         "sales director",
         "head of sales",
         "sales lead",
-        "sales"
+        "sales",
+        "Accountmanager",
+        "Account Manager"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -1996,7 +2023,8 @@
         "Professional Nurses",
         "Professional Nurse",
         "nurses",
-        "nurse"
+        "nurse",
+        "Verpleegkundige"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2042,7 +2070,8 @@
       "synonyms": [
         "Engineers (General)",
         "engineers",
-        "engineer"
+        "engineer",
+        "Project Engineer"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2415,7 +2444,8 @@
       "synonyms": [
         "General & Keyboard Clerks",
         "General & Keyboard Clerk",
-        "general office"
+        "general office",
+        "Administratief medewerker"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2476,7 +2506,10 @@
       "canonical_name": "Sales Workers",
       "synonyms": [
         "Sales Workers",
-        "Sales Worker"
+        "Sales Worker",
+        "Verkoper",
+        "Verkoopadviseur",
+        "Commercieel Medewerker Binnendienst"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2534,7 +2567,8 @@
       "synonyms": [
         "Waiters & Food Service Staff",
         "waiters",
-        "waiter"
+        "waiter",
+        "Medewerker bediening"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2545,7 +2579,8 @@
         "Hairdressers & Beauticians",
         "Hairdressers & Beautician",
         "hairdressers",
-        "hairdresser"
+        "hairdresser",
+        "Coiffeur / Coiffeuse"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2554,7 +2589,9 @@
       "canonical_name": "Childcare Workers",
       "synonyms": [
         "Childcare Workers",
-        "Childcare Worker"
+        "Childcare Worker",
+        "Pedagogisch Professional",
+        "Pedagogisch medewerker"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2565,7 +2602,8 @@
         "Personal Care Workers",
         "Personal Care Worker",
         "eldercare workers",
-        "eldercare worker"
+        "eldercare worker",
+        "Verzorgende IG"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2620,7 +2658,11 @@
         "Retail Sales Assistants",
         "Retail Sales Assistant",
         "retail assistants",
-        "retail assistant"
+        "retail assistant",
+        "Verkoopmedewerker",
+        "Bijbaan verkoopmedewerker",
+        "Verkoopmedewerker (bijbaan)",
+        "Winkelmedewerker"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2744,7 +2786,8 @@
       "synonyms": [
         "Building & Related Trades Workers",
         "Building & Related Trades Worker",
-        "building construction"
+        "building construction",
+        "Monteur Raambekleding"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2805,7 +2848,9 @@
         "Plant & Machine Operators & Assemblers",
         "Plant & Machine Operators & Assembler",
         "plant operators",
-        "plant operator"
+        "plant operator",
+        "Productiemedewerker",
+        "Operator"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2836,7 +2881,8 @@
         "Drivers & Mobile Plant Operators",
         "Drivers & Mobile Plant Operator",
         "drivers",
-        "driver"
+        "driver",
+        "Chauffeur"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2845,7 +2891,8 @@
       "canonical_name": "Elementary Occupations",
       "synonyms": [
         "Elementary Occupations",
-        "Elementary Occupation"
+        "Elementary Occupation",
+        "Magazijnmedewerker"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -2856,7 +2903,8 @@
         "Cleaners & Helpers",
         "Cleaners & Helper",
         "cleaners",
-        "cleaner"
+        "cleaner",
+        "Huishoudelijke hulp"
       ],
       "profession_id": "",
       "isco_code": ""
@@ -3179,7 +3227,8 @@
       "canonical_name": "Carpenter",
       "synonyms": [
         "Carpenter",
-        "carpenters"
+        "carpenters",
+        "Timmerman"
       ],
       "profession_id": "PROF_CARPENTE",
       "isco_code": "7115"
@@ -3464,7 +3513,9 @@
         "educator",
         "instructor",
         "teaching",
-        "tutor"
+        "tutor",
+        "Docent Nederlands",
+        "Docent Engels"
       ],
       "profession_id": "",
       "isco_code": ""
