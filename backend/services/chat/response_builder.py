@@ -136,6 +136,9 @@ def _build_response_prompt(
 
     is_industry_only = bool(industry) and not role
 
+    context_parts = [v for v in (role, industry, location) if v]
+    top_names = [c.get("name", "?") for c in companies[:5]]
+
     return (
         f"{_RESPONSE_SYSTEM_PROMPT}\n"
         f"User asked: \"{message}\"\n"
